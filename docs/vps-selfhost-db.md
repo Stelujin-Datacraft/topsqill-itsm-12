@@ -17,8 +17,8 @@ Official self-hosted Supabase (Docker) in `/opt/topsqill/supabase-project`:
 - Storage, Realtime, Edge Functions
 - Envoy API gateway on `127.0.0.1:8000`
 
-Host Caddy on port 80 sends `/auth`, `/rest`, `/storage`, `/functions`,
-`/realtime` to that gateway, and everything else to the app.
+Host Caddy on port 80 sends `/auth/v1`, `/rest`, `/storage`, `/functions`,
+`/realtime` to that gateway, and everything else (including `/auth`) to the app.
 
 Studio stays on the VPS loopback only: `http://127.0.0.1:8000`.
 
