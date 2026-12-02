@@ -7,7 +7,8 @@ services:
     env_file:
       - .env
     ports:
-      - "3001:3001"
+      # BACKEND_BIND=127.0.0.1 in .env keeps Nest private when a host proxy (Caddy) fronts the app.
+      - "${BACKEND_BIND:-0.0.0.0}:3001:3001"
     environment:
       - PORT=3001
       # Runtime packaging (keep production for container realism).
@@ -54,7 +55,8 @@ services:
         VITE_ENVIRONMENT: ${ENVIRONMENT:-production}
         VITE_PROMOTIONAL_TRANSFER_ENABLED: ${VITE_PROMOTIONAL_TRANSFER_ENABLED:-}
     ports:
-      - "8080:8080"
+      # FRONTEND_BIND=127.0.0.1 in .env when Caddy/nginx on the host terminates HTTPS.
+      - "${FRONTEND_BIND:-0.0.0.0}:8080:8080"
     depends_on:
       - backend
     restart: unless-stopped
