@@ -1,0 +1,14 @@
+# Dev VPS with no domain: HTTP on :80.
+# App (nginx) on 127.0.0.1:8080, self-hosted Supabase API gateway on 127.0.0.1:8000.
+:80 {
+	encode zstd gzip
+
+	@supabase path /auth* /rest* /storage* /functions* /realtime* /graphql* /pg*
+	handle @supabase {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8080
+	}
+}
