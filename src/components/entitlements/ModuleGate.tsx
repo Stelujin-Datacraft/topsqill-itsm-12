@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Clock, Lock } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { useEntitlements } from '@/hooks/useEntitlements';
 import { MODULES, moduleBanner, moduleForPath, type AccessLevel, type ModuleKey } from '@/lib/entitlements/modules';
 
@@ -12,7 +12,7 @@ export function LockedModule({ module, compact = false }: { module: ModuleKey; c
   return (
     <div className={compact ? 'py-4' : 'flex flex-1 items-center justify-center'}>
       <Card className="w-full max-w-lg">
-        <CardContent className="space-y-3 p-4 sm:p-5">
+        <div className="flex flex-col gap-2 p-4">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-muted">
               <Lock className="h-4 w-4 text-muted-foreground" />
@@ -22,8 +22,8 @@ export function LockedModule({ module, compact = false }: { module: ModuleKey; c
               <p className="text-sm text-muted-foreground">Not included in your organisation's plan</p>
             </div>
           </div>
-          <p className="text-sm text-muted-foreground">{info.summary}</p>
-          <ul className="space-y-1.5">
+          <p className="text-sm leading-snug text-muted-foreground">{info.summary}</p>
+          <ul className="space-y-1">
             {info.benefits.map((benefit) => (
               <li key={benefit} className="flex items-start gap-2 text-sm">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -34,10 +34,10 @@ export function LockedModule({ module, compact = false }: { module: ModuleKey; c
           <p className="rounded-md bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
             Organisation administrators can start a 14-day trial or request paid access from Billing.
           </p>
-          <Button asChild>
+          <Button asChild className="w-fit">
             <Link to="/billing">Open Billing</Link>
           </Button>
-        </CardContent>
+        </div>
       </Card>
     </div>
   );

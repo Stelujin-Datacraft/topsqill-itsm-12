@@ -132,8 +132,8 @@ function OfferCard({
   ].filter(Boolean);
 
   return (
-    <Card className="h-full">
-      <CardContent className="flex h-full flex-col gap-2 p-3">
+    <Card>
+      <div className="flex flex-col gap-1.5 p-3">
         <div className="flex items-start justify-between gap-2">
           <span className="font-medium leading-tight">{name}</span>
           <Badge variant={OFFER_VARIANT[state]} className="shrink-0">
@@ -143,7 +143,7 @@ function OfferCard({
         {summary && <p className="text-sm leading-snug text-muted-foreground">{summary}</p>}
         {meta.length > 0 && <p className="text-xs text-muted-foreground">{meta.join(' · ')}</p>}
         {canAct && (canTrial || canRequest) && (
-          <div className="mt-auto flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-wrap gap-1.5">
             {canTrial && onTrial && (
               <Button size="sm" onClick={onTrial}>
                 Start {TRIAL_DAYS}-day trial
@@ -156,7 +156,7 @@ function OfferCard({
             )}
           </div>
         )}
-      </CardContent>
+      </div>
     </Card>
   );
 }
@@ -233,7 +233,7 @@ const OrgBilling = () => {
       title="Billing"
       description="Your plan, paid modules and inbuilt solutions. Start a trial or ask Topsqill to enable paid access."
     >
-      <div className="space-y-5">
+      <div className="space-y-4">
         {catalog.error && (
           <p className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             {(catalog.error as Error).message}
@@ -264,10 +264,10 @@ const OrgBilling = () => {
         {plans.length > 0 && (
           <section className="space-y-2">
             <h2 className="text-sm font-semibold">Plans</h2>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid items-start gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {plans.map((plan) => (
-                <Card key={plan.key} className="h-full">
-                  <CardContent className="flex h-full flex-col gap-2 p-3">
+                <Card key={plan.key}>
+                  <div className="flex flex-col gap-1.5 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="font-medium leading-tight">{plan.name}</div>
                       {plan.current ? <Badge>Current</Badge> : plan.pendingRequestId ? <Badge variant="secondary">Requested</Badge> : null}
@@ -277,11 +277,11 @@ const OrgBilling = () => {
                       {plan.modules.length ? plan.modules.map((key) => MODULES[key as ModuleKey]?.name || key).join(', ') : 'Core features only'}
                     </p>
                     {canAct && plan.canRequest && (
-                      <Button size="sm" variant="outline" className="mt-auto w-fit" onClick={() => setTarget({ kind: 'plan', action: 'subscribe', plan })}>
+                      <Button size="sm" variant="outline" className="w-fit" onClick={() => setTarget({ kind: 'plan', action: 'subscribe', plan })}>
                         Request this plan
                       </Button>
                     )}
-                  </CardContent>
+                  </div>
                 </Card>
               ))}
             </div>
@@ -290,7 +290,7 @@ const OrgBilling = () => {
 
         <section className="space-y-2">
           <h2 className="text-sm font-semibold">Capabilities</h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid items-start gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {modules.map((row) => (
               <OfferCard
                 key={row.key}
@@ -316,7 +316,7 @@ const OrgBilling = () => {
               No catalog solutions have been published yet. The Topsqill team publishes GRC and other inbuilt form packs from Subscriptions.
             </p>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid items-start gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {solutions.map((row) => (
                 <OfferCard
                   key={row.id}

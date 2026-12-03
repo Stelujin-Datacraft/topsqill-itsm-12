@@ -201,7 +201,7 @@ const Solutions = () => {
   const formCount = (count: number) => t('solutions.formCount', '{{count}} form(s)', { count });
 
   const renderGrid = () => (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
       {solutionColumns.map(({ solution, forms: inSolution }) => (
         <Card
           key={solution!.id}
