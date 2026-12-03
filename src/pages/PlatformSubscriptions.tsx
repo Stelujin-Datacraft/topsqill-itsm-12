@@ -917,41 +917,43 @@ function OrgSettings({
 
       <div className="space-y-2">
         <h3 className="text-sm font-semibold">Modules</h3>
-        {org.modules.map((m) => (
-          <Card key={m.key}>
-            <CardContent className="flex flex-wrap items-center gap-3 p-3">
-              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${LEVEL_DOT[m.level]}`} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{m.name}</span>
-                  <Badge variant={LEVEL_VARIANT[m.level]}>{LEVEL_LABEL[m.level]}</Badge>
+        <Card>
+          <div className="divide-y">
+            {org.modules.map((m) => (
+              <div key={m.key} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                <span className={`h-2 w-2 shrink-0 rounded-full ${LEVEL_DOT[m.level]}`} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium leading-tight">{m.name}</span>
+                    <Badge variant={LEVEL_VARIANT[m.level]}>{LEVEL_LABEL[m.level]}</Badge>
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                    <span>{m.entitlement ? SOURCE_LABEL[m.entitlement.source] || m.entitlement.source : 'Not granted'}</span>
+                    {m.entitlement && <span>Ends {showDate(m.entitlement.ends_at)}</span>}
+                    {Object.keys(MODULES[m.key].metrics).map((metric) => {
+                      const limit = m.entitlement?.limits?.[metric];
+                      return (
+                        <span key={metric}>
+                          {m.usage[metric] || 0}{limit !== undefined ? ` / ${limit}` : ''} {MODULES[m.key].metrics[metric]} this month
+                        </span>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
-                  <span>{m.entitlement ? SOURCE_LABEL[m.entitlement.source] || m.entitlement.source : 'Not granted'}</span>
-                  {m.entitlement && <span>Ends {showDate(m.entitlement.ends_at)}</span>}
-                  {Object.keys(MODULES[m.key].metrics).map((metric) => {
-                    const limit = m.entitlement?.limits?.[metric];
-                    return (
-                      <span key={metric}>
-                        {m.usage[metric] || 0}{limit !== undefined ? ` / ${limit}` : ''} {MODULES[m.key].metrics[metric]} this month
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="flex gap-1">
-                <Button size="sm" variant="outline" onClick={() => onEditModule(m.key, m.entitlement)}>
-                  {m.entitlement ? <><Pencil className="me-1.5 h-3.5 w-3.5" /> Edit</> : <><Plus className="me-1.5 h-3.5 w-3.5" /> Grant</>}
-                </Button>
-                {m.entitlement && (
-                  <Button size="icon" variant="ghost" aria-label={`Remove ${m.name}`} onClick={() => onRemoveModule(m.key)}>
-                    <Trash2 className="h-4 w-4" />
+                <div className="flex shrink-0 gap-1">
+                  <Button size="sm" variant="outline" onClick={() => onEditModule(m.key, m.entitlement)}>
+                    {m.entitlement ? <><Pencil className="me-1.5 h-3.5 w-3.5" /> Edit</> : <><Plus className="me-1.5 h-3.5 w-3.5" /> Grant</>}
                   </Button>
-                )}
+                  {m.entitlement && (
+                    <Button size="icon" variant="ghost" aria-label={`Remove ${m.name}`} onClick={() => onRemoveModule(m.key)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
               </div>
-            </CardContent>
-          </Card>
-        ))}
+            ))}
+          </div>
+        </Card>
       </div>
 
       <div className="space-y-2">
@@ -959,39 +961,42 @@ function OrgSettings({
         <p className="text-xs text-muted-foreground">
           Grant an inbuilt solution and this organisation receives its forms, the same way Archer applications are licensed.
         </p>
-        {(org.solutions || []).length === 0 && (
-          <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
+        {(org.solutions || []).length === 0 ? (
+          <p className="rounded-md border border-dashed px-3 py-2.5 text-sm text-muted-foreground">
             No catalog solutions yet. Publish a solution on the Catalog tab, then grant it here.
           </p>
-        )}
-        {(org.solutions || []).map((row) => (
-          <Card key={row.catalog.id}>
-            <CardContent className="flex flex-wrap items-center gap-3 p-3">
-              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${LEVEL_DOT[row.level]}`} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{row.catalog.name}</span>
-                  <Badge variant={LEVEL_VARIANT[row.level]}>{LEVEL_LABEL[row.level]}</Badge>
+        ) : (
+          <Card>
+            <div className="divide-y">
+              {(org.solutions || []).map((row) => (
+                <div key={row.catalog.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${LEVEL_DOT[row.level]}`} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium leading-tight">{row.catalog.name}</span>
+                      <Badge variant={LEVEL_VARIANT[row.level]}>{LEVEL_LABEL[row.level]}</Badge>
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                      <span>{row.grant ? SOURCE_LABEL[row.grant.source] || row.grant.source : 'Not granted'}</span>
+                      {row.grant && <span>Ends {showDate(row.grant.ends_at)}</span>}
+                      {row.catalog.description && <span className="line-clamp-1">{row.catalog.description}</span>}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 gap-1">
+                    <Button size="sm" variant="outline" onClick={() => onEditSolution(row)}>
+                      {row.grant ? <><Pencil className="me-1.5 h-3.5 w-3.5" /> Edit</> : <><Plus className="me-1.5 h-3.5 w-3.5" /> Grant</>}
+                    </Button>
+                    {row.grant && (
+                      <Button size="icon" variant="ghost" aria-label={`Revoke ${row.catalog.name}`} onClick={() => onRemoveSolution(row)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
-                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
-                  <span>{row.grant ? SOURCE_LABEL[row.grant.source] || row.grant.source : 'Not granted'}</span>
-                  {row.grant && <span>Ends {showDate(row.grant.ends_at)}</span>}
-                  {row.catalog.description && <span className="line-clamp-1">{row.catalog.description}</span>}
-                </div>
-              </div>
-              <div className="flex gap-1">
-                <Button size="sm" variant="outline" onClick={() => onEditSolution(row)}>
-                  {row.grant ? <><Pencil className="me-1.5 h-3.5 w-3.5" /> Edit</> : <><Plus className="me-1.5 h-3.5 w-3.5" /> Grant</>}
-                </Button>
-                {row.grant && (
-                  <Button size="icon" variant="ghost" aria-label={`Revoke ${row.catalog.name}`} onClick={() => onRemoveSolution(row)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                )}
-              </div>
-            </CardContent>
+              ))}
+            </div>
           </Card>
-        ))}
+        )}
       </div>
     </div>
   );

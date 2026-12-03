@@ -13,16 +13,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useEntitlements, ENTITLEMENTS_QUERY_KEY } from '@/hooks/useEntitlements';
 import { request } from '@/services/api/apiClient';
-import { LEVEL_LABEL, SOURCE_LABEL } from '@/lib/entitlements/console';
+import { SOURCE_LABEL } from '@/lib/entitlements/console';
 import { MODULES, type AccessLevel, type ModuleKey } from '@/lib/entitlements/modules';
 import { OFFER_LABEL, TRIAL_DAYS, type BillingAction, type BillingKind, type OfferState } from '@/lib/entitlements/billing';
-
-const LEVEL_VARIANT: Record<AccessLevel, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  full: 'default',
-  grace: 'secondary',
-  read_only: 'destructive',
-  none: 'outline',
-};
 
 const OFFER_VARIANT: Record<OfferState, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   included: 'default',
@@ -110,6 +103,64 @@ function subjectName(target: Target) {
   return target.plan.name;
 }
 
+function OfferCard({
+  name,
+  summary,
+  state,
+  source,
+  endsAt,
+  canAct,
+  canTrial,
+  canRequest,
+  onTrial,
+  onRequest,
+}: {
+  name: string;
+  summary?: string | null;
+  state: OfferState;
+  source: string | null;
+  endsAt: string | null;
+  canAct: boolean;
+  canTrial: boolean;
+  canRequest: boolean;
+  onTrial?: () => void;
+  onRequest?: () => void;
+}) {
+  const meta = [
+    state === 'trial' || state === 'included' ? (source ? SOURCE_LABEL[source] || source : null) : null,
+    endsAt ? `ends ${showDate(endsAt)}` : null,
+  ].filter(Boolean);
+
+  return (
+    <Card className="h-full">
+      <CardContent className="flex h-full flex-col gap-2 p-3">
+        <div className="flex items-start justify-between gap-2">
+          <span className="font-medium leading-tight">{name}</span>
+          <Badge variant={OFFER_VARIANT[state]} className="shrink-0">
+            {OFFER_LABEL[state]}
+          </Badge>
+        </div>
+        {summary && <p className="text-sm leading-snug text-muted-foreground">{summary}</p>}
+        {meta.length > 0 && <p className="text-xs text-muted-foreground">{meta.join(' · ')}</p>}
+        {canAct && (canTrial || canRequest) && (
+          <div className="mt-auto flex flex-wrap gap-2 pt-1">
+            {canTrial && onTrial && (
+              <Button size="sm" onClick={onTrial}>
+                Start {TRIAL_DAYS}-day trial
+              </Button>
+            )}
+            {canRequest && onRequest && (
+              <Button size="sm" variant="outline" onClick={onRequest}>
+                Request
+              </Button>
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 const OrgBilling = () => {
   const queryClient = useQueryClient();
   const { loading: entitlementsLoading } = useEntitlements();
@@ -169,7 +220,11 @@ const OrgBilling = () => {
 
   const data = catalog.data;
   const canAct = !!data?.isOrgAdmin;
-  const pending = useMemo(() => (data?.requests || []).filter((row) => row.status === 'pending'), [data?.requests]);
+  const plans = data?.plans || [];
+  const modules = data?.modules || [];
+  const solutions = data?.solutions || [];
+  const requests = data?.requests || [];
+  const pending = useMemo(() => requests.filter((row) => row.status === 'pending'), [requests]);
 
   if (entitlementsLoading || catalog.isLoading) return <LoadingScreen message="Loading billing…" />;
 
@@ -178,177 +233,151 @@ const OrgBilling = () => {
       title="Billing"
       description="Your plan, paid modules and inbuilt solutions. Start a trial or ask Topsqill to enable paid access."
     >
-      {catalog.error && (
-        <Card className="mb-4">
-          <CardContent className="p-4 text-sm text-destructive">{(catalog.error as Error).message}</CardContent>
-        </Card>
-      )}
+      <div className="space-y-5">
+        {catalog.error && (
+          <p className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {(catalog.error as Error).message}
+          </p>
+        )}
 
-      <Card className="mb-6">
-        <CardContent className="flex flex-wrap items-center gap-4 p-4">
-          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary">
-            <CreditCard className="h-5 w-5" />
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card px-3 py-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+            <CreditCard className="h-4 w-4" />
           </span>
-          <div className="min-w-0 flex-1">
-            <div className="text-sm text-muted-foreground">Current plan</div>
-            <div className="text-lg font-semibold">{data?.plan?.name || 'No plan'}</div>
+          <div>
+            <div className="text-xs text-muted-foreground">Current plan</div>
+            <div className="font-semibold leading-tight">{data?.plan?.name || 'No plan'}</div>
           </div>
           {data?.subscription && (
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm text-muted-foreground sm:ms-auto">
               {data.subscription.status} · paid until {showDate(data.subscription.current_period_end)}
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      {!canAct && (
-        <p className="mb-4 rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
-          Only organisation administrators can start a trial or request paid access.
-        </p>
-      )}
-
-      <h2 className="mb-2 text-sm font-semibold">Plan</h2>
-      <div className="mb-6 grid gap-3 md:grid-cols-2">
-        {(data?.plans || []).map((plan) => (
-          <Card key={plan.key}>
-            <CardContent className="space-y-3 p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="font-medium">{plan.name}</div>
-                  <p className="text-sm text-muted-foreground">{plan.description || 'Core features'}</p>
-                </div>
-                {plan.current ? <Badge>Current</Badge> : plan.pendingRequestId ? <Badge variant="secondary">Requested</Badge> : null}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {plan.modules.length ? plan.modules.map((key) => MODULES[key as ModuleKey]?.name || key).join(', ') : 'Core features only'}
-              </p>
-              {canAct && plan.canRequest && (
-                <Button size="sm" variant="outline" onClick={() => setTarget({ kind: 'plan', action: 'subscribe', plan })}>
-                  Request this plan
-                </Button>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <h2 className="mb-2 text-sm font-semibold">Capabilities</h2>
-      <div className="mb-6 space-y-2">
-        {(data?.modules || []).map((row) => (
-          <Card key={row.key}>
-            <CardContent className="flex flex-wrap items-center gap-3 p-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{row.name}</span>
-                  <Badge variant={OFFER_VARIANT[row.state]}>{OFFER_LABEL[row.state]}</Badge>
-                  {row.level !== 'none' && <Badge variant={LEVEL_VARIANT[row.level]}>{LEVEL_LABEL[row.level]}</Badge>}
-                </div>
-                <p className="mt-1 text-sm text-muted-foreground">{MODULES[row.key]?.summary}</p>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  {row.source ? SOURCE_LABEL[row.source] || row.source : 'Not granted'}
-                  {row.endsAt ? ` · ends ${showDate(row.endsAt)}` : ''}
-                </div>
-              </div>
-              {canAct && (
-                <div className="flex gap-1">
-                  {row.canTrial && (
-                    <Button size="sm" onClick={() => setTarget({ kind: 'module', action: 'trial', module: row })}>
-                      Start {TRIAL_DAYS}-day trial
-                    </Button>
-                  )}
-                  {row.canRequest && (
-                    <Button size="sm" variant="outline" onClick={() => setTarget({ kind: 'module', action: 'subscribe', module: row })}>
-                      Request
-                    </Button>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <h2 className="mb-2 text-sm font-semibold">Inbuilt solutions</h2>
-      {(data?.solutions || []).length === 0 ? (
-        <p className="mb-6 rounded-md border border-dashed p-3 text-sm text-muted-foreground">
-          No catalog solutions have been published yet. The Topsqill team publishes GRC and other inbuilt form packs from Subscriptions.
-        </p>
-      ) : (
-        <div className="mb-6 space-y-2">
-          {(data?.solutions || []).map((row) => (
-            <Card key={row.id}>
-              <CardContent className="flex flex-wrap items-center gap-3 p-3">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{row.name}</span>
-                    <Badge variant={OFFER_VARIANT[row.state]}>{OFFER_LABEL[row.state]}</Badge>
-                  </div>
-                  {row.description && <p className="mt-1 text-sm text-muted-foreground">{row.description}</p>}
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    {row.source ? SOURCE_LABEL[row.source] || row.source : 'Not granted'}
-                    {row.endsAt ? ` · ends ${showDate(row.endsAt)}` : ''}
-                  </div>
-                </div>
-                {canAct && (
-                  <div className="flex gap-1">
-                    {row.canTrial && (
-                      <Button size="sm" onClick={() => setTarget({ kind: 'solution', action: 'trial', solution: row })}>
-                        Start {TRIAL_DAYS}-day trial
-                      </Button>
-                    )}
-                    {row.canRequest && (
-                      <Button size="sm" variant="outline" onClick={() => setTarget({ kind: 'solution', action: 'subscribe', solution: row })}>
-                        Request
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ))}
         </div>
-      )}
 
-      <h2 className="mb-2 text-sm font-semibold">Requests</h2>
-      <Card>
-        {(data?.requests || []).length === 0 ? (
-          <CardContent className="p-4 text-sm text-muted-foreground">No trials or access requests yet.</CardContent>
-        ) : (
-          <CardContent className="divide-y p-0">
-            {(data?.requests || []).map((row) => (
-              <div key={row.id} className="flex flex-wrap items-center gap-3 p-3">
-                <div className="min-w-0 flex-1">
-                  <div className="font-medium">
-                    {row.kind === 'module'
-                      ? MODULES[row.module_key as ModuleKey]?.name || row.module_key
-                      : row.kind === 'plan'
-                        ? data?.plans.find((plan) => plan.key === row.plan_key)?.name || row.plan_key
-                        : data?.solutions.find((item) => item.id === row.catalog_solution_id)?.name || 'Solution'}
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {row.action} · {format(new Date(row.created_at), 'd MMM yyyy')}
-                    {row.message ? ` · ${row.message}` : ''}
-                  </div>
-                </div>
-                <Badge variant={row.status === 'approved' ? 'default' : row.status === 'pending' ? 'secondary' : 'outline'}>
-                  {row.status}
-                </Badge>
-                {canAct && row.status === 'pending' && (
-                  <Button size="sm" variant="ghost" onClick={() => cancelRequest(row.id)}>
-                    Cancel
-                  </Button>
-                )}
-              </div>
-            ))}
-          </CardContent>
+        {!canAct && (
+          <p className="rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+            Only organisation administrators can start a trial or request paid access.
+          </p>
         )}
-      </Card>
 
-      {pending.length > 0 && (
-        <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
-          <BadgeCheck className="h-4 w-4" /> {pending.length} request(s) waiting for the Topsqill team.
-        </p>
-      )}
+        {plans.length > 0 && (
+          <section className="space-y-2">
+            <h2 className="text-sm font-semibold">Plans</h2>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {plans.map((plan) => (
+                <Card key={plan.key} className="h-full">
+                  <CardContent className="flex h-full flex-col gap-2 p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="font-medium leading-tight">{plan.name}</div>
+                      {plan.current ? <Badge>Current</Badge> : plan.pendingRequestId ? <Badge variant="secondary">Requested</Badge> : null}
+                    </div>
+                    <p className="text-sm leading-snug text-muted-foreground">{plan.description || 'Core features'}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {plan.modules.length ? plan.modules.map((key) => MODULES[key as ModuleKey]?.name || key).join(', ') : 'Core features only'}
+                    </p>
+                    {canAct && plan.canRequest && (
+                      <Button size="sm" variant="outline" className="mt-auto w-fit" onClick={() => setTarget({ kind: 'plan', action: 'subscribe', plan })}>
+                        Request this plan
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold">Capabilities</h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {modules.map((row) => (
+              <OfferCard
+                key={row.key}
+                name={row.name}
+                summary={MODULES[row.key]?.summary}
+                state={row.state}
+                source={row.source}
+                endsAt={row.endsAt}
+                canAct={canAct}
+                canTrial={row.canTrial}
+                canRequest={row.canRequest}
+                onTrial={() => setTarget({ kind: 'module', action: 'trial', module: row })}
+                onRequest={() => setTarget({ kind: 'module', action: 'subscribe', module: row })}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold">Inbuilt solutions</h2>
+          {solutions.length === 0 ? (
+            <p className="rounded-md border border-dashed px-3 py-2.5 text-sm text-muted-foreground">
+              No catalog solutions have been published yet. The Topsqill team publishes GRC and other inbuilt form packs from Subscriptions.
+            </p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {solutions.map((row) => (
+                <OfferCard
+                  key={row.id}
+                  name={row.name}
+                  summary={row.description}
+                  state={row.state}
+                  source={row.source}
+                  endsAt={row.endsAt}
+                  canAct={canAct}
+                  canTrial={row.canTrial}
+                  canRequest={row.canRequest}
+                  onTrial={() => setTarget({ kind: 'solution', action: 'trial', solution: row })}
+                  onRequest={() => setTarget({ kind: 'solution', action: 'subscribe', solution: row })}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold">Requests</h2>
+          <Card>
+            {requests.length === 0 ? (
+              <CardContent className="px-3 py-2.5 text-sm text-muted-foreground">No trials or access requests yet.</CardContent>
+            ) : (
+              <div className="divide-y">
+                {requests.map((row) => (
+                  <div key={row.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium leading-tight">
+                        {row.kind === 'module'
+                          ? MODULES[row.module_key as ModuleKey]?.name || row.module_key
+                          : row.kind === 'plan'
+                            ? plans.find((plan) => plan.key === row.plan_key)?.name || row.plan_key
+                            : solutions.find((item) => item.id === row.catalog_solution_id)?.name || 'Solution'}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {row.action} · {format(new Date(row.created_at), 'd MMM yyyy')}
+                        {row.message ? ` · ${row.message}` : ''}
+                      </div>
+                    </div>
+                    <Badge variant={row.status === 'approved' ? 'default' : row.status === 'pending' ? 'secondary' : 'outline'}>
+                      {row.status}
+                    </Badge>
+                    {canAct && row.status === 'pending' && (
+                      <Button size="sm" variant="ghost" onClick={() => cancelRequest(row.id)}>
+                        Cancel
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+          {pending.length > 0 && (
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <BadgeCheck className="h-4 w-4" /> {pending.length} request(s) waiting for the Topsqill team.
+            </p>
+          )}
+        </section>
+      </div>
 
       {target && (
         <Dialog open onOpenChange={(open) => !open && !saving && setTarget(null)}>

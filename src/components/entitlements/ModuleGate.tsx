@@ -10,20 +10,20 @@ import { MODULES, moduleBanner, moduleForPath, type AccessLevel, type ModuleKey 
 export function LockedModule({ module, compact = false }: { module: ModuleKey; compact?: boolean }) {
   const info = MODULES[module];
   return (
-    <div className={compact ? 'py-8' : 'flex flex-1 items-center justify-center p-6 sm:p-10'}>
-      <Card className="w-full max-w-xl">
-        <CardContent className="space-y-5 p-6 sm:p-8">
+    <div className={compact ? 'py-4' : 'flex flex-1 items-center justify-center'}>
+      <Card className="w-full max-w-lg">
+        <CardContent className="space-y-3 p-4 sm:p-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-muted">
-              <Lock className="h-5 w-5 text-muted-foreground" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-muted">
+              <Lock className="h-4 w-4 text-muted-foreground" />
             </span>
             <div>
-              <h2 className="text-xl font-semibold">{info.name}</h2>
+              <h2 className="text-lg font-semibold leading-tight">{info.name}</h2>
               <p className="text-sm text-muted-foreground">Not included in your organisation's plan</p>
             </div>
           </div>
-          <p className="text-muted-foreground">{info.summary}</p>
-          <ul className="space-y-2">
+          <p className="text-sm text-muted-foreground">{info.summary}</p>
+          <ul className="space-y-1.5">
             {info.benefits.map((benefit) => (
               <li key={benefit} className="flex items-start gap-2 text-sm">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -31,8 +31,8 @@ export function LockedModule({ module, compact = false }: { module: ModuleKey; c
               </li>
             ))}
           </ul>
-          <p className="rounded-md bg-muted/60 p-3 text-sm text-muted-foreground">
-            Organisation administrators can start a 14-day trial or request paid access from Billing. Card payment is not connected yet.
+          <p className="rounded-md bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
+            Organisation administrators can start a 14-day trial or request paid access from Billing.
           </p>
           <Button asChild>
             <Link to="/billing">Open Billing</Link>
@@ -62,7 +62,7 @@ export function ModuleGate({ module, children, compact = false }: { module: Modu
   if (level === 'none') return <LockedModule module={module} compact={compact} />;
   return (
     <>
-      <div className={compact ? '' : 'px-4 pt-4 sm:px-6 empty:hidden'}>
+      <div className="empty:hidden">
         <ModuleStatusBanner module={module} />
       </div>
       {children}
