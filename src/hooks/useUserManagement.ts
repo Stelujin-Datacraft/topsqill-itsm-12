@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { backend as supabase } from '@/services/api';
 import { useOrganization } from '@/contexts/OrganizationContext';
+import { useProject } from '@/contexts/ProjectContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 
@@ -33,6 +34,7 @@ interface OrganizationRequest {
 
 export const useUserManagement = () => {
   const { currentOrganization } = useOrganization();
+  const { currentProject } = useProject();
   const { userProfile } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [requests, setRequests] = useState<OrganizationRequest[]>([]);
@@ -402,6 +404,23 @@ export const useUserManagement = () => {
   };
 
   const handleRoleChange = async (userId: string, newRole: string) => {
+    if (userProfile?.role !== 'admin') {
+      toast({
+        title: "Access denied",
+        description: "Only organization administrators can change user roles.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (newRole !== 'admin' && newRole !== 'user') {
+      toast({
+        title: "Invalid role",
+        description: "Role must be user or admin.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
       const { error } = await supabase
         .from('user_profiles')
@@ -522,6 +541,29 @@ export const useUserManagement = () => {
       }
 
       console.log('User created successfully:', data);
+
+      const createdUserId =
+        data && typeof data === 'object' && 'userId' in data
+          ? (data as { userId?: string }).userId
+          : undefined;
+      if (createdUserId && currentProject?.id) {
+        const { error: membershipError } = await supabase
+          .from('project_users')
+          .insert({
+            user_id: createdUserId,
+            project_id: currentProject.id,
+            role: userData.role === 'admin' ? 'admin' : 'user',
+            assigned_by: userProfile?.id,
+          });
+        if (membershipError && !/duplicate|unique/i.test(membershipError.message)) {
+          console.error('Error adding user to current project:', membershipError);
+          toast({
+            title: "User created, but project membership failed",
+            description: membershipError.message,
+            variant: "destructive",
+          });
+        }
+      }
 
       toast({
         title: "User created successfully",

@@ -62,6 +62,7 @@ const Users = () => {
   const { isImpersonating, impersonatedUser } = useImpersonation();
   const effectiveProfile = isImpersonating && impersonatedUser ? impersonatedUser : userProfile;
   const effectiveRole = effectiveProfile?.role || 'user';
+  const isAdmin = effectiveRole === 'admin';
   const { currentOrganization } = useOrganization();
   const { toast } = useToast();
   const {
@@ -301,12 +302,14 @@ const Users = () => {
       description={t('users.description')}
       actions={
         <div className="flex flex-wrap items-center gap-2">
+          {isAdmin && (
           <UsersExportButton
             users={users as any}
             userGroupsMap={userGroupsMap}
             getAssignedRoles={getAssignedRoles}
             getAssignedTemplate={getAssignedTemplate}
           />
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
@@ -377,9 +380,9 @@ const Users = () => {
             <DropdownMenuContent align="end" className="w-52 bg-background border border-border shadow-lg z-50">
               <DropdownMenuItem onClick={() => navigate('/investigate-access')} className="cursor-pointer">
                 <Eye className="icon-md mr-2 text-module-access" />
-                {effectiveRole === 'admin' ? t('users.investigateAccess') : t('users.myAccess')}
+                {isAdmin ? t('users.investigateAccess') : t('users.myAccess')}
               </DropdownMenuItem>
-              {effectiveRole === 'admin' && (
+              {isAdmin && (
                 <>
                   <DropdownMenuItem onClick={() => navigate('/manage-sessions')} className="cursor-pointer">
                     <Monitor className="icon-md mr-2 text-module-access" />
@@ -393,6 +396,7 @@ const Users = () => {
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+          {isAdmin && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="sm">
@@ -431,6 +435,7 @@ const Users = () => {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          )}
         </div>
       }
     >
@@ -438,9 +443,9 @@ const Users = () => {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto gap-1">
             <TabsTrigger value="users">{t('users.tabUsers')}</TabsTrigger>
-            {effectiveRole === 'admin' && <TabsTrigger value="roles">{t('users.tabRoles')}</TabsTrigger>}
-            {effectiveRole === 'admin' && <TabsTrigger value="groups">{t('users.tabGroups')}</TabsTrigger>}
-            {effectiveRole === 'admin' && <TabsTrigger value="security-templates">{t('users.tabSecurityTemplates')}</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="roles">{t('users.tabRoles')}</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="groups">{t('users.tabGroups')}</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="security-templates">{t('users.tabSecurityTemplates')}</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="users" className="space-y-6">
@@ -501,13 +506,20 @@ const Users = () => {
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <Select value={user.role} onValueChange={(value) => handleRoleChange(user.id, value)}>
-                        <SelectTrigger className="w-[110px] h-8 text-xs"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="user">{t('users.roleUser')}</SelectItem>
-                          <SelectItem value="admin">{t('users.roleAdmin')}</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      {isAdmin ? (
+                        <Select value={user.role} onValueChange={(value) => handleRoleChange(user.id, value)}>
+                          <SelectTrigger className="w-[110px] h-8 text-xs"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="user">{t('users.roleUser')}</SelectItem>
+                            <SelectItem value="admin">{t('users.roleAdmin')}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Badge variant="secondary" className="text-xs">
+                          {user.role === 'admin' ? t('users.roleAdmin') : t('users.roleUser')}
+                        </Badge>
+                      )}
+                      {isAdmin && (
                       <div className="flex items-center gap-1">
                         <Button variant="ghost" size="icon" className="size-8" onClick={() => { setSelectedUserForEdit(user); setEditDialogOpen(true); }} title={t('users.editUser')}>
                           <Pencil className="icon-md text-module-reports" />
@@ -519,6 +531,7 @@ const Users = () => {
                           <Trash2 className="icon-md text-module-compliance" />
                         </Button>
                       </div>
+                      )}
                     </div>
                   </div>
                 ))
@@ -573,18 +586,24 @@ const Users = () => {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Select 
-                            value={user.role} 
-                            onValueChange={(value) => handleRoleChange(user.id, value)}
-                          >
-                            <SelectTrigger className="w-[120px] h-8 text-xs border-border/50 bg-background hover:bg-muted/50 transition-colors">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="user">{t('users.roleUser')}</SelectItem>
-                              <SelectItem value="admin">{t('users.roleAdmin')}</SelectItem>
-                            </SelectContent>
-                          </Select>
+                          {isAdmin ? (
+                            <Select 
+                              value={user.role} 
+                              onValueChange={(value) => handleRoleChange(user.id, value)}
+                            >
+                              <SelectTrigger className="w-[120px] h-8 text-xs border-border/50 bg-background hover:bg-muted/50 transition-colors">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="user">{t('users.roleUser')}</SelectItem>
+                                <SelectItem value="admin">{t('users.roleAdmin')}</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <Badge variant="secondary" className="text-xs">
+                              {user.role === 'admin' ? t('users.roleAdmin') : t('users.roleUser')}
+                            </Badge>
+                          )}
                         </TableCell>
                         <TableCell>
                           {(() => {
@@ -677,6 +696,7 @@ const Users = () => {
                           })}
                         </TableCell>
                         <TableCell>
+                          {isAdmin ? (
                           <div className="flex items-center gap-1">
                             <Button 
                               variant="ghost" 
@@ -722,6 +742,9 @@ const Users = () => {
                               <Trash2 className="icon-md text-module-compliance" />
                             </Button>
                           </div>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))
@@ -732,7 +755,7 @@ const Users = () => {
         </SmartPanel>
           </TabsContent>
 
-          {effectiveRole === 'admin' && (
+          {isAdmin && (
             <TabsContent value="roles" className="space-y-6">
               <Tabs defaultValue="create-roles" className="space-y-4">
                 <TabsList className="grid w-full grid-cols-2 sm:w-auto sm:inline-flex h-auto gap-1">
@@ -749,13 +772,13 @@ const Users = () => {
             </TabsContent>
           )}
 
-          {effectiveRole === 'admin' && (
+          {isAdmin && (
             <TabsContent value="groups" className="space-y-6">
               <GroupRolesTab />
             </TabsContent>
           )}
 
-          {effectiveRole === 'admin' && (
+          {isAdmin && (
             <TabsContent value="security-templates" className="space-y-6">
               <Tabs defaultValue="create-templates" className="w-full">
                 <TabsList>
