@@ -56,7 +56,7 @@ export class ActionExecutors {
 
       // Step 2: Verify target form exists
       console.log('🔍 STEP 2: Verifying target form exists');
-      const { data: targetForm, error: formError } = await engineDb()
+      const { data: targetForm, error: formError } = await workflowDb()
         .from('forms')
         .select('id, name, status')
         .eq('id', config.targetFormId)
@@ -112,7 +112,7 @@ export class ActionExecutors {
 
       console.log('💾 Creating assignment with data:', JSON.stringify(assignmentData, null, 2));
 
-      const { data: assignment, error: assignmentError } = await engineDb()
+      const { data: assignment, error: assignmentError } = await workflowDb()
         .from('form_assignments')
         .insert(assignmentData)
         .select()
@@ -144,7 +144,7 @@ export class ActionExecutors {
           });
           const delegateIds = expanded.filter((id) => id !== assigneeResult.userId);
           if (delegateIds.length > 0) {
-            const { data: delegateProfiles } = await engineDb()
+            const { data: delegateProfiles } = await workflowDb()
               .from('user_profiles')
               .select('id, email')
               .in('id', delegateIds);
@@ -159,7 +159,7 @@ export class ActionExecutors {
               notes: `Delegated assignment for ${assigneeResult.email} (on leave): ${targetForm.name}`,
             }));
             if (delegateRows.length > 0) {
-              const { error: dErr } = await engineDb().from('form_assignments').insert(delegateRows);
+              const { error: dErr } = await workflowDb().from('form_assignments').insert(delegateRows);
               if (dErr) console.warn('⚠️ Delegate assignment fan-out failed:', dErr.message);
               else console.log(`✅ Fanned out assignment to ${delegateRows.length} delegate(s)`);
             }
@@ -256,7 +256,7 @@ export class ActionExecutors {
       // If no email found but we have submitter ID, look up user profile
       if (!email && context.submitterId) {
         console.log('🔍 Looking up user email from profile');
-        const { data: userProfile, error: profileError } = await engineDb()
+        const { data: userProfile, error: profileError } = await workflowDb()
           .from('user_profiles')
           .select('email')
           .eq('id', context.submitterId)
@@ -285,7 +285,7 @@ export class ActionExecutors {
       console.log('👤 Assigning to specific user:', assignmentConfig.email);
       
       // Try to find user by email
-      const { data: userProfile, error: profileError } = await engineDb()
+      const { data: userProfile, error: profileError } = await workflowDb()
         .from('user_profiles')
         .select('id')
         .eq('email', assignmentConfig.email)
@@ -340,7 +340,7 @@ export class ActionExecutors {
 
       console.log('💾 Creating notification:', JSON.stringify(notificationData, null, 2));
 
-      const { data: notification, error: notificationError } = await engineDb()
+      const { data: notification, error: notificationError } = await workflowDb()
         .from('notifications')
         .insert(notificationData)
         .select()
@@ -372,7 +372,7 @@ export class ActionExecutors {
 
     try {
       // First check if user already has a role assignment
-      const { data: existingAssignment } = await engineDb()
+      const { data: existingAssignment } = await workflowDb()
         .from('user_role_assignments')
         .select('id, role_id')
         .eq('user_id', userId)
@@ -386,7 +386,7 @@ export class ActionExecutors {
         }
 
         // Update to new role
-        const { error: updateError } = await engineDb()
+        const { error: updateError } = await workflowDb()
           .from('user_role_assignments')
           .update({ role_id: roleId, assigned_by: assignedBy })
           .eq('user_id', userId);
@@ -401,7 +401,7 @@ export class ActionExecutors {
       }
 
       // Insert new role assignment
-      const { error: insertError } = await engineDb()
+      const { error: insertError } = await workflowDb()
         .from('user_role_assignments')
         .insert({
           user_id: userId,
@@ -485,7 +485,7 @@ export class ActionExecutors {
         notes: approvalNotes
       });
 
-      const { data, error } = await engineDb()
+      const { data, error } = await workflowDb()
         .from('form_submissions')
         .update({ 
           approval_status: approvalStatus,
@@ -519,7 +519,7 @@ export class ActionExecutors {
             }
           };
 
-          await engineDb()
+          await workflowDb()
             .from('notifications')
             .insert(notificationData);
 
@@ -568,7 +568,7 @@ export class ActionExecutors {
     
     try {
       const config = context.config;
-      const { data, error } = await engineDb()
+      const { data, error } = await workflowDb()
         .from('forms')
         .update({ status: 'approved' })
         .eq('id', config.targetFormId)
@@ -622,7 +622,7 @@ export class ActionExecutors {
         newStatus: config.newStatus
       });
 
-      const { data, error } = await engineDb()
+      const { data, error } = await workflowDb()
         .from('forms')
         .update({ 
           status: config.newStatus,
@@ -722,7 +722,7 @@ export class ActionExecutors {
           });
           const newIds = expanded.filter(id => !baseUserIds.includes(id));
           if (newIds.length > 0) {
-            const { data: delegateProfiles } = await engineDb()
+            const { data: delegateProfiles } = await workflowDb()
               .from('user_profiles')
               .select('id, email')
               .in('id', newIds);
@@ -760,7 +760,7 @@ export class ActionExecutors {
 
               console.log('💾 Creating in-app notification for:', recipient.email);
 
-              const { error: notificationError } = await engineDb()
+              const { error: notificationError } = await workflowDb()
                 .from('notifications')
                 .insert(notificationData);
 
@@ -806,7 +806,7 @@ export class ActionExecutors {
           });
 
           // Call the edge function to send email
-          const { data: emailResult, error: emailError } = await engineDb().functions.invoke('send-template-email', {
+          const { data: emailResult, error: emailError } = await workflowDb().functions.invoke('send-template-email', {
             body: {
               templateId: notificationConfig.emailTemplateId,
               recipients: recipientEmails,
@@ -899,7 +899,7 @@ export class ActionExecutors {
       } else if (recipientConfig.type === 'static' && recipientConfig.emails?.length > 0) {
         // Static emails - look up user IDs for each
         for (const email of recipientConfig.emails) {
-          const { data: userProfile } = await engineDb()
+          const { data: userProfile } = await workflowDb()
             .from('user_profiles')
             .select('id')
             .eq('email', email)
@@ -931,7 +931,7 @@ export class ActionExecutors {
                   // Check if it's an email or a UUID
                   if (userId.includes('@')) {
                     // It's already an email
-                    const { data: userProfile } = await engineDb()
+                    const { data: userProfile } = await workflowDb()
                       .from('user_profiles')
                       .select('id')
                       .eq('email', userId)
@@ -943,7 +943,7 @@ export class ActionExecutors {
                     });
                   } else {
                     // It's a user ID - look up email
-                    const { data: userProfile } = await engineDb()
+                    const { data: userProfile } = await workflowDb()
                       .from('user_profiles')
                       .select('id, email')
                       .eq('id', userId)
@@ -966,7 +966,7 @@ export class ActionExecutors {
               for (const groupId of fieldValue.groups) {
                 if (typeof groupId === 'string' && groupId.length > 0) {
                   // Get group members
-                  const { data: groupMembers } = await engineDb()
+                  const { data: groupMembers } = await workflowDb()
                     .rpc('get_group_members', { _group_id: groupId });
                   
                   if (groupMembers && Array.isArray(groupMembers)) {
@@ -992,7 +992,7 @@ export class ActionExecutors {
             console.log('📧 Extracted emails:', emails);
             
             for (const email of emails) {
-              const { data: userProfile } = await engineDb()
+              const { data: userProfile } = await workflowDb()
                 .from('user_profiles')
                 .select('id')
                 .eq('email', email)
@@ -1017,7 +1017,7 @@ export class ActionExecutors {
           recipients.push(result);
         }
       } else if (recipientType === 'specific_user' && notificationConfig.specificEmail) {
-        const { data: userProfile } = await engineDb()
+        const { data: userProfile } = await workflowDb()
           .from('user_profiles')
           .select('id')
           .eq('email', notificationConfig.specificEmail)
@@ -1040,7 +1040,7 @@ export class ActionExecutors {
 
     // If no email found but we have submitter ID, look up user profile
     if (!email && context.submitterId) {
-      const { data: userProfile } = await engineDb()
+      const { data: userProfile } = await workflowDb()
         .from('user_profiles')
         .select('email')
         .eq('id', context.submitterId)
