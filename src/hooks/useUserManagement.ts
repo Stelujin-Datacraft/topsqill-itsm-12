@@ -562,7 +562,7 @@ export const useUserManagement = () => {
           .insert({
             user_id: createdUserId,
             project_id: currentProject.id,
-            role: userData.role === 'admin' ? 'admin' : 'user',
+            role: userData.role === 'admin' ? 'admin' : 'member',
             assigned_by: userProfile?.id,
           });
         if (membershipError && !/duplicate|unique/i.test(membershipError.message)) {

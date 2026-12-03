@@ -301,7 +301,7 @@ export async function sendWelcomeEmail(
           await supabaseAdmin.from('project_users').insert({
             user_id: userId,
             project_id: requestedProjectId,
-            role: role === 'admin' ? 'admin' : 'user',
+            role: role === 'admin' ? 'admin' : 'member',
             assigned_by: callerId,
           });
         }

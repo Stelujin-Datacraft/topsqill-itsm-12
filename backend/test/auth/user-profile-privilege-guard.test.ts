@@ -54,6 +54,7 @@ test('handleRoleChange refuses non-admin callers', () => {
 test('creating a user also adds them to the current project', () => {
   assert.match(roleChangeHook, /from\('project_users'\)/);
   assert.match(roleChangeHook, /createdUserId && currentProject\?\.id/);
+  assert.match(roleChangeHook, /role: userData.role === 'admin' \? 'admin' : 'member'/);
 });
 
 test('Access Control create and role dropdowns are admin-only', () => {
