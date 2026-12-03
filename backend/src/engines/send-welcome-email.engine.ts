@@ -287,6 +287,29 @@ export async function sendWelcomeEmail(
       console.warn('user_security_parameters insert skipped:', e);
     }
 
+    // Add the user to the admin's current project so first login is not an empty workspace.
+    const requestedProjectId =
+      typeof requestBody.projectId === 'string' ? requestBody.projectId : null;
+    if (requestedProjectId && userId) {
+      try {
+        const { data: project } = await supabaseAdmin
+          .from('projects')
+          .select('id, organization_id')
+          .eq('id', requestedProjectId)
+          .maybeSingle();
+        if (project?.organization_id === organizationId) {
+          await supabaseAdmin.from('project_users').insert({
+            user_id: userId,
+            project_id: requestedProjectId,
+            role: role === 'admin' ? 'admin' : 'user',
+            assigned_by: callerId,
+          });
+        }
+      } catch (e) {
+        console.warn('project_users insert skipped:', e);
+      }
+    }
+
     // Welcome email in background (Nest-safe defer — not EdgeRuntime)
     ctx.defer(
       (async () => {

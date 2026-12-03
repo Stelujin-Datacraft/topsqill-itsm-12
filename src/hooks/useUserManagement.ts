@@ -505,6 +505,7 @@ export const useUserManagement = () => {
           lastName: userData.lastName,
           organizationName: currentOrganization?.name || 'Organization',
           organizationId: currentOrganization?.id,
+          projectId: currentProject?.id,
           role: userData.role,
           nationality: userData.nationality,
           password: userData.password,
@@ -542,10 +543,19 @@ export const useUserManagement = () => {
 
       console.log('User created successfully:', data);
 
-      const createdUserId =
+      let createdUserId =
         data && typeof data === 'object' && 'userId' in data
           ? (data as { userId?: string }).userId
           : undefined;
+      if (!createdUserId) {
+        const { data: createdProfile } = await supabase
+          .from('user_profiles')
+          .select('id')
+          .eq('email', userData.email.toLowerCase())
+          .eq('organization_id', currentOrganization.id)
+          .maybeSingle();
+        createdUserId = createdProfile?.id;
+      }
       if (createdUserId && currentProject?.id) {
         const { error: membershipError } = await supabase
           .from('project_users')

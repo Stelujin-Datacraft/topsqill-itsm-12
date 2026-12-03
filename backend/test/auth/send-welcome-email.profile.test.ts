@@ -48,4 +48,9 @@ test('forces admin caller organization', () => {
   assert.ok(/organization_id/.test(src));
 });
 
+test('adds created users to the requested project', () => {
+  assert.ok(/projectId/.test(src));
+  assert.ok(/from\('project_users'\)/.test(src));
+});
+
 console.log('\nAll send-welcome-email safety tests passed.');

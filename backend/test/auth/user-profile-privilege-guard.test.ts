@@ -71,4 +71,14 @@ test('useAccessibleForms delegates to getVisibleResources', () => {
   assert.doesNotMatch(accessibleForms, /TODO: Check form-specific access matrix/);
 });
 
+const onboardingGate = readFileSync(
+  resolve(process.cwd(), '../src/hooks/useOnboardingGate.ts'),
+  'utf8',
+);
+
+test('onboarding AI Builder shell is admin-only so invited users keep the sidebar', () => {
+  assert.match(onboardingGate, /userProfile\?\.role !== 'admin'/);
+  assert.match(onboardingGate, /must not be trapped in the first-run/);
+});
+
 console.log('\nAll user-profile privilege + access-control E2E guards passed.');
