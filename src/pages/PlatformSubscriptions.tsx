@@ -24,6 +24,7 @@ import {
   LEVEL_LABEL,
   SOURCE_LABEL,
   activeModuleCount,
+  activeSolutionCount,
   auditToCsv,
   describeAudit,
   filterOrgs,
@@ -32,10 +33,14 @@ import {
   paginate,
   summarizeOrgs,
   type AuditRow,
+  type CatalogSolutionRow,
   type EntitlementRow,
+  type OrgSolutionSummary,
   type OrgSummary,
   type PlatformOverview,
   type PlatformPlanRow,
+  type ProjectRow,
+  type SolutionGrantRow,
 } from '@/lib/entitlements/console';
 import { MODULES, type AccessLevel, type ModuleKey } from '@/lib/entitlements/modules';
 
@@ -333,6 +338,251 @@ function RemoveModuleDialog({
   );
 }
 
+interface CatalogCandidate {
+  id: string;
+  name: string;
+  description: string | null;
+  color: string;
+  organization_id: string;
+  organization_name: string;
+  project_id: string;
+  project_name: string;
+  form_count: number;
+  is_catalog: boolean;
+}
+
+function GrantSolutionDialog({
+  org,
+  catalog,
+  grant,
+  projects,
+  onClose,
+  onSaved,
+}: {
+  org: OrgSummary;
+  catalog: CatalogSolutionRow;
+  grant?: SolutionGrantRow;
+  projects: ProjectRow[];
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const orgProjects = projects.filter((project) => project.organization_id === org.id);
+  const [source, setSource] = useState(grant && grant.source !== 'legacy' ? grant.source : 'manual');
+  const [status, setStatus] = useState(grant?.status || 'active');
+  const [endsAt, setEndsAt] = useState(dateInput(grant?.ends_at));
+  const [graceDays, setGraceDays] = useState(String(grant?.grace_days ?? 14));
+  const [projectId, setProjectId] = useState(grant?.project_id || orgProjects[0]?.id || '');
+  const [reason, setReason] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const save = async () => {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const result = await call<{ formsCopied?: number; formsReused?: number }>(
+        `/platform/orgs/${org.id}/solutions/${catalog.id}`,
+        'PUT',
+        {
+          source,
+          status,
+          endsAt: endsAt ? new Date(`${endsAt}T23:59:59`).toISOString() : null,
+          graceDays: Number(graceDays),
+          projectId: projectId || null,
+          reason,
+        },
+      );
+      const copied = result.formsCopied ?? 0;
+      const reused = result.formsReused ?? 0;
+      toast.success(
+        copied || reused
+          ? `${catalog.name} granted to ${org.name} (${copied} form${copied === 1 ? '' : 's'} copied${reused ? `, ${reused} already in the project` : ''})`
+          : `${catalog.name} granted to ${org.name}`,
+      );
+      onSaved();
+    } catch (err) {
+      setSaveError(errorText(err));
+      toast.error(errorText(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{grant ? `Update ${catalog.name}` : `Grant ${catalog.name}`}</DialogTitle>
+          <DialogDescription>
+            Copies the inbuilt forms into {org.name} so that organisation can start using them. Records stay in the organisation if you later revoke access.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          {orgProjects.length === 0 && !grant?.installed_solution_id && (
+            <p className="text-sm text-destructive">This organisation has no project. Create one before granting a solution.</p>
+          )}
+          {orgProjects.length > 1 && !grant?.installed_solution_id && (
+            <div className="space-y-1.5">
+              <Label>Project</Label>
+              <Select value={projectId} onValueChange={setProjectId}>
+                <SelectTrigger><SelectValue placeholder="Select a project" /></SelectTrigger>
+                <SelectContent>
+                  {orgProjects.map((project) => (
+                    <SelectItem key={project.id} value={project.id}>{project.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Source</Label>
+              <Select value={source} onValueChange={setSource}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="manual">Manual grant</SelectItem>
+                  <SelectItem value="add_on">Add-on</SelectItem>
+                  <SelectItem value="trial">Trial</SelectItem>
+                  <SelectItem value="plan">Plan</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Status</Label>
+              <Select value={status} onValueChange={setStatus}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="suspended">Suspended (read-only)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Ends on (blank = no end)</Label>
+              <Input type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Grace days</Label>
+              <Input type="number" min={0} max={365} value={graceDays} onChange={(e) => setGraceDays(e.target.value)} />
+            </div>
+          </div>
+          <ReasonField value={reason} onChange={setReason} />
+        </div>
+        <SaveError message={saveError} />
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={save} disabled={saving || reason.trim().length < 3 || (!grant?.installed_solution_id && (orgProjects.length === 0 || (orgProjects.length > 0 && !projectId)))}>
+            {grant ? 'Save' : 'Grant solution'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function RemoveSolutionDialog({
+  org,
+  catalog,
+  onClose,
+  onSaved,
+}: {
+  org: OrgSummary;
+  catalog: CatalogSolutionRow;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [reason, setReason] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const remove = async () => {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await call(`/platform/orgs/${org.id}/solutions/${catalog.id}?reason=${encodeURIComponent(reason)}`, 'DELETE');
+      toast.success(`${catalog.name} revoked from ${org.name}`);
+      onSaved();
+    } catch (err) {
+      setSaveError(errorText(err));
+      toast.error(errorText(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Revoke {catalog.name}?</DialogTitle>
+          <DialogDescription>
+            {org.name} loses the inbuilt forms from this solution. Existing records stay in the organisation; the solution is hidden until you grant it again.
+          </DialogDescription>
+        </DialogHeader>
+        <ReasonField value={reason} onChange={setReason} />
+        <SaveError message={saveError} />
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="destructive" onClick={remove} disabled={saving || reason.trim().length < 3}>Revoke</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CatalogPublishDialog({
+  candidate,
+  onClose,
+  onSaved,
+}: {
+  candidate: CatalogCandidate;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [reason, setReason] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const publish = !candidate.is_catalog;
+  const save = async () => {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await call(`/platform/solutions/${candidate.id}/catalog`, 'PUT', { isCatalog: publish, reason });
+      toast.success(publish ? `${candidate.name} is now a catalog solution` : `${candidate.name} unpublished from the catalog`);
+      onSaved();
+    } catch (err) {
+      setSaveError(errorText(err));
+      toast.error(errorText(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{publish ? `Publish ${candidate.name}?` : `Unpublish ${candidate.name}?`}</DialogTitle>
+          <DialogDescription>
+            {publish
+              ? candidate.form_count === 0
+                ? 'Add at least one form to this solution before publishing it.'
+                : `Platform admins will be able to grant this solution's ${candidate.form_count} form(s) to other organisations.`
+              : 'Organisations that already have a grant keep it. Unpublish only if you do not want new grants.'}
+          </DialogDescription>
+        </DialogHeader>
+        <ReasonField value={reason} onChange={setReason} />
+        <SaveError message={saveError} />
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={save} disabled={saving || reason.trim().length < 3 || (publish && candidate.form_count === 0)}>
+            {publish ? 'Publish' : 'Unpublish'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function PlanEditor({
   plan,
   onClose,
@@ -529,12 +779,16 @@ function OrgSettings({
   onChangePlan,
   onEditModule,
   onRemoveModule,
+  onEditSolution,
+  onRemoveSolution,
   onShowAudit,
 }: {
   org: OrgSummary;
   onChangePlan: () => void;
   onEditModule: (module: ModuleKey, entitlement?: EntitlementRow) => void;
   onRemoveModule: (module: ModuleKey) => void;
+  onEditSolution: (row: OrgSolutionSummary) => void;
+  onRemoveSolution: (row: OrgSolutionSummary) => void;
   onShowAudit: () => void;
 }) {
   const attention = orgAttention(org);
@@ -617,6 +871,46 @@ function OrgSettings({
           </Card>
         ))}
       </div>
+
+      <div className="space-y-2">
+        <h3 className="text-sm font-semibold">Solutions</h3>
+        <p className="text-xs text-muted-foreground">
+          Grant an inbuilt solution and this organisation receives its forms, the same way Archer applications are licensed.
+        </p>
+        {(org.solutions || []).length === 0 && (
+          <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
+            No catalog solutions yet. Publish a solution on the Catalog tab, then grant it here.
+          </p>
+        )}
+        {(org.solutions || []).map((row) => (
+          <Card key={row.catalog.id}>
+            <CardContent className="flex flex-wrap items-center gap-3 p-3">
+              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${LEVEL_DOT[row.level]}`} />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{row.catalog.name}</span>
+                  <Badge variant={LEVEL_VARIANT[row.level]}>{LEVEL_LABEL[row.level]}</Badge>
+                </div>
+                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
+                  <span>{row.grant ? SOURCE_LABEL[row.grant.source] || row.grant.source : 'Not granted'}</span>
+                  {row.grant && <span>Ends {showDate(row.grant.ends_at)}</span>}
+                  {row.catalog.description && <span className="line-clamp-1">{row.catalog.description}</span>}
+                </div>
+              </div>
+              <div className="flex gap-1">
+                <Button size="sm" variant="outline" onClick={() => onEditSolution(row)}>
+                  {row.grant ? <><Pencil className="me-1.5 h-3.5 w-3.5" /> Edit</> : <><Plus className="me-1.5 h-3.5 w-3.5" /> Grant</>}
+                </Button>
+                {row.grant && (
+                  <Button size="icon" variant="ghost" aria-label={`Revoke ${row.catalog.name}`} onClick={() => onRemoveSolution(row)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }
@@ -632,7 +926,10 @@ const PlatformSubscriptions = () => {
   const [planFor, setPlanFor] = useState<OrgSummary | null>(null);
   const [moduleFor, setModuleFor] = useState<{ org: OrgSummary; module: ModuleKey; entitlement?: EntitlementRow } | null>(null);
   const [removeFor, setRemoveFor] = useState<{ org: OrgSummary; module: ModuleKey } | null>(null);
+  const [solutionFor, setSolutionFor] = useState<{ org: OrgSummary; row: OrgSolutionSummary } | null>(null);
+  const [removeSolutionFor, setRemoveSolutionFor] = useState<{ org: OrgSummary; row: OrgSolutionSummary } | null>(null);
   const [editingPlan, setEditingPlan] = useState<PlatformPlanRow | null | 'new'>(null);
+  const [catalogToggle, setCatalogToggle] = useState<CatalogCandidate | null>(null);
   const [auditOrg, setAuditOrg] = useState('all');
   const [tab, setTab] = useState('orgs');
 
@@ -646,11 +943,18 @@ const PlatformSubscriptions = () => {
     enabled: isPlatformAdmin,
     queryFn: () => call<AuditRow[]>(`/platform/audit?limit=500${auditOrg === 'all' ? '' : `&orgId=${auditOrg}`}`, 'GET'),
   });
+  const catalog = useQuery({
+    queryKey: ['platform', 'solutions'],
+    enabled: isPlatformAdmin,
+    queryFn: () => call<CatalogCandidate[]>('/platform/solutions', 'GET'),
+  });
 
   const refresh = () => {
     setPlanFor(null);
     setModuleFor(null);
     setRemoveFor(null);
+    setSolutionFor(null);
+    setRemoveSolutionFor(null);
     setEditingPlan(null);
     void queryClient.invalidateQueries({ queryKey: ['platform'] });
     void queryClient.invalidateQueries({ queryKey: ENTITLEMENTS_QUERY_KEY });
@@ -685,7 +989,7 @@ const PlatformSubscriptions = () => {
   }
 
   return (
-    <DashboardLayout title="Subscriptions" description="Plans, paid modules and limits for every organisation. Every change is audited.">
+    <DashboardLayout title="Subscriptions" description="Plans, paid modules, catalog solutions and limits for every organisation. Every change is audited.">
       {overview.error && (
         <Card className="mb-4"><CardContent className="p-4 text-sm text-destructive">{(overview.error as Error).message}</CardContent></Card>
       )}
@@ -693,6 +997,7 @@ const PlatformSubscriptions = () => {
         <TabsList>
           <TabsTrigger value="orgs">Organisations</TabsTrigger>
           <TabsTrigger value="plans">Plans</TabsTrigger>
+          <TabsTrigger value="catalog">Catalog</TabsTrigger>
           <TabsTrigger value="audit">Audit log</TabsTrigger>
         </TabsList>
 
@@ -739,13 +1044,14 @@ const PlatformSubscriptions = () => {
                     <TableHead>Status</TableHead>
                     <TableHead className="hidden md:table-cell">Paid until</TableHead>
                     <TableHead className="hidden lg:table-cell">Modules</TableHead>
+                    <TableHead className="hidden xl:table-cell">Solutions</TableHead>
                     <TableHead className="w-8" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pageOfOrgs.rows.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">No organisations match these filters.</TableCell>
+                      <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">No organisations match these filters.</TableCell>
                     </TableRow>
                   )}
                   {pageOfOrgs.rows.map((org) => {
@@ -778,6 +1084,9 @@ const PlatformSubscriptions = () => {
                               ))}
                             </div>
                           </div>
+                        </TableCell>
+                        <TableCell className="hidden xl:table-cell">
+                          <span className="text-sm tabular-nums">{activeSolutionCount(org)} / {(org.solutions || []).length}</span>
                         </TableCell>
                         <TableCell><ChevronRight className="h-4 w-4 text-muted-foreground" /></TableCell>
                       </TableRow>
@@ -824,6 +1133,60 @@ const PlatformSubscriptions = () => {
               </CardContent>
             </Card>
           ))}
+        </TabsContent>
+
+        <TabsContent value="catalog" className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Publish a solution as catalog to make its forms grantable from an organisation&apos;s subscription, the same way Archer applications are licensed.
+          </p>
+          <Card>
+            {catalog.isLoading ? (
+              <LoadingScreen message="Loading solutions…" />
+            ) : catalog.error ? (
+              <CardContent className="p-4 text-sm text-destructive">{(catalog.error as Error).message}</CardContent>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Solution</TableHead>
+                    <TableHead>Organisation</TableHead>
+                    <TableHead>Project</TableHead>
+                    <TableHead>Forms</TableHead>
+                    <TableHead>Catalog</TableHead>
+                    <TableHead className="w-40" />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {(catalog.data || []).length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                        Create a solution and add forms to it, then publish it here.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {(catalog.data || []).map((row) => (
+                    <TableRow key={row.id}>
+                      <TableCell>
+                        <div className="font-medium">{row.name}</div>
+                        {row.description && <div className="text-xs text-muted-foreground line-clamp-1">{row.description}</div>}
+                      </TableCell>
+                      <TableCell>{row.organization_name}</TableCell>
+                      <TableCell>{row.project_name}</TableCell>
+                      <TableCell className="tabular-nums">{row.form_count}</TableCell>
+                      <TableCell>
+                        {row.is_catalog ? <Badge>Published</Badge> : <Badge variant="outline">Not published</Badge>}
+                      </TableCell>
+                      <TableCell>
+                        <Button size="sm" variant={row.is_catalog ? 'outline' : 'default'} onClick={() => setCatalogToggle(row)}>
+                          {row.is_catalog ? 'Unpublish' : 'Publish'}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </Card>
         </TabsContent>
 
         <TabsContent value="audit" className="space-y-3">
@@ -874,6 +1237,8 @@ const PlatformSubscriptions = () => {
               onChangePlan={() => setPlanFor(selectedOrg)}
               onEditModule={(module, entitlement) => setModuleFor({ org: selectedOrg, module, entitlement })}
               onRemoveModule={(module) => setRemoveFor({ org: selectedOrg, module })}
+              onEditSolution={(row) => setSolutionFor({ org: selectedOrg, row })}
+              onRemoveSolution={(row) => setRemoveSolutionFor({ org: selectedOrg, row })}
               onShowAudit={() => { setAuditOrg(selectedOrg.id); setSelectedOrgId(null); setTab('audit'); }}
             />
           )}
@@ -885,6 +1250,34 @@ const PlatformSubscriptions = () => {
         <ModuleDialog org={moduleFor.org} module={moduleFor.module} entitlement={moduleFor.entitlement} onClose={() => setModuleFor(null)} onSaved={refresh} />
       )}
       {removeFor && <RemoveModuleDialog org={removeFor.org} module={removeFor.module} onClose={() => setRemoveFor(null)} onSaved={refresh} />}
+      {solutionFor && (
+        <GrantSolutionDialog
+          org={solutionFor.org}
+          catalog={solutionFor.row.catalog}
+          grant={solutionFor.row.grant}
+          projects={overview.data?.projects || []}
+          onClose={() => setSolutionFor(null)}
+          onSaved={refresh}
+        />
+      )}
+      {removeSolutionFor && (
+        <RemoveSolutionDialog
+          org={removeSolutionFor.org}
+          catalog={removeSolutionFor.row.catalog}
+          onClose={() => setRemoveSolutionFor(null)}
+          onSaved={refresh}
+        />
+      )}
+      {catalogToggle && (
+        <CatalogPublishDialog
+          candidate={catalogToggle}
+          onClose={() => setCatalogToggle(null)}
+          onSaved={() => {
+            setCatalogToggle(null);
+            void queryClient.invalidateQueries({ queryKey: ['platform'] });
+          }}
+        />
+      )}
       {editingPlan && <PlanEditor plan={editingPlan === 'new' ? null : editingPlan} onClose={() => setEditingPlan(null)} onSaved={refresh} />}
     </DashboardLayout>
   );

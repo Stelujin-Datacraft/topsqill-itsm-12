@@ -14,6 +14,7 @@ import {
 } from '@/lib/entitlements/modules';
 import {
   activeModuleCount,
+  activeSolutionCount,
   auditToCsv,
   describeAudit,
   filterOrgs,
@@ -78,6 +79,30 @@ const [acme] = summarizeOrgs(overview, now);
 assert.equal(acme.planName, 'Starter');
 assert.deepEqual(acme.modules.map((m) => [m.key, m.level]), [['ai-builder', 'none'], ['asset-discovery', 'full']]);
 assert.deepEqual(acme.modules[1].usage, { discovery_jobs: 3 });
+assert.deepEqual(acme.solutions, []);
+assert.equal(activeSolutionCount(acme), 0);
+
+const withSolutions: PlatformOverview = {
+  ...overview,
+  catalogSolutions: [{ id: 'sol-grc', name: 'GRC', description: null, color: 'teal', organization_id: 'vendor', project_id: 'p1', is_catalog: true }],
+  solutionGrants: [
+    {
+      organization_id: 'org-1',
+      catalog_solution_id: 'sol-grc',
+      catalog_name: 'GRC',
+      installed_solution_id: 's-installed',
+      project_id: 'p2',
+      source: 'manual',
+      status: 'active',
+      starts_at: '2026-01-01T00:00:00Z',
+      ends_at: null,
+      grace_days: 14,
+    },
+  ],
+};
+const [acmeGranted] = summarizeOrgs(withSolutions, now);
+assert.equal(acmeGranted.solutions[0].level, 'full');
+assert.equal(activeSolutionCount(acmeGranted), 1);
 
 const audit: AuditRow[] = [
   { id: 1, occurred_at: '2026-11-02T08:00:00Z', organization_id: 'org-1', actor_id: 'u1', actor_source: 'console', action: 'org_entitlements.insert', module_key: 'asset-discovery', reason: 'Invoice, "Q4"', before_state: null, after_state: { status: 'active' } },
@@ -88,6 +113,23 @@ assert.ok(csv[1].includes('"Invoice, ""Q4"""'), 'commas and quotes are escaped')
 assert.ok(csv[1].includes('Acme'));
 assert.equal(describeAudit(audit[0]), 'Asset Discovery added');
 assert.equal(describeAudit({ ...audit[0], action: 'access_denied' }), 'Access denied to Asset Discovery');
+assert.equal(
+  describeAudit({
+    ...audit[0],
+    action: 'org_solution_grants.insert',
+    module_key: null,
+    after_state: { catalog_name: 'GRC' },
+  }),
+  'GRC granted',
+);
+assert.equal(
+  describeAudit({
+    ...audit[0],
+    action: 'solutions.catalog',
+    after_state: { name: 'GRC', is_catalog: true },
+  }),
+  'GRC published as catalog',
+);
 
 console.log('entitlements tests passed');
 

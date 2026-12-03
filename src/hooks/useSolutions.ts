@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { backend } from '@/services/api';
 import { useProject } from '@/contexts/ProjectContext';
+import { useEntitlements } from '@/hooks/useEntitlements';
 import {
   applyFormMove,
   planFormMove,
@@ -8,6 +9,7 @@ import {
   type Solution,
   type SolutionFormLink,
 } from '@/lib/solutions/solutionBoard';
+import { isInstalledSolution, visibleSolutions } from '@/lib/solutions/solutionAccess';
 
 export interface SolutionInput {
   name: string;
@@ -33,6 +35,7 @@ function errorMessage(error: unknown, fallback: string): string {
 
 export function useSolutions() {
   const { currentProject } = useProject();
+  const { solutionGrants, solutionGrantsEnforced } = useEntitlements();
   const projectId = currentProject?.id;
   const organizationId = currentProject?.organization_id;
   const [solutions, setSolutions] = useState<Solution[]>([]);
@@ -83,7 +86,11 @@ export function useSolutions() {
     void reload();
   }, [reload]);
 
-  const formSolutionIds = useMemo(() => solutionIdByForm(solutions, links), [solutions, links]);
+  const grantedSolutions = useMemo(
+    () => visibleSolutions(solutions, solutionGrants, solutionGrantsEnforced),
+    [solutions, solutionGrants, solutionGrantsEnforced],
+  );
+  const formSolutionIds = useMemo(() => solutionIdByForm(grantedSolutions, links), [grantedSolutions, links]);
 
   const createSolution = useCallback(async (input: SolutionInput): Promise<Solution> => {
     if (!projectId || !organizationId) throw new Error('Select a project first.');
@@ -119,11 +126,15 @@ export function useSolutions() {
   }, []);
 
   const deleteSolution = useCallback(async (id: string) => {
+    const target = solutions.find((solution) => solution.id === id);
+    if (target && isInstalledSolution(target)) {
+      throw new Error('This solution was granted from Subscriptions. Revoke it there instead of deleting it.');
+    }
     const { error: deleteError } = await backend.from('solutions').delete().eq('id', id);
     if (deleteError) throw new Error(errorMessage(deleteError, 'Could not delete the solution.'));
     setSolutions((prev) => prev.filter((solution) => solution.id !== id));
     setLinks((prev) => prev.filter((link) => link.solution_id !== id));
-  }, []);
+  }, [solutions]);
 
   /** Puts a form in a solution (moving it out of any other), or in none when `toSolutionId` is null. */
   const moveForm = useCallback(async (formId: string, toSolutionId: string | null) => {
@@ -167,7 +178,7 @@ export function useSolutions() {
   }, [moveForm, reload]);
 
   return {
-    solutions,
+    solutions: grantedSolutions,
     links,
     formSolutionIds,
     loading,

@@ -3,11 +3,12 @@ import { EntitlementsController, PlatformController } from './entitlements.contr
 import { EntitlementsService } from './entitlements.service';
 import { ModuleEntitlementGuard } from './module-entitlement.guard';
 import { PlatformAdminGuard } from './platform-admin.guard';
+import { SolutionGrantsService } from './solution-grants.service';
 
 @Global()
 @Module({
-  providers: [EntitlementsService, ModuleEntitlementGuard, PlatformAdminGuard],
+  providers: [EntitlementsService, SolutionGrantsService, ModuleEntitlementGuard, PlatformAdminGuard],
   controllers: [EntitlementsController, PlatformController],
-  exports: [EntitlementsService, ModuleEntitlementGuard],
+  exports: [EntitlementsService, SolutionGrantsService, ModuleEntitlementGuard],
 })
 export class EntitlementsModule {}
