@@ -837,7 +837,7 @@ function StatCard({
   onClick?: () => void;
 }) {
   const content = (
-    <CardContent className="flex items-center gap-3 p-4">
+    <CardContent className="flex items-center gap-3 p-4 pt-4">
       <span className={`flex h-9 w-9 items-center justify-center rounded-md ${tone === 'warning' && value > 0 ? 'bg-amber-500/15 text-amber-600' : 'bg-primary/10 text-primary'}`}>
         <Icon className="h-4 w-4" />
       </span>
@@ -890,7 +890,7 @@ function OrgSettings({
       )}
 
       <Card>
-        <CardContent className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-4">
+        <CardContent className="grid grid-cols-2 gap-4 p-4 pt-4 sm:grid-cols-4">
           <div>
             <div className="text-xs text-muted-foreground">Plan</div>
             <div className="font-medium">{org.planName}</div>
@@ -1207,7 +1207,7 @@ const PlatformSubscriptions = () => {
           <Button onClick={() => setEditingPlan('new')}><Plus className="me-1.5 h-4 w-4" /> New plan</Button>
           {(overview.data?.plans || []).map((plan) => (
             <Card key={plan.key}>
-              <CardContent className="flex flex-wrap items-start justify-between gap-3 p-4">
+              <CardContent className="flex flex-wrap items-start justify-between gap-3 p-4 pt-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold">{plan.name}</h3>

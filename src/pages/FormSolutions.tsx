@@ -209,7 +209,7 @@ const Solutions = () => {
           onClick={() => navigate(`/form-solutions/${solution!.id}`)}
         >
           <div className={cn('h-1.5', solutionColor(solution!.color).dot)} />
-          <CardContent className="space-y-3 p-4">
+          <CardContent className="space-y-3 p-4 pt-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <h3 className="truncate text-lg font-semibold">{solution!.name}</h3>
