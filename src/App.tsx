@@ -110,6 +110,7 @@ const FormBuilder = lazyWithRetry(() => import("./pages/FormBuilder"));
 const FormEdit = lazyWithRetry(() => import("./pages/FormEdit"));
 const FormSolutions = lazyWithRetry(() => import("./pages/FormSolutions"));
 const PlatformSubscriptions = lazyWithRetry(() => import("./pages/PlatformSubscriptions"));
+const OrgBilling = lazyWithRetry(() => import("./pages/OrgBilling"));
 const FormSolutionDetail = lazyWithRetry(() => import("./pages/FormSolutionDetail"));
 const FormView = lazyWithRetry(() => import("./pages/FormView"));
 const FormSubmission = lazyWithRetry(() => import("./pages/FormSubmission"));
@@ -496,6 +497,7 @@ const App = () => (
                         } />
                         <Route path="/api-docs" element={<ApiDocs />} />
                         <Route path="/it-assets" element={<ITAssets />} />
+                        <Route path="/billing" element={<OrgBilling />} />
                         <Route path="/platform/subscriptions" element={<PlatformSubscriptions />} />
                         <Route path="/project-performance" element={<ProjectPerformance />} />
                       </Route>

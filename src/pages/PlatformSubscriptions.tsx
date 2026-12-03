@@ -80,6 +80,88 @@ function SaveError({ message }: { message: string | null }) {
 
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
+interface AccessRequestRow {
+  id: string;
+  organization_id: string;
+  kind: 'module' | 'solution' | 'plan';
+  module_key: string | null;
+  catalog_solution_id: string | null;
+  plan_key: string | null;
+  action: 'trial' | 'subscribe';
+  status: string;
+  message: string;
+  requested_by: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_note: string;
+  created_at: string;
+}
+
+function requestSubject(row: AccessRequestRow, overview?: PlatformOverview | null) {
+  if (row.kind === 'module') return MODULES[row.module_key as ModuleKey]?.name || row.module_key || 'Module';
+  if (row.kind === 'plan') return overview?.plans.find((plan) => plan.key === row.plan_key)?.name || row.plan_key || 'Plan';
+  return overview?.catalogSolutions?.find((item) => item.id === row.catalog_solution_id)?.name || 'Solution';
+}
+
+function ReviewRequestDialog({
+  request,
+  decision,
+  orgName,
+  subject,
+  onClose,
+  onSaved,
+}: {
+  request: AccessRequestRow;
+  decision: 'approved' | 'rejected';
+  orgName: string;
+  subject: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [reason, setReason] = useState(decision === 'approved' ? 'Approved from Subscriptions' : '');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const missing = reason.trim().length < 3;
+
+  const save = async () => {
+    if (missing) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await call(`/platform/requests/${request.id}/${decision === 'approved' ? 'approve' : 'reject'}`, 'POST', { note: reason });
+      toast.success(decision === 'approved' ? `${subject} granted to ${orgName}` : `Request for ${subject} declined`);
+      onSaved();
+    } catch (err) {
+      setSaveError(errorText(err));
+      toast.error(errorText(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{decision === 'approved' ? `Grant ${subject}?` : `Decline ${subject}?`}</DialogTitle>
+          <DialogDescription>
+            {orgName} asked to {request.action === 'trial' ? 'trial' : 'subscribe to'} {subject}.
+            {request.message ? ` Note from the organisation: ${request.message}` : ''}
+          </DialogDescription>
+        </DialogHeader>
+        <ReasonField value={reason} onChange={setReason} />
+        <SaveError message={saveError} />
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button variant={decision === 'rejected' ? 'destructive' : 'default'} onClick={save} disabled={saving || missing}>
+            {decision === 'approved' ? 'Grant' : 'Decline'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function PlanDialog({
   org,
   plans,
@@ -932,6 +1014,8 @@ const PlatformSubscriptions = () => {
   const [catalogToggle, setCatalogToggle] = useState<CatalogCandidate | null>(null);
   const [auditOrg, setAuditOrg] = useState('all');
   const [tab, setTab] = useState('orgs');
+  const [reviewFor, setReviewFor] = useState<{ request: AccessRequestRow; decision: 'approved' | 'rejected' } | null>(null);
+  const [requestStatus, setRequestStatus] = useState('pending');
 
   const overview = useQuery({
     queryKey: ['platform', 'overview'],
@@ -948,6 +1032,11 @@ const PlatformSubscriptions = () => {
     enabled: isPlatformAdmin,
     queryFn: () => call<CatalogCandidate[]>('/platform/solutions', 'GET'),
   });
+  const accessRequests = useQuery({
+    queryKey: ['platform', 'requests'],
+    enabled: isPlatformAdmin,
+    queryFn: () => call<AccessRequestRow[]>('/platform/requests', 'GET'),
+  });
 
   const refresh = () => {
     setPlanFor(null);
@@ -956,6 +1045,7 @@ const PlatformSubscriptions = () => {
     setSolutionFor(null);
     setRemoveSolutionFor(null);
     setEditingPlan(null);
+    setReviewFor(null);
     void queryClient.invalidateQueries({ queryKey: ['platform'] });
     void queryClient.invalidateQueries({ queryKey: ENTITLEMENTS_QUERY_KEY });
   };
@@ -968,6 +1058,8 @@ const PlatformSubscriptions = () => {
   );
   const pageOfOrgs = paginate(filteredOrgs, page, PAGE_SIZE);
   const selectedOrg = orgs.find((org) => org.id === selectedOrgId) || null;
+  const pendingRequestCount = (accessRequests.data || []).filter((row) => row.status === 'pending').length;
+  const visibleRequests = (accessRequests.data || []).filter((row) => requestStatus === 'all' || row.status === requestStatus);
 
   const exportAudit = () => {
     const csv = auditToCsv(audit.data || [], orgNames);
@@ -998,6 +1090,7 @@ const PlatformSubscriptions = () => {
           <TabsTrigger value="orgs">Organisations</TabsTrigger>
           <TabsTrigger value="plans">Plans</TabsTrigger>
           <TabsTrigger value="catalog">Catalog</TabsTrigger>
+          <TabsTrigger value="requests">Requests{pendingRequestCount ? ` (${pendingRequestCount})` : ''}</TabsTrigger>
           <TabsTrigger value="audit">Audit log</TabsTrigger>
         </TabsList>
 
@@ -1189,6 +1282,79 @@ const PlatformSubscriptions = () => {
           </Card>
         </TabsContent>
 
+        <TabsContent value="requests" className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Organisation administrators start a 14-day trial themselves. Paid access waits here until you grant or decline it. Card payment is not connected yet.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={requestStatus} onValueChange={setRequestStatus}>
+              <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="cancelled">Cancelled</SelectItem>
+                <SelectItem value="all">All</SelectItem>
+              </SelectContent>
+            </Select>
+            <span className="text-sm text-muted-foreground">{visibleRequests.length} request(s)</span>
+          </div>
+          <Card>
+            {accessRequests.isLoading ? (
+              <LoadingScreen message="Loading requests…" />
+            ) : accessRequests.error ? (
+              <CardContent className="p-4 text-sm text-destructive">{(accessRequests.error as Error).message}</CardContent>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Organisation</TableHead>
+                    <TableHead>Item</TableHead>
+                    <TableHead>Action</TableHead>
+                    <TableHead>Asked</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="w-40" />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {visibleRequests.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                        {requestStatus === 'pending' ? 'No pending requests.' : 'No requests match this filter.'}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {visibleRequests.map((row) => {
+                    const subject = requestSubject(row, overview.data);
+                    return (
+                      <TableRow key={row.id}>
+                        <TableCell>
+                          <div className="font-medium">{orgNames[row.organization_id] || row.organization_id}</div>
+                          {row.message && <div className="text-xs text-muted-foreground line-clamp-2">{row.message}</div>}
+                        </TableCell>
+                        <TableCell>{subject}</TableCell>
+                        <TableCell className="capitalize">{row.action}</TableCell>
+                        <TableCell className="whitespace-nowrap text-sm">{format(new Date(row.created_at), 'd MMM yyyy')}</TableCell>
+                        <TableCell>
+                          <Badge variant={row.status === 'approved' ? 'default' : row.status === 'pending' ? 'secondary' : 'outline'}>{row.status}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          {row.status === 'pending' && (
+                            <div className="flex gap-1">
+                              <Button size="sm" onClick={() => setReviewFor({ request: row, decision: 'approved' })}>Grant</Button>
+                              <Button size="sm" variant="outline" onClick={() => setReviewFor({ request: row, decision: 'rejected' })}>Decline</Button>
+                            </div>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            )}
+          </Card>
+        </TabsContent>
+
         <TabsContent value="audit" className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <Select value={auditOrg} onValueChange={setAuditOrg}>
@@ -1279,6 +1445,16 @@ const PlatformSubscriptions = () => {
         />
       )}
       {editingPlan && <PlanEditor plan={editingPlan === 'new' ? null : editingPlan} onClose={() => setEditingPlan(null)} onSaved={refresh} />}
+      {reviewFor && (
+        <ReviewRequestDialog
+          request={reviewFor.request}
+          decision={reviewFor.decision}
+          orgName={orgNames[reviewFor.request.organization_id] || reviewFor.request.organization_id}
+          subject={requestSubject(reviewFor.request, overview.data)}
+          onClose={() => setReviewFor(null)}
+          onSaved={refresh}
+        />
+      )}
     </DashboardLayout>
   );
 };

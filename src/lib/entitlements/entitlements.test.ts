@@ -12,6 +12,7 @@ import {
   openSnapshot,
   usageLines,
 } from '@/lib/entitlements/modules';
+import { hadTrialFromRows, offerFor, trialEndsAt, TRIAL_DAYS } from '@/lib/entitlements/billing';
 import {
   activeModuleCount,
   activeSolutionCount,
@@ -34,6 +35,7 @@ assert.equal(moduleForPath('/promotional-transfer/new'), 'promotional-transfer')
 assert.equal(moduleForPath('/report-view/1'), null, '/re must not match /report-view');
 assert.equal(moduleForPath('/visual'), null);
 assert.equal(moduleForPath('/it-assets'), null, 'IT assets stays core; only discovery tabs are paid');
+assert.equal(moduleForPath('/billing'), null, 'Billing is available to every organisation');
 assert.ok(ASSET_DISCOVERY_TABS.includes('topology'));
 
 assert.ok(canUse('full') && canUse('grace') && !canUse('read_only') && !canUse('none'));
@@ -130,6 +132,15 @@ assert.equal(
   }),
   'GRC published as catalog',
 );
+assert.equal(
+  describeAudit({
+    ...audit[0],
+    action: 'org_access_requests.insert',
+    module_key: 'ai-builder',
+    after_state: { kind: 'module', action: 'subscribe', status: 'pending' },
+  }),
+  'AI Builder request pending',
+);
 
 console.log('entitlements tests passed');
 
@@ -154,4 +165,41 @@ console.log('entitlements tests passed');
   assert.deepEqual(paginate([1, 2, 3], 9, 2), { rows: [3], page: 2, pages: 2 }, 'page is clamped after filtering');
   assert.deepEqual(paginate([], 1, 20), { rows: [], page: 1, pages: 1 });
   console.log('organisation list helpers passed');
+}
+
+{
+  assert.equal(TRIAL_DAYS, 14);
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'none', source: null, pending: false, hadTrial: false }),
+    { canTrial: true, canRequest: true, state: 'none' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'none', source: null, pending: false, hadTrial: true }),
+    { canTrial: false, canRequest: true, state: 'none' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'none', source: null, pending: true, hadTrial: false }),
+    { canTrial: false, canRequest: false, state: 'pending' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'full', source: 'trial', pending: false, hadTrial: true }),
+    { canTrial: false, canRequest: true, state: 'trial' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'full', source: 'add_on', pending: false, hadTrial: true }),
+    { canTrial: false, canRequest: false, state: 'included' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'read_only', source: 'trial', pending: false, hadTrial: true }),
+    { canTrial: false, canRequest: true, state: 'read_only' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'plan', level: 'full', source: 'plan', pending: false, hadTrial: false }),
+    { canTrial: false, canRequest: true, state: 'included' },
+  );
+  assert.ok(hadTrialFromRows([{ source: 'trial' }]));
+  assert.ok(hadTrialFromRows([{ action: 'trial', status: 'approved' }]));
+  assert.equal(hadTrialFromRows([{ action: 'trial', status: 'cancelled' }]), false);
+  assert.equal(trialEndsAt(new Date('2026-12-03T00:00:00Z')).toISOString(), '2026-12-17T00:00:00.000Z');
+  console.log('billing offer helpers passed');
 }

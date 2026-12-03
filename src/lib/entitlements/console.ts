@@ -234,6 +234,14 @@ export function describeAudit(row: AuditRow): string {
     const verb = op === 'insert' ? 'granted' : op === 'delete' ? 'revoked' : op === 'update' ? 'updated' : '';
     return verb ? `${grantName || 'Solution'} ${verb}` : grantName || row.action;
   }
+  if (table === 'org_access_requests') {
+    const after = (row.after_state || row.before_state) as { kind?: string; action?: string; status?: string; plan_key?: string } | null;
+    const item = row.module_key ? MODULES[row.module_key as ModuleKey]?.name || row.module_key : after?.plan_key || 'Access';
+    const status = after?.status;
+    if (op === 'insert') return `${item} request ${status || 'created'}`;
+    if (op === 'update') return `${item} request ${status || 'updated'}`;
+    return `${item} request removed`;
+  }
   const subject = table === 'org_subscriptions' ? 'Subscription' : table === 'platform_plans' ? 'Plan' : table === 'org_entitlements' ? (MODULES[row.module_key as ModuleKey]?.name || row.module_key || 'Module') : row.action;
   const verb = op === 'insert' ? 'added' : op === 'delete' ? 'removed' : op === 'update' ? 'changed' : '';
   return verb ? `${subject} ${verb}` : subject;

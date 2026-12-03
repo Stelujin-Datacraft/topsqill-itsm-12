@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Clock, Lock } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useEntitlements } from '@/hooks/useEntitlements';
 import { MODULES, moduleBanner, moduleForPath, type AccessLevel, type ModuleKey } from '@/lib/entitlements/modules';
@@ -31,8 +32,11 @@ export function LockedModule({ module, compact = false }: { module: ModuleKey; c
             ))}
           </ul>
           <p className="rounded-md bg-muted/60 p-3 text-sm text-muted-foreground">
-            To add {info.name}, ask your organisation administrator to contact your Topsqill account manager.
+            Organisation administrators can start a 14-day trial or request paid access from Billing. Card payment is not connected yet.
           </p>
+          <Button asChild>
+            <Link to="/billing">Open Billing</Link>
+          </Button>
         </CardContent>
       </Card>
     </div>

@@ -28,6 +28,10 @@ export function levelAllows(level: AccessLevel, need: ModuleNeed): boolean {
   return level === 'read_only' && need === 'view';
 }
 
+export function canUse(level: AccessLevel | undefined): boolean {
+  return level === 'full' || level === 'grace';
+}
+
 /** Mirrors public.entitlement_level() so the API can explain a level without another query. */
 export function entitlementLevel(
   row: { status: string; starts_at: string; ends_at: string | null; grace_days: number } | null | undefined,

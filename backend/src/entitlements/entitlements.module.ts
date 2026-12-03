@@ -1,14 +1,16 @@
 import { Global, Module } from '@nestjs/common';
 import { EntitlementsController, PlatformController } from './entitlements.controller';
+import { BillingController, PlatformRequestsController } from './billing.controller';
 import { EntitlementsService } from './entitlements.service';
+import { BillingService } from './billing.service';
 import { ModuleEntitlementGuard } from './module-entitlement.guard';
 import { PlatformAdminGuard } from './platform-admin.guard';
 import { SolutionGrantsService } from './solution-grants.service';
 
 @Global()
 @Module({
-  providers: [EntitlementsService, SolutionGrantsService, ModuleEntitlementGuard, PlatformAdminGuard],
-  controllers: [EntitlementsController, PlatformController],
-  exports: [EntitlementsService, SolutionGrantsService, ModuleEntitlementGuard],
+  providers: [EntitlementsService, SolutionGrantsService, BillingService, ModuleEntitlementGuard, PlatformAdminGuard],
+  controllers: [EntitlementsController, PlatformController, BillingController, PlatformRequestsController],
+  exports: [EntitlementsService, SolutionGrantsService, BillingService, ModuleEntitlementGuard],
 })
 export class EntitlementsModule {}
