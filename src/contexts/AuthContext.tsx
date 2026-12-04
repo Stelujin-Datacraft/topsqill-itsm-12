@@ -18,6 +18,7 @@ import {
   invalidateSession,
 } from '@/utils/securityEnforcement';
 import { normalizeUserSessionRow } from '@/utils/userSessionRow';
+import { normalizeLoginEmail } from '@/utils/authProjectLoadGate';
 
 interface UserProfile {
   id: string;
@@ -523,8 +524,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signIn = async (email: string, password: string) => {
     try {
+      const normalized = normalizeLoginEmail(email);
       // Check account lockout before attempting login
-      const lockoutCheck = await checkAccountLockout(email);
+      const lockoutCheck = await checkAccountLockout(normalized);
       if (!lockoutCheck.allowed) {
         return { 
           error: { 
@@ -535,19 +537,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: normalized,
         password
       });
       
       if (error) {
         // Record failed login attempt
-        await recordFailedLogin(email);
+        await recordFailedLogin(normalized);
         // Log failed login audit event
         await supabase.from('audit_logs').insert({
           event_type: 'login_failed',
           event_category: 'authentication',
-          description: `Failed login attempt for ${email}`,
-          metadata: { email, error_code: error.code },
+          description: `Failed login attempt for ${normalized}`,
+          metadata: { email: normalized, error_code: error.code },
         });
         return { error };
       }
@@ -655,7 +657,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const requestSignInOtp = async (email: string) => {
     try {
-      const normalized = email.trim().toLowerCase();
+      const normalized = normalizeLoginEmail(email);
       if (!normalized) {
         return { error: new Error('Email is required') };
       }
@@ -703,7 +705,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const verifySignInOtp = async (email: string, otp: string) => {
     try {
-      const normalized = email.trim().toLowerCase();
+      const normalized = normalizeLoginEmail(email);
       const code = otp.trim();
 
       const lockoutCheck = await checkAccountLockout(normalized);
