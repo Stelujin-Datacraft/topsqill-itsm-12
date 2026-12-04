@@ -1,7 +1,8 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { EntitlementsService } from './entitlements.service';
 
-/** Vendor team only (rows in public.platform_admins), never customer org admins. */
+/** Vendor team only (rows in public.platform_admins), never customer org admins.
+ *  Seed operators with PLATFORM_ADMIN_EMAILS or INSERT into platform_admins. */
 @Injectable()
 export class PlatformAdminGuard implements CanActivate {
   constructor(@Inject(EntitlementsService) private readonly entitlements: EntitlementsService) {}

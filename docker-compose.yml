@@ -37,6 +37,8 @@ services:
       - PROMOTION_PROD_SUPABASE_SERVICE_ROLE_KEY=${PROMOTION_PROD_SUPABASE_SERVICE_ROLE_KEY:-}
       - PROMOTION_PROD_ORG_ID=${PROMOTION_PROD_ORG_ID:-}
       - PROMOTION_PROD_PROJECT_MAP=${PROMOTION_PROD_PROJECT_MAP:-{}}
+      # Topsqill operators who may open Subscriptions (not customer org admins). Comma-separated emails.
+      - PLATFORM_ADMIN_EMAILS=${PLATFORM_ADMIN_EMAILS:-}
     restart: unless-stopped
 
   frontend:

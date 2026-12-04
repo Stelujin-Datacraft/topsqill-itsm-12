@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
@@ -163,7 +164,7 @@ function OfferCard({
 
 const OrgBilling = () => {
   const queryClient = useQueryClient();
-  const { loading: entitlementsLoading } = useEntitlements();
+  const { loading: entitlementsLoading, isPlatformAdmin } = useEntitlements();
   const [target, setTarget] = useState<Target | null>(null);
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
@@ -254,6 +255,16 @@ const OrgBilling = () => {
             </div>
           )}
         </div>
+
+        {isPlatformAdmin && (
+          <p className="rounded-md border bg-primary/5 px-3 py-2 text-sm">
+            You are a Topsqill operator.{' '}
+            <Link to="/platform/subscriptions" className="font-medium text-primary underline-offset-2 hover:underline">
+              Open Subscriptions
+            </Link>{' '}
+            to grant plans, modules and catalog solutions for any organisation.
+          </p>
+        )}
 
         {!canAct && (
           <p className="rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">

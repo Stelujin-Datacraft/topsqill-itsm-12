@@ -5,11 +5,19 @@ import { EntitlementsService } from './entitlements.service';
 import { BillingService } from './billing.service';
 import { ModuleEntitlementGuard } from './module-entitlement.guard';
 import { PlatformAdminGuard } from './platform-admin.guard';
+import { PlatformAdminBootstrap } from './platform-admin.bootstrap';
 import { SolutionGrantsService } from './solution-grants.service';
 
 @Global()
 @Module({
-  providers: [EntitlementsService, SolutionGrantsService, BillingService, ModuleEntitlementGuard, PlatformAdminGuard],
+  providers: [
+    EntitlementsService,
+    SolutionGrantsService,
+    BillingService,
+    ModuleEntitlementGuard,
+    PlatformAdminGuard,
+    PlatformAdminBootstrap,
+  ],
   controllers: [EntitlementsController, PlatformController, BillingController, PlatformRequestsController],
   exports: [EntitlementsService, SolutionGrantsService, BillingService, ModuleEntitlementGuard],
 })
