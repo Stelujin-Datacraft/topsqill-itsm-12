@@ -22,6 +22,7 @@ const FWD_A = 'supabase/migrations/20261017141000_itam_phase_a_rls_forward.sql';
 const FWD_BD = 'supabase/migrations/20261017142000_itam_phases_b_d_rls_forward.sql';
 const FWD_SYNC = 'supabase/migrations/20261017143000_itam_form_sync_rls_forward.sql';
 const FWD_UNIQUE = 'supabase/migrations/20261017140000_itam_unique_indexes_preflight.sql';
+const CORE_ASSETS = 'supabase/migrations/20261203180000_it_assets_admin_write_rls.sql';
 
 const PHASE_A_TABLES = [
   'itam_network_scopes',
@@ -259,6 +260,21 @@ async function main() {
     'asset_software preflight must match UNIQUE NULL semantics',
   );
   console.log('  ✓ forward ITAM RLS + unique-index preflight migrations');
+
+  const core = load(CORE_ASSETS);
+  assertNoLooseAdminForAll(core);
+  assertAdminWrite(core, 'it_assets', 'INSERT');
+  assertAdminWrite(core, 'it_assets', 'UPDATE');
+  assertAdminWrite(core, 'it_assets', 'DELETE');
+  assertAdminWrite(core, 'asset_agents', 'INSERT');
+  assertAdminWrite(core, 'asset_agents', 'UPDATE');
+  assertAdminWrite(core, 'asset_agents', 'DELETE');
+  assertAdminWrite(core, 'asset_categories', 'INSERT');
+  assert(/Admins insert asset hardware[\s\S]*is_org_admin_of/.test(core), 'hardware insert admin-gated');
+  assert(/Admins insert asset software[\s\S]*is_org_admin_of/.test(core), 'software insert admin-gated');
+  assert(/Admins insert asset history[\s\S]*is_org_admin_of/.test(core), 'history insert admin-gated');
+  assert(!/FOR ALL TO authenticated/.test(core), 'core assets repair must not reintroduce FOR ALL writes');
+  console.log('  ✓ core it_assets / agent / hardware write RLS');
 
   console.log('All ITAM RLS policy security tests passed.');
 }

@@ -47,8 +47,8 @@ const DENIAL_LOG_TTL_MS = 10 * 60_000;
 
 export function isMissingSchemaError(error: { code?: string; message?: string } | null | undefined): boolean {
   if (!error) return false;
-  if (error.code === '42P01' || error.code === '42883' || error.code === 'PGRST205' || error.code === 'PGRST202') return true;
-  return /does not exist|Could not find the (table|function)/i.test(error.message || '');
+  if (error.code === '42P01' || error.code === '42883' || error.code === 'PGRST205' || error.code === 'PGRST202' || error.code === 'PGRST204') return true;
+  return /does not exist|Could not find the (table|function|'.+' column)/i.test(error.message || '');
 }
 
 export function buildOrgAccess(organizationId: string, rows: EntitlementRow[] | null, at: Date = new Date()): OrgAccess {

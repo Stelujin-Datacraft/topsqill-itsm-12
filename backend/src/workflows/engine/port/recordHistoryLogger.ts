@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { workflowDb } from '@/services/workflow/db';
+import { workflowDb } from './workflow-db';
 import { buildChangedByAttribution } from './delegationHelpers';
 
 interface RecordChange {
@@ -55,7 +55,7 @@ export async function logRecordFieldChanges({
       change_type: changeType
     }));
 
-    const { error } = await supabase
+    const { error } = await workflowDb()
       .from('record_field_history')
       .insert(historyRecords);
 
@@ -225,7 +225,7 @@ export function formatDisplayValue(
  * Fetches the record history for a specific submission
  */
 export async function fetchRecordHistory(submissionId: string) {
-  const { data, error } = await supabase
+  const { data, error } = await workflowDb()
     .from('record_field_history')
     .select(`
       id,

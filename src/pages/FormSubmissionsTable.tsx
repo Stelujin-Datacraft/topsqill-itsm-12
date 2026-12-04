@@ -33,7 +33,8 @@ export default function FormSubmissionsTable() {
   } = useFormSubmissionData(selectedFormId);
   const {
     canViewSubmissions,
-    canExportData
+    canExportData,
+    canCreateRecords,
   } = useFormSubmissionAccess(selectedFormId);
   const selectedForm = forms.find(f => f.id === selectedFormId);
 
@@ -87,10 +88,12 @@ export default function FormSubmissionsTable() {
   }
   const headerActions = selectedFormId ? (
     <div className="flex items-center gap-2">
-      <Button variant="outline" size="sm" onClick={() => setShowSaveDialog(true)}>
-        <Save className="icon-md mr-1 text-module-workflows" />
-        Save as Report
-      </Button>
+      {canExportData && (
+        <Button variant="outline" size="sm" onClick={() => setShowSaveDialog(true)}>
+          <Save className="icon-md mr-1 text-module-workflows" />
+          Save as Report
+        </Button>
+      )}
       <Button variant="ghost" size="sm" onClick={handleBack}>
         <ArrowLeft className="icon-md mr-1 text-module-workflows" />
         Back
@@ -129,10 +132,12 @@ export default function FormSubmissionsTable() {
           <div className="flex items-center gap-1.5">
             {selectedFormId && (
               <>
-                <Button variant="default" size="sm" onClick={() => navigate(`/form/${selectedFormId}`)}>
-                  <FileText className="icon-md mr-1" />
-                  Create Record
-                </Button>
+                {canCreateRecords && (
+                  <Button variant="default" size="sm" onClick={() => navigate(`/form/${selectedFormId}`)}>
+                    <FileText className="icon-md mr-1" />
+                    Create Record
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"

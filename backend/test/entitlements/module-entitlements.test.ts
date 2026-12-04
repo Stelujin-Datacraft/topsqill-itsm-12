@@ -150,6 +150,7 @@ function pureChecks() {
   assert.equal(unenforced.modules['ai-builder'].level, 'full', 'before the migration nothing is locked');
   assert.equal(buildOrgAccess(ORG_NONE, []).modules['ai-builder'].level, 'none');
   assert.ok(isMissingSchemaError({ code: '42P01' }));
+  assert.ok(isMissingSchemaError({ code: 'PGRST204', message: "Could not find the 'is_catalog' column of 'solutions'" }));
   assert.ok(!isMissingSchemaError({ code: '23505', message: 'duplicate key' }));
 
   assert.throws(() => parseApplyPlan({ planKey: 'starter' }), /reason/);

@@ -23,7 +23,7 @@ const STATUSES = ['active', 'inactive', 'maintenance', 'retired', 'disposed', 'l
 const CONDITIONS = ['new', 'good', 'fair', 'poor', 'broken'];
 
 export function AssetList() {
-  const { assets, loading, createAsset, updateAsset, deleteAsset } = useITAssets();
+  const { assets, loading, createAsset, updateAsset, deleteAsset, canManageAssets } = useITAssets();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -75,6 +75,7 @@ export function AssetList() {
   };
 
   const handleSubmit = async () => {
+    if (!canManageAssets) return;
     const data: any = { ...formData };
     if (data.purchase_cost) data.purchase_cost = parseFloat(data.purchase_cost);
     else delete data.purchase_cost;
@@ -99,7 +100,9 @@ export function AssetList() {
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg">Asset Inventory</CardTitle>
-            <Button onClick={openAddDialog} size="sm"><Plus className="icon-md mr-2" />Add Asset</Button>
+            {canManageAssets && (
+              <Button onClick={openAddDialog} size="sm"><Plus className="icon-md mr-2" />Add Asset</Button>
+            )}
           </div>
         </CardHeader>
         <CardContent>
@@ -163,8 +166,12 @@ export function AssetList() {
                       <TableCell className="text-right" onClick={e => e.stopPropagation()}>
                         <div className="flex justify-end gap-1">
                           <Button variant="ghost" size="icon" onClick={() => setViewAsset(asset)}><Eye className="icon-md" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => openEditDialog(asset)}><Edit className="icon-md" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => deleteAsset(asset.id)}><Trash2 className="icon-md text-destructive" /></Button>
+                          {canManageAssets && (
+                            <Button variant="ghost" size="icon" onClick={() => openEditDialog(asset)}><Edit className="icon-md" /></Button>
+                          )}
+                          {canManageAssets && (
+                            <Button variant="ghost" size="icon" onClick={() => deleteAsset(asset.id)}><Trash2 className="icon-md text-destructive" /></Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

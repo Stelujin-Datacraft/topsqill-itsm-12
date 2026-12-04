@@ -12,8 +12,10 @@ import {
   openSnapshot,
   usageLines,
 } from '@/lib/entitlements/modules';
+import { formatMoney, hadTrialFromRows, offerFor, trialEndsAt, PAID_PERIOD_DAYS, TRIAL_DAYS } from '@/lib/entitlements/billing';
 import {
   activeModuleCount,
+  activeSolutionCount,
   auditToCsv,
   describeAudit,
   filterOrgs,
@@ -33,6 +35,7 @@ assert.equal(moduleForPath('/promotional-transfer/new'), 'promotional-transfer')
 assert.equal(moduleForPath('/report-view/1'), null, '/re must not match /report-view');
 assert.equal(moduleForPath('/visual'), null);
 assert.equal(moduleForPath('/it-assets'), null, 'IT assets stays core; only discovery tabs are paid');
+assert.equal(moduleForPath('/billing'), null, 'Billing is available to every organisation');
 assert.ok(ASSET_DISCOVERY_TABS.includes('topology'));
 
 assert.ok(canUse('full') && canUse('grace') && !canUse('read_only') && !canUse('none'));
@@ -78,6 +81,30 @@ const [acme] = summarizeOrgs(overview, now);
 assert.equal(acme.planName, 'Starter');
 assert.deepEqual(acme.modules.map((m) => [m.key, m.level]), [['ai-builder', 'none'], ['asset-discovery', 'full']]);
 assert.deepEqual(acme.modules[1].usage, { discovery_jobs: 3 });
+assert.deepEqual(acme.solutions, []);
+assert.equal(activeSolutionCount(acme), 0);
+
+const withSolutions: PlatformOverview = {
+  ...overview,
+  catalogSolutions: [{ id: 'sol-grc', name: 'GRC', description: null, color: 'teal', organization_id: 'vendor', project_id: 'p1', is_catalog: true }],
+  solutionGrants: [
+    {
+      organization_id: 'org-1',
+      catalog_solution_id: 'sol-grc',
+      catalog_name: 'GRC',
+      installed_solution_id: 's-installed',
+      project_id: 'p2',
+      source: 'manual',
+      status: 'active',
+      starts_at: '2026-01-01T00:00:00Z',
+      ends_at: null,
+      grace_days: 14,
+    },
+  ],
+};
+const [acmeGranted] = summarizeOrgs(withSolutions, now);
+assert.equal(acmeGranted.solutions[0].level, 'full');
+assert.equal(activeSolutionCount(acmeGranted), 1);
 
 const audit: AuditRow[] = [
   { id: 1, occurred_at: '2026-11-02T08:00:00Z', organization_id: 'org-1', actor_id: 'u1', actor_source: 'console', action: 'org_entitlements.insert', module_key: 'asset-discovery', reason: 'Invoice, "Q4"', before_state: null, after_state: { status: 'active' } },
@@ -88,6 +115,32 @@ assert.ok(csv[1].includes('"Invoice, ""Q4"""'), 'commas and quotes are escaped')
 assert.ok(csv[1].includes('Acme'));
 assert.equal(describeAudit(audit[0]), 'Asset Discovery added');
 assert.equal(describeAudit({ ...audit[0], action: 'access_denied' }), 'Access denied to Asset Discovery');
+assert.equal(
+  describeAudit({
+    ...audit[0],
+    action: 'org_solution_grants.insert',
+    module_key: null,
+    after_state: { catalog_name: 'GRC' },
+  }),
+  'GRC granted',
+);
+assert.equal(
+  describeAudit({
+    ...audit[0],
+    action: 'solutions.catalog',
+    after_state: { name: 'GRC', is_catalog: true },
+  }),
+  'GRC published as catalog',
+);
+assert.equal(
+  describeAudit({
+    ...audit[0],
+    action: 'org_access_requests.insert',
+    module_key: 'ai-builder',
+    after_state: { kind: 'module', action: 'subscribe', status: 'pending' },
+  }),
+  'AI Builder request pending',
+);
 
 console.log('entitlements tests passed');
 
@@ -112,4 +165,43 @@ console.log('entitlements tests passed');
   assert.deepEqual(paginate([1, 2, 3], 9, 2), { rows: [3], page: 2, pages: 2 }, 'page is clamped after filtering');
   assert.deepEqual(paginate([], 1, 20), { rows: [], page: 1, pages: 1 });
   console.log('organisation list helpers passed');
+}
+
+{
+  assert.equal(TRIAL_DAYS, 14);
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'none', source: null, pending: false, hadTrial: false }),
+    { canTrial: true, canRequest: true, state: 'none' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'none', source: null, pending: false, hadTrial: true }),
+    { canTrial: false, canRequest: true, state: 'none' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'none', source: null, pending: true, hadTrial: false }),
+    { canTrial: false, canRequest: false, state: 'pending' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'full', source: 'trial', pending: false, hadTrial: true }),
+    { canTrial: false, canRequest: true, state: 'trial' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'full', source: 'add_on', pending: false, hadTrial: true }),
+    { canTrial: false, canRequest: false, state: 'included' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'module', level: 'read_only', source: 'trial', pending: false, hadTrial: true }),
+    { canTrial: false, canRequest: true, state: 'read_only' },
+  );
+  assert.deepEqual(
+    offerFor({ kind: 'plan', level: 'full', source: 'plan', pending: false, hadTrial: false }),
+    { canTrial: false, canRequest: true, state: 'included' },
+  );
+  assert.ok(hadTrialFromRows([{ source: 'trial' }]));
+  assert.ok(hadTrialFromRows([{ action: 'trial', status: 'approved' }]));
+  assert.equal(hadTrialFromRows([{ action: 'trial', status: 'cancelled' }]), false);
+  assert.equal(trialEndsAt(new Date('2026-12-03T00:00:00Z')).toISOString(), '2026-12-17T00:00:00.000Z');
+  assert.equal(PAID_PERIOD_DAYS, 30);
+  assert.match(formatMoney(499900, 'INR'), /4,999|4999/);
+  console.log('billing offer helpers passed');
 }

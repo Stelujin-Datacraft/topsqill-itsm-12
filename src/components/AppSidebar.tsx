@@ -1,6 +1,6 @@
 
 import * as React from "react"
-import { LayoutDashboard, FolderKanban, GalleryVerticalEnd, Calendar, User2, GitBranch, BarChart3, Database, RefreshCw, Map, ScrollText, HardDrive, Mail, ServerCog, Key, UserCheck, Wand2, Newspaper, Cable, ArrowLeftRight, Building2, Boxes, BadgeCheck } from "lucide-react"
+import { LayoutDashboard, FolderKanban, GalleryVerticalEnd, Calendar, User2, GitBranch, BarChart3, Database, RefreshCw, Map, ScrollText, HardDrive, Mail, ServerCog, Key, UserCheck, Wand2, Newspaper, Cable, ArrowLeftRight, Building2, Boxes, BadgeCheck, CreditCard } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { NavMain } from "@/components/nav-main"
 import { NavProjects } from "@/components/nav-projects"
@@ -204,6 +204,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           iconColor: 'text-module-knowledge',
         },
       ] : []),
+      ...(effectiveRole === 'admin' || entitlements.isPlatformAdmin
+        ? [
+            {
+              title: 'Billing',
+              url: '/billing',
+              icon: CreditCard,
+              iconColor: 'text-primary',
+            },
+          ]
+        : []),
       ...(entitlements.isPlatformAdmin
         ? [
             {

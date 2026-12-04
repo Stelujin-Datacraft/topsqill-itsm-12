@@ -56,6 +56,35 @@ export interface AuditRow {
   after_state: unknown;
 }
 
+export interface CatalogSolutionRow {
+  id: string;
+  name: string;
+  description: string | null;
+  color: string;
+  organization_id: string;
+  project_id: string;
+  is_catalog?: boolean;
+}
+
+export interface SolutionGrantRow {
+  organization_id: string;
+  catalog_solution_id: string;
+  catalog_name: string;
+  installed_solution_id: string | null;
+  project_id: string | null;
+  source: string;
+  status: string;
+  starts_at: string;
+  ends_at: string | null;
+  grace_days: number;
+}
+
+export interface ProjectRow {
+  id: string;
+  name: string;
+  organization_id: string;
+}
+
 export interface PlatformOverview {
   modules: PlatformModuleRow[];
   plans: PlatformPlanRow[];
@@ -63,6 +92,9 @@ export interface PlatformOverview {
   subscriptions: SubscriptionRow[];
   entitlements: EntitlementRow[];
   usage: UsageRow[];
+  catalogSolutions?: CatalogSolutionRow[];
+  solutionGrants?: SolutionGrantRow[];
+  projects?: ProjectRow[];
 }
 
 /** Same rule as public.entitlement_level() in the database. */
@@ -91,12 +123,36 @@ export const SOURCE_LABEL: Record<string, string> = {
   legacy: 'Existing customer',
 };
 
+export interface OrgSolutionSummary {
+  catalog: CatalogSolutionRow;
+  grant?: SolutionGrantRow;
+  level: AccessLevel;
+}
+
 export interface OrgSummary {
   id: string;
   name: string;
   subscription: SubscriptionRow | null;
   planName: string;
   modules: { key: ModuleKey; name: string; level: AccessLevel; entitlement?: EntitlementRow; usage: Record<string, number> }[];
+  solutions: OrgSolutionSummary[];
+}
+
+function catalogsForOrg(overview: PlatformOverview, organizationId: string): CatalogSolutionRow[] {
+  const published = overview.catalogSolutions || [];
+  const extra = (overview.solutionGrants || [])
+    .filter((grant) => grant.organization_id === organizationId)
+    .filter((grant) => !published.some((catalog) => catalog.id === grant.catalog_solution_id))
+    .map((grant) => ({
+      id: grant.catalog_solution_id,
+      name: grant.catalog_name,
+      description: null,
+      color: 'teal',
+      organization_id: '',
+      project_id: grant.project_id || '',
+      is_catalog: false,
+    }));
+  return [...published, ...extra];
 }
 
 export function summarizeOrgs(overview: PlatformOverview, at: Date = new Date()): OrgSummary[] {
@@ -117,6 +173,12 @@ export function summarizeOrgs(overview: PlatformOverview, at: Date = new Date())
           if (row.organization_id === org.id && row.module_key === key) usage[row.metric] = Number(row.used);
         }
         return { key, name: MODULES[key]?.name || key, level: levelOfRow(entitlement, at), entitlement, usage };
+      }),
+      solutions: catalogsForOrg(overview, org.id).map((catalog) => {
+        const grant = (overview.solutionGrants || []).find(
+          (row) => row.organization_id === org.id && row.catalog_solution_id === catalog.id,
+        );
+        return { catalog, grant, level: levelOfRow(grant, at) };
       }),
     };
   });
@@ -161,6 +223,25 @@ export function auditToCsv(rows: AuditRow[], orgNames: Record<string, string> = 
 export function describeAudit(row: AuditRow): string {
   const [table, op] = row.action.split('.');
   if (row.action === 'access_denied') return `Access denied${row.module_key ? ` to ${MODULES[row.module_key as ModuleKey]?.name || row.module_key}` : ''}`;
+  if (row.action === 'solutions.catalog') {
+    const after = row.after_state as { name?: string; is_catalog?: boolean } | null;
+    return after?.is_catalog ? `${after.name || 'Solution'} published as catalog` : `${after?.name || 'Solution'} unpublished from catalog`;
+  }
+  const grantName =
+    (row.after_state as { catalog_name?: string } | null)?.catalog_name ||
+    (row.before_state as { catalog_name?: string } | null)?.catalog_name;
+  if (table === 'org_solution_grants') {
+    const verb = op === 'insert' ? 'granted' : op === 'delete' ? 'revoked' : op === 'update' ? 'updated' : '';
+    return verb ? `${grantName || 'Solution'} ${verb}` : grantName || row.action;
+  }
+  if (table === 'org_access_requests') {
+    const after = (row.after_state || row.before_state) as { kind?: string; action?: string; status?: string; plan_key?: string } | null;
+    const item = row.module_key ? MODULES[row.module_key as ModuleKey]?.name || row.module_key : after?.plan_key || 'Access';
+    const status = after?.status;
+    if (op === 'insert') return `${item} request ${status || 'created'}`;
+    if (op === 'update') return `${item} request ${status || 'updated'}`;
+    return `${item} request removed`;
+  }
   const subject = table === 'org_subscriptions' ? 'Subscription' : table === 'platform_plans' ? 'Plan' : table === 'org_entitlements' ? (MODULES[row.module_key as ModuleKey]?.name || row.module_key || 'Module') : row.action;
   const verb = op === 'insert' ? 'added' : op === 'delete' ? 'removed' : op === 'update' ? 'changed' : '';
   return verb ? `${subject} ${verb}` : subject;
@@ -207,6 +288,10 @@ export function filterOrgs(orgs: OrgSummary[], filter: OrgFilter, at: Date = new
 
 export function activeModuleCount(org: OrgSummary): number {
   return org.modules.filter((m) => m.level === 'full' || m.level === 'grace').length;
+}
+
+export function activeSolutionCount(org: OrgSummary): number {
+  return (org.solutions || []).filter((s) => s.level === 'full' || s.level === 'grace').length;
 }
 
 export function paginate<T>(items: T[], page: number, pageSize: number): { rows: T[]; page: number; pages: number } {

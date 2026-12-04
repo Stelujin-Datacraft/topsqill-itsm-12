@@ -87,15 +87,13 @@ function KPIMetricCardImpl({
             : undefined
         }
       >
-        {/* Top Accent Bar */}
-        <div
-          className={cn(
-            'pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r',
-            accentStyles[variant],
-          )}
-        />
-
-        <CardContent className="p-4">
+        <CardContent className="relative p-4">
+          <div
+            className={cn(
+              'pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r',
+              accentStyles[variant],
+            )}
+          />
           <div className="flex items-start justify-between gap-3">
 
             {/* LEFT CONTENT */}

@@ -16,6 +16,7 @@ interface WorkflowExecution {
   completed_at?: string;
   error_message?: string;
   trigger_data: any;
+  trigger_form_id?: string;
   current_node_id?: string;
 }
 
@@ -25,6 +26,7 @@ interface WorkflowInstancesProps {
 
 export function WorkflowInstances({ workflowId }: WorkflowInstancesProps) {
   const [executions, setExecutions] = useState<WorkflowExecution[]>([]);
+  const [formNames, setFormNames] = useState<Record<string, string>>({});
   const [selectedExecution, setSelectedExecution] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -74,7 +76,22 @@ export function WorkflowInstances({ workflowId }: WorkflowInstancesProps) {
 
       if (error) throw error;
 
-      setExecutions(data || []);
+      const rows = (data || []) as WorkflowExecution[];
+      setExecutions(rows);
+
+      const formIds = Array.from(new Set(
+        rows
+          .map((row) => row.trigger_data?.formId || row.trigger_form_id)
+          .filter((id): id is string => typeof id === 'string' && id.length > 0),
+      ));
+      if (formIds.length > 0) {
+        const { data: forms } = await supabase.from('forms').select('id, name').in('id', formIds);
+        const names: Record<string, string> = {};
+        for (const form of forms || []) {
+          if (form?.id && form?.name) names[form.id] = form.name;
+        }
+        setFormNames(names);
+      }
     } catch (error) {
       console.error('Error loading workflow executions:', error);
       toast({
@@ -191,9 +208,17 @@ export function WorkflowInstances({ workflowId }: WorkflowInstancesProps) {
                       </TableCell>
                       <TableCell>
                         <div className="text-xs text-gray-500">
-                          {execution.trigger_data?.triggerType || 'Unknown'}
-                          {execution.trigger_data?.formId && (
-                            <div>Form: {execution.trigger_data.formId}</div>
+                          {(() => {
+                            const formId = execution.trigger_data?.formId || execution.trigger_form_id;
+                            const formName = formId ? formNames[formId] : undefined;
+                            if (formName) return `Form: ${formName}`;
+                            if (execution.trigger_data?.triggerType) return execution.trigger_data.triggerType;
+                            return formId ? `Form submission` : 'Manual';
+                          })()}
+                          {execution.status === 'failed' && execution.error_message && (
+                            <div className="text-red-600 mt-1 truncate max-w-[240px]" title={execution.error_message}>
+                              {execution.error_message}
+                            </div>
                           )}
                         </div>
                       </TableCell>

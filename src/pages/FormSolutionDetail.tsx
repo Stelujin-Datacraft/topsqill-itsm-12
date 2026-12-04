@@ -45,9 +45,11 @@ import { SolutionDialog } from '@/components/solutions/SolutionDialog';
 import { useProject } from '@/contexts/ProjectContext';
 import { useFormsData } from '@/hooks/useFormsData';
 import { useSolutions } from '@/hooks/useSolutions';
+import { useEntitlements } from '@/hooks/useEntitlements';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { cn } from '@/lib/utils';
 import { solutionColor } from '@/lib/solutions/solutionBoard';
+import { canManageInstalledSolution, formReadOnlyByGrant, isInstalledSolution } from '@/lib/solutions/solutionAccess';
 import type { Form } from '@/types/form';
 
 type ViewMode = 'grid' | 'list' | 'kanban';
@@ -70,6 +72,7 @@ const SolutionDetail = () => {
   const { currentProject } = useProject();
   const { forms, loading: formsLoading } = useFormsData();
   const { getVisibleResources, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const { solutionGrants, solutionGrantsEnforced, readOnlyFormIds } = useEntitlements();
   const {
     solutions,
     formSolutionIds,
@@ -86,8 +89,11 @@ const SolutionDetail = () => {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
 
-  const canManage = isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update');
   const loadedSolution = solutions.find((item) => item.id === id) || null;
+  const canManageBoard = isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update');
+  const canManage =
+    canManageBoard &&
+    (!loadedSolution || canManageInstalledSolution(loadedSolution, solutionGrants, solutionGrantsEnforced));
   const visibleForms = useMemo(() => getVisibleResources('forms', forms), [getVisibleResources, forms]);
   const solutionForms = useMemo(
     () =>
@@ -96,7 +102,7 @@ const SolutionDetail = () => {
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
     [visibleForms, formSolutionIds, id],
   );
-  const solution = loadedSolution && (canManage || solutionForms.length > 0) ? loadedSolution : null;
+  const solution = loadedSolution && (canManageBoard || solutionForms.length > 0) ? loadedSolution : null;
   const otherSolutions = solutions.filter((item) => item.id !== id).sort((a, b) => a.name.localeCompare(b.name));
 
   const statusLabel = (status: string) => t(`forms.status.${status}`, status.replace('_', ' '));
@@ -158,10 +164,12 @@ const SolutionDetail = () => {
           <Database className="me-2 h-4 w-4" />
           {t('forms.viewRecords', 'View records')}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => navigate(`/form/${form.id}`)}>
-          <Plus className="me-2 h-4 w-4" />
-          {t('forms.addRecord', 'Add record')}
-        </DropdownMenuItem>
+        {!formReadOnlyByGrant(form.id, readOnlyFormIds) && (
+          <DropdownMenuItem onClick={() => navigate(`/form/${form.id}`)}>
+            <Plus className="me-2 h-4 w-4" />
+            {t('forms.addRecord', 'Add record')}
+          </DropdownMenuItem>
+        )}
         {hasPermission('forms', 'update', form.id) && (
           <DropdownMenuItem onClick={() => navigate(`/form-builder/${form.id}`)}>
             <Edit className="me-2 h-4 w-4" />
@@ -318,10 +326,12 @@ const SolutionDetail = () => {
             <Pencil className="me-2 h-4 w-4" />
             {t('solutions.edit', 'Edit')}
           </Button>
-          <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteOpen(true)}>
-            <Trash2 className="me-2 h-4 w-4" />
-            {t('solutions.delete', 'Delete')}
-          </Button>
+          {!isInstalledSolution(solution) && (
+            <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteOpen(true)}>
+              <Trash2 className="me-2 h-4 w-4" />
+              {t('solutions.delete', 'Delete')}
+            </Button>
+          )}
         </>
       )}
       {isOrgAdmin && (
@@ -340,6 +350,11 @@ const SolutionDetail = () => {
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span className={cn('h-3 w-3 rounded-full', color.dot)} />
             {t('solutions.formCount', '{{count}} form(s)', { count: solutionForms.length })}
+            {isInstalledSolution(solution) && (
+              <Badge variant="secondary" className="font-normal">
+                {t('solutions.granted', 'Granted from Subscriptions')}
+              </Badge>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <Button variant={viewMode === 'grid' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('grid')}>

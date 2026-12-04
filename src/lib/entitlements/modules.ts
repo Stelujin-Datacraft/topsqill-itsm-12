@@ -92,12 +92,27 @@ export interface ModuleAccess {
   limits: Record<string, number>;
 }
 
+export interface SolutionGrantSnapshot {
+  catalogSolutionId: string;
+  name: string;
+  installedSolutionId: string | null;
+  projectId: string | null;
+  level: AccessLevel;
+  source: string | null;
+  endsAt: string | null;
+  graceDays: number | null;
+}
+
 export interface EntitlementsSnapshot {
   organizationId: string | null;
   enforced: boolean;
   modules: Record<ModuleKey, ModuleAccess>;
   usage: Record<string, Record<string, number>>;
   isPlatformAdmin: boolean;
+  solutionGrantsEnforced: boolean;
+  solutionGrants: SolutionGrantSnapshot[];
+  hiddenFormIds: string[];
+  readOnlyFormIds: string[];
 }
 
 /** Used until the server answers, and when the server predates entitlements: never lock the UI. */
@@ -106,7 +121,17 @@ export function openSnapshot(): EntitlementsSnapshot {
   for (const key of MODULE_KEYS) {
     modules[key] = { module: key, name: MODULES[key].name, level: 'full', source: null, endsAt: null, graceDays: null, limits: {} };
   }
-  return { organizationId: null, enforced: false, modules, usage: {}, isPlatformAdmin: false };
+  return {
+    organizationId: null,
+    enforced: false,
+    modules,
+    usage: {},
+    isPlatformAdmin: false,
+    solutionGrantsEnforced: false,
+    solutionGrants: [],
+    hiddenFormIds: [],
+    readOnlyFormIds: [],
+  };
 }
 
 export interface UsageLine {

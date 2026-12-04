@@ -8,6 +8,8 @@ export interface Solution {
   created_by?: string | null;
   created_at?: string;
   updated_at?: string;
+  is_catalog?: boolean;
+  catalog_solution_id?: string | null;
 }
 
 export interface SolutionFormLink {

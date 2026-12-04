@@ -2,10 +2,13 @@ import { Body, Controller, Delete, ForbiddenException, Get, Inject, Param, Post,
 import { SupabaseService } from '../supabase/supabase.service';
 import { EntitlementsService, isMissingSchemaError } from './entitlements.service';
 import { PlatformAdminGuard } from './platform-admin.guard';
+import { SolutionGrantsService } from './solution-grants.service';
 import {
   parseApplyPlan,
   parsePlan,
   parseSetEntitlement,
+  parseSetSolutionCatalog,
+  parseSetSolutionGrant,
   requireModule,
   requireReason,
   requireUuid,
@@ -13,7 +16,10 @@ import {
 
 @Controller('entitlements')
 export class EntitlementsController {
-  constructor(@Inject(EntitlementsService) private readonly entitlements: EntitlementsService) {}
+  constructor(
+    @Inject(EntitlementsService) private readonly entitlements: EntitlementsService,
+    @Inject(SolutionGrantsService) private readonly solutions: SolutionGrantsService,
+  ) {}
 
   /** What the signed-in user's organisation may use; drives sidebar locks and module pages. */
   @Get('me')
@@ -24,11 +30,20 @@ export class EntitlementsController {
       this.entitlements.isPlatformAdmin(userId),
     ]);
     if (!organizationId) throw new ForbiddenException('Your account is not linked to an organisation');
-    const [access, usage] = await Promise.all([
+    const [access, usage, solutions] = await Promise.all([
       this.entitlements.getOrgAccess(organizationId),
       this.entitlements.usageThisMonth(organizationId),
+      this.solutions.getOrgSolutionAccess(organizationId),
     ]);
-    return { ...access, usage, isPlatformAdmin };
+    return {
+      ...access,
+      usage,
+      isPlatformAdmin,
+      solutionGrantsEnforced: solutions.enforced,
+      solutionGrants: solutions.grants,
+      hiddenFormIds: solutions.hiddenFormIds,
+      readOnlyFormIds: solutions.readOnlyFormIds,
+    };
   }
 }
 
@@ -37,6 +52,7 @@ export class EntitlementsController {
 export class PlatformController {
   constructor(
     @Inject(EntitlementsService) private readonly entitlements: EntitlementsService,
+    @Inject(SolutionGrantsService) private readonly solutions: SolutionGrantsService,
     @Inject(SupabaseService) private readonly supabase: SupabaseService,
   ) {}
 
@@ -59,13 +75,16 @@ export class PlatformController {
     const db = this.db();
     const periodStart = new Date();
     periodStart.setUTCDate(1);
-    const [modules, plans, orgs, subscriptions, entitlements, usage] = await Promise.all([
+    const [modules, plans, orgs, subscriptions, entitlements, usage, catalog, grants, projects] = await Promise.all([
       db.from('platform_modules').select('*').order('sort_order'),
       db.from('platform_plans').select('*').order('sort_order'),
       db.from('organizations').select('id, name, status, created_at').order('name'),
       db.from('org_subscriptions').select('*'),
       db.from('org_entitlements').select('*'),
       db.from('module_usage_counters').select('*').eq('period_start', periodStart.toISOString().slice(0, 10)),
+      db.from('solutions').select('id, name, description, color, organization_id, project_id, is_catalog').eq('is_catalog', true).order('name'),
+      db.from('org_solution_grants').select('*'),
+      db.from('projects').select('id, name, organization_id, created_at').order('created_at'),
     ]);
     return {
       modules: PlatformController.check(modules),
@@ -74,7 +93,62 @@ export class PlatformController {
       subscriptions: PlatformController.check(subscriptions),
       entitlements: PlatformController.check(entitlements),
       usage: PlatformController.check(usage),
+      catalogSolutions: isMissingSchemaError(catalog.error) ? [] : PlatformController.check(catalog),
+      solutionGrants: isMissingSchemaError(grants.error) ? [] : PlatformController.check(grants),
+      projects: PlatformController.check(projects),
     };
+  }
+
+  @Get('solutions')
+  async listSolutions() {
+    return this.solutions.listCatalogCandidates();
+  }
+
+  @Put('solutions/:id/catalog')
+  async setCatalog(@Req() req: any, @Param('id') id: string, @Body() body: Record<string, unknown>) {
+    const solutionId = requireUuid(id, 'id');
+    const input = parseSetSolutionCatalog(body || {});
+    await this.solutions.setCatalog(solutionId, input.isCatalog, req.user.id, input.reason);
+    return { ok: true };
+  }
+
+  @Put('orgs/:orgId/solutions/:solutionId')
+  async grantSolution(
+    @Req() req: any,
+    @Param('orgId') orgId: string,
+    @Param('solutionId') solutionId: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    const organizationId = requireUuid(orgId, 'orgId');
+    const catalogSolutionId = requireUuid(solutionId, 'solutionId');
+    const input = parseSetSolutionGrant(body || {});
+    const result = await this.solutions.grant({
+      organizationId,
+      catalogSolutionId,
+      projectId: input.projectId,
+      source: input.source,
+      status: input.status,
+      endsAt: input.endsAt,
+      graceDays: input.graceDays,
+      actorId: req.user.id,
+      reason: input.reason,
+    });
+    this.entitlements.invalidate(organizationId);
+    return result;
+  }
+
+  @Delete('orgs/:orgId/solutions/:solutionId')
+  async revokeSolution(
+    @Req() req: any,
+    @Param('orgId') orgId: string,
+    @Param('solutionId') solutionId: string,
+    @Query('reason') reason: string,
+  ) {
+    const organizationId = requireUuid(orgId, 'orgId');
+    const catalogSolutionId = requireUuid(solutionId, 'solutionId');
+    await this.solutions.revoke(organizationId, catalogSolutionId, req.user.id, requireReason(reason));
+    this.entitlements.invalidate(organizationId);
+    return { ok: true };
   }
 
   @Put('plans/:key')

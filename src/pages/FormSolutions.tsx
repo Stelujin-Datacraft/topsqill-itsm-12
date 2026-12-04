@@ -36,6 +36,7 @@ import { SolutionsKanban } from '@/components/solutions/SolutionsKanban';
 import { useProject } from '@/contexts/ProjectContext';
 import { useFormsData } from '@/hooks/useFormsData';
 import { useSolutions } from '@/hooks/useSolutions';
+import { useEntitlements } from '@/hooks/useEntitlements';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { cn } from '@/lib/utils';
 import {
@@ -45,6 +46,7 @@ import {
   UNASSIGNED_COLUMN_ID,
   type Solution,
 } from '@/lib/solutions/solutionBoard';
+import { canManageInstalledSolution, isInstalledSolution } from '@/lib/solutions/solutionAccess';
 
 type ViewMode = 'grid' | 'list' | 'kanban';
 const VIEW_STORAGE_KEY = 'solutions-view-mode';
@@ -61,6 +63,7 @@ const Solutions = () => {
   const { currentProject } = useProject();
   const { forms, loading: formsLoading } = useFormsData();
   const { getVisibleResources, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const { solutionGrants, solutionGrantsEnforced } = useEntitlements();
   const {
     solutions,
     links,
@@ -81,6 +84,8 @@ const Solutions = () => {
   const [deleteTarget, setDeleteTarget] = useState<Solution | null>(null);
 
   const canManage = isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update');
+  const canChangeSolution = (solution: Solution) =>
+    canManage && canManageInstalledSolution(solution, solutionGrants, solutionGrantsEnforced);
   const visibleForms = useMemo(() => getVisibleResources('forms', forms), [getVisibleResources, forms]);
   const columns = useMemo(
     () => columnsVisibleToViewer(groupFormsBySolution(solutions, links, visibleForms), canManage),
@@ -116,6 +121,13 @@ const Solutions = () => {
   };
 
   const handleMove = (formId: string, toSolutionId: string | null) => {
+    const fromId = formSolutionIds.get(formId);
+    const from = solutions.find((item) => item.id === fromId);
+    const to = solutions.find((item) => item.id === toSolutionId);
+    if ((from && !canChangeSolution(from)) || (to && !canChangeSolution(to))) {
+      toast.error('This solution was granted from Subscriptions and cannot be rearranged while it is read-only.');
+      return;
+    }
     moveForm(formId, toSolutionId).catch((err) => toast.error(err instanceof Error ? err.message : String(err)));
   };
 
@@ -146,7 +158,7 @@ const Solutions = () => {
           <Boxes className="me-2 h-4 w-4" />
           {t('solutions.openSolution', 'Open solution')}
         </DropdownMenuItem>
-        {canManage && (
+        {canChangeSolution(solution) && (
           <>
             <DropdownMenuItem onClick={() => setAddTarget(solution)}>
               <FolderInput className="me-2 h-4 w-4" />
@@ -156,11 +168,15 @@ const Solutions = () => {
               <Pencil className="me-2 h-4 w-4" />
               {t('solutions.edit', 'Edit')}
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeleteTarget(solution)}>
-              <Trash2 className="me-2 h-4 w-4" />
-              {t('solutions.delete', 'Delete')}
-            </DropdownMenuItem>
+            {!isInstalledSolution(solution) && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeleteTarget(solution)}>
+                  <Trash2 className="me-2 h-4 w-4" />
+                  {t('solutions.delete', 'Delete')}
+                </DropdownMenuItem>
+              </>
+            )}
           </>
         )}
       </DropdownMenuContent>
@@ -185,7 +201,7 @@ const Solutions = () => {
   const formCount = (count: number) => t('solutions.formCount', '{{count}} form(s)', { count });
 
   const renderGrid = () => (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
       {solutionColumns.map(({ solution, forms: inSolution }) => (
         <Card
           key={solution!.id}
@@ -193,11 +209,16 @@ const Solutions = () => {
           onClick={() => navigate(`/form-solutions/${solution!.id}`)}
         >
           <div className={cn('h-1.5', solutionColor(solution!.color).dot)} />
-          <CardContent className="space-y-3 p-4">
+          <CardContent className="space-y-3 p-4 pt-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <h3 className="truncate text-lg font-semibold">{solution!.name}</h3>
                 <p className="text-sm text-muted-foreground">{formCount(inSolution.length)}</p>
+                {isInstalledSolution(solution!) && (
+                  <Badge variant="secondary" className="mt-1 font-normal">
+                    {t('solutions.granted', 'Granted')}
+                  </Badge>
+                )}
               </div>
               <div onClick={(event) => event.stopPropagation()}>{solutionMenu(solution!)}</div>
             </div>
@@ -238,7 +259,7 @@ const Solutions = () => {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1" onClick={(event) => event.stopPropagation()}>
-              {canManage && (
+              {canChangeSolution(solution!) && (
                 <Button variant="outline" size="sm" onClick={() => setAddTarget(solution!)}>
                   <FolderInput className="me-1.5 h-4 w-4" />
                   {t('solutions.addForms', 'Add forms')}

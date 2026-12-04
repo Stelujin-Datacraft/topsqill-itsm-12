@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Form, FormField } from '@/types/form';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProject } from '@/contexts/ProjectContext';
@@ -7,10 +7,13 @@ import { useFormsLoader } from './useFormsLoader';
 import { useFormMutations } from './useFormMutations';
 import { useFieldMutations } from './useFieldMutations';
 import { shouldKeepFormsLoading } from '@/utils/authProjectLoadGate';
+import { useEntitlements } from '@/hooks/useEntitlements';
+import { formHiddenByGrant } from '@/lib/solutions/solutionAccess';
 
 export function useFormsData() {
   const { userProfile, session, isLoading: authLoading } = useAuth();
   const { currentProject, loading: projectsLoading } = useProject();
+  const { hiddenFormIds, solutionGrantsEnforced } = useEntitlements();
   const { forms, setForms, loading, loadForms } = useFormsLoader();
   const { createForm: createFormMutation, updateForm: updateFormMutation, deleteForm: deleteFormMutation } = useFormMutations();
   const { 
@@ -158,8 +161,13 @@ export function useFormsData() {
     }
   }, [currentProject?.id, currentProject?.organization_id, userProfile?.organization_id, session, authLoading, projectsLoading, loadForms]);
 
+  const visibleForms = useMemo(
+    () => (solutionGrantsEnforced ? forms.filter((form) => !formHiddenByGrant(form.id, hiddenFormIds)) : forms),
+    [forms, hiddenFormIds, solutionGrantsEnforced],
+  );
+
   return {
-    forms,
+    forms: visibleForms,
     loading,
     createForm,
     updateForm,
