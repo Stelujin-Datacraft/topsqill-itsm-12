@@ -12,7 +12,7 @@ import {
   openSnapshot,
   usageLines,
 } from '@/lib/entitlements/modules';
-import { hadTrialFromRows, offerFor, trialEndsAt, TRIAL_DAYS } from '@/lib/entitlements/billing';
+import { formatMoney, hadTrialFromRows, offerFor, trialEndsAt, PAID_PERIOD_DAYS, TRIAL_DAYS } from '@/lib/entitlements/billing';
 import {
   activeModuleCount,
   activeSolutionCount,
@@ -201,5 +201,7 @@ console.log('entitlements tests passed');
   assert.ok(hadTrialFromRows([{ action: 'trial', status: 'approved' }]));
   assert.equal(hadTrialFromRows([{ action: 'trial', status: 'cancelled' }]), false);
   assert.equal(trialEndsAt(new Date('2026-12-03T00:00:00Z')).toISOString(), '2026-12-17T00:00:00.000Z');
+  assert.equal(PAID_PERIOD_DAYS, 30);
+  assert.match(formatMoney(499900, 'INR'), /4,999|4999/);
   console.log('billing offer helpers passed');
 }

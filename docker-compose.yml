@@ -39,6 +39,12 @@ services:
       - PROMOTION_PROD_PROJECT_MAP=${PROMOTION_PROD_PROJECT_MAP:-{}}
       # Topsqill operators who may open Subscriptions (not customer org admins). Comma-separated emails.
       - PLATFORM_ADMIN_EMAILS=${PLATFORM_ADMIN_EMAILS:-}
+      # Billing: pay → grant. Stripe Checkout when both secrets are set; otherwise Dev in-app confirm.
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - PUBLIC_APP_URL=${PUBLIC_APP_URL:-}
+      - BILLING_CURRENCY=${BILLING_CURRENCY:-INR}
+      - BILLING_PERIOD_DAYS=${BILLING_PERIOD_DAYS:-30}
     restart: unless-stopped
 
   frontend:

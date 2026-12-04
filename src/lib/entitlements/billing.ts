@@ -1,6 +1,7 @@
 import { canUse, type AccessLevel } from '@/lib/entitlements/modules';
 
 export const TRIAL_DAYS = 14;
+export const PAID_PERIOD_DAYS = 30;
 
 export type BillingKind = 'module' | 'solution' | 'plan';
 export type BillingAction = 'trial' | 'subscribe';
@@ -53,3 +54,16 @@ export const OFFER_LABEL: Record<OfferState, string> = {
   none: 'Not included',
   pending: 'Requested',
 };
+
+export function formatMoney(cents: number, currency = 'INR'): string {
+  const amount = Number.isFinite(cents) ? cents / 100 : 0;
+  try {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: currency.toUpperCase(),
+      maximumFractionDigits: 0,
+    }).format(amount);
+  } catch {
+    return `${currency.toUpperCase()} ${Math.round(amount)}`;
+  }
+}

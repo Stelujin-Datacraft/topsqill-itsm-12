@@ -32,7 +32,7 @@ export function LockedModule({ module, compact = false }: { module: ModuleKey; c
             ))}
           </ul>
           <p className="rounded-md bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
-            Organisation administrators can start a 14-day trial or request paid access from Billing.
+            Organisation administrators can start a 14-day trial or pay from Billing. Payment turns the module on immediately.
           </p>
           <Button asChild className="w-fit">
             <Link to="/billing">Open Billing</Link>

@@ -4,6 +4,16 @@ import { EntitlementsService, isMissingSchemaError } from './entitlements.servic
 import { MODULE_KEYS, MODULE_NAMES, entitlementLevel, isModuleKey, type ModuleKey } from './module-catalog';
 import { SolutionGrantsService } from './solution-grants.service';
 import { hadTrialFromRows, offerFor, trialEndsAt, type BillingAction, type BillingKind } from './billing-offer';
+import {
+  PAID_PERIOD_DAYS,
+  canPayItem,
+  checkoutModeFor,
+  formatMoney,
+  paidPeriodEnd,
+  shouldSkipSettle,
+  type CheckoutMode,
+} from './billing-checkout';
+import { createStripeCheckoutSession, paymentIdFromStripeEvent, stripeEventIsAuthentic } from './billing-stripe';
 
 export interface AccessRequestRow {
   id: string;
@@ -20,6 +30,25 @@ export interface AccessRequestRow {
   reviewed_at: string | null;
   review_note: string;
   created_at: string;
+}
+
+export interface PaymentRow {
+  id: string;
+  organization_id: string;
+  kind: BillingKind;
+  module_key: string | null;
+  catalog_solution_id: string | null;
+  plan_key: string | null;
+  amount_cents: number;
+  currency: string;
+  interval: string;
+  status: string;
+  provider: string;
+  provider_ref: string | null;
+  access_request_id: string | null;
+  paid_at: string | null;
+  period_end: string | null;
+  created_by: string | null;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,6 +83,23 @@ export class BillingService {
     return this.supabase.getServiceClient();
   }
 
+  checkoutMode(): CheckoutMode {
+    return checkoutModeFor({
+      stripeSecret: process.env.STRIPE_SECRET_KEY,
+      webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+      environment: process.env.ENVIRONMENT || process.env.NODE_ENV,
+    });
+  }
+
+  paidPeriodDays(): number {
+    const raw = Number(process.env.BILLING_PERIOD_DAYS);
+    return Number.isFinite(raw) && raw > 0 ? Math.min(365, Math.floor(raw)) : PAID_PERIOD_DAYS;
+  }
+
+  appPublicUrl(): string {
+    return String(process.env.PUBLIC_APP_URL || process.env.CORS_ORIGIN || 'http://localhost:8080').replace(/\/$/, '');
+  }
+
   async isOrgAdmin(userId: string, organizationId: string): Promise<boolean> {
     const { data, error } = await this.db()
       .from('user_profiles')
@@ -72,14 +118,15 @@ export class BillingService {
 
   async catalog(organizationId: string) {
     const db = this.db();
-    const [access, solutionAccess, subscription, plans, catalog, requests, entitlements] = await Promise.all([
+    const [access, solutionAccess, subscription, plans, catalog, requests, entitlements, modulePrices] = await Promise.all([
       this.entitlements.getOrgAccess(organizationId),
       this.solutions.getOrgSolutionAccess(organizationId),
       db.from('org_subscriptions').select('*').eq('organization_id', organizationId).maybeSingle(),
-      db.from('platform_plans').select('key, name, description, modules, limits, active, is_default').eq('active', true).order('sort_order'),
-      db.from('solutions').select('id, name, description, color, organization_id').eq('is_catalog', true).is('catalog_solution_id', null).order('name'),
+      db.from('platform_plans').select('key, name, description, modules, limits, active, is_default, price_cents, currency').eq('active', true).order('sort_order'),
+      db.from('solutions').select('id, name, description, color, organization_id, catalog_price_cents').eq('is_catalog', true).is('catalog_solution_id', null).order('name'),
       this.listRequests(organizationId),
       db.from('org_entitlements').select('module_key, source, status').eq('organization_id', organizationId),
+      db.from('platform_modules').select('key, price_cents'),
     ]);
     if (subscription.error && !isMissingSchemaError(subscription.error)) throw new BadRequestException(subscription.error.message);
     if (plans.error && !isMissingSchemaError(plans.error)) throw new BadRequestException(plans.error.message);
@@ -87,9 +134,21 @@ export class BillingService {
     if (catalog.error && !isMissingSchemaError(catalog.error)) throw new BadRequestException(catalog.error.message);
     const entitlementRows = isMissingSchemaError(entitlements.error) ? [] : entitlements.data || [];
     if (entitlements.error && !isMissingSchemaError(entitlements.error)) throw new BadRequestException(entitlements.error.message);
+    if (modulePrices.error && !isMissingSchemaError(modulePrices.error)) throw new BadRequestException(modulePrices.error.message);
 
     const pending = requests.filter((row) => row.status === 'pending');
-    const planList = (plans.data || []) as { key: string; name: string; description: string; modules: string[] }[];
+    const mode = this.checkoutMode();
+    const priceByModule = new Map(
+      ((isMissingSchemaError(modulePrices.error) ? [] : modulePrices.data) || []).map((row: any) => [row.key, Number(row.price_cents) || 0]),
+    );
+    const planList = (plans.data || []) as {
+      key: string;
+      name: string;
+      description: string;
+      modules: string[];
+      price_cents?: number;
+      currency?: string;
+    }[];
     const currentPlan = subscription.data
       ? planList.find((plan) => plan.key === subscription.data.plan_key) || { key: subscription.data.plan_key, name: subscription.data.plan_key }
       : null;
@@ -107,6 +166,7 @@ export class BillingService {
           ...requests.filter((row) => row.kind === 'module' && row.module_key === key),
         ]),
       });
+      const priceCents = priceByModule.get(key) || 0;
       return {
         key,
         name: MODULE_NAMES[key],
@@ -114,11 +174,13 @@ export class BillingService {
         source: entry.source,
         endsAt: entry.endsAt,
         pendingRequestId: pendingRow?.id || null,
+        priceCents,
+        canPay: canPayItem({ canRequest: offer.canRequest, priceCents, mode }),
         ...offer,
       };
     });
 
-    const solutions = (catalogRows as { id: string; name: string; description: string | null }[]).map((solution) => {
+    const solutions = (catalogRows as { id: string; name: string; description: string | null; catalog_price_cents?: number | null }[]).map((solution) => {
       const grant = solutionAccess.grants.find((row) => row.catalogSolutionId === solution.id);
       const pendingRow = pending.find((row) => row.kind === 'solution' && row.catalog_solution_id === solution.id);
       const offer = offerFor({
@@ -131,6 +193,7 @@ export class BillingService {
           ...requests.filter((row) => row.kind === 'solution' && row.catalog_solution_id === solution.id),
         ]),
       });
+      const priceCents = Number(solution.catalog_price_cents) || 0;
       return {
         id: solution.id,
         name: solution.name,
@@ -139,6 +202,8 @@ export class BillingService {
         source: grant?.source || null,
         endsAt: grant?.endsAt || null,
         pendingRequestId: pendingRow?.id || null,
+        priceCents,
+        canPay: canPayItem({ canRequest: offer.canRequest, priceCents, mode }),
         ...offer,
       };
     });
@@ -146,16 +211,23 @@ export class BillingService {
     const planOffers = planList.map((plan) => {
       const isCurrent = currentPlan?.key === plan.key;
       const pendingRow = pending.find((row) => row.kind === 'plan' && row.plan_key === plan.key);
+      const canRequest = !isCurrent && !pendingRow;
+      const priceCents = Number(plan.price_cents) || 0;
       return {
         ...plan,
         current: isCurrent,
-        canRequest: !isCurrent && !pendingRow,
+        canRequest,
         pendingRequestId: pendingRow?.id || null,
+        priceCents,
+        currency: plan.currency || 'INR',
+        canPay: canPayItem({ canRequest, priceCents, mode }),
       };
     });
 
     return {
       organizationId,
+      checkoutMode: mode,
+      paidPeriodDays: this.paidPeriodDays(),
       subscription: subscription.data || null,
       plan: currentPlan,
       plans: planOffers,
@@ -356,13 +428,260 @@ export class BillingService {
       _org_id: input.organizationId,
       _plan_key: input.subject.plan_key,
       _status: 'active',
-      _period_end: null,
+      _period_end: input.endsAt,
       _grace_days: 14,
       _actor: input.actorId,
       _source: input.actorSource,
       _reason: input.reason,
     });
     throwIfError(error, 'Could not apply the plan');
+  }
+
+  async startCheckout(input: {
+    organizationId: string;
+    actorId: string;
+    kind: BillingKind;
+    moduleKey?: string;
+    catalogSolutionId?: string;
+    planKey?: string;
+    customerEmail?: string;
+  }) {
+    await this.assertOrgAdmin(input.actorId, input.organizationId);
+    const mode = this.checkoutMode();
+    if (mode === 'request') {
+      throw new BadRequestException('Card payment is not configured. Send a request instead.');
+    }
+    const subject = subjectOf(input.kind, input);
+    const catalog = await this.catalog(input.organizationId);
+    const offer = this.offerFromCatalog(catalog, input.kind, subject);
+    const quote = this.quoteFromCatalog(catalog, input.kind, subject);
+    if (!offer.canRequest) {
+      throw new BadRequestException('This item is already included or has a pending payment.');
+    }
+    if (quote.amountCents <= 0) {
+      throw new BadRequestException('This item has no price. Send a request instead.');
+    }
+
+    let payment = await this.findPendingPayment(input.organizationId, input.kind, subject);
+    if (!payment) {
+      payment = await this.insertPayment({
+        organization_id: input.organizationId,
+        kind: input.kind,
+        ...subject,
+        amount_cents: quote.amountCents,
+        currency: quote.currency,
+        interval: 'month',
+        status: 'pending',
+        provider: mode,
+        period_end: paidPeriodEnd(new Date(), this.paidPeriodDays()).toISOString(),
+        created_by: input.actorId,
+      });
+    }
+
+    if (mode === 'stripe') {
+      const session = await createStripeCheckoutSession({
+        secretKey: String(process.env.STRIPE_SECRET_KEY),
+        successUrl: `${this.appPublicUrl()}/billing?paid=1`,
+        cancelUrl: `${this.appPublicUrl()}/billing?cancelled=1`,
+        paymentId: payment.id,
+        organizationId: input.organizationId,
+        name: quote.name,
+        amountCents: quote.amountCents,
+        currency: quote.currency,
+        customerEmail: input.customerEmail,
+      });
+      const { error } = await this.db()
+        .from('org_payments')
+        .update({ provider_ref: session.id, provider: 'stripe' })
+        .eq('id', payment.id);
+      throwIfError(error, 'Could not store the checkout session');
+      return {
+        ok: true,
+        provider: 'stripe' as const,
+        paymentId: payment.id,
+        checkoutUrl: session.url,
+        amountCents: quote.amountCents,
+        currency: quote.currency,
+        name: quote.name,
+        periodDays: this.paidPeriodDays(),
+      };
+    }
+
+    return {
+      ok: true,
+      provider: 'dev' as const,
+      paymentId: payment.id,
+      checkoutUrl: null,
+      amountCents: quote.amountCents,
+      currency: quote.currency,
+      name: quote.name,
+      periodDays: this.paidPeriodDays(),
+    };
+  }
+
+  async confirmDevPayment(paymentId: string, actorId: string) {
+    if (this.checkoutMode() !== 'dev') {
+      throw new BadRequestException('In-app payment is only available when Stripe is not configured.');
+    }
+    const payment = await this.getPayment(paymentId);
+    await this.assertOrgAdmin(actorId, payment.organization_id);
+    return this.settlePayment(payment, actorId, 'dev');
+  }
+
+  async handleStripeWebhook(rawBody: string, signature: string | undefined) {
+    const secret = String(process.env.STRIPE_WEBHOOK_SECRET || '').trim();
+    if (!stripeEventIsAuthentic(rawBody, String(signature || ''), secret)) {
+      throw new ForbiddenException('Invalid Stripe signature');
+    }
+    let event: { type?: string; data?: { object?: { metadata?: Record<string, string>; client_reference_id?: string } } };
+    try {
+      event = JSON.parse(rawBody);
+    } catch {
+      throw new BadRequestException('Invalid Stripe payload');
+    }
+    const paymentId = paymentIdFromStripeEvent(event);
+    if (!paymentId) return { ok: true, ignored: true };
+    const payment = await this.getPayment(paymentId);
+    return this.settlePayment(payment, payment.created_by || payment.organization_id, 'stripe');
+  }
+
+  private quoteFromCatalog(
+    catalog: Awaited<ReturnType<BillingService['catalog']>>,
+    kind: BillingKind,
+    subject: { module_key: string | null; catalog_solution_id: string | null; plan_key: string | null },
+  ) {
+    if (kind === 'module') {
+      const row = catalog.modules.find((item) => item.key === subject.module_key);
+      if (!row) throw new BadRequestException('Unknown module');
+      return { name: row.name, amountCents: row.priceCents, currency: 'INR' };
+    }
+    if (kind === 'solution') {
+      const row = catalog.solutions.find((item) => item.id === subject.catalog_solution_id);
+      if (!row) throw new BadRequestException('That solution is not in the catalog');
+      return { name: row.name, amountCents: row.priceCents, currency: 'INR' };
+    }
+    const row = catalog.plans.find((item) => item.key === subject.plan_key);
+    if (!row) throw new BadRequestException('Unknown plan');
+    return { name: row.name, amountCents: row.priceCents, currency: row.currency || 'INR' };
+  }
+
+  private async settlePayment(payment: PaymentRow, actorId: string, provider: string) {
+    if (shouldSkipSettle(payment.status)) {
+      return { ok: true, granted: true, alreadyPaid: true, payment };
+    }
+    if (payment.status !== 'pending') {
+      throw new BadRequestException('This payment cannot be completed');
+    }
+    const periodEnd = payment.period_end || paidPeriodEnd(new Date(), this.paidPeriodDays()).toISOString();
+    const subject = {
+      module_key: payment.module_key,
+      catalog_solution_id: payment.catalog_solution_id,
+      plan_key: payment.plan_key,
+    };
+    await this.fulfill({
+      organizationId: payment.organization_id,
+      actorId,
+      actorSource: 'payment',
+      kind: payment.kind,
+      subject,
+      source: payment.kind === 'plan' ? 'plan' : 'add_on',
+      endsAt: periodEnd,
+      reason: `Paid ${formatMoney(payment.amount_cents, payment.currency)} via ${provider}`,
+    });
+    const { data, error } = await this.db()
+      .from('org_payments')
+      .update({
+        status: 'paid',
+        paid_at: new Date().toISOString(),
+        period_end: periodEnd,
+        provider,
+      })
+      .eq('id', payment.id)
+      .eq('status', 'pending')
+      .select()
+      .maybeSingle();
+    throwIfError(error, 'Could not record the payment');
+    const paidNote = `Paid ${formatMoney(payment.amount_cents, payment.currency)}`;
+    if (payment.access_request_id) {
+      await this.db()
+        .from('org_access_requests')
+        .update({
+          status: 'approved',
+          reviewed_by: actorId,
+          reviewed_at: new Date().toISOString(),
+          review_note: paidNote,
+        })
+        .eq('id', payment.access_request_id)
+        .eq('status', 'pending');
+    } else {
+      const request = await this.insertRequest({
+        organization_id: payment.organization_id,
+        kind: payment.kind,
+        module_key: payment.module_key,
+        catalog_solution_id: payment.catalog_solution_id,
+        plan_key: payment.plan_key,
+        action: 'subscribe',
+        status: 'approved',
+        message: '',
+        requested_by: payment.created_by,
+        reviewed_by: actorId,
+        reviewed_at: new Date().toISOString(),
+        review_note: paidNote,
+      });
+      await this.db().from('org_payments').update({ access_request_id: request.id }).eq('id', payment.id);
+    }
+    this.entitlements.invalidate(payment.organization_id);
+    return { ok: true, granted: true, alreadyPaid: false, payment: (data as PaymentRow) || payment };
+  }
+
+  private async findPendingPayment(
+    organizationId: string,
+    kind: BillingKind,
+    subject: { module_key: string | null; catalog_solution_id: string | null; plan_key: string | null },
+  ): Promise<PaymentRow | null> {
+    let query = this.db().from('org_payments').select('*').eq('organization_id', organizationId).eq('kind', kind).eq('status', 'pending');
+    if (kind === 'module') query = query.eq('module_key', subject.module_key);
+    if (kind === 'solution') query = query.eq('catalog_solution_id', subject.catalog_solution_id);
+    if (kind === 'plan') query = query.eq('plan_key', subject.plan_key);
+    const { data, error } = await query.maybeSingle();
+    if (error) {
+      if (isMissingSchemaError(error)) {
+        throw new BadRequestException('Payments are not set up yet. Apply the org_payments migration.');
+      }
+      throw new BadRequestException(error.message);
+    }
+    return (data as PaymentRow) || null;
+  }
+
+  private async insertPayment(row: Record<string, unknown>): Promise<PaymentRow> {
+    const { data, error } = await this.db().from('org_payments').insert(row).select().single();
+    if (error) {
+      if (/duplicate key|unique/i.test(error.message)) {
+        const existing = await this.findPendingPayment(
+          String(row.organization_id),
+          row.kind as BillingKind,
+          {
+            module_key: (row.module_key as string) || null,
+            catalog_solution_id: (row.catalog_solution_id as string) || null,
+            plan_key: (row.plan_key as string) || null,
+          },
+        );
+        if (existing) return existing;
+      }
+      if (isMissingSchemaError(error)) {
+        throw new BadRequestException('Payments are not set up yet. Apply the org_payments migration.');
+      }
+      throw new BadRequestException(error.message);
+    }
+    return data as PaymentRow;
+  }
+
+  private async getPayment(id: string): Promise<PaymentRow> {
+    if (!UUID.test(id)) throw new BadRequestException('paymentId must be a UUID');
+    const { data, error } = await this.db().from('org_payments').select('*').eq('id', id).maybeSingle();
+    throwIfError(error, 'Could not read the payment');
+    if (!data) throw new NotFoundException('Payment not found');
+    return data as PaymentRow;
   }
 
   private async insertRequest(row: Record<string, unknown>) {

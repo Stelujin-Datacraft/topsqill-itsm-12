@@ -1289,7 +1289,7 @@ const PlatformSubscriptions = () => {
 
         <TabsContent value="requests" className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Organisation administrators start a 14-day trial themselves. Paid access waits here until you grant or decline it. Card payment is not connected yet.
+            Organisation administrators start a 14-day trial or pay from Billing. Payment grants access immediately. Use this queue for invoice / sales requests, or to grant without a card.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <Select value={requestStatus} onValueChange={setRequestStatus}>

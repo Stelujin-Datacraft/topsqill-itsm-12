@@ -16,7 +16,7 @@ import { useEntitlements, ENTITLEMENTS_QUERY_KEY } from '@/hooks/useEntitlements
 import { request } from '@/services/api/apiClient';
 import { SOURCE_LABEL } from '@/lib/entitlements/console';
 import { MODULES, type AccessLevel, type ModuleKey } from '@/lib/entitlements/modules';
-import { OFFER_LABEL, TRIAL_DAYS, type BillingAction, type BillingKind, type OfferState } from '@/lib/entitlements/billing';
+import { formatMoney, OFFER_LABEL, PAID_PERIOD_DAYS, TRIAL_DAYS, type BillingAction, type BillingKind, type OfferState } from '@/lib/entitlements/billing';
 
 const OFFER_VARIANT: Record<OfferState, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   included: 'default',
@@ -35,6 +35,8 @@ interface CatalogModule {
   pendingRequestId: string | null;
   canTrial: boolean;
   canRequest: boolean;
+  canPay: boolean;
+  priceCents: number;
   state: OfferState;
 }
 
@@ -48,6 +50,8 @@ interface CatalogSolution {
   pendingRequestId: string | null;
   canTrial: boolean;
   canRequest: boolean;
+  canPay: boolean;
+  priceCents: number;
   state: OfferState;
 }
 
@@ -58,6 +62,9 @@ interface CatalogPlan {
   modules: string[];
   current: boolean;
   canRequest: boolean;
+  canPay: boolean;
+  priceCents: number;
+  currency?: string;
   pendingRequestId: string | null;
 }
 
@@ -77,6 +84,8 @@ interface BillingRequest {
 interface BillingCatalog {
   isOrgAdmin: boolean;
   organizationId: string;
+  checkoutMode: 'stripe' | 'dev' | 'request';
+  paidPeriodDays: number;
   subscription: { plan_key: string; status: string; current_period_end: string | null } | null;
   plan: { key: string; name: string } | null;
   plans: CatalogPlan[];
@@ -104,6 +113,19 @@ function subjectName(target: Target) {
   return target.plan.name;
 }
 
+function targetPays(target: Target): boolean {
+  if (target.action === 'trial') return false;
+  if (target.kind === 'plan') return !!target.plan.canPay;
+  if (target.kind === 'module') return !!target.module.canPay;
+  return !!target.solution.canPay;
+}
+
+function targetPrice(target: Target): string {
+  if (target.kind === 'plan') return formatMoney(target.plan.priceCents, target.plan.currency);
+  if (target.kind === 'module') return formatMoney(target.module.priceCents);
+  return formatMoney(target.solution.priceCents);
+}
+
 function OfferCard({
   name,
   summary,
@@ -112,8 +134,11 @@ function OfferCard({
   endsAt,
   canAct,
   canTrial,
+  canPay,
   canRequest,
+  priceLabel,
   onTrial,
+  onPay,
   onRequest,
 }: {
   name: string;
@@ -123,13 +148,17 @@ function OfferCard({
   endsAt: string | null;
   canAct: boolean;
   canTrial: boolean;
+  canPay: boolean;
   canRequest: boolean;
+  priceLabel?: string | null;
   onTrial?: () => void;
+  onPay?: () => void;
   onRequest?: () => void;
 }) {
   const meta = [
     state === 'trial' || state === 'included' ? (source ? SOURCE_LABEL[source] || source : null) : null,
     endsAt ? `ends ${showDate(endsAt)}` : null,
+    priceLabel && state !== 'included' ? `${priceLabel} / month` : null,
   ].filter(Boolean);
 
   return (
@@ -143,14 +172,19 @@ function OfferCard({
         </div>
         {summary && <p className="text-sm leading-snug text-muted-foreground">{summary}</p>}
         {meta.length > 0 && <p className="text-xs text-muted-foreground">{meta.join(' · ')}</p>}
-        {canAct && (canTrial || canRequest) && (
+        {canAct && (canTrial || canPay || canRequest) && (
           <div className="flex flex-wrap gap-1.5">
             {canTrial && onTrial && (
-              <Button size="sm" onClick={onTrial}>
+              <Button size="sm" variant="outline" onClick={onTrial}>
                 Start {TRIAL_DAYS}-day trial
               </Button>
             )}
-            {canRequest && onRequest && (
+            {canPay && onPay && (
+              <Button size="sm" onClick={onPay}>
+                Pay {priceLabel}
+              </Button>
+            )}
+            {!canPay && canRequest && onRequest && (
               <Button size="sm" variant="outline" onClick={onRequest}>
                 Request
               </Button>
@@ -193,6 +227,22 @@ const OrgBilling = () => {
           : target.kind === 'solution'
             ? { kind: 'solution', action: target.action, catalogSolutionId: target.solution.id, message }
             : { kind: 'plan', action: 'subscribe', planKey: target.plan.key, message };
+      if (targetPays(target)) {
+        const checkout = await call<{
+          provider: 'stripe' | 'dev';
+          paymentId: string;
+          checkoutUrl: string | null;
+          periodDays: number;
+        }>('/billing/checkout', 'POST', body);
+        if (checkout.checkoutUrl) {
+          window.location.assign(checkout.checkoutUrl);
+          return;
+        }
+        await call(`/billing/checkout/${checkout.paymentId}/confirm`, 'POST');
+        toast.success(`${subjectName(target)} is active for ${checkout.periodDays || PAID_PERIOD_DAYS} days`);
+        refresh();
+        return;
+      }
       const result = await call<{ granted: boolean }>('/billing/requests', 'POST', body);
       toast.success(
         result.granted
@@ -232,7 +282,7 @@ const OrgBilling = () => {
   return (
     <DashboardLayout
       title="Billing"
-      description="Your plan, paid modules and inbuilt solutions. Start a trial or ask Topsqill to enable paid access."
+      description="Your plan, paid modules and inbuilt solutions. Pay to turn them on immediately, or start a trial."
     >
       <div className="space-y-4">
         {catalog.error && (
@@ -268,7 +318,7 @@ const OrgBilling = () => {
 
         {!canAct && (
           <p className="rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-            Only organisation administrators can start a trial or request paid access.
+            Only organisation administrators can start a trial or pay for paid access.
           </p>
         )}
 
@@ -286,8 +336,14 @@ const OrgBilling = () => {
                     <p className="text-sm leading-snug text-muted-foreground">{plan.description || 'Core features'}</p>
                     <p className="text-xs text-muted-foreground">
                       {plan.modules.length ? plan.modules.map((key) => MODULES[key as ModuleKey]?.name || key).join(', ') : 'Core features only'}
+                      {plan.priceCents > 0 ? ` · ${formatMoney(plan.priceCents, plan.currency)} / month` : ''}
                     </p>
-                    {canAct && plan.canRequest && (
+                    {canAct && plan.canPay && (
+                      <Button size="sm" className="w-fit" onClick={() => setTarget({ kind: 'plan', action: 'subscribe', plan })}>
+                        Pay {formatMoney(plan.priceCents, plan.currency)}
+                      </Button>
+                    )}
+                    {canAct && !plan.canPay && plan.canRequest && (
                       <Button size="sm" variant="outline" className="w-fit" onClick={() => setTarget({ kind: 'plan', action: 'subscribe', plan })}>
                         Request this plan
                       </Button>
@@ -312,8 +368,11 @@ const OrgBilling = () => {
                 endsAt={row.endsAt}
                 canAct={canAct}
                 canTrial={row.canTrial}
+                canPay={row.canPay}
                 canRequest={row.canRequest}
+                priceLabel={row.priceCents > 0 ? formatMoney(row.priceCents) : null}
                 onTrial={() => setTarget({ kind: 'module', action: 'trial', module: row })}
+                onPay={() => setTarget({ kind: 'module', action: 'subscribe', module: row })}
                 onRequest={() => setTarget({ kind: 'module', action: 'subscribe', module: row })}
               />
             ))}
@@ -338,8 +397,11 @@ const OrgBilling = () => {
                   endsAt={row.endsAt}
                   canAct={canAct}
                   canTrial={row.canTrial}
+                  canPay={row.canPay}
                   canRequest={row.canRequest}
+                  priceLabel={row.priceCents > 0 ? formatMoney(row.priceCents) : null}
                   onTrial={() => setTarget({ kind: 'solution', action: 'trial', solution: row })}
+                  onPay={() => setTarget({ kind: 'solution', action: 'subscribe', solution: row })}
                   onRequest={() => setTarget({ kind: 'solution', action: 'subscribe', solution: row })}
                 />
               ))}
@@ -395,15 +457,21 @@ const OrgBilling = () => {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {target.action === 'trial' ? `Start a ${TRIAL_DAYS}-day trial of ${subjectName(target)}?` : `Request ${subjectName(target)}?`}
+                {target.action === 'trial'
+                  ? `Start a ${TRIAL_DAYS}-day trial of ${subjectName(target)}?`
+                  : targetPays(target)
+                    ? `Pay ${targetPrice(target)} for ${subjectName(target)}?`
+                    : `Request ${subjectName(target)}?`}
               </DialogTitle>
               <DialogDescription>
                 {target.action === 'trial'
-                  ? 'The organisation can use it immediately. When the trial ends it becomes read-only until you request paid access.'
-                  : 'The Topsqill team will see this in Subscriptions and can grant it. Card payment is not connected yet.'}
+                  ? 'The organisation can use it immediately. When the trial ends it becomes read-only until you pay.'
+                  : targetPays(target)
+                    ? `Payment turns it on immediately for ${data?.paidPeriodDays || PAID_PERIOD_DAYS} days. No waiting for a manual grant.`
+                    : 'The Topsqill team will see this in Subscriptions and can grant it.'}
               </DialogDescription>
             </DialogHeader>
-            {target.action === 'subscribe' && (
+            {target.action === 'subscribe' && !targetPays(target) && (
               <div className="space-y-1.5">
                 <Label>Note for the Topsqill team (optional)</Label>
                 <Textarea rows={3} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="e.g. We need GRC for the ISO audit in March" />
@@ -415,7 +483,7 @@ const OrgBilling = () => {
                 Cancel
               </Button>
               <Button onClick={submit} disabled={saving}>
-                {target.action === 'trial' ? 'Start trial' : 'Send request'}
+                {target.action === 'trial' ? 'Start trial' : targetPays(target) ? `Pay ${targetPrice(target)}` : 'Send request'}
               </Button>
             </DialogFooter>
           </DialogContent>

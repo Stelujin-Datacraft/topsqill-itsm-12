@@ -1,4 +1,5 @@
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Inject, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Headers, Inject, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Public } from '../common/decorators/public.decorator';
 import { EntitlementsService } from './entitlements.service';
 import { BillingService } from './billing.service';
 import { PlatformAdminGuard } from './platform-admin.guard';
@@ -56,6 +57,37 @@ export class BillingController {
     const organizationId = await this.entitlements.getOrgIdForUser(req.user.id);
     if (!organizationId) throw new ForbiddenException('Your account is not linked to an organisation');
     return this.billing.cancel(organizationId, requireUuid(id, 'id'), req.user.id);
+  }
+
+  @Post('checkout')
+  async checkout(@Req() req: any, @Body() body: Record<string, unknown>) {
+    const organizationId = await this.entitlements.getOrgIdForUser(req.user.id);
+    if (!organizationId) throw new ForbiddenException('Your account is not linked to an organisation');
+    const kind = String(body.kind || '');
+    if (kind !== 'module' && kind !== 'solution' && kind !== 'plan') {
+      throw new BadRequestException('kind must be module, solution or plan');
+    }
+    return this.billing.startCheckout({
+      organizationId,
+      actorId: req.user.id,
+      kind: kind as BillingKind,
+      moduleKey: typeof body.moduleKey === 'string' ? body.moduleKey : undefined,
+      catalogSolutionId: typeof body.catalogSolutionId === 'string' ? body.catalogSolutionId : undefined,
+      planKey: typeof body.planKey === 'string' ? body.planKey : undefined,
+      customerEmail: req.user.email,
+    });
+  }
+
+  @Post('checkout/:id/confirm')
+  async confirm(@Req() req: any, @Param('id') id: string) {
+    return this.billing.confirmDevPayment(requireUuid(id, 'id'), req.user.id);
+  }
+
+  @Public()
+  @Post('webhooks/stripe')
+  async stripeWebhook(@Req() req: any, @Headers('stripe-signature') signature?: string) {
+    const raw = typeof req.rawBody === 'string' ? req.rawBody : Buffer.isBuffer(req.rawBody) ? req.rawBody.toString('utf8') : JSON.stringify(req.body || {});
+    return this.billing.handleStripeWebhook(raw, signature);
   }
 }
 
