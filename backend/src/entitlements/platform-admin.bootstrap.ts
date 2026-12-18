@@ -155,9 +155,40 @@ export async function addPlatformAdminByEmail(
   return { userId: profile.data.id, email: normalized, added: result.added.includes(normalized) };
 }
 
+export async function removePlatformAdmin(
+  db: PlatformAdminClient,
+  userId: string,
+): Promise<{ userId: string; email: string | null; removed: boolean }> {
+  const id = String(userId || '').trim();
+  if (!id) {
+    throw new Error('A user id is required');
+  }
+
+  const existing = await db.from('platform_admins').select('user_id').eq('user_id', id).maybeSingle();
+  if (existing.error) throw new Error(existing.error.message);
+  if (!existing.data?.user_id) {
+    throw new Error('That user is not a platform admin');
+  }
+
+  const listed = await db.from('platform_admins').select('user_id');
+  if (listed.error) throw new Error(listed.error.message);
+  const count = Array.isArray(listed.data) ? listed.data.length : 0;
+  if (count <= 1) {
+    throw new Error('Cannot revoke the last platform admin');
+  }
+
+  const deleted = await db.from('platform_admins').delete().eq('user_id', id);
+  if (deleted?.error) throw new Error(deleted.error.message);
+
+  const profile = await db.from('user_profiles').select('id, email').eq('id', id).maybeSingle();
+  if (profile.error) throw new Error(profile.error.message);
+  return { userId: id, email: profile.data?.email || null, removed: true };
+}
+
 /**
  * Vendor operators (not customer org admins) who may open Subscriptions.
- * Add-only: removing an email from env does not revoke an existing row.
+ * Env/bootstrap is add-only: removing an email from env does not revoke an existing row.
+ * Operators can still revoke a row from Subscriptions (except the last operator).
  */
 @Injectable()
 export class PlatformAdminBootstrap implements OnModuleInit {

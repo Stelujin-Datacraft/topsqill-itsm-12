@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Inject, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { SupabaseService } from '../supabase/supabase.service';
 import { EntitlementsService, isMissingSchemaError, platformOperatorAccess } from './entitlements.service';
-import { addPlatformAdminByEmail, mapDirectoryUsers } from './platform-admin.bootstrap';
+import { addPlatformAdminByEmail, mapDirectoryUsers, removePlatformAdmin } from './platform-admin.bootstrap';
 import { PlatformAdminGuard } from './platform-admin.guard';
 import { SolutionGrantsService } from './solution-grants.service';
 import {
@@ -113,6 +113,17 @@ export class PlatformController {
     const note = String(body?.note || '').trim() || `Added by ${req.user?.id || 'platform admin'}`;
     try {
       return await addPlatformAdminByEmail(this.db(), email, note);
+    } catch (error) {
+      throw new BadRequestException(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  @Delete('admins/:userId')
+  async removeAdmin(@Param('userId') userId: string) {
+    try {
+      const result = await removePlatformAdmin(this.db(), requireUuid(userId, 'userId'));
+      this.entitlements.invalidate();
+      return result;
     } catch (error) {
       throw new BadRequestException(error instanceof Error ? error.message : String(error));
     }

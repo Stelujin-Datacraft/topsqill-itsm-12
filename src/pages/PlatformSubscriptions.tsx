@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import { AlertTriangle, BadgeCheck, Building2, ChevronRight, Clock, Download, History, Pencil, Plus, Search, Trash2, UserPlus } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Building2, ChevronRight, Clock, Download, History, Pencil, Plus, Search, Trash2, UserMinus, UserPlus } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
@@ -109,6 +109,7 @@ function OperatorsPanel({ organizations }: { organizations: { id: string; name: 
   const [userSearch, setUserSearch] = useState('');
   const [saving, setSaving] = useState(false);
   const [granting, setGranting] = useState<string | null>(null);
+  const [revoking, setRevoking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const admins = useQuery({
     queryKey: ['platform', 'admins'],
@@ -152,6 +153,27 @@ function OperatorsPanel({ organizations }: { organizations: { id: string; name: 
     }
   };
 
+  const revoke = async (userId: string, email: string | null) => {
+    if (!userId) return;
+    setSaving(true);
+    setRevoking(userId);
+    setError(null);
+    try {
+      const result = await call<{ email: string | null; removed: boolean }>(`/platform/admins/${userId}`, 'DELETE');
+      const label = result.email || email || 'User';
+      toast.success(`${label} is no longer a platform admin`);
+      refreshOperators();
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setSaving(false);
+      setRevoking(null);
+    }
+  };
+
+  const operatorCount = (admins.data || []).length;
+  const canRevoke = operatorCount > 1;
+
   const directory = (users.data?.users || []).filter((row) => {
     const q = userSearch.trim().toLowerCase();
     if (!q) return true;
@@ -162,7 +184,7 @@ function OperatorsPanel({ organizations }: { organizations: { id: string; name: 
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
         Creating a user in Access Control adds them to your organisation only. It does not make them a platform admin.
-        Grant that here. Platform admins can open Subscriptions and have full module access.
+        Grant or revoke that here. You cannot revoke the last remaining operator.
       </p>
       <Card>
         {admins.isLoading ? (
@@ -175,12 +197,13 @@ function OperatorsPanel({ organizations }: { organizations: { id: string; name: 
                 <TableHead>Email</TableHead>
                 <TableHead>Added</TableHead>
                 <TableHead>Note</TableHead>
+                <TableHead className="text-right">Access</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {(admins.data || []).length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="py-10 text-center text-muted-foreground">
+                  <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
                     No platform admins yet.
                   </TableCell>
                 </TableRow>
@@ -191,6 +214,18 @@ function OperatorsPanel({ organizations }: { organizations: { id: string; name: 
                   <TableCell>{row.email || '—'}</TableCell>
                   <TableCell>{showDate(row.addedAt)}</TableCell>
                   <TableCell className="text-muted-foreground">{row.note || '—'}</TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={saving || !canRevoke}
+                      title={canRevoke ? 'Revoke platform admin' : 'Cannot revoke the last platform admin'}
+                      onClick={() => void revoke(row.userId, row.email)}
+                    >
+                      <UserMinus className="me-1.5 h-4 w-4" />
+                      {revoking === row.userId ? 'Revoking…' : 'Revoke'}
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -249,7 +284,19 @@ function OperatorsPanel({ organizations }: { organizations: { id: string; name: 
                   <TableCell>{row.organizationName || '—'}</TableCell>
                   <TableCell className="text-right">
                     {row.isPlatformAdmin ? (
-                      <Badge>Platform admin</Badge>
+                      <div className="flex items-center justify-end gap-2">
+                        <Badge>Platform admin</Badge>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={saving || !canRevoke}
+                          title={canRevoke ? 'Revoke platform admin' : 'Cannot revoke the last platform admin'}
+                          onClick={() => void revoke(row.userId, row.email)}
+                        >
+                          <UserMinus className="me-1.5 h-4 w-4" />
+                          {revoking === row.userId ? 'Revoking…' : 'Revoke'}
+                        </Button>
+                      </div>
                     ) : (
                       <Button
                         size="sm"
