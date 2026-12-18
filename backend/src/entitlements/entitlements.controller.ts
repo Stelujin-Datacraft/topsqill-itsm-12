@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Inject, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { SupabaseService } from '../supabase/supabase.service';
-import { EntitlementsService, isMissingSchemaError } from './entitlements.service';
+import { EntitlementsService, isMissingSchemaError, platformOperatorAccess } from './entitlements.service';
 import { addPlatformAdminByEmail } from './platform-admin.bootstrap';
 import { PlatformAdminGuard } from './platform-admin.guard';
 import { SolutionGrantsService } from './solution-grants.service';
@@ -31,6 +31,17 @@ export class EntitlementsController {
       this.entitlements.isPlatformAdmin(userId),
     ]);
     if (!organizationId) throw new ForbiddenException('Your account is not linked to an organisation');
+    if (isPlatformAdmin) {
+      return {
+        ...platformOperatorAccess(organizationId),
+        usage: {},
+        isPlatformAdmin: true,
+        solutionGrantsEnforced: false,
+        solutionGrants: [],
+        hiddenFormIds: [],
+        readOnlyFormIds: [],
+      };
+    }
     const [access, usage, solutions] = await Promise.all([
       this.entitlements.getOrgAccess(organizationId),
       this.entitlements.usageThisMonth(organizationId),

@@ -7,7 +7,7 @@ import 'reflect-metadata';
 import assert from 'assert';
 import { CanActivate, Controller, ExecutionContext, Get, Module, Post } from '@nestjs/common';
 import { APP_GUARD, NestFactory } from '@nestjs/core';
-import { EntitlementsService, buildOrgAccess, isMissingSchemaError, type EntitlementRow } from '../../src/entitlements/entitlements.service';
+import { EntitlementsService, buildOrgAccess, isMissingSchemaError, platformOperatorAccess, type EntitlementRow } from '../../src/entitlements/entitlements.service';
 import { ModuleEntitlementGuard } from '../../src/entitlements/module-entitlement.guard';
 import { RequiresModule } from '../../src/entitlements/requires-module.decorator';
 import { entitlementLevel, levelAllows, limitFor, needForMethod } from '../../src/entitlements/module-catalog';
@@ -22,7 +22,8 @@ const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * day).toIS
 
 const state = {
   missingSchema: false,
-  profiles: { alice: ORG_PAID, bob: ORG_EXPIRED, carol: ORG_NONE } as Record<string, string>,
+  profiles: { alice: ORG_PAID, bob: ORG_EXPIRED, carol: ORG_NONE, pat: ORG_NONE } as Record<string, string>,
+  platformAdmins: ['pat'] as string[],
   entitlements: [
     { organization_id: ORG_PAID, module_key: 'asset-discovery', source: 'add_on', status: 'active', starts_at: iso(-30), ends_at: null, grace_days: 14, limits: { discovery_jobs: 2 } },
     { organization_id: ORG_EXPIRED, module_key: 'asset-discovery', source: 'plan', status: 'active', starts_at: iso(-90), ends_at: iso(-30), grace_days: 7, limits: {} },
@@ -38,7 +39,7 @@ function fakeClient() {
       const rows = () => {
         if (table === 'user_profiles') return Object.entries(state.profiles).map(([id, organization_id]) => ({ id, organization_id }));
         if (table === 'org_entitlements') return state.entitlements;
-        if (table === 'platform_admins') return [];
+        if (table === 'platform_admins') return state.platformAdmins.map((user_id) => ({ user_id }));
         return [];
       };
       const result = () => {
@@ -148,6 +149,10 @@ function pureChecks() {
   const unenforced = buildOrgAccess(ORG_NONE, null);
   assert.equal(unenforced.enforced, false);
   assert.equal(unenforced.modules['ai-builder'].level, 'full', 'before the migration nothing is locked');
+  const operator = platformOperatorAccess(ORG_NONE);
+  assert.equal(operator.modules['ai-builder'].level, 'full');
+  assert.equal(operator.modules['ai-builder'].source, 'platform');
+  assert.equal(operator.modules['asset-discovery'].level, 'full', 'platform admin is never read-only');
   assert.equal(buildOrgAccess(ORG_NONE, []).modules['ai-builder'].level, 'none');
   assert.ok(isMissingSchemaError({ code: '42P01' }));
   assert.ok(isMissingSchemaError({ code: 'PGRST204', message: "Could not find the 'is_catalog' column of 'solutions'" }));
@@ -200,6 +205,10 @@ async function main() {
     assert.equal(none.status, 403);
     assert.equal(none.body.code, 'MODULE_NOT_ENTITLED');
     assert.match(none.body.message, /Asset Discovery is not included/);
+
+    assert.equal((await call('GET', '/discovery/jobs', 'pat')).status, 200, 'platform admin bypasses a locked org plan');
+    assert.equal((await call('POST', '/discovery/scopes', 'pat')).status, 201, 'platform admin is not read-only');
+    assert.equal((await call('POST', '/discovery/jobs', 'pat')).status, 201, 'platform admin is not metered');
 
     const denials = state.audit.filter((entry) => entry._action === 'access_denied');
     assert.ok(denials.some((entry) => entry._org_id === ORG_NONE), 'denials are written to the audit log');

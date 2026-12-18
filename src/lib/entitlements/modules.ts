@@ -82,6 +82,15 @@ export function canUse(level: AccessLevel | undefined): boolean {
   return level === 'full' || level === 'grace';
 }
 
+/** Platform operators always have full use; org plans never make them read-only. */
+export function effectiveModuleLevel(
+  snapshot: Pick<EntitlementsSnapshot, 'isPlatformAdmin' | 'modules'>,
+  module: ModuleKey,
+): AccessLevel {
+  if (snapshot.isPlatformAdmin) return 'full';
+  return snapshot.modules[module]?.level ?? 'full';
+}
+
 export interface ModuleAccess {
   module: ModuleKey;
   name: string;

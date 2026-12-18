@@ -7,6 +7,7 @@ import {
   canUse,
   canView,
   daysUntil,
+  effectiveModuleLevel,
   moduleBanner,
   moduleForPath,
   openSnapshot,
@@ -61,6 +62,15 @@ assert.equal(isOnboardingEscapePath('/build'), false);
 assert.ok(ASSET_DISCOVERY_TABS.includes('topology'));
 
 assert.ok(canUse('full') && canUse('grace') && !canUse('read_only') && !canUse('none'));
+{
+  const locked = openSnapshot();
+  locked.modules['ai-builder'].level = 'none';
+  locked.modules['asset-discovery'].level = 'read_only';
+  assert.equal(effectiveModuleLevel(locked, 'ai-builder'), 'none');
+  locked.isPlatformAdmin = true;
+  assert.equal(effectiveModuleLevel(locked, 'ai-builder'), 'full');
+  assert.equal(effectiveModuleLevel(locked, 'asset-discovery'), 'full', 'platform admin is never read-only');
+}
 assert.ok(canView('read_only') && !canView('none'));
 assert.equal(openSnapshot().modules['asset-discovery'].level, 'full', 'unknown state never locks the UI');
 

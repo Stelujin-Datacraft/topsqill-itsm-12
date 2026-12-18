@@ -70,6 +70,22 @@ export function buildOrgAccess(organizationId: string, rows: EntitlementRow[] | 
   return { organizationId, enforced, modules };
 }
 
+/** Platform operators are never locked or read-only; org plans still apply to everyone else. */
+export function platformOperatorAccess(organizationId: string): OrgAccess {
+  const access = buildOrgAccess(organizationId, null);
+  for (const key of MODULE_KEYS) {
+    access.modules[key] = {
+      ...access.modules[key],
+      level: 'full',
+      source: 'platform',
+      endsAt: null,
+      graceDays: null,
+      limits: {},
+    };
+  }
+  return { ...access, enforced: true };
+}
+
 export class ModuleAccessDeniedException extends ForbiddenException {
   constructor(readonly denial: ModuleDenial) {
     super({ statusCode: 403, error: 'Forbidden', ...denial });
@@ -80,6 +96,7 @@ export class ModuleAccessDeniedException extends ForbiddenException {
 export class EntitlementsService {
   private readonly logger = new Logger(EntitlementsService.name);
   private readonly orgByUser = new Map<string, { value: string | null; expiresAt: number }>();
+  private readonly adminByUser = new Map<string, { value: boolean; expiresAt: number }>();
   private readonly accessByOrg = new Map<string, { value: OrgAccess; expiresAt: number }>();
   private readonly recentDenials = new Map<string, number>();
   private warnedUnenforced = false;
@@ -126,11 +143,15 @@ export class EntitlementsService {
   }
 
   invalidate(organizationId?: string) {
+    this.adminByUser.clear();
     if (organizationId) this.accessByOrg.delete(organizationId);
     else this.accessByOrg.clear();
   }
 
   async assertModule(organizationId: string, module: ModuleKey, need: ModuleNeed, actorId?: string): Promise<ModuleAccess> {
+    if (actorId && (await this.isPlatformAdmin(actorId))) {
+      return platformOperatorAccess(organizationId).modules[module];
+    }
     const access = await this.getOrgAccess(organizationId);
     const entry = access.modules[module];
     if (levelAllows(entry.level, need)) return entry;
@@ -141,6 +162,9 @@ export class EntitlementsService {
 
   /** Adds `amount` to this month's usage, refusing when the entitlement limit would be passed. */
   async consume(organizationId: string, module: ModuleKey, metric: string, amount = 1, actorId?: string) {
+    if (actorId && (await this.isPlatformAdmin(actorId))) {
+      return { allowed: true, used: 0, limit: null as number | null };
+    }
     const access = await this.getOrgAccess(organizationId);
     if (!access.enforced) return { allowed: true, used: 0, limit: null as number | null };
     const limit = limitFor(access.modules[module].limits, metric);
@@ -188,12 +212,16 @@ export class EntitlementsService {
   }
 
   async isPlatformAdmin(userId: string): Promise<boolean> {
+    const cached = this.adminByUser.get(userId);
+    if (cached && cached.expiresAt > Date.now()) return cached.value;
     const { data, error } = await this.db().from('platform_admins').select('user_id').eq('user_id', userId).maybeSingle();
     if (error) {
       if (isMissingSchemaError(error)) return false;
       throw error;
     }
-    return !!data;
+    const value = !!data;
+    this.adminByUser.set(userId, { value, expiresAt: Date.now() + ORG_TTL_MS });
+    return value;
   }
 
   private async logDenial(organizationId: string, module: ModuleKey, actorId: string | undefined, detail: object) {
