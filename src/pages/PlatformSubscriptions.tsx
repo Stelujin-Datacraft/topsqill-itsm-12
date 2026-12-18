@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import { AlertTriangle, BadgeCheck, Building2, ChevronRight, Clock, Download, History, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Building2, ChevronRight, Clock, Download, History, Pencil, Plus, Search, Trash2, UserPlus } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
@@ -79,6 +79,109 @@ function SaveError({ message }: { message: string | null }) {
 }
 
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
+interface PlatformAdminRow {
+  userId: string;
+  addedAt: string;
+  note: string;
+  email: string | null;
+  name: string | null;
+}
+
+function OperatorsPanel() {
+  const queryClient = useQueryClient();
+  const [email, setEmail] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const admins = useQuery({
+    queryKey: ['platform', 'admins'],
+    queryFn: () => call<PlatformAdminRow[]>('/platform/admins', 'GET'),
+  });
+
+  const add = async () => {
+    const value = email.trim().toLowerCase();
+    if (!value) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const result = await call<{ email: string; added: boolean }>('/platform/admins', 'POST', {
+        email: value,
+        note: 'Added from Subscriptions',
+      });
+      toast.success(result.added ? `${result.email} is now a platform admin` : `${result.email} is already a platform admin`);
+      setEmail('');
+      void queryClient.invalidateQueries({ queryKey: ['platform', 'admins'] });
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">
+        Platform admins can open Subscriptions and have full module access. The person must already have a login.
+      </p>
+      <Card>
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Label htmlFor="platform-admin-email">Email</Label>
+            <Input
+              id="platform-admin-email"
+              type="email"
+              autoComplete="off"
+              placeholder="name@topsqill.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') void add();
+              }}
+            />
+          </div>
+          <Button onClick={() => void add()} disabled={saving || email.trim().length < 3}>
+            <UserPlus className="me-1.5 h-4 w-4" />
+            {saving ? 'Adding…' : 'Make platform admin'}
+          </Button>
+        </CardContent>
+      </Card>
+      <SaveError message={error || (admins.error ? (admins.error as Error).message : null)} />
+      <Card>
+        {admins.isLoading ? (
+          <LoadingScreen message="Loading operators…" />
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Added</TableHead>
+                <TableHead>Note</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(admins.data || []).length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={4} className="py-10 text-center text-muted-foreground">
+                    No platform admins yet.
+                  </TableCell>
+                </TableRow>
+              )}
+              {(admins.data || []).map((row) => (
+                <TableRow key={row.userId}>
+                  <TableCell className="font-medium">{row.name || '—'}</TableCell>
+                  <TableCell>{row.email || '—'}</TableCell>
+                  <TableCell>{showDate(row.addedAt)}</TableCell>
+                  <TableCell className="text-muted-foreground">{row.note || '—'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </Card>
+    </div>
+  );
+}
 
 interface AccessRequestRow {
   id: string;
@@ -1096,6 +1199,7 @@ const PlatformSubscriptions = () => {
           <TabsTrigger value="plans">Plans</TabsTrigger>
           <TabsTrigger value="catalog">Catalog</TabsTrigger>
           <TabsTrigger value="requests">Requests{pendingRequestCount ? ` (${pendingRequestCount})` : ''}</TabsTrigger>
+          <TabsTrigger value="operators">Operators</TabsTrigger>
           <TabsTrigger value="audit">Audit log</TabsTrigger>
         </TabsList>
 
@@ -1285,6 +1389,10 @@ const PlatformSubscriptions = () => {
               </Table>
             )}
           </Card>
+        </TabsContent>
+
+        <TabsContent value="operators">
+          <OperatorsPanel />
         </TabsContent>
 
         <TabsContent value="requests" className="space-y-3">
