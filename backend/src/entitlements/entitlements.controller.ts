@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Inject, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { SupabaseService } from '../supabase/supabase.service';
 import { EntitlementsService, isMissingSchemaError, platformOperatorAccess } from './entitlements.service';
-import { addPlatformAdminByEmail } from './platform-admin.bootstrap';
+import { addPlatformAdminByEmail, mapDirectoryUsers } from './platform-admin.bootstrap';
 import { PlatformAdminGuard } from './platform-admin.guard';
 import { SolutionGrantsService } from './solution-grants.service';
 import {
@@ -116,6 +116,52 @@ export class PlatformController {
     } catch (error) {
       throw new BadRequestException(error instanceof Error ? error.message : String(error));
     }
+  }
+
+  /** Organisation members a platform operator can grant. Creating a user does not make them a platform admin. */
+  @Get('users')
+  async listUsers(@Req() req: any, @Query('orgId') orgId?: string) {
+    const db = this.db();
+    let organizationId: string | null = null;
+    if (orgId && orgId !== 'all') {
+      organizationId = requireUuid(orgId, 'orgId');
+    } else if (orgId !== 'all') {
+      organizationId = await this.entitlements.getOrgIdForUser(req.user.id);
+    }
+
+    let profilesQuery = db
+      .from('user_profiles')
+      .select('id, email, first_name, last_name, role, status, organization_id');
+    if (organizationId) {
+      profilesQuery = profilesQuery.eq('organization_id', organizationId);
+    }
+    const profiles = PlatformController.check(
+      await profilesQuery.order('email').limit(500),
+    ) as {
+      id: string;
+      email: string | null;
+      first_name: string | null;
+      last_name: string | null;
+      role: string | null;
+      status: string | null;
+      organization_id: string | null;
+    }[] | null;
+
+    const admins = PlatformController.check(
+      await db.from('platform_admins').select('user_id, added_at, note'),
+    ) as { user_id: string; added_at: string; note: string }[] | null;
+
+    const orgIds = [...new Set((profiles || []).map((row) => row.organization_id).filter((id): id is string => Boolean(id)))];
+    const orgs = orgIds.length
+      ? (PlatformController.check(
+          await db.from('organizations').select('id, name').in('id', orgIds),
+        ) as { id: string; name: string }[] | null)
+      : [];
+
+    return {
+      organizationId,
+      users: mapDirectoryUsers(profiles || [], admins || [], orgs || []),
+    };
   }
 
   @Get('overview')

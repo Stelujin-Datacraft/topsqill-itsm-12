@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {
   addPlatformAdminByEmail,
   ensurePlatformAdmins,
+  mapDirectoryUsers,
   parsePlatformAdminEmails,
   platformAdminSeedEmails,
 } from '../../src/entitlements/platform-admin.bootstrap';
@@ -113,6 +114,36 @@ async function main() {
       () => addPlatformAdminByEmail(db, 'nobody@topsqill.com'),
       /No user account/,
     );
+  });
+
+  await test('mapDirectoryUsers marks only existing platform admins', () => {
+    const users = mapDirectoryUsers(
+      [
+        {
+          id: 'u-contact',
+          email: 'contact@topsqill.com',
+          first_name: 'Contact',
+          last_name: 'Topsqill',
+          role: 'admin',
+          status: 'active',
+          organization_id: 'org-1',
+        },
+        {
+          id: 'u-member',
+          email: 'member@topsqill.com',
+          first_name: 'Org',
+          last_name: 'User',
+          role: 'admin',
+          status: 'active',
+          organization_id: 'org-1',
+        },
+      ],
+      [{ user_id: 'u-contact', added_at: '2026-12-18', note: 'Seeded' }],
+      [{ id: 'org-1', name: 'Topsqill Pvt Ltd' }],
+    );
+    assert.equal(users[0].isPlatformAdmin, true);
+    assert.equal(users[1].isPlatformAdmin, false);
+    assert.equal(users[1].organizationName, 'Topsqill Pvt Ltd');
   });
 
   console.log('\nAll platform admin bootstrap tests passed.');

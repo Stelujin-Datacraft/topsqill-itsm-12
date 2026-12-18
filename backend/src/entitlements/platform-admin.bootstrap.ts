@@ -96,6 +96,44 @@ export async function ensurePlatformAdmins(
   return { added, already, missing };
 }
 
+export type DirectoryProfile = {
+  id: string;
+  email: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  role: string | null;
+  status: string | null;
+  organization_id: string | null;
+};
+
+export type DirectoryAdmin = { user_id: string; added_at: string; note: string };
+export type DirectoryOrg = { id: string; name: string };
+
+/** Org members for the Operators tab. Creating a user never sets isPlatformAdmin. */
+export function mapDirectoryUsers(
+  profiles: DirectoryProfile[],
+  admins: DirectoryAdmin[],
+  orgs: DirectoryOrg[],
+) {
+  const adminById = new Map(admins.map((row) => [row.user_id, row]));
+  const orgById = new Map(orgs.map((row) => [row.id, row.name]));
+  return profiles.map((row) => {
+    const admin = adminById.get(row.id);
+    return {
+      userId: row.id,
+      email: row.email,
+      name: [row.first_name, row.last_name].filter(Boolean).join(' ') || null,
+      role: row.role,
+      status: row.status,
+      organizationId: row.organization_id,
+      organizationName: row.organization_id ? orgById.get(row.organization_id) || null : null,
+      isPlatformAdmin: Boolean(admin),
+      addedAt: admin?.added_at || null,
+      note: admin?.note || null,
+    };
+  });
+}
+
 export async function addPlatformAdminByEmail(
   db: PlatformAdminClient,
   email: string,

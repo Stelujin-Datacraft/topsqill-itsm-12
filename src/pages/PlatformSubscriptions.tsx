@@ -88,64 +88,82 @@ interface PlatformAdminRow {
   name: string | null;
 }
 
-function OperatorsPanel() {
+interface PlatformDirectoryUser {
+  userId: string;
+  email: string | null;
+  name: string | null;
+  role: string | null;
+  status: string | null;
+  organizationId: string | null;
+  organizationName: string | null;
+  isPlatformAdmin: boolean;
+  addedAt: string | null;
+  note: string | null;
+}
+
+function OperatorsPanel({ organizations }: { organizations: { id: string; name: string }[] }) {
   const queryClient = useQueryClient();
+  const entitlements = useEntitlements();
   const [email, setEmail] = useState('');
+  const [orgFilter, setOrgFilter] = useState('mine');
+  const [userSearch, setUserSearch] = useState('');
   const [saving, setSaving] = useState(false);
+  const [granting, setGranting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const admins = useQuery({
     queryKey: ['platform', 'admins'],
     queryFn: () => call<PlatformAdminRow[]>('/platform/admins', 'GET'),
   });
+  const usersQueryKey = orgFilter === 'mine' ? entitlements.organizationId || 'mine' : orgFilter;
+  const users = useQuery({
+    queryKey: ['platform', 'users', usersQueryKey],
+    enabled: orgFilter !== 'mine' || Boolean(entitlements.organizationId),
+    queryFn: () => {
+      const orgId = orgFilter === 'mine' ? entitlements.organizationId : orgFilter;
+      const suffix = orgId ? `?orgId=${encodeURIComponent(orgId)}` : '';
+      return call<{ organizationId: string | null; users: PlatformDirectoryUser[] }>(`/platform/users${suffix}`, 'GET');
+    },
+  });
 
-  const add = async () => {
-    const value = email.trim().toLowerCase();
-    if (!value) return;
+  const refreshOperators = () => {
+    void queryClient.invalidateQueries({ queryKey: ['platform', 'admins'] });
+    void queryClient.invalidateQueries({ queryKey: ['platform', 'users'] });
+  };
+
+  const grant = async (value: string) => {
+    const emailValue = value.trim().toLowerCase();
+    if (!emailValue) return;
     setSaving(true);
+    setGranting(emailValue);
     setError(null);
     try {
       const result = await call<{ email: string; added: boolean }>('/platform/admins', 'POST', {
-        email: value,
+        email: emailValue,
         note: 'Added from Subscriptions',
       });
       toast.success(result.added ? `${result.email} is now a platform admin` : `${result.email} is already a platform admin`);
       setEmail('');
-      void queryClient.invalidateQueries({ queryKey: ['platform', 'admins'] });
+      refreshOperators();
     } catch (err) {
       setError(errorText(err));
     } finally {
       setSaving(false);
+      setGranting(null);
     }
   };
+
+  const directory = (users.data?.users || []).filter((row) => {
+    const q = userSearch.trim().toLowerCase();
+    if (!q) return true;
+    return [row.name, row.email, row.role, row.organizationName].some((value) => (value || '').toLowerCase().includes(q));
+  });
 
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        Platform admins can open Subscriptions and have full module access. The person must already have a login.
+        Creating a user in Access Control adds them to your organisation only. It does not make them a platform admin.
+        Grant that here. Platform admins can open Subscriptions and have full module access.
       </p>
-      <Card>
-        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <Label htmlFor="platform-admin-email">Email</Label>
-            <Input
-              id="platform-admin-email"
-              type="email"
-              autoComplete="off"
-              placeholder="name@topsqill.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') void add();
-              }}
-            />
-          </div>
-          <Button onClick={() => void add()} disabled={saving || email.trim().length < 3}>
-            <UserPlus className="me-1.5 h-4 w-4" />
-            {saving ? 'Adding…' : 'Make platform admin'}
-          </Button>
-        </CardContent>
-      </Card>
-      <SaveError message={error || (admins.error ? (admins.error as Error).message : null)} />
       <Card>
         {admins.isLoading ? (
           <LoadingScreen message="Loading operators…" />
@@ -153,7 +171,7 @@ function OperatorsPanel() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
+                <TableHead>Current operators</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Added</TableHead>
                 <TableHead>Note</TableHead>
@@ -178,6 +196,100 @@ function OperatorsPanel() {
             </TableBody>
           </Table>
         )}
+      </Card>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative flex-1 sm:max-w-sm">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="pl-9"
+            placeholder="Search organisation users"
+            value={userSearch}
+            onChange={(event) => setUserSearch(event.target.value)}
+          />
+        </div>
+        <Select value={orgFilter} onValueChange={setOrgFilter}>
+          <SelectTrigger className="sm:w-64"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="mine">This organisation</SelectItem>
+            <SelectItem value="all">All organisations</SelectItem>
+            {organizations.map((org) => (
+              <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <SaveError message={error || (users.error ? (users.error as Error).message : null)} />
+      <Card>
+        {users.isLoading ? (
+          <LoadingScreen message="Loading organisation users…" />
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Org role</TableHead>
+                <TableHead>Organisation</TableHead>
+                <TableHead className="text-right">Platform admin</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {directory.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
+                    No users in this organisation. Create them under Access Control first, then grant platform admin here.
+                  </TableCell>
+                </TableRow>
+              )}
+              {directory.map((row) => (
+                <TableRow key={row.userId}>
+                  <TableCell className="font-medium">{row.name || '—'}</TableCell>
+                  <TableCell>{row.email || '—'}</TableCell>
+                  <TableCell className="capitalize">{row.role || '—'}</TableCell>
+                  <TableCell>{row.organizationName || '—'}</TableCell>
+                  <TableCell className="text-right">
+                    {row.isPlatformAdmin ? (
+                      <Badge>Platform admin</Badge>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={saving || !row.email}
+                        onClick={() => void grant(row.email || '')}
+                      >
+                        <UserPlus className="me-1.5 h-4 w-4" />
+                        {granting === (row.email || '').toLowerCase() ? 'Granting…' : 'Grant'}
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </Card>
+      <Card>
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Label htmlFor="platform-admin-email">Grant by email</Label>
+            <Input
+              id="platform-admin-email"
+              type="email"
+              autoComplete="off"
+              placeholder="name@topsqill.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') void grant(email);
+              }}
+            />
+            <p className="text-xs text-muted-foreground">Use this if the person is in another organisation or not listed above.</p>
+          </div>
+          <Button onClick={() => void grant(email)} disabled={saving || email.trim().length < 3}>
+            <UserPlus className="me-1.5 h-4 w-4" />
+            {saving && !granting ? 'Adding…' : 'Make platform admin'}
+          </Button>
+        </CardContent>
       </Card>
     </div>
   );
@@ -1392,7 +1504,7 @@ const PlatformSubscriptions = () => {
         </TabsContent>
 
         <TabsContent value="operators">
-          <OperatorsPanel />
+          <OperatorsPanel organizations={overview.data?.organizations || []} />
         </TabsContent>
 
         <TabsContent value="requests" className="space-y-3">
