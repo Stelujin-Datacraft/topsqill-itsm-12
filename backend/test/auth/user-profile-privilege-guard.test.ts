@@ -78,7 +78,7 @@ const onboardingGate = readFileSync(
 );
 
 test('onboarding AI Builder shell is admin-only so invited users keep the sidebar', () => {
-  assert.match(onboardingGate, /userProfile\?\.role !== 'admin'/);
+  assert.match(onboardingGate, /shouldSkipAiBuilderOnlyShell/);
   assert.match(onboardingGate, /must not be trapped in the first-run/);
 });
 

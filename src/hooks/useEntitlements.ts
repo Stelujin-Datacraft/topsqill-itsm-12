@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { request } from '@/services/api/apiClient';
-import { openSnapshot, type EntitlementsSnapshot, type ModuleKey } from '@/lib/entitlements/modules';
+import { effectiveModuleLevel, openSnapshot, type EntitlementsSnapshot, type ModuleKey } from '@/lib/entitlements/modules';
 
 export const ENTITLEMENTS_QUERY_KEY = ['entitlements', 'me'] as const;
 
@@ -26,7 +26,10 @@ export function useEntitlements() {
   return {
     ...snapshot,
     loading: query.isLoading,
-    levelOf: (module: ModuleKey) => snapshot.modules[module]?.level ?? 'full',
+    levelOf: (module: ModuleKey) => effectiveModuleLevel(snapshot, module),
+    hiddenFormIds: snapshot.isPlatformAdmin ? [] : snapshot.hiddenFormIds,
+    readOnlyFormIds: snapshot.isPlatformAdmin ? [] : snapshot.readOnlyFormIds,
+    solutionGrantsEnforced: snapshot.isPlatformAdmin ? false : snapshot.solutionGrantsEnforced,
     refetch: query.refetch,
   };
 }

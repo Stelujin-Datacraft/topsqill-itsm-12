@@ -7,12 +7,14 @@ import {
   canUse,
   canView,
   daysUntil,
+  effectiveModuleLevel,
   moduleBanner,
   moduleForPath,
   openSnapshot,
   usageLines,
 } from '@/lib/entitlements/modules';
 import { formatMoney, hadTrialFromRows, offerFor, trialEndsAt, PAID_PERIOD_DAYS, TRIAL_DAYS } from '@/lib/entitlements/billing';
+import { isOnboardingEscapePath, shouldSkipAiBuilderOnlyShell } from '@/lib/entitlements/onboarding';
 import {
   activeModuleCount,
   activeSolutionCount,
@@ -36,9 +38,40 @@ assert.equal(moduleForPath('/report-view/1'), null, '/re must not match /report-
 assert.equal(moduleForPath('/visual'), null);
 assert.equal(moduleForPath('/it-assets'), null, 'IT assets stays core; only discovery tabs are paid');
 assert.equal(moduleForPath('/billing'), null, 'Billing is available to every organisation');
+assert.equal(
+  shouldSkipAiBuilderOnlyShell({ role: 'admin', isPlatformAdmin: false, entitlementsReady: true, aiBuilderLevel: 'full' }),
+  false,
+  'org admin with AI Builder still gets first-run shell',
+);
+assert.equal(
+  shouldSkipAiBuilderOnlyShell({ role: 'admin', isPlatformAdmin: true, entitlementsReady: true, aiBuilderLevel: 'none' }),
+  true,
+  'platform admin is never trapped on the lock card',
+);
+assert.equal(
+  shouldSkipAiBuilderOnlyShell({ role: 'admin', isPlatformAdmin: false, entitlementsReady: true, aiBuilderLevel: 'none' }),
+  true,
+  'Starter plan without AI Builder must keep the sidebar',
+);
+assert.equal(
+  shouldSkipAiBuilderOnlyShell({ role: 'user', isPlatformAdmin: false, entitlementsReady: true, aiBuilderLevel: 'full' }),
+  true,
+);
+assert.ok(isOnboardingEscapePath('/billing') && isOnboardingEscapePath('/subscriptions') && isOnboardingEscapePath('/dashboard'));
+assert.ok(isOnboardingEscapePath('/platform/subscriptions'));
+assert.equal(isOnboardingEscapePath('/build'), false);
 assert.ok(ASSET_DISCOVERY_TABS.includes('topology'));
 
 assert.ok(canUse('full') && canUse('grace') && !canUse('read_only') && !canUse('none'));
+{
+  const locked = openSnapshot();
+  locked.modules['ai-builder'].level = 'none';
+  locked.modules['asset-discovery'].level = 'read_only';
+  assert.equal(effectiveModuleLevel(locked, 'ai-builder'), 'none');
+  locked.isPlatformAdmin = true;
+  assert.equal(effectiveModuleLevel(locked, 'ai-builder'), 'full');
+  assert.equal(effectiveModuleLevel(locked, 'asset-discovery'), 'full', 'platform admin is never read-only');
+}
 assert.ok(canView('read_only') && !canView('none'));
 assert.equal(openSnapshot().modules['asset-discovery'].level, 'full', 'unknown state never locks the UI');
 
