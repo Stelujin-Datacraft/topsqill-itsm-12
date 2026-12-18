@@ -2,7 +2,12 @@
  *   npx tsx test/entitlements/platform-admin-bootstrap.test.ts
  */
 import assert from 'node:assert/strict';
-import { ensurePlatformAdmins, parsePlatformAdminEmails } from '../../src/entitlements/platform-admin.bootstrap';
+import {
+  addPlatformAdminByEmail,
+  ensurePlatformAdmins,
+  parsePlatformAdminEmails,
+  platformAdminSeedEmails,
+} from '../../src/entitlements/platform-admin.bootstrap';
 
 function test(name: string, fn: () => void | Promise<void>) {
   return Promise.resolve()
@@ -70,6 +75,15 @@ async function main() {
     assert.deepEqual(parsePlatformAdminEmails(undefined), []);
   });
 
+  await test('always seeds contact@topsqill.com plus env emails', () => {
+    assert.deepEqual(platformAdminSeedEmails('ops@topsqill.com'), [
+      'ops@topsqill.com',
+      'contact@topsqill.com',
+    ]);
+    assert.deepEqual(platformAdminSeedEmails(''), ['contact@topsqill.com']);
+    assert.deepEqual(platformAdminSeedEmails('contact@topsqill.com'), ['contact@topsqill.com']);
+  });
+
   await test('inserts missing platform admins and skips existing', async () => {
     const db = fakeDb({
       profiles: { 'ops@topsqill.com': 'u-ops', 'already@topsqill.com': 'u-already' },
@@ -81,6 +95,24 @@ async function main() {
     assert.deepEqual(result.missing, ['missing@topsqill.com']);
     assert.equal(db.inserts.length, 1);
     assert.equal((db.inserts[0] as { user_id: string }).user_id, 'u-ops');
+  });
+
+  await test('addPlatformAdminByEmail inserts a signed-up user', async () => {
+    const db = fakeDb({
+      profiles: { 'contact@topsqill.com': 'u-contact' },
+    });
+    const added = await addPlatformAdminByEmail(db, 'contact@topsqill.com', 'Requested');
+    assert.equal(added.userId, 'u-contact');
+    assert.equal(added.added, true);
+    assert.equal((db.inserts[0] as { note: string }).note, 'Requested');
+  });
+
+  await test('addPlatformAdminByEmail rejects unknown emails', async () => {
+    const db = fakeDb({ profiles: {} });
+    await assert.rejects(
+      () => addPlatformAdminByEmail(db, 'nobody@topsqill.com'),
+      /No user account/,
+    );
   });
 
   console.log('\nAll platform admin bootstrap tests passed.');

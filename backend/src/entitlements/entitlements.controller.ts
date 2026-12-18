@@ -1,6 +1,7 @@
-import { Body, Controller, Delete, ForbiddenException, Get, Inject, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Inject, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { SupabaseService } from '../supabase/supabase.service';
 import { EntitlementsService, isMissingSchemaError } from './entitlements.service';
+import { addPlatformAdminByEmail } from './platform-admin.bootstrap';
 import { PlatformAdminGuard } from './platform-admin.guard';
 import { SolutionGrantsService } from './solution-grants.service';
 import {
@@ -68,6 +69,42 @@ export class PlatformController {
       throw new ForbiddenException(result.error.message);
     }
     return result.data;
+  }
+
+  @Get('admins')
+  async listAdmins() {
+    const rows = PlatformController.check(
+      await this.db().from('platform_admins').select('user_id, added_at, note').order('added_at'),
+    ) as { user_id: string; added_at: string; note: string }[] | null;
+    const list = rows || [];
+    const ids = list.map((row) => row.user_id);
+    const profiles = ids.length
+      ? (PlatformController.check(
+          await this.db().from('user_profiles').select('id, email, first_name, last_name').in('id', ids),
+        ) as { id: string; email: string; first_name: string | null; last_name: string | null }[] | null)
+      : [];
+    const byId = new Map((profiles || []).map((row) => [row.id, row]));
+    return list.map((row) => {
+      const profile = byId.get(row.user_id);
+      return {
+        userId: row.user_id,
+        addedAt: row.added_at,
+        note: row.note,
+        email: profile?.email || null,
+        name: [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || null,
+      };
+    });
+  }
+
+  @Post('admins')
+  async addAdmin(@Req() req: any, @Body() body: Record<string, unknown>) {
+    const email = String(body?.email || '').trim().toLowerCase();
+    const note = String(body?.note || '').trim() || `Added by ${req.user?.id || 'platform admin'}`;
+    try {
+      return await addPlatformAdminByEmail(this.db(), email, note);
+    } catch (error) {
+      throw new BadRequestException(error instanceof Error ? error.message : String(error));
+    }
   }
 
   @Get('overview')

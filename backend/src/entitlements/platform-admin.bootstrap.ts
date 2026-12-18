@@ -8,6 +8,8 @@ export type PlatformAdminClient = {
   from: (table: string) => any;
 };
 
+export const BUILTIN_PLATFORM_ADMIN_EMAILS = ['contact@topsqill.com'];
+
 export function parsePlatformAdminEmails(raw: string | undefined | null): string[] {
   if (!raw) return [];
   const seen = new Set<string>();
@@ -22,6 +24,17 @@ export function parsePlatformAdminEmails(raw: string | undefined | null): string
   return emails;
 }
 
+export function platformAdminSeedEmails(raw: string | undefined | null): string[] {
+  const seen = new Set<string>();
+  const emails: string[] = [];
+  for (const email of [...parsePlatformAdminEmails(raw), ...BUILTIN_PLATFORM_ADMIN_EMAILS]) {
+    if (seen.has(email)) continue;
+    seen.add(email);
+    emails.push(email);
+  }
+  return emails;
+}
+
 function ilikeExact(email: string): string {
   return email.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 }
@@ -29,6 +42,7 @@ function ilikeExact(email: string): string {
 export async function ensurePlatformAdmins(
   db: PlatformAdminClient,
   emails: string[],
+  note = 'Seeded from PLATFORM_ADMIN_EMAILS',
 ): Promise<{ added: string[]; already: string[]; missing: string[] }> {
   const added: string[] = [];
   const already: string[] = [];
@@ -63,7 +77,7 @@ export async function ensurePlatformAdmins(
 
     const inserted = await db.from('platform_admins').insert({
       user_id: profile.data.id,
-      note: 'Seeded from PLATFORM_ADMIN_EMAILS',
+      note,
     });
     if (inserted?.error) {
       if (inserted.error.code === '23505') {
@@ -82,6 +96,27 @@ export async function ensurePlatformAdmins(
   return { added, already, missing };
 }
 
+export async function addPlatformAdminByEmail(
+  db: PlatformAdminClient,
+  email: string,
+  note = 'Added as platform operator',
+): Promise<{ userId: string; email: string; added: boolean }> {
+  const normalized = String(email || '').trim().toLowerCase();
+  if (!normalized || !EMAIL_RE.test(normalized)) {
+    throw new Error('A valid email is required');
+  }
+  const result = await ensurePlatformAdmins(db, [normalized], note);
+  if (result.missing.includes(normalized)) {
+    throw new Error(`No user account for ${normalized}. Create the account first.`);
+  }
+  const profile = await db.from('user_profiles').select('id, email').ilike('email', ilikeExact(normalized)).maybeSingle();
+  if (profile.error) throw new Error(profile.error.message);
+  if (!profile.data?.id) {
+    throw new Error(`No user account for ${normalized}. Create the account first.`);
+  }
+  return { userId: profile.data.id, email: normalized, added: result.added.includes(normalized) };
+}
+
 /**
  * Vendor operators (not customer org admins) who may open Subscriptions.
  * Add-only: removing an email from env does not revoke an existing row.
@@ -93,7 +128,7 @@ export class PlatformAdminBootstrap implements OnModuleInit {
   constructor(private readonly supabase: SupabaseService) {}
 
   async onModuleInit(): Promise<void> {
-    const emails = parsePlatformAdminEmails(process.env.PLATFORM_ADMIN_EMAILS);
+    const emails = platformAdminSeedEmails(process.env.PLATFORM_ADMIN_EMAILS);
     if (!emails.length) {
       this.logger.log('PLATFORM_ADMIN_EMAILS is empty; not seeding platform admins.');
       return;
