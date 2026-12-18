@@ -58,6 +58,7 @@ assert.equal(
   true,
 );
 assert.ok(isOnboardingEscapePath('/billing') && isOnboardingEscapePath('/subscriptions') && isOnboardingEscapePath('/dashboard'));
+assert.ok(isOnboardingEscapePath('/platform/subscriptions'));
 assert.equal(isOnboardingEscapePath('/build'), false);
 assert.ok(ASSET_DISCOVERY_TABS.includes('topology'));
 

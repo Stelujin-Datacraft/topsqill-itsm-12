@@ -24,6 +24,8 @@ export function isOnboardingEscapePath(pathname: string): boolean {
     pathname === '/billing' ||
     pathname.startsWith('/billing/') ||
     pathname === '/subscriptions' ||
-    pathname.startsWith('/subscriptions/')
+    pathname.startsWith('/subscriptions/') ||
+    pathname === '/platform/subscriptions' ||
+    pathname.startsWith('/platform/subscriptions/')
   );
 }
