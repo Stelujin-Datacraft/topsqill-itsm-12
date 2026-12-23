@@ -63,7 +63,7 @@ export function InsightChartCard({ title, description, onRename, children }: Ins
                 autoFocus
                 value={draft}
                 disabled={saving}
-                aria-label="Chart name"
+                aria-label="New report name"
                 className="w-full h-5 text-[12px] font-semibold leading-tight bg-transparent border-b border-primary outline-none"
                 onChange={(event) => setDraft(event.target.value)}
                 onBlur={() => { void commit(); }}
@@ -82,7 +82,7 @@ export function InsightChartCard({ title, description, onRename, children }: Ins
               <button
                 type="button"
                 className={`min-w-0 w-full flex items-center gap-1 text-left ${onRename ? 'cursor-text group' : 'cursor-default'}`}
-                title={onRename ? 'Click to rename' : undefined}
+                title={onRename ? 'Save as a new report' : undefined}
                 onClick={() => {
                   if (!onRename) return;
                   setDraft(title);
