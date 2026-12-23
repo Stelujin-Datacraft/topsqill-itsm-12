@@ -265,8 +265,8 @@ export default function FormSubmissionsTable() {
     >
       <div className="h-full min-h-0 flex flex-col">
         {selectedFormId ? (
-          <div className="h-full min-h-0 flex flex-col gap-0.5">
-            <div className="shrink-0 max-h-[26%] min-h-0 overflow-hidden">
+          <div className="h-full min-h-0 flex flex-col gap-0">
+            <div className="shrink-0 max-h-[22%] min-h-0 overflow-hidden">
               <FormRecordsDashboard
                 formId={selectedFormId}
                 formName={selectedForm?.name}

@@ -279,15 +279,15 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
   };
 
   return (
-    <section className="flex flex-col gap-0.5 min-h-0">
+    <section className="flex flex-col gap-1 min-h-0">
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-1 shrink-0">
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-lg border border-border/60 bg-white px-1.5 py-0.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex items-center gap-1.5 min-h-0"
+            className="rounded-xl border border-border/60 bg-white px-2 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex items-center gap-2 min-h-0"
           >
-            <div className={`h-6 w-6 rounded-full flex items-center justify-center shrink-0 ${kpi.tone}`}>
-              <kpi.Icon className="h-3 w-3" />
+            <div className={`h-7 w-7 rounded-full flex items-center justify-center shrink-0 ${kpi.tone}`}>
+              <kpi.Icon className="h-3.5 w-3.5" />
             </div>
             <div className="min-w-0">
               <div className="text-[9px] font-semibold uppercase tracking-wide text-muted-foreground truncate">

@@ -84,7 +84,7 @@ interface DynamicTableProps {
 function DynamicTableScrollFrame({ compact, children }: { compact?: boolean; children: React.ReactNode }) {
   if (compact) {
     return (
-      <div className="flex-1 min-h-0 h-full border rounded-md bg-background overflow-hidden">
+      <div className="flex-1 min-h-0 h-full bg-background overflow-hidden border-t">
         <div className="records-table-scroll h-full w-full min-h-0">
           {children}
         </div>
@@ -1134,7 +1134,7 @@ export function DynamicTable({
           width: isExpanded ? '100vw' : 'calc(100vw - 280px)',
         }}
       >
-        <CardHeader className={compactChrome ? "py-1 px-2 space-y-0 shrink-0" : hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
+        <CardHeader className={compactChrome ? "p-1 sm:p-1 pb-0 sm:pb-0 space-y-0 shrink-0" : hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
           {/* Row 1: Title + Primary Actions — skipped in compact chrome (merged into toolbar) */}
           {!compactChrome && (hideHeaderActions ? (
             <div className="flex items-center gap-2">
@@ -1415,7 +1415,7 @@ export function DynamicTable({
           )}
         </CardHeader>
       
-        <CardContent className={compactChrome || fillHeight ? "p-0 flex flex-col flex-1 min-h-0 bg-muted/30" : "p-0 flex flex-col h-full bg-muted/30"}>
+        <CardContent className={compactChrome || fillHeight ? "p-0 sm:p-0 flex flex-col flex-1 min-h-0 bg-background" : "p-0 flex flex-col h-full bg-muted/30"}>
           <div className={`${isExpanded ? 'h-[85vh]' : 'flex-1 min-h-0'} flex flex-col`}>
             <div className={compactChrome ? "flex flex-col h-full min-h-0 p-0" : "flex flex-col h-full space-y-2 p-2"}>
               {!compactChrome && (

@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog';
 
 const CARD =
-  'rounded-lg border border-border/60 bg-white px-1 py-0.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] h-full min-h-0 overflow-hidden flex flex-col';
+  'rounded-xl border border-border/60 bg-white px-2 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)] h-full min-h-0 overflow-hidden flex flex-col';
 
 interface InsightChartCardProps {
   title: string;
