@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 import { FileText, Save } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { PageBackButton } from '@/components/PageBackButton';
+import { useAuth } from '@/contexts/AuthContext';
 import { useForm } from '@/contexts/FormContext';
 import { useFormSubmissionAccess } from '@/hooks/useFormSubmissionAccess';
 import { useAccessibleForms } from '@/hooks/useAccessibleForms';
@@ -14,6 +15,7 @@ import { useFormWorkspaceReports } from '@/hooks/useFormWorkspaceReports';
 import { DynamicTable } from '@/components/reports/DynamicTable';
 import { ReportSaveDialog } from '@/components/ReportSaveDialog';
 import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
+import { FormSavedReportsMenu } from '@/components/submissions/FormSavedReportsMenu';
 import { FormRecordsDashboard } from '@/components/submissions/FormRecordsDashboard';
 import { FormWorkspaceCharts } from '@/components/submissions/FormWorkspaceCharts';
 import DashboardLayout from '@/components/DashboardLayout';
@@ -31,6 +33,7 @@ export default function FormSubmissionsTable() {
   const [selectedReportIds, setSelectedReportIds] = useState<string[]>([]);
   const [savingReports, setSavingReports] = useState(false);
 
+  const { userProfile } = useAuth();
   const { forms, updateForm } = useForm();
   const { accessibleForms } = useAccessibleForms();
   const { canViewSubmissions } = useFormSubmissionAccess(selectedFormId);
@@ -38,9 +41,10 @@ export default function FormSubmissionsTable() {
   const canSelectReports = isOrgAdmin || isProjectAdmin;
   const selectedForm = forms.find(f => f.id === selectedFormId);
   const preferredDefaultReportId = selectedForm?.shareSettings?.submissionsDefaultReportId;
-  const { reports, linkedReports, defaultReport, componentsByReport } = useFormWorkspaceReports(
+  const { reports, linkedReports, defaultReport, savedReports, componentsByReport } = useFormWorkspaceReports(
     selectedFormId || undefined,
     preferredDefaultReportId,
+    userProfile?.id,
   );
 
   const savedReportIds = selectedForm?.shareSettings?.submissionsViewReportIds || [];
@@ -109,8 +113,8 @@ export default function FormSubmissionsTable() {
     }
   };
 
-  const handleDefaultReportSaved = async (report: { id: string; name: string }) => {
-    if (!selectedForm || !canSelectReports) return;
+  const handleReportSaved = async (report: { id: string; name: string; isDefault: boolean }) => {
+    if (!report.isDefault || !selectedForm || !canSelectReports) return;
     const nextIds = Array.from(new Set([report.id, ...selectedReportIds]));
     setSelectedReportIds(nextIds);
     try {
@@ -171,11 +175,15 @@ export default function FormSubmissionsTable() {
           onChange={setSelectedReportIds}
           defaultReportId={defaultReport?.id}
         />
-      ) : selectedReportIds.length > 0 ? (
-        <span className="text-xs text-muted-foreground whitespace-nowrap">
-          {selectedReportIds.length} report{selectedReportIds.length === 1 ? '' : 's'}
-        </span>
       ) : null}
+      {selectedFormId && (
+        <FormSavedReportsMenu
+          reports={savedReports}
+          defaultReportId={defaultReport?.id}
+          currentUserId={userProfile?.id}
+          onOpen={(reportId) => navigate(`/report-view/${reportId}`)}
+        />
+      )}
     </>
   );
 
@@ -220,26 +228,22 @@ export default function FormSubmissionsTable() {
           <ResizablePanelGroup direction="vertical" autoSaveId="form-submissions-workspace" className="h-full min-h-0">
             <ResizablePanel defaultSize={34} minSize={12} maxSize={70} collapsible>
               <div className="h-full overflow-y-auto space-y-3 pr-0.5">
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary" className="shrink-0">Default</Badge>
-                      <p className="text-sm font-medium truncate">
-                        {defaultReport?.name || `${selectedForm?.name || 'Form'} insights`}
+                {defaultReport && (
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary" className="shrink-0">Default</Badge>
+                        <p className="text-sm font-medium truncate">{defaultReport.name}</p>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Admin default for this form. Other saved reports are in Saved reports.
                       </p>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {defaultReport
-                        ? 'Shown whenever you open this form’s records. Save as Report updates this same report.'
-                        : 'Live insights show by default. Save as Report to keep this view as the form’s default report.'}
-                    </p>
-                  </div>
-                  {defaultReport && (
                     <Button variant="outline" size="sm" className="shrink-0 h-7" onClick={() => navigate(`/report-view/${defaultReport.id}`)}>
                       Open
                     </Button>
-                  )}
-                </div>
+                  </div>
+                )}
                 <FormRecordsDashboard
                   formId={selectedFormId}
                   formName={selectedForm?.name}
@@ -288,8 +292,9 @@ export default function FormSubmissionsTable() {
         tableConfig={tableConfig}
         formId={selectedFormId}
         formName={selectedForm?.name || ''}
+        canSetDefault={canSelectReports}
         existingDefault={defaultReport}
-        onSaved={handleDefaultReportSaved}
+        onSaved={handleReportSaved}
       />
     </DashboardLayout>
   );

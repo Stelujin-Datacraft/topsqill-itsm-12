@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { backend as supabase } from '@/services/api';
 import { useProject } from '@/contexts/ProjectContext';
 import { formIdFromReportConfig } from '@/lib/solutions/objectHierarchy';
-import { pickFormDefaultReport } from '@/lib/formDefaultReport';
+import { listFormSavedReports, pickFormDefaultReport } from '@/lib/formDefaultReport';
 import type { ReportComponent } from '@/types/reports';
 
 export interface FormWorkspaceReport {
@@ -11,10 +11,15 @@ export interface FormWorkspaceReport {
   name: string;
   description?: string | null;
   dashboard_id: string | null;
+  created_by?: string | null;
   updated_at?: string | null;
 }
 
-export function useFormWorkspaceReports(formId: string | undefined, preferredDefaultReportId?: string | null) {
+export function useFormWorkspaceReports(
+  formId: string | undefined,
+  preferredDefaultReportId?: string | null,
+  currentUserId?: string | null,
+) {
   const { currentProject } = useProject();
 
   const query = useQuery({
@@ -32,7 +37,7 @@ export function useFormWorkspaceReports(formId: string | undefined, preferredDef
 
       const { data: allReports, error: reportsError } = await supabase
         .from('reports')
-        .select('id, name, description, dashboard_id, updated_at')
+        .select('id, name, description, dashboard_id, created_by, updated_at')
         .eq('project_id', currentProject.id)
         .order('name', { ascending: true });
       if (reportsError) throw reportsError;
@@ -107,6 +112,10 @@ export function useFormWorkspaceReports(formId: string | undefined, preferredDef
     () => (formId ? pickFormDefaultReport(reports, componentsByReport, formId, preferredDefaultReportId) : null),
     [formId, reports, componentsByReport, preferredDefaultReportId],
   );
+  const savedReports = useMemo(
+    () => (formId ? listFormSavedReports(reports, componentsByReport, formId, currentUserId) : []),
+    [formId, reports, componentsByReport, currentUserId],
+  );
 
   const chartComponents = useMemo(() => {
     return reports.flatMap((report) =>
@@ -120,6 +129,7 @@ export function useFormWorkspaceReports(formId: string | undefined, preferredDef
     reports,
     linkedReports,
     defaultReport,
+    savedReports,
     componentsByReport,
     chartComponents,
     loading: query.isLoading,

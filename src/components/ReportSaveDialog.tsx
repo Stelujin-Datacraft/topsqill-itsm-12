@@ -12,8 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useReports } from '@/hooks/useReports';
-import { withFormDefaultConfig } from '@/lib/formDefaultReport';
+import { withFormRecordsConfig } from '@/lib/formDefaultReport';
 import { toast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -23,8 +24,9 @@ interface ReportSaveDialogProps {
   tableConfig: any;
   formId: string;
   formName: string;
+  canSetDefault?: boolean;
   existingDefault?: { id: string; name: string; description?: string | null } | null;
-  onSaved?: (report: { id: string; name: string }) => void | Promise<void>;
+  onSaved?: (report: { id: string; name: string; isDefault: boolean }) => void | Promise<void>;
 }
 
 export function ReportSaveDialog({
@@ -33,15 +35,13 @@ export function ReportSaveDialog({
   tableConfig,
   formId,
   formName,
+  canSetDefault = false,
   existingDefault,
   onSaved,
 }: ReportSaveDialogProps) {
-  const defaultName = `${formName} Data Table`;
-  const defaultDescription = `Default records report for ${formName}`;
-  const [reportName, setReportName] = useState(existingDefault?.name || defaultName);
-  const [reportDescription, setReportDescription] = useState(
-    existingDefault?.description || defaultDescription,
-  );
+  const [reportName, setReportName] = useState(`${formName} Data Table`);
+  const [reportDescription, setReportDescription] = useState(`Records report for ${formName}`);
+  const [makeDefault, setMakeDefault] = useState(false);
   const [saving, setSaving] = useState(false);
   const queryClient = useQueryClient();
   const {
@@ -53,27 +53,37 @@ export function ReportSaveDialog({
     placeReportOnDefaultDashboard,
   } = useReports();
 
+  const updateExistingDefault = Boolean(canSetDefault && makeDefault && existingDefault);
+
   useEffect(() => {
     if (!isOpen) return;
-    setReportName(existingDefault?.name || `${formName} Data Table`);
-    setReportDescription(existingDefault?.description || `Default records report for ${formName}`);
-  }, [isOpen, existingDefault, formName]);
+    const willMakeDefault = Boolean(canSetDefault && !existingDefault);
+    setMakeDefault(willMakeDefault);
+    setReportName(`${formName} Data Table`);
+    setReportDescription(
+      willMakeDefault
+        ? `Default records report for ${formName}`
+        : `Records report for ${formName}`,
+    );
+  }, [isOpen, canSetDefault, existingDefault, formName]);
 
   const handleSave = async () => {
     try {
       setSaving(true);
-      const tablePayload = withFormDefaultConfig(
+      const isDefault = Boolean(canSetDefault && makeDefault);
+      const tablePayload = withFormRecordsConfig(
         {
           ...tableConfig,
           title: reportName,
           description: reportDescription,
         },
         formId,
+        isDefault,
       );
 
-      let reportId = existingDefault?.id;
+      let reportId = updateExistingDefault ? existingDefault?.id : undefined;
 
-      if (existingDefault) {
+      if (updateExistingDefault && existingDefault) {
         await updateReport(existingDefault.id, {
           name: reportName,
           description: reportDescription,
@@ -108,18 +118,20 @@ export function ReportSaveDialog({
         try {
           await placeReportOnDefaultDashboard(report.id);
         } catch (attachError) {
-          console.error('Could not attach default report to dashboard', attachError);
+          console.error('Could not attach report to dashboard', attachError);
         }
       }
 
       if (!reportId) throw new Error('Report id missing after save');
 
       await queryClient.invalidateQueries({ queryKey: ['form-workspace-reports'] });
-      await onSaved?.({ id: reportId, name: reportName });
+      await onSaved?.({ id: reportId, name: reportName, isDefault });
 
       toast({
-        title: existingDefault ? 'Default report updated' : 'Default report saved',
-        description: 'This report opens with the form’s records page.',
+        title: isDefault ? (updateExistingDefault ? 'Default report updated' : 'Default report saved') : 'Report saved',
+        description: isDefault
+          ? 'This is the default when anyone opens this form’s records.'
+          : 'Open it anytime from Saved reports on this page.',
       });
 
       onOpenChange(false);
@@ -127,7 +139,7 @@ export function ReportSaveDialog({
       console.error('Error saving report:', error);
       toast({
         title: 'Error',
-        description: 'Failed to save the default report',
+        description: 'Failed to save report',
         variant: 'destructive',
       });
     } finally {
@@ -139,11 +151,13 @@ export function ReportSaveDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{existingDefault ? 'Update default report' : 'Save default report'}</DialogTitle>
+          <DialogTitle>
+            {updateExistingDefault ? 'Update default report' : 'Save as Report'}
+          </DialogTitle>
           <DialogDescription>
-            {existingDefault
-              ? 'Saving updates this form’s default report. It is shown whenever someone opens these records.'
-              : 'This becomes the default report for this form. Opening records will show it. Saving again updates the same report.'}
+            {canSetDefault
+              ? 'Admins can set the form default. Otherwise this report is added to Saved reports for people to open when they want.'
+              : 'This report is added to Saved reports on this page. Click it there whenever you want to open it.'}
           </DialogDescription>
         </DialogHeader>
         
@@ -168,6 +182,22 @@ export function ReportSaveDialog({
               rows={3}
             />
           </div>
+
+          {canSetDefault && (
+            <label className="flex items-start gap-2 text-sm cursor-pointer">
+              <Checkbox
+                checked={makeDefault}
+                onCheckedChange={(checked) => setMakeDefault(checked === true)}
+                className="mt-0.5"
+              />
+              <span>
+                Make this the form default
+                <span className="block text-xs text-muted-foreground font-normal">
+                  Shown when anyone opens these records. Only admins can set this.
+                </span>
+              </span>
+            </label>
+          )}
         </div>
 
         <DialogFooter>
@@ -175,7 +205,7 @@ export function ReportSaveDialog({
             Cancel
           </Button>
           <Button onClick={handleSave} disabled={saving || !reportName.trim() || !formId}>
-            {saving ? 'Saving...' : existingDefault ? 'Update default' : 'Save as default'}
+            {saving ? 'Saving...' : updateExistingDefault ? 'Update default' : 'Save report'}
           </Button>
         </DialogFooter>
       </DialogContent>
