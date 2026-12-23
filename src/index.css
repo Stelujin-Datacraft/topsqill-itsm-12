@@ -367,6 +367,39 @@
     background: transparent;
   }
 
+  /* Same grey rails everywhere on Form Submissions (table + chart band). */
+  .scrollbar-grey,
+  .records-table-scroll,
+  .submissions-chart-band {
+    scrollbar-color: #94a3b8 #e2e8f0;
+  }
+
+  .scrollbar-grey::-webkit-scrollbar,
+  .submissions-chart-band::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background-color: #e2e8f0;
+  }
+
+  .scrollbar-grey::-webkit-scrollbar-thumb,
+  .submissions-chart-band::-webkit-scrollbar-thumb {
+    background-color: #94a3b8;
+    border-radius: 8px;
+    border: 2px solid #e2e8f0;
+  }
+
+  .scrollbar-grey::-webkit-scrollbar-thumb:hover,
+  .submissions-chart-band::-webkit-scrollbar-thumb:hover {
+    background-color: #64748b;
+  }
+
+  .scrollbar-grey::-webkit-scrollbar-track,
+  .submissions-chart-band::-webkit-scrollbar-track,
+  .scrollbar-grey::-webkit-scrollbar-corner,
+  .submissions-chart-band::-webkit-scrollbar-corner {
+    background-color: #e2e8f0;
+  }
+
   /* Always-visible dual-axis bars for Form Submissions records.
      Overlay scrollbars (Windows 11) hide until hover; these rules force a
      classic 16px rail so both axes stay on screen. */
@@ -376,7 +409,7 @@
     overflow-y: scroll !important;
     scrollbar-gutter: stable;
     scrollbar-width: auto;
-    scrollbar-color: #0f172a #cbd5e1;
+    scrollbar-color: #94a3b8 #e2e8f0;
   }
 
   .records-table-scroll::-webkit-scrollbar {
@@ -385,28 +418,28 @@
     display: block !important;
     width: 16px !important;
     height: 16px !important;
-    background-color: #cbd5e1;
+    background-color: #e2e8f0;
   }
 
   .records-table-scroll::-webkit-scrollbar-thumb {
-    background-color: #0f172a;
+    background-color: #94a3b8;
     border-radius: 8px;
-    border: 2px solid #cbd5e1;
+    border: 2px solid #e2e8f0;
     min-height: 48px;
   }
 
   .records-table-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: #020617;
+    background-color: #64748b;
   }
 
   .records-table-scroll::-webkit-scrollbar-track {
     background-color: #e2e8f0;
-    border-left: 1px solid #94a3b8;
-    border-top: 1px solid #94a3b8;
+    border-left: 1px solid #cbd5e1;
+    border-top: 1px solid #cbd5e1;
   }
 
   .records-table-scroll::-webkit-scrollbar-corner {
-    background-color: #cbd5e1;
+    background-color: #e2e8f0;
   }
 
   /* Extra-small scrollbar for form/content panes */

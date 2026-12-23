@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
 import { FileText, Save } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { PageBackButton } from '@/components/PageBackButton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useForm } from '@/contexts/FormContext';
@@ -17,7 +16,13 @@ import { ReportSaveDialog } from '@/components/ReportSaveDialog';
 import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
 import { FormSavedReportsMenu } from '@/components/submissions/FormSavedReportsMenu';
 import { FormRecordsDashboard } from '@/components/submissions/FormRecordsDashboard';
-import { FormWorkspaceCharts } from '@/components/submissions/FormWorkspaceCharts';
+import {
+  FormWorkspaceCharts,
+  getWorkspaceCharts,
+  INSIGHT_BUILTIN_CARDS,
+  INSIGHT_MAX_CARDS,
+  INSIGHT_MAX_EXTRA_CHARTS,
+} from '@/components/submissions/FormWorkspaceCharts';
 import DashboardLayout from '@/components/DashboardLayout';
 import { toast } from 'sonner';
 
@@ -68,6 +73,35 @@ export default function FormSubmissionsTable() {
     return a !== b;
   }, [selectedReportIds, savedReportIds]);
 
+  const extraChartCount = useMemo(
+    () => getWorkspaceCharts({
+      reports,
+      linkedReports,
+      selectedIds: selectedReportIds,
+      defaultReportId: defaultReport?.id,
+      componentsByReport,
+    }).charts.length,
+    [reports, linkedReports, selectedReportIds, defaultReport?.id, componentsByReport],
+  );
+
+  const insightCardCount = Math.min(INSIGHT_BUILTIN_CARDS + extraChartCount, INSIGHT_MAX_CARDS);
+
+  const extraChartCountForIds = (ids: string[]) => getWorkspaceCharts({
+    reports,
+    linkedReports,
+    selectedIds: ids,
+    defaultReportId: defaultReport?.id,
+    componentsByReport,
+  }).charts.length;
+
+  const handleReportsChange = (ids: string[]) => {
+    if (extraChartCountForIds(ids) > INSIGHT_MAX_EXTRA_CHARTS) {
+      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed. Charts must stay in 2 rows.`);
+      return;
+    }
+    setSelectedReportIds(ids);
+  };
+
   const savedTableConfig = useMemo(() => {
     if (!defaultReport) return null;
     const table = (componentsByReport[defaultReport.id] || []).find(
@@ -115,13 +149,18 @@ export default function FormSubmissionsTable() {
   const handleReportSaved = async (report: { id: string; name: string; isDefault: boolean }) => {
     if (!report.isDefault || !selectedForm || !canSelectReports) return;
     const nextIds = Array.from(new Set([report.id, ...selectedReportIds]));
-    setSelectedReportIds(nextIds);
+    const fits = extraChartCountForIds(nextIds) <= INSIGHT_MAX_EXTRA_CHARTS;
+    if (!fits) {
+      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed. Charts must stay in 2 rows.`);
+    }
+    const pinIds = fits ? nextIds : selectedReportIds;
+    setSelectedReportIds(pinIds);
     try {
       await updateForm(selectedForm.id, {
         shareSettings: {
           ...selectedForm.shareSettings,
           submissionsDefaultReportId: report.id,
-          submissionsViewReportIds: nextIds,
+          submissionsViewReportIds: pinIds,
         },
       });
     } catch {
@@ -171,8 +210,10 @@ export default function FormSubmissionsTable() {
         <FormReportsPicker
           reports={reports}
           selectedIds={selectedReportIds}
-          onChange={setSelectedReportIds}
+          onChange={handleReportsChange}
           defaultReportId={defaultReport?.id}
+          cardCount={insightCardCount}
+          maxCards={INSIGHT_MAX_CARDS}
         />
       ) : null}
       {selectedFormId && (
@@ -224,41 +265,27 @@ export default function FormSubmissionsTable() {
     >
       <div className="h-full min-h-0 flex flex-col">
         {selectedFormId ? (
-          <div className="h-full min-h-0 grid grid-rows-[minmax(0,max-content)_minmax(240px,1fr)] gap-2">
-            <div className="min-h-0 overflow-hidden">
-              <div className="space-y-2">
-                {defaultReport && (
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="shrink-0">Default</Badge>
-                        <p className="text-sm font-medium truncate">{defaultReport.name}</p>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        Admin default for this form. Other saved reports are in Saved reports.
-                      </p>
-                    </div>
-                    <Button variant="outline" size="sm" className="shrink-0 h-7" onClick={() => navigate(`/report-view/${defaultReport.id}`)}>
-                      Open
-                    </Button>
-                  </div>
-                )}
-                <FormRecordsDashboard
-                  formId={selectedFormId}
-                  formName={selectedForm?.name}
-                  fields={selectedForm?.fields || []}
-                />
-                <FormWorkspaceCharts
-                  reports={reports}
-                  linkedReports={linkedReports}
-                  selectedIds={selectedReportIds}
-                  defaultReportId={defaultReport?.id}
-                  componentsByReport={componentsByReport}
-                  formName={selectedForm?.name}
-                />
-              </div>
+          <div className="h-full min-h-0 flex flex-col gap-2">
+            <div className="shrink-0 max-h-[55%] min-h-0 overflow-hidden">
+              <FormRecordsDashboard
+                formId={selectedFormId}
+                formName={selectedForm?.name}
+                fields={selectedForm?.fields || []}
+                extraChartCount={extraChartCount}
+                extraCharts={
+                  <FormWorkspaceCharts
+                    embed
+                    reports={reports}
+                    linkedReports={linkedReports}
+                    selectedIds={selectedReportIds}
+                    defaultReportId={defaultReport?.id}
+                    componentsByReport={componentsByReport}
+                    formName={selectedForm?.name}
+                  />
+                }
+              />
             </div>
-            <div className="min-h-0 overflow-hidden">
+            <div className="flex-1 min-h-0 overflow-hidden">
               <DynamicTable
                 config={tableConfig}
                 isExpanded={isExpanded}

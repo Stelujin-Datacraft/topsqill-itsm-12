@@ -1,10 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import {
   Bar,
   BarChart,
-  Cell,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -19,16 +16,99 @@ import {
 } from 'lucide-react';
 import { useFormSubmissionData } from '@/hooks/useFormSubmissionData';
 import { isSystemStatusField } from '@/lib/systemStatusField';
+import { InsightChartCard } from '@/components/submissions/InsightChartCard';
+import {
+  INSIGHT_BUILTIN_CARDS,
+  INSIGHT_MAX_CARDS,
+  INSIGHT_MAX_COLS,
+  INSIGHT_MAX_ROWS,
+} from '@/components/submissions/FormWorkspaceCharts';
 import type { FormField } from '@/types/form';
 
 interface FormRecordsDashboardProps {
   formId: string;
   formName?: string;
   fields: FormField[];
+  extraCharts?: ReactNode;
+  extraChartCount?: number;
+}
+
+function chartBandStyle(itemCount: number): CSSProperties {
+  const count = Math.min(Math.max(itemCount, 1), INSIGHT_MAX_CARDS);
+  const rows = count > INSIGHT_MAX_COLS ? INSIGHT_MAX_ROWS : 1;
+  const cols = Math.min(INSIGHT_MAX_COLS, Math.max(1, Math.ceil(count / rows)));
+  return {
+    display: 'grid',
+    gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+    gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+    height: rows === 1 ? 168 : 312,
+    gap: 8,
+  };
 }
 
 const DONUT_COLORS = ['#f43f5e', '#f97316', '#3b82f6', '#06b6d4', '#22c55e', '#8b5cf6', '#64748b'];
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DONUT_RADIUS = 36;
+const DONUT_STROKE = 12;
+
+function MixDonut({
+  data,
+  colors,
+}: {
+  data: { name: string; value: number }[];
+  colors: string[];
+}) {
+  const total = data.reduce((sum, entry) => sum + entry.value, 0) || 1;
+  const circumference = 2 * Math.PI * DONUT_RADIUS;
+  const gap = data.length > 1 ? Math.min(6, circumference * 0.02) : 0;
+  let offset = 0;
+
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="xMidYMid meet"
+      className="h-full w-full"
+      role="img"
+      aria-hidden="true"
+    >
+      {data.length === 1 ? (
+        <circle
+          cx="50"
+          cy="50"
+          r={DONUT_RADIUS}
+          fill="none"
+          stroke={colors[0]}
+          strokeWidth={DONUT_STROKE}
+        >
+          <title>{`${data[0].name}: ${data[0].value}`}</title>
+        </circle>
+      ) : (
+        data.map((entry, index) => {
+          const slice = Math.max((entry.value / total) * circumference - gap, 0);
+          const circle = (
+            <circle
+              key={entry.name}
+              cx="50"
+              cy="50"
+              r={DONUT_RADIUS}
+              fill="none"
+              stroke={colors[index % colors.length]}
+              strokeWidth={DONUT_STROKE}
+              strokeDasharray={`${slice} ${Math.max(circumference - slice, 0)}`}
+              strokeDashoffset={-offset}
+              strokeLinecap="butt"
+              transform="rotate(-90 50 50)"
+            >
+              <title>{`${entry.name}: ${entry.value}`}</title>
+            </circle>
+          );
+          offset += slice + gap;
+          return circle;
+        })
+      )}
+    </svg>
+  );
+}
 
 function fieldType(field: FormField) {
   return ((field as any).field_type || field.type || '').toLowerCase();
@@ -49,7 +129,7 @@ function cellValue(data: Record<string, any>, fieldId: string) {
   return value;
 }
 
-export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDashboardProps) {
+export function FormRecordsDashboard({ formId, formName, fields, extraCharts, extraChartCount = 0 }: FormRecordsDashboardProps) {
   const { submissions, loading } = useFormSubmissionData(formId);
 
   const categoryField = useMemo(() => {
@@ -133,136 +213,116 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
     : [{ name: total > 0 ? 'Records' : 'No records', value: Math.max(total, 1) }];
   const trendMax = Math.max(4, ...stats.trend.map((row) => row.value));
 
+  const chartCount = Math.min(INSIGHT_BUILTIN_CARDS + extraChartCount, INSIGHT_MAX_CARDS);
+
   return (
-    <section className="space-y-2">
-      <div className="flex items-end justify-between gap-3 px-0.5">
-        <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold tracking-tight text-foreground truncate">
-            {formName ? `${formName} insights` : 'Record insights'}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Default live summary of submissions on this form
-            {loading ? ' · loading…' : ''}
-          </p>
-        </div>
+    <section className="flex flex-col gap-2 min-h-0">
+      <div className="flex items-baseline justify-between gap-3 px-0.5 shrink-0">
+        <h2 className="text-[15px] font-semibold tracking-tight text-foreground truncate">
+          {formName ? `${formName} insights` : 'Record insights'}
+          {loading ? <span className="text-xs font-normal text-muted-foreground"> · loading…</span> : null}
+        </h2>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 shrink-0">
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-2xl border border-border/60 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex items-start gap-3 min-h-[72px]"
+            className="rounded-2xl border border-border/60 bg-white px-3 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex items-center gap-2.5 min-h-[58px]"
           >
-            <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${kpi.tone}`}>
-              <kpi.Icon className="h-4 w-4" />
+            <div className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${kpi.tone}`}>
+              <kpi.Icon className="h-3.5 w-3.5" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
                 {kpi.label}
               </div>
-              <div className="text-[22px] leading-tight font-bold text-foreground mt-1 truncate">
+              <div className="text-[18px] leading-tight font-bold text-foreground truncate">
                 {kpi.value}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1 truncate">{kpi.hint}</div>
+              <div className="text-[10px] text-muted-foreground truncate">{kpi.hint}</div>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[148px] overflow-hidden flex flex-col">
-          <header className="mb-1 shrink-0">
-            <h3 className="text-sm font-semibold">{categoryField ? `${categoryField.label} distribution` : 'Record mix'}</h3>
-            <p className="text-xs text-muted-foreground">Breakdown of {total.toLocaleString()} records</p>
-          </header>
-          <div className="flex-1 min-h-0 overflow-hidden flex items-center gap-3">
-            <div className="relative h-full w-[120px] shrink-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={donutData}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={52}
-                    outerRadius={78}
-                    paddingAngle={2}
-                    strokeWidth={0}
-                  >
-                    {donutData.map((entry, index) => (
-                      <Cell key={entry.name} fill={DONUT_COLORS[index % DONUT_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <div className="text-xl font-bold tabular-nums">{total.toLocaleString()}</div>
-                <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Total</div>
+      <div className="submissions-chart-band min-h-0 overflow-hidden" style={chartBandStyle(chartCount)}>
+        <InsightChartCard
+          title={categoryField ? `${categoryField.label} distribution` : 'Record mix'}
+          description={`Breakdown of ${total.toLocaleString()} records`}
+        >
+          {(expanded) => (
+            <div className="h-full min-h-0 flex items-center gap-3 overflow-hidden">
+              <div className="relative h-full aspect-square max-h-full shrink-0">
+                <MixDonut data={donutData} colors={DONUT_COLORS} />
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <div className={`${expanded ? 'text-2xl' : 'text-base'} font-bold tabular-nums`}>{total.toLocaleString()}</div>
+                  <div className="text-[9px] uppercase tracking-wide text-muted-foreground">Total</div>
+                </div>
               </div>
+              <ul className={`flex-1 min-w-0 ${expanded ? 'space-y-2' : 'space-y-1'}`}>
+                {donutData.slice(0, expanded ? 12 : 4).map((entry, index) => {
+                  const pct = total > 0 ? Math.round((entry.value / total) * 100) : 0;
+                  return (
+                    <li key={entry.name} className="flex items-center gap-2 text-xs">
+                      <span
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: DONUT_COLORS[index % DONUT_COLORS.length] }}
+                      />
+                      <span className="truncate flex-1">{entry.name}</span>
+                      <span className="tabular-nums text-muted-foreground">{entry.value.toLocaleString()} ({pct}%)</span>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-            <ul className="flex-1 space-y-1.5 min-w-0">
-              {donutData.slice(0, 6).map((entry, index) => {
-                const pct = total > 0 ? Math.round((entry.value / total) * 100) : 0;
-                return (
-                  <li key={entry.name} className="flex items-center gap-2 text-xs">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: DONUT_COLORS[index % DONUT_COLORS.length] }}
-                    />
-                    <span className="truncate flex-1">{entry.name}</span>
-                    <span className="tabular-nums text-muted-foreground">{entry.value.toLocaleString()} ({pct}%)</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </article>
+          )}
+        </InsightChartCard>
 
-        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[148px] overflow-hidden flex flex-col">
-          <header className="mb-1 shrink-0">
-            <h3 className="text-sm font-semibold">Records by month</h3>
-            <p className="text-xs text-muted-foreground">Last 6 months of submissions</p>
-          </header>
-          <div className="flex-1 min-h-0 overflow-hidden">
+        <InsightChartCard title="Records by month" description="Last 6 months of submissions">
+          {(expanded) => (
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats.trend} barSize={28}>
+              <BarChart data={stats.trend} barSize={expanded ? 36 : 22} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis hide domain={[0, trendMax]} />
+                <YAxis hide={!expanded} domain={[0, trendMax]} width={expanded ? 28 : 0} />
                 <Tooltip />
                 <Bar dataKey="value" radius={[6, 6, 0, 0]} fill="#3b82f6" />
               </BarChart>
             </ResponsiveContainer>
-          </div>
-        </article>
+          )}
+        </InsightChartCard>
 
-        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[148px] overflow-hidden flex flex-col">
-          <header className="mb-1 shrink-0">
-            <h3 className="text-sm font-semibold">{categoryField ? `${categoryField.label} funnel` : 'Record funnel'}</h3>
-            <p className="text-xs text-muted-foreground">Share of records in each group</p>
-          </header>
-          <div className="flex-1 min-h-0 overflow-hidden space-y-2">
-            {(stats.breakdown.length > 0 ? stats.breakdown : [{ name: total > 0 ? 'Records' : 'No records', value: total }]).slice(0, 6).map((entry, index) => {
-              const pct = total > 0 ? Math.round((entry.value / total) * 100) : 0;
-              return (
-                <div key={entry.name}>
-                  <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="truncate font-medium">{index + 1}. {entry.name}</span>
-                    <span className="tabular-nums text-muted-foreground">{entry.value.toLocaleString()} ({pct}%)</span>
+        <InsightChartCard
+          title={categoryField ? `${categoryField.label} funnel` : 'Record funnel'}
+          description="Share of records in each group"
+        >
+          {(expanded) => (
+            <div className="h-full min-h-0 overflow-auto space-y-1.5 pr-1">
+              {(stats.breakdown.length > 0 ? stats.breakdown : [{ name: total > 0 ? 'Records' : 'No records', value: total }]).slice(0, expanded ? 12 : 4).map((entry, index) => {
+                const pct = total > 0 ? Math.round((entry.value / total) * 100) : 0;
+                return (
+                  <div key={entry.name}>
+                    <div className="flex items-center justify-between text-xs mb-0.5">
+                      <span className="truncate font-medium">{index + 1}. {entry.name}</span>
+                      <span className="tabular-nums text-muted-foreground">{entry.value.toLocaleString()} ({pct}%)</span>
+                    </div>
+                    <div className={`${expanded ? 'h-2.5' : 'h-1.5'} rounded-full bg-slate-100 overflow-hidden`}>
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.max(pct, entry.value > 0 ? 6 : 0)}%`,
+                          backgroundColor: DONUT_COLORS[index % DONUT_COLORS.length],
+                        }}
+                      />
+                    </div>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.max(pct, entry.value > 0 ? 6 : 0)}%`,
-                        backgroundColor: DONUT_COLORS[index % DONUT_COLORS.length],
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </article>
+                );
+              })}
+            </div>
+          )}
+        </InsightChartCard>
+
+        {extraCharts}
       </div>
     </section>
   );
