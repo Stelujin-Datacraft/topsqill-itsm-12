@@ -281,6 +281,7 @@ export default function FormSubmissionsTable() {
                     defaultReportId={defaultReport?.id}
                     componentsByReport={componentsByReport}
                     formName={selectedForm?.name}
+                    canRename={canSelectReports}
                   />
                 }
               />
