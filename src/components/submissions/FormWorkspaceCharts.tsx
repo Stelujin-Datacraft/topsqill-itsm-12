@@ -86,11 +86,13 @@ function ChartCards({
           description={chartDescription(component, report.name)}
         >
           {() => (
-            component.type === 'query-chart' ? (
-              <QueryChartComponent config={component.config as any} embed />
-            ) : (
-              <ChartPreview config={component.config as any} hideControls />
-            )
+            <div className="h-full min-h-0 cursor-pointer">
+              {component.type === 'query-chart' ? (
+                <QueryChartComponent config={component.config as any} embed />
+              ) : (
+                <ChartPreview config={component.config as any} hideControls />
+              )}
+            </div>
           )}
         </InsightChartCard>
       ))}

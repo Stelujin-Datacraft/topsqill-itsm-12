@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   Bar,
   BarChart,
@@ -17,6 +17,7 @@ import {
 import { useFormSubmissionData } from '@/hooks/useFormSubmissionData';
 import { isSystemStatusField } from '@/lib/systemStatusField';
 import { InsightChartCard } from '@/components/submissions/InsightChartCard';
+import { TableCellSubmissionsDialog } from '@/components/reports/TableCellSubmissionsDialog';
 import {
   INSIGHT_BUILTIN_CARDS,
   INSIGHT_MAX_CARDS,
@@ -56,9 +57,11 @@ const DONUT_STROKE = 12;
 function MixDonut({
   data,
   colors,
+  onSliceClick,
 }: {
   data: { name: string; value: number }[];
   colors: string[];
+  onSliceClick?: (name: string) => void;
 }) {
   const total = data.reduce((sum, entry) => sum + entry.value, 0) || 1;
   const circumference = 2 * Math.PI * DONUT_RADIUS;
@@ -69,9 +72,9 @@ function MixDonut({
     <svg
       viewBox="0 0 100 100"
       preserveAspectRatio="xMidYMid meet"
-      className="h-full w-full"
+      className={`h-full w-full ${onSliceClick ? 'cursor-pointer' : ''}`}
       role="img"
-      aria-hidden="true"
+      aria-hidden={!onSliceClick}
     >
       {data.length === 1 ? (
         <circle
@@ -81,6 +84,8 @@ function MixDonut({
           fill="none"
           stroke={colors[0]}
           strokeWidth={DONUT_STROKE}
+          className={onSliceClick ? 'cursor-pointer' : undefined}
+          onClick={() => onSliceClick?.(data[0].name)}
         >
           <title>{`${data[0].name}: ${data[0].value}`}</title>
         </circle>
@@ -100,6 +105,8 @@ function MixDonut({
               strokeDashoffset={-offset}
               strokeLinecap="butt"
               transform="rotate(-90 50 50)"
+              className={onSliceClick ? 'cursor-pointer' : undefined}
+              onClick={() => onSliceClick?.(entry.name)}
             >
               <title>{`${entry.name}: ${entry.value}`}</title>
             </circle>
@@ -133,6 +140,19 @@ function cellValue(data: Record<string, any>, fieldId: string) {
 
 export function FormRecordsDashboard({ formId, formName, fields, extraCharts, extraChartCount = 0 }: FormRecordsDashboardProps) {
   const { submissions, loading } = useFormSubmissionData(formId);
+  const [recordsDialog, setRecordsDialog] = useState<{
+    open: boolean;
+    dimensionField: string;
+    dimensionValue: string;
+    dimensionLabel: string;
+    linkedIds?: string[];
+  }>({ open: false, dimensionField: '', dimensionValue: '', dimensionLabel: '' });
+
+  const fieldLabels = useMemo(
+    () => Object.fromEntries(fields.map((field) => [field.id, field.label || field.id])),
+    [fields],
+  );
+  const displayFields = useMemo(() => fields.slice(0, 8).map((field) => field.id), [fields]);
 
   const categoryField = useMemo(() => {
     const status = fields.find((field) => isSystemStatusField(field));
@@ -180,7 +200,7 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
     }
     const trend = [...trendMap.entries()].map(([key, value]) => {
       const month = Number(key.slice(5, 7)) - 1;
-      return { name: MONTH_LABELS[month] || key, value };
+      return { name: MONTH_LABELS[month] || key, value, key };
     });
 
     const latest = submissions[0]?.submitted_at
@@ -217,6 +237,47 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
 
   const chartCount = Math.min(INSIGHT_BUILTIN_CARDS + extraChartCount, INSIGHT_MAX_CARDS);
 
+  const openCategoryRecords = (name: string) => {
+    if (!name || name === 'No records') return;
+    if (categoryField) {
+      setRecordsDialog({
+        open: true,
+        dimensionField: categoryField.id,
+        dimensionValue: name,
+        dimensionLabel: categoryField.label || 'Category',
+      });
+      return;
+    }
+    const ids = submissions
+      .filter((row) => {
+        const data = row.submission_data || {};
+        const key = Object.keys(data)[0];
+        return key ? String(cellValue(data, key) || 'Unset') === name : false;
+      })
+      .map((row) => row.id);
+    setRecordsDialog({
+      open: true,
+      dimensionField: '',
+      dimensionValue: name,
+      dimensionLabel: 'Value',
+      linkedIds: ids.length > 0 ? ids : ['__none__'],
+    });
+  };
+
+  const openMonthRecords = (monthKey: string, label: string) => {
+    if (!monthKey) return;
+    const ids = submissions
+      .filter((row) => (row.submitted_at || '').startsWith(monthKey))
+      .map((row) => row.id);
+    setRecordsDialog({
+      open: true,
+      dimensionField: '',
+      dimensionValue: label,
+      dimensionLabel: 'Month',
+      linkedIds: ids.length > 0 ? ids : ['__none__'],
+    });
+  };
+
   return (
     <section className="flex flex-col gap-2 min-h-0">
       <div className="flex items-baseline justify-between gap-3 px-0.5 shrink-0">
@@ -251,12 +312,12 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
       <div className="submissions-chart-band min-h-0 overflow-hidden" style={chartBandStyle(chartCount)}>
         <InsightChartCard
           title={categoryField ? `${categoryField.label} distribution` : 'Record mix'}
-          description={`Breakdown of ${total.toLocaleString()} records`}
+          description={`Breakdown of ${total.toLocaleString()} records · click to view records`}
         >
           {(expanded) => (
             <div className="h-full min-h-0 flex items-center gap-3 overflow-hidden">
               <div className="relative h-full aspect-square max-h-full shrink-0">
-                <MixDonut data={donutData} colors={DONUT_COLORS} />
+                <MixDonut data={donutData} colors={DONUT_COLORS} onSliceClick={openCategoryRecords} />
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <div className={`${expanded ? 'text-2xl' : 'text-base'} font-bold tabular-nums`}>{total.toLocaleString()}</div>
                   <div className="text-[9px] uppercase tracking-wide text-muted-foreground">Total</div>
@@ -266,13 +327,19 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
                 {donutData.slice(0, expanded ? 12 : 4).map((entry, index) => {
                   const pct = total > 0 ? Math.round((entry.value / total) * 100) : 0;
                   return (
-                    <li key={entry.name} className="flex items-center gap-2 text-xs">
-                      <span
-                        className="h-2 w-2 rounded-full shrink-0"
-                        style={{ backgroundColor: DONUT_COLORS[index % DONUT_COLORS.length] }}
-                      />
-                      <span className="truncate flex-1">{entry.name}</span>
-                      <span className="tabular-nums text-muted-foreground">{entry.value.toLocaleString()} ({pct}%)</span>
+                    <li key={entry.name}>
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-2 text-xs text-left rounded-md px-0.5 py-0.5 hover:bg-muted/60 cursor-pointer"
+                        onClick={() => openCategoryRecords(entry.name)}
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full shrink-0"
+                          style={{ backgroundColor: DONUT_COLORS[index % DONUT_COLORS.length] }}
+                        />
+                        <span className="truncate flex-1">{entry.name}</span>
+                        <span className="tabular-nums text-muted-foreground">{entry.value.toLocaleString()} ({pct}%)</span>
+                      </button>
                     </li>
                   );
                 })}
@@ -281,14 +348,23 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
           )}
         </InsightChartCard>
 
-        <InsightChartCard title="Records by month" description="Last 6 months of submissions">
+        <InsightChartCard title="Records by month" description="Last 6 months of submissions · click a bar to view records">
           {(expanded) => (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.trend} barSize={expanded ? 36 : 22} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis hide={!expanded} domain={[0, trendMax]} width={expanded ? 28 : 0} />
                 <Tooltip />
-                <Bar dataKey="value" radius={[6, 6, 0, 0]} fill="#3b82f6" />
+                <Bar
+                  dataKey="value"
+                  radius={[6, 6, 0, 0]}
+                  fill="#3b82f6"
+                  cursor="pointer"
+                  onClick={(data) => {
+                    const payload = (data as { payload?: { key?: string; name?: string } })?.payload || data;
+                    if (payload?.key) openMonthRecords(payload.key, payload.name || payload.key);
+                  }}
+                />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -296,14 +372,19 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
 
         <InsightChartCard
           title={categoryField ? `${categoryField.label} funnel` : 'Record funnel'}
-          description="Share of records in each group"
+          description="Share of records in each group · click a row to view records"
         >
           {(expanded) => (
             <div className="h-full min-h-0 overflow-auto space-y-1.5 pr-1">
               {(stats.breakdown.length > 0 ? stats.breakdown : [{ name: total > 0 ? 'Records' : 'No records', value: total }]).slice(0, expanded ? 12 : 4).map((entry, index) => {
                 const pct = total > 0 ? Math.round((entry.value / total) * 100) : 0;
                 return (
-                  <div key={entry.name}>
+                  <button
+                    type="button"
+                    key={entry.name}
+                    className="w-full text-left rounded-md px-0.5 py-0.5 hover:bg-muted/60 cursor-pointer"
+                    onClick={() => openCategoryRecords(entry.name)}
+                  >
                     <div className="flex items-center justify-between text-xs mb-0.5">
                       <span className="truncate font-medium">{index + 1}. {entry.name}</span>
                       <span className="tabular-nums text-muted-foreground">{entry.value.toLocaleString()} ({pct}%)</span>
@@ -317,7 +398,7 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
                         }}
                       />
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -326,6 +407,19 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
 
         {extraCharts}
       </div>
+
+      <TableCellSubmissionsDialog
+        open={recordsDialog.open}
+        onOpenChange={(open) => setRecordsDialog((current) => ({ ...current, open }))}
+        formId={formId}
+        dimensionField={recordsDialog.dimensionField}
+        dimensionValue={recordsDialog.dimensionValue}
+        dimensionLabel={recordsDialog.dimensionLabel}
+        displayFields={displayFields}
+        fieldLabels={fieldLabels}
+        crossRefTargetFormId={recordsDialog.linkedIds ? formId : undefined}
+        crossRefLinkedIds={recordsDialog.linkedIds}
+      />
     </section>
   );
 }
