@@ -1,6 +1,5 @@
 
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useForm } from '@/contexts/FormContext';
 import { useReports } from '@/hooks/useReports';
@@ -8,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, BarChart3, TrendingUp, Activity, FileText, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { BarChart3, TrendingUp, Activity, FileText, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -25,7 +25,6 @@ interface FormField {
 }
 
 const AnalyticsDashboard = () => {
-  const navigate = useNavigate();
   const { forms } = useForm();
   const { getFormSubmissionData } = useReports();
   const { toast } = useToast();
@@ -280,15 +279,11 @@ const AnalyticsDashboard = () => {
     return <AlertCircle className={`h-4 w-4 ${getQualityColor(quality)}`} />;
   };
 
-  const headerActions = (
-    <Button variant="outline" onClick={() => navigate('/reports')}>
-      <ArrowLeft className="icon-md mr-2 text-module-workflows" />
-      Back to Reports
-    </Button>
-  );
-
   return (
-    <DashboardLayout title="Analytics Dashboard" actions={headerActions}>
+    <DashboardLayout
+      title="Analytics Dashboard"
+      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+    >
       <div className="space-y-6">
 
         {/* Form Selector */}

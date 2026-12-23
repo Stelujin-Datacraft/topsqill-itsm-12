@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { promotionApi } from '@/lib/promotion/api';
-import { ArrowLeft, Loader2, Plus } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { toast } from 'sonner';
 
 export default function PromotionalTransferHistory() {
@@ -39,14 +40,14 @@ export default function PromotionalTransferHistory() {
       title="Promotion History"
       description="Inspect previous promotional transfers"
       actions={
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => navigate('/promotional-transfer')}>
-            <ArrowLeft className="h-4 w-4 mr-2" /> Dashboard
-          </Button>
-          <Button onClick={() => navigate('/promotional-transfer/new')}>
-            <Plus className="h-4 w-4 mr-2" /> Create New
-          </Button>
-        </div>
+        <Button onClick={() => navigate('/promotional-transfer/new')}>
+          <Plus className="h-4 w-4 mr-2" /> Create New
+        </Button>
+      }
+      back={
+        <PageBackButton to="/promotional-transfer">
+          Back to Dashboard
+        </PageBackButton>
       }
     >
       <Card>

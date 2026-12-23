@@ -6,6 +6,8 @@ interface PageContentProps {
   title?: string;
   description?: string;
   actions?: React.ReactNode;
+  /** Rendered last in the header action row (after `actions`). */
+  back?: React.ReactNode;
 }
 
 /**
@@ -17,7 +19,8 @@ const PageContent: React.FC<PageContentProps> = ({
   children,
   title,
   description,
-  actions
+  actions,
+  back,
 }) => {
   return (
     <>
@@ -30,7 +33,12 @@ const PageContent: React.FC<PageContentProps> = ({
               {description && <p className="text-sm text-muted-foreground">{description}</p>}
             </div>
           </div>
-          {actions && <div className="flex items-center gap-2">{actions}</div>}
+          {(actions || back) && (
+            <div className="flex items-center gap-2">
+              {actions}
+              {back}
+            </div>
+          )}
         </div>
       </header>
       <div className="flex-1 p-6 px-[10px] mx-0 py-[10px] overflow-auto">

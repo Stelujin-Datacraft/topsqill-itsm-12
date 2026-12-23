@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,7 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, Copy, Key, Shield, FileText, GitBranch, BarChart3, ChevronRight, Layers, AlertTriangle, Clock, BookOpen, Zap } from 'lucide-react';
+import { Copy, Key, Shield, FileText, GitBranch, BarChart3, ChevronRight, Layers, AlertTriangle, Clock, BookOpen, Zap } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { toast } from '@/hooks/use-toast';
 
 import { getPublicApiUrl } from '@/services/api/apiClient';
@@ -1221,7 +1221,6 @@ const methodColors: Record<string, string> = {
 };
 
 const ApiDocs: React.FC = () => {
-  const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState('getting-started');
   const [activeEndpoint, setActiveEndpoint] = useState<string | null>(null);
 
@@ -1402,11 +1401,10 @@ const ApiDocs: React.FC = () => {
   return (
     <DashboardLayout
       title="API Documentation"
-      actions={
-        <Button variant="outline" onClick={() => navigate('/integrations?tab=api-keys')}>
-          <ArrowLeft className="icon-md mr-2" />
+      back={
+        <PageBackButton to="/integrations?tab=api-keys">
           Back to API Keys
-        </Button>
+        </PageBackButton>
       }
     >
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">

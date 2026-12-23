@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLdapConfiguration, LdapConfiguration, CreateLdapConfigInput } from "@/hooks/useLdapConfiguration";
 import { Button } from "@/components/ui/button";
@@ -30,7 +29,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { 
-  ArrowLeft, 
   Plus, 
   Settings, 
   Shield, 
@@ -54,6 +52,7 @@ import {
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import DashboardLayout from "@/components/DashboardLayout";
+import { PageBackButton } from "@/components/PageBackButton";
 import { LdapGroupMappings } from "@/components/ldap/LdapGroupMappings";
 import { LdapSyncLogs } from "@/components/ldap/LdapSyncLogs";
 import {
@@ -67,7 +66,6 @@ import {
 import { Cloud, Building, Globe } from "lucide-react";
 
 export default function LdapSettings() {
-  const navigate = useNavigate();
   const { userProfile } = useAuth();
   const {
     configurations,
@@ -142,10 +140,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
               </CardDescription>
             </CardHeader>
             <CardContent className="flex justify-center">
-              <Button onClick={() => navigate('/dashboard')} variant="outline">
-                <ArrowLeft className="icon-md mr-2" />
-                Back to Dashboard
-              </Button>
+              <PageBackButton to="/dashboard">Back to Dashboard</PageBackButton>
             </CardContent>
           </Card>
         </div>

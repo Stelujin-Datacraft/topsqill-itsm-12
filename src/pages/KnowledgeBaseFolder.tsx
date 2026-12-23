@@ -2,7 +2,8 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { generatePolicyPreviewBlob } from '@/utils/policyPdfPreview';
 import { Loader2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Plus, Search, FileText, Shield, BarChart3, LayoutTemplate, CalendarClock, FolderOpen, Users, Lock, Copy } from 'lucide-react';
+import { Plus, Search, FileText, Shield, BarChart3, LayoutTemplate, CalendarClock, FolderOpen, Users, Lock, Copy } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -111,7 +112,7 @@ const KnowledgeBaseFolder = () => {
           <FileText className="h-12 w-12 text-muted-foreground mx-auto" />
           <h3 className="text-lg font-medium">Access Denied</h3>
           <p className="text-sm text-muted-foreground">You do not have permission to view this Knowledge Base folder.</p>
-          <Button variant="outline" onClick={() => navigate('/knowledge-base')}>Back to Knowledge Base</Button>
+          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
         </div>
       </div>
     );
@@ -122,9 +123,6 @@ const KnowledgeBaseFolder = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/knowledge-base')}>
-            <ArrowLeft className="icon-md" />
-          </Button>
           <div>
             <div className="flex items-center gap-2">
               <FolderOpen className="icon-lg text-module-knowledge" />
@@ -135,18 +133,21 @@ const KnowledgeBaseFolder = () => {
             )}
           </div>
         </div>
-        {isAdmin && (
-          <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => navigate('/policies/create-template')} className="gap-2">
-              <LayoutTemplate className="icon-md text-module-workflows" />
-              Create Template
-            </Button>
-            <Button onClick={() => navigate(`/policies/create?folder=${folderId}&type=policy`)} className="gap-2">
-              <FileText className="icon-md" />
-              Create Doc
-            </Button>
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          {isAdmin && (
+            <>
+              <Button variant="outline" onClick={() => navigate('/policies/create-template')} className="gap-2">
+                <LayoutTemplate className="icon-md text-module-workflows" />
+                Create Template
+              </Button>
+              <Button onClick={() => navigate(`/policies/create?folder=${folderId}&type=policy`)} className="gap-2">
+                <FileText className="icon-md" />
+                Create Doc
+              </Button>
+            </>
+          )}
+          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
+        </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>

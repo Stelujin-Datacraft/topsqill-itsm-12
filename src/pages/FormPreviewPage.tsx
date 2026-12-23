@@ -1,29 +1,23 @@
 
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useForm } from '@/contexts/FormContext';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { AlertCircle, ArrowLeft } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { FormPreview } from '@/components/FormPreview';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PageBackButton } from '@/components/PageBackButton';
 
 const FormPreviewPage = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { getFormById } = useForm();
 
   const form = id ? getFormById(id) : null;
 
-  const headerActions = (
-    <Button variant="outline" onClick={() => navigate('/dashboard')}>
-      <ArrowLeft className="icon-md mr-2" />
-      Back to Dashboard
-    </Button>
-  );
+  const back = <PageBackButton to="/dashboard">Back to Dashboard</PageBackButton>;
 
   if (!form) {
     return (
-      <DashboardLayout title="Form Not Found" actions={headerActions}>
+      <DashboardLayout title="Form Not Found" back={back}>
         <Card>
           <CardContent className="text-center py-12">
             <AlertCircle className="h-16 w-16 text-destructive mx-auto mb-4" />
@@ -38,7 +32,7 @@ const FormPreviewPage = () => {
   }
 
   return (
-    <DashboardLayout title={`Preview: ${form.name}`} actions={headerActions}>
+    <DashboardLayout title={`Preview: ${form.name}`} back={back}>
       <div className="space-y-4">
         <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg dark:bg-blue-900/20 dark:border-blue-800">
           <p className="text-blue-800 font-medium dark:text-blue-200">Preview Mode</p>

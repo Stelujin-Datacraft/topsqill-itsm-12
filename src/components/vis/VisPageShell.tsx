@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 
 /**
  * Shared Integration Studio page chrome — full-width content area aligned
@@ -39,17 +38,13 @@ export function VisPageHeader({
   backLabel?: string;
   actions?: ReactNode;
 }) {
+  const resolvedBackLabel = backLabel.startsWith('Back')
+    ? backLabel
+    : `Back to ${backLabel}`;
+
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 space-y-1.5">
-        {backTo && (
-          <Button variant="ghost" size="sm" asChild className="-ml-2 h-8 px-2 text-muted-foreground">
-            <Link to={backTo}>
-              <ArrowLeft className="h-4 w-4 mr-1" />
-              {backLabel}
-            </Link>
-          </Button>
-        )}
         {eyebrow && (
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
             {eyebrow}
@@ -64,9 +59,12 @@ export function VisPageHeader({
           </p>
         )}
       </div>
-      {actions && (
+      {(actions || backTo) && (
         <div className="flex flex-wrap items-center gap-2 shrink-0 sm:pt-1">
           {actions}
+          {backTo && (
+            <PageBackButton to={backTo}>{resolvedBackLabel}</PageBackButton>
+          )}
         </div>
       )}
     </div>

@@ -5,7 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FileText, BarChart3, Save, ArrowLeft, Maximize2, Minimize2 } from 'lucide-react';
+import { FileText, BarChart3, Save, Maximize2, Minimize2 } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { useForm } from '@/contexts/FormContext';
 import { useFormSubmissionData } from '@/hooks/useFormSubmissionData';
 import { useFormSubmissionAccess } from '@/hooks/useFormSubmissionAccess';
@@ -61,10 +62,7 @@ export default function FormSubmissionsTable() {
     navigate(-1);
   };
   if (!canViewSubmissions && selectedFormId) {
-    return <DashboardLayout title="Form Submissions" actions={<Button variant="ghost" onClick={handleBack}>
-            <ArrowLeft className="icon-md mr-2" />
-            Back
-          </Button>}>
+    return <DashboardLayout title="Form Submissions" back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}>
         <div className="flex items-center justify-center h-full">
           <Card className="w-full max-w-md">
             <CardHeader>
@@ -75,10 +73,9 @@ export default function FormSubmissionsTable() {
                 <p className="text-muted-foreground">
                   You don't have permission to view submissions for this form.
                 </p>
-                <Button onClick={handleBack} className="mt-4">
-                  <ArrowLeft className="icon-md mr-2" />
-                  Go Back
-                </Button>
+                <div className="mt-4">
+                  <PageBackButton onClick={handleBack}>Back</PageBackButton>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -86,25 +83,18 @@ export default function FormSubmissionsTable() {
       </DashboardLayout>;
   }
   const headerActions = selectedFormId ? (
-    <div className="flex items-center gap-2">
-      <Button variant="outline" size="sm" onClick={() => setShowSaveDialog(true)}>
-        <Save className="icon-md mr-1 text-module-workflows" />
-        Save as Report
-      </Button>
-      <Button variant="ghost" size="sm" onClick={handleBack}>
-        <ArrowLeft className="icon-md mr-1 text-module-workflows" />
-        Back
-      </Button>
-    </div>
-  ) : (
-    <Button variant="ghost" size="sm" onClick={handleBack}>
-      <ArrowLeft className="icon-md mr-1 text-module-forms" />
-      Back
+    <Button variant="outline" size="sm" onClick={() => setShowSaveDialog(true)}>
+      <Save className="icon-md mr-1 text-module-workflows" />
+      Save as Report
     </Button>
-  );
+  ) : undefined;
 
   return (
-    <DashboardLayout title="Form Submissions" actions={headerActions}>
+    <DashboardLayout
+      title="Form Submissions"
+      actions={headerActions}
+      back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}
+    >
       <div className="space-y-2 h-full flex flex-col">
         {/* Compact Single-Row Toolbar */}
         <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-md border bg-card">

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, Search, Shield, Settings, Trash2, Edit, ChevronRight, CheckCircle, AlertTriangle, XCircle, BarChart3, Link2, FlaskConical } from 'lucide-react';
+import { Plus, Search, Shield, Settings, Trash2, Edit, ChevronRight, CheckCircle, AlertTriangle, XCircle, BarChart3, Link2, FlaskConical } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { Button } from '@/components/ui/button';
 import ControlDetailPanel from '@/components/compliance/ControlDetailPanel';
 import { Input } from '@/components/ui/input';
@@ -20,7 +20,6 @@ import { FRAMEWORK_TYPES, IMPLEMENTATION_STATUSES, EFFECTIVENESS_LEVELS } from '
 import { format } from 'date-fns';
 
 const CompliancePage = () => {
-  const navigate = useNavigate();
   const { currentProject } = useProject();
   const { userProfile } = useAuth();
   const isAdmin = userProfile?.role === 'admin';
@@ -59,20 +58,18 @@ const CompliancePage = () => {
   return (
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/knowledge-base')}>
-            <ArrowLeft className="icon-md" />
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Compliance Frameworks</h1>
-            <p className="text-sm text-muted-foreground">Manage compliance frameworks, controls, and mappings</p>
-          </div>
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Compliance Frameworks</h1>
+          <p className="text-sm text-muted-foreground">Manage compliance frameworks, controls, and mappings</p>
         </div>
-        {isAdmin && (
-          <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
-            <Plus className="icon-md" /> Add Framework
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {isAdmin && (
+            <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
+              <Plus className="icon-md" /> Add Framework
+            </Button>
+          )}
+          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
+        </div>
       </div>
 
       <div className="relative max-w-md">
@@ -231,21 +228,21 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
   return (
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={onBack}><ArrowLeft className="icon-md" /></Button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-foreground">{fw?.name || 'Framework'}</h1>
-              <Badge variant="outline">{FRAMEWORK_TYPES.find(t => t.value === fw?.framework_type)?.label}</Badge>
-            </div>
-            {fw?.description && <p className="text-sm text-muted-foreground">{fw.description}</p>}
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-foreground">{fw?.name || 'Framework'}</h1>
+            <Badge variant="outline">{FRAMEWORK_TYPES.find(t => t.value === fw?.framework_type)?.label}</Badge>
           </div>
+          {fw?.description && <p className="text-sm text-muted-foreground">{fw.description}</p>}
         </div>
-        {isAdmin && (
-          <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
-            <Plus className="icon-md" /> Add Control
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {isAdmin && (
+            <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
+              <Plus className="icon-md" /> Add Control
+            </Button>
+          )}
+          <PageBackButton onClick={onBack}>Back to Frameworks</PageBackButton>
+        </div>
       </div>
 
       {/* Progress overview */}

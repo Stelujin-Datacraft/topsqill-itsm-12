@@ -12,7 +12,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { TriggerService } from '@/services/triggerService';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Save, ArrowLeft, Activity, Play, Loader2, Sparkles, Settings } from 'lucide-react';
+import { Save, Activity, Play, Loader2, Sparkles, Settings } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { WorkflowNode, WorkflowConnection } from '@/types/workflow';
 import { useToast } from '@/hooks/use-toast';
 import { AIWorkflowSuggester } from '@/components/ai/AIWorkflowSuggester';
@@ -850,12 +851,9 @@ const WorkflowDesignerPage = () => {
               {running ? 'Running...' : 'Run Workflow'}
             </Button>
           )}
-          <Button variant="outline" onClick={handleBackToList}>
-            <ArrowLeft className="icon-md mr-2 text-module-workflows" />
-            Back to Workflows
-          </Button>
         </div>
       }
+      back={<PageBackButton onClick={handleBackToList}>Back to Workflows</PageBackButton>}
     >
       <DesktopOnlyNotice
         toolName="Workflow Designer"

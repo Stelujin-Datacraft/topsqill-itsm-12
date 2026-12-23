@@ -4,7 +4,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import {
-  ArrowLeft,
   ArrowRightLeft,
   Calendar,
   Columns,
@@ -22,6 +21,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PageBackButton } from '@/components/PageBackButton';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
@@ -141,10 +141,9 @@ const SolutionDetail = () => {
           <p className="text-muted-foreground">
             {error || t('solutions.notFoundDescription', 'It may have been deleted, or it belongs to another project.')}
           </p>
-          <Button variant="outline" onClick={() => navigate('/form-solutions')}>
-            <ArrowLeft className="me-2 h-4 w-4" />
+          <PageBackButton to="/form-solutions">
             {t('solutions.back', 'Back to solutions')}
-          </Button>
+          </PageBackButton>
         </div>
       </DashboardLayout>
     );
@@ -310,12 +309,8 @@ const SolutionDetail = () => {
   };
 
   const color = solutionColor(solution.color);
-  const actions = (
+  const actions = (canManage || isOrgAdmin) ? (
     <div className="flex flex-wrap items-center gap-2">
-      <Button variant="outline" size="sm" onClick={() => navigate('/form-solutions')}>
-        <ArrowLeft className="me-2 h-4 w-4" />
-        {t('solutions.back', 'Back to solutions')}
-      </Button>
       {canManage && (
         <>
           <Button size="sm" onClick={() => setAddOpen(true)}>
@@ -339,10 +334,19 @@ const SolutionDetail = () => {
         </Button>
       )}
     </div>
-  );
+  ) : undefined;
 
   return (
-    <DashboardLayout title={solution.name} description={solution.description || undefined} actions={actions}>
+    <DashboardLayout
+      title={solution.name}
+      description={solution.description || undefined}
+      actions={actions}
+      back={
+        <PageBackButton to="/form-solutions">
+          {t('solutions.back', 'Back to solutions')}
+        </PageBackButton>
+      }
+    >
       <div className="smart-panel space-y-5 rounded-lg border border-border bg-card p-4 shadow-sm sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">

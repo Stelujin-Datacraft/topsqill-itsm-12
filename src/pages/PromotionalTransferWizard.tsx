@@ -21,6 +21,7 @@ import { promotionApi } from '@/lib/promotion/api';
 import { DEFAULT_PROMOTION_ENVIRONMENTS, PROMOTION_MODULES } from '@/lib/promotion/registry';
 import { ModuleObjectDualListbox } from '@/components/promotion/ModuleObjectDualListbox';
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, AlertTriangle, XCircle } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { toast } from 'sonner';
 
 const STEPS = [
@@ -292,10 +293,10 @@ export default function PromotionalTransferWizard() {
     <PageContent
       title="Create Promotion"
       description="Select supported configuration objects and promote them from Dev to Prod"
-      actions={
-        <Button variant="outline" onClick={() => navigate('/promotional-transfer')}>
-          <ArrowLeft className="h-4 w-4 mr-2" /> Dashboard
-        </Button>
+      back={
+        <PageBackButton to="/promotional-transfer">
+          Back to Dashboard
+        </PageBackButton>
       }
     >
       <div className="mb-6 flex flex-wrap gap-2">

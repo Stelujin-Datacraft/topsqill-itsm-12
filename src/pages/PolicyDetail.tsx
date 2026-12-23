@@ -4,6 +4,7 @@ import PizZip from 'pizzip';
 import { backend as supabase } from '@/services/api';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Edit, Trash2, Save, Send, Archive, History, CheckCircle, Clock, FileText, Download, Plus, AlertOctagon, CalendarClock, Shield, BookOpen, Upload, Loader2, FileDown, Users, Eye, EyeOff, RotateCcw, MessageSquare, GripVertical } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { DragDropContext, Droppable, Draggable, type DropResult } from '@hello-pangea/dnd';
 import { Document, Packer, Paragraph, TextRun, ImageRun, HeadingLevel, Table as DocxTable, TableRow as DocxTableRow, TableCell as DocxTableCell, WidthType, BorderStyle, AlignmentType } from 'docx';
 import { PolicyDynamicFieldsRenderer } from '@/components/policies/PolicyDynamicFieldsRenderer';
@@ -227,7 +228,7 @@ const PolicyDetail = () => {
         <div className="text-center space-y-2">
           <FileText className="h-12 w-12 text-muted-foreground mx-auto" />
           <h3 className="text-lg font-medium">Document not found</h3>
-          <Button variant="outline" onClick={() => navigate(-1)}>Back to Knowledge Base</Button>
+          <PageBackButton onClick={() => navigate(-1)}>Back to Knowledge Base</PageBackButton>
         </div>
       </div>
     );
@@ -1855,9 +1856,6 @@ const PolicyDetail = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
-            <ArrowLeft className="icon-md" />
-          </Button>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               {policy.policy_number && (
@@ -2045,6 +2043,7 @@ const PolicyDetail = () => {
               </AlertDialogContent>
             </AlertDialog>
           )}
+          <PageBackButton onClick={() => navigate(-1)}>Back to Knowledge Base</PageBackButton>
         </div>
       </div>
 

@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ITAsset, AssetHardwareInfo, AssetSoftware, AssetHistory, useITAssets } from '@/hooks/useITAssets';
-import { ArrowLeft, Cpu, HardDrive, MemoryStick, Monitor, Server, Clock, Package } from 'lucide-react';
+import { Cpu, HardDrive, MemoryStick, Monitor, Server, Clock, Package } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { format } from 'date-fns';
 
 interface AssetDetailViewProps {
@@ -34,9 +34,9 @@ export function AssetDetailView({ asset, onBack }: AssetDetailViewProps) {
 
   return (
     <div className="space-y-4 mt-4">
-      <Button variant="ghost" onClick={onBack} className="mb-2">
-        <ArrowLeft className="icon-md mr-2" />Back to Assets
-      </Button>
+      <div className="mb-2">
+        <PageBackButton onClick={onBack}>Back to Assets</PageBackButton>
+      </div>
 
       {/* Asset Header */}
       <Card>

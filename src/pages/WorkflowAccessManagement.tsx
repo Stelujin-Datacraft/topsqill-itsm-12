@@ -1,16 +1,14 @@
 
 import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useWorkflowData } from '@/hooks/useWorkflowData';
 import { WorkflowAccessManager } from '@/components/workflows/WorkflowAccessManager';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { LoadingScreen } from '@/components/LoadingScreen';
 
 const WorkflowAccessManagement = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { workflows, isLoading: loading } = useWorkflowData();
   
   const workflow = workflows.find(w => w.id === id);
@@ -28,24 +26,19 @@ const WorkflowAccessManagement = () => {
       <DashboardLayout title="Workflow Access Management">
         <div className="text-center py-12">
           <p className="text-muted-foreground">Workflow not found</p>
-          <Button onClick={() => navigate('/workflows')} className="mt-4">
-            <ArrowLeft className="icon-md mr-2" />
-            Back to Workflows
-          </Button>
+          <div className="mt-4">
+            <PageBackButton to="/workflows">Back to Workflows</PageBackButton>
+          </div>
         </div>
       </DashboardLayout>
     );
   }
 
-  const headerActions = (
-    <Button variant="outline" onClick={() => navigate('/workflows')}>
-      <ArrowLeft className="icon-md mr-2" />
-      Back to Workflows
-    </Button>
-  );
-
   return (
-    <DashboardLayout title="Workflow Access Management" actions={headerActions}>
+    <DashboardLayout
+      title="Workflow Access Management"
+      back={<PageBackButton to="/workflows">Back to Workflows</PageBackButton>}
+    >
       <div className="space-y-6">
         <WorkflowAccessManager 
           workflowId={workflow.id} 

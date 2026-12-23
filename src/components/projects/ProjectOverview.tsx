@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
-  ArrowLeft, 
   Calendar, 
   User,
   FileText,
@@ -20,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { solutionColor } from '@/lib/solutions/solutionBoard';
 import { format } from 'date-fns';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PageBackButton } from '@/components/PageBackButton';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { backend as supabase } from '@/services/api';
 import { toast } from 'sonner';
@@ -185,10 +185,7 @@ export default function ProjectOverview() {
         <Card>
           <CardContent className="p-8 text-center">
             <div className="text-muted-foreground mb-4">Project not found</div>
-            <Button onClick={() => navigate('/projects')}>
-              <ArrowLeft className="icon-md mr-2" />
-              Back to Projects
-            </Button>
+            <PageBackButton to="/projects">Back to Projects</PageBackButton>
           </CardContent>
         </Card>
       </DashboardLayout>
@@ -201,23 +198,18 @@ export default function ProjectOverview() {
     <DashboardLayout 
       title={project.name}
       actions={
-        <div className="flex items-center gap-2">
-          {canDelete && (
-            <Button 
-              variant="destructive" 
-              onClick={handleDeleteProject}
-              disabled={deleting}
-            >
-              <Trash2 className="icon-md mr-2" />
-              {deleting ? 'Deleting...' : 'Delete Project'}
-            </Button>
-          )}
-          <Button variant="outline" onClick={() => navigate('/projects')}>
-            <ArrowLeft className="icon-md mr-2" />
-            Back to Projects
+        canDelete ? (
+          <Button 
+            variant="destructive" 
+            onClick={handleDeleteProject}
+            disabled={deleting}
+          >
+            <Trash2 className="icon-md mr-2" />
+            {deleting ? 'Deleting...' : 'Delete Project'}
           </Button>
-        </div>
+        ) : undefined
       }
+      back={<PageBackButton to="/projects">Back to Projects</PageBackButton>}
     >
       <div className="space-y-6">
         {/* Debug Info - Remove in production */}

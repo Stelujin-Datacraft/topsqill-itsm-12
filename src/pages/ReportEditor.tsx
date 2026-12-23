@@ -4,8 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useReports } from '@/hooks/useReports';
 import { Report } from '@/types/reports';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { ReportEditor } from '@/components/reports/ReportEditor';
 import { useToast } from '@/hooks/use-toast';
 import { backend as supabase } from '@/services/api';
@@ -108,24 +107,19 @@ const ReportEditorPage = () => {
       <DashboardLayout title="Report Editor">
         <div className="text-center py-12">
           <p className="text-muted-foreground">Report not found</p>
-          <Button onClick={() => navigate('/reports')} className="mt-4">
-            <ArrowLeft className="icon-md mr-2 text-module-workflows" />
-            Back to Reports
-          </Button>
+          <div className="mt-4">
+            <PageBackButton to="/reports">Back to Reports</PageBackButton>
+          </div>
         </div>
       </DashboardLayout>
     );
   }
 
-  const headerActions = (
-    <Button variant="outline" onClick={() => navigate('/reports')}>
-      <ArrowLeft className="icon-md mr-2 text-module-workflows" />
-      Back to Reports
-    </Button>
-  );
-
   return (
-    <DashboardLayout title={`Report: ${report.name}`} actions={headerActions}>
+    <DashboardLayout
+      title={`Report: ${report.name}`}
+      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+    >
       <div className="h-full flex flex-col">
         <ReportEditor
           reportId={report.id}
