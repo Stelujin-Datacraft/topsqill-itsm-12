@@ -139,7 +139,7 @@ function cellValue(data: Record<string, any>, fieldId: string) {
 }
 
 export function FormRecordsDashboard({ formId, formName, fields, extraCharts, extraChartCount = 0 }: FormRecordsDashboardProps) {
-  const { submissions, loading } = useFormSubmissionData(formId);
+  const { submissions } = useFormSubmissionData(formId);
   const [recordsDialog, setRecordsDialog] = useState<{
     open: boolean;
     dimensionField: string;
@@ -279,19 +279,12 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
   };
 
   return (
-    <section className="flex flex-col gap-1 min-h-0">
-      <div className="flex items-baseline justify-between gap-3 px-0.5 shrink-0">
-        <h2 className="text-[13px] font-semibold tracking-tight text-foreground truncate">
-          {formName ? `${formName} insights` : 'Record insights'}
-          {loading ? <span className="text-xs font-normal text-muted-foreground"> · loading…</span> : null}
-        </h2>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-1.5 shrink-0">
+    <section className="flex flex-col gap-0.5 min-h-0">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-1 shrink-0">
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-xl border border-border/60 bg-white px-2 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex items-center gap-2 min-h-0"
+            className="rounded-lg border border-border/60 bg-white px-1.5 py-0.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex items-center gap-1.5 min-h-0"
           >
             <div className={`h-6 w-6 rounded-full flex items-center justify-center shrink-0 ${kpi.tone}`}>
               <kpi.Icon className="h-3 w-3" />

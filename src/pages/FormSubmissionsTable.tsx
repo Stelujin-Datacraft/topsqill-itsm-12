@@ -261,12 +261,12 @@ export default function FormSubmissionsTable() {
       title="Form Submissions"
       actions={headerActions}
       back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}
-      contentClassName="p-2 sm:p-2 lg:p-2 overflow-hidden"
+      contentClassName="p-1 sm:p-1 lg:p-1 overflow-hidden"
     >
       <div className="h-full min-h-0 flex flex-col">
         {selectedFormId ? (
-          <div className="h-full min-h-0 flex flex-col gap-1">
-            <div className="shrink-0 max-h-[34%] min-h-0 overflow-hidden">
+          <div className="h-full min-h-0 flex flex-col gap-0.5">
+            <div className="shrink-0 max-h-[26%] min-h-0 overflow-hidden">
               <FormRecordsDashboard
                 formId={selectedFormId}
                 formName={selectedForm?.name}
