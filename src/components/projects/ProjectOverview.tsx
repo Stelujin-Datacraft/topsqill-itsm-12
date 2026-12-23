@@ -14,17 +14,13 @@ import {
   Users, 
   Calendar, 
   User,
-  Settings,
   FileText,
-  Workflow,
-  BarChart3,
+  Boxes,
   Trash2,
   Plus,
-  ExternalLink,
-  Eye,
-  ChevronRight,
-  X
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { solutionColor } from '@/lib/solutions/solutionBoard';
 import { format } from 'date-fns';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
@@ -39,31 +35,23 @@ interface ProjectUser {
   role: string;
 }
 
-interface ProjectAsset {
+interface ProjectSolution {
   id: string;
   name: string;
-  status: string;
-  created_at: string;
-  created_by: string;
-  reference_id?: string;
-}
-
-interface ProjectAssets {
-  forms: ProjectAsset[];
-  workflows: ProjectAsset[];
-  reports: ProjectAsset[];
+  description: string | null;
+  color: string;
+  formCount: number;
 }
 
 export default function ProjectOverview() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  const { projects, getProjectUsers, loadProjects } = useProject();
+  const { projects, getProjectUsers, loadProjects, setCurrentProject } = useProject();
   const { userProfile } = useAuth();
   const [project, setProject] = useState<Project | null>(null);
   const [teamMembers, setTeamMembers] = useState<ProjectUser[]>([]);
-  const [projectAssets, setProjectAssets] = useState<ProjectAssets>({ forms: [], workflows: [], reports: [] });
+  const [solutions, setSolutions] = useState<ProjectSolution[]>([]);
   const [assetsLoading, setAssetsLoading] = useState(true);
-  const [selectedAssetType, setSelectedAssetType] = useState<'forms' | 'workflows' | 'reports' | null>(null);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
   const [creatorEmail, setCreatorEmail] = useState<string>('');
@@ -75,6 +63,7 @@ export default function ProjectOverview() {
       setProject(foundProject || null);
       
       if (foundProject) {
+        setCurrentProject(foundProject);
         loadTeamMembers(foundProject.id);
         loadCreatorEmail(foundProject.created_by);
         loadProjectAssets(foundProject.id);
@@ -86,38 +75,47 @@ export default function ProjectOverview() {
   const loadProjectAssets = async (id: string) => {
     setAssetsLoading(true);
     try {
-      // Fetch forms for this project
-      const { data: formsData, error: formsError } = await supabase
-        .from('forms')
-        .select('id, name, status, created_at, created_by, reference_id')
+      const { data: solutionsData, error: solutionsError } = await supabase
+        .from('solutions')
+        .select('id, name, description, color')
         .eq('project_id', id)
-        .order('created_at', { ascending: false });
+        .order('name', { ascending: true });
 
-      // Fetch workflows for this project
-      const { data: workflowsData, error: workflowsError } = await supabase
-        .from('workflows')
-        .select('id, name, status, created_at, created_by, reference_id')
-        .eq('project_id', id)
-        .order('created_at', { ascending: false });
+      if (solutionsError) {
+        console.error('Error loading solutions:', solutionsError);
+        setSolutions([]);
+        return;
+      }
 
-      // Fetch reports for this project
-      const { data: reportsData, error: reportsError } = await supabase
-        .from('reports')
-        .select('id, name, created_at, created_by, reference_id')
-        .eq('project_id', id)
-        .order('created_at', { ascending: false });
+      const rows = solutionsData || [];
+      const ids = rows.map((row) => row.id);
+      const formCountBySolution = new Map<string, number>();
+      if (ids.length) {
+        const { data: links, error: linksError } = await supabase
+          .from('solution_forms')
+          .select('solution_id')
+          .in('solution_id', ids);
+        if (linksError) {
+          console.error('Error loading solution forms:', linksError);
+        } else {
+          for (const link of links || []) {
+            formCountBySolution.set(link.solution_id, (formCountBySolution.get(link.solution_id) || 0) + 1);
+          }
+        }
+      }
 
-      if (formsError) console.error('Error loading forms:', formsError);
-      if (workflowsError) console.error('Error loading workflows:', workflowsError);
-      if (reportsError) console.error('Error loading reports:', reportsError);
-
-      setProjectAssets({
-        forms: (formsData || []).map(f => ({ ...f, status: f.status || 'draft' })),
-        workflows: (workflowsData || []).map(w => ({ ...w, status: w.status || 'draft' })),
-        reports: (reportsData || []).map(r => ({ ...r, status: 'active' })),
-      });
+      setSolutions(
+        rows.map((row) => ({
+          id: row.id,
+          name: row.name,
+          description: row.description,
+          color: row.color || 'teal',
+          formCount: formCountBySolution.get(row.id) || 0,
+        })),
+      );
     } catch (error) {
-      console.error('Error loading project assets:', error);
+      console.error('Error loading project solutions:', error);
+      setSolutions([]);
     } finally {
       setAssetsLoading(false);
     }
@@ -166,7 +164,7 @@ export default function ProjectOverview() {
   const handleDeleteProject = async () => {
     if (!project) return;
 
-    const confirmMessage = `Are you sure you want to delete "${project.name}"? This action cannot be undone and will delete all forms, workflows, and reports in this project.`;
+    const confirmMessage = `Are you sure you want to delete "${project.name}"? This action cannot be undone and will delete the solutions and forms in this project.`;
     
     if (!window.confirm(confirmMessage)) {
       return;
@@ -377,268 +375,56 @@ export default function ProjectOverview() {
           </CardContent>
         </Card>
 
-        {/* Project Assets Overview */}
+        {/* Solutions in this project */}
         <Card>
-          <CardHeader>
-            <CardTitle>Project Assets</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0">
+            <CardTitle className="flex items-center gap-2">
+              <Boxes className="icon-lg" />
+              Solutions
+            </CardTitle>
+            <Button variant="outline" size="sm" onClick={() => navigate('/form-solutions')}>
+              View all
+            </Button>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent>
             {assetsLoading ? (
               <div className="flex items-center justify-center py-8">
                 <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" />
               </div>
+            ) : solutions.length > 0 ? (
+              <div className="space-y-3">
+                {solutions.map((solution) => (
+                  <button
+                    key={solution.id}
+                    type="button"
+                    onClick={() => navigate(`/form-solutions/${solution.id}`)}
+                    className="flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left hover:bg-muted/50"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className={cn('size-3 shrink-0 rounded-full', solutionColor(solution.color).dot)} />
+                      <div className="min-w-0">
+                        <div className="truncate font-medium">{solution.name}</div>
+                        {solution.description && (
+                          <div className="truncate text-sm text-muted-foreground">{solution.description}</div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground">
+                      <FileText className="icon-md" />
+                      {solution.formCount} {solution.formCount === 1 ? 'form' : 'forms'}
+                    </div>
+                  </button>
+                ))}
+              </div>
             ) : (
-              <>
-                {/* Stats Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Card 
-                    className={`hover:shadow-md transition-all cursor-pointer ${selectedAssetType === 'forms' ? 'ring-2 ring-primary' : ''}`} 
-                    onClick={() => setSelectedAssetType(selectedAssetType === 'forms' ? null : 'forms')}
-                  >
-                    <CardContent className="p-6">
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-2">
-                          <p className="text-sm font-medium text-muted-foreground">Forms</p>
-                          <p className="text-3xl font-bold">{projectAssets.forms.length}</p>
-                        </div>
-                        <div className="h-12 w-12 rounded-lg bg-green-500/10 flex items-center justify-center">
-                          <FileText className="icon-xl text-green-600" />
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-end mt-2 text-xs text-muted-foreground">
-                        <span>Click to view</span>
-                        <ChevronRight className={`h-4 w-4 ml-1 transition-transform ${selectedAssetType === 'forms' ? 'rotate-90' : ''}`} />
-                      </div>
-                    </CardContent>
-                  </Card>
-                  <Card 
-                    className={`hover:shadow-md transition-all cursor-pointer ${selectedAssetType === 'workflows' ? 'ring-2 ring-primary' : ''}`} 
-                    onClick={() => setSelectedAssetType(selectedAssetType === 'workflows' ? null : 'workflows')}
-                  >
-                    <CardContent className="p-6">
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-2">
-                          <p className="text-sm font-medium text-muted-foreground">Workflows</p>
-                          <p className="text-3xl font-bold">{projectAssets.workflows.length}</p>
-                        </div>
-                        <div className="h-12 w-12 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                          <Workflow className="icon-xl text-accent" />
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-end mt-2 text-xs text-muted-foreground">
-                        <span>Click to view</span>
-                        <ChevronRight className={`h-4 w-4 ml-1 transition-transform ${selectedAssetType === 'workflows' ? 'rotate-90' : ''}`} />
-                      </div>
-                    </CardContent>
-                  </Card>
-                  <Card 
-                    className={`hover:shadow-md transition-all cursor-pointer ${selectedAssetType === 'reports' ? 'ring-2 ring-primary' : ''}`} 
-                    onClick={() => setSelectedAssetType(selectedAssetType === 'reports' ? null : 'reports')}
-                  >
-                    <CardContent className="p-6">
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-2">
-                          <p className="text-sm font-medium text-muted-foreground">Reports</p>
-                          <p className="text-3xl font-bold">{projectAssets.reports.length}</p>
-                        </div>
-                        <div className="h-12 w-12 rounded-lg bg-orange-500/10 flex items-center justify-center">
-                          <BarChart3 className="icon-xl text-orange-600" />
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-end mt-2 text-xs text-muted-foreground">
-                        <span>Click to view</span>
-                        <ChevronRight className={`h-4 w-4 ml-1 transition-transform ${selectedAssetType === 'reports' ? 'rotate-90' : ''}`} />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Forms List - Show when selected */}
-                {selectedAssetType === 'forms' && (
-                  <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-semibold flex items-center gap-2">
-                        <FileText className="icon-md text-green-600" />
-                        Forms ({projectAssets.forms.length})
-                      </h3>
-                      <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); navigate('/forms'); }}>
-                          View All
-                          <ExternalLink className="icon-xs ml-1" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="size-8" onClick={() => setSelectedAssetType(null)}>
-                          <X className="icon-md" />
-                        </Button>
-                      </div>
-                    </div>
-                    {projectAssets.forms.length > 0 ? (
-                      <div className="border rounded-lg divide-y">
-                        {projectAssets.forms.map((form) => (
-                          <div 
-                            key={form.id} 
-                            className="flex items-center justify-between p-3 hover:bg-muted/50 transition-colors cursor-pointer"
-                            onClick={() => navigate(`/form/${form.id}`)}
-                          >
-                            <div className="flex items-center gap-3">
-                              <FileText className="icon-md text-muted-foreground" />
-                              <div>
-                                <p className="font-medium text-sm">{form.name}</p>
-                                {form.reference_id && (
-                                  <p className="text-xs text-muted-foreground">{form.reference_id}</p>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Badge 
-                                variant="outline" 
-                                className={`text-xs capitalize ${
-                                  form.status === 'active' ? 'bg-emerald-500/10 text-success border-emerald-500/20' :
-                                  form.status === 'published' ? 'bg-blue-500/10 text-info border-blue-500/20' :
-                                  'bg-muted text-muted-foreground'
-                                }`}
-                              >
-                                {form.status}
-                              </Badge>
-                              <Button variant="ghost" size="icon" className="h-7 w-7">
-                                <Eye className="h-3.5 w-3.5" />
-                              </Button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-center py-8 text-muted-foreground border rounded-lg">
-                        <FileText className="size-8 mx-auto mb-2 text-muted-foreground/50" />
-                        <p>No forms in this project yet.</p>
-                        <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate('/forms')}>
-                          <Plus className="icon-md mr-1" />
-                          Create Form
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Workflows List - Show when selected */}
-                {selectedAssetType === 'workflows' && (
-                  <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-semibold flex items-center gap-2">
-                        <Workflow className="icon-md text-accent" />
-                        Workflows ({projectAssets.workflows.length})
-                      </h3>
-                      <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); navigate('/workflows'); }}>
-                          View All
-                          <ExternalLink className="icon-xs ml-1" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="size-8" onClick={() => setSelectedAssetType(null)}>
-                          <X className="icon-md" />
-                        </Button>
-                      </div>
-                    </div>
-                    {projectAssets.workflows.length > 0 ? (
-                      <div className="border rounded-lg divide-y">
-                        {projectAssets.workflows.map((workflow) => (
-                          <div 
-                            key={workflow.id} 
-                            className="flex items-center justify-between p-3 hover:bg-muted/50 transition-colors cursor-pointer"
-                            onClick={() => navigate(`/workflow-view/${workflow.id}`)}
-                          >
-                            <div className="flex items-center gap-3">
-                              <Workflow className="icon-md text-muted-foreground" />
-                              <div>
-                                <p className="font-medium text-sm">{workflow.name}</p>
-                                {workflow.reference_id && (
-                                  <p className="text-xs text-muted-foreground">{workflow.reference_id}</p>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Badge 
-                                variant="outline" 
-                                className={`text-xs capitalize ${
-                                  workflow.status === 'active' ? 'bg-emerald-500/10 text-success border-emerald-500/20' :
-                                  workflow.status === 'published' ? 'bg-blue-500/10 text-info border-blue-500/20' :
-                                  'bg-muted text-muted-foreground'
-                                }`}
-                              >
-                                {workflow.status}
-                              </Badge>
-                              <Button variant="ghost" size="icon" className="h-7 w-7">
-                                <Eye className="h-3.5 w-3.5" />
-                              </Button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-center py-8 text-muted-foreground border rounded-lg">
-                        <Workflow className="size-8 mx-auto mb-2 text-muted-foreground/50" />
-                        <p>No workflows in this project yet.</p>
-                        <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate('/workflows')}>
-                          <Plus className="icon-md mr-1" />
-                          Create Workflow
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Reports List - Show when selected */}
-                {selectedAssetType === 'reports' && (
-                  <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-semibold flex items-center gap-2">
-                        <BarChart3 className="icon-md text-orange-600" />
-                        Reports ({projectAssets.reports.length})
-                      </h3>
-                      <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); navigate('/reports'); }}>
-                          View All
-                          <ExternalLink className="icon-xs ml-1" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="size-8" onClick={() => setSelectedAssetType(null)}>
-                          <X className="icon-md" />
-                        </Button>
-                      </div>
-                    </div>
-                    {projectAssets.reports.length > 0 ? (
-                      <div className="border rounded-lg divide-y">
-                        {projectAssets.reports.map((report) => (
-                          <div 
-                            key={report.id} 
-                            className="flex items-center justify-between p-3 hover:bg-muted/50 transition-colors cursor-pointer"
-                            onClick={() => navigate(`/report-view/${report.id}`)}
-                          >
-                            <div className="flex items-center gap-3">
-                              <BarChart3 className="icon-md text-muted-foreground" />
-                              <div>
-                                <p className="font-medium text-sm">{report.name}</p>
-                                {report.reference_id && (
-                                  <p className="text-xs text-muted-foreground">{report.reference_id}</p>
-                                )}
-                              </div>
-                            </div>
-                            <Button variant="ghost" size="icon" className="h-7 w-7">
-                              <Eye className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-center py-8 text-muted-foreground border rounded-lg">
-                        <BarChart3 className="size-8 mx-auto mb-2 text-muted-foreground/50" />
-                        <p>No reports in this project yet.</p>
-                        <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate('/reports')}>
-                          <Plus className="icon-md mr-1" />
-                          Create Report
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </>
+              <div className="py-8 text-center text-muted-foreground">
+                <Boxes className="mx-auto mb-2 size-8 text-muted-foreground/50" />
+                <p>No solutions in this project yet.</p>
+                <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate('/form-solutions')}>
+                  <Plus className="icon-md mr-1" />
+                  Create solution
+                </Button>
+              </div>
             )}
           </CardContent>
         </Card>

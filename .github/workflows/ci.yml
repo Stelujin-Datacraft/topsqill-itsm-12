@@ -107,6 +107,7 @@ jobs:
         run: |
           npx tsx --tsconfig tsconfig.app.json src/lib/solutions/solutionBoard.test.ts
           npx tsx --tsconfig tsconfig.app.json src/lib/solutions/solutionAccess.test.ts
+          npx tsx --tsconfig tsconfig.app.json src/lib/solutions/objectHierarchy.test.ts
 
       - name: Package format (package-spec) and backend copy in sync
         run: |
