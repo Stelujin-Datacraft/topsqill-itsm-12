@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { visApi, LANGUAGES } from '@/lib/vis/api';
 import { Button } from '@/components/ui/button';
+import { PageBackButton } from '@/components/PageBackButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -744,11 +745,6 @@ export default function VisIntegrationDetail() {
       <div className="w-full max-w-[1400px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <Button variant="ghost" size="sm" asChild className="-ml-2 mb-1 h-8 px-2 text-muted-foreground">
-            <Link to="/vis/integrations">
-              <ArrowLeft className="h-4 w-4 mr-1" /> Integrations
-            </Link>
-          </Button>
           <h1 className="text-2xl font-semibold tracking-tight">{integration.name}</h1>
           <div className="flex flex-wrap gap-2 mt-2">
             <Badge variant="outline">{integration.status}</Badge>
@@ -776,6 +772,7 @@ export default function VisIntegrationDetail() {
           >
             Next <ArrowRight className="h-4 w-4 ml-1" />
           </Button>
+          <PageBackButton to="/vis/integrations">Back to Integrations</PageBackButton>
         </div>
       </div>
 

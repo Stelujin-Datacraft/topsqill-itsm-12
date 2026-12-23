@@ -1,17 +1,16 @@
 
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useForm } from '@/contexts/FormContext';
 import { EnhancedFormUserAccess } from '@/components/EnhancedFormUserAccess';
 import DashboardLayout from '@/components/DashboardLayout';
-import { Button } from '@/components/ui/button';
+import { PageBackButton } from '@/components/PageBackButton';
 import { Card, CardContent } from '@/components/ui/card';
-import { ArrowLeft, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { Form } from '@/types/form';
 
 const FormAccessManagement = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { forms, updateForm } = useForm();
   const [form, setForm] = useState<Form | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,19 +34,15 @@ const FormAccessManagement = () => {
     }
   };
 
-  const actions = (
-    <Button 
-      variant="outline" 
-      onClick={() => navigate(`/form-builder/${id}`)}
-    >
-      <ArrowLeft className="icon-md mr-2" />
+  const back = (
+    <PageBackButton to={`/form-builder/${id}`}>
       Back to Form Builder
-    </Button>
+    </PageBackButton>
   );
 
   if (loading) {
     return (
-      <DashboardLayout title="Access Management" actions={actions}>
+      <DashboardLayout title="Access Management" back={back}>
         <div className="flex items-center justify-center h-64">
           <div className="text-muted-foreground">Loading...</div>
         </div>
@@ -57,7 +52,7 @@ const FormAccessManagement = () => {
 
   if (!form) {
     return (
-      <DashboardLayout title="Form Not Found" actions={actions}>
+      <DashboardLayout title="Form Not Found" back={back}>
         <Card>
           <CardContent className="p-8 text-center">
             <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
@@ -65,10 +60,7 @@ const FormAccessManagement = () => {
             <p className="text-muted-foreground mb-4">
               The form you're looking for doesn't exist or you don't have permission to access it.
             </p>
-            <Button onClick={() => navigate('/forms')}>
-              <ArrowLeft className="icon-md mr-2" />
-              Back to Forms
-            </Button>
+            <PageBackButton to="/forms">Back to Forms</PageBackButton>
           </CardContent>
         </Card>
       </DashboardLayout>
@@ -76,7 +68,7 @@ const FormAccessManagement = () => {
   }
 
   return (
-    <DashboardLayout title="Access Management" actions={actions}>
+    <DashboardLayout title="Access Management" back={back}>
       <EnhancedFormUserAccess form={form} onUpdateForm={handleUpdateForm} />
     </DashboardLayout>
   );

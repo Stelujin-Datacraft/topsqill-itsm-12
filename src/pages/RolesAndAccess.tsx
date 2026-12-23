@@ -16,7 +16,7 @@ const RolesAndAccess = () => {
   // Only admins can access this page (respects impersonation)
   if (effectiveRole !== 'admin') {
     return (
-      <DashboardLayout title="Access Denied" actions={<BackToMembersButton />}>
+      <DashboardLayout title="Access Denied" back={<BackToMembersButton />}>
         <div className="text-center py-12">
           <Shield className="h-12 w-12 text-destructive mx-auto mb-4" />
           <h3 className="text-lg font-semibold mb-2">Access Denied</h3>
@@ -32,7 +32,7 @@ const RolesAndAccess = () => {
     <DashboardLayout
       title="Roles and Access"
       description="Manage user roles and access permissions across your organization"
-      actions={<BackToMembersButton />}
+      back={<BackToMembersButton />}
     >
       <div className="space-y-6">
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, Search, ClipboardList, Trash2, Edit, ChevronRight, AlertTriangle, CheckCircle, Clock, FileText, FileBox, Shield, Link2 } from 'lucide-react';
+import { Plus, Search, ClipboardList, Trash2, Edit, ChevronRight, AlertTriangle, CheckCircle, Clock, FileText, FileBox, Shield, Link2 } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -21,7 +21,6 @@ import { AUDIT_TYPES, AUDIT_STATUSES, FINDING_TYPES, FINDING_SEVERITIES, FINDING
 import { format } from 'date-fns';
 
 const AuditPage = () => {
-  const navigate = useNavigate();
   const { currentProject } = useProject();
   const { userProfile } = useAuth();
   const isAdmin = userProfile?.role === 'admin';
@@ -61,20 +60,18 @@ const AuditPage = () => {
   return (
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/knowledge-base')}>
-            <ArrowLeft className="icon-md" />
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Audit Programs</h1>
-            <p className="text-sm text-muted-foreground">Plan, execute, and track audits with findings and remediation</p>
-          </div>
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Audit Programs</h1>
+          <p className="text-sm text-muted-foreground">Plan, execute, and track audits with findings and remediation</p>
         </div>
-        {isAdmin && (
-          <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
-            <Plus className="icon-md" /> Create Audit
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {isAdmin && (
+            <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
+              <Plus className="icon-md" /> Create Audit
+            </Button>
+          )}
+          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
+        </div>
       </div>
 
       {/* Stats */}
@@ -239,15 +236,12 @@ const AuditDetail = ({ auditId, onBack }: { auditId: string; onBack: () => void 
   return (
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={onBack}><ArrowLeft className="icon-md" /></Button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-foreground">{audit?.name}</h1>
-              <Badge className={statusDef?.color || ''}>{statusDef?.label}</Badge>
-            </div>
-            {audit?.description && <p className="text-sm text-muted-foreground">{audit.description}</p>}
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-foreground">{audit?.name}</h1>
+            <Badge className={statusDef?.color || ''}>{statusDef?.label}</Badge>
           </div>
+          {audit?.description && <p className="text-sm text-muted-foreground">{audit.description}</p>}
         </div>
         <div className="flex gap-2">
           {isAdmin && audit?.status === 'planned' && (
@@ -261,6 +255,7 @@ const AuditDetail = ({ auditId, onBack }: { auditId: string; onBack: () => void 
               <Plus className="icon-md" /> Add Finding
             </Button>
           )}
+          <PageBackButton onClick={onBack}>Back to Audits</PageBackButton>
         </div>
       </div>
 
@@ -414,18 +409,15 @@ const FindingDetail = ({ findingId, auditId, onBack }: { findingId: string; audi
   return (
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={onBack}><ArrowLeft className="icon-md" /></Button>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              {finding.finding_ref && <span className="font-mono text-sm text-muted-foreground">{finding.finding_ref}</span>}
-              <h1 className="text-xl font-bold text-foreground">{finding.title}</h1>
-              <Badge className={stDef?.color || ''}>{stDef?.label}</Badge>
-              <Badge className={sevDef?.color || ''} variant="outline">{sevDef?.label}</Badge>
-            </div>
-            {finding.control_id && <span className="text-xs text-muted-foreground flex items-center gap-1 mt-1"><Shield className="icon-xs" /> Linked to control</span>}
-            {finding.policy_id && <span className="text-xs text-muted-foreground flex items-center gap-1"><Link2 className="icon-xs" /> Linked to policy</span>}
+        <div>
+          <div className="flex items-center gap-2 flex-wrap">
+            {finding.finding_ref && <span className="font-mono text-sm text-muted-foreground">{finding.finding_ref}</span>}
+            <h1 className="text-xl font-bold text-foreground">{finding.title}</h1>
+            <Badge className={stDef?.color || ''}>{stDef?.label}</Badge>
+            <Badge className={sevDef?.color || ''} variant="outline">{sevDef?.label}</Badge>
           </div>
+          {finding.control_id && <span className="text-xs text-muted-foreground flex items-center gap-1 mt-1"><Shield className="icon-xs" /> Linked to control</span>}
+          {finding.policy_id && <span className="text-xs text-muted-foreground flex items-center gap-1"><Link2 className="icon-xs" /> Linked to policy</span>}
         </div>
         <div className="flex gap-2">
           {isAdmin && finding.status !== 'closed' && allTasksComplete && (
@@ -438,6 +430,7 @@ const FindingDetail = ({ findingId, auditId, onBack }: { findingId: string; audi
               <Plus className="icon-md" /> Add Task
             </Button>
           )}
+          <PageBackButton onClick={onBack}>Back to Audit</PageBackButton>
         </div>
       </div>
 

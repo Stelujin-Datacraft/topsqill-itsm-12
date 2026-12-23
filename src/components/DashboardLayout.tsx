@@ -11,6 +11,8 @@ interface DashboardLayoutProps {
   title?: string;
   description?: string;
   actions?: React.ReactNode;
+  /** Rendered last in the header action row (after `actions`). */
+  back?: React.ReactNode;
 }
 
 /**
@@ -22,7 +24,8 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   children,
   title,
   description,
-  actions
+  actions,
+  back,
 }) => {
   const { isImpersonating } = useImpersonation();
   const { isActingOnBehalf } = useDelegation();
@@ -40,13 +43,13 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               {description && <p className="page-header-description line-clamp-2 mt-0.5">{description}</p>}
             </div>
           </div>
-          {actions && (
+          {actions || back ? (
             <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap [&>*]:shrink-0 overflow-x-auto scrollbar-hide -mx-1 px-1">
               <DelegationSwitcher />
               {actions}
+              {back}
             </div>
-          )}
-          {!actions && (
+          ) : (
             <div className="flex items-center gap-2">
               <DelegationSwitcher />
             </div>

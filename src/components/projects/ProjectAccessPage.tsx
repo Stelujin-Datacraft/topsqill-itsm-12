@@ -1,13 +1,14 @@
 
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useProject } from '@/contexts/ProjectContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Project } from '@/types/project';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PageBackButton } from '@/components/PageBackButton';
 import { ProjectUsersTable } from './ProjectUsersTable';
 // Manual invitations removed — project membership is granted automatically
 // when a role with form permissions is assigned to a user.
@@ -16,7 +17,6 @@ import { TopLevelPermissions } from './TopLevelPermissions';
 
 export default function ProjectAccessPage() {
   const { projectId } = useParams<{ projectId: string }>();
-  const navigate = useNavigate();
   const { projects, loading: projectsLoading } = useProject();
   const { userProfile } = useAuth();
   const [project, setProject] = useState<Project | null>(null);
@@ -63,10 +63,7 @@ export default function ProjectAccessPage() {
         <Card>
           <CardContent className="p-8 text-center">
             <div className="text-muted-foreground mb-4">Project not found</div>
-            <Button onClick={() => navigate('/projects')}>
-              <ArrowLeft className="icon-md mr-2" />
-              Back to Projects
-            </Button>
+            <PageBackButton to="/projects">Back to Projects</PageBackButton>
           </CardContent>
         </Card>
       </DashboardLayout>
@@ -83,10 +80,9 @@ export default function ProjectAccessPage() {
             <p className="text-muted-foreground mb-4">
               You don't have permission to manage access for this project. Only project admins can access this page.
             </p>
-            <Button onClick={() => navigate(`/projects/${project.id}/overview`)}>
-              <ArrowLeft className="icon-md mr-2" />
+            <PageBackButton to={`/projects/${project.id}/overview`}>
               Back to Project Overview
-            </Button>
+            </PageBackButton>
           </CardContent>
         </Card>
       </DashboardLayout>
@@ -96,11 +92,10 @@ export default function ProjectAccessPage() {
   return (
     <DashboardLayout 
       title={`Access Management - ${project.name}`}
-      actions={
-        <Button variant="outline" onClick={() => navigate(`/projects/${project.id}/overview`)}>
-          <ArrowLeft className="icon-md mr-2" />
+      back={
+        <PageBackButton to={`/projects/${project.id}/overview`}>
           Back to Overview
-        </Button>
+        </PageBackButton>
       }
     >
       <div className="space-y-6">

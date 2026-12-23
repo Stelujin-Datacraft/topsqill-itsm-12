@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { visApi } from '@/lib/vis/api';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -104,11 +103,8 @@ export default function VisEnterprise() {
       <VisPageHeader
         title="Enterprise admin"
         description="Advanced platform controls (OIDC, drift, self-healing). Not part of the CrowdStrike → Form API setup path — use Connections instead."
-        actions={
-          <Button asChild variant="outline" size="sm">
-            <Link to="/vis/connections">Back to Connections</Link>
-          </Button>
-        }
+        backTo="/vis/connections"
+        backLabel="Connections"
       />
       <VisSubnav active="enterprise" />
 

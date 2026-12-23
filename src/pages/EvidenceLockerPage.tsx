@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, Search, FileBox, Trash2, ExternalLink, File, Calendar, AlertTriangle, Shield, Link2 } from 'lucide-react';
+import { Plus, Search, FileBox, Trash2, ExternalLink, File, Calendar, AlertTriangle, Shield, Link2 } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,7 +20,6 @@ import { EVIDENCE_TYPES } from '@/types/compliance';
 import { format, differenceInDays } from 'date-fns';
 
 const EvidenceLockerPage = () => {
-  const navigate = useNavigate();
   const { currentProject } = useProject();
   const { userProfile } = useAuth();
   const isAdmin = userProfile?.role === 'admin';
@@ -81,20 +80,18 @@ const EvidenceLockerPage = () => {
   return (
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/knowledge-base')}>
-            <ArrowLeft className="icon-md" />
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Evidence Locker</h1>
-            <p className="text-sm text-muted-foreground">Centralized evidence storage for compliance and audit</p>
-          </div>
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Evidence Locker</h1>
+          <p className="text-sm text-muted-foreground">Centralized evidence storage for compliance and audit</p>
         </div>
-        {isAdmin && (
-          <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
-            <Plus className="icon-md" /> Add Evidence
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {isAdmin && (
+            <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
+              <Plus className="icon-md" /> Add Evidence
+            </Button>
+          )}
+          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Save, Database } from 'lucide-react';
+import { Save, Database } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { useToast } from '@/hooks/use-toast';
 import { SimpleLoadingSpinner } from '@/components/SimpleLoadingSpinner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -182,15 +183,15 @@ const DataTableBuilder = () => {
         <Save className="icon-md mr-2" />
         {loading ? 'Creating...' : 'Create Report'}
       </Button>
-      <Button variant="outline" onClick={() => navigate('/reports')}>
-        <ArrowLeft className="icon-md mr-2 text-module-workflows" />
-        Back to Reports
-      </Button>
     </div>
   );
 
   return (
-    <DashboardLayout title="Data Table Builder" actions={headerActions}>
+    <DashboardLayout
+      title="Data Table Builder"
+      actions={headerActions}
+      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+    >
       <div className="max-w-7xl mx-auto space-y-6">
         <p className="text-muted-foreground">Create dynamic, filterable data tables from your forms</p>
 

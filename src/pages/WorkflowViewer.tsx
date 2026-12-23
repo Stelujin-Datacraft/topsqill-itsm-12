@@ -19,7 +19,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
-  ArrowLeft, 
   Calendar, 
   Copy,
   Edit,
@@ -29,6 +28,7 @@ import {
   Image,
   FileImage,
 } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { exportAsPng, exportAsSvg } from '@/utils/diagramExport';
 import { useToast } from '@/hooks/use-toast';
@@ -195,16 +195,13 @@ const WorkflowViewerPage = () => {
         <Edit className="icon-md mr-2" />
         Edit Workflow
       </Button>
-      <Button variant="outline" onClick={() => navigate('/workflows')}>
-        <ArrowLeft className="icon-md mr-2" />
-        Back to Workflows
-      </Button>
     </div>
   );
+  const back = <PageBackButton to="/workflows">Back to Workflows</PageBackButton>;
 
   if (loading) {
     return (
-      <DashboardLayout title="Workflow Viewer" actions={headerActions}>
+      <DashboardLayout title="Workflow Viewer" actions={headerActions} back={back}>
         <div className="flex items-center justify-center h-64">
           <div className="text-muted-foreground">Loading workflow...</div>
         </div>
@@ -214,7 +211,7 @@ const WorkflowViewerPage = () => {
 
   if (!workflow) {
     return (
-      <DashboardLayout title="Workflow Not Found" actions={headerActions}>
+      <DashboardLayout title="Workflow Not Found" actions={headerActions} back={back}>
         <div className="text-center py-12">
           <p className="text-muted-foreground">The workflow you're looking for doesn't exist or you don't have access to it.</p>
         </div>
@@ -226,6 +223,7 @@ const WorkflowViewerPage = () => {
     <DashboardLayout 
       title={workflow.name}
       actions={headerActions}
+      back={back}
     >
       <div className="space-y-6">
         {/* Header Info */}

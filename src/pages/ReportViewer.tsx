@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
-  ArrowLeft, 
   Share2, 
   Download, 
   Calendar, 
@@ -18,6 +17,7 @@ import {
   Copy,
   Link
 } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { ChartPreview } from '@/components/reports/ChartPreview';
@@ -247,10 +247,7 @@ const ReportViewerPage = () => {
       <DashboardLayout title="Access Denied">
         <div className="text-center py-12">
           <p className="text-muted-foreground mb-4">You do not have permission to view this report</p>
-          <Button onClick={() => navigate('/reports')} variant="outline">
-            <ArrowLeft className="icon-md mr-2 text-module-workflows" />
-            Back to Reports
-          </Button>
+          <PageBackButton to="/reports">Back to Reports</PageBackButton>
         </div>
       </DashboardLayout>
     );
@@ -261,10 +258,7 @@ const ReportViewerPage = () => {
       <DashboardLayout title="Report Not Found">
         <div className="text-center py-12">
           <p className="text-muted-foreground mb-4">Report not found</p>
-          <Button onClick={() => navigate('/reports')} variant="outline">
-            <ArrowLeft className="icon-md mr-2 text-module-workflows" />
-            Back to Reports
-          </Button>
+          <PageBackButton to="/reports">Back to Reports</PageBackButton>
         </div>
       </DashboardLayout>
     );
@@ -305,16 +299,15 @@ const ReportViewerPage = () => {
       <Button onClick={() => navigate(`/report-editor/${id}`)} disabled={editButtonState.disabled} title={editButtonState.tooltip || undefined}>
         Edit Report
       </Button>
-      
-      <Button variant="outline" onClick={() => navigate('/reports')}>
-        <ArrowLeft className="icon-md mr-2 text-module-workflows" />
-        Back to Reports
-      </Button>
     </div>
   );
 
   return (
-    <DashboardLayout title={report.name} actions={headerActions}>
+    <DashboardLayout
+      title={report.name}
+      actions={headerActions}
+      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+    >
       <div className="space-y-6">
 
         {/* Report Metadata */}

@@ -4,8 +4,7 @@ import { useEffect } from 'react';
 import { useForm } from '@/contexts/FormContext';
 import DashboardLayout from '@/components/DashboardLayout';
 import { FormBuilder } from '@/components/FormBuilder';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 
 const FormEdit = () => {
   const { id } = useParams();
@@ -25,15 +24,10 @@ const FormEdit = () => {
     }
   }, [id, forms, setCurrentForm, navigate]);
 
-  const actions = (
-    <Button variant="outline" onClick={() => navigate('/forms')}>
-      <ArrowLeft className="icon-md mr-2" />
-      Back to Forms
-    </Button>
-  );
+  const back = <PageBackButton to="/forms">Back to Forms</PageBackButton>;
   
   return (
-    <DashboardLayout title={`Edit Form: ${currentForm?.name || 'Loading...'}`} actions={actions}>
+    <DashboardLayout title={`Edit Form: ${currentForm?.name || 'Loading...'}`} back={back}>
       <FormBuilder formId={id} />
     </DashboardLayout>
   );

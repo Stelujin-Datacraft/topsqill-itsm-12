@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { ArrowLeft, Plus, FileText, Eye, Edit, Trash2, Calendar, Copy, Star } from 'lucide-react';
+import { Plus, FileText, Eye, Edit, Trash2, Calendar, Copy, Star } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { backend as supabase } from '@/services/api';
 import { LoadingScreen } from '@/components/LoadingScreen';
@@ -126,7 +127,9 @@ const DashboardView = () => {
       <DashboardLayout title="Access Denied">
         <div className="text-center py-12">
           <p>You do not have permission to view this dashboard.</p>
-          <Button onClick={() => navigate('/reports')} className="mt-4">Go Back</Button>
+          <div className="mt-4">
+            <PageBackButton to="/reports">Back to Dashboards</PageBackButton>
+          </div>
         </div>
       </DashboardLayout>
     );
@@ -141,7 +144,9 @@ const DashboardView = () => {
       <DashboardLayout title="Dashboard Not Found">
         <div className="text-center py-12">
           <p>Dashboard not found</p>
-          <Button onClick={() => navigate('/reports')} className="mt-4">Go Back</Button>
+          <div className="mt-4">
+            <PageBackButton to="/reports">Back to Dashboards</PageBackButton>
+          </div>
         </div>
       </DashboardLayout>
     );
@@ -172,15 +177,15 @@ const DashboardView = () => {
       ) : (
         <CreateReportButton />
       )}
-      <Button variant="outline" onClick={() => navigate('/reports')}>
-        <ArrowLeft className="icon-md mr-2 text-module-workflows" />
-        Back to Dashboards
-      </Button>
     </div>
   );
 
   return (
-    <DashboardLayout title={dashboard.name} actions={headerActions}>
+    <DashboardLayout
+      title={dashboard.name}
+      actions={headerActions}
+      back={<PageBackButton to="/reports">Back to Dashboards</PageBackButton>}
+    >
       <div className="space-y-6">
         {dashboard.description && (
           <p className="text-muted-foreground">{dashboard.description}</p>

@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import PageContent from '@/components/PageContent';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { promotionApi } from '@/lib/promotion/api';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { PageBackButton } from '@/components/PageBackButton';
 import { toast } from 'sonner';
 
 export default function PromotionalTransferDetail() {
   const { id } = useParams<{ id: string }>();
   const { userProfile } = useAuth();
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
 
@@ -40,10 +39,10 @@ export default function PromotionalTransferDetail() {
     <PageContent
       title={pkg?.name || 'Promotion detail'}
       description={pkg ? `${pkg.promotion_id} · ${pkg.source_environment} → ${pkg.target_environment}` : 'Loading…'}
-      actions={
-        <Button variant="outline" onClick={() => navigate('/promotional-transfer')}>
-          <ArrowLeft className="h-4 w-4 mr-2" /> Dashboard
-        </Button>
+      back={
+        <PageBackButton to="/promotional-transfer">
+          Back to Dashboard
+        </PageBackButton>
       }
     >
       {loading ? (
@@ -142,9 +141,9 @@ export default function PromotionalTransferDetail() {
             </Card>
           )}
 
-          <Button variant="outline" asChild>
-            <Link to="/promotional-transfer/history">Back to history</Link>
-          </Button>
+          <PageBackButton to="/promotional-transfer/history">
+            Back to history
+          </PageBackButton>
         </div>
       )}
     </PageContent>

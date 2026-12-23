@@ -54,7 +54,7 @@ export default function InvestigateAccess() {
     <DashboardLayout 
       title={isAdmin ? 'Investigate Access' : 'My Access'}
       description={isAdmin ? 'View comprehensive access rights for any user in the system' : 'View your access permissions, roles, and security settings'}
-      actions={<BackToMembersButton />}
+      back={<BackToMembersButton />}
     >
       <div className="space-y-6">
         {/* Header */}
