@@ -1108,18 +1108,10 @@ export function DynamicTable({
 
           {/* Professional Toolbar — grouped & labeled */}
           <div className={compactChrome
-            ? "flex items-center gap-2 overflow-x-auto scrollbar-hide flex-nowrap"
+            ? "flex items-center gap-2 overflow-x-auto flex-nowrap"
             : "flex items-center justify-between gap-3 border-t border-b py-2 flex-wrap"}>
             {toolbarStart}
             <div className="flex items-center gap-2 flex-nowrap min-w-0">
-              {compactChrome && (
-                <div className="flex items-center gap-1.5 shrink-0 pr-2 mr-1 border-r">
-                  <CardTitle className="text-sm font-semibold truncate max-w-[220px]">{config.title}</CardTitle>
-                  <span className="text-xs text-muted-foreground whitespace-nowrap">
-                    {filteredAndSortedData.length}
-                  </span>
-                </div>
-              )}
               {/* Group: Columns */}
               <div className="flex items-center gap-1 shrink-0">
                 {!compactChrome && <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Columns</span>}
@@ -1248,7 +1240,7 @@ export function DynamicTable({
 
             {/* Right: Search + AI + Auto */}
             <div className="flex items-center gap-2 ml-auto shrink-0">
-              {config.enableSearch && currentForm && (
+              {config.enableSearch && currentForm && !compactChrome && (
                 <AIQueryInput
                   formFields={currentForm.fields}
                   onApplyQuery={(result) => {
@@ -1282,6 +1274,7 @@ export function DynamicTable({
                 </div>
               )}
 
+              {!compactChrome && (
               <div className="flex items-center space-x-1 bg-muted/30 rounded-md border px-2 py-1 h-8">
                 <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
                 <span className="text-xs text-muted-foreground">Auto</span>
@@ -1291,6 +1284,7 @@ export function DynamicTable({
                   </svg>
                 </Button>
               </div>
+              )}
               {compactChrome && (
                 <Button variant="default" size="sm" className="h-8" onClick={() => navigate(`/form/${config.formId}`)}>
                   <FileText className="icon-md mr-1" />
