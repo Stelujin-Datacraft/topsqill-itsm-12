@@ -192,26 +192,24 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
                 className="relative shrink-0"
                 style={{ width: expanded ? 260 : 104, height: expanded ? 260 : 104 }}
               >
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={donutData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={expanded ? 78 : 30}
-                      outerRadius={expanded ? 114 : 46}
-                      paddingAngle={2}
-                      strokeWidth={0}
-                    >
-                      {donutData.map((entry, index) => (
-                        <Cell key={entry.name} fill={DONUT_COLORS[index % DONUT_COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+                <PieChart width={expanded ? 260 : 104} height={expanded ? 260 : 104}>
+                  <Pie
+                    data={donutData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={expanded ? 78 : 30}
+                    outerRadius={expanded ? 114 : 46}
+                    paddingAngle={2}
+                    strokeWidth={0}
+                  >
+                    {donutData.map((entry, index) => (
+                      <Cell key={entry.name} fill={DONUT_COLORS[index % DONUT_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <div className={`${expanded ? 'text-2xl' : 'text-base'} font-bold tabular-nums`}>{total.toLocaleString()}</div>
                   <div className="text-[9px] uppercase tracking-wide text-muted-foreground">Total</div>
