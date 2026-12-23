@@ -78,6 +78,16 @@ interface DynamicTableProps {
   fillHeight?: boolean;
   toolbarStart?: React.ReactNode;
 }
+
+function DynamicTableScrollFrame({ compact, children }: { compact?: boolean; children: React.ReactNode }) {
+  if (compact) return <>{children}</>;
+  return (
+    <div className="flex-1 min-h-0 border rounded-md overflow-x-auto">
+      <div className="h-full w-full overflow-y-auto">{children}</div>
+    </div>
+  );
+}
+
 export function DynamicTable({
   config,
   onEdit,
@@ -1054,7 +1064,9 @@ export function DynamicTable({
       </Card>;
   }
   const containerClasses = isExpanded
-    ? "fixed inset-0 z-50 bg-background p-4 flex flex-col min-h-0"
+    ? (compactChrome || fillHeight
+      ? "fixed inset-0 z-50 bg-background p-4 flex flex-col min-h-0"
+      : "fixed inset-0 z-50 bg-background p-4 space-y-6")
     : fillHeight
       ? "h-full min-h-0 flex flex-col"
       : "space-y-6";
@@ -1063,7 +1075,7 @@ export function DynamicTable({
       {/* {!isExpanded && <SubmissionAnalytics data={data} />} */}
       
       <Card
-        className="h-full min-h-0 w-full flex flex-col overflow-hidden"
+        className={compactChrome || fillHeight ? "h-full min-h-0 w-full flex flex-col overflow-hidden" : "h-full flex flex-col overflow-hidden"}
         style={fillHeight || compactChrome ? undefined : {
           width: isExpanded ? '100vw' : 'calc(100vw - 280px)',
         }}
@@ -1111,7 +1123,7 @@ export function DynamicTable({
             ? "flex items-center gap-2 overflow-x-auto flex-nowrap"
             : "flex items-center justify-between gap-3 border-t border-b py-2 flex-wrap"}>
             {toolbarStart}
-            <div className="flex items-center gap-2 flex-nowrap min-w-0">
+            <div className={compactChrome ? "flex items-center gap-2 flex-nowrap min-w-0" : "flex items-center gap-2 flex-wrap"}>
               {/* Group: Columns */}
               <div className="flex items-center gap-1 shrink-0">
                 {!compactChrome && <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Columns</span>}
@@ -1325,11 +1337,11 @@ export function DynamicTable({
           )}
         </CardHeader>
       
-        <CardContent className="p-0 flex flex-col flex-1 min-h-0 bg-muted/30">
+        <CardContent className={compactChrome || fillHeight ? "p-0 flex flex-col flex-1 min-h-0 bg-muted/30" : "p-0 flex flex-col h-full bg-muted/30"}>
           <div className={`${isExpanded ? 'h-[85vh]' : 'flex-1 min-h-0'} flex flex-col`}>
-            <div className="flex flex-col h-full min-h-0 p-2 pt-1">
+            <div className={compactChrome ? "flex flex-col h-full min-h-0 p-2 pt-1" : "flex flex-col h-full space-y-2 p-2"}>
               {!compactChrome && (
-              <div className="flex items-center justify-between px-2 pb-1">
+              <div className="flex items-center justify-between px-2">
                 <div className="flex items-center space-x-1">
                   <span className="text-xs text-muted-foreground">Show:</span>
                   <Select value={pageSize.toString()} onValueChange={value => setPageSize(parseInt(value))}>
@@ -1347,7 +1359,11 @@ export function DynamicTable({
               </div>
               )}
 
-    <Table className="min-w-max" wrapperClassName="flex-1 min-h-0 h-full overflow-auto border rounded-md bg-background">
+    <DynamicTableScrollFrame compact={compactChrome}>
+    <Table
+      className={compactChrome ? "min-w-max" : "min-w-full"}
+      wrapperClassName={compactChrome ? "flex-1 min-h-0 h-full overflow-auto border rounded-md bg-background" : undefined}
+    >
 
                 <TableHeader className="sticky top-0 z-[5] bg-gradient-to-r from-primary/25 via-primary/15 to-primary/25 border-b-2 border-primary/50">
                  <TableRow className="border-b border-primary/40 hover:bg-transparent [&>th]:border-r [&>th]:border-primary/40 [&>th:last-child]:border-r-0">
@@ -1420,7 +1436,7 @@ export function DynamicTable({
                     </TableRow> : paginatedData.map((row, idx) => <TableRow
                       key={row.id} 
                       data-submission-ref={row.submission_ref_id}
-                      className={`border-b border-gray-200 transition-all duration-300 cursor-pointer [&>td]:whitespace-nowrap ${
+                      className={`border-b border-gray-200 transition-all duration-300 cursor-pointer ${compactChrome ? '[&>td]:whitespace-nowrap ' : ''}${
                         selectedRows.has(row.id) ? 'bg-primary/10' : 
                         row.submission_ref_id === highlightedSubmissionRef ? 'bg-yellow-100 border-yellow-300' : 
                         'bg-white hover:bg-gradient-to-r hover:from-primary/5 hover:via-primary/10 hover:to-primary/5'
@@ -1504,6 +1520,7 @@ export function DynamicTable({
                     </TableRow>)}
                 </TableBody>
               </Table>
+              </DynamicTableScrollFrame>
 
               {/* Compact Pagination */}
               <div className="flex items-center justify-between px-2 py-1 border-t bg-muted/30 shrink-0">
