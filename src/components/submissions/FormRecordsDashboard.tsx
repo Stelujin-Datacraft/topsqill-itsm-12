@@ -188,7 +188,10 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
         >
           {(expanded) => (
             <div className="h-full min-h-0 flex items-center gap-3 overflow-hidden">
-              <div className={`relative shrink-0 h-full aspect-square max-h-full ${expanded ? 'w-[min(280px,40%)]' : 'w-[min(112px,38%)]'}`}>
+              <div
+                className="relative shrink-0"
+                style={{ width: expanded ? 260 : 104, height: expanded ? 260 : 104 }}
+              >
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart margin={{ top: 6, right: 6, bottom: 6, left: 6 }}>
                     <Pie
