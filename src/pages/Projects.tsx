@@ -86,21 +86,13 @@ const Projects = () => {
                 <div className="text-muted-foreground">Loading projects...</div>
               </div>
             ) : (
-              <>
-                <ProjectsTable
-                  projects={filteredProjects}
-                  currentProject={currentProject}
-                  onSelectProject={handleSelectProject}
-                  onManageAccess={handleManageAccess}
-                  onManageSettings={handleManageSettings}
-                />
-
-                {canCreateProject && (
-                  <div className="flex justify-center mt-6 pt-4 border-t">
-                    <CreateProjectDialog onProjectCreated={handleProjectCreated} />
-                  </div>
-                )}
-              </>
+              <ProjectsTable
+                projects={filteredProjects}
+                currentProject={currentProject}
+                onSelectProject={handleSelectProject}
+                onManageAccess={handleManageAccess}
+                onManageSettings={handleManageSettings}
+              />
             )}
           </CardContent>
         </Card>
