@@ -1,6 +1,7 @@
 import { ChartPreview } from '@/components/reports/ChartPreview';
 import { MetricCard } from '@/components/reports/MetricCard';
 import { QueryChartComponent } from '@/components/reports/QueryChartComponent';
+import { InsightChartCard } from '@/components/submissions/InsightChartCard';
 import type { ReportComponent } from '@/types/reports';
 import type { FormWorkspaceReport } from '@/hooks/useFormWorkspaceReports';
 
@@ -17,9 +18,6 @@ interface FormWorkspaceChartsProps {
 
 const MAX_METRICS = 5;
 const MAX_CHARTS = 6;
-
-const CARD =
-  'rounded-2xl border border-border/60 bg-white p-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex flex-col h-full min-h-0 overflow-hidden';
 
 function chartTitle(component: ReportComponent, fallback: string) {
   const config = component.config as { title?: string; description?: string };
@@ -74,23 +72,19 @@ function ChartCards({
   return (
     <>
       {charts.map(({ report, component }) => (
-        <article key={component.id} className={CARD}>
-          <header className="mb-1 min-w-0 shrink-0">
-            <h3 className="text-sm font-semibold text-foreground truncate">
-              {chartTitle(component, report.name)}
-            </h3>
-            <p className="text-[11px] text-muted-foreground truncate">
-              {chartDescription(component, report.name)}
-            </p>
-          </header>
-          <div className="flex-1 min-h-0 overflow-hidden">
-            {component.type === 'query-chart' ? (
+        <InsightChartCard
+          key={component.id}
+          title={chartTitle(component, report.name)}
+          description={chartDescription(component, report.name)}
+        >
+          {() => (
+            component.type === 'query-chart' ? (
               <QueryChartComponent config={component.config as any} embed />
             ) : (
               <ChartPreview config={component.config as any} hideControls />
-            )}
-          </div>
-        </article>
+            )
+          )}
+        </InsightChartCard>
       ))}
     </>
   );
