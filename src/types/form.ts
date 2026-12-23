@@ -457,6 +457,7 @@ export interface Form {
       userId: string;
       permissions: string[];
     }>;
+    submissionsViewReportIds?: string[];
   };
   layout: {
     columns: number;

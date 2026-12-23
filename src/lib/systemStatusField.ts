@@ -7,12 +7,12 @@ import { isGrcFoundationReference } from '@/lib/grc/foundationCatalog';
 export const SYSTEM_STATUS_FIELD_LABEL = 'Status';
 
 /** Default lifecycle dropdown values for the system Status field. */
-export const SYSTEM_STATUS_OPTIONS: Array<{ id: string; value: string; label: string }> = [
-  { id: 'status-opt-draft', value: 'Draft', label: 'Draft' },
-  { id: 'status-opt-inprogress', value: 'Inprogress', label: 'Inprogress' },
-  { id: 'status-opt-pending', value: 'Pending', label: 'Pending' },
-  { id: 'status-opt-completed', value: 'Completed', label: 'Completed' },
-  { id: 'status-opt-archived', value: 'Archived', label: 'Archived' },
+export const SYSTEM_STATUS_OPTIONS: Array<{ id: string; value: string; label: string; color?: string }> = [
+  { id: 'status-opt-draft', value: 'Draft', label: 'Draft', color: '#94a3b8' },
+  { id: 'status-opt-inprogress', value: 'Inprogress', label: 'Inprogress', color: '#f59e0b' },
+  { id: 'status-opt-pending', value: 'Pending', label: 'Pending', color: '#f97316' },
+  { id: 'status-opt-completed', value: 'Completed', label: 'Completed', color: '#22c55e' },
+  { id: 'status-opt-archived', value: 'Archived', label: 'Archived', color: '#64748b' },
 ];
 
 export const SYSTEM_STATUS_CUSTOM_CONFIG = {

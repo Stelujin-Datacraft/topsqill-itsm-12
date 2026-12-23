@@ -74,13 +74,19 @@ interface DynamicTableProps {
   isExpanded?: boolean;
   onExpandChange?: (expanded: boolean) => void;
   hideHeaderActions?: boolean;
+  compactChrome?: boolean;
+  fillHeight?: boolean;
+  toolbarStart?: React.ReactNode;
 }
 export function DynamicTable({
   config,
   onEdit,
   isExpanded: isExpandedProp,
   onExpandChange,
-  hideHeaderActions
+  hideHeaderActions,
+  compactChrome,
+  fillHeight,
+  toolbarStart,
 }: DynamicTableProps) {
   // All state hooks first
   const [data, setData] = useState<any[]>([]);
@@ -1047,20 +1053,24 @@ export function DynamicTable({
         </CardContent>
       </Card>;
   }
-  const containerClasses = isExpanded ? "fixed inset-0 z-50 bg-background p-4 space-y-6" : "space-y-6";
+  const containerClasses = isExpanded
+    ? "fixed inset-0 z-50 bg-background p-4 flex flex-col min-h-0"
+    : fillHeight
+      ? "h-full min-h-0 flex flex-col"
+      : "space-y-6";
   return <div className={containerClasses} data-dynamic-table="main">
       {/* Analytics Section */}
       {/* {!isExpanded && <SubmissionAnalytics data={data} />} */}
       
       <Card
-        className="h-full flex flex-col overflow-hidden"
-        style={{
+        className="h-full min-h-0 w-full flex flex-col overflow-hidden"
+        style={fillHeight || compactChrome ? undefined : {
           width: isExpanded ? '100vw' : 'calc(100vw - 280px)',
         }}
       >
-        <CardHeader className={hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
-          {/* Row 1: Title + Primary Actions */}
-          {hideHeaderActions ? (
+        <CardHeader className={compactChrome ? "py-2 px-3 space-y-0 shrink-0" : hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
+          {/* Row 1: Title + Primary Actions — skipped in compact chrome (merged into toolbar) */}
+          {!compactChrome && (hideHeaderActions ? (
             <div className="flex items-center gap-2">
               <CardTitle className="text-sm font-semibold truncate">{config.title}</CardTitle>
               <span className="text-xs text-muted-foreground whitespace-nowrap">
@@ -1094,14 +1104,25 @@ export function DynamicTable({
                 </Button>
               </div>
             </div>
-          )}
+          ))}
 
           {/* Professional Toolbar — grouped & labeled */}
-          <div className="flex items-center justify-between gap-3 border-t border-b py-2 flex-wrap">
-            <div className="flex items-center gap-2 flex-wrap">
+          <div className={compactChrome
+            ? "flex items-center gap-2 overflow-x-auto scrollbar-hide flex-nowrap"
+            : "flex items-center justify-between gap-3 border-t border-b py-2 flex-wrap"}>
+            {toolbarStart}
+            <div className="flex items-center gap-2 flex-nowrap min-w-0">
+              {compactChrome && (
+                <div className="flex items-center gap-1.5 shrink-0 pr-2 mr-1 border-r">
+                  <CardTitle className="text-sm font-semibold truncate max-w-[220px]">{config.title}</CardTitle>
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">
+                    {filteredAndSortedData.length}
+                  </span>
+                </div>
+              )}
               {/* Group: Columns */}
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Columns</span>
+              <div className="flex items-center gap-1 shrink-0">
+                {!compactChrome && <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Columns</span>}
                 <div className="flex items-center gap-1 rounded-md border bg-muted/30 p-0.5">
                   <Button
                     variant="ghost"
@@ -1120,8 +1141,8 @@ export function DynamicTable({
               </div>
 
               {/* Group: Data */}
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Data</span>
+              <div className="flex items-center gap-1 shrink-0">
+                {!compactChrome && <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Data</span>}
                 <div className="flex items-center gap-1 rounded-md border bg-muted/30 p-0.5">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -1192,8 +1213,8 @@ export function DynamicTable({
               </div>
 
               {/* Group: Filters & Sort */}
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Filters</span>
+              <div className="flex items-center gap-1 shrink-0">
+                {!compactChrome && <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Filters</span>}
                 <div className="flex items-center gap-1 rounded-md border bg-muted/30 p-0.5">
                   <SavedFiltersManager formId={config.formId} onApplyFilter={setAppliedFilters} currentFilters={appliedFilters} />
                   {config.enableFiltering && (
@@ -1226,7 +1247,7 @@ export function DynamicTable({
             </div>
 
             {/* Right: Search + AI + Auto */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 ml-auto shrink-0">
               {config.enableSearch && currentForm && (
                 <AIQueryInput
                   formFields={currentForm.fields}
@@ -1242,7 +1263,7 @@ export function DynamicTable({
               )}
 
               {config.enableSearch && (
-                <div className="relative w-64">
+                <div className={compactChrome ? "relative w-44" : "relative w-64"}>
                   <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                   <Input
                     placeholder="Search records..."
@@ -1270,6 +1291,12 @@ export function DynamicTable({
                   </svg>
                 </Button>
               </div>
+              {compactChrome && (
+                <Button variant="default" size="sm" className="h-8" onClick={() => navigate(`/form/${config.formId}`)}>
+                  <FileText className="icon-md mr-1" />
+                  Create Record
+                </Button>
+              )}
             </div>
           </div>
 
@@ -1300,11 +1327,11 @@ export function DynamicTable({
           )}
         </CardHeader>
       
-        <CardContent className="p-0 flex flex-col h-full bg-muted/30">
+        <CardContent className="p-0 flex flex-col flex-1 min-h-0 bg-muted/30">
           <div className={`${isExpanded ? 'h-[85vh]' : 'flex-1 min-h-0'} flex flex-col`}>
-            <div className="flex flex-col h-full space-y-2 p-2">
-              {/* Compact Page Size Selector */}
-              <div className="flex items-center justify-between px-2">
+            <div className="flex flex-col h-full min-h-0 p-2 pt-1">
+              {!compactChrome && (
+              <div className="flex items-center justify-between px-2 pb-1">
                 <div className="flex items-center space-x-1">
                   <span className="text-xs text-muted-foreground">Show:</span>
                   <Select value={pageSize.toString()} onValueChange={value => setPageSize(parseInt(value))}>
@@ -1320,10 +1347,9 @@ export function DynamicTable({
                   </Select>
                 </div>
               </div>
+              )}
 
-<div className="flex-1 min-h-0 border rounded-md overflow-x-auto">
-  <div className="h-full w-full overflow-y-auto">
-    <Table className="min-w-full">
+    <Table className="min-w-max" wrapperClassName="flex-1 min-h-0 h-full overflow-auto border rounded-md bg-background">
 
                 <TableHeader className="sticky top-0 z-[5] bg-gradient-to-r from-primary/25 via-primary/15 to-primary/25 border-b-2 border-primary/50">
                  <TableRow className="border-b border-primary/40 hover:bg-transparent [&>th]:border-r [&>th]:border-primary/40 [&>th:last-child]:border-r-0">
@@ -1396,7 +1422,7 @@ export function DynamicTable({
                     </TableRow> : paginatedData.map((row, idx) => <TableRow
                       key={row.id} 
                       data-submission-ref={row.submission_ref_id}
-                      className={`border-b border-gray-200 transition-all duration-300 cursor-pointer ${
+                      className={`border-b border-gray-200 transition-all duration-300 cursor-pointer [&>td]:whitespace-nowrap ${
                         selectedRows.has(row.id) ? 'bg-primary/10' : 
                         row.submission_ref_id === highlightedSubmissionRef ? 'bg-yellow-100 border-yellow-300' : 
                         'bg-white hover:bg-gradient-to-r hover:from-primary/5 hover:via-primary/10 hover:to-primary/5'
@@ -1480,13 +1506,29 @@ export function DynamicTable({
                     </TableRow>)}
                 </TableBody>
               </Table>
-                </div>
-              </div>
 
               {/* Compact Pagination */}
-              <div className="flex items-center justify-between px-2 py-1 border-t bg-muted/30">
-                <div className="text-xs text-muted-foreground">
-                  {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedData.length)}-{Math.min(currentPage * pageSize, filteredAndSortedData.length)} of {filteredAndSortedData.length}
+              <div className="flex items-center justify-between px-2 py-1 border-t bg-muted/30 shrink-0">
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <span>
+                    {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedData.length)}-{Math.min(currentPage * pageSize, filteredAndSortedData.length)} of {filteredAndSortedData.length}
+                  </span>
+                  {compactChrome && (
+                    <div className="flex items-center space-x-1">
+                      <span>Show:</span>
+                      <Select value={pageSize.toString()} onValueChange={value => setPageSize(parseInt(value))}>
+                        <SelectTrigger className="w-16 h-6 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="10">10</SelectItem>
+                          <SelectItem value="25">25</SelectItem>
+                          <SelectItem value="50">50</SelectItem>
+                          <SelectItem value="100">100</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                 </div>
                 <Pagination>
                   <PaginationContent>
