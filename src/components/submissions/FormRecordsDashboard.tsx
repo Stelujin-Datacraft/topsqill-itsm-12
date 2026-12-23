@@ -2,9 +2,6 @@ import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import {
   Bar,
   BarChart,
-  Cell,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -44,6 +41,67 @@ function chartBandStyle(itemCount: number): CSSProperties {
 
 const DONUT_COLORS = ['#f43f5e', '#f97316', '#3b82f6', '#06b6d4', '#22c55e', '#8b5cf6', '#64748b'];
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DONUT_RADIUS = 36;
+const DONUT_STROKE = 12;
+
+function MixDonut({
+  data,
+  colors,
+}: {
+  data: { name: string; value: number }[];
+  colors: string[];
+}) {
+  const total = data.reduce((sum, entry) => sum + entry.value, 0) || 1;
+  const circumference = 2 * Math.PI * DONUT_RADIUS;
+  const gap = data.length > 1 ? Math.min(6, circumference * 0.02) : 0;
+  let offset = 0;
+
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="xMidYMid meet"
+      className="h-full w-full"
+      role="img"
+      aria-hidden="true"
+    >
+      {data.length === 1 ? (
+        <circle
+          cx="50"
+          cy="50"
+          r={DONUT_RADIUS}
+          fill="none"
+          stroke={colors[0]}
+          strokeWidth={DONUT_STROKE}
+        >
+          <title>{`${data[0].name}: ${data[0].value}`}</title>
+        </circle>
+      ) : (
+        data.map((entry, index) => {
+          const slice = Math.max((entry.value / total) * circumference - gap, 0);
+          const circle = (
+            <circle
+              key={entry.name}
+              cx="50"
+              cy="50"
+              r={DONUT_RADIUS}
+              fill="none"
+              stroke={colors[index % colors.length]}
+              strokeWidth={DONUT_STROKE}
+              strokeDasharray={`${slice} ${Math.max(circumference - slice, 0)}`}
+              strokeDashoffset={-offset}
+              strokeLinecap="butt"
+              transform="rotate(-90 50 50)"
+            >
+              <title>{`${entry.name}: ${entry.value}`}</title>
+            </circle>
+          );
+          offset += slice + gap;
+          return circle;
+        })
+      )}
+    </svg>
+  );
+}
 
 function fieldType(field: FormField) {
   return ((field as any).field_type || field.type || '').toLowerCase();
@@ -188,28 +246,8 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
         >
           {(expanded) => (
             <div className="h-full min-h-0 flex items-center gap-3 overflow-hidden">
-              <div
-                className="relative shrink-0"
-                style={{ width: expanded ? 260 : 104, height: expanded ? 260 : 104 }}
-              >
-                <PieChart width={expanded ? 260 : 104} height={expanded ? 260 : 104}>
-                  <Pie
-                    data={donutData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={expanded ? 78 : 30}
-                    outerRadius={expanded ? 114 : 46}
-                    paddingAngle={2}
-                    strokeWidth={0}
-                  >
-                    {donutData.map((entry, index) => (
-                      <Cell key={entry.name} fill={DONUT_COLORS[index % DONUT_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
+              <div className="relative h-full aspect-square max-h-full shrink-0">
+                <MixDonut data={donutData} colors={DONUT_COLORS} />
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <div className={`${expanded ? 'text-2xl' : 'text-base'} font-bold tabular-nums`}>{total.toLocaleString()}</div>
                   <div className="text-[9px] uppercase tracking-wide text-muted-foreground">Total</div>

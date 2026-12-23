@@ -46,12 +46,12 @@ export function InsightChartCard({ title, description, children }: InsightChartC
         <div className="flex-1 min-h-0 overflow-hidden">{children(false)}</div>
       </article>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-3xl overflow-hidden">
+        <DialogContent className="max-w-3xl flex flex-col gap-4 overflow-visible sm:max-h-[85vh]">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description ? <DialogDescription>{description}</DialogDescription> : null}
           </DialogHeader>
-          <div className="h-[360px] min-h-[360px] overflow-hidden">{children(true)}</div>
+          <div className="h-[420px] min-h-[280px]">{children(true)}</div>
         </DialogContent>
       </Dialog>
     </>
