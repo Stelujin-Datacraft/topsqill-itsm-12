@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog';
 
 const CARD =
-  'rounded-2xl border border-border/60 bg-white p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-full min-h-0 overflow-hidden flex flex-col';
+  'rounded-xl border border-border/60 bg-white px-1.5 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)] h-full min-h-0 overflow-hidden flex flex-col';
 
 interface InsightChartCardProps {
   title: string;
@@ -24,23 +24,20 @@ export function InsightChartCard({ title, description, children }: InsightChartC
   return (
     <>
       <article className={CARD}>
-        <header className="mb-0.5 min-w-0 shrink-0 flex items-start gap-1">
+        <header className="min-w-0 shrink-0 flex items-center gap-1">
           <div className="min-w-0 flex-1">
-            <h3 className="text-[13px] font-semibold truncate">{title}</h3>
-            {description ? (
-              <p className="text-[11px] text-muted-foreground truncate">{description}</p>
-            ) : null}
+            <h3 className="text-[12px] font-semibold truncate leading-tight">{title}</h3>
           </div>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="h-7 w-7 shrink-0"
-            title="Expand chart"
+            className="h-6 w-6 shrink-0"
+            title={description ? `Expand chart · ${description}` : 'Expand chart'}
             aria-label={`Expand ${title}`}
             onClick={() => setOpen(true)}
           >
-            <Maximize2 className="h-3.5 w-3.5" />
+            <Maximize2 className="h-3 w-3" />
           </Button>
         </header>
         <div className="flex-1 min-h-0 overflow-hidden">{children(false)}</div>

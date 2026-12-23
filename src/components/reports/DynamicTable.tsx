@@ -1415,7 +1415,7 @@ export function DynamicTable({
       
         <CardContent className={compactChrome || fillHeight ? "p-0 flex flex-col flex-1 min-h-0 bg-muted/30" : "p-0 flex flex-col h-full bg-muted/30"}>
           <div className={`${isExpanded ? 'h-[85vh]' : 'flex-1 min-h-0'} flex flex-col`}>
-            <div className={compactChrome ? "flex flex-col h-full min-h-0 p-2 pt-1" : "flex flex-col h-full space-y-2 p-2"}>
+            <div className={compactChrome ? "flex flex-col h-full min-h-0 p-1" : "flex flex-col h-full space-y-2 p-2"}>
               {!compactChrome && (
               <div className="flex items-center justify-between px-2">
                 <div className="flex items-center space-x-1">

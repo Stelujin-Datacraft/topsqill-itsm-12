@@ -51,8 +51,8 @@ function chartBandStyle(itemCount: number): CSSProperties {
 
 const DONUT_COLORS = ['#f43f5e', '#f97316', '#3b82f6', '#06b6d4', '#22c55e', '#8b5cf6', '#64748b'];
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DONUT_RADIUS = 36;
-const DONUT_STROKE = 12;
+const DONUT_RADIUS = 34;
+const DONUT_STROKE = 8;
 
 function MixDonut({
   data,
@@ -279,31 +279,30 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
   };
 
   return (
-    <section className="flex flex-col gap-2 min-h-0">
+    <section className="flex flex-col gap-1 min-h-0">
       <div className="flex items-baseline justify-between gap-3 px-0.5 shrink-0">
-        <h2 className="text-[15px] font-semibold tracking-tight text-foreground truncate">
+        <h2 className="text-[13px] font-semibold tracking-tight text-foreground truncate">
           {formName ? `${formName} insights` : 'Record insights'}
           {loading ? <span className="text-xs font-normal text-muted-foreground"> · loading…</span> : null}
         </h2>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 shrink-0">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-1.5 shrink-0">
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-2xl border border-border/60 bg-white px-3 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex items-center gap-2.5 min-h-[58px]"
+            className="rounded-xl border border-border/60 bg-white px-2 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex items-center gap-2 min-h-0"
           >
-            <div className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${kpi.tone}`}>
-              <kpi.Icon className="h-3.5 w-3.5" />
+            <div className={`h-6 w-6 rounded-full flex items-center justify-center shrink-0 ${kpi.tone}`}>
+              <kpi.Icon className="h-3 w-3" />
             </div>
             <div className="min-w-0">
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
+              <div className="text-[9px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
                 {kpi.label}
               </div>
-              <div className="text-[18px] leading-tight font-bold text-foreground truncate">
+              <div className="text-[15px] leading-tight font-bold text-foreground truncate">
                 {kpi.value}
               </div>
-              <div className="text-[10px] text-muted-foreground truncate">{kpi.hint}</div>
             </div>
           </div>
         ))}
@@ -319,8 +318,10 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
               <div className="relative h-full aspect-square max-h-full shrink-0">
                 <MixDonut data={donutData} colors={DONUT_COLORS} onSliceClick={openCategoryRecords} />
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <div className={`${expanded ? 'text-2xl' : 'text-base'} font-bold tabular-nums`}>{total.toLocaleString()}</div>
-                  <div className="text-[9px] uppercase tracking-wide text-muted-foreground">Total</div>
+                  <div className={`${expanded ? 'text-2xl' : 'text-sm'} font-bold tabular-nums leading-none`}>{total.toLocaleString()}</div>
+                  {expanded ? (
+                    <div className="text-[9px] uppercase tracking-wide text-muted-foreground mt-0.5">Total</div>
+                  ) : null}
                 </div>
               </div>
               <ul className={`flex-1 min-w-0 ${expanded ? 'space-y-2' : 'space-y-1'}`}>
