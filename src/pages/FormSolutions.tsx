@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 import {
   Boxes,
   Columns,
-  FileText,
   Grid,
   List,
   MoreVertical,
@@ -16,6 +15,7 @@ import {
   FolderInput,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PageBackButton } from '@/components/PageBackButton';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
@@ -42,7 +42,6 @@ import {
   columnsVisibleToViewer,
   groupFormsBySolution,
   solutionColor,
-  UNASSIGNED_COLUMN_ID,
   type Solution,
 } from '@/lib/solutions/solutionBoard';
 
@@ -87,7 +86,6 @@ const Solutions = () => {
     [solutions, links, visibleForms, canManage],
   );
   const hasSolutions = columns.some((column) => column.solution);
-  const unassignedCount = columns.find((column) => column.id === UNASSIGNED_COLUMN_ID)?.forms.length ?? 0;
   const term = query.trim().toLowerCase();
   const solutionColumns = columns.filter(
     (column) =>
@@ -121,7 +119,10 @@ const Solutions = () => {
 
   if (!currentProject) {
     return (
-      <DashboardLayout title={t('solutions.title', 'Solutions')}>
+      <DashboardLayout
+        title={t('solutions.title', 'Solutions')}
+        back={<PageBackButton to="/projects">{t('solutions.backToProjects', 'Back to Projects')}</PageBackButton>}
+      >
         <NoProjectSelected />
       </DashboardLayout>
     );
@@ -305,6 +306,11 @@ const Solutions = () => {
       title={t('solutions.title', 'Solutions')}
       description={t('solutions.description', 'Group related forms into solutions and move forms between them.')}
       actions={actions}
+      back={
+        <PageBackButton to={`/projects/${currentProject.id}/overview`}>
+          {t('solutions.backToProject', 'Back to Project Overview')}
+        </PageBackButton>
+      }
     >
       <div className="smart-panel space-y-5 rounded-lg border border-border bg-card p-4 shadow-sm sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -322,22 +328,14 @@ const Solutions = () => {
               {t('solutions.kanbanView', 'Kanban')}
             </Button>
           </div>
-          <div className="flex items-center gap-3">
-            {!loading && !error && hasSolutions && (
-              <span className="flex items-center gap-1.5 whitespace-nowrap text-sm text-muted-foreground">
-                <FileText className="h-4 w-4" />
-                {t('solutions.unassignedCount', '{{count}} form(s) not in a solution', { count: unassignedCount })}
-              </span>
-            )}
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('solutions.search', 'Search solutions or forms')}
-                className="pl-9"
-              />
-            </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('solutions.search', 'Search solutions or forms')}
+              className="pl-9"
+            />
           </div>
         </div>
         {viewMode === 'kanban' && canManage && hasSolutions && !loading && !error && (
