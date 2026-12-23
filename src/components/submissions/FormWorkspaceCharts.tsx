@@ -62,7 +62,7 @@ export function FormWorkspaceCharts({
   if (metrics.length === 0 && charts.length === 0) return null;
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-2">
       <div className="flex items-end justify-between gap-3 px-0.5">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold tracking-tight text-foreground truncate">
@@ -94,7 +94,7 @@ export function FormWorkspaceCharts({
           {charts.map(({ report, component }) => (
             <article
               key={component.id}
-              className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex flex-col h-[168px] overflow-hidden"
+              className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex flex-col h-[148px] overflow-hidden"
             >
               <header className="mb-3 min-w-0">
                 <h3 className="text-sm font-semibold text-foreground truncate">

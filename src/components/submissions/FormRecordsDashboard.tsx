@@ -134,7 +134,7 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
   const trendMax = Math.max(4, ...stats.trend.map((row) => row.value));
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-2">
       <div className="flex items-end justify-between gap-3 px-0.5">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold tracking-tight text-foreground truncate">
@@ -151,7 +151,7 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-2xl border border-border/60 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex items-start gap-3 min-h-[88px]"
+            className="rounded-2xl border border-border/60 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex items-start gap-3 min-h-[72px]"
           >
             <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${kpi.tone}`}>
               <kpi.Icon className="h-4 w-4" />
@@ -170,7 +170,7 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[168px] overflow-hidden flex flex-col">
+        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[148px] overflow-hidden flex flex-col">
           <header className="mb-1 shrink-0">
             <h3 className="text-sm font-semibold">{categoryField ? `${categoryField.label} distribution` : 'Record mix'}</h3>
             <p className="text-xs text-muted-foreground">Breakdown of {total.toLocaleString()} records</p>
@@ -218,7 +218,7 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
           </div>
         </article>
 
-        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[168px] overflow-hidden flex flex-col">
+        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[148px] overflow-hidden flex flex-col">
           <header className="mb-1 shrink-0">
             <h3 className="text-sm font-semibold">Records by month</h3>
             <p className="text-xs text-muted-foreground">Last 6 months of submissions</p>
@@ -235,7 +235,7 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
           </div>
         </article>
 
-        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[168px] overflow-hidden flex flex-col">
+        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[148px] overflow-hidden flex flex-col">
           <header className="mb-1 shrink-0">
             <h3 className="text-sm font-semibold">{categoryField ? `${categoryField.label} funnel` : 'Record funnel'}</h3>
             <p className="text-xs text-muted-foreground">Share of records in each group</p>

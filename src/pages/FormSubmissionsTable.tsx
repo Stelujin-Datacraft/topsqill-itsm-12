@@ -224,9 +224,9 @@ export default function FormSubmissionsTable() {
     >
       <div className="h-full min-h-0 flex flex-col">
         {selectedFormId ? (
-          <div className="h-full min-h-0 flex flex-col gap-2">
-            <div className="shrink-0 max-h-[42%] min-h-0 overflow-y-auto overflow-x-hidden">
-              <div className="space-y-3">
+          <div className="h-full min-h-0 grid grid-rows-[minmax(0,max-content)_minmax(240px,1fr)] gap-2">
+            <div className="min-h-0 overflow-hidden">
+              <div className="space-y-2">
                 {defaultReport && (
                   <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
                     <div className="min-w-0">
@@ -258,7 +258,7 @@ export default function FormSubmissionsTable() {
                 />
               </div>
             </div>
-            <div className="flex-1 min-h-0">
+            <div className="min-h-0 overflow-hidden">
               <DynamicTable
                 config={tableConfig}
                 isExpanded={isExpanded}
