@@ -21,10 +21,11 @@ export function useFormWorkspaceReports(formId: string | undefined) {
     staleTime: 20_000,
     queryFn: async (): Promise<{
       reports: FormWorkspaceReport[];
+      linkedReports: FormWorkspaceReport[];
       componentsByReport: Record<string, ReportComponent[]>;
     }> => {
       if (!currentProject?.id || !formId) {
-        return { reports: [], componentsByReport: {} };
+        return { reports: [], linkedReports: [], componentsByReport: {} };
       }
 
       const { data: allReports, error: reportsError } = await supabase
@@ -91,12 +92,14 @@ export function useFormWorkspaceReports(formId: string | undefined) {
       const formReports = reports.filter((report) => reportIdsForForm.has(report.id));
       return {
         reports: formReports.length > 0 ? formReports : reports,
+        linkedReports: formReports,
         componentsByReport,
       };
     },
   });
 
   const reports = query.data?.reports || [];
+  const linkedReports = query.data?.linkedReports || [];
   const componentsByReport = query.data?.componentsByReport || {};
 
   const chartComponents = useMemo(() => {
@@ -109,6 +112,7 @@ export function useFormWorkspaceReports(formId: string | undefined) {
 
   return {
     reports,
+    linkedReports,
     componentsByReport,
     chartComponents,
     loading: query.isLoading,

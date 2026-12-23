@@ -6,45 +6,110 @@ import type { FormWorkspaceReport } from '@/hooks/useFormWorkspaceReports';
 
 interface FormWorkspaceChartsProps {
   reports: FormWorkspaceReport[];
+  linkedReports?: FormWorkspaceReport[];
   selectedIds: string[];
   componentsByReport: Record<string, ReportComponent[]>;
+  formName?: string;
 }
 
-export function FormWorkspaceCharts({ reports, selectedIds, componentsByReport }: FormWorkspaceChartsProps) {
-  const selected = reports.filter((report) => selectedIds.includes(report.id));
+const MAX_METRICS = 5;
+const MAX_CHARTS = 3;
+
+function chartTitle(component: ReportComponent, fallback: string) {
+  const config = component.config as { title?: string; description?: string };
+  return config?.title?.trim() || fallback;
+}
+
+function chartDescription(component: ReportComponent, reportName: string) {
+  const config = component.config as { description?: string; chartType?: string };
+  if (config?.description?.trim()) return config.description;
+  if (config?.chartType) {
+    const kind = config.chartType.charAt(0).toUpperCase() + config.chartType.slice(1);
+    return `${kind} · ${reportName}`;
+  }
+  return reportName;
+}
+
+function chartGridClass(count: number) {
+  if (count <= 1) return 'grid grid-cols-1 gap-3';
+  if (count === 2) return 'grid grid-cols-1 lg:grid-cols-2 gap-3';
+  return 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3';
+}
+
+export function FormWorkspaceCharts({
+  reports,
+  linkedReports,
+  selectedIds,
+  componentsByReport,
+}: FormWorkspaceChartsProps) {
+  const fallbackIds = (linkedReports && linkedReports.length > 0 ? linkedReports : []).map((report) => report.id);
+  const displayIds = selectedIds.length > 0 ? selectedIds : fallbackIds;
+  const selected = reports.filter((report) => displayIds.includes(report.id));
   const visuals = selected.flatMap((report) =>
     (componentsByReport[report.id] || [])
       .filter((component) => ['chart', 'metric-card', 'query-chart'].includes(component.type))
       .map((component) => ({ report, component })),
   );
 
-  if (visuals.length === 0) return null;
+  const metrics = visuals.filter((item) => item.component.type === 'metric-card').slice(0, MAX_METRICS);
+  const charts = visuals.filter((item) => item.component.type !== 'metric-card').slice(0, MAX_CHARTS);
+
+  if (metrics.length === 0 && charts.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 shrink-0">
-      {visuals.map(({ report, component }) => (
-        <div
-          key={component.id}
-          className="rounded-lg border border-border/70 bg-card shadow-xs overflow-hidden min-h-[140px] max-h-[220px]"
-        >
-          {component.type === 'metric-card' ? (
-            <div className="h-full [&_.shadow-lg]:shadow-none [&_.border-slate-200]:border-0">
-              <MetricCard config={component.config as any} />
-            </div>
-          ) : component.type === 'query-chart' ? (
-            <div className="h-[220px] overflow-hidden">
-              <QueryChartComponent config={component.config as any} />
-            </div>
-          ) : (
-            <div className="h-[220px] p-2 overflow-hidden">
-              <p className="text-[11px] uppercase tracking-wide text-muted-foreground px-1 pb-1 truncate">
-                {report.name}
-              </p>
-              <ChartPreview config={component.config as any} hideControls />
-            </div>
-          )}
+    <section className="space-y-3">
+      <div className="flex items-end justify-between gap-3 px-0.5">
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold tracking-tight text-foreground truncate">
+            Saved report charts
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            {selectedIds.length > 0
+              ? 'Charts from the reports pinned on this form'
+              : 'Charts from this form’s linked reports — pick Reports to curate'}
+          </p>
         </div>
-      ))}
-    </div>
+      </div>
+
+      {metrics.length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
+          {metrics.map(({ component }, index) => (
+            <MetricCard
+              key={component.id}
+              config={component.config as any}
+              variant="kpi"
+              kpiTone={index}
+            />
+          ))}
+        </div>
+      )}
+
+      {charts.length > 0 && (
+        <div className={chartGridClass(charts.length)}>
+          {charts.map(({ report, component }) => (
+            <article
+              key={component.id}
+              className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex flex-col min-h-[280px]"
+            >
+              <header className="mb-3 min-w-0">
+                <h3 className="text-sm font-semibold text-foreground truncate">
+                  {chartTitle(component, report.name)}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                  {chartDescription(component, report.name)}
+                </p>
+              </header>
+              <div className="flex-1 min-h-[220px] overflow-hidden">
+                {component.type === 'query-chart' ? (
+                  <QueryChartComponent config={component.config as any} embed />
+                ) : (
+                  <ChartPreview config={component.config as any} hideControls />
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

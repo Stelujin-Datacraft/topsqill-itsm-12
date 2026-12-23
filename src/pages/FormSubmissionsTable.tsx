@@ -13,6 +13,7 @@ import { useFormWorkspaceReports } from '@/hooks/useFormWorkspaceReports';
 import { DynamicTable } from '@/components/reports/DynamicTable';
 import { ReportSaveDialog } from '@/components/ReportSaveDialog';
 import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
+import { FormRecordsDashboard } from '@/components/submissions/FormRecordsDashboard';
 import { FormWorkspaceCharts } from '@/components/submissions/FormWorkspaceCharts';
 import DashboardLayout from '@/components/DashboardLayout';
 import { toast } from 'sonner';
@@ -34,7 +35,7 @@ export default function FormSubmissionsTable() {
   const { isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
   const canSelectReports = isOrgAdmin || isProjectAdmin;
   const selectedForm = forms.find(f => f.id === selectedFormId);
-  const { reports, componentsByReport } = useFormWorkspaceReports(selectedFormId || undefined);
+  const { reports, linkedReports, componentsByReport } = useFormWorkspaceReports(selectedFormId || undefined);
 
   const savedReportIds = selectedForm?.shareSettings?.submissionsViewReportIds || [];
 
@@ -173,11 +174,20 @@ export default function FormSubmissionsTable() {
     >
       <div className="h-full min-h-0 flex flex-col gap-2">
         {selectedFormId && (
-          <FormWorkspaceCharts
-            reports={reports}
-            selectedIds={selectedReportIds}
-            componentsByReport={componentsByReport}
-          />
+          <div className="shrink-0 max-h-[48vh] overflow-y-auto space-y-3 pr-0.5">
+            <FormRecordsDashboard
+              formId={selectedFormId}
+              formName={selectedForm?.name}
+              fields={selectedForm?.fields || []}
+            />
+            <FormWorkspaceCharts
+              reports={reports}
+              linkedReports={linkedReports}
+              selectedIds={selectedReportIds}
+              componentsByReport={componentsByReport}
+              formName={selectedForm?.name}
+            />
+          </div>
         )}
 
         {selectedFormId ? (

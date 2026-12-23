@@ -5658,9 +5658,9 @@ export function ChartPreview({
   const canDrillUp = drilldownState?.values && drilldownState.values.length > 0;
   const chartInfo = getChartInfoSummary();
   
-  return <div ref={chartContainerRef} className="h-full min-h-0 flex flex-col overflow-hidden bg-background">
-      {/* Chart Info Header - Always visible for context */}
-      <div className="mb-4 p-4 bg-gradient-to-r from-muted/50 to-muted/30 rounded-lg border border-border flex-shrink-0">
+  return <div ref={chartContainerRef} className={hideControls ? "h-full min-h-0 flex flex-col overflow-hidden bg-transparent" : "h-full min-h-0 flex flex-col overflow-hidden bg-background"}>
+      {/* Chart Info Header - hidden in compact embeds (workspace / editor preview) */}
+      {!hideControls && <div className="mb-4 p-4 bg-gradient-to-r from-muted/50 to-muted/30 rounded-lg border border-border flex-shrink-0">
         <div className="flex items-start justify-between mb-3">
           <h4 className="font-semibold text-lg text-foreground">{config.title || chartInfo.title}</h4>
           <div className="flex items-center gap-2">
@@ -5799,10 +5799,10 @@ export function ChartPreview({
               })}
             </div>
           </div>}
-      </div>
+      </div>}
         
       {/* Chart Controls */}
-      <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mb-4">
+      {!hideControls && <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mb-4">
         {/* Show drilldown button for both normal and cross-ref drilldown */}
         {(isHierarchyDrilldownEnabled() || (config.crossRefConfig?.enabled && config.crossRefConfig?.drilldownEnabled)) && <Button size="sm" variant="outline" className="h-8 px-2" onClick={() => setShowDrilldownPanel(!showDrilldownPanel)}>
             {showDrilldownPanel ? 'Hide' : 'Show'} Drilldown
@@ -5816,7 +5816,7 @@ export function ChartPreview({
         {config.filters && config.filters.length > 0 && <Button size="sm" variant="outline" className="h-8 px-2" onClick={() => {/* TODO: Open filter panel */}}>
             Filter ({config.filters.length})
           </Button>}
-      </div>
+      </div>}
           
       {/* Drilldown Panel - supports both normal and cross-reference drilldown */}
       {(isHierarchyDrilldownEnabled() || (config.crossRefConfig?.enabled && config.crossRefConfig?.drilldownEnabled)) && showDrilldownPanel && <div className="mb-4 p-3 bg-muted/30 rounded-lg border flex-shrink-0">
@@ -6090,7 +6090,7 @@ export function ChartPreview({
             </table>
           </div>
         ) : (
-          <div className="w-full h-full min-h-[300px]">
+          <div className={hideControls ? "w-full h-full min-h-0" : "w-full h-full min-h-[300px]"}>
             {renderChart()}
           </div>
         )}

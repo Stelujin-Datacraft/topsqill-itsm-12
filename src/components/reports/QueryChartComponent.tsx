@@ -15,12 +15,13 @@ import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 interface QueryChartComponentProps {
   config: QueryChartConfig;
+  embed?: boolean;
 }
 
 const COLORFUL_COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316'];
 const GRAYSCALE_COLORS = ['#1f2937', '#374151', '#4b5563', '#6b7280', '#111827', '#334155', '#1e293b', '#0f172a'];
 
-export function QueryChartComponent({ config }: QueryChartComponentProps) {
+export function QueryChartComponent({ config, embed }: QueryChartComponentProps) {
   const [queryResult, setQueryResult] = useState<QueryResult | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
   const [lastExecuted, setLastExecuted] = useState<string | null>(null);
@@ -600,6 +601,26 @@ export function QueryChartComponent({ config }: QueryChartComponentProps) {
         return <div className="text-muted-foreground">Unsupported chart type</div>;
     }
   };
+
+  if (embed) {
+    return (
+      <div className="h-full min-h-0">
+        {error && (
+          <div className="flex items-center gap-2 text-destructive text-sm mb-2">
+            <AlertCircle className="icon-md" />
+            {error}
+          </div>
+        )}
+        {isExecuting && !queryResult ? (
+          <div className="flex items-center justify-center h-full">
+            <Loader2 className="icon-xl animate-spin text-muted-foreground" />
+          </div>
+        ) : (
+          renderChart()
+        )}
+      </div>
+    );
+  }
 
   return (
     <Card className="h-full flex flex-col">
