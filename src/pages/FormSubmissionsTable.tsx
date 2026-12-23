@@ -15,13 +15,11 @@ import { DynamicTable } from '@/components/reports/DynamicTable';
 import { ReportSaveDialog } from '@/components/ReportSaveDialog';
 import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
 import { FormSavedReportsMenu } from '@/components/submissions/FormSavedReportsMenu';
-import { FormRecordsDashboard } from '@/components/submissions/FormRecordsDashboard';
 import {
   FormWorkspaceCharts,
   getWorkspaceCharts,
-  INSIGHT_BUILTIN_CARDS,
   INSIGHT_MAX_CARDS,
-  INSIGHT_MAX_EXTRA_CHARTS,
+  type InsightLayoutMap,
 } from '@/components/submissions/FormWorkspaceCharts';
 import DashboardLayout from '@/components/DashboardLayout';
 import { toast } from 'sonner';
@@ -35,6 +33,7 @@ export default function FormSubmissionsTable() {
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedReportIds, setSelectedReportIds] = useState<string[]>([]);
+  const [chartLayouts, setChartLayouts] = useState<InsightLayoutMap>({});
   const [savingReports, setSavingReports] = useState(false);
 
   const { userProfile } = useAuth();
@@ -55,7 +54,18 @@ export default function FormSubmissionsTable() {
 
   useEffect(() => {
     setSelectedReportIds(selectedForm?.shareSettings?.submissionsViewReportIds || []);
-  }, [selectedFormId, selectedForm?.shareSettings?.submissionsViewReportIds]);
+    const savedLayouts = selectedForm?.shareSettings?.submissionsChartLayouts || {};
+    let localLayouts: InsightLayoutMap = {};
+    if (selectedFormId) {
+      try {
+        const raw = localStorage.getItem(`form-submissions-chart-layouts:${selectedFormId}`);
+        if (raw) localLayouts = JSON.parse(raw) as InsightLayoutMap;
+      } catch {
+        localLayouts = {};
+      }
+    }
+    setChartLayouts({ ...localLayouts, ...savedLayouts });
+  }, [selectedFormId, selectedForm?.shareSettings?.submissionsViewReportIds, selectedForm?.shareSettings?.submissionsChartLayouts]);
 
   useEffect(() => {
     if (selectedFormId) {
@@ -67,11 +77,13 @@ export default function FormSubmissionsTable() {
     }
   }, [selectedFormId, navigate, searchParams]);
 
+  const savedLayouts = selectedForm?.shareSettings?.submissionsChartLayouts || {};
+
   const reportsDirty = useMemo(() => {
     const a = [...selectedReportIds].sort().join(',');
     const b = [...savedReportIds].sort().join(',');
-    return a !== b;
-  }, [selectedReportIds, savedReportIds]);
+    return a !== b || JSON.stringify(chartLayouts) !== JSON.stringify(savedLayouts);
+  }, [selectedReportIds, savedReportIds, chartLayouts, savedLayouts]);
 
   const extraChartCount = useMemo(
     () => getWorkspaceCharts({
@@ -80,11 +92,11 @@ export default function FormSubmissionsTable() {
       selectedIds: selectedReportIds,
       defaultReportId: defaultReport?.id,
       componentsByReport,
-    }).charts.length,
+    }).cards.length,
     [reports, linkedReports, selectedReportIds, defaultReport?.id, componentsByReport],
   );
 
-  const insightCardCount = Math.min(INSIGHT_BUILTIN_CARDS + extraChartCount, INSIGHT_MAX_CARDS);
+  const insightCardCount = Math.min(extraChartCount, INSIGHT_MAX_CARDS);
 
   const extraChartCountForIds = (ids: string[]) => getWorkspaceCharts({
     reports,
@@ -92,11 +104,21 @@ export default function FormSubmissionsTable() {
     selectedIds: ids,
     defaultReportId: defaultReport?.id,
     componentsByReport,
-  }).charts.length;
+  }).cards.length;
+
+  const persistLayouts = (next: InsightLayoutMap) => {
+    setChartLayouts(next);
+    if (!selectedFormId) return;
+    try {
+      localStorage.setItem(`form-submissions-chart-layouts:${selectedFormId}`, JSON.stringify(next));
+    } catch {
+      /* ignore quota */
+    }
+  };
 
   const handleReportsChange = (ids: string[]) => {
-    if (extraChartCountForIds(ids) > INSIGHT_MAX_EXTRA_CHARTS) {
-      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed. Charts must stay in 2 rows.`);
+    if (extraChartCountForIds(ids) > INSIGHT_MAX_CARDS) {
+      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed.`);
       return;
     }
     setSelectedReportIds(ids);
@@ -136,6 +158,7 @@ export default function FormSubmissionsTable() {
         shareSettings: {
           ...selectedForm.shareSettings,
           submissionsViewReportIds: selectedReportIds,
+          submissionsChartLayouts: chartLayouts,
         },
       });
       toast.success('Workspace reports saved for this form');
@@ -149,9 +172,9 @@ export default function FormSubmissionsTable() {
   const handleReportSaved = async (report: { id: string; name: string; isDefault: boolean }) => {
     if (!report.isDefault || !selectedForm || !canSelectReports) return;
     const nextIds = Array.from(new Set([report.id, ...selectedReportIds]));
-    const fits = extraChartCountForIds(nextIds) <= INSIGHT_MAX_EXTRA_CHARTS;
+    const fits = extraChartCountForIds(nextIds) <= INSIGHT_MAX_CARDS;
     if (!fits) {
-      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed. Charts must stay in 2 rows.`);
+      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed.`);
     }
     const pinIds = fits ? nextIds : selectedReportIds;
     setSelectedReportIds(pinIds);
@@ -161,6 +184,7 @@ export default function FormSubmissionsTable() {
           ...selectedForm.shareSettings,
           submissionsDefaultReportId: report.id,
           submissionsViewReportIds: pinIds,
+          submissionsChartLayouts: chartLayouts,
         },
       });
     } catch {
@@ -266,25 +290,21 @@ export default function FormSubmissionsTable() {
       <div className="h-full min-h-0 flex flex-col">
         {selectedFormId ? (
           <div className="h-full min-h-0 flex flex-col gap-0">
-            <div className="shrink-0 max-h-[22%] min-h-0 overflow-hidden">
-              <FormRecordsDashboard
-                formId={selectedFormId}
-                formName={selectedForm?.name}
-                fields={selectedForm?.fields || []}
-                extraChartCount={extraChartCount}
-                extraCharts={
-                  <FormWorkspaceCharts
-                    embed
-                    reports={reports}
-                    linkedReports={linkedReports}
-                    selectedIds={selectedReportIds}
-                    defaultReportId={defaultReport?.id}
-                    componentsByReport={componentsByReport}
-                    formName={selectedForm?.name}
-                  />
-                }
-              />
-            </div>
+            {extraChartCount > 0 ? (
+              <div className="shrink-0 max-h-[50%] min-h-0 overflow-y-auto overflow-x-hidden">
+                <FormWorkspaceCharts
+                  embed
+                  reports={reports}
+                  linkedReports={linkedReports}
+                  selectedIds={selectedReportIds}
+                  defaultReportId={defaultReport?.id}
+                  componentsByReport={componentsByReport}
+                  formName={selectedForm?.name}
+                  layouts={chartLayouts}
+                  onLayoutsChange={persistLayouts}
+                />
+              </div>
+            ) : null}
             <div className="flex-1 min-h-0 overflow-hidden">
               <DynamicTable
                 config={tableConfig}

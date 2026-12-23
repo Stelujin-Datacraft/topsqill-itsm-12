@@ -8,6 +8,16 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -43,6 +53,7 @@ export function ReportSaveDialog({
   const [reportDescription, setReportDescription] = useState(`Records report for ${formName}`);
   const [makeDefault, setMakeDefault] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const queryClient = useQueryClient();
   const {
     createReport,
@@ -59,6 +70,7 @@ export function ReportSaveDialog({
     if (!isOpen) return;
     const willMakeDefault = Boolean(canSetDefault && !existingDefault);
     setMakeDefault(willMakeDefault);
+    setConfirmOpen(false);
     setReportName(`${formName} Data Table`);
     setReportDescription(
       willMakeDefault
@@ -148,6 +160,7 @@ export function ReportSaveDialog({
   };
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
@@ -204,11 +217,42 @@ export function ReportSaveDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={saving || !reportName.trim() || !formId}>
+          <Button
+            onClick={() => setConfirmOpen(true)}
+            disabled={saving || !reportName.trim() || !formId}
+          >
             {saving ? 'Saving...' : updateExistingDefault ? 'Update default' : 'Save report'}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {updateExistingDefault ? 'Update the default report?' : 'Save as a new report?'}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {updateExistingDefault
+                ? `This will update the default report “${existingDefault?.name}” to “${reportName.trim()}”.`
+                : `This will create a new report named “${reportName.trim()}”. It will appear in Saved reports.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={saving}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(event) => {
+                event.preventDefault();
+                setConfirmOpen(false);
+                void handleSave();
+              }}
+              disabled={saving}
+            >
+              {updateExistingDefault ? 'Update default' : 'Save as new report'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

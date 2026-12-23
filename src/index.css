@@ -465,4 +465,28 @@
   .scrollbar-xs::-webkit-scrollbar-track {
     background: transparent;
   }
+
+  .submissions-chart-band .react-resizable-handle {
+    z-index: 20;
+    opacity: 0.45;
+  }
+
+  .submissions-chart-band .react-resizable-handle-n,
+  .submissions-chart-band .react-resizable-handle-s {
+    height: 12px;
+  }
+
+  .submissions-chart-band .react-resizable-handle-e,
+  .submissions-chart-band .react-resizable-handle-w {
+    width: 12px;
+  }
+
+  .submissions-chart-band .react-grid-item:hover .react-resizable-handle,
+  .submissions-chart-band .react-grid-item.resizing .react-resizable-handle {
+    opacity: 1;
+  }
+
+  .submissions-chart-band .react-resizable-handle::after {
+    border-color: hsl(var(--primary) / 0.7);
+  }
 }
