@@ -193,13 +193,15 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
                 style={{ width: expanded ? 260 : 104, height: expanded ? 260 : 104 }}
               >
                 <ResponsiveContainer width="100%" height="100%">
-                  <PieChart margin={{ top: 6, right: 6, bottom: 6, left: 6 }}>
+                  <PieChart>
                     <Pie
                       data={donutData}
                       dataKey="value"
                       nameKey="name"
-                      innerRadius="58%"
-                      outerRadius="86%"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={expanded ? 78 : 30}
+                      outerRadius={expanded ? 114 : 46}
                       paddingAngle={2}
                       strokeWidth={0}
                     >
