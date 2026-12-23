@@ -24,7 +24,7 @@ const FormEdit = () => {
     }
   }, [id, forms, setCurrentForm, navigate]);
 
-  const back = <PageBackButton to="/forms">Back to Forms</PageBackButton>;
+  const back = <PageBackButton to="/forms" />;
   
   return (
     <DashboardLayout title={`Edit Form: ${currentForm?.name || 'Loading...'}`} back={back}>

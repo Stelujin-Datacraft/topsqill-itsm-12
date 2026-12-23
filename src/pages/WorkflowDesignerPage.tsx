@@ -853,7 +853,7 @@ const WorkflowDesignerPage = () => {
           )}
         </div>
       }
-      back={<PageBackButton onClick={handleBackToList}>Back to Workflows</PageBackButton>}
+      back={<PageBackButton onClick={handleBackToList} />}
     >
       <DesktopOnlyNotice
         toolName="Workflow Designer"

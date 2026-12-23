@@ -35,7 +35,7 @@ export function AssetDetailView({ asset, onBack }: AssetDetailViewProps) {
   return (
     <div className="space-y-4 mt-4">
       <div className="mb-2">
-        <PageBackButton onClick={onBack}>Back to Assets</PageBackButton>
+        <PageBackButton onClick={onBack} />
       </div>
 
       {/* Asset Header */}

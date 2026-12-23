@@ -45,9 +45,7 @@ export default function PromotionalTransferHistory() {
         </Button>
       }
       back={
-        <PageBackButton to="/promotional-transfer">
-          Back to Dashboard
-        </PageBackButton>
+        <PageBackButton to="/promotional-transfer" />
       }
     >
       <Card>

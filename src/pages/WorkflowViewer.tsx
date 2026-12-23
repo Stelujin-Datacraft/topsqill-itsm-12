@@ -197,7 +197,7 @@ const WorkflowViewerPage = () => {
       </Button>
     </div>
   );
-  const back = <PageBackButton to="/workflows">Back to Workflows</PageBackButton>;
+  const back = <PageBackButton to="/workflows" />;
 
   if (loading) {
     return (

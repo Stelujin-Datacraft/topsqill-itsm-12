@@ -7,12 +7,12 @@ import { cn } from '@/lib/utils';
 interface PageBackButtonProps {
   to?: string;
   onClick?: () => void;
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
 }
 
-/** Outline “Back to …” control for page headers. Put it in DashboardLayout/PageContent `back` so it sits last. */
-export function PageBackButton({ to, onClick, children, className }: PageBackButtonProps) {
+/** Outline header Back control. Put it in DashboardLayout/PageContent `back` so it sits last. */
+export function PageBackButton({ to, onClick, children = 'Back', className }: PageBackButtonProps) {
   const navigate = useNavigate();
   return (
     <Button

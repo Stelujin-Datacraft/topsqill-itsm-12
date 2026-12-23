@@ -121,7 +121,7 @@ const Solutions = () => {
     return (
       <DashboardLayout
         title={t('solutions.title', 'Solutions')}
-        back={<PageBackButton to="/projects">{t('solutions.backToProjects', 'Back to Projects')}</PageBackButton>}
+        back={<PageBackButton to="/projects" />}
       >
         <NoProjectSelected />
       </DashboardLayout>
@@ -307,9 +307,7 @@ const Solutions = () => {
       description={t('solutions.description', 'Group related forms into solutions and move forms between them.')}
       actions={actions}
       back={
-        <PageBackButton to={`/projects/${currentProject.id}/overview`}>
-          {t('solutions.backToProject', 'Back to Project Overview')}
-        </PageBackButton>
+        <PageBackButton to={`/projects/${currentProject.id}/overview`} />
       }
     >
       <div className="smart-panel space-y-5 rounded-lg border border-border bg-card p-4 shadow-sm sm:p-6">

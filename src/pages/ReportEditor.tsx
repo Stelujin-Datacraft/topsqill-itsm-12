@@ -108,7 +108,7 @@ const ReportEditorPage = () => {
         <div className="text-center py-12">
           <p className="text-muted-foreground">Report not found</p>
           <div className="mt-4">
-            <PageBackButton to="/reports">Back to Reports</PageBackButton>
+            <PageBackButton to="/reports" />
           </div>
         </div>
       </DashboardLayout>
@@ -118,7 +118,7 @@ const ReportEditorPage = () => {
   return (
     <DashboardLayout
       title={`Report: ${report.name}`}
-      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+      back={<PageBackButton to="/reports" />}
     >
       <div className="h-full flex flex-col">
         <ReportEditor

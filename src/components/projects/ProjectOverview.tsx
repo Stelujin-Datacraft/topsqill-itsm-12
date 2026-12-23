@@ -185,7 +185,7 @@ export default function ProjectOverview() {
         <Card>
           <CardContent className="p-8 text-center">
             <div className="text-muted-foreground mb-4">Project not found</div>
-            <PageBackButton to="/projects">Back to Projects</PageBackButton>
+            <PageBackButton to="/projects" />
           </CardContent>
         </Card>
       </DashboardLayout>
@@ -209,7 +209,7 @@ export default function ProjectOverview() {
           </Button>
         ) : undefined
       }
-      back={<PageBackButton to="/projects">Back to Projects</PageBackButton>}
+      back={<PageBackButton to="/projects" />}
     >
       <div className="space-y-6">
         {/* Debug Info - Remove in production */}

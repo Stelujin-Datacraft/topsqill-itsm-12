@@ -40,9 +40,7 @@ export default function PromotionalTransferDetail() {
       title={pkg?.name || 'Promotion detail'}
       description={pkg ? `${pkg.promotion_id} · ${pkg.source_environment} → ${pkg.target_environment}` : 'Loading…'}
       back={
-        <PageBackButton to="/promotional-transfer">
-          Back to Dashboard
-        </PageBackButton>
+        <PageBackButton to="/promotional-transfer" />
       }
     >
       {loading ? (
@@ -141,9 +139,7 @@ export default function PromotionalTransferDetail() {
             </Card>
           )}
 
-          <PageBackButton to="/promotional-transfer/history">
-            Back to history
-          </PageBackButton>
+          <PageBackButton to="/promotional-transfer/history" />
         </div>
       )}
     </PageContent>

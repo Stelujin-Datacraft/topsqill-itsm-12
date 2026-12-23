@@ -68,7 +68,7 @@ const CompliancePage = () => {
               <Plus className="icon-md" /> Add Framework
             </Button>
           )}
-          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
+          <PageBackButton to="/knowledge-base" />
         </div>
       </div>
 
@@ -241,7 +241,7 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
               <Plus className="icon-md" /> Add Control
             </Button>
           )}
-          <PageBackButton onClick={onBack}>Back to Frameworks</PageBackButton>
+          <PageBackButton onClick={onBack} />
         </div>
       </div>
 

@@ -70,7 +70,7 @@ const AuditPage = () => {
               <Plus className="icon-md" /> Create Audit
             </Button>
           )}
-          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
+          <PageBackButton to="/knowledge-base" />
         </div>
       </div>
 
@@ -255,7 +255,7 @@ const AuditDetail = ({ auditId, onBack }: { auditId: string; onBack: () => void 
               <Plus className="icon-md" /> Add Finding
             </Button>
           )}
-          <PageBackButton onClick={onBack}>Back to Audits</PageBackButton>
+          <PageBackButton onClick={onBack} />
         </div>
       </div>
 
@@ -430,7 +430,7 @@ const FindingDetail = ({ findingId, auditId, onBack }: { findingId: string; audi
               <Plus className="icon-md" /> Add Task
             </Button>
           )}
-          <PageBackButton onClick={onBack}>Back to Audit</PageBackButton>
+          <PageBackButton onClick={onBack} />
         </div>
       </div>
 
