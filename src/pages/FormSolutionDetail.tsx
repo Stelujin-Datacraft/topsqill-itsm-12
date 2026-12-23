@@ -38,12 +38,14 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { FormHierarchyBranch } from '@/components/solutions/FormHierarchyBranch';
 import { AddFormsDialog } from '@/components/solutions/AddFormsDialog';
 import { DeleteSolutionDialog } from '@/components/solutions/DeleteSolutionDialog';
 import { ExportPackageDialog } from '@/components/solutions/ExportPackageDialog';
 import { SolutionDialog } from '@/components/solutions/SolutionDialog';
 import { useProject } from '@/contexts/ProjectContext';
 import { useFormsData } from '@/hooks/useFormsData';
+import { useSolutionHierarchy } from '@/hooks/useSolutionHierarchy';
 import { useSolutions } from '@/hooks/useSolutions';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { cn } from '@/lib/utils';
@@ -96,6 +98,8 @@ const SolutionDetail = () => {
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
     [visibleForms, formSolutionIds, id],
   );
+  const formIds = useMemo(() => solutionForms.map((form) => form.id), [solutionForms]);
+  const { branchFor } = useSolutionHierarchy(formIds);
   const solution = loadedSolution && (canManage || solutionForms.length > 0) ? loadedSolution : null;
   const otherSolutions = solutions.filter((item) => item.id !== id).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -234,6 +238,7 @@ const SolutionDetail = () => {
               </span>
               {statusBadge(form)}
             </div>
+            <FormHierarchyBranch branch={branchFor(form.id)} />
           </CardContent>
         </Card>
       ))}
@@ -244,22 +249,25 @@ const SolutionDetail = () => {
     <div className="space-y-3">
       {solutionForms.map((form) => (
         <Card key={form.id} className="enterprise-card transition-shadow hover:shadow-md">
-          <CardContent className="flex items-center gap-3 p-3 sm:p-4">
-            <FileText className="h-7 w-7 shrink-0 text-module-forms" />
-            <button
-              type="button"
-              className="min-w-0 flex-1 text-left"
-              onClick={() => navigate(`/form-submissions?formId=${form.id}`)}
-            >
-              <h3 className="truncate font-semibold hover:underline">{form.name}</h3>
-              {form.description && <p className="line-clamp-1 text-sm text-muted-foreground">{form.description}</p>}
-            </button>
-            <span className="hidden items-center gap-1 text-sm text-muted-foreground sm:flex">
-              <Calendar className="h-3 w-3" />
-              {formatDate(form.createdAt)}
-            </span>
-            {statusBadge(form)}
-            {formMenu(form)}
+          <CardContent className="space-y-3 p-3 sm:p-4">
+            <div className="flex items-center gap-3">
+              <FileText className="h-7 w-7 shrink-0 text-module-forms" />
+              <button
+                type="button"
+                className="min-w-0 flex-1 text-left"
+                onClick={() => navigate(`/form-submissions?formId=${form.id}`)}
+              >
+                <h3 className="truncate font-semibold hover:underline">{form.name}</h3>
+                {form.description && <p className="line-clamp-1 text-sm text-muted-foreground">{form.description}</p>}
+              </button>
+              <span className="hidden items-center gap-1 text-sm text-muted-foreground sm:flex">
+                <Calendar className="h-3 w-3" />
+                {formatDate(form.createdAt)}
+              </span>
+              {statusBadge(form)}
+              {formMenu(form)}
+            </div>
+            <FormHierarchyBranch branch={branchFor(form.id)} />
           </CardContent>
         </Card>
       ))}

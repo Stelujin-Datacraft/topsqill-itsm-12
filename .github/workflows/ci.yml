@@ -100,7 +100,9 @@ jobs:
         run: npx tsx --tsconfig tsconfig.app.json src/lib/grc/assetScoring.test.ts
 
       - name: Solutions board grouping and form moves
-        run: npx tsx --tsconfig tsconfig.app.json src/lib/solutions/solutionBoard.test.ts
+        run: |
+          npx tsx --tsconfig tsconfig.app.json src/lib/solutions/solutionBoard.test.ts
+          npx tsx --tsconfig tsconfig.app.json src/lib/solutions/objectHierarchy.test.ts
 
       - name: Package format (package-spec) and backend copy in sync
         run: |
