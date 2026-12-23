@@ -146,19 +146,6 @@ export default function FormSubmissionsTable() {
     }
   };
 
-  const handleChartSavedAsReport = (reportId: string, sourceReportId: string) => {
-    setSelectedReportIds((ids) => {
-      const keepSource = sourceReportId === defaultReport?.id;
-      const base = keepSource ? ids : ids.filter((id) => id !== sourceReportId);
-      const next = Array.from(new Set([...base, reportId]));
-      if (extraChartCountForIds(next) > INSIGHT_MAX_EXTRA_CHARTS) {
-        toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed. Open the new report from Saved reports.`);
-        return base;
-      }
-      return next;
-    });
-  };
-
   const handleReportSaved = async (report: { id: string; name: string; isDefault: boolean }) => {
     if (!report.isDefault || !selectedForm || !canSelectReports) return;
     const nextIds = Array.from(new Set([report.id, ...selectedReportIds]));
@@ -294,10 +281,6 @@ export default function FormSubmissionsTable() {
                     defaultReportId={defaultReport?.id}
                     componentsByReport={componentsByReport}
                     formName={selectedForm?.name}
-                    canRename
-                    formId={selectedFormId}
-                    tableConfig={tableConfig}
-                    onCreatedReport={handleChartSavedAsReport}
                   />
                 }
               />
