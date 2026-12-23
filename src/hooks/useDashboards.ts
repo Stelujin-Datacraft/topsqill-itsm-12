@@ -3,6 +3,7 @@ import { backend as supabase } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProject } from '@/contexts/ProjectContext';
 import { Dashboard, DashboardWithReports, ReportMedia } from '@/types/dashboard';
+import { orphanReportIdsNotOnRecordMenu } from '@/lib/formDefaultReport';
 import { useToast } from '@/hooks/use-toast';
 import { useRef, useCallback } from 'react';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
@@ -160,10 +161,22 @@ export function useDashboards() {
         return;
       }
       
-      // No orphan reports, nothing to do
       if (!orphanReports?.length) return;
 
-      // Create or find default dashboard
+      const candidateIds = orphanReports.map((r) => r.id);
+      const { data: orphanComponents, error: componentsError } = await supabase
+        .from('report_components')
+        .select('report_id, config')
+        .in('report_id', candidateIds);
+      if (componentsError) {
+        console.error('Error checking Record Menu reports:', componentsError);
+        return;
+      }
+
+      // Record Menu saves have no dashboard on purpose — do not attach them.
+      const orphanIds = orphanReportIdsNotOnRecordMenu(candidateIds, orphanComponents || []);
+      if (!orphanIds.length) return;
+
       let defaultDashboard: Dashboard | null = null;
 
       const { data: existingDefault, error: findError } = await supabase
@@ -202,9 +215,6 @@ export function useDashboards() {
 
       if (!defaultDashboard) return;
 
-      // Migrate orphan reports - be explicit about the IDs to update
-      const orphanIds = orphanReports.map(r => r.id);
-      
       const { error: updateError } = await supabase
         .from('reports')
         .update({ dashboard_id: defaultDashboard.id })
@@ -217,7 +227,7 @@ export function useDashboards() {
 
       toast({
         title: 'Reports Migrated',
-        description: `${orphanReports.length} existing report(s) have been moved to the Default Dashboard.`,
+        description: `${orphanIds.length} existing report(s) have been moved to the Default Dashboard.`,
       });
 
       await queryClient.invalidateQueries({ queryKey: ['dashboards'] });

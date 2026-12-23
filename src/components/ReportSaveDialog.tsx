@@ -117,6 +117,7 @@ export function ReportSaveDialog({
         const report = await createReport({
           name: reportName,
           description: reportDescription,
+          dashboardId: null,
         });
         if (!report) throw new Error('Report was not created');
         reportId = report.id;

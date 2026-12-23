@@ -44,6 +44,37 @@ export function isRecordsPageTableConfig(config: unknown, formId: string): boole
     || record.is_form_default === true;
 }
 
+/** Record Menu saves stay off dashboards. Do not treat them as orphan reports. */
+export function isRecordMenuComponentConfig(config: unknown): boolean {
+  const parsed = typeof config === 'string' ? safeParseJson(config) : config;
+  if (!parsed || typeof parsed !== 'object') return false;
+  const record = parsed as Record<string, unknown>;
+  return record.fromRecordsPage === true
+    || record.isFormDefault === true
+    || record.is_form_default === true;
+}
+
+function safeParseJson(value: string): unknown {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
+
+export function orphanReportIdsNotOnRecordMenu(
+  orphanIds: string[],
+  components: Array<{ report_id: string; config: unknown }>,
+): string[] {
+  const onMenu = new Set<string>();
+  for (const component of components) {
+    if (isRecordMenuComponentConfig(component.config)) {
+      onMenu.add(component.report_id);
+    }
+  }
+  return orphanIds.filter((id) => !onMenu.has(id));
+}
+
 export function pickFormDefaultReport<T extends { id: string; updated_at?: string | null }>(
   reports: T[],
   componentsByReport: Record<string, Array<{ type: string; config: unknown }>>,

@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict';
 import {
   isFormDefaultTableConfig,
+  isRecordMenuComponentConfig,
   listFormSavedReports,
+  orphanReportIdsNotOnRecordMenu,
   pickFormDefaultReport,
   withFormRecordsConfig,
 } from '@/lib/formDefaultReport';
@@ -45,5 +47,19 @@ assert.equal(
 
 const listed = listFormSavedReports(reports, components, 'f-1', 'u-1').map((row) => row.id);
 assert.deepEqual(listed, ['user-new', 'user-old', 'flagged']);
+
+assert.equal(isRecordMenuComponentConfig({ fromRecordsPage: true }), true);
+assert.equal(isRecordMenuComponentConfig({ title: 'Chart' }), false);
+assert.deepEqual(
+  orphanReportIdsNotOnRecordMenu(
+    ['menu', 'orphan', 'defaulted'],
+    [
+      { report_id: 'menu', config: { fromRecordsPage: true } },
+      { report_id: 'orphan', config: { title: 'Chart' } },
+      { report_id: 'defaulted', config: JSON.stringify({ isFormDefault: true }) },
+    ],
+  ),
+  ['orphan'],
+);
 
 console.log('formDefaultReport tests passed');
