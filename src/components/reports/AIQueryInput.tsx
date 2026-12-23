@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 
 interface AIQueryInputProps {
   formFields: FormField[];
+  compact?: boolean;
   onApplyQuery: (result: {
     filters: Array<{
       fieldId: string;
@@ -29,6 +30,7 @@ interface AIQueryInputProps {
 
 export function AIQueryInput({
   formFields,
+  compact,
   onApplyQuery,
   onClearQuery
 }: AIQueryInputProps) {
@@ -66,13 +68,13 @@ export function AIQueryInput({
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button
-            variant="outline"
+            variant={compact ? "ghost" : "outline"}
             size="sm"
-            className="gap-2"
+            className={compact ? "h-7 px-2 gap-1" : "gap-2"}
             type="button"
           >
-            <Sparkles className="icon-md text-module-query" />
-            AI Search
+            <Sparkles className={`${compact ? 'h-3.5 w-3.5' : 'icon-md'} text-module-query`} />
+            {compact ? 'AI' : 'AI Search'}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-96" align="start">

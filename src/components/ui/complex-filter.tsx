@@ -38,6 +38,7 @@ interface ComplexFilterProps {
   formId?: string;
   onApplyFilters?: () => void;
   onClearFilters?: () => void;
+  compact?: boolean;
 }
 
 const OPERATORS = [
@@ -55,7 +56,7 @@ const OPERATORS = [
   { value: 'is_not_empty', label: 'Is Not Empty', types: ['text', 'number'] },
 ];
 
-export function ComplexFilter({ filters, onFiltersChange, availableFields, className, formId, onApplyFilters, onClearFilters }: ComplexFilterProps) {
+export function ComplexFilter({ filters, onFiltersChange, availableFields, className, formId, onApplyFilters, onClearFilters, compact }: ComplexFilterProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [expressionErrors, setExpressionErrors] = useState<Record<string, string>>({});
@@ -196,8 +197,8 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
     <div className={cn("flex items-center gap-2", className)}>
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline" size="sm" className="gap-2">
-            <Filter className="h-4 w-4 text-module-forms" />
+          <Button variant={compact ? "ghost" : "outline"} size="sm" className={cn(compact ? "h-7 px-2 gap-1" : "gap-2")}>
+            <Filter className={cn("text-module-forms", compact ? "h-3.5 w-3.5" : "h-4 w-4")} />
             Filters
             {getActiveFilterCount() > 0 && (
               <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">

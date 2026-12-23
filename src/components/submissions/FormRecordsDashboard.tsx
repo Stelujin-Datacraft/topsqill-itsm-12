@@ -170,7 +170,7 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-        <article className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] min-h-[280px] flex flex-col">
+        <article className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] min-h-[180px] h-[260px] max-h-[70vh] resize-y overflow-auto flex flex-col">
           <header className="mb-2">
             <h3 className="text-sm font-semibold">{categoryField ? `${categoryField.label} distribution` : 'Record mix'}</h3>
             <p className="text-xs text-muted-foreground">Breakdown of {total.toLocaleString()} records</p>
@@ -218,7 +218,7 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
           </div>
         </article>
 
-        <article className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] min-h-[280px] flex flex-col">
+        <article className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] min-h-[180px] h-[260px] max-h-[70vh] resize-y overflow-auto flex flex-col">
           <header className="mb-2">
             <h3 className="text-sm font-semibold">Records by month</h3>
             <p className="text-xs text-muted-foreground">Last 6 months of submissions</p>
@@ -235,7 +235,7 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
           </div>
         </article>
 
-        <article className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] min-h-[280px] flex flex-col">
+        <article className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] min-h-[180px] h-[260px] max-h-[70vh] resize-y overflow-auto flex flex-col">
           <header className="mb-3">
             <h3 className="text-sm font-semibold">{categoryField ? `${categoryField.label} funnel` : 'Record funnel'}</h3>
             <p className="text-xs text-muted-foreground">Share of records in each group</p>

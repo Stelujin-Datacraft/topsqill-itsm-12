@@ -16,6 +16,7 @@ import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
 import { FormRecordsDashboard } from '@/components/submissions/FormRecordsDashboard';
 import { FormWorkspaceCharts } from '@/components/submissions/FormWorkspaceCharts';
 import DashboardLayout from '@/components/DashboardLayout';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { toast } from 'sonner';
 
 export default function FormSubmissionsTable() {
@@ -118,6 +119,10 @@ export default function FormSubmissionsTable() {
 
   const headerActions = selectedFormId ? (
     <>
+      <Button variant="default" size="sm" onClick={() => navigate(`/form/${selectedFormId}`)}>
+        <FileText className="icon-md mr-1" />
+        Create Record
+      </Button>
       {canSelectReports && (
         <Button
           variant={reportsDirty ? 'default' : 'outline'}
@@ -138,9 +143,8 @@ export default function FormSubmissionsTable() {
 
   const toolbarStart = (
     <div className="flex items-center gap-2 shrink-0">
-      <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">Form</span>
       <Select value={selectedFormId} onValueChange={setSelectedFormId}>
-        <SelectTrigger className="w-56 h-8 text-sm">
+        <SelectTrigger className="w-40 h-7 text-sm" aria-label="Form">
           <SelectValue placeholder="Choose a form" />
         </SelectTrigger>
         <SelectContent>
@@ -172,35 +176,40 @@ export default function FormSubmissionsTable() {
       back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}
       contentClassName="p-3 sm:p-3 lg:p-3 overflow-hidden"
     >
-      <div className="h-full min-h-0 flex flex-col gap-2">
-        {selectedFormId && (
-          <div className="shrink-0 max-h-[48vh] overflow-y-auto space-y-3 pr-0.5">
-            <FormRecordsDashboard
-              formId={selectedFormId}
-              formName={selectedForm?.name}
-              fields={selectedForm?.fields || []}
-            />
-            <FormWorkspaceCharts
-              reports={reports}
-              linkedReports={linkedReports}
-              selectedIds={selectedReportIds}
-              componentsByReport={componentsByReport}
-              formName={selectedForm?.name}
-            />
-          </div>
-        )}
-
+      <div className="h-full min-h-0 flex flex-col">
         {selectedFormId ? (
-          <div className="flex-1 min-h-0">
-            <DynamicTable
-              config={tableConfig}
-              isExpanded={isExpanded}
-              onExpandChange={setIsExpanded}
-              compactChrome
-              fillHeight
-              toolbarStart={toolbarStart}
-            />
-          </div>
+          <ResizablePanelGroup direction="vertical" autoSaveId="form-submissions-workspace" className="h-full min-h-0">
+            <ResizablePanel defaultSize={34} minSize={12} maxSize={70} collapsible>
+              <div className="h-full overflow-y-auto space-y-3 pr-0.5">
+                <FormRecordsDashboard
+                  formId={selectedFormId}
+                  formName={selectedForm?.name}
+                  fields={selectedForm?.fields || []}
+                />
+                <FormWorkspaceCharts
+                  reports={reports}
+                  linkedReports={linkedReports}
+                  selectedIds={selectedReportIds}
+                  componentsByReport={componentsByReport}
+                  formName={selectedForm?.name}
+                />
+              </div>
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={66} minSize={28}>
+              <div className="h-full min-h-0 pt-2">
+                <DynamicTable
+                  config={tableConfig}
+                  isExpanded={isExpanded}
+                  onExpandChange={setIsExpanded}
+                  compactChrome
+                  fillHeight
+                  hideCreateButton
+                  toolbarStart={toolbarStart}
+                />
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
         ) : (
           <Card className="flex-1">
             <CardContent className="flex items-center justify-center h-full py-12">

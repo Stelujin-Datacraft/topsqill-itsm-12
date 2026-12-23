@@ -89,7 +89,7 @@ export function FormWorkspaceCharts({
           {charts.map(({ report, component }) => (
             <article
               key={component.id}
-              className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex flex-col min-h-[280px]"
+              className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex flex-col min-h-[180px] h-[260px] max-h-[70vh] resize-y overflow-auto"
             >
               <header className="mb-3 min-w-0">
                 <h3 className="text-sm font-semibold text-foreground truncate">
