@@ -21,6 +21,7 @@ interface SortingControlsProps {
   onAddSort: (field: string, label: string) => void;
   onRemoveSort: (index: number) => void;
   onToggleDirection: (index: number) => void;
+  compact?: boolean;
 }
 
 export function SortingControls({
@@ -29,13 +30,14 @@ export function SortingControls({
   onAddSort,
   onRemoveSort,
   onToggleDirection,
+  compact,
 }: SortingControlsProps) {
   const usedFields = sortConfigs.map(config => config.field);
   const availableSortFields = availableFields.filter(field => !usedFields.includes(field.id));
 
   return (
-    <div className="flex items-center gap-2 flex-wrap">
-      <span className="text-sm font-bold text-foreground">Sort by:</span>
+    <div className={compact ? "flex items-center gap-1 shrink-0" : "flex items-center gap-2 flex-wrap"}>
+      {!compact && <span className="text-sm font-bold text-foreground">Sort by:</span>}
       
       {sortConfigs.map((config, index) => (
         <Badge key={`${config.field}-${index}`} variant="secondary" className="flex items-center gap-1">
@@ -56,12 +58,12 @@ export function SortingControls({
         </Badge>
       ))}
 
-      {availableSortFields.length > 0 && sortConfigs.length === 0 && (
+      {availableSortFields.length > 0 && (compact || sortConfigs.length === 0) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
-              <Plus className="icon-xs mr-1 text-module-workflows" />
-              Add Sort
+            <Button variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "h-7 px-2" : undefined}>
+              {compact ? <ArrowUpDown className="h-3.5 w-3.5 mr-1 text-module-workflows" /> : <Plus className="icon-xs mr-1 text-module-workflows" />}
+              {compact ? (sortConfigs.length ? `Sort (${sortConfigs.length})` : 'Sort') : 'Add Sort'}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>

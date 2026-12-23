@@ -59,6 +59,47 @@ export function useReports() {
     return data;
   };
 
+  const placeReportOnDefaultDashboard = async (reportId: string) => {
+    if (!userProfile?.organization_id || !currentProject) return;
+
+    const { data: existingDefault, error: findError } = await supabase
+      .from('dashboards')
+      .select('id')
+      .eq('project_id', currentProject.id)
+      .eq('name', 'Default Dashboard')
+      .maybeSingle();
+    if (findError) throw findError;
+
+    let dashboardId = existingDefault?.id as string | undefined;
+    if (!dashboardId) {
+      const { data: created, error: createError } = await supabase
+        .from('dashboards')
+        .insert({
+          name: 'Default Dashboard',
+          description: 'Auto-created dashboard for form default reports',
+          project_id: currentProject.id,
+          organization_id: userProfile.organization_id,
+          created_by: String(userProfile.id),
+        })
+        .select('id')
+        .single();
+      if (createError) throw createError;
+      dashboardId = created?.id;
+    }
+
+    if (!dashboardId) return;
+
+    const { error: updateError } = await supabase
+      .from('reports')
+      .update({ dashboard_id: dashboardId })
+      .eq('id', reportId);
+    if (updateError) throw updateError;
+
+    await queryClient.invalidateQueries({ queryKey: ['reports'] });
+    await queryClient.invalidateQueries({ queryKey: ['dashboards'] });
+    await queryClient.invalidateQueries({ queryKey: ['form-workspace-reports'] });
+  };
+
   const updateReport = async (reportId: string, updates: { name?: string; description?: string }) => {
     const { data, error } = await supabase
       .from('reports')
@@ -271,6 +312,7 @@ export function useReports() {
     forms,
     refetchReports,
     createReport,
+    placeReportOnDefaultDashboard,
     updateReport,
     deleteReport,
     loadReports,

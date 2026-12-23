@@ -45,12 +45,22 @@ interface MetricCardProps {
   isEditing?: boolean;
   onConfigChange?: (config: MetricCardConfig) => void;
   onEdit?: () => void;
+  variant?: 'default' | 'kpi';
+  kpiTone?: number;
 }
 
 // Numeric field types that support aggregation functions (sum, avg, min, max)
 const NUMERIC_FIELD_TYPES = ['number', 'currency', 'rating', 'star-rating', 'slider'];
 
-export function MetricCard({ config, isEditing, onConfigChange, onEdit }: MetricCardProps) {
+const KPI_TONES = [
+  { wrap: 'bg-blue-50 text-blue-600', },
+  { wrap: 'bg-rose-50 text-rose-600', },
+  { wrap: 'bg-emerald-50 text-emerald-600', },
+  { wrap: 'bg-amber-50 text-amber-600', },
+  { wrap: 'bg-sky-50 text-sky-600', },
+];
+
+export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant = 'default', kpiTone = 0 }: MetricCardProps) {
   const [metricValue, setMetricValue] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [formFields, setFormFields] = useState<FormFieldData[]>([]);
@@ -228,17 +238,17 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit }: Metric
   const getIcon = () => {
     switch (config.aggregation) {
       case 'count':
-        return <Users className="icon-md mr-2" />;
+        return <Users className="icon-md" />;
       case 'sum':
-        return <DollarSign className="icon-md mr-2" />;
+        return <DollarSign className="icon-md" />;
       case 'avg':
-        return <BarChart3 className="icon-md mr-2" />;
+        return <BarChart3 className="icon-md" />;
       case 'min':
-        return <TrendingDown className="icon-md mr-2" />;
+        return <TrendingDown className="icon-md" />;
       case 'max':
-        return <TrendingUp className="icon-md mr-2" />;
+        return <TrendingUp className="icon-md" />;
       default:
-        return <Target className="icon-md mr-2" />;
+        return <Target className="icon-md" />;
     }
   };
 
@@ -317,8 +327,33 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit }: Metric
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-32 bg-white rounded-lg border border-slate-200">
-        <div className="text-slate-500">Loading metric data...</div>
+      <div className={variant === 'kpi'
+        ? "flex items-center gap-3 rounded-2xl border border-border/60 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[88px]"
+        : "flex items-center justify-center h-32 bg-white rounded-lg border border-slate-200"}>
+        <div className="text-slate-500 text-sm">Loading…</div>
+      </div>
+    );
+  }
+
+  if (variant === 'kpi') {
+    const tone = KPI_TONES[Math.abs(kpiTone) % KPI_TONES.length];
+    return (
+      <div className="rounded-2xl border border-border/60 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex items-start gap-3 min-h-[88px]">
+        <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${tone.wrap}`}>
+          {getIcon()}
+        </div>
+        <div className="min-w-0">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
+            {config.title || 'Metric'}
+          </div>
+          <div className="text-[26px] leading-none font-bold text-foreground mt-1 tabular-nums">
+            {metricValue.toLocaleString()}
+          </div>
+          <div className="text-[11px] text-emerald-600 mt-1.5 flex items-center gap-1">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Live
+          </div>
+        </div>
       </div>
     );
   }
@@ -336,7 +371,7 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit }: Metric
         </Button>
       )}
       <CardHeader>
-        <CardTitle className="flex items-center text-slate-900">
+        <CardTitle className="flex items-center gap-2 text-slate-900">
           {getIcon()}
           {config.title || 'Metric'}
         </CardTitle>

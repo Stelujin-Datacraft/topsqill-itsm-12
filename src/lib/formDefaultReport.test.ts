@@ -1,0 +1,49 @@
+/**
+ * Run: npx tsx --tsconfig tsconfig.app.json src/lib/formDefaultReport.test.ts
+ */
+import assert from 'node:assert/strict';
+import {
+  isFormDefaultTableConfig,
+  listFormSavedReports,
+  pickFormDefaultReport,
+  withFormRecordsConfig,
+} from '@/lib/formDefaultReport';
+
+assert.equal(isFormDefaultTableConfig({ formId: 'f-1', isFormDefault: true }, 'f-1'), true);
+assert.equal(isFormDefaultTableConfig({ form_id: 'f-1', is_form_default: true }, 'f-1'), true);
+assert.equal(isFormDefaultTableConfig({ formId: 'f-1', isFormDefault: true }, 'f-2'), false);
+assert.equal(isFormDefaultTableConfig({ formId: 'f-1' }, 'f-1'), false);
+
+const marked = withFormRecordsConfig({ title: 'Records' }, 'f-9', true);
+assert.equal(marked.formId, 'f-9');
+assert.equal(marked.isFormDefault, true);
+assert.equal(marked.fromRecordsPage, true);
+
+const userSave = withFormRecordsConfig({ title: 'Mine' }, 'f-9', false);
+assert.equal(userSave.isFormDefault, false);
+
+const reports = [
+  { id: 'user-old', name: 'My view', created_by: 'u-1', updated_at: '2026-01-01T00:00:00Z' },
+  { id: 'flagged', name: 'Admin default', created_by: 'admin', updated_at: '2026-02-01T00:00:00Z' },
+  { id: 'user-new', name: 'Later view', created_by: 'u-1', updated_at: '2026-04-01T00:00:00Z' },
+  { id: 'other-form', name: 'Other form', created_by: 'u-1', updated_at: '2026-05-01T00:00:00Z' },
+];
+const components = {
+  'user-old': [{ type: 'table', config: { formId: 'f-1', fromRecordsPage: true } }],
+  flagged: [{ type: 'table', config: { formId: 'f-1', isFormDefault: true, fromRecordsPage: true } }],
+  'user-new': [{ type: 'table', config: { formId: 'f-1', fromRecordsPage: true } }],
+  'other-form': [{ type: 'table', config: { formId: 'f-2', fromRecordsPage: true } }],
+};
+
+assert.equal(pickFormDefaultReport(reports, components, 'f-1')?.id, 'flagged');
+assert.equal(pickFormDefaultReport(reports, components, 'f-1', 'user-new')?.id, 'user-new');
+assert.equal(
+  pickFormDefaultReport([reports[0], reports[2]], components, 'f-1'),
+  null,
+  'user-saved reports are not the form default',
+);
+
+const listed = listFormSavedReports(reports, components, 'f-1', 'u-1').map((row) => row.id);
+assert.deepEqual(listed, ['user-new', 'user-old', 'flagged']);
+
+console.log('formDefaultReport tests passed');

@@ -10,6 +10,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
+import { StatusValueBadge } from './StatusValueBadge';
 
 interface FormDataCellProps {
   value: any;
@@ -613,37 +614,19 @@ const ensureOptionsArray = (opts: any): any[] => {
   // }
 
   // Handle select / radio fields
-if (['select', 'radio'].includes(fieldType)) {
+if (['select', 'radio', 'dynamic-dropdown'].includes(fieldType)) {
   const options = ensureOptionsArray(field.options);
-  const selectedOption = options.find((opt: any) => opt.value === value);
+  const selectedOption = options.find((opt: any) => opt.value === value)
+    || options.find((opt: any) => opt.label === value)
+    || options.find((opt: any) => String(opt.value).toLowerCase() === String(value).toLowerCase());
 
   if (selectedOption) {
     return (
-      <Badge
-        variant="secondary"
-        className="text-xs bg-secondary/80 text-secondary-foreground font-medium flex items-center gap-2 px-2 py-1"
-      >
-        {/* Image */}
-        {selectedOption.image && (
-          <img
-            src={selectedOption.image}
-            alt={selectedOption.label || 'Option image'}
-            className="icon-lg object-cover rounded border border-border"
-            onError={(e) => (e.currentTarget.style.display = 'none')}
-          />
-        )}
-
-        {/* Label or Value */}
-        <span>{selectedOption.label || selectedOption.value}</span>
-
-        {/* Color fallback */}
-        {!selectedOption.image && !selectedOption.label && selectedOption.color && (
-          <div
-            className="icon-xs rounded-full border border-gray-300 flex-shrink-0"
-            style={{ backgroundColor: selectedOption.color }}
-          />
-        )}
-      </Badge>
+      <StatusValueBadge
+        label={selectedOption.label || selectedOption.value || String(value)}
+        color={selectedOption.color}
+        image={selectedOption.image}
+      />
     );
   }
 
@@ -657,11 +640,7 @@ if (['select', 'radio'].includes(fieldType)) {
           : ((value as any).label || (value as any).value || (value as any).name || JSON.stringify(value)))
         : String(value);
 
-  return (
-    <Badge variant="secondary" className="text-xs bg-secondary/80 text-secondary-foreground font-medium">
-      {display || 'N/A'}
-    </Badge>
-  );
+  return <StatusValueBadge label={display || 'N/A'} />;
 }
 
   
@@ -706,17 +685,12 @@ if (fieldType === 'checkbox') {
             const selectedOption = options.find((opt: any) => opt.value === item);
             const displayValue = selectedOption?.label || item;
             return (
-              <Badge key={index} variant="secondary" className="text-xs bg-primary/10 text-primary border-primary/30 flex items-center gap-2 px-2 py-1">
-                {selectedOption?.image && (
-                  <img
-                    src={selectedOption.image}
-                    alt={displayValue || 'Option image'}
-                    className="icon-lg object-cover rounded border border-border"
-                    onError={(e) => (e.currentTarget.style.display = 'none')}
-                  />
-                )}
-                <span>{displayValue}</span>
-              </Badge>
+              <StatusValueBadge
+                key={index}
+                label={String(displayValue)}
+                color={selectedOption?.color}
+                image={selectedOption?.image}
+              />
             );
           })}
         </div>
@@ -731,9 +705,11 @@ if (fieldType === 'checkbox') {
             const selectedOption = options.find((opt: any) => opt.value === item);
             const displayValue = selectedOption?.label || item;
             return (
-              <Badge key={index} variant="secondary" className="text-xs bg-primary/10 text-primary border-primary/30">
-                {displayValue}
-              </Badge>
+              <StatusValueBadge
+                key={index}
+                label={String(displayValue)}
+                color={selectedOption?.color}
+              />
             );
           })}
         </div>

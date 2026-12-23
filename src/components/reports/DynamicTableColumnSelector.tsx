@@ -14,17 +14,18 @@ interface ColumnSelectorProps {
   formFields: FormField[];
   selectedColumns: string[];
   onColumnToggle: (fieldId: string) => void;
+  compact?: boolean;
 }
 
-export function DynamicTableColumnSelector({ formFields, selectedColumns, onColumnToggle }: ColumnSelectorProps) {
+export function DynamicTableColumnSelector({ formFields, selectedColumns, onColumnToggle, compact }: ColumnSelectorProps) {
   // Since unwanted fields are already filtered out at the query level,
   // all formFields passed here are selectable
   const selectableFields = formFields;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Columns3 className="icon-md mr-2 text-module-reports" />
+        <Button variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "h-7 px-2" : undefined}>
+          <Columns3 className={`${compact ? 'h-3.5 w-3.5 mr-1' : 'icon-md mr-2'} text-module-reports`} />
           Columns ({selectedColumns.length})
         </Button>
       </DropdownMenuTrigger>

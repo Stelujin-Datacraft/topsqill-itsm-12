@@ -1,19 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FileText, BarChart3, Save, Maximize2, Minimize2 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
+import { FileText, Save } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { PageBackButton } from '@/components/PageBackButton';
+import { useAuth } from '@/contexts/AuthContext';
 import { useForm } from '@/contexts/FormContext';
-import { useFormSubmissionData } from '@/hooks/useFormSubmissionData';
 import { useFormSubmissionAccess } from '@/hooks/useFormSubmissionAccess';
 import { useAccessibleForms } from '@/hooks/useAccessibleForms';
+import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
+import { useFormWorkspaceReports } from '@/hooks/useFormWorkspaceReports';
 import { DynamicTable } from '@/components/reports/DynamicTable';
 import { ReportSaveDialog } from '@/components/ReportSaveDialog';
+import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
+import { FormSavedReportsMenu } from '@/components/submissions/FormSavedReportsMenu';
+import { FormRecordsDashboard } from '@/components/submissions/FormRecordsDashboard';
+import { FormWorkspaceCharts } from '@/components/submissions/FormWorkspaceCharts';
 import DashboardLayout from '@/components/DashboardLayout';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
+import { toast } from 'sonner';
+
 export default function FormSubmissionsTable() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -22,47 +30,109 @@ export default function FormSubmissionsTable() {
   const [selectedFormId, setSelectedFormId] = useState(initialFormId);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const {
-    forms
-  } = useForm();
-  const {
-    accessibleForms
-  } = useAccessibleForms();
-  const {
-    submissions,
-    loading
-  } = useFormSubmissionData(selectedFormId);
-  const {
-    canViewSubmissions,
-    canExportData
-  } = useFormSubmissionAccess(selectedFormId);
-  const selectedForm = forms.find(f => f.id === selectedFormId);
+  const [selectedReportIds, setSelectedReportIds] = useState<string[]>([]);
+  const [savingReports, setSavingReports] = useState(false);
 
-  // Update URL when form selection changes
+  const { userProfile } = useAuth();
+  const { forms, updateForm } = useForm();
+  const { accessibleForms } = useAccessibleForms();
+  const { canViewSubmissions } = useFormSubmissionAccess(selectedFormId);
+  const { isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const canSelectReports = isOrgAdmin || isProjectAdmin;
+  const selectedForm = forms.find(f => f.id === selectedFormId);
+  const preferredDefaultReportId = selectedForm?.shareSettings?.submissionsDefaultReportId;
+  const { reports, linkedReports, defaultReport, savedReports, componentsByReport } = useFormWorkspaceReports(
+    selectedFormId || undefined,
+    preferredDefaultReportId,
+    userProfile?.id,
+  );
+
+  const savedReportIds = selectedForm?.shareSettings?.submissionsViewReportIds || [];
+
+  useEffect(() => {
+    setSelectedReportIds(selectedForm?.shareSettings?.submissionsViewReportIds || []);
+  }, [selectedFormId, selectedForm?.shareSettings?.submissionsViewReportIds]);
+
   useEffect(() => {
     if (selectedFormId) {
       const newParams = new URLSearchParams(searchParams);
       newParams.set('formId', selectedFormId);
       navigate(`/form-submissions?${newParams.toString()}`, {
-        replace: true
+        replace: true,
       });
     }
   }, [selectedFormId, navigate, searchParams]);
+
+  const reportsDirty = useMemo(() => {
+    const a = [...selectedReportIds].sort().join(',');
+    const b = [...savedReportIds].sort().join(',');
+    return a !== b;
+  }, [selectedReportIds, savedReportIds]);
+
+  const savedTableConfig = useMemo(() => {
+    if (!defaultReport) return null;
+    const table = (componentsByReport[defaultReport.id] || []).find(
+      (component) => component.type === 'table' || component.type === 'dynamic-table',
+    );
+    return (table?.config || null) as { selectedColumns?: string[] } | null;
+  }, [defaultReport, componentsByReport]);
+
   const tableConfig = {
     title: selectedForm ? `${selectedForm.name} Submissions` : 'Form Submissions',
     formId: selectedFormId,
-    selectedColumns: selectedForm?.fields.map(f => f.id) || [],
+    selectedColumns:
+      savedTableConfig?.selectedColumns && savedTableConfig.selectedColumns.length > 0
+        ? savedTableConfig.selectedColumns
+        : selectedForm?.fields.map(f => f.id) || [],
     showMetadata: true,
     enableFiltering: true,
     enableSorting: true,
     enableSearch: true,
-    highlightSubmissionRef: submissionRef
+    highlightSubmissionRef: submissionRef,
   };
+
   const handleBack = () => {
     navigate(-1);
   };
+
+  const handleSaveReports = async () => {
+    if (!selectedForm || !canSelectReports) return;
+    setSavingReports(true);
+    try {
+      await updateForm(selectedForm.id, {
+        shareSettings: {
+          ...selectedForm.shareSettings,
+          submissionsViewReportIds: selectedReportIds,
+        },
+      });
+      toast.success('Workspace reports saved for this form');
+    } catch {
+      toast.error('Could not save report selection');
+    } finally {
+      setSavingReports(false);
+    }
+  };
+
+  const handleReportSaved = async (report: { id: string; name: string; isDefault: boolean }) => {
+    if (!report.isDefault || !selectedForm || !canSelectReports) return;
+    const nextIds = Array.from(new Set([report.id, ...selectedReportIds]));
+    setSelectedReportIds(nextIds);
+    try {
+      await updateForm(selectedForm.id, {
+        shareSettings: {
+          ...selectedForm.shareSettings,
+          submissionsDefaultReportId: report.id,
+          submissionsViewReportIds: nextIds,
+        },
+      });
+    } catch {
+      toast.error('Default report was saved, but it could not be pinned on this form');
+    }
+  };
+
   if (!canViewSubmissions && selectedFormId) {
-    return <DashboardLayout title="Form Submissions" back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}>
+    return (
+      <DashboardLayout title="Form Submissions" back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}>
         <div className="flex items-center justify-center h-full">
           <Card className="w-full max-w-md">
             <CardHeader>
@@ -80,97 +150,151 @@ export default function FormSubmissionsTable() {
             </CardContent>
           </Card>
         </div>
-      </DashboardLayout>;
+      </DashboardLayout>
+    );
   }
-  const headerActions = selectedFormId ? (
-    <Button variant="outline" size="sm" onClick={() => setShowSaveDialog(true)}>
-      <Save className="icon-md mr-1 text-module-workflows" />
-      Save as Report
-    </Button>
-  ) : undefined;
+
+  const formAndReports = (
+    <>
+      <Select value={selectedFormId} onValueChange={setSelectedFormId}>
+        <SelectTrigger className="w-[9.5rem] h-8 text-sm" aria-label="Select Forms">
+          <span className="truncate">Select Forms</span>
+        </SelectTrigger>
+        <SelectContent>
+          {accessibleForms.map(form => (
+            <SelectItem key={form.id} value={form.id}>
+              <span>{form.name}</span>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {canSelectReports ? (
+        <FormReportsPicker
+          reports={reports}
+          selectedIds={selectedReportIds}
+          onChange={setSelectedReportIds}
+          defaultReportId={defaultReport?.id}
+        />
+      ) : null}
+      {selectedFormId && (
+        <FormSavedReportsMenu
+          reports={savedReports}
+          defaultReportId={defaultReport?.id}
+          currentUserId={userProfile?.id}
+          onOpen={(reportId) => navigate(`/report-view/${reportId}`)}
+        />
+      )}
+    </>
+  );
+
+  const headerActions = (
+    <>
+      {formAndReports}
+      {selectedFormId && (
+        <>
+          <Button variant="default" size="sm" onClick={() => navigate(`/form/${selectedFormId}`)}>
+            <FileText className="icon-md mr-1" />
+            Create Record
+          </Button>
+          {canSelectReports && (
+            <Button
+              variant={reportsDirty ? 'default' : 'outline'}
+              size="sm"
+              onClick={handleSaveReports}
+              disabled={!reportsDirty || savingReports}
+            >
+              <Save className="icon-md mr-1" />
+              {savingReports ? 'Saving…' : 'Save'}
+            </Button>
+          )}
+          <Button variant="outline" size="sm" onClick={() => setShowSaveDialog(true)}>
+            <Save className="icon-md mr-1 text-module-workflows" />
+            Save as Report
+          </Button>
+        </>
+      )}
+    </>
+  );
 
   return (
     <DashboardLayout
       title="Form Submissions"
       actions={headerActions}
       back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}
+      contentClassName="p-3 sm:p-3 lg:p-3 overflow-hidden"
     >
-      <div className="space-y-2 h-full flex flex-col">
-        {/* Compact Single-Row Toolbar */}
-        <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-md border bg-card">
-          {/* Left: Form Selector */}
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">Form:</span>
-            <Select value={selectedFormId} onValueChange={setSelectedFormId}>
-              <SelectTrigger className="w-72 h-8 text-sm">
-                <SelectValue placeholder="Choose a form to view submissions" />
-              </SelectTrigger>
-              <SelectContent>
-                {accessibleForms.map(form => (
-                  <SelectItem key={form.id} value={form.id}>
-                    <span>{form.name}</span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Right: Action Buttons */}
-          <div className="flex items-center gap-1.5">
-            {selectedFormId && (
-              <>
-                <Button variant="default" size="sm" onClick={() => navigate(`/form/${selectedFormId}`)}>
-                  <FileText className="icon-md mr-1" />
-                  Create Record
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsExpanded(v => !v)}
-                  title={isExpanded ? 'Normal View' : 'Expand View'}
-                  className="px-2"
-                >
-                  {isExpanded ? <Minimize2 className="icon-md text-module-workflows" /> : <Maximize2 className="icon-md text-module-workflows" />}
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Data Table */}
+      <div className="h-full min-h-0 flex flex-col">
         {selectedFormId ? (
-          <Card className="flex-1 min-h-0 overflow-hidden">
-            <CardContent className="p-0 h-full">
-              <div className="h-full">
+          <ResizablePanelGroup direction="vertical" autoSaveId="form-submissions-workspace" className="h-full min-h-0">
+            <ResizablePanel defaultSize={34} minSize={12} maxSize={70} collapsible>
+              <div className="h-full overflow-y-auto space-y-3 pr-0.5">
+                {defaultReport && (
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary" className="shrink-0">Default</Badge>
+                        <p className="text-sm font-medium truncate">{defaultReport.name}</p>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Admin default for this form. Other saved reports are in Saved reports.
+                      </p>
+                    </div>
+                    <Button variant="outline" size="sm" className="shrink-0 h-7" onClick={() => navigate(`/report-view/${defaultReport.id}`)}>
+                      Open
+                    </Button>
+                  </div>
+                )}
+                <FormRecordsDashboard
+                  formId={selectedFormId}
+                  formName={selectedForm?.name}
+                  fields={selectedForm?.fields || []}
+                />
+                <FormWorkspaceCharts
+                  reports={reports}
+                  linkedReports={linkedReports}
+                  selectedIds={selectedReportIds}
+                  defaultReportId={defaultReport?.id}
+                  componentsByReport={componentsByReport}
+                  formName={selectedForm?.name}
+                />
+              </div>
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={66} minSize={28}>
+              <div className="h-full min-h-0 pt-2">
                 <DynamicTable
                   config={tableConfig}
                   isExpanded={isExpanded}
                   onExpandChange={setIsExpanded}
-                  hideHeaderActions={true}
+                  compactChrome
+                  fillHeight
+                  hideCreateButton
                 />
               </div>
-            </CardContent>
-          </Card>
+            </ResizablePanel>
+          </ResizablePanelGroup>
         ) : (
           <Card className="flex-1">
             <CardContent className="flex items-center justify-center h-full py-12">
               <div className="text-center text-muted-foreground">
                 <FileText className="h-16 w-16 mx-auto mb-4 opacity-50" />
                 <h3 className="text-lg font-semibold mb-2">No Form Selected</h3>
-                <p>Select a form to view its submission data</p>
-                <p className="text-sm">Choose from the dropdown above to get started</p>
+                <p>Use Select Forms in the header to view submission data</p>
               </div>
             </CardContent>
           </Card>
         )}
       </div>
 
-      {/* Save Report Dialog */}
       <ReportSaveDialog
         isOpen={showSaveDialog}
         onOpenChange={setShowSaveDialog}
         tableConfig={tableConfig}
+        formId={selectedFormId}
         formName={selectedForm?.name || ''}
+        canSetDefault={canSelectReports}
+        existingDefault={defaultReport}
+        onSaved={handleReportSaved}
       />
     </DashboardLayout>
   );

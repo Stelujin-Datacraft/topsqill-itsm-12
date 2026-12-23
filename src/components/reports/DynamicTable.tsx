@@ -58,6 +58,7 @@ import { PolicyGeneratorDialog } from './PolicyGeneratorDialog';
 import { RecordLinkageMap } from './RecordLinkageMap';
 import { toast } from 'sonner';
 import { AIQueryInput } from './AIQueryInput';
+import { ColumnValueFilter, formatFilterCell } from './ColumnValueFilter';
 interface TableConfig {
   title: string;
   formId: string;
@@ -74,13 +75,46 @@ interface DynamicTableProps {
   isExpanded?: boolean;
   onExpandChange?: (expanded: boolean) => void;
   hideHeaderActions?: boolean;
+  compactChrome?: boolean;
+  fillHeight?: boolean;
+  toolbarStart?: React.ReactNode;
+  hideCreateButton?: boolean;
 }
+
+function DynamicTableScrollFrame({ compact, children }: { compact?: boolean; children: React.ReactNode }) {
+  if (compact) {
+    return (
+      <div className="records-table-scroll flex-1 min-h-0 border rounded-md bg-background">
+        {children}
+      </div>
+    );
+  }
+  return (
+    <div className="flex-1 min-h-0 border rounded-md overflow-x-auto">
+      <div className="h-full w-full overflow-y-auto">{children}</div>
+    </div>
+  );
+}
+
+function getColumnFilterValue(row: any, fieldId: string): string {
+  if (fieldId === '__ref') return formatFilterCell(row.submission_ref_id || row.id);
+  if (fieldId === '__user') return formatFilterCell(row.submitted_by_email || row.submitted_by);
+  if (fieldId === '__submitted') {
+    return row.submitted_at ? new Date(row.submitted_at).toLocaleDateString() : formatFilterCell('');
+  }
+  return formatFilterCell(row.submission_data?.[fieldId]);
+}
+
 export function DynamicTable({
   config,
   onEdit,
   isExpanded: isExpandedProp,
   onExpandChange,
-  hideHeaderActions
+  hideHeaderActions,
+  compactChrome,
+  fillHeight,
+  toolbarStart,
+  hideCreateButton,
 }: DynamicTableProps) {
   // All state hooks first
   const [data, setData] = useState<any[]>([]);
@@ -91,6 +125,7 @@ export function DynamicTable({
   const debouncedSearchTerm = useDebounce(searchTerm, 250);
   const [sortConfigs, setSortConfigs] = useState<SortConfig[]>([]);
   const [columnFilters, setColumnFilters] = useState<Record<string, string>>({});
+  const [columnValueFilters, setColumnValueFilters] = useState<Record<string, string[]>>({});
   const [complexFilters, setComplexFilters] = useState<FilterGroup[]>([]);
   const [appliedFilters, setAppliedFilters] = useState<FilterGroup[]>([]);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
@@ -215,6 +250,26 @@ export function DynamicTable({
     return fields;
   }, [formFields, selectedColumns, config.selectedColumns, hasUserInteractedWithColumns, columnOrder]);
 
+  const uniqueValuesByColumn = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    const collect = (key: string, value: string) => {
+      if (!map[key]) map[key] = [];
+      if (!map[key].includes(value)) map[key].push(value);
+    };
+    for (const row of applyAccessFilter(data)) {
+      collect('__ref', getColumnFilterValue(row, '__ref'));
+      collect('__user', getColumnFilterValue(row, '__user'));
+      collect('__submitted', getColumnFilterValue(row, '__submitted'));
+      for (const field of displayFields) {
+        collect(field.id, getColumnFilterValue(row, field.id));
+      }
+    }
+    for (const key of Object.keys(map)) {
+      map[key].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+    }
+    return map;
+  }, [data, displayFields, applyAccessFilter]);
+
    const filteredAndSortedData = useMemo(() => {
     console.log('🔍 Filtering data - Input count:', data.length);
     console.log('🔍 Search term:', searchTerm);
@@ -259,6 +314,11 @@ export function DynamicTable({
           });
           console.log('🔍 After column filter:', beforeFilter, '->', filtered.length);
         }
+      });
+      Object.entries(columnValueFilters).forEach(([fieldId, selected]) => {
+        if (!selected || selected.length === 0) return;
+        const allowed = new Set(selected);
+        filtered = filtered.filter((row) => allowed.has(getColumnFilterValue(row, fieldId)));
       });
     }
 
@@ -484,7 +544,7 @@ export function DynamicTable({
 
     console.log('✅ Final filtered count:', filtered.length);
     return filtered;
-  }, [data, debouncedSearchTerm, columnFilters, appliedFilters, sortConfigs, displayFields, config, evaluateCondition, applyAccessFilter, aiQueryFilters, aiQuerySort]);
+  }, [data, debouncedSearchTerm, columnFilters, columnValueFilters, appliedFilters, sortConfigs, displayFields, config, evaluateCondition, applyAccessFilter, aiQueryFilters, aiQuerySort]);
   const paginatedData = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
@@ -998,6 +1058,14 @@ export function DynamicTable({
       [fieldId]: value
     }));
   };
+  const handleColumnValueFilter = (fieldId: string, values: string[]) => {
+    setColumnValueFilters((prev) => {
+      const next = { ...prev };
+      if (!values.length) delete next[fieldId];
+      else next[fieldId] = values;
+      return next;
+    });
+  };
   const handleColumnToggle = (fieldId: string) => {
     setHasUserInteractedWithColumns(true);
     setSelectedColumns(prev => {
@@ -1047,20 +1115,26 @@ export function DynamicTable({
         </CardContent>
       </Card>;
   }
-  const containerClasses = isExpanded ? "fixed inset-0 z-50 bg-background p-4 space-y-6" : "space-y-6";
+  const containerClasses = isExpanded
+    ? (compactChrome || fillHeight
+      ? "fixed inset-0 z-50 bg-background p-4 flex flex-col min-h-0"
+      : "fixed inset-0 z-50 bg-background p-4 space-y-6")
+    : fillHeight
+      ? "h-full min-h-0 flex flex-col"
+      : "space-y-6";
   return <div className={containerClasses} data-dynamic-table="main">
       {/* Analytics Section */}
       {/* {!isExpanded && <SubmissionAnalytics data={data} />} */}
       
       <Card
-        className="h-full flex flex-col overflow-hidden"
-        style={{
+        className={compactChrome || fillHeight ? "h-full min-h-0 w-full flex flex-col overflow-hidden" : "h-full flex flex-col overflow-hidden"}
+        style={fillHeight || compactChrome ? undefined : {
           width: isExpanded ? '100vw' : 'calc(100vw - 280px)',
         }}
       >
-        <CardHeader className={hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
-          {/* Row 1: Title + Primary Actions */}
-          {hideHeaderActions ? (
+        <CardHeader className={compactChrome ? "py-2 px-3 space-y-0 shrink-0" : hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
+          {/* Row 1: Title + Primary Actions — skipped in compact chrome (merged into toolbar) */}
+          {!compactChrome && (hideHeaderActions ? (
             <div className="flex items-center gap-2">
               <CardTitle className="text-sm font-semibold truncate">{config.title}</CardTitle>
               <span className="text-xs text-muted-foreground whitespace-nowrap">
@@ -1094,14 +1168,18 @@ export function DynamicTable({
                 </Button>
               </div>
             </div>
-          )}
+          ))}
 
           {/* Professional Toolbar — grouped & labeled */}
-          <div className="flex items-center justify-between gap-3 border-t border-b py-2 flex-wrap">
-            <div className="flex items-center gap-2 flex-wrap">
+          <div className={compactChrome
+            ? "flex items-center gap-2 min-w-0"
+            : "flex items-center justify-between gap-3 border-t border-b py-2 flex-wrap"}>
+            <div className={compactChrome ? "flex items-center gap-2 flex-nowrap flex-1 min-w-0 overflow-x-auto [scrollbar-width:thin]" : "contents"}>
+            {toolbarStart}
+            <div className={compactChrome ? "flex items-center gap-2 shrink-0" : "flex items-center gap-2 flex-wrap min-w-0"}>
               {/* Group: Columns */}
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Columns</span>
+              <div className="flex items-center gap-1 shrink-0">
+                {!compactChrome && <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Columns</span>}
                 <div className="flex items-center gap-1 rounded-md border bg-muted/30 p-0.5">
                   <Button
                     variant="ghost"
@@ -1115,13 +1193,13 @@ export function DynamicTable({
                     Reorder
                   </Button>
                   <div className="w-px h-4 bg-border" />
-                  <DynamicTableColumnSelector formFields={formFields} selectedColumns={selectedColumns} onColumnToggle={handleColumnToggle} />
+                  <DynamicTableColumnSelector formFields={formFields} selectedColumns={selectedColumns} onColumnToggle={handleColumnToggle} compact={compactChrome} />
                 </div>
               </div>
 
               {/* Group: Data */}
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Data</span>
+              <div className="flex items-center gap-1 shrink-0">
+                {!compactChrome && <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Data</span>}
                 <div className="flex items-center gap-1 rounded-md border bg-muted/30 p-0.5">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -1192,10 +1270,10 @@ export function DynamicTable({
               </div>
 
               {/* Group: Filters & Sort */}
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Filters</span>
+              <div className="flex items-center gap-1 shrink-0">
+                {!compactChrome && <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Filters</span>}
                 <div className="flex items-center gap-1 rounded-md border bg-muted/30 p-0.5">
-                  <SavedFiltersManager formId={config.formId} onApplyFilter={setAppliedFilters} currentFilters={appliedFilters} />
+                  <SavedFiltersManager formId={config.formId} onApplyFilter={setAppliedFilters} currentFilters={appliedFilters} compact={compactChrome} />
                   {config.enableFiltering && (
                     <>
                       <div className="w-px h-4 bg-border" />
@@ -1206,6 +1284,7 @@ export function DynamicTable({
                         formId={config.formId}
                         onApplyFilters={handleApplyFilters}
                         onClearFilters={handleClearFilters}
+                        compact={compactChrome}
                       />
                     </>
                   )}
@@ -1218,6 +1297,7 @@ export function DynamicTable({
                         onAddSort={handleAddSort}
                         onRemoveSort={handleRemoveSort}
                         onToggleDirection={handleToggleDirection}
+                        compact={compactChrome}
                       />
                     </>
                   )}
@@ -1225,9 +1305,24 @@ export function DynamicTable({
               </div>
             </div>
 
-            {/* Right: Search + AI + Auto */}
-            <div className="flex items-center gap-2">
-              {config.enableSearch && currentForm && (
+            {/* Compact: AI stays with the scrolling controls */}
+            {compactChrome && config.enableSearch && currentForm && (
+              <AIQueryInput
+                formFields={currentForm.fields}
+                compact
+                onApplyQuery={(result) => {
+                  setAiQueryFilters(result.filters);
+                  setAiQuerySort({ field: result.sortBy, order: result.sortOrder });
+                }}
+                onClearQuery={() => {
+                  setAiQueryFilters([]);
+                  setAiQuerySort({ field: null, order: 'asc' });
+                }}
+              />
+            )}
+            </div>
+            <div className={compactChrome ? "flex items-center gap-2 shrink-0" : "flex items-center gap-2 flex-wrap ml-auto shrink-0"}>
+              {!compactChrome && config.enableSearch && currentForm && (
                 <AIQueryInput
                   formFields={currentForm.fields}
                   onApplyQuery={(result) => {
@@ -1240,12 +1335,11 @@ export function DynamicTable({
                   }}
                 />
               )}
-
               {config.enableSearch && (
-                <div className="relative w-64">
+                <div className={compactChrome ? "relative w-32 min-w-[7.5rem]" : "relative w-64"}>
                   <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                   <Input
-                    placeholder="Search records..."
+                    placeholder={compactChrome ? "Search..." : "Search records..."}
                     value={searchTerm}
                     onChange={e => setSearchTerm(e.target.value)}
                     className="pl-8 pr-8 h-8 text-xs"
@@ -1261,16 +1355,33 @@ export function DynamicTable({
                 </div>
               )}
 
-              <div className="flex items-center space-x-1 bg-muted/30 rounded-md border px-2 py-1 h-8">
+              <div className={`flex items-center space-x-1 bg-muted/30 rounded-md border ${compactChrome ? 'px-1.5 py-1 h-7' : 'px-2 py-1 h-8'}`} title="Auto refresh">
                 <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
-                <span className="text-xs text-muted-foreground">Auto</span>
-                <Button variant="ghost" size="sm" onClick={loadData} className="icon-lg p-0">
+                {!compactChrome && <span className="text-xs text-muted-foreground">Auto</span>}
+                <Button variant="ghost" size="sm" onClick={loadData} className="icon-lg p-0" aria-label="Refresh">
                   <svg className="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                   </svg>
                 </Button>
               </div>
+              {compactChrome && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-7 px-2"
+                  onClick={() => setIsExpanded(!isExpanded)}
+                  title={isExpanded ? 'Normal View' : 'Expand View'}
+                >
+                  {isExpanded ? <Minimize2 className="icon-md" /> : <Maximize2 className="icon-md" />}
+                </Button>
+              )}
             </div>
+            {compactChrome && !hideCreateButton && (
+              <Button variant="default" size="sm" className="h-8 shrink-0" onClick={() => navigate(`/form/${config.formId}`)}>
+                <FileText className="icon-md mr-1" />
+                Create Record
+              </Button>
+            )}
           </div>
 
           {/* Applied Filters Badges */}
@@ -1300,10 +1411,10 @@ export function DynamicTable({
           )}
         </CardHeader>
       
-        <CardContent className="p-0 flex flex-col h-full bg-muted/30">
+        <CardContent className={compactChrome || fillHeight ? "p-0 flex flex-col flex-1 min-h-0 bg-muted/30" : "p-0 flex flex-col h-full bg-muted/30"}>
           <div className={`${isExpanded ? 'h-[85vh]' : 'flex-1 min-h-0'} flex flex-col`}>
-            <div className="flex flex-col h-full space-y-2 p-2">
-              {/* Compact Page Size Selector */}
+            <div className={compactChrome ? "flex flex-col h-full min-h-0 p-2 pt-1" : "flex flex-col h-full space-y-2 p-2"}>
+              {!compactChrome && (
               <div className="flex items-center justify-between px-2">
                 <div className="flex items-center space-x-1">
                   <span className="text-xs text-muted-foreground">Show:</span>
@@ -1320,10 +1431,13 @@ export function DynamicTable({
                   </Select>
                 </div>
               </div>
+              )}
 
-<div className="flex-1 min-h-0 border rounded-md overflow-x-auto">
-  <div className="h-full w-full overflow-y-auto">
-    <Table className="min-w-full">
+    <DynamicTableScrollFrame compact={compactChrome}>
+    <Table
+      className={compactChrome ? "min-w-max" : "min-w-full"}
+      wrapperClassName={compactChrome ? "overflow-visible w-max min-w-full" : undefined}
+    >
 
                 <TableHeader className="sticky top-0 z-[5] bg-gradient-to-r from-primary/25 via-primary/15 to-primary/25 border-b-2 border-primary/50">
                  <TableRow className="border-b border-primary/40 hover:bg-transparent [&>th]:border-r [&>th]:border-primary/40 [&>th:last-child]:border-r-0">
@@ -1375,6 +1489,42 @@ export function DynamicTable({
                       </TableHead>)}
                     <TableHead className="text-xs font-semibold text-center h-9 text-foreground min-w-[110px]">Actions</TableHead>
                   </TableRow>
+                  {compactChrome && config.enableFiltering && (
+                    <TableRow className="bg-white hover:bg-white [&>th]:bg-white [&>th]:border-r [&>th]:border-border [&>th:last-child]:border-r-0">
+                      <TableHead className="p-1 h-auto normal-case font-normal" />
+                      <TableHead className="p-1 h-auto normal-case font-normal min-w-[140px]">
+                        <ColumnValueFilter
+                          values={uniqueValuesByColumn.__ref || []}
+                          selected={columnValueFilters.__ref || []}
+                          onChange={(next) => handleColumnValueFilter('__ref', next)}
+                        />
+                      </TableHead>
+                      <TableHead className="p-1 h-auto normal-case font-normal min-w-[100px]">
+                        <ColumnValueFilter
+                          values={uniqueValuesByColumn.__user || []}
+                          selected={columnValueFilters.__user || []}
+                          onChange={(next) => handleColumnValueFilter('__user', next)}
+                        />
+                      </TableHead>
+                      <TableHead className="p-1 h-auto normal-case font-normal min-w-[120px]">
+                        <ColumnValueFilter
+                          values={uniqueValuesByColumn.__submitted || []}
+                          selected={columnValueFilters.__submitted || []}
+                          onChange={(next) => handleColumnValueFilter('__submitted', next)}
+                        />
+                      </TableHead>
+                      {displayFields.map((field) => (
+                        <TableHead key={`filter-${field.id}`} className="p-1 h-auto normal-case font-normal min-w-[200px]">
+                          <ColumnValueFilter
+                            values={uniqueValuesByColumn[field.id] || []}
+                            selected={columnValueFilters[field.id] || []}
+                            onChange={(next) => handleColumnValueFilter(field.id, next)}
+                          />
+                        </TableHead>
+                      ))}
+                      <TableHead className="p-1 h-auto" />
+                    </TableRow>
+                  )}
                 </TableHeader>
                 <TableBody>
                   {paginatedData.length === 0 ? <TableRow>
@@ -1396,7 +1546,7 @@ export function DynamicTable({
                     </TableRow> : paginatedData.map((row, idx) => <TableRow
                       key={row.id} 
                       data-submission-ref={row.submission_ref_id}
-                      className={`border-b border-gray-200 transition-all duration-300 cursor-pointer ${
+                      className={`border-b border-gray-200 transition-all duration-300 cursor-pointer ${compactChrome ? '[&>td]:whitespace-nowrap ' : ''}${
                         selectedRows.has(row.id) ? 'bg-primary/10' : 
                         row.submission_ref_id === highlightedSubmissionRef ? 'bg-yellow-100 border-yellow-300' : 
                         'bg-white hover:bg-gradient-to-r hover:from-primary/5 hover:via-primary/10 hover:to-primary/5'
@@ -1480,13 +1630,30 @@ export function DynamicTable({
                     </TableRow>)}
                 </TableBody>
               </Table>
-                </div>
-              </div>
+              </DynamicTableScrollFrame>
 
               {/* Compact Pagination */}
-              <div className="flex items-center justify-between px-2 py-1 border-t bg-muted/30">
-                <div className="text-xs text-muted-foreground">
-                  {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedData.length)}-{Math.min(currentPage * pageSize, filteredAndSortedData.length)} of {filteredAndSortedData.length}
+              <div className="flex items-center justify-between px-2 py-1 border-t bg-muted/30 shrink-0">
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <span>
+                    {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedData.length)}-{Math.min(currentPage * pageSize, filteredAndSortedData.length)} of {filteredAndSortedData.length}
+                  </span>
+                  {compactChrome && (
+                    <div className="flex items-center space-x-1">
+                      <span>Show:</span>
+                      <Select value={pageSize.toString()} onValueChange={value => setPageSize(parseInt(value))}>
+                        <SelectTrigger className="w-16 h-6 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="10">10</SelectItem>
+                          <SelectItem value="25">25</SelectItem>
+                          <SelectItem value="50">50</SelectItem>
+                          <SelectItem value="100">100</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                 </div>
                 <Pagination>
                   <PaginationContent>

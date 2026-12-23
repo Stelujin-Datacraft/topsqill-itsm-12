@@ -5,6 +5,7 @@ import { useImpersonation } from '@/contexts/ImpersonationContext';
 import { useDelegation } from '@/contexts/DelegationContext';
 import { DelegationSwitcher } from './DelegationSwitcher';
 import { LayoutContext } from './ProtectedLayout';
+import { cn } from '@/lib/utils';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -13,6 +14,7 @@ interface DashboardLayoutProps {
   actions?: React.ReactNode;
   /** Rendered last in the header action row (after `actions`). */
   back?: React.ReactNode;
+  contentClassName?: string;
 }
 
 /**
@@ -26,6 +28,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   description,
   actions,
   back,
+  contentClassName,
 }) => {
   const { isImpersonating } = useImpersonation();
   const { isActingOnBehalf } = useDelegation();
@@ -56,7 +59,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           )}
         </div>
       </header>
-      <div className="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto min-h-0 flex flex-col app-shell-bg">
+      <div className={cn('flex-1 p-4 sm:p-6 lg:p-8 overflow-auto min-h-0 flex flex-col app-shell-bg', contentClassName)}>
         {children}
       </div>
     </>
