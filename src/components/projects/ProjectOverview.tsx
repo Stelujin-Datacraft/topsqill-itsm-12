@@ -9,7 +9,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
   ArrowLeft, 
-  Shield, 
   Calendar, 
   User,
   FileText,
@@ -133,13 +132,6 @@ export default function ProjectOverview() {
     return isProjectAdmin || isOrgAdmin;
   };
 
-  const handleManageAccess = () => {
-    if (project) {
-      console.log('Navigating to access management for project:', project.id);
-      navigate(`/projects/${project.id}/access`);
-    }
-  };
-
   const handleDeleteProject = async () => {
     if (!project) return;
 
@@ -203,7 +195,6 @@ export default function ProjectOverview() {
     );
   }
 
-  const hasAdminAccess = isProjectAdmin || isOrgAdmin;
   const canDelete = canDeleteProject();
 
   return (
@@ -211,12 +202,6 @@ export default function ProjectOverview() {
       title={project.name}
       actions={
         <div className="flex items-center gap-2">
-          {hasAdminAccess && (
-            <Button onClick={handleManageAccess}>
-              <Shield className="icon-md mr-2" />
-              Manage Access
-            </Button>
-          )}
           {canDelete && (
             <Button 
               variant="destructive" 
@@ -245,7 +230,6 @@ export default function ProjectOverview() {
                 <div>Project Created By: {project.created_by}</div>
                 <div>User ID: {userProfile?.id}</div>
                 <div>User Role: {userProfile?.role}</div>
-                <div>Has Admin Access: {hasAdminAccess ? 'Yes' : 'No'}</div>
                 <div>Can Delete Project: {canDelete ? 'Yes' : 'No'}</div>
               </div>
             </CardContent>
