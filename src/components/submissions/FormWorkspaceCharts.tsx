@@ -55,15 +55,24 @@ function chartDescription(component: ReportComponent, reportName: string) {
   return reportName;
 }
 
-function defaultItemLayout(id: string, index: number): Layout {
+function defaultItemLayout(id: string, index: number, total: number): Layout {
+  if (total <= 1) {
+    return { i: id, x: 0, y: 0, w: 6, h: 4, minW: 2, minH: 2 };
+  }
+  if (total === 2) {
+    return { i: id, x: (index % 2) * 5, y: 0, w: 5, h: 4, minW: 2, minH: 2 };
+  }
+  if (total === 3) {
+    return { i: id, x: index * 3, y: 0, w: 3, h: 4, minW: 2, minH: 2 };
+  }
   return {
     i: id,
     x: (index % INSIGHT_MAX_COLS) * 2,
-    y: Math.floor(index / INSIGHT_MAX_COLS) * 2,
+    y: Math.floor(index / INSIGHT_MAX_COLS) * 4,
     w: 2,
-    h: 2,
-    minW: 1,
-    minH: 1,
+    h: 4,
+    minW: 2,
+    minH: 2,
   };
 }
 
@@ -142,11 +151,11 @@ export function FormWorkspaceCharts({
           y: saved.y,
           w: saved.w,
           h: saved.h,
-          minW: 1,
-          minH: 1,
+          minW: 2,
+          minH: 2,
         };
       }
-      return defaultItemLayout(component.id, index);
+      return defaultItemLayout(component.id, index, cards.length);
     });
   }, [cards, layouts]);
 
