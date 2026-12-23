@@ -148,6 +148,7 @@ function ChartCards({
         console.error('Could not attach report to dashboard', attachError);
       }
       await queryClient.invalidateQueries({ queryKey: ['form-workspace-reports'] });
+      await queryClient.refetchQueries({ queryKey: ['form-workspace-reports'] });
       onCreatedReport?.(created.id, report.id);
       toast.success(fromDefault
         ? 'Saved as a new report. The default was not changed.'
