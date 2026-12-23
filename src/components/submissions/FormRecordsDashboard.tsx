@@ -259,7 +259,7 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
       open: true,
       dimensionField: '',
       dimensionValue: name,
-      dimensionLabel: 'Value',
+      dimensionLabel: fields[0]?.label || 'Value',
       linkedIds: ids.length > 0 ? ids : ['__none__'],
     });
   };
