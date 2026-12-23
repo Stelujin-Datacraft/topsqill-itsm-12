@@ -164,7 +164,7 @@ function ChartBody({
   return (
     <div className="h-full min-h-0 flex items-center justify-center px-3 text-center">
       <p className="text-[11px] text-muted-foreground leading-snug">
-        This report is a records table. Open it from Saved reports for the full grid.
+        This report is a records table. Open it from Record Menu for the full grid.
       </p>
     </div>
   );

@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom';
-import { BarChart3, GitBranch, LayoutDashboard } from 'lucide-react';
+import { BarChart3, Bookmark, GitBranch, LayoutDashboard } from 'lucide-react';
 import type { FormBranch } from '@/lib/solutions/objectHierarchy';
 
 export function FormHierarchyBranch({ branch }: { branch: FormBranch }) {
   const navigate = useNavigate();
-  if (!branch.workflows.length && !branch.dashboards.length) return null;
+  if (!branch.workflows.length && !branch.dashboards.length && !branch.recordMenus.length) return null;
 
   return (
     <div className="space-y-2 border-t pt-3 text-sm">
@@ -26,6 +26,30 @@ export function FormHierarchyBranch({ branch }: { branch: FormBranch }) {
                   }}
                 >
                   {workflow.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {branch.recordMenus.length > 0 && (
+        <div>
+          <p className="mb-1 flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <Bookmark className="h-3 w-3" />
+            Record Menu
+          </p>
+          <ul className="space-y-0.5 ps-4">
+            {branch.recordMenus.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className="text-left text-foreground hover:underline"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    navigate(`/report-view/${item.id}`);
+                  }}
+                >
+                  {item.name}
                 </button>
               </li>
             ))}

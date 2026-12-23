@@ -61,7 +61,6 @@ export function ReportSaveDialog({
     saveReportComponent,
     updateReportComponent,
     fetchReportComponents,
-    placeReportOnDefaultDashboard,
   } = useReports();
 
   const updateExistingDefault = Boolean(canSetDefault && makeDefault && existingDefault);
@@ -127,11 +126,6 @@ export function ReportSaveDialog({
           config: tablePayload as any,
           layout: { x: 0, y: 0, w: 12, h: 8 },
         });
-        try {
-          await placeReportOnDefaultDashboard(report.id);
-        } catch (attachError) {
-          console.error('Could not attach report to dashboard', attachError);
-        }
       }
 
       if (!reportId) throw new Error('Report id missing after save');
@@ -140,10 +134,10 @@ export function ReportSaveDialog({
       await onSaved?.({ id: reportId, name: reportName, isDefault });
 
       toast({
-        title: isDefault ? (updateExistingDefault ? 'Default report updated' : 'Default report saved') : 'Report saved',
+        title: isDefault ? (updateExistingDefault ? 'Default Record Menu updated' : 'Default Record Menu saved') : 'Saved to Record Menu',
         description: isDefault
-          ? 'This is the default when anyone opens this form’s records.'
-          : 'Open it anytime from Saved reports on this page.',
+          ? 'This is the default when anyone opens this form’s records. Admins can change it in Form Builder → Record Menu.'
+          : 'Open it anytime from Record Menu on this page. It is not added to a dashboard.',
       });
 
       onOpenChange(false);
@@ -165,12 +159,12 @@ export function ReportSaveDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {updateExistingDefault ? 'Update default report' : 'Save as Report'}
+            {updateExistingDefault ? 'Update default Record Menu' : 'Save to Record Menu'}
           </DialogTitle>
           <DialogDescription>
             {canSetDefault
-              ? 'Admins can set the form default. Otherwise this report is added to Saved reports for people to open when they want.'
-              : 'This report is added to Saved reports on this page. Click it there whenever you want to open it.'}
+              ? 'This is saved on the form’s Record Menu, not on a dashboard. Admins can also set the default in Form Builder → Record Menu.'
+              : 'This is saved on this form’s Record Menu. It is not added to a dashboard.'}
           </DialogDescription>
         </DialogHeader>
         
@@ -221,7 +215,7 @@ export function ReportSaveDialog({
             onClick={() => setConfirmOpen(true)}
             disabled={saving || !reportName.trim() || !formId}
           >
-            {saving ? 'Saving...' : updateExistingDefault ? 'Update default' : 'Save report'}
+            {saving ? 'Saving...' : updateExistingDefault ? 'Update default' : 'Save to Record Menu'}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -230,12 +224,12 @@ export function ReportSaveDialog({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {updateExistingDefault ? 'Update the default report?' : 'Save as a new report?'}
+              {updateExistingDefault ? 'Update the default Record Menu?' : 'Save to Record Menu?'}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {updateExistingDefault
                 ? `This will update the default report “${existingDefault?.name}” to “${reportName.trim()}”.`
-                : `This will create a new report named “${reportName.trim()}”. It will appear in Saved reports.`}
+                : `This will save “${reportName.trim()}” to this form’s Record Menu. It will not be added to a dashboard.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -248,7 +242,7 @@ export function ReportSaveDialog({
               }}
               disabled={saving}
             >
-              {updateExistingDefault ? 'Update default' : 'Save as new report'}
+              {updateExistingDefault ? 'Update default' : 'Save to Record Menu'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

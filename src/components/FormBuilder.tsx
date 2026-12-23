@@ -15,7 +15,8 @@ import { EnhancedFieldRuleBuilder } from './rules/EnhancedFieldRuleBuilder';
 import { EnhancedFormRuleBuilder } from './rules/EnhancedFormRuleBuilder';
 import { AIRuleSuggester } from './ai/AIRuleSuggester';
 import { FormNavigationPanel } from './FormNavigationPanel';
-import { Zap, Users, Settings, Save, ArrowLeft, Undo2 } from 'lucide-react';
+import { Zap, Users, Settings, Save, ArrowLeft, Undo2, Bookmark } from 'lucide-react';
+import { FormRecordMenuPanel } from './FormBuilder/FormRecordMenuPanel';
 import { toast } from '@/hooks/use-toast';
 import { schemaCache } from '@/services/schemaCache';
 
@@ -33,7 +34,7 @@ import { useCrossReferenceSync } from '@/hooks/useCrossReferenceSync';
 import { Button } from '@/components/ui/button';
 import { WorkingFormProvider } from '@/hooks/useCurrentFormFields';
 import { orderedFieldsForPage } from './FormBuilder/moveFieldBetweenPages';
-const FORM_BUILDER_TABS = new Set(['details', 'builder', 'rules', 'preview', 'access', 'share']);
+const FORM_BUILDER_TABS = new Set(['details', 'builder', 'rules', 'preview', 'access', 'share', 'record-menu']);
 
 function FormBuilderContent({
   formId
@@ -432,7 +433,7 @@ function FormBuilderContent({
         <div className="flex-1 bg-white overflow-hidden min-h-0">
           <Tabs defaultValue={initialTab} className="w-full h-full flex flex-col">
             <div className="bg-white border-b border-gray-200 px-4 flex items-center justify-between gap-2">
-              <TabsList className="grid grid-cols-5 max-w-2xl">
+              <TabsList className="grid grid-cols-6 max-w-3xl">
                 <TabsTrigger value="details" className="flex items-center gap-2">
                   <Settings className="h-4 w-4" />
                   Details
@@ -449,6 +450,10 @@ function FormBuilderContent({
                 <TabsTrigger value="access" className="flex items-center gap-2">
                   <Users className="h-4 w-4" />
                   Access
+                </TabsTrigger>
+                <TabsTrigger value="record-menu" className="flex items-center gap-2">
+                  <Bookmark className="h-4 w-4" />
+                  Record Menu
                 </TabsTrigger>
               </TabsList>
               <div className="flex items-center gap-2">
@@ -656,6 +661,10 @@ function FormBuilderContent({
                     <p className="text-muted-foreground">Save your form first to manage user access</p>
                   </CardContent>
                 </Card>}
+            </TabsContent>
+
+            <TabsContent value="record-menu" className="p-0 pt-4 flex-1 overflow-y-auto min-h-0 mt-0">
+              <FormRecordMenuPanel formId={currentForm?.id || formId} />
             </TabsContent>
           </Tabs>
         </div>
