@@ -7,11 +7,9 @@ import { Project } from '@/types/project';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { 
   ArrowLeft, 
   Shield, 
-  Users, 
   Calendar, 
   User,
   FileText,
@@ -27,14 +25,6 @@ import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { backend as supabase } from '@/services/api';
 import { toast } from 'sonner';
 
-interface ProjectUser {
-  id: string;
-  email: string;
-  first_name?: string;
-  last_name?: string;
-  role: string;
-}
-
 interface ProjectSolution {
   id: string;
   name: string;
@@ -46,10 +36,9 @@ interface ProjectSolution {
 export default function ProjectOverview() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  const { projects, getProjectUsers, loadProjects, setCurrentProject } = useProject();
+  const { projects, loadProjects, setCurrentProject } = useProject();
   const { userProfile } = useAuth();
   const [project, setProject] = useState<Project | null>(null);
-  const [teamMembers, setTeamMembers] = useState<ProjectUser[]>([]);
   const [solutions, setSolutions] = useState<ProjectSolution[]>([]);
   const [assetsLoading, setAssetsLoading] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -64,7 +53,6 @@ export default function ProjectOverview() {
       
       if (foundProject) {
         setCurrentProject(foundProject);
-        loadTeamMembers(foundProject.id);
         loadCreatorEmail(foundProject.created_by);
         loadProjectAssets(foundProject.id);
       }
@@ -118,15 +106,6 @@ export default function ProjectOverview() {
       setSolutions([]);
     } finally {
       setAssetsLoading(false);
-    }
-  };
-
-  const loadTeamMembers = async (id: string) => {
-    try {
-      const users = await getProjectUsers(id);
-      setTeamMembers(users);
-    } catch (error) {
-      console.error('Error loading team members:', error);
     }
   };
 
@@ -196,19 +175,6 @@ export default function ProjectOverview() {
     } finally {
       setDeleting(false);
     }
-  };
-
-  const getInitials = (firstName?: string, lastName?: string, email?: string) => {
-    if (firstName && lastName) {
-      return `${firstName[0]}${lastName[0]}`.toUpperCase();
-    }
-    if (firstName) {
-      return firstName[0].toUpperCase();
-    }
-    if (email) {
-      return email[0].toUpperCase();
-    }
-    return '?';
   };
 
   if (loading) {
@@ -292,7 +258,7 @@ export default function ProjectOverview() {
             <CardTitle>Project Information</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Status</label>
                 <div className="flex items-center gap-2 mt-1">
@@ -317,59 +283,11 @@ export default function ProjectOverview() {
                   </span>
                 </div>
               </div>
-              <div>
-                <label className="text-sm font-medium text-muted-foreground">Team Size</label>
-                <div className="flex items-center gap-2 mt-1">
-                  <Users className="icon-md text-muted-foreground" />
-                  <span className="text-sm">{teamMembers.length} members</span>
-                </div>
-              </div>
             </div>
             {project.description && (
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Description</label>
                 <p className="mt-1 text-sm">{project.description}</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Team Members */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Users className="icon-lg" />
-              Team Members
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {teamMembers.length > 0 ? (
-              <div className="space-y-3">
-                {teamMembers.map((member) => (
-                  <div key={member.id} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="size-8">
-                        <AvatarFallback>
-                          {getInitials(member.first_name, member.last_name, member.email)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="font-medium">
-                          {member.first_name && member.last_name
-                            ? `${member.first_name} ${member.last_name}`
-                            : member.email
-                          }
-                        </div>
-                        <div className="text-sm text-muted-foreground">{member.email}</div>
-                      </div>
-                    </div>
-                    <Badge variant="outline">{member.role}</Badge>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-4 text-muted-foreground">
-                No team members found
               </div>
             )}
           </CardContent>
