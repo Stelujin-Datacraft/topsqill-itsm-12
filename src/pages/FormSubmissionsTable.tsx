@@ -98,14 +98,6 @@ export default function FormSubmissionsTable() {
 
   const insightCardCount = Math.min(extraChartCount, INSIGHT_MAX_CARDS);
 
-  const extraChartCountForIds = (ids: string[]) => getWorkspaceCharts({
-    reports,
-    linkedReports,
-    selectedIds: ids,
-    defaultReportId: defaultReport?.id,
-    componentsByReport,
-  }).cards.length;
-
   const persistLayouts = (next: InsightLayoutMap) => {
     setChartLayouts(next);
     if (!selectedFormId) return;
@@ -117,8 +109,8 @@ export default function FormSubmissionsTable() {
   };
 
   const handleReportsChange = (ids: string[]) => {
-    if (extraChartCountForIds(ids) > INSIGHT_MAX_CARDS) {
-      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed.`);
+    if (ids.length > INSIGHT_MAX_CARDS) {
+      toast.warning(`Only ${INSIGHT_MAX_CARDS} report cards allowed.`);
       return;
     }
     setSelectedReportIds(ids);
@@ -172,9 +164,9 @@ export default function FormSubmissionsTable() {
   const handleReportSaved = async (report: { id: string; name: string; isDefault: boolean }) => {
     if (!report.isDefault || !selectedForm || !canSelectReports) return;
     const nextIds = Array.from(new Set([report.id, ...selectedReportIds]));
-    const fits = extraChartCountForIds(nextIds) <= INSIGHT_MAX_CARDS;
+    const fits = nextIds.length <= INSIGHT_MAX_CARDS;
     if (!fits) {
-      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed.`);
+      toast.warning(`Only ${INSIGHT_MAX_CARDS} report cards allowed.`);
     }
     const pinIds = fits ? nextIds : selectedReportIds;
     setSelectedReportIds(pinIds);
@@ -291,7 +283,7 @@ export default function FormSubmissionsTable() {
         {selectedFormId ? (
           <div className="h-full min-h-0 flex flex-col gap-0">
             {extraChartCount > 0 ? (
-              <div className="shrink-0 max-h-[50%] min-h-0 overflow-y-auto overflow-x-hidden">
+              <div className="shrink-0 max-h-[55%] min-h-0 overflow-y-auto px-0.5">
                 <FormWorkspaceCharts
                   embed
                   reports={reports}

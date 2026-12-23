@@ -12,12 +12,18 @@ import 'react-resizable/css/styles.css';
 const ResponsiveGridLayout = WidthProvider(Responsive);
 
 export const INSIGHT_MAX_CARDS = 10;
-export const INSIGHT_MAX_COLS = 5;
-export const INSIGHT_GRID_COLS = 10;
+export const INSIGHT_MAX_COLS = 4;
+export const INSIGHT_GRID_COLS = 12;
+const DEFAULT_CARD_H = 6;
+const MIN_CARD_W = 3;
+const MIN_CARD_H = 4;
 
 const RESIZE_HANDLES: Array<'s' | 'w' | 'e' | 'n' | 'sw' | 'nw' | 'se' | 'ne'> = [
   's', 'w', 'e', 'n', 'sw', 'nw', 'se', 'ne',
 ];
+
+const CHART_TYPES = new Set(['chart', 'query-chart', 'metric-card']);
+const TABLE_TYPES = new Set(['table', 'dynamic-table', 'form-submissions']);
 
 export type InsightCardLayout = { x: number; y: number; w: number; h: number };
 export type InsightLayoutMap = Record<string, InsightCardLayout>;
@@ -31,7 +37,6 @@ interface FormWorkspaceChartsProps {
   formName?: string;
   layouts?: InsightLayoutMap;
   onLayoutsChange?: (layouts: InsightLayoutMap) => void;
-  /** Render chart cards only — parent places them above records. */
   embed?: boolean;
 }
 
@@ -40,12 +45,8 @@ type WorkspaceVisualArgs = Pick<
   'reports' | 'linkedReports' | 'selectedIds' | 'defaultReportId' | 'componentsByReport'
 >;
 
-function chartTitle(reportName: string, siblingIndex: number, siblingCount: number) {
-  if (siblingCount <= 1) return reportName;
-  return `${reportName} (${siblingIndex + 1})`;
-}
-
-function chartDescription(component: ReportComponent, reportName: string) {
+function chartDescription(component: ReportComponent | null, reportName: string) {
+  if (!component) return reportName;
   const config = component.config as { description?: string; chartType?: string };
   if (config?.description?.trim()) return config.description;
   if (config?.chartType) {
@@ -56,40 +57,58 @@ function chartDescription(component: ReportComponent, reportName: string) {
 }
 
 function defaultItemLayout(id: string, index: number, total: number): Layout {
-  if (total <= 1) {
-    return { i: id, x: 0, y: 0, w: 6, h: 4, minW: 2, minH: 2 };
-  }
-  if (total === 2) {
-    return { i: id, x: (index % 2) * 5, y: 0, w: 5, h: 4, minW: 2, minH: 2 };
-  }
-  if (total === 3) {
-    return { i: id, x: index * 3, y: 0, w: 3, h: 4, minW: 2, minH: 2 };
-  }
+  const perRow = Math.min(Math.max(total, 1), INSIGHT_MAX_COLS);
+  const w = Math.max(MIN_CARD_W, Math.floor(INSIGHT_GRID_COLS / perRow));
+  const col = index % perRow;
+  const row = Math.floor(index / perRow);
   return {
     i: id,
-    x: (index % INSIGHT_MAX_COLS) * 2,
-    y: Math.floor(index / INSIGHT_MAX_COLS) * 4,
-    w: 2,
-    h: 4,
-    minW: 2,
-    minH: 2,
+    x: col * w,
+    y: row * DEFAULT_CARD_H,
+    w,
+    h: DEFAULT_CARD_H,
+    minW: MIN_CARD_W,
+    minH: MIN_CARD_H,
   };
 }
 
-export function getWorkspaceCharts(args: WorkspaceVisualArgs) {
-  const displayIds = Array.from(new Set(args.selectedIds));
-  const selected = args.reports.filter((report) => displayIds.includes(report.id));
-  const visuals = selected.flatMap((report) =>
-    (args.componentsByReport[report.id] || [])
-      .filter((component) => ['chart', 'metric-card', 'query-chart'].includes(component.type))
-      .map((component) => ({ report, component })),
+function isChartLike(component: ReportComponent) {
+  if (CHART_TYPES.has(component.type)) return true;
+  const config = component.config as { chartType?: string };
+  return Boolean(config?.chartType);
+}
+
+function pickVisual(components: ReportComponent[]): ReportComponent | null {
+  if (!components.length) return null;
+  return (
+    components.find((component) => component.type === 'chart')
+    || components.find((component) => component.type === 'query-chart')
+    || components.find((component) => component.type === 'metric-card')
+    || components.find(isChartLike)
+    || components.find((component) => TABLE_TYPES.has(component.type))
+    || components[0]
+    || null
   );
+}
 
-  const charts = visuals.filter((item) => item.component.type !== 'metric-card').slice(0, INSIGHT_MAX_CARDS);
-  const metrics = visuals.filter((item) => item.component.type === 'metric-card');
-  const cards = visuals.slice(0, INSIGHT_MAX_CARDS);
+export function getWorkspaceCharts(args: WorkspaceVisualArgs) {
+  const selectedById = new Map(args.reports.map((report) => [report.id, report]));
+  const ordered = Array.from(new Set(args.selectedIds))
+    .map((id) => selectedById.get(id))
+    .filter((report): report is FormWorkspaceReport => Boolean(report))
+    .slice(0, INSIGHT_MAX_CARDS);
 
-  return { metrics, charts, cards };
+  const cards = ordered.map((report) => ({
+    report,
+    component: pickVisual(args.componentsByReport[report.id] || []),
+  }));
+
+  const visuals = cards.filter((item) => item.component && isChartLike(item.component));
+  return {
+    metrics: visuals.filter((item) => item.component?.type === 'metric-card'),
+    charts: visuals.filter((item) => item.component?.type !== 'metric-card'),
+    cards,
+  };
 }
 
 function toLayoutMap(layout: Layout[]): InsightLayoutMap {
@@ -100,30 +119,53 @@ function toLayoutMap(layout: Layout[]): InsightLayoutMap {
   return next;
 }
 
+const FIT =
+  'h-full w-full min-h-0 min-w-0 overflow-hidden [&_.recharts-wrapper]:h-full [&_.recharts-wrapper]:w-full [&_.recharts-surface]:overflow-visible';
+
 function ChartBody({
   component,
   title,
 }: {
-  component: ReportComponent;
+  component: ReportComponent | null;
   title: string;
 }) {
+  if (!component) {
+    return (
+      <div className="h-full min-h-0 flex items-center justify-center px-3 text-center">
+        <p className="text-[11px] text-muted-foreground leading-snug">No chart on this report yet.</p>
+      </div>
+    );
+  }
+
   if (component.type === 'metric-card') {
     return (
-      <div className="h-full min-h-0 overflow-hidden">
+      <div className={FIT}>
         <MetricCard config={component.config as any} variant="kpi" />
       </div>
     );
   }
+
   if (component.type === 'query-chart') {
     return (
-      <div className="h-full min-h-0 cursor-pointer">
+      <div className={FIT}>
         <QueryChartComponent config={component.config as any} embed />
       </div>
     );
   }
+
+  if (isChartLike(component)) {
+    return (
+      <div className={FIT}>
+        <ChartPreview config={{ ...(component.config as any), title }} hideControls />
+      </div>
+    );
+  }
+
   return (
-    <div className="h-full min-h-0 cursor-pointer">
-      <ChartPreview config={{ ...(component.config as any), title }} hideControls />
+    <div className="h-full min-h-0 flex items-center justify-center px-3 text-center">
+      <p className="text-[11px] text-muted-foreground leading-snug">
+        This report is a records table. Open it from Saved reports for the full grid.
+      </p>
     </div>
   );
 }
@@ -142,20 +184,20 @@ export function FormWorkspaceCharts({
   });
 
   const gridLayout = useMemo<Layout[]>(() => {
-    return cards.map(({ component }, index) => {
-      const saved = layouts?.[component.id];
+    return cards.map(({ report }, index) => {
+      const saved = layouts?.[report.id];
       if (saved) {
         return {
-          i: component.id,
+          i: report.id,
           x: saved.x,
           y: saved.y,
-          w: saved.w,
-          h: saved.h,
-          minW: 2,
-          minH: 2,
+          w: Math.max(saved.w, MIN_CARD_W),
+          h: Math.max(saved.h, MIN_CARD_H),
+          minW: MIN_CARD_W,
+          minH: MIN_CARD_H,
         };
       }
-      return defaultItemLayout(component.id, index, cards.length);
+      return defaultItemLayout(report.id, index, cards.length);
     });
   }, [cards, layouts]);
 
@@ -167,9 +209,9 @@ export function FormWorkspaceCharts({
       layouts={{ lg: gridLayout, md: gridLayout, sm: gridLayout, xs: gridLayout }}
       breakpoints={{ lg: 1100, md: 800, sm: 500, xs: 0 }}
       cols={{ lg: INSIGHT_GRID_COLS, md: INSIGHT_GRID_COLS, sm: 6, xs: 2 }}
-      rowHeight={40}
-      margin={[4, 4]}
-      containerPadding={[0, 0]}
+      rowHeight={36}
+      margin={[6, 6]}
+      containerPadding={[4, 4]}
       isDraggable
       isResizable
       isBounded
@@ -179,18 +221,13 @@ export function FormWorkspaceCharts({
       onResizeStop={(layout) => onLayoutsChange?.(toLayoutMap(layout))}
       onDragStop={(layout) => onLayoutsChange?.(toLayoutMap(layout))}
     >
-      {cards.map(({ report, component }) => {
-        const siblings = cards.filter((item) => item.report.id === report.id);
-        const siblingIndex = siblings.findIndex((item) => item.component.id === component.id);
-        const title = chartTitle(report.name, siblingIndex, siblings.length);
-        return (
-          <div key={component.id} className="h-full min-h-0">
-            <InsightChartCard title={title} description={chartDescription(component, report.name)}>
-              {() => <ChartBody component={component} title={title} />}
-            </InsightChartCard>
-          </div>
-        );
-      })}
+      {cards.map(({ report, component }) => (
+        <div key={report.id} className="h-full min-h-0">
+          <InsightChartCard title={report.name} description={chartDescription(component, report.name)}>
+            {() => <ChartBody component={component} title={report.name} />}
+          </InsightChartCard>
+        </div>
+      ))}
     </ResponsiveGridLayout>
   );
 }
