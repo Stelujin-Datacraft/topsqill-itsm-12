@@ -134,7 +134,7 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
   const trendMax = Math.max(4, ...stats.trend.map((row) => row.value));
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-2">
       <div className="flex items-end justify-between gap-3 px-0.5">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold tracking-tight text-foreground truncate">
@@ -151,7 +151,7 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-2xl border border-border/60 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex items-start gap-3 min-h-[88px]"
+            className="rounded-2xl border border-border/60 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex items-start gap-3 min-h-[72px]"
           >
             <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${kpi.tone}`}>
               <kpi.Icon className="h-4 w-4" />
@@ -170,13 +170,13 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-        <article className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] min-h-[180px] h-[260px] max-h-[70vh] resize-y overflow-auto flex flex-col">
-          <header className="mb-2">
+        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[148px] overflow-hidden flex flex-col">
+          <header className="mb-1 shrink-0">
             <h3 className="text-sm font-semibold">{categoryField ? `${categoryField.label} distribution` : 'Record mix'}</h3>
             <p className="text-xs text-muted-foreground">Breakdown of {total.toLocaleString()} records</p>
           </header>
-          <div className="flex-1 min-h-[200px] flex items-center gap-3">
-            <div className="relative h-[180px] w-[180px] shrink-0">
+          <div className="flex-1 min-h-0 overflow-hidden flex items-center gap-3">
+            <div className="relative h-full w-[120px] shrink-0">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -218,12 +218,12 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
           </div>
         </article>
 
-        <article className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] min-h-[180px] h-[260px] max-h-[70vh] resize-y overflow-auto flex flex-col">
-          <header className="mb-2">
+        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[148px] overflow-hidden flex flex-col">
+          <header className="mb-1 shrink-0">
             <h3 className="text-sm font-semibold">Records by month</h3>
             <p className="text-xs text-muted-foreground">Last 6 months of submissions</p>
           </header>
-          <div className="flex-1 min-h-[200px]">
+          <div className="flex-1 min-h-0 overflow-hidden">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.trend} barSize={28}>
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
@@ -235,12 +235,12 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
           </div>
         </article>
 
-        <article className="rounded-2xl border border-border/60 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] min-h-[180px] h-[260px] max-h-[70vh] resize-y overflow-auto flex flex-col">
-          <header className="mb-3">
+        <article className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[148px] overflow-hidden flex flex-col">
+          <header className="mb-1 shrink-0">
             <h3 className="text-sm font-semibold">{categoryField ? `${categoryField.label} funnel` : 'Record funnel'}</h3>
             <p className="text-xs text-muted-foreground">Share of records in each group</p>
           </header>
-          <div className="flex-1 space-y-3">
+          <div className="flex-1 min-h-0 overflow-hidden space-y-2">
             {(stats.breakdown.length > 0 ? stats.breakdown : [{ name: total > 0 ? 'Records' : 'No records', value: total }]).slice(0, 6).map((entry, index) => {
               const pct = total > 0 ? Math.round((entry.value / total) * 100) : 0;
               return (

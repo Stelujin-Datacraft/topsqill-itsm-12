@@ -367,37 +367,46 @@
     background: transparent;
   }
 
-  /* Always-visible dual-axis bars for Form Submissions records */
+  /* Always-visible dual-axis bars for Form Submissions records.
+     Overlay scrollbars (Windows 11) hide until hover; these rules force a
+     classic 16px rail so both axes stay on screen. */
   .records-table-scroll {
     overflow: scroll !important;
-    scrollbar-gutter: stable both-edges;
+    overflow-x: scroll !important;
+    overflow-y: scroll !important;
+    scrollbar-gutter: stable;
     scrollbar-width: auto;
-    scrollbar-color: #64748b #e2e8f0;
+    scrollbar-color: #0f172a #cbd5e1;
   }
 
   .records-table-scroll::-webkit-scrollbar {
     -webkit-appearance: none;
-    width: 14px;
-    height: 14px;
-    background: #e2e8f0;
+    appearance: none;
+    display: block !important;
+    width: 16px !important;
+    height: 16px !important;
+    background-color: #cbd5e1;
   }
 
   .records-table-scroll::-webkit-scrollbar-thumb {
-    background-color: #64748b;
+    background-color: #0f172a;
     border-radius: 8px;
-    border: 3px solid #e2e8f0;
+    border: 2px solid #cbd5e1;
+    min-height: 48px;
   }
 
   .records-table-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: #475569;
+    background-color: #020617;
   }
 
   .records-table-scroll::-webkit-scrollbar-track {
-    background: #e2e8f0;
+    background-color: #e2e8f0;
+    border-left: 1px solid #94a3b8;
+    border-top: 1px solid #94a3b8;
   }
 
   .records-table-scroll::-webkit-scrollbar-corner {
-    background: #e2e8f0;
+    background-color: #cbd5e1;
   }
 
   /* Extra-small scrollbar for form/content panes */
