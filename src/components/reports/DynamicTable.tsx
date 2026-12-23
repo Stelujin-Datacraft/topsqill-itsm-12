@@ -1176,7 +1176,7 @@ export function DynamicTable({
           <div className={compactChrome
             ? "flex items-center gap-2 min-w-0"
             : "flex items-center justify-between gap-3 border-t border-b py-2 flex-wrap"}>
-            <div className={compactChrome ? "flex items-center gap-2 flex-nowrap flex-1 min-w-0 overflow-x-auto [scrollbar-width:thin]" : "contents"}>
+            <div className={compactChrome ? "flex items-center gap-2 flex-nowrap flex-1 min-w-0 overflow-x-auto scrollbar-grey" : "contents"}>
             {toolbarStart}
             <div className={compactChrome ? "flex items-center gap-2 shrink-0" : "flex items-center gap-2 flex-wrap min-w-0"}>
               {/* Group: Columns */}

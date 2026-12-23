@@ -11,10 +11,15 @@ interface FormWorkspaceChartsProps {
   defaultReportId?: string;
   componentsByReport: Record<string, ReportComponent[]>;
   formName?: string;
+  /** Render chart cards only — parent places them in the two-row insights band. */
+  embed?: boolean;
 }
 
 const MAX_METRICS = 5;
-const MAX_CHARTS = 3;
+const MAX_CHARTS = 6;
+
+const CARD =
+  'rounded-2xl border border-border/60 bg-white p-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex flex-col h-full min-h-0 overflow-hidden';
 
 function chartTitle(component: ReportComponent, fallback: string) {
   const config = component.config as { title?: string; description?: string };
@@ -32,9 +37,63 @@ function chartDescription(component: ReportComponent, reportName: string) {
 }
 
 function chartGridClass(count: number) {
-  if (count <= 1) return 'grid grid-cols-1 gap-3';
-  if (count === 2) return 'grid grid-cols-1 lg:grid-cols-2 gap-3';
-  return 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3';
+  if (count <= 1) return 'grid grid-cols-1 gap-2';
+  if (count === 2) return 'grid grid-cols-1 lg:grid-cols-2 gap-2';
+  return 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2';
+}
+
+type WorkspaceVisualArgs = Pick<
+  FormWorkspaceChartsProps,
+  'reports' | 'linkedReports' | 'selectedIds' | 'defaultReportId' | 'componentsByReport'
+>;
+
+export function getWorkspaceCharts(args: WorkspaceVisualArgs) {
+  const fallbackIds = (args.linkedReports && args.linkedReports.length > 0 ? args.linkedReports : []).map((report) => report.id);
+  const displayIds = Array.from(new Set([
+    ...(args.defaultReportId ? [args.defaultReportId] : []),
+    ...(args.selectedIds.length > 0 ? args.selectedIds : fallbackIds),
+  ]));
+  const selected = args.reports.filter((report) => displayIds.includes(report.id));
+  const visuals = selected.flatMap((report) =>
+    (args.componentsByReport[report.id] || [])
+      .filter((component) => ['chart', 'metric-card', 'query-chart'].includes(component.type))
+      .map((component) => ({ report, component })),
+  );
+
+  return {
+    metrics: visuals.filter((item) => item.component.type === 'metric-card').slice(0, MAX_METRICS),
+    charts: visuals.filter((item) => item.component.type !== 'metric-card').slice(0, MAX_CHARTS),
+  };
+}
+
+function ChartCards({
+  charts,
+}: {
+  charts: ReturnType<typeof getWorkspaceCharts>['charts'];
+}) {
+  return (
+    <>
+      {charts.map(({ report, component }) => (
+        <article key={component.id} className={CARD}>
+          <header className="mb-1 min-w-0 shrink-0">
+            <h3 className="text-sm font-semibold text-foreground truncate">
+              {chartTitle(component, report.name)}
+            </h3>
+            <p className="text-[11px] text-muted-foreground truncate">
+              {chartDescription(component, report.name)}
+            </p>
+          </header>
+          <div className="flex-1 min-h-0 overflow-hidden">
+            {component.type === 'query-chart' ? (
+              <QueryChartComponent config={component.config as any} embed />
+            ) : (
+              <ChartPreview config={component.config as any} hideControls />
+            )}
+          </div>
+        </article>
+      ))}
+    </>
+  );
 }
 
 export function FormWorkspaceCharts({
@@ -43,21 +102,20 @@ export function FormWorkspaceCharts({
   selectedIds,
   defaultReportId,
   componentsByReport,
+  embed,
 }: FormWorkspaceChartsProps) {
-  const fallbackIds = (linkedReports && linkedReports.length > 0 ? linkedReports : []).map((report) => report.id);
-  const displayIds = Array.from(new Set([
-    ...(defaultReportId ? [defaultReportId] : []),
-    ...(selectedIds.length > 0 ? selectedIds : fallbackIds),
-  ]));
-  const selected = reports.filter((report) => displayIds.includes(report.id));
-  const visuals = selected.flatMap((report) =>
-    (componentsByReport[report.id] || [])
-      .filter((component) => ['chart', 'metric-card', 'query-chart'].includes(component.type))
-      .map((component) => ({ report, component })),
-  );
+  const { metrics, charts } = getWorkspaceCharts({
+    reports,
+    linkedReports,
+    selectedIds,
+    defaultReportId,
+    componentsByReport,
+  });
 
-  const metrics = visuals.filter((item) => item.component.type === 'metric-card').slice(0, MAX_METRICS);
-  const charts = visuals.filter((item) => item.component.type !== 'metric-card').slice(0, MAX_CHARTS);
+  if (embed) {
+    if (charts.length === 0) return null;
+    return <ChartCards charts={charts} />;
+  }
 
   if (metrics.length === 0 && charts.length === 0) return null;
 
@@ -77,7 +135,7 @@ export function FormWorkspaceCharts({
       </div>
 
       {metrics.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2">
           {metrics.map(({ component }, index) => (
             <MetricCard
               key={component.id}
@@ -91,28 +149,7 @@ export function FormWorkspaceCharts({
 
       {charts.length > 0 && (
         <div className={chartGridClass(charts.length)}>
-          {charts.map(({ report, component }) => (
-            <article
-              key={component.id}
-              className="rounded-2xl border border-border/60 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] flex flex-col h-[148px] overflow-hidden"
-            >
-              <header className="mb-3 min-w-0">
-                <h3 className="text-sm font-semibold text-foreground truncate">
-                  {chartTitle(component, report.name)}
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                  {chartDescription(component, report.name)}
-                </p>
-              </header>
-              <div className="flex-1 min-h-0 overflow-hidden">
-                {component.type === 'query-chart' ? (
-                  <QueryChartComponent config={component.config as any} embed />
-                ) : (
-                  <ChartPreview config={component.config as any} hideControls />
-                )}
-              </div>
-            </article>
-          ))}
+          <ChartCards charts={charts} />
         </div>
       )}
     </section>
