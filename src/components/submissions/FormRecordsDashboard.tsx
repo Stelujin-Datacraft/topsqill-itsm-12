@@ -17,6 +17,12 @@ import {
 import { useFormSubmissionData } from '@/hooks/useFormSubmissionData';
 import { isSystemStatusField } from '@/lib/systemStatusField';
 import { InsightChartCard } from '@/components/submissions/InsightChartCard';
+import {
+  INSIGHT_BUILTIN_CARDS,
+  INSIGHT_MAX_CARDS,
+  INSIGHT_MAX_COLS,
+  INSIGHT_MAX_ROWS,
+} from '@/components/submissions/FormWorkspaceCharts';
 import type { FormField } from '@/types/form';
 
 interface FormRecordsDashboardProps {
@@ -28,8 +34,9 @@ interface FormRecordsDashboardProps {
 }
 
 function chartBandStyle(itemCount: number): CSSProperties {
-  const rows = itemCount > 3 ? 2 : 1;
-  const cols = Math.max(3, Math.ceil(Math.max(itemCount, 1) / rows));
+  const count = Math.min(Math.max(itemCount, 1), INSIGHT_MAX_CARDS);
+  const rows = count > INSIGHT_MAX_COLS ? INSIGHT_MAX_ROWS : 1;
+  const cols = Math.min(INSIGHT_MAX_COLS, Math.max(1, Math.ceil(count / rows)));
   return {
     display: 'grid',
     gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
@@ -206,7 +213,7 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
     : [{ name: total > 0 ? 'Records' : 'No records', value: Math.max(total, 1) }];
   const trendMax = Math.max(4, ...stats.trend.map((row) => row.value));
 
-  const chartCount = 3 + extraChartCount;
+  const chartCount = Math.min(INSIGHT_BUILTIN_CARDS + extraChartCount, INSIGHT_MAX_CARDS);
 
   return (
     <section className="flex flex-col gap-2 min-h-0">
@@ -239,7 +246,7 @@ export function FormRecordsDashboard({ formId, formName, fields, extraCharts, ex
         ))}
       </div>
 
-      <div className="submissions-chart-band min-h-0 overflow-x-auto overflow-y-hidden" style={chartBandStyle(chartCount)}>
+      <div className="submissions-chart-band min-h-0 overflow-hidden" style={chartBandStyle(chartCount)}>
         <InsightChartCard
           title={categoryField ? `${categoryField.label} distribution` : 'Record mix'}
           description={`Breakdown of ${total.toLocaleString()} records`}

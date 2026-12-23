@@ -16,9 +16,19 @@ interface FormReportsPickerProps {
   onChange: (ids: string[]) => void;
   defaultReportId?: string;
   disabled?: boolean;
+  cardCount?: number;
+  maxCards?: number;
 }
 
-export function FormReportsPicker({ reports, selectedIds, onChange, defaultReportId, disabled }: FormReportsPickerProps) {
+export function FormReportsPicker({
+  reports,
+  selectedIds,
+  onChange,
+  defaultReportId,
+  disabled,
+  cardCount,
+  maxCards,
+}: FormReportsPickerProps) {
   const selected = new Set(selectedIds);
 
   const toggle = (id: string, next: boolean) => {
@@ -42,7 +52,14 @@ export function FormReportsPicker({ reports, selectedIds, onChange, defaultRepor
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-72 max-h-80 overflow-y-auto bg-popover">
-        <DropdownMenuLabel>Charts from this form’s reports</DropdownMenuLabel>
+        <DropdownMenuLabel>
+          Charts from this form’s reports
+          {typeof cardCount === 'number' && typeof maxCards === 'number' ? (
+            <span className="block font-normal text-muted-foreground">
+              {cardCount} of {maxCards} cards · 2 rows max
+            </span>
+          ) : null}
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {reports.length === 0 ? (
           <div className="px-2 py-3 text-xs text-muted-foreground">No reports found for this form.</div>

@@ -17,7 +17,13 @@ interface FormWorkspaceChartsProps {
 }
 
 const MAX_METRICS = 5;
-const MAX_CHARTS = 6;
+export const INSIGHT_BUILTIN_CARDS = 3;
+export const INSIGHT_MAX_CARDS = 10;
+export const INSIGHT_MAX_COLS = 5;
+export const INSIGHT_MAX_ROWS = 2;
+export const INSIGHT_MAX_EXTRA_CHARTS = INSIGHT_MAX_CARDS - INSIGHT_BUILTIN_CARDS;
+
+const MAX_CHARTS = INSIGHT_MAX_EXTRA_CHARTS;
 
 function chartTitle(component: ReportComponent, fallback: string) {
   const config = component.config as { title?: string; description?: string };

@@ -16,7 +16,13 @@ import { ReportSaveDialog } from '@/components/ReportSaveDialog';
 import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
 import { FormSavedReportsMenu } from '@/components/submissions/FormSavedReportsMenu';
 import { FormRecordsDashboard } from '@/components/submissions/FormRecordsDashboard';
-import { FormWorkspaceCharts, getWorkspaceCharts } from '@/components/submissions/FormWorkspaceCharts';
+import {
+  FormWorkspaceCharts,
+  getWorkspaceCharts,
+  INSIGHT_BUILTIN_CARDS,
+  INSIGHT_MAX_CARDS,
+  INSIGHT_MAX_EXTRA_CHARTS,
+} from '@/components/submissions/FormWorkspaceCharts';
 import DashboardLayout from '@/components/DashboardLayout';
 import { toast } from 'sonner';
 
@@ -78,6 +84,24 @@ export default function FormSubmissionsTable() {
     [reports, linkedReports, selectedReportIds, defaultReport?.id, componentsByReport],
   );
 
+  const insightCardCount = Math.min(INSIGHT_BUILTIN_CARDS + extraChartCount, INSIGHT_MAX_CARDS);
+
+  const extraChartCountForIds = (ids: string[]) => getWorkspaceCharts({
+    reports,
+    linkedReports,
+    selectedIds: ids,
+    defaultReportId: defaultReport?.id,
+    componentsByReport,
+  }).charts.length;
+
+  const handleReportsChange = (ids: string[]) => {
+    if (extraChartCountForIds(ids) > INSIGHT_MAX_EXTRA_CHARTS) {
+      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed. Charts must stay in 2 rows.`);
+      return;
+    }
+    setSelectedReportIds(ids);
+  };
+
   const savedTableConfig = useMemo(() => {
     if (!defaultReport) return null;
     const table = (componentsByReport[defaultReport.id] || []).find(
@@ -125,13 +149,18 @@ export default function FormSubmissionsTable() {
   const handleReportSaved = async (report: { id: string; name: string; isDefault: boolean }) => {
     if (!report.isDefault || !selectedForm || !canSelectReports) return;
     const nextIds = Array.from(new Set([report.id, ...selectedReportIds]));
-    setSelectedReportIds(nextIds);
+    const fits = extraChartCountForIds(nextIds) <= INSIGHT_MAX_EXTRA_CHARTS;
+    if (!fits) {
+      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed. Charts must stay in 2 rows.`);
+    }
+    const pinIds = fits ? nextIds : selectedReportIds;
+    setSelectedReportIds(pinIds);
     try {
       await updateForm(selectedForm.id, {
         shareSettings: {
           ...selectedForm.shareSettings,
           submissionsDefaultReportId: report.id,
-          submissionsViewReportIds: nextIds,
+          submissionsViewReportIds: pinIds,
         },
       });
     } catch {
@@ -181,8 +210,10 @@ export default function FormSubmissionsTable() {
         <FormReportsPicker
           reports={reports}
           selectedIds={selectedReportIds}
-          onChange={setSelectedReportIds}
+          onChange={handleReportsChange}
           defaultReportId={defaultReport?.id}
+          cardCount={insightCardCount}
+          maxCards={INSIGHT_MAX_CARDS}
         />
       ) : null}
       {selectedFormId && (
