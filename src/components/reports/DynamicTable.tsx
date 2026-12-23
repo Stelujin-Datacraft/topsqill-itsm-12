@@ -58,7 +58,7 @@ import { PolicyGeneratorDialog } from './PolicyGeneratorDialog';
 import { RecordLinkageMap } from './RecordLinkageMap';
 import { toast } from 'sonner';
 import { AIQueryInput } from './AIQueryInput';
-import { ColumnValueFilter, formatFilterCell } from './ColumnValueFilter';
+import { ColumnTextFilter, ColumnValueFilter, formatFilterCell, usesColumnValueListFilter } from './ColumnValueFilter';
 interface TableConfig {
   title: string;
   formId: string;
@@ -310,10 +310,8 @@ export function DynamicTable({
         if (filterValue) {
           console.log('🔍 Applying column filter:', fieldId, '=', filterValue);
           const beforeFilter = filtered.length;
-          filtered = filtered.filter(row => {
-            const value = row.submission_data?.[fieldId];
-            return value && value.toString().toLowerCase().includes(filterValue.toLowerCase());
-          });
+          const term = filterValue.toLowerCase();
+          filtered = filtered.filter((row) => getColumnFilterValue(row, fieldId).toLowerCase().includes(term));
           console.log('🔍 After column filter:', beforeFilter, '->', filtered.length);
         }
       });
@@ -1055,10 +1053,12 @@ export function DynamicTable({
     } : config));
   };
   const handleColumnFilter = (fieldId: string, value: string) => {
-    setColumnFilters(prev => ({
-      ...prev,
-      [fieldId]: value
-    }));
+    setColumnFilters((prev) => {
+      const next = { ...prev };
+      if (!value) delete next[fieldId];
+      else next[fieldId] = value;
+      return next;
+    });
   };
   const handleColumnValueFilter = (fieldId: string, values: string[]) => {
     setColumnValueFilters((prev) => {
@@ -1134,7 +1134,7 @@ export function DynamicTable({
           width: isExpanded ? '100vw' : 'calc(100vw - 280px)',
         }}
       >
-        <CardHeader className={compactChrome ? "py-2 px-3 space-y-0 shrink-0" : hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
+        <CardHeader className={compactChrome ? "py-1 px-2 space-y-0 shrink-0" : hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
           {/* Row 1: Title + Primary Actions — skipped in compact chrome (merged into toolbar) */}
           {!compactChrome && (hideHeaderActions ? (
             <div className="flex items-center gap-2">
@@ -1392,9 +1392,11 @@ export function DynamicTable({
               {Object.entries(columnFilters).map(([fieldId, value]) => {
                 if (!value) return null;
                 const field = displayFields.find(f => f.id === fieldId);
+                const label = field?.label
+                  || (fieldId === '__ref' ? 'Submission ID' : fieldId === '__submitted' ? 'Submitted' : fieldId);
                 return (
                   <Badge key={fieldId} variant="secondary" className="text-xs h-5">
-                    {field?.label}: {value}
+                    {label}: {value}
                     <button className="ml-1" onClick={() => handleColumnFilter(fieldId, '')}>
                       ×
                     </button>
@@ -1415,7 +1417,7 @@ export function DynamicTable({
       
         <CardContent className={compactChrome || fillHeight ? "p-0 flex flex-col flex-1 min-h-0 bg-muted/30" : "p-0 flex flex-col h-full bg-muted/30"}>
           <div className={`${isExpanded ? 'h-[85vh]' : 'flex-1 min-h-0'} flex flex-col`}>
-            <div className={compactChrome ? "flex flex-col h-full min-h-0 p-2 pt-1" : "flex flex-col h-full space-y-2 p-2"}>
+            <div className={compactChrome ? "flex flex-col h-full min-h-0 p-0" : "flex flex-col h-full space-y-2 p-2"}>
               {!compactChrome && (
               <div className="flex items-center justify-between px-2">
                 <div className="flex items-center space-x-1">
@@ -1495,10 +1497,9 @@ export function DynamicTable({
                     <TableRow className="bg-white hover:bg-white [&>th]:bg-white [&>th]:border-r [&>th]:border-border [&>th:last-child]:border-r-0">
                       <TableHead className="p-1 h-auto normal-case font-normal" />
                       <TableHead className="p-1 h-auto normal-case font-normal min-w-[140px]">
-                        <ColumnValueFilter
-                          values={uniqueValuesByColumn.__ref || []}
-                          selected={columnValueFilters.__ref || []}
-                          onChange={(next) => handleColumnValueFilter('__ref', next)}
+                        <ColumnTextFilter
+                          value={columnFilters.__ref || ''}
+                          onChange={(next) => handleColumnFilter('__ref', next)}
                         />
                       </TableHead>
                       <TableHead className="p-1 h-auto normal-case font-normal min-w-[100px]">
@@ -1509,19 +1510,25 @@ export function DynamicTable({
                         />
                       </TableHead>
                       <TableHead className="p-1 h-auto normal-case font-normal min-w-[120px]">
-                        <ColumnValueFilter
-                          values={uniqueValuesByColumn.__submitted || []}
-                          selected={columnValueFilters.__submitted || []}
-                          onChange={(next) => handleColumnValueFilter('__submitted', next)}
+                        <ColumnTextFilter
+                          value={columnFilters.__submitted || ''}
+                          onChange={(next) => handleColumnFilter('__submitted', next)}
                         />
                       </TableHead>
                       {displayFields.map((field) => (
                         <TableHead key={`filter-${field.id}`} className="p-1 h-auto normal-case font-normal min-w-[200px]">
-                          <ColumnValueFilter
-                            values={uniqueValuesByColumn[field.id] || []}
-                            selected={columnValueFilters[field.id] || []}
-                            onChange={(next) => handleColumnValueFilter(field.id, next)}
-                          />
+                          {usesColumnValueListFilter(field.id, field) ? (
+                            <ColumnValueFilter
+                              values={uniqueValuesByColumn[field.id] || []}
+                              selected={columnValueFilters[field.id] || []}
+                              onChange={(next) => handleColumnValueFilter(field.id, next)}
+                            />
+                          ) : (
+                            <ColumnTextFilter
+                              value={columnFilters[field.id] || ''}
+                              onChange={(next) => handleColumnFilter(field.id, next)}
+                            />
+                          )}
                         </TableHead>
                       ))}
                       <TableHead className="p-1 h-auto" />

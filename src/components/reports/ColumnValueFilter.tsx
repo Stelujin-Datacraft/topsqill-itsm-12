@@ -35,6 +35,40 @@ interface ColumnValueFilterProps {
   placeholder?: string;
 }
 
+export function ColumnTextFilter({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  return (
+    <Input
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className="h-7 text-xs rounded-sm px-1.5 bg-white"
+    />
+  );
+}
+
+const VALUE_LIST_TYPES = new Set([
+  'select',
+  'multi-select',
+  'radio',
+  'dropdown',
+  'dynamic-dropdown',
+  'user-picker',
+]);
+
+export function usesColumnValueListFilter(
+  columnId: string,
+  field?: { type?: string; field_type?: string },
+) {
+  if (columnId === '__user') return true;
+  const type = String(field?.field_type || field?.type || '').toLowerCase();
+  return VALUE_LIST_TYPES.has(type);
+}
+
 export function ColumnValueFilter({
   values,
   selected,

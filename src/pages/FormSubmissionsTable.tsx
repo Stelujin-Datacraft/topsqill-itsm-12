@@ -146,6 +146,19 @@ export default function FormSubmissionsTable() {
     }
   };
 
+  const handleChartSavedAsReport = (reportId: string, sourceReportId: string) => {
+    setSelectedReportIds((ids) => {
+      const keepSource = sourceReportId === defaultReport?.id;
+      const base = keepSource ? ids : ids.filter((id) => id !== sourceReportId);
+      const next = Array.from(new Set([...base, reportId]));
+      if (extraChartCountForIds(next) > INSIGHT_MAX_EXTRA_CHARTS) {
+        toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed. Open the new report from Saved reports.`);
+        return base;
+      }
+      return next;
+    });
+  };
+
   const handleReportSaved = async (report: { id: string; name: string; isDefault: boolean }) => {
     if (!report.isDefault || !selectedForm || !canSelectReports) return;
     const nextIds = Array.from(new Set([report.id, ...selectedReportIds]));
@@ -261,12 +274,12 @@ export default function FormSubmissionsTable() {
       title="Form Submissions"
       actions={headerActions}
       back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}
-      contentClassName="p-3 sm:p-3 lg:p-3 overflow-hidden"
+      contentClassName="p-1 sm:p-1 lg:p-1 overflow-hidden"
     >
       <div className="h-full min-h-0 flex flex-col">
         {selectedFormId ? (
-          <div className="h-full min-h-0 flex flex-col gap-2">
-            <div className="shrink-0 max-h-[55%] min-h-0 overflow-hidden">
+          <div className="h-full min-h-0 flex flex-col gap-0.5">
+            <div className="shrink-0 max-h-[26%] min-h-0 overflow-hidden">
               <FormRecordsDashboard
                 formId={selectedFormId}
                 formName={selectedForm?.name}
@@ -281,6 +294,10 @@ export default function FormSubmissionsTable() {
                     defaultReportId={defaultReport?.id}
                     componentsByReport={componentsByReport}
                     formName={selectedForm?.name}
+                    canRename
+                    formId={selectedFormId}
+                    tableConfig={tableConfig}
+                    onCreatedReport={handleChartSavedAsReport}
                   />
                 }
               />
