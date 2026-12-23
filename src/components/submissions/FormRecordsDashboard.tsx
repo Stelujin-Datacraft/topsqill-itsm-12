@@ -22,6 +22,8 @@ import {
   INSIGHT_MAX_CARDS,
   INSIGHT_MAX_COLS,
   INSIGHT_MAX_ROWS,
+  INSIGHT_ROW_GAP,
+  INSIGHT_ROW_HEIGHT,
 } from '@/components/submissions/FormWorkspaceCharts';
 import type { FormField } from '@/types/form';
 
@@ -40,9 +42,9 @@ function chartBandStyle(itemCount: number): CSSProperties {
   return {
     display: 'grid',
     gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-    gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-    height: rows === 1 ? 168 : 312,
-    gap: 8,
+    gridTemplateRows: `repeat(${rows}, ${INSIGHT_ROW_HEIGHT}px)`,
+    height: rows * INSIGHT_ROW_HEIGHT + (rows - 1) * INSIGHT_ROW_GAP,
+    gap: INSIGHT_ROW_GAP,
   };
 }
 

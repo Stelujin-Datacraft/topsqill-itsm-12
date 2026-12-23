@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog';
 
 const CARD =
-  'rounded-2xl border border-border/60 bg-white p-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-full min-h-0 overflow-hidden flex flex-col';
+  'rounded-2xl border border-border/60 bg-white p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-full min-h-0 overflow-hidden flex flex-col';
 
 interface InsightChartCardProps {
   title: string;
@@ -24,9 +24,9 @@ export function InsightChartCard({ title, description, children }: InsightChartC
   return (
     <>
       <article className={CARD}>
-        <header className="mb-1 min-w-0 shrink-0 flex items-start gap-1">
+        <header className="mb-0.5 min-w-0 shrink-0 flex items-start gap-1">
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-semibold truncate">{title}</h3>
+            <h3 className="text-[13px] font-semibold truncate">{title}</h3>
             {description ? (
               <p className="text-[11px] text-muted-foreground truncate">{description}</p>
             ) : null}
