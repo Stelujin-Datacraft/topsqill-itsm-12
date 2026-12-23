@@ -190,7 +190,7 @@ const DataTableBuilder = () => {
     <DashboardLayout
       title="Data Table Builder"
       actions={headerActions}
-      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+      back={<PageBackButton to="/reports" />}
     >
       <div className="max-w-7xl mx-auto space-y-6">
         <p className="text-muted-foreground">Create dynamic, filterable data tables from your forms</p>

@@ -90,7 +90,7 @@ const EvidenceLockerPage = () => {
               <Plus className="icon-md" /> Add Evidence
             </Button>
           )}
-          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
+          <PageBackButton to="/knowledge-base" />
         </div>
       </div>
 

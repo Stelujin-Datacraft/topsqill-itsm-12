@@ -63,7 +63,7 @@ export default function ProjectAccessPage() {
         <Card>
           <CardContent className="p-8 text-center">
             <div className="text-muted-foreground mb-4">Project not found</div>
-            <PageBackButton to="/projects">Back to Projects</PageBackButton>
+            <PageBackButton to="/projects" />
           </CardContent>
         </Card>
       </DashboardLayout>
@@ -80,9 +80,7 @@ export default function ProjectAccessPage() {
             <p className="text-muted-foreground mb-4">
               You don't have permission to manage access for this project. Only project admins can access this page.
             </p>
-            <PageBackButton to={`/projects/${project.id}/overview`}>
-              Back to Project Overview
-            </PageBackButton>
+            <PageBackButton to={`/projects/${project.id}/overview`} />
           </CardContent>
         </Card>
       </DashboardLayout>
@@ -93,9 +91,7 @@ export default function ProjectAccessPage() {
     <DashboardLayout 
       title={`Access Management - ${project.name}`}
       back={
-        <PageBackButton to={`/projects/${project.id}/overview`}>
-          Back to Overview
-        </PageBackButton>
+        <PageBackButton to={`/projects/${project.id}/overview`} />
       }
     >
       <div className="space-y-6">

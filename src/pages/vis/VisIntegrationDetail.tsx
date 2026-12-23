@@ -772,7 +772,7 @@ export default function VisIntegrationDetail() {
           >
             Next <ArrowRight className="h-4 w-4 ml-1" />
           </Button>
-          <PageBackButton to="/vis/integrations">Back to Integrations</PageBackButton>
+          <PageBackButton to="/vis/integrations" />
         </div>
       </div>
 

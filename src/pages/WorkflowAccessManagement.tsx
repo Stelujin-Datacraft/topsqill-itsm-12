@@ -27,7 +27,7 @@ const WorkflowAccessManagement = () => {
         <div className="text-center py-12">
           <p className="text-muted-foreground">Workflow not found</p>
           <div className="mt-4">
-            <PageBackButton to="/workflows">Back to Workflows</PageBackButton>
+            <PageBackButton to="/workflows" />
           </div>
         </div>
       </DashboardLayout>
@@ -37,7 +37,7 @@ const WorkflowAccessManagement = () => {
   return (
     <DashboardLayout
       title="Workflow Access Management"
-      back={<PageBackButton to="/workflows">Back to Workflows</PageBackButton>}
+      back={<PageBackButton to="/workflows" />}
     >
       <div className="space-y-6">
         <WorkflowAccessManager 

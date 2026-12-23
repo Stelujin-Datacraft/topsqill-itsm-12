@@ -247,7 +247,7 @@ const ReportViewerPage = () => {
       <DashboardLayout title="Access Denied">
         <div className="text-center py-12">
           <p className="text-muted-foreground mb-4">You do not have permission to view this report</p>
-          <PageBackButton to="/reports">Back to Reports</PageBackButton>
+          <PageBackButton to="/reports" />
         </div>
       </DashboardLayout>
     );
@@ -258,7 +258,7 @@ const ReportViewerPage = () => {
       <DashboardLayout title="Report Not Found">
         <div className="text-center py-12">
           <p className="text-muted-foreground mb-4">Report not found</p>
-          <PageBackButton to="/reports">Back to Reports</PageBackButton>
+          <PageBackButton to="/reports" />
         </div>
       </DashboardLayout>
     );
@@ -306,7 +306,7 @@ const ReportViewerPage = () => {
     <DashboardLayout
       title={report.name}
       actions={headerActions}
-      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+      back={<PageBackButton to="/reports" />}
     >
       <div className="space-y-6">
 

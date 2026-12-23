@@ -28,7 +28,6 @@ export function VisPageHeader({
   title,
   description,
   backTo,
-  backLabel = 'Back',
   actions,
 }: {
   eyebrow?: string;
@@ -38,10 +37,6 @@ export function VisPageHeader({
   backLabel?: string;
   actions?: ReactNode;
 }) {
-  const resolvedBackLabel = backLabel.startsWith('Back')
-    ? backLabel
-    : `Back to ${backLabel}`;
-
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 space-y-1.5">
@@ -63,7 +58,7 @@ export function VisPageHeader({
         <div className="flex flex-wrap items-center gap-2 shrink-0 sm:pt-1">
           {actions}
           {backTo && (
-            <PageBackButton to={backTo}>{resolvedBackLabel}</PageBackButton>
+            <PageBackButton to={backTo} />
           )}
         </div>
       )}
