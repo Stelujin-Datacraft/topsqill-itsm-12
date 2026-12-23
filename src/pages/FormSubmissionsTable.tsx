@@ -19,7 +19,6 @@ import { FormSavedReportsMenu } from '@/components/submissions/FormSavedReportsM
 import { FormRecordsDashboard } from '@/components/submissions/FormRecordsDashboard';
 import { FormWorkspaceCharts } from '@/components/submissions/FormWorkspaceCharts';
 import DashboardLayout from '@/components/DashboardLayout';
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { toast } from 'sonner';
 
 export default function FormSubmissionsTable() {
@@ -225,9 +224,9 @@ export default function FormSubmissionsTable() {
     >
       <div className="h-full min-h-0 flex flex-col">
         {selectedFormId ? (
-          <ResizablePanelGroup direction="vertical" autoSaveId="form-submissions-workspace" className="h-full min-h-0">
-            <ResizablePanel defaultSize={34} minSize={12} maxSize={70} collapsible>
-              <div className="h-full overflow-y-auto space-y-3 pr-0.5">
+          <div className="h-full min-h-0 flex flex-col gap-2">
+            <div className="shrink-0 max-h-[42%] min-h-0 overflow-y-auto overflow-x-hidden">
+              <div className="space-y-3">
                 {defaultReport && (
                   <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
                     <div className="min-w-0">
@@ -258,21 +257,18 @@ export default function FormSubmissionsTable() {
                   formName={selectedForm?.name}
                 />
               </div>
-            </ResizablePanel>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={66} minSize={28}>
-              <div className="h-full min-h-0 pt-2">
-                <DynamicTable
-                  config={tableConfig}
-                  isExpanded={isExpanded}
-                  onExpandChange={setIsExpanded}
-                  compactChrome
-                  fillHeight
-                  hideCreateButton
-                />
-              </div>
-            </ResizablePanel>
-          </ResizablePanelGroup>
+            </div>
+            <div className="flex-1 min-h-0">
+              <DynamicTable
+                config={tableConfig}
+                isExpanded={isExpanded}
+                onExpandChange={setIsExpanded}
+                compactChrome
+                fillHeight
+                hideCreateButton
+              />
+            </div>
+          </div>
         ) : (
           <Card className="flex-1">
             <CardContent className="flex items-center justify-center h-full py-12">
