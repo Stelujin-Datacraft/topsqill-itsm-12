@@ -1116,6 +1116,8 @@ export function DynamicTable({
               <div className="flex items-center gap-1 shrink-0">
                 {!compactChrome && <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Columns</span>}
                 <div className="flex items-center gap-1 rounded-md border bg-muted/30 p-0.5">
+                  {!compactChrome && (
+                    <>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -1128,6 +1130,8 @@ export function DynamicTable({
                     Reorder
                   </Button>
                   <div className="w-px h-4 bg-border" />
+                    </>
+                  )}
                   <DynamicTableColumnSelector formFields={formFields} selectedColumns={selectedColumns} onColumnToggle={handleColumnToggle} />
                 </div>
               </div>
@@ -1239,7 +1243,7 @@ export function DynamicTable({
             </div>
 
             {/* Right: Search + AI + Auto */}
-            <div className="flex items-center gap-2 ml-auto shrink-0">
+            <div className={compactChrome ? "flex items-center gap-2 shrink-0" : "flex items-center gap-2 ml-auto shrink-0"}>
               {config.enableSearch && currentForm && !compactChrome && (
                 <AIQueryInput
                   formFields={currentForm.fields}
