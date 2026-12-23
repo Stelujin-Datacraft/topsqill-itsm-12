@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
 import { FileText, Save } from 'lucide-react';
 import { PageBackButton } from '@/components/PageBackButton';
 import { useForm } from '@/contexts/FormContext';
@@ -117,35 +117,11 @@ export default function FormSubmissionsTable() {
     );
   }
 
-  const headerActions = selectedFormId ? (
+  const formAndReports = (
     <>
-      <Button variant="default" size="sm" onClick={() => navigate(`/form/${selectedFormId}`)}>
-        <FileText className="icon-md mr-1" />
-        Create Record
-      </Button>
-      {canSelectReports && (
-        <Button
-          variant={reportsDirty ? 'default' : 'outline'}
-          size="sm"
-          onClick={handleSaveReports}
-          disabled={!reportsDirty || savingReports}
-        >
-          <Save className="icon-md mr-1" />
-          {savingReports ? 'Saving…' : 'Save'}
-        </Button>
-      )}
-      <Button variant="outline" size="sm" onClick={() => setShowSaveDialog(true)}>
-        <Save className="icon-md mr-1 text-module-workflows" />
-        Save as Report
-      </Button>
-    </>
-  ) : undefined;
-
-  const toolbarStart = (
-    <div className="flex items-center gap-2 shrink-0">
       <Select value={selectedFormId} onValueChange={setSelectedFormId}>
-        <SelectTrigger className="w-40 h-7 text-sm" aria-label="Form">
-          <SelectValue placeholder="Choose a form" />
+        <SelectTrigger className="w-[9.5rem] h-8 text-sm" aria-label="Select Forms">
+          <span className="truncate">Select Forms</span>
         </SelectTrigger>
         <SelectContent>
           {accessibleForms.map(form => (
@@ -166,7 +142,36 @@ export default function FormSubmissionsTable() {
           {selectedReportIds.length} report{selectedReportIds.length === 1 ? '' : 's'}
         </span>
       ) : null}
-    </div>
+    </>
+  );
+
+  const headerActions = (
+    <>
+      {formAndReports}
+      {selectedFormId && (
+        <>
+          <Button variant="default" size="sm" onClick={() => navigate(`/form/${selectedFormId}`)}>
+            <FileText className="icon-md mr-1" />
+            Create Record
+          </Button>
+          {canSelectReports && (
+            <Button
+              variant={reportsDirty ? 'default' : 'outline'}
+              size="sm"
+              onClick={handleSaveReports}
+              disabled={!reportsDirty || savingReports}
+            >
+              <Save className="icon-md mr-1" />
+              {savingReports ? 'Saving…' : 'Save'}
+            </Button>
+          )}
+          <Button variant="outline" size="sm" onClick={() => setShowSaveDialog(true)}>
+            <Save className="icon-md mr-1 text-module-workflows" />
+            Save as Report
+          </Button>
+        </>
+      )}
+    </>
   );
 
   return (
@@ -205,7 +210,6 @@ export default function FormSubmissionsTable() {
                   compactChrome
                   fillHeight
                   hideCreateButton
-                  toolbarStart={toolbarStart}
                 />
               </div>
             </ResizablePanel>
@@ -216,8 +220,7 @@ export default function FormSubmissionsTable() {
               <div className="text-center text-muted-foreground">
                 <FileText className="h-16 w-16 mx-auto mb-4 opacity-50" />
                 <h3 className="text-lg font-semibold mb-2">No Form Selected</h3>
-                <p>Select a form to view its submission data</p>
-                <div className="mt-4 flex justify-center">{toolbarStart}</div>
+                <p>Use Select Forms in the header to view submission data</p>
               </div>
             </CardContent>
           </Card>
