@@ -84,8 +84,10 @@ interface DynamicTableProps {
 function DynamicTableScrollFrame({ compact, children }: { compact?: boolean; children: React.ReactNode }) {
   if (compact) {
     return (
-      <div className="records-table-scroll flex-1 min-h-0 border rounded-md bg-background">
-        {children}
+      <div className="flex-1 min-h-0 h-full border rounded-md bg-background overflow-hidden">
+        <div className="records-table-scroll h-full w-full min-h-0">
+          {children}
+        </div>
       </div>
     );
   }
@@ -1436,7 +1438,7 @@ export function DynamicTable({
     <DynamicTableScrollFrame compact={compactChrome}>
     <Table
       className={compactChrome ? "min-w-max" : "min-w-full"}
-      wrapperClassName={compactChrome ? "overflow-visible w-max min-w-full" : undefined}
+      wrapperClassName={compactChrome ? "!overflow-visible w-max min-w-full" : undefined}
     >
 
                 <TableHeader className="sticky top-0 z-[5] bg-gradient-to-r from-primary/25 via-primary/15 to-primary/25 border-b-2 border-primary/50">
