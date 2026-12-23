@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { backend as supabase } from '@/services/api';
 import { useProject } from '@/contexts/ProjectContext';
 import { formIdFromReportConfig } from '@/lib/solutions/objectHierarchy';
+import { pickFormDefaultReport } from '@/lib/formDefaultReport';
 import type { ReportComponent } from '@/types/reports';
 
 export interface FormWorkspaceReport {
@@ -10,9 +11,10 @@ export interface FormWorkspaceReport {
   name: string;
   description?: string | null;
   dashboard_id: string | null;
+  updated_at?: string | null;
 }
 
-export function useFormWorkspaceReports(formId: string | undefined) {
+export function useFormWorkspaceReports(formId: string | undefined, preferredDefaultReportId?: string | null) {
   const { currentProject } = useProject();
 
   const query = useQuery({
@@ -30,7 +32,7 @@ export function useFormWorkspaceReports(formId: string | undefined) {
 
       const { data: allReports, error: reportsError } = await supabase
         .from('reports')
-        .select('id, name, description, dashboard_id')
+        .select('id, name, description, dashboard_id, updated_at')
         .eq('project_id', currentProject.id)
         .order('name', { ascending: true });
       if (reportsError) throw reportsError;
@@ -101,6 +103,10 @@ export function useFormWorkspaceReports(formId: string | undefined) {
   const reports = query.data?.reports || [];
   const linkedReports = query.data?.linkedReports || [];
   const componentsByReport = query.data?.componentsByReport || {};
+  const defaultReport = useMemo(
+    () => (formId ? pickFormDefaultReport(reports, componentsByReport, formId, preferredDefaultReportId) : null),
+    [formId, reports, componentsByReport, preferredDefaultReportId],
+  );
 
   const chartComponents = useMemo(() => {
     return reports.flatMap((report) =>
@@ -113,6 +119,7 @@ export function useFormWorkspaceReports(formId: string | undefined) {
   return {
     reports,
     linkedReports,
+    defaultReport,
     componentsByReport,
     chartComponents,
     loading: query.isLoading,

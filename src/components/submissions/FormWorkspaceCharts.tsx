@@ -8,6 +8,7 @@ interface FormWorkspaceChartsProps {
   reports: FormWorkspaceReport[];
   linkedReports?: FormWorkspaceReport[];
   selectedIds: string[];
+  defaultReportId?: string;
   componentsByReport: Record<string, ReportComponent[]>;
   formName?: string;
 }
@@ -40,10 +41,14 @@ export function FormWorkspaceCharts({
   reports,
   linkedReports,
   selectedIds,
+  defaultReportId,
   componentsByReport,
 }: FormWorkspaceChartsProps) {
   const fallbackIds = (linkedReports && linkedReports.length > 0 ? linkedReports : []).map((report) => report.id);
-  const displayIds = selectedIds.length > 0 ? selectedIds : fallbackIds;
+  const displayIds = Array.from(new Set([
+    ...(defaultReportId ? [defaultReportId] : []),
+    ...(selectedIds.length > 0 ? selectedIds : fallbackIds),
+  ]));
   const selected = reports.filter((report) => displayIds.includes(report.id));
   const visuals = selected.flatMap((report) =>
     (componentsByReport[report.id] || [])
@@ -65,8 +70,8 @@ export function FormWorkspaceCharts({
           </h2>
           <p className="text-xs text-muted-foreground">
             {selectedIds.length > 0
-              ? 'Charts from the reports pinned on this form'
-              : 'Charts from this form’s linked reports — pick Reports to curate'}
+              ? 'Charts from the reports pinned on this form, including the default'
+              : 'Charts from this form’s default and linked reports — pick Reports to curate'}
           </p>
         </div>
       </div>

@@ -14,10 +14,11 @@ interface FormReportsPickerProps {
   reports: FormWorkspaceReport[];
   selectedIds: string[];
   onChange: (ids: string[]) => void;
+  defaultReportId?: string;
   disabled?: boolean;
 }
 
-export function FormReportsPicker({ reports, selectedIds, onChange, disabled }: FormReportsPickerProps) {
+export function FormReportsPicker({ reports, selectedIds, onChange, defaultReportId, disabled }: FormReportsPickerProps) {
   const selected = new Set(selectedIds);
 
   const toggle = (id: string, next: boolean) => {
@@ -53,7 +54,10 @@ export function FormReportsPicker({ reports, selectedIds, onChange, disabled }: 
               onCheckedChange={(checked) => toggle(report.id, Boolean(checked))}
               onSelect={(event) => event.preventDefault()}
             >
-              <span className="truncate">{report.name}</span>
+              <span className="truncate">
+                {report.name}
+                {report.id === defaultReportId ? ' (Default)' : ''}
+              </span>
             </DropdownMenuCheckboxItem>
           ))
         )}

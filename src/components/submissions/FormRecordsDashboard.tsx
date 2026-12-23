@@ -141,7 +141,7 @@ export function FormRecordsDashboard({ formId, formName, fields }: FormRecordsDa
             {formName ? `${formName} insights` : 'Record insights'}
           </h2>
           <p className="text-xs text-muted-foreground">
-            Live summary of submissions on this form
+            Default live summary of submissions on this form
             {loading ? ' · loading…' : ''}
           </p>
         </div>
