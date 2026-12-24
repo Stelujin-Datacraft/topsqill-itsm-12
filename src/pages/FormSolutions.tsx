@@ -38,7 +38,6 @@ import { Input } from '@/components/ui/input';
 import { SolutionDialog } from '@/components/solutions/SolutionDialog';
 import { AddFormsDialog } from '@/components/solutions/AddFormsDialog';
 import { DeleteSolutionDialog } from '@/components/solutions/DeleteSolutionDialog';
-import { SolutionsKanban } from '@/components/solutions/SolutionsKanban';
 import { useProject } from '@/contexts/ProjectContext';
 import { useFormsData } from '@/hooks/useFormsData';
 import { useSolutions } from '@/hooks/useSolutions';
@@ -52,13 +51,13 @@ import {
   type Solution,
 } from '@/lib/solutions/solutionBoard';
 
-type ViewMode = 'grid' | 'list' | 'kanban';
+type ViewMode = 'grid' | 'list';
 const VIEW_STORAGE_KEY = 'solutions-view-mode';
 const PREVIEW_FORMS = 4;
 
 function initialViewMode(): ViewMode {
   const saved = typeof window !== 'undefined' ? window.localStorage.getItem(VIEW_STORAGE_KEY) : null;
-  return saved === 'list' || saved === 'kanban' ? saved : 'grid';
+  return saved === 'list' ? 'list' : 'grid';
 }
 
 const Solutions = () => {
@@ -76,7 +75,6 @@ const Solutions = () => {
     createSolution,
     updateSolution,
     deleteSolution,
-    moveForm,
     moveForms,
   } = useSolutions();
   const [viewMode, setViewMode] = useState<ViewMode>(initialViewMode);
@@ -103,10 +101,6 @@ const Solutions = () => {
         (column.solution.description || '').toLowerCase().includes(term) ||
         column.forms.some((form) => form.name.toLowerCase().includes(term))),
   );
-  const kanbanColumns = term
-    ? columns.map((column) => ({ ...column, forms: column.forms.filter((form) => form.name.toLowerCase().includes(term)) }))
-    : columns;
-
   const changeView = (mode: ViewMode) => {
     setViewMode(mode);
     window.localStorage.setItem(VIEW_STORAGE_KEY, mode);
@@ -119,10 +113,6 @@ const Solutions = () => {
   const openEdit = (solution: Solution) => {
     setEditing(solution);
     setDialogOpen(true);
-  };
-
-  const handleMove = (formId: string, toSolutionId: string | null) => {
-    moveForm(formId, toSolutionId).catch((err) => toast.error(err instanceof Error ? err.message : String(err)));
   };
 
   if (!currentProject) {
@@ -276,7 +266,7 @@ const Solutions = () => {
             <h3 className="text-lg font-semibold">{t('solutions.noneTitle', 'No solutions yet')}</h3>
             <p className="mx-auto max-w-md text-muted-foreground">
               {canManage
-                ? t('solutions.noneDescription', 'Create a solution to group related forms, then add forms to it or drag them between solutions.')
+                ? t('solutions.noneDescription', 'Create a solution to group related forms, then add forms to it.')
                 : t('solutions.noneVisibleDescription', 'You will see a solution here once your role gives you access to one of its forms.')}
             </p>
           </div>
@@ -286,15 +276,6 @@ const Solutions = () => {
             </p>
           )}
         </div>
-      );
-    }
-    if (viewMode === 'kanban') {
-      return (
-        <SolutionsKanban
-          columns={kanbanColumns}
-          canManage={canManage}
-          onMove={handleMove}
-        />
       );
     }
     if (solutionColumns.length === 0) {
@@ -318,7 +299,6 @@ const Solutions = () => {
               labels={{
                 grid: t('forms.gridView', 'Grid'),
                 list: t('forms.listView', 'List'),
-                kanban: t('solutions.kanbanView', 'Kanban'),
               }}
             />
           )}
@@ -338,11 +318,6 @@ const Solutions = () => {
             </>
           )}
         />
-        {viewMode === 'kanban' && canManage && hasSolutions && !loading && !error && (
-          <p className="text-sm text-muted-foreground">
-            {t('solutions.kanbanHint', 'Drag a form to another column to move it to that solution.')}
-          </p>
-        )}
         {renderBody()}
       </PagePanel>
 

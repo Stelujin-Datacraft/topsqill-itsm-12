@@ -16,7 +16,6 @@ import { FileText, Calendar, User, Edit, Trash2, Play, Pause, Share2, Copy } fro
 import { PageEmptyState } from '@/components/shared/PageEmptyState';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
-import { StatusKanban } from '@/components/shared/StatusKanban';
 import { ViewModeToggle, type ViewMode } from '@/components/shared/ViewModeToggle';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 import { OpenLink } from '@/components/shared/OpenLink';
@@ -336,15 +335,6 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
         <>
           {shownWorkflows.length === 0 ? (
             <p className="py-12 text-center text-muted-foreground">No workflows match your search.</p>
-          ) : viewMode === 'kanban' ? (
-            <StatusKanban
-              columns={[
-                { key: 'draft', label: 'Draft', items: shownWorkflows.filter((workflow) => workflow.status === 'draft') },
-                { key: 'active', label: 'Active', items: shownWorkflows.filter((workflow) => workflow.status === 'active') },
-                { key: 'inactive', label: 'Inactive', items: shownWorkflows.filter((workflow) => workflow.status === 'inactive') },
-              ]}
-              renderItem={renderWorkflowCard}
-            />
           ) : (
             <div className={viewMode === 'list' ? 'space-y-4' : 'grid gap-6 md:grid-cols-2 xl:grid-cols-3'}>
               {shownWorkflows.map((workflow) => renderWorkflowCard(workflow))}

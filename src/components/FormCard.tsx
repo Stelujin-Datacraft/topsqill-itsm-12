@@ -42,7 +42,7 @@ interface FormCardProps {
   onView: (form: Form) => void;
   onDelete?: (form: Form) => void;
   submissionCount?: number;
-  layout?: 'grid' | 'list' | 'kanban';
+  layout?: 'grid' | 'list';
   canDelete?: boolean;
 }
 
@@ -243,77 +243,6 @@ export function FormCard({
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (layout === 'kanban') {
-    return (
-      <Card className="w-full bg-white border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-300">
-        <CardHeader className="pb-3">
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle className="text-base font-semibold leading-tight line-clamp-2">
-              {form.name}
-            </CardTitle>
-            <Badge className={`${statusConfig.color} border shrink-0`}>
-              <StatusIcon className={`h-3 w-3 mr-1 ${statusConfig.iconColor}`} />
-              <span className="text-xs font-medium capitalize">{form.status.replace('_', ' ')}</span>
-            </Badge>
-          </div>
-          {form.description && (
-            <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
-              {form.description}
-            </p>
-          )}
-        </CardHeader>
-        <CardContent className="pt-0">
-          <div className="space-y-3">
-            {/* Form Stats */}
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-xs">{form.fields?.length || 0} fields</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-xs">{submissionCount} submissions</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Calendar className="h-3 w-3 shrink-0" />
-              <span>Updated {new Date(form.updatedAt).toLocaleDateString()}</span>
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-1 flex-wrap pt-2">
-              <Button size="sm" variant="outline" onClick={handleCopyId} className="text-xs px-2 py-1 h-7" title="Copy Form ID">
-                <Copy className="h-3 w-3" />
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => onView(form)} className="text-xs px-2 py-1 h-7">
-                <Eye className="h-3 w-3 mr-1" />
-                View
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => onEdit(form)} className="text-xs px-2 py-1 h-7">
-                <Edit className="h-3 w-3 mr-1" />
-                Edit
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => onConfigure(form)} className="text-xs px-2 py-1 h-7">
-                <Settings className="h-3 w-3 mr-1" />
-                Config
-              </Button>
-              
-              {canViewSubmissions && (
-                <FormSubmissionsDialog initialFormId={form.id}>
-                  <Button size="sm" variant="outline" className="text-xs px-2 py-1 h-7">
-                    <Database className="h-3 w-3 mr-1" />
-                    Records
-                  </Button>
-                </FormSubmissionsDialog>
               )}
             </div>
           </div>

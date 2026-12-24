@@ -10,7 +10,6 @@ import { MoreVertical, Play, Pencil, Trash2, History, Clock, RefreshCw, ArrowRig
 import { PageEmptyState } from '@/components/shared/PageEmptyState';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
-import { StatusKanban } from '@/components/shared/StatusKanban';
 import { ViewModeToggle, type ViewMode } from '@/components/shared/ViewModeToggle';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -194,14 +193,6 @@ export function DataFeedList({
         <>
           {shownFeeds.length === 0 ? (
             <p className="py-12 text-center text-muted-foreground">No data feeds match your search.</p>
-          ) : viewMode === 'kanban' ? (
-            <StatusKanban
-              columns={[
-                { key: 'active', label: 'Active', items: shownFeeds.filter((feed) => feed.is_active) },
-                { key: 'disabled', label: 'Disabled', items: shownFeeds.filter((feed) => !feed.is_active) },
-              ]}
-              renderItem={renderFeedCard}
-            />
           ) : (
             <div className={viewMode === 'list' ? 'space-y-4' : 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'}>
               {shownFeeds.map((feed) => renderFeedCard(feed))}

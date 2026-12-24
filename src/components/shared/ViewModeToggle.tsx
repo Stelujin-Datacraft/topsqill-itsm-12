@@ -1,7 +1,7 @@
-import { Columns, Grid, List } from 'lucide-react';
+import { Grid, List } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export type ViewMode = 'grid' | 'list' | 'kanban';
+export type ViewMode = 'grid' | 'list';
 
 interface ViewModeToggleProps {
   value: ViewMode;
@@ -13,21 +13,20 @@ interface ViewModeToggleProps {
 const ICONS = {
   grid: Grid,
   list: List,
-  kanban: Columns,
 } as const;
 
-/** Shared Grid / List / Kanban buttons for collection pages. */
+/** Shared Grid / List buttons for collection pages. */
 export function ViewModeToggle({
   value,
   onChange,
-  modes = ['grid', 'list', 'kanban'],
+  modes = ['grid', 'list'],
   labels,
 }: ViewModeToggleProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {modes.map((mode) => {
         const Icon = ICONS[mode];
-        const label = labels?.[mode] ?? (mode === 'grid' ? 'Grid' : mode === 'list' ? 'List' : 'Kanban');
+        const label = labels?.[mode] ?? (mode === 'grid' ? 'Grid' : 'List');
         const selected = value === mode;
         return (
           <Button

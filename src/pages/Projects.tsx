@@ -12,7 +12,6 @@ import { Project } from '@/types/project';
 import { PagePanel } from '@/components/shared/PagePanel';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
-import { StatusKanban } from '@/components/shared/StatusKanban';
 import { ViewModeToggle, type ViewMode } from '@/components/shared/ViewModeToggle';
 import { OpenLink } from '@/components/shared/OpenLink';
 import { Calendar } from 'lucide-react';
@@ -98,14 +97,6 @@ const Projects = () => {
             onSelectProject={handleSelectProject}
             onManageAccess={handleManageAccess}
             onManageSettings={handleManageSettings}
-          />
-        ) : viewMode === 'kanban' ? (
-          <StatusKanban
-            columns={[
-              { key: 'active', label: 'Active', items: filteredProjects.filter((project) => project.status === 'active') },
-              { key: 'archived', label: 'Archived', items: filteredProjects.filter((project) => project.status === 'archived') },
-            ]}
-            renderItem={renderProjectCard}
           />
         ) : (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

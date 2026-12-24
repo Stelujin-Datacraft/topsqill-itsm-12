@@ -8,7 +8,6 @@ import { LayoutDashboard, Calendar, Edit, Trash2, FileText, Copy, Star } from 'l
 import { PageEmptyState } from '@/components/shared/PageEmptyState';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
-import { StatusKanban } from '@/components/shared/StatusKanban';
 import { ViewModeToggle, type ViewMode } from '@/components/shared/ViewModeToggle';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -204,14 +203,6 @@ export function DashboardsList({
         <>
           {shownDashboards.length === 0 ? (
             <p className="py-12 text-center text-muted-foreground">No dashboards match your search.</p>
-          ) : viewMode === 'kanban' ? (
-            <StatusKanban
-              columns={[
-                { key: 'default', label: 'Default', items: shownDashboards.filter((dashboard) => dashboard.is_default) },
-                { key: 'other', label: 'Other dashboards', items: shownDashboards.filter((dashboard) => !dashboard.is_default) },
-              ]}
-              renderItem={renderDashboardCard}
-            />
           ) : (
             <div className={viewMode === 'list' ? 'space-y-4' : 'grid gap-6 md:grid-cols-2 xl:grid-cols-3'}>
               {shownDashboards.map((dashboard) => renderDashboardCard(dashboard))}

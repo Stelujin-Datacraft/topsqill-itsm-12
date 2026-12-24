@@ -12,7 +12,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { FileText, Edit, Trash2, Share, Settings, Calendar, User, Lock, Globe, Database, Table, Plus, Copy, Files } from 'lucide-react';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
-import { StatusKanban } from '@/components/shared/StatusKanban';
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
@@ -43,7 +42,7 @@ export function FormsList() {
     hasPermission,
     getVisibleResources
   } = useUnifiedAccessControl();
-  const [viewMode, setViewMode] = useState<'grid' | 'list' | 'kanban'>('list');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
   const [query, setQuery] = useState('');
   const [copyingFormId, setCopyingFormId] = useState<string | null>(null);
   const getStatusLabel = (status: string) =>
@@ -385,79 +384,6 @@ export function FormsList() {
           </Card>;
     })}
     </div>;
- const renderKanbanView = () => {
-    const statuses = ['draft', 'active', 'pending_review', 'approved', 'completed', 'rejected', 'in_progress', 'archived'];
-    return (
-      <StatusKanban
-        columns={statuses.map((status) => ({
-          key: status,
-          label: getStatusLabel(status),
-          items: shownForms.filter((form) => form.status === status),
-        }))}
-        renderItem={(form) => {
-          const editButtonState = getButtonState('forms', 'update', form.id);
-          const deleteButtonState = getButtonState('forms', 'delete', form.id);
-          return (
-            <Card className="enterprise-card bg-card transition-shadow duration-200 hover:shadow-md">
-              <CardContent className="space-y-3 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <h4 className="min-w-0 font-semibold text-foreground line-clamp-2">
-                    <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
-                  </h4>
-                  {form.isPublic ? (
-                    <Badge variant="default" className="shrink-0 bg-cyan-500 text-white hover:bg-cyan-600">
-                      <Globe className="h-3 w-3" />
-                    </Badge>
-                  ) : null}
-                </div>
-                {form.description ? <p className="text-sm text-muted-foreground line-clamp-2">{form.description}</p> : null}
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Calendar className="h-3 w-3 text-module-workflows" />
-                  <span>{formatFormDate(form.createdAt, 'MMM d, yyyy')}</span>
-                </div>
-                <div className="flex flex-nowrap gap-1">
-                  <Button variant="ghost" size="sm" onClick={() => handleCopyForm(form)} disabled={copyingFormId === form.id} title={t('forms.duplicateForm')} className="h-8 w-8 p-0">
-                    <Files className="h-3 w-3 text-module-knowledge" />
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleViewForm(form.id)} title={t('forms.addRecord')} className="h-8 w-8 p-0">
-                    <Plus className="h-3 w-3 text-module-workflows" />
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleViewRecords(form.id)} className="h-8 w-8 p-0">
-                    <Database className="h-3 w-3 text-module-query" />
-                  </Button>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button variant="ghost" size="sm" onClick={() => handleEditForm(form.id)} disabled={editButtonState.disabled} className="h-8 w-8 p-0">
-                          <Edit className="h-3 w-3 text-module-reports" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>{editButtonState.disabled ? editButtonState.tooltip : t('forms.editForm')}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                  <ShareLinkButton assetType="form" assetId={form.id} assetName={form.name} className="h-8 w-8 p-0" />
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button variant="ghost" size="sm" onClick={() => handleDeleteForm(form.id)} disabled={deleteButtonState.disabled} className="h-8 w-8 p-0">
-                          <Trash2 className="h-3 w-3 text-module-compliance" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>{deleteButtonState.disabled ? deleteButtonState.tooltip : t('forms.deleteForm')}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        }}
-      />
-    );
-  };
   return <div className="space-y-5">
       <PageToolbar
         left={(
@@ -467,7 +393,6 @@ export function FormsList() {
             labels={{
               grid: t('forms.gridView'),
               list: t('forms.listView'),
-              kanban: t('solutions.kanbanView', 'Kanban'),
             }}
           />
         )}
@@ -491,7 +416,6 @@ export function FormsList() {
         <>
           {viewMode === 'grid' && renderGridView()}
           {viewMode === 'list' && renderListView()}
-          {viewMode === 'kanban' && renderKanbanView()}
         </>
       )}
     </div>;

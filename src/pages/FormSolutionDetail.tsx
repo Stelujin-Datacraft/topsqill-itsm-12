@@ -24,7 +24,6 @@ import DashboardLayout from '@/components/DashboardLayout';
 import { PagePanel } from '@/components/shared/PagePanel';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
-import { StatusKanban } from '@/components/shared/StatusKanban';
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
 import { PageBackButton } from '@/components/PageBackButton';
 import NoProjectSelected from '@/components/NoProjectSelected';
@@ -59,18 +58,7 @@ import { cn } from '@/lib/utils';
 import { solutionColor } from '@/lib/solutions/solutionBoard';
 import type { Form } from '@/types/form';
 
-type ViewMode = 'grid' | 'list' | 'kanban';
-
-const STATUS_COLUMNS: Array<Form['status']> = [
-  'draft',
-  'active',
-  'pending_review',
-  'in_progress',
-  'approved',
-  'completed',
-  'rejected',
-  'archived',
-];
+type ViewMode = 'grid' | 'list';
 
 const SolutionDetail = () => {
   const { t } = useTranslation();
@@ -280,25 +268,6 @@ const SolutionDetail = () => {
     </div>
   );
 
-  const renderKanban = () => (
-    <StatusKanban
-      columns={STATUS_COLUMNS.map((status) => ({
-        key: status,
-        label: statusLabel(status),
-        items: shownForms.filter((form) => form.status === status),
-      }))}
-      renderItem={(form) => (
-        <div className="flex cursor-pointer items-center gap-2 rounded-md border bg-card p-2.5 shadow-sm" onClick={() => navigate(formOpenPath(form.id))}>
-          <FileText className="h-4 w-4 shrink-0 text-module-forms" />
-          <OpenLink to={formOpenPath(form.id)} className="min-w-0 flex-1 truncate text-sm">
-            {form.name}
-          </OpenLink>
-          <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
-        </div>
-      )}
-    />
-  );
-
   const color = solutionColor(solution.color);
   const actions = (canManage || isOrgAdmin) ? (
     <div className="flex flex-wrap items-center gap-2">
@@ -347,7 +316,6 @@ const SolutionDetail = () => {
               labels={{
                 grid: t('forms.gridView', 'Grid'),
                 list: t('forms.listView', 'List'),
-                kanban: t('solutions.kanbanView', 'Kanban'),
               }}
             />
           )}
@@ -374,10 +342,8 @@ const SolutionDetail = () => {
           <p className="py-12 text-center text-muted-foreground">{t('forms.noMatches', 'No forms match your search.')}</p>
         ) : viewMode === 'grid' ? (
           renderGrid()
-        ) : viewMode === 'list' ? (
-          renderList()
         ) : (
-          renderKanban()
+          renderList()
         )}
       </PagePanel>
 
