@@ -1640,7 +1640,7 @@ export function DynamicTable({
               </DynamicTableScrollFrame>
 
               {/* Compact Pagination */}
-              <div className="flex items-center justify-between px-2 py-1 border-t bg-muted/30 shrink-0">
+              <div data-records-footer="" className="flex items-center justify-between px-2 py-1 border-t bg-muted/30 shrink-0">
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <span>
                     {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedData.length)}-{Math.min(currentPage * pageSize, filteredAndSortedData.length)} of {filteredAndSortedData.length}

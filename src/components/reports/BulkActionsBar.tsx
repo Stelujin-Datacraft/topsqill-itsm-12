@@ -16,21 +16,28 @@ interface BulkActionsBarProps {
   hasWorkflows?: boolean;
 }
 
-function useMainColumnBox() {
-  const [box, setBox] = useState<{ left: number; width: number } | null>(null);
+function useBulkBarPlace() {
+  const [place, setPlace] = useState<{ left: number; width: number; bottom: number } | null>(null);
 
   useLayoutEffect(() => {
-    const main = document.querySelector('main');
-    if (!main) return;
-
     const update = () => {
-      const rect = main.getBoundingClientRect();
-      setBox({ left: rect.left, width: rect.width });
+      const main = document.querySelector('main');
+      const footer = document.querySelector('[data-records-footer]');
+      const mainRect = main?.getBoundingClientRect();
+      const footerTop = footer?.getBoundingClientRect().top ?? window.innerHeight - 48;
+      setPlace({
+        left: mainRect?.left ?? 0,
+        width: mainRect?.width ?? window.innerWidth,
+        bottom: Math.max(window.innerHeight - footerTop + 8, 12),
+      });
     };
 
     update();
     const observer = new ResizeObserver(update);
-    observer.observe(main);
+    const main = document.querySelector('main');
+    const footer = document.querySelector('[data-records-footer]');
+    if (main) observer.observe(main);
+    if (footer) observer.observe(footer);
     window.addEventListener('resize', update);
     return () => {
       observer.disconnect();
@@ -38,7 +45,7 @@ function useMainColumnBox() {
     };
   }, []);
 
-  return box;
+  return place;
 }
 
 export function BulkActionsBar({ 
@@ -52,26 +59,27 @@ export function BulkActionsBar({
   canDelete,
   hasWorkflows = false
 }: BulkActionsBarProps) {
-  const column = useMainColumnBox();
+  const place = useBulkBarPlace();
 
   if (selectedCount === 0) return null;
 
   const selectionLabel = selectedCount === 1 ? 'Record Selected' : 'Records Selected';
-  const positionStyle = column
-    ? { left: column.left + column.width / 2, maxWidth: Math.max(column.width - 24, 240) }
-    : undefined;
 
   return (
     <Card
-      className="fixed bottom-[4.75rem] left-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 border-2 shadow-lg"
-      style={positionStyle}
+      className="fixed left-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 border-2 shadow-lg"
+      style={place ? {
+        left: place.left + place.width / 2,
+        bottom: place.bottom,
+        maxWidth: Math.max(place.width - 24, 240),
+      } : { bottom: '4.75rem' }}
     >
-      <div className="flex flex-nowrap items-center gap-3 overflow-x-auto px-3 py-2">
+      <div className="flex flex-wrap items-center justify-center gap-2 px-3 py-2">
         <Badge variant="secondary" className="h-7 shrink-0 whitespace-nowrap px-2.5 text-xs font-medium leading-none">
           {selectedCount} {selectionLabel}
         </Badge>
         
-        <div className="flex shrink-0 flex-nowrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <Button 
             variant="outline" 
             size="sm" 
