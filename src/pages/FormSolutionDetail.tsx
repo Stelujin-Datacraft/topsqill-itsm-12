@@ -21,6 +21,10 @@ import {
   Trash2,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
+import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
 import { PageBackButton } from '@/components/PageBackButton';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { OpenLink } from '@/components/shared/OpenLink';
@@ -85,6 +89,7 @@ const SolutionDetail = () => {
     moveForms,
   } = useSolutions();
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [query, setQuery] = useState('');
   const [editOpen, setEditOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -100,6 +105,11 @@ const SolutionDetail = () => {
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
     [visibleForms, formSolutionIds, id],
   );
+  const shownForms = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return solutionForms;
+    return solutionForms.filter((form) => form.name.toLowerCase().includes(term) || (form.description || '').toLowerCase().includes(term));
+  }, [solutionForms, query]);
   const formIds = useMemo(() => solutionForms.map((form) => form.id), [solutionForms]);
   const { branchFor } = useSolutionHierarchy(formIds);
   const solution = loadedSolution && (canManage || solutionForms.length > 0) ? loadedSolution : null;
@@ -218,7 +228,7 @@ const SolutionDetail = () => {
 
   const renderGrid = () => (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {solutionForms.map((form) => (
+      {shownForms.map((form) => (
         <Card key={form.id} className="enterprise-card cursor-pointer transition-shadow hover:shadow-md" onClick={() => navigate(formOpenPath(form.id))}>
           <CardContent className="space-y-3 p-4">
             <div className="flex items-start justify-between gap-2">
@@ -244,7 +254,7 @@ const SolutionDetail = () => {
 
   const renderList = () => (
     <div className="space-y-3">
-      {solutionForms.map((form) => (
+      {shownForms.map((form) => (
         <Card key={form.id} className="enterprise-card cursor-pointer transition-shadow hover:shadow-md" onClick={() => navigate(formOpenPath(form.id))}>
           <CardContent className="space-y-3 p-3 sm:p-4">
             <div className="flex items-center gap-3">
@@ -272,7 +282,7 @@ const SolutionDetail = () => {
   const renderKanban = () => {
     const columns = STATUS_COLUMNS.map((column) => ({
       ...column,
-      forms: solutionForms.filter((form) => form.status === column.key),
+      forms: shownForms.filter((form) => form.status === column.key),
     })).filter((column) => column.forms.length > 0 || column.key === 'draft' || column.key === 'active');
     return (
       <div className="flex gap-4 overflow-x-auto pb-4">
@@ -338,27 +348,33 @@ const SolutionDetail = () => {
         </PageBackButton>
       }
     >
-      <div className="smart-panel space-y-5 rounded-lg border border-border bg-card p-4 shadow-sm sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className={cn('h-3 w-3 rounded-full', color.dot)} />
-            {t('solutions.formCount', '{{count}} form(s)', { count: solutionForms.length })}
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant={viewMode === 'grid' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('grid')}>
-              <Grid className="me-1 h-4 w-4" />
-              {t('forms.gridView', 'Grid')}
-            </Button>
-            <Button variant={viewMode === 'list' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('list')}>
-              <List className="me-1 h-4 w-4" />
-              {t('forms.listView', 'List')}
-            </Button>
-            <Button variant={viewMode === 'kanban' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('kanban')}>
-              <Columns className="me-1 h-4 w-4" />
-              {t('solutions.kanbanView', 'Kanban')}
-            </Button>
-          </div>
-        </div>
+      <PagePanel>
+        <PageToolbar
+          left={(
+            <ViewModeToggle
+              value={viewMode}
+              onChange={setViewMode}
+              labels={{
+                grid: t('forms.gridView', 'Grid'),
+                list: t('forms.listView', 'List'),
+                kanban: t('solutions.kanbanView', 'Kanban'),
+              }}
+            />
+          )}
+          right={(
+            <>
+              <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span className={cn('h-3 w-3 rounded-full', color.dot)} />
+                {t('solutions.formCount', '{{count}} form(s)', { count: solutionForms.length })}
+              </span>
+              <PageSearch
+                value={query}
+                onChange={setQuery}
+                placeholder={t('forms.search', 'Search forms by name or description')}
+              />
+            </>
+          )}
+        />
         {solutionForms.length === 0 ? (
           <div className="space-y-4 py-12 text-center">
             <FileText className="mx-auto h-12 w-12 text-muted-foreground" />
@@ -370,6 +386,8 @@ const SolutionDetail = () => {
               </Button>
             )}
           </div>
+        ) : shownForms.length === 0 ? (
+          <p className="py-12 text-center text-muted-foreground">{t('forms.noMatches', 'No forms match your search.')}</p>
         ) : viewMode === 'grid' ? (
           renderGrid()
         ) : viewMode === 'list' ? (
@@ -377,7 +395,7 @@ const SolutionDetail = () => {
         ) : (
           renderKanban()
         )}
-      </div>
+      </PagePanel>
 
       <SolutionDialog
         open={editOpen}

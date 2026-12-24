@@ -9,7 +9,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { FileText, Edit, Trash2, Share, Settings, Calendar, User, Grid, List, Columns, Lock, Globe, Database, Table, Plus, Copy, Files } from 'lucide-react';
+import { FileText, Edit, Trash2, Share, Settings, Calendar, User, Lock, Globe, Database, Table, Plus, Copy, Files } from 'lucide-react';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
+import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { LoadingScreen } from '@/components/LoadingScreen';
@@ -40,6 +43,7 @@ export function FormsList() {
     getVisibleResources
   } = useUnifiedAccessControl();
   const [viewMode, setViewMode] = useState<'grid' | 'list' | 'kanban'>('list');
+  const [query, setQuery] = useState('');
   const [copyingFormId, setCopyingFormId] = useState<string | null>(null);
   const getStatusLabel = (status: string) =>
     t(`forms.status.${status}`, status.replace('_', ' '));
@@ -69,6 +73,11 @@ export function FormsList() {
     };
     const order = libraryIndex(a.reference_id) - libraryIndex(b.reference_id);
     return order;
+  });
+  const shownForms = visibleForms.filter((form) => {
+    const term = query.trim().toLowerCase();
+    if (!term) return true;
+    return form.name.toLowerCase().includes(term) || (form.description || '').toLowerCase().includes(term);
   });
   const handleViewForm = (formId: string) => {
     navigate(`/form/${formId}`);
@@ -235,7 +244,7 @@ export function FormsList() {
     </div>;
   }
   const renderGridView = () => <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-      {visibleForms.map(form => {
+      {shownForms.map(form => {
       const editButtonState = getButtonState('forms', 'update', form.id);
       const deleteButtonState = getButtonState('forms', 'delete', form.id);
       const statusBadgeProps = getStatusBadgeProps(form.status);
@@ -307,7 +316,7 @@ export function FormsList() {
     })}
     </div>;
   const renderListView = () => <div className="space-y-4">
-      {visibleForms.map(form => {
+      {shownForms.map(form => {
       const editButtonState = getButtonState('forms', 'update', form.id);
       const deleteButtonState = getButtonState('forms', 'delete', form.id);
       const statusBadgeProps = getStatusBadgeProps(form.status);
@@ -381,49 +390,49 @@ export function FormsList() {
       label: getStatusLabel('draft'),
       bgColor: 'bg-amber-100 border-amber-200',
       headerColor: 'bg-amber-500 text-white',
-      count: visibleForms.filter(f => f.status === 'draft').length
+      count: shownForms.filter(f => f.status === 'draft').length
     }, {
       key: 'active',
       label: getStatusLabel('active'),
       bgColor: 'bg-emerald-100 border-emerald-200',
       headerColor: 'bg-emerald-500 text-white',
-      count: visibleForms.filter(f => f.status === 'active').length
+      count: shownForms.filter(f => f.status === 'active').length
     }, {
       key: 'pending_review',
       label: getStatusLabel('pending_review'),
       bgColor: 'bg-orange-100 border-orange-200',
       headerColor: 'bg-orange-500 text-white',
-      count: visibleForms.filter(f => f.status === 'pending_review').length
+      count: shownForms.filter(f => f.status === 'pending_review').length
     }, {
       key: 'approved',
       label: getStatusLabel('approved'),
       bgColor: 'bg-green-100 border-green-200',
       headerColor: 'bg-green-500 text-white',
-      count: visibleForms.filter(f => f.status === 'approved').length
+      count: shownForms.filter(f => f.status === 'approved').length
     }, {
       key: 'completed',
       label: getStatusLabel('completed'),
       bgColor: 'bg-blue-100 border-blue-200',
       headerColor: 'bg-blue-500 text-white',
-      count: visibleForms.filter(f => f.status === 'completed').length
+      count: shownForms.filter(f => f.status === 'completed').length
     }, {
       key: 'rejected',
       label: getStatusLabel('rejected'),
       bgColor: 'bg-red-100 border-red-200',
       headerColor: 'bg-red-500 text-white',
-      count: visibleForms.filter(f => f.status === 'rejected').length
+      count: shownForms.filter(f => f.status === 'rejected').length
     }, {
       key: 'in_progress',
       label: getStatusLabel('in_progress'),
       bgColor: 'bg-purple-100 border-purple-200',
       headerColor: 'bg-purple-500 text-white',
-      count: visibleForms.filter(f => f.status === 'in_progress').length
+      count: shownForms.filter(f => f.status === 'in_progress').length
     }, {
       key: 'archived',
       label: getStatusLabel('archived'),
       bgColor: 'bg-gray-100 border-gray-200',
       headerColor: 'bg-gray-500 text-white',
-      count: visibleForms.filter(f => f.status === 'archived').length
+      count: shownForms.filter(f => f.status === 'archived').length
     }];
     return <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statusColumns.map(status => <div key={status.key} className={`space-y-4 p-4 rounded-lg border-2 ${status.bgColor} min-h-[400px]`}>
@@ -432,7 +441,7 @@ export function FormsList() {
               <div className="text-sm opacity-90">({status.count})</div>
             </div>
             <div className="space-y-3">
-              {visibleForms.filter(f => f.status === status.key).map(form => {
+              {shownForms.filter(f => f.status === status.key).map(form => {
             const editButtonState = getButtonState('forms', 'update', form.id);
             const deleteButtonState = getButtonState('forms', 'delete', form.id);
             return <Card key={form.id} className="enterprise-card hover:shadow-md transition-shadow duration-200 bg-card">
@@ -509,28 +518,36 @@ export function FormsList() {
           </div>)}
       </div>;
   };
-  return <div className="space-y-6">
-      {/* View Mode Selector */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2">
-          <Button variant={viewMode === 'grid' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('grid')} className={viewMode === 'grid' ? 'bg-primary hover:bg-primary/90' : ''}>
-            <Grid className="h-4 w-4 mr-1" />
-            {t('forms.gridView')}
-          </Button>
-          <Button variant={viewMode === 'list' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('list')} className={viewMode === 'list' ? 'bg-primary hover:bg-primary/90' : ''}>
-            <List className="h-4 w-4 mr-1" />
-            {t('forms.listView')}
-          </Button>
-         {/* <Button variant={viewMode === 'kanban' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('kanban')} className={viewMode === 'kanban' ? 'bg-blue-500 hover:bg-blue-600' : ''}>
-            <Columns className="h-4 w-4 mr-1" />
-            Kanban
-          </Button>*/}
-        </div>
-      </div>
+  return <div className="space-y-5">
+      <PageToolbar
+        left={(
+          <ViewModeToggle
+            value={viewMode}
+            onChange={setViewMode}
+            labels={{
+              grid: t('forms.gridView'),
+              list: t('forms.listView'),
+              kanban: t('solutions.kanbanView', 'Kanban'),
+            }}
+          />
+        )}
+        right={(
+          <PageSearch
+            value={query}
+            onChange={setQuery}
+            placeholder={t('forms.search', 'Search forms by name or description')}
+          />
+        )}
+      />
 
-      {/* Render based on view mode */}
-      {viewMode === 'grid' && renderGridView()}
-      {viewMode === 'list' && renderListView()}
-      {/*{viewMode === 'kanban' && renderKanbanView()}*/}
+      {shownForms.length === 0 ? (
+        <p className="py-12 text-center text-muted-foreground">{t('forms.noMatches', 'No forms match your search.')}</p>
+      ) : (
+        <>
+          {viewMode === 'grid' && renderGridView()}
+          {viewMode === 'list' && renderListView()}
+          {viewMode === 'kanban' && renderKanbanView()}
+        </>
+      )}
     </div>;
 }

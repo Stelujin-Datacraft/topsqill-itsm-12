@@ -11,6 +11,7 @@ import NoProjectSelected from '@/components/NoProjectSelected';
 import { CreateDashboardDialog } from '@/components/dashboards/CreateDashboardDialog';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
+import { PagePanel } from '@/components/shared/PagePanel';
 
 const Reports = () => {
   const { t } = useTranslation();
@@ -71,17 +72,17 @@ const Reports = () => {
       description={t('reports.description')}
       actions={
         <>
-          <Button variant="toolbar" size="sm" onClick={() => navigate('/data-table-builder')} className="whitespace-nowrap">
+          <Button variant="outline" size="sm" onClick={() => navigate('/data-table-builder')} className="whitespace-nowrap">
             {t('reports.dataTableReports')}
           </Button>
-          <Button variant="toolbar" size="sm" onClick={() => navigate('/analytics-dashboard')} className="whitespace-nowrap">
+          <Button variant="outline" size="sm" onClick={() => navigate('/analytics-dashboard')} className="whitespace-nowrap">
             {t('reports.formAnalysis')}
           </Button>
           {(() => {
             const s = getButtonState('dashboards', 'create');
             return (
               <CreateDashboardDialog>
-                <Button size="sm" disabled={s.disabled} title={s.tooltip || undefined} className="whitespace-nowrap">
+                <Button disabled={s.disabled} title={s.tooltip || undefined} className="whitespace-nowrap">
                   <Plus className="icon-md me-2" />
                   {t('reports.createDashboard')}
                 </Button>
@@ -91,14 +92,14 @@ const Reports = () => {
         </>
       }
     >
-      <div className="smart-panel rounded-lg border border-border bg-card shadow-sm p-4 sm:p-6">
+      <PagePanel>
       <DashboardsList
          dashboards={visibleDashboards}
         onView={handleViewDashboard}
         onDelete={handleDeleteDashboard}
         onCreate={handleCreateDashboard}
       />
-      </div>
+      </PagePanel>
     </DashboardLayout>
   );
 };

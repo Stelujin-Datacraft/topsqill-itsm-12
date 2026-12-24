@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Plus, Search, Shield, Settings, Trash2, Edit, ChevronRight, CheckCircle, AlertTriangle, XCircle, BarChart3, Link2, FlaskConical } from 'lucide-react';
 import { PageBackButton } from '@/components/PageBackButton';
+import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
 import { Button } from '@/components/ui/button';
 import ControlDetailPanel from '@/components/compliance/ControlDetailPanel';
 import { Input } from '@/components/ui/input';
@@ -56,26 +58,18 @@ const CompliancePage = () => {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Compliance Frameworks</h1>
-          <p className="text-sm text-muted-foreground">Manage compliance frameworks, controls, and mappings</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {isAdmin && (
-            <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
-              <Plus className="icon-md" /> Add Framework
-            </Button>
-          )}
-          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
-        </div>
-      </div>
-
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input placeholder="Search frameworks..." value={search} onChange={e => setSearch(e.target.value)} className="pl-10" />
-      </div>
+    <DashboardLayout
+      title="Compliance Frameworks"
+      description="Manage compliance frameworks, controls, and mappings"
+      actions={isAdmin ? (
+        <Button onClick={() => { resetForm(); setShowCreate(true); }}>
+          <Plus className="icon-md me-2" /> Add Framework
+        </Button>
+      ) : undefined}
+      back={<PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>}
+    >
+    <div className="space-y-6">
+      <PageSearch value={search} onChange={setSearch} placeholder="Search frameworks..." />
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -193,6 +187,7 @@ const CompliancePage = () => {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </DashboardLayout>
   );
 };
 
@@ -226,24 +221,17 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
   const progress = controls.length ? Math.round(((implemented + partial * 0.5) / controls.length) * 100) : 0;
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-foreground">{fw?.name || 'Framework'}</h1>
-            <Badge variant="outline">{FRAMEWORK_TYPES.find(t => t.value === fw?.framework_type)?.label}</Badge>
-          </div>
-          {fw?.description && <p className="text-sm text-muted-foreground">{fw.description}</p>}
-        </div>
-        <div className="flex items-center gap-2">
-          {isAdmin && (
-            <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
-              <Plus className="icon-md" /> Add Control
-            </Button>
-          )}
-          <PageBackButton onClick={onBack}>Back to Frameworks</PageBackButton>
-        </div>
-      </div>
+    <DashboardLayout
+      title={fw?.name || 'Framework'}
+      description={fw?.description || FRAMEWORK_TYPES.find(t => t.value === fw?.framework_type)?.label}
+      actions={isAdmin ? (
+        <Button onClick={() => { resetForm(); setShowCreate(true); }}>
+          <Plus className="icon-md me-2" /> Add Control
+        </Button>
+      ) : undefined}
+      back={<PageBackButton onClick={onBack}>Back to Frameworks</PageBackButton>}
+    >
+    <div className="space-y-6">
 
       {/* Progress overview */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -275,10 +263,7 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
       </div>
 
       <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
-        <div className="relative flex-1 sm:min-w-[280px] w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search controls..." value={search} onChange={e => setSearch(e.target.value)} className="pl-10" />
-        </div>
+        <PageSearch value={search} onChange={setSearch} placeholder="Search controls..." />
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-full sm:w-[200px]"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
@@ -405,6 +390,7 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
         />
       )}
     </div>
+    </DashboardLayout>
   );
 };
 

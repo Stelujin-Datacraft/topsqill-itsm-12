@@ -22,6 +22,8 @@ import { PolicyDashboard } from '@/components/policies/PolicyDashboard';
 import type { PolicyTemplate } from '@/types/policy';
 import { format, isPast } from 'date-fns';
 import { OpenLink } from '@/components/shared/OpenLink';
+import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
 
 const Policies = () => {
   const navigate = useNavigate();
@@ -77,26 +79,23 @@ const Policies = () => {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Policies</h1>
-          <p className="text-sm text-muted-foreground">Manage organizational policies, compliance, and governance</p>
+    <DashboardLayout
+      title="Policies"
+      description="Manage organizational policies, compliance, and governance"
+      actions={isAdmin ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => navigate('/policies/create-template')}>
+            <LayoutTemplate className="icon-md me-2" />
+            Create Template
+          </Button>
+          <Button onClick={() => navigate('/policies/create')}>
+            <Plus className="icon-md me-2" />
+            Create Policy
+          </Button>
         </div>
-        {isAdmin && (
-          <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => navigate('/policies/create-template')} className="gap-2">
-              <LayoutTemplate className="icon-md" />
-              Create Template
-            </Button>
-            <Button onClick={() => navigate('/policies/create')} className="gap-2">
-              <Plus className="icon-md" />
-              Create Policy
-            </Button>
-          </div>
-        )}
-      </div>
+      ) : undefined}
+    >
+    <div className="space-y-6">
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -118,15 +117,12 @@ const Policies = () => {
         <TabsContent value="list" className="space-y-4">
           {/* Filters */}
           <div className="flex flex-wrap gap-3">
-            <div className="relative flex-1 min-w-[280px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search by name, description, or policy number..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="pl-10"
-              />
-            </div>
+            <PageSearch
+              value={search}
+              onChange={setSearch}
+              placeholder="Search by name, description, or policy number..."
+              className="sm:w-80"
+            />
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="w-[160px]">
                 <SelectValue placeholder="Status" />
@@ -443,6 +439,7 @@ const Policies = () => {
       </Dialog>
 
     </div>
+    </DashboardLayout>
   );
 };
 

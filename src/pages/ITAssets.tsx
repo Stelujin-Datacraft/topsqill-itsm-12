@@ -12,7 +12,7 @@ import { NetworkDiscoveryPanel } from '@/components/itam/NetworkDiscoveryPanel';
 import { CloudDiscoveryPanel } from '@/components/itam/CloudDiscoveryPanel';
 import { NetworkIntelligencePanel, TopologyPanel } from '@/components/itam/NetworkIntelligencePanel';
 import { FormSyncPanel } from '@/components/itam/FormSyncPanel';
-import { SidebarTrigger } from '@/components/ui/sidebar';
+import DashboardLayout from '@/components/DashboardLayout';
 import { ModuleGate } from '@/components/entitlements/ModuleGate';
 import { useEntitlements } from '@/hooks/useEntitlements';
 
@@ -23,18 +23,11 @@ const ITAssets = () => {
   const discovery = (panel: React.ReactNode) => <ModuleGate module="asset-discovery" compact>{panel}</ModuleGate>;
 
   return (
-    <div className="flex-1 space-y-6 p-4 sm:p-6 overflow-y-auto max-h-[calc(100vh-4rem)]">
-      <div className="flex items-start gap-2">
-        <SidebarTrigger className="shrink-0 mt-1" />
-        <div className="min-w-0">
-          <h1 className="text-xl sm:text-3xl font-bold tracking-tight truncate">IT Asset Management</h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1 line-clamp-2">
-            Track, manage, and monitor all IT assets across your organization
-          </p>
-        </div>
-      </div>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+    <DashboardLayout
+      title="IT Asset Management"
+      description="Track, manage, and monitor all IT assets across your organization"
+    >
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-4">
         <div className="w-full overflow-x-auto scrollbar-hide -mx-1 px-1">
           <TabsList className="inline-flex w-max max-w-none flex-nowrap items-center justify-start h-10 bg-muted p-1 rounded-md gap-1">
             <TabsTrigger value="dashboard" className="shrink-0 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">
@@ -106,7 +99,7 @@ const ITAssets = () => {
         <TabsContent value="reports"><AssetExport /></TabsContent>
         <TabsContent value="history"><AssetHistoryView /></TabsContent>
       </Tabs>
-    </div>
+    </DashboardLayout>
   );
 };
 

@@ -395,7 +395,7 @@ const Users = () => {
           </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm">
+              <Button>
                 <UserPlus className="icon-md mr-2" />
                 {t('common.create')}
                 <ChevronDown className="icon-md ml-2" />

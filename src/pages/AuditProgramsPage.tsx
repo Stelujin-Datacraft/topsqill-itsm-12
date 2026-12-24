@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Plus, Search, ClipboardList, Trash2, Edit, ChevronRight, AlertTriangle, CheckCircle, Clock, FileText, FileBox, Shield, Link2 } from 'lucide-react';
 import { PageBackButton } from '@/components/PageBackButton';
+import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -58,21 +60,17 @@ const AuditPage = () => {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Audit Programs</h1>
-          <p className="text-sm text-muted-foreground">Plan, execute, and track audits with findings and remediation</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {isAdmin && (
-            <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
-              <Plus className="icon-md" /> Create Audit
-            </Button>
-          )}
-          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
-        </div>
-      </div>
+    <DashboardLayout
+      title="Audit Programs"
+      description="Plan, execute, and track audits with findings and remediation"
+      actions={isAdmin ? (
+        <Button onClick={() => { resetForm(); setShowCreate(true); }}>
+          <Plus className="icon-md me-2" /> Create Audit
+        </Button>
+      ) : undefined}
+      back={<PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>}
+    >
+    <div className="space-y-6">
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -95,10 +93,7 @@ const AuditPage = () => {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[280px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search audits..." value={search} onChange={e => setSearch(e.target.value)} className="pl-10" />
-        </div>
+        <PageSearch value={search} onChange={setSearch} placeholder="Search audits..." />
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
@@ -202,6 +197,7 @@ const AuditPage = () => {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </DashboardLayout>
   );
 };
 

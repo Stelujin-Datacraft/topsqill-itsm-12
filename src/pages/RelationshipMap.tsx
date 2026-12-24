@@ -13,7 +13,8 @@ import { useForm } from '@/contexts/FormContext';
 import { useProject } from '@/contexts/ProjectContext';
 import { exportAsPng, exportAsSvg } from '@/utils/diagramExport';
 import { useToast } from '@/hooks/use-toast';
-import { SidebarTrigger } from '@/components/ui/sidebar';
+import DashboardLayout from '@/components/DashboardLayout';
+import { PagePanel } from '@/components/shared/PagePanel';
 
 interface TreeNode {
   id: string;
@@ -520,51 +521,40 @@ export default function RelationshipMap() {
   const selectedFormName = projectForms.find(f => f.id === selectedFormId)?.name || '';
   const selectedPrefix = selectedFormName ? getFormPrefix(selectedFormName) : '';
 
+  const exportMenu = treeRoot ? (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm">
+          <Download className="icon-md me-2" /> Export
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={async () => {
+          if (!treeContainerRef.current) return;
+          await exportAsPng(treeContainerRef.current, `relationship-map-${selectedSubmissionRefId}`);
+          toast({ title: 'Exported', description: 'Map downloaded as PNG' });
+        }}>
+          <Image className="icon-md mr-2" /> Download as PNG
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={async () => {
+          if (!treeContainerRef.current) return;
+          await exportAsSvg(treeContainerRef.current, `relationship-map-${selectedSubmissionRefId}`);
+          toast({ title: 'Exported', description: 'Map downloaded as SVG (Visio)' });
+        }}>
+          <FileImage className="icon-md mr-2" /> Download as SVG (Visio)
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : undefined;
+
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      {/* Header */}
-      <div className="flex-shrink-0 border-b bg-background px-4 sm:px-6 py-3 sm:py-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <SidebarTrigger className="shrink-0" />
-            <GitBranch className="icon-lg sm:h-6 sm:w-6 text-module-workflows shrink-0" />
-            <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-bold truncate">Relationship Map</h1>
-              <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">Visualize upstream and downstream record linkages</p>
-            </div>
-          </div>
-
-          {treeRoot && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="w-full sm:w-auto shrink-0">
-                  <Download className="icon-md mr-2" /> Export
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={async () => {
-                  if (!treeContainerRef.current) return;
-                  await exportAsPng(treeContainerRef.current, `relationship-map-${selectedSubmissionRefId}`);
-                  toast({ title: 'Exported', description: 'Map downloaded as PNG' });
-                }}>
-                  <Image className="icon-md mr-2" /> Download as PNG
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={async () => {
-                  if (!treeContainerRef.current) return;
-                  await exportAsSvg(treeContainerRef.current, `relationship-map-${selectedSubmissionRefId}`);
-                  toast({ title: 'Exported', description: 'Map downloaded as SVG (Visio)' });
-                }}>
-                  <FileImage className="icon-md mr-2" /> Download as SVG (Visio)
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
-      </div>
-
-      {/* Controls */}
-      <div className="flex-shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-b bg-muted/30">
-        <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
+    <DashboardLayout
+      title="Relationship Map"
+      description="Visualize upstream and downstream record linkages"
+      actions={exportMenu}
+    >
+      <PagePanel>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="space-y-1 w-full sm:min-w-[250px] sm:w-auto">
             <Label className="text-sm font-medium">Select Form</Label>
             <Select value={selectedFormId} onValueChange={(v) => { setSelectedFormId(v); setSelectedSubmissionRefId(''); setTreeRoot(null); }}>
@@ -592,11 +582,9 @@ export default function RelationshipMap() {
               </SelectContent>
             </Select>
           </div>
-        </div>
       </div>
 
-      {/* Tree visualization */}
-      <div className="flex-1 overflow-auto px-6 py-6">
+      <div>
         {loading ? (
           <div className="flex items-center gap-3 justify-center py-12">
             <Loader2 className="animate-spin h-5 w-5 text-module-relationship" />
@@ -620,6 +608,7 @@ export default function RelationshipMap() {
           </div>
         )}
       </div>
-    </div>
+      </PagePanel>
+    </DashboardLayout>
   );
 }

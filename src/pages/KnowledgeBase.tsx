@@ -15,7 +15,8 @@ import { useProject } from '@/contexts/ProjectContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { format } from 'date-fns';
-import { SidebarTrigger } from '@/components/ui/sidebar';
+import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
 import { OpenLink } from '@/components/shared/OpenLink';
 
 const KnowledgeBase = () => {
@@ -97,22 +98,17 @@ const KnowledgeBase = () => {
   }
 
   return (
-    <div className="space-y-6 p-4 sm:p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <SidebarTrigger className="shrink-0" />
-          <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold text-foreground truncate">Knowledge Base</h1>
-            <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">Organize docs, audits, and governance documents</p>
-          </div>
-        </div>
-        {(isAdmin || canCreatePolicies) && (
-          <Button onClick={() => setShowCreate(true)} className="gap-2 w-full sm:w-auto shrink-0">
-            <Plus className="icon-md" />
-            Create Folder
-          </Button>
-        )}
-      </div>
+    <DashboardLayout
+      title="Knowledge Base"
+      description="Organize docs, audits, and governance documents"
+      actions={(isAdmin || canCreatePolicies) ? (
+        <Button onClick={() => setShowCreate(true)}>
+          <Plus className="icon-md me-2" />
+          Create Folder
+        </Button>
+      ) : undefined}
+    >
+    <div className="space-y-6">
 
       {/* Quick Access Modules */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -145,15 +141,11 @@ const KnowledgeBase = () => {
         </Card>
       </div>
 
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Search folders, docs, audits..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="pl-10"
-        />
-      </div>
+      <PageSearch
+        value={search}
+        onChange={setSearch}
+        placeholder="Search folders, docs, audits..."
+      />
 
       {/* KB-wide search results */}
       {matchingPolicies.length > 0 && (
@@ -369,6 +361,7 @@ const KnowledgeBase = () => {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </DashboardLayout>
   );
 };
 
