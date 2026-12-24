@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import DashboardLayout from '@/components/DashboardLayout';
 import { SmartPanel, SmartPanelFooter } from '@/components/ui/smart-panel';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { AppIcon } from '@/components/icons';
@@ -446,23 +448,22 @@ const Users = () => {
           <TabsContent value="users" className="space-y-6">
         <SmartPanel
           title={t('users.tabUsers')}
-          description={t('users.description')}
           footer={
             <SmartPanelFooter
               left={<span>{filteredUsers.length} {t('users.totalMembers').toLowerCase()}</span>}
             />
           }
         >
-            <div className="p-4 border-b border-border/60 bg-muted/30">
-              <div className="relative max-w-sm">
-                <AppIcon icon={Search} size="md" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder={t('users.searchMembers')}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-9 bg-background border-border focus-visible:ring-primary/20"
-                />
-              </div>
+            <div className="border-b border-border/60 p-4">
+              <PageToolbar
+                right={(
+                  <PageSearch
+                    value={searchTerm}
+                    onChange={setSearchTerm}
+                    placeholder={t('users.searchMembers')}
+                  />
+                )}
+              />
             </div>
 
             {/* Mobile card view */}

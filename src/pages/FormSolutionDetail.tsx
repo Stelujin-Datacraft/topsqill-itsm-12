@@ -24,6 +24,7 @@ import DashboardLayout from '@/components/DashboardLayout';
 import { PagePanel } from '@/components/shared/PagePanel';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
+import { StatusKanban } from '@/components/shared/StatusKanban';
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
 import { PageBackButton } from '@/components/PageBackButton';
 import NoProjectSelected from '@/components/NoProjectSelected';
@@ -60,15 +61,15 @@ import type { Form } from '@/types/form';
 
 type ViewMode = 'grid' | 'list' | 'kanban';
 
-const STATUS_COLUMNS: Array<{ key: Form['status']; className: string }> = [
-  { key: 'draft', className: 'bg-amber-500' },
-  { key: 'active', className: 'bg-emerald-500' },
-  { key: 'pending_review', className: 'bg-orange-500' },
-  { key: 'in_progress', className: 'bg-purple-500' },
-  { key: 'approved', className: 'bg-green-600' },
-  { key: 'completed', className: 'bg-blue-500' },
-  { key: 'rejected', className: 'bg-red-500' },
-  { key: 'archived', className: 'bg-gray-500' },
+const STATUS_COLUMNS: Array<Form['status']> = [
+  'draft',
+  'active',
+  'pending_review',
+  'in_progress',
+  'approved',
+  'completed',
+  'rejected',
+  'archived',
 ];
 
 const SolutionDetail = () => {
@@ -279,35 +280,24 @@ const SolutionDetail = () => {
     </div>
   );
 
-  const renderKanban = () => {
-    const columns = STATUS_COLUMNS.map((column) => ({
-      ...column,
-      forms: shownForms.filter((form) => form.status === column.key),
-    })).filter((column) => column.forms.length > 0 || column.key === 'draft' || column.key === 'active');
-    return (
-      <div className="flex gap-4 overflow-x-auto pb-4">
-        {columns.map((column) => (
-          <div key={column.key} className="flex w-72 shrink-0 flex-col rounded-lg border bg-muted/30">
-            <div className={cn('flex items-center justify-between rounded-t-lg px-3 py-2.5 font-semibold text-white', column.className)}>
-              <span>{statusLabel(column.key)}</span>
-              <span className="rounded-full bg-black/15 px-2 text-xs">{column.forms.length}</span>
-            </div>
-            <div className="min-h-[240px] space-y-2 p-2">
-              {column.forms.map((form) => (
-                <div key={form.id} className="flex cursor-pointer items-center gap-2 rounded-md border bg-card p-2.5 shadow-sm" onClick={() => navigate(formOpenPath(form.id))}>
-                  <FileText className="h-4 w-4 shrink-0 text-module-forms" />
-                  <OpenLink to={formOpenPath(form.id)} className="min-w-0 flex-1 truncate text-sm">
-                    {form.name}
-                  </OpenLink>
-                  <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  };
+  const renderKanban = () => (
+    <StatusKanban
+      columns={STATUS_COLUMNS.map((status) => ({
+        key: status,
+        label: statusLabel(status),
+        items: shownForms.filter((form) => form.status === status),
+      }))}
+      renderItem={(form) => (
+        <div className="flex cursor-pointer items-center gap-2 rounded-md border bg-card p-2.5 shadow-sm" onClick={() => navigate(formOpenPath(form.id))}>
+          <FileText className="h-4 w-4 shrink-0 text-module-forms" />
+          <OpenLink to={formOpenPath(form.id)} className="min-w-0 flex-1 truncate text-sm">
+            {form.name}
+          </OpenLink>
+          <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
+        </div>
+      )}
+    />
+  );
 
   const color = solutionColor(solution.color);
   const actions = (canManage || isOrgAdmin) ? (

@@ -49,22 +49,21 @@ export default function VisDescribe() {
   }
 
   return (
-    <VisPageShell>
-      <div className="max-w-3xl space-y-5">
-        <VisPageHeader
-          title="Describe your integration"
-          description="Optional natural-language path. Prefer Connections → Map & execute for CrowdStrike Mockoon → Form API. Create those connections first."
-          backTo="/vis"
-          backLabel="Dashboard"
-          actions={
+    <VisPageShell
+      title="Describe your integration"
+      description="Optional natural-language path. Prefer Connections → Map & execute for CrowdStrike Mockoon → Form API. Create those connections first."
+      backTo="/vis"
+      backLabel="Dashboard"
+      actions={
             <Button variant="outline" asChild>
               <Link to="/vis/connections">
                 <Cable className="h-4 w-4 mr-1.5" />
                 Manage connections
               </Link>
             </Button>
-          }
-        />
+      }
+    >
+      <div className="max-w-3xl space-y-5">
 
         <div className="rounded-md border border-border bg-muted/30 px-3.5 py-2.5 text-xs text-muted-foreground">
           Looking for a connection form? Use{' '}

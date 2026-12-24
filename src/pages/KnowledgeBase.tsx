@@ -17,6 +17,8 @@ import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { format } from 'date-fns';
 import DashboardLayout from '@/components/DashboardLayout';
 import { PageSearch } from '@/components/shared/PageSearch';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { OpenLink } from '@/components/shared/OpenLink';
 
 const KnowledgeBase = () => {
@@ -141,10 +143,9 @@ const KnowledgeBase = () => {
         </Card>
       </div>
 
-      <PageSearch
-        value={search}
-        onChange={setSearch}
-        placeholder="Search folders, docs, audits..."
+      <PagePanel>
+      <PageToolbar
+        right={<PageSearch value={search} onChange={setSearch} placeholder="Search folders, docs, audits" />}
       />
 
       {/* KB-wide search results */}
@@ -193,11 +194,6 @@ const KnowledgeBase = () => {
             <FolderOpen className="h-12 w-12 text-muted-foreground mb-3" />
             <h3 className="text-lg font-medium">No folders yet</h3>
             <p className="text-sm text-muted-foreground mt-1">Create your first Knowledge Base folder to organize docs and audits.</p>
-            {isAdmin && (
-              <Button onClick={() => setShowCreate(true)} className="mt-4 gap-2">
-                <Plus className="icon-md" /> Create Folder
-              </Button>
-            )}
           </CardContent>
         </Card>
       ) : (
@@ -277,6 +273,7 @@ const KnowledgeBase = () => {
           )}
         </div>
       )}
+      </PagePanel>
 
       {/* Create Folder Dialog */}
       <Dialog open={showCreate} onOpenChange={setShowCreate}>

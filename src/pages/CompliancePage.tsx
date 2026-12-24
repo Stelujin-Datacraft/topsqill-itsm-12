@@ -3,6 +3,8 @@ import { Plus, Search, Shield, Settings, Trash2, Edit, ChevronRight, CheckCircle
 import { PageBackButton } from '@/components/PageBackButton';
 import DashboardLayout from '@/components/DashboardLayout';
 import { PageSearch } from '@/components/shared/PageSearch';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { Button } from '@/components/ui/button';
 import ControlDetailPanel from '@/components/compliance/ControlDetailPanel';
 import { Input } from '@/components/ui/input';
@@ -69,7 +71,10 @@ const CompliancePage = () => {
       back={<PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>}
     >
     <div className="space-y-6">
-      <PageSearch value={search} onChange={setSearch} placeholder="Search frameworks..." />
+      <PagePanel>
+      <PageToolbar
+        right={<PageSearch value={search} onChange={setSearch} placeholder="Search frameworks" />}
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -103,11 +108,6 @@ const CompliancePage = () => {
             <Shield className="h-12 w-12 text-muted-foreground mb-3" />
             <h3 className="text-lg font-medium">No frameworks yet</h3>
             <p className="text-sm text-muted-foreground mt-1">Create your first compliance framework.</p>
-            {isAdmin && (
-              <Button onClick={() => { resetForm(); setShowCreate(true); }} className="mt-4 gap-2">
-                <Plus className="icon-md" /> Add Framework
-              </Button>
-            )}
           </CardContent>
         </Card>
       ) : (
@@ -144,6 +144,7 @@ const CompliancePage = () => {
           ))}
         </div>
       )}
+      </PagePanel>
 
       {/* Create/Edit Dialog */}
       <Dialog open={showCreate || !!editFw} onOpenChange={open => { if (!open) { setShowCreate(false); setEditFw(null); } }}>

@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, Search, FileText, Shield, BarChart3, LayoutTemplate, CalendarClock, FolderOpen, Users, Lock, Copy } from 'lucide-react';
 import { PageBackButton } from '@/components/PageBackButton';
+import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -100,37 +104,24 @@ const KnowledgeBaseFolder = () => {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <FolderOpen className="icon-lg text-module-knowledge" />
-              <h1 className="text-2xl font-bold text-foreground">{folderName}</h1>
-            </div>
-            {folder?.description && (
-              <p className="text-sm text-muted-foreground ml-7">{folder.description}</p>
-            )}
-          </div>
+    <DashboardLayout
+      title={folderName}
+      description={folder?.description || undefined}
+      actions={isAdmin ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => navigate('/policies/create-template')}>
+            <LayoutTemplate className="icon-md me-2 text-module-workflows" />
+            Create Template
+          </Button>
+          <Button onClick={() => navigate(`/policies/create?folder=${folderId}&type=policy`)}>
+            <FileText className="icon-md me-2" />
+            Create Doc
+          </Button>
         </div>
-        <div className="flex items-center gap-2">
-          {isAdmin && (
-            <>
-              <Button variant="outline" onClick={() => navigate('/policies/create-template')} className="gap-2">
-                <LayoutTemplate className="icon-md text-module-workflows" />
-                Create Template
-              </Button>
-              <Button onClick={() => navigate(`/policies/create?folder=${folderId}&type=policy`)} className="gap-2">
-                <FileText className="icon-md" />
-                Create Doc
-              </Button>
-            </>
-          )}
-          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
-        </div>
-      </div>
-
+      ) : undefined}
+      back={<PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>}
+    >
+    <div className="space-y-6">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="list" className="gap-2">
@@ -159,16 +150,9 @@ const KnowledgeBaseFolder = () => {
             onBulkDelete={async (ids) => { await bulkDelete.mutateAsync(ids); }}
             onClone={async (id) => { await clonePolicy.mutateAsync(id); }}
           />
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
-            <div className="relative flex-1 sm:min-w-[280px] w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search by name, description, or doc number..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="pl-10"
-              />
-            </div>
+          <PagePanel>
+          <PageToolbar
+            left={(
             <div className="grid grid-cols-2 sm:flex sm:flex-row gap-3">
             <Select value={typeFilter} onValueChange={setTypeFilter}>
               <SelectTrigger className="w-full sm:w-[130px]"><SelectValue placeholder="Type" /></SelectTrigger>
@@ -197,7 +181,9 @@ const KnowledgeBaseFolder = () => {
               </SelectContent>
             </Select>
             </div>
-          </div>
+            )}
+            right={<PageSearch value={search} onChange={setSearch} placeholder="Search docs and audits" />}
+          />
 
           {isLoading ? (
             <div className="space-y-3">
@@ -280,6 +266,7 @@ const KnowledgeBaseFolder = () => {
               })}
             </div>
           )}
+          </PagePanel>
         </TabsContent>
 
         <TabsContent value="templates" className="space-y-4">
@@ -390,6 +377,7 @@ const KnowledgeBaseFolder = () => {
         </DialogContent>
       </Dialog>
     </div>
+    </DashboardLayout>
   );
 };
 

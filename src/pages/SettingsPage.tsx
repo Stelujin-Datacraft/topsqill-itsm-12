@@ -174,11 +174,11 @@ export default function SettingsPage() {
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="sm" onClick={() => navigate('/email-templates?create=1')}>
+          <Button onClick={() => navigate('/email-templates?create=1')}>
             <Plus className="icon-md mr-2" />
             {t('settings.createTemplate')}
           </Button>
-          <Button size="sm" onClick={() => navigate('/email-config?create=1')}>
+          <Button onClick={() => navigate('/email-config?create=1')}>
             <Plus className="icon-md me-2" />
             {t('settings.addSmtpConfig')}
           </Button>

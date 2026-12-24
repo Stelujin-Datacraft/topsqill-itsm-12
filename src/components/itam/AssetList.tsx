@@ -12,6 +12,7 @@ import { useITAssets, ITAsset } from '@/hooks/useITAssets';
 import { Plus, Search, Trash2, Edit, Monitor, Server, Laptop, Smartphone } from 'lucide-react';
 import { format } from 'date-fns';
 import { AssetDetailView } from './AssetDetailView';
+import { PageSearch } from '@/components/shared/PageSearch';
 
 const STATUS_VARIANTS: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   active: 'default', inactive: 'secondary', maintenance: 'outline',
@@ -99,16 +100,13 @@ export function AssetList() {
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg">Asset Inventory</CardTitle>
-            <Button onClick={openAddDialog} size="sm"><Plus className="icon-md mr-2" />Add Asset</Button>
+            <Button onClick={openAddDialog}><Plus className="icon-md mr-2" />Add Asset</Button>
           </div>
         </CardHeader>
         <CardContent>
           {/* Filters */}
           <div className="flex flex-wrap gap-3 mb-4">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search assets..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
-            </div>
+            <PageSearch value={search} onChange={setSearch} placeholder="Search assets" className="sm:w-80" />
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="w-[140px]"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>

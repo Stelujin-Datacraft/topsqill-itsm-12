@@ -803,14 +803,6 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                     </div>
                   </div>
                 </div>
-                
-                <Button size="lg" className="gap-2" onClick={() => {
-                  setFormData(prev => ({ ...prev, name: getDefaultConfigName() }));
-                  setShowCreateDialog(true);
-                }}>
-                  <Plus className="icon-lg" />
-                  Add LDAP Configuration
-                </Button>
               </div>
             </CardContent>
           </Card>

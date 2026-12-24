@@ -177,15 +177,9 @@ export function DataFeedList({
           <CardContent className="flex flex-col items-center justify-center py-12">
             <ArrowRightLeft className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-lg font-medium mb-2">No Data Feeds</h3>
-            <p className="text-sm text-muted-foreground text-center mb-4">
+            <p className="text-sm text-muted-foreground text-center">
               Create your first data feed to sync data between forms automatically.
             </p>
-            {onCreateClick && (
-              <Button onClick={onCreateClick}>
-                <Plus className="mr-2 h-4 w-4" />
-                Create Data Feed
-              </Button>
-            )}
           </CardContent>
         </Card>
       ) : (

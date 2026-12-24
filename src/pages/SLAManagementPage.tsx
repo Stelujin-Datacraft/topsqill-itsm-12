@@ -15,6 +15,7 @@
    DropdownMenuTrigger,
    DropdownMenuSeparator,
  } from '@/components/ui/dropdown-menu';
+ import DashboardLayout from '@/components/DashboardLayout';
 
  export default function SLAManagementPage() {
    const [activeTab, setActiveTab] = useState('dashboard');
@@ -29,17 +30,10 @@
    ];
 
    return (
-     <div className="container mx-auto py-6 space-y-6">
-       {/* Header */}
-       <div className="flex items-center justify-between">
-         <div>
-           <h1 className="text-3xl font-bold text-foreground">SLA & Escalation Management</h1>
-           <p className="text-muted-foreground mt-1">
-             Configure service level agreements and escalation chains for your workflows
-           </p>
-         </div>
-
-         {/* Stats Dropdown */}
+     <DashboardLayout
+       title="SLA & Escalation Management"
+       description="Configure service level agreements and escalation chains for your workflows"
+       actions={(
          <DropdownMenu>
            <DropdownMenuTrigger asChild>
              <Button variant="outline" size="sm" className="gap-2">
@@ -63,8 +57,8 @@
              ))}
            </DropdownMenuContent>
          </DropdownMenu>
-       </div>
-
+       )}
+     >
        {/* Main Tabs */}
        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="flex w-full max-w-3xl justify-start sm:grid sm:grid-cols-5 h-auto">
@@ -110,6 +104,6 @@
            <BusinessHolidaysTab />
          </TabsContent>
        </Tabs>
-     </div>
+     </DashboardLayout>
    );
  }

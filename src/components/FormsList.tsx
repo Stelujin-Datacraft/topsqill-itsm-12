@@ -12,6 +12,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { FileText, Edit, Trash2, Share, Settings, Calendar, User, Lock, Globe, Database, Table, Plus, Copy, Files } from 'lucide-react';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
+import { StatusKanban } from '@/components/shared/StatusKanban';
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
@@ -385,138 +386,76 @@ export function FormsList() {
     })}
     </div>;
  const renderKanbanView = () => {
-    const statusColumns = [{
-      key: 'draft',
-      label: getStatusLabel('draft'),
-      bgColor: 'bg-amber-100 border-amber-200',
-      headerColor: 'bg-amber-500 text-white',
-      count: shownForms.filter(f => f.status === 'draft').length
-    }, {
-      key: 'active',
-      label: getStatusLabel('active'),
-      bgColor: 'bg-emerald-100 border-emerald-200',
-      headerColor: 'bg-emerald-500 text-white',
-      count: shownForms.filter(f => f.status === 'active').length
-    }, {
-      key: 'pending_review',
-      label: getStatusLabel('pending_review'),
-      bgColor: 'bg-orange-100 border-orange-200',
-      headerColor: 'bg-orange-500 text-white',
-      count: shownForms.filter(f => f.status === 'pending_review').length
-    }, {
-      key: 'approved',
-      label: getStatusLabel('approved'),
-      bgColor: 'bg-green-100 border-green-200',
-      headerColor: 'bg-green-500 text-white',
-      count: shownForms.filter(f => f.status === 'approved').length
-    }, {
-      key: 'completed',
-      label: getStatusLabel('completed'),
-      bgColor: 'bg-blue-100 border-blue-200',
-      headerColor: 'bg-blue-500 text-white',
-      count: shownForms.filter(f => f.status === 'completed').length
-    }, {
-      key: 'rejected',
-      label: getStatusLabel('rejected'),
-      bgColor: 'bg-red-100 border-red-200',
-      headerColor: 'bg-red-500 text-white',
-      count: shownForms.filter(f => f.status === 'rejected').length
-    }, {
-      key: 'in_progress',
-      label: getStatusLabel('in_progress'),
-      bgColor: 'bg-purple-100 border-purple-200',
-      headerColor: 'bg-purple-500 text-white',
-      count: shownForms.filter(f => f.status === 'in_progress').length
-    }, {
-      key: 'archived',
-      label: getStatusLabel('archived'),
-      bgColor: 'bg-gray-100 border-gray-200',
-      headerColor: 'bg-gray-500 text-white',
-      count: shownForms.filter(f => f.status === 'archived').length
-    }];
-    return <div className="flex gap-4 overflow-x-auto pb-2">
-        {statusColumns.map(status => <div key={status.key} className={`w-72 shrink-0 space-y-4 p-4 rounded-lg border-2 ${status.bgColor} min-h-[400px]`}>
-            <div className={`font-bold text-center p-3 rounded-lg ${status.headerColor} shadow-sm`}>
-              <div>{status.label}</div>
-              <div className="text-sm opacity-90">({status.count})</div>
-            </div>
-            <div className="space-y-3">
-              {shownForms.filter(f => f.status === status.key).map(form => {
-            const editButtonState = getButtonState('forms', 'update', form.id);
-            const deleteButtonState = getButtonState('forms', 'delete', form.id);
-            return <Card key={form.id} className="enterprise-card hover:shadow-md transition-shadow duration-200 bg-card">
-                    <CardContent className="p-4">
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between">
-                          <h4 className="font-semibold text-foreground line-clamp-2">
-                            <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
-                          </h4>
-                          <Badge variant={form.isPublic ? 'default' : 'secondary'} className={`ml-2 shrink-0 ${form.isPublic ? 'bg-cyan-500 hover:bg-cyan-600 text-white border-cyan-400' : 'bg-slate-600 hover:bg-slate-700 text-white border-slate-500'}`}>
-                            {form.isPublic ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-                          </Badge>
-                        </div>
-                        {form.description && <p className="text-sm text-muted-foreground line-clamp-2">{form.description}</p>}
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3 text-module-workflows" />
-                            <span>{formatFormDate(form.createdAt, 'MMM d')}</span>
-                          </div>
-                        </div>
-                        <div className="flex flex-wrap justify-between gap-1">
-                          <div className="flex flex-wrap gap-1">
-                            <Button variant="ghost" size="sm" onClick={() => handleCopyId(form.id)} title={t('forms.copyFormId')} className="h-8 w-8 p-0">
-                              <Copy className="h-3 w-3 text-module-relationship" />
-                            </Button>
-                            <Button variant="ghost" size="sm" onClick={() => handleCopyForm(form)} disabled={copyingFormId === form.id} title={t('forms.duplicateForm')} className="h-8 w-8 p-0">
-                              <Files className="h-3 w-3 text-module-knowledge" />
-                            </Button>
-                            <Button variant="ghost" size="sm" onClick={() => handleViewForm(form.id)} title={t('forms.addRecord')} className="h-8 w-8 p-0">
-                              <Plus className="h-3 w-3 text-module-workflows" />
-                            </Button>
-                            <Button variant="ghost" size="sm" onClick={() => handleViewRecords(form.id)} className="h-8 w-8 p-0">
-                              <Database className="h-3 w-3 text-module-query" />
-                            </Button>
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button variant="ghost" size="sm" onClick={() => handleEditForm(form.id)} disabled={editButtonState.disabled} className="h-8 w-8 p-0">
-                                    <Edit className="h-3 w-3 text-module-reports" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>{editButtonState.disabled ? editButtonState.tooltip : t('forms.editForm')}</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                            {/* <Button variant="ghost" size="sm" onClick={() => handleFormAccess(form.id)} className="h-8 w-8 p-0 text-purple-600 hover:text-purple-700 hover:bg-purple-50">
-                              <User className="h-3 w-3" />
-                            </Button> */}
-                          </div>
-                          <div className="flex gap-1">
-                            {/* <Button variant="ghost" size="sm" onClick={() => handleFormShare(form.id)} className="h-8 w-8 p-0 text-orange-600 hover:text-orange-700 hover:bg-orange-50">
-                              <Share className="h-3 w-3" />
-                            </Button> */}
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button variant="ghost" size="sm" onClick={() => handleDeleteForm(form.id)} disabled={deleteButtonState.disabled} className="h-8 w-8 p-0">
-                                    <Trash2 className="h-3 w-3 text-module-compliance" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>{deleteButtonState.disabled ? deleteButtonState.tooltip : t('forms.deleteForm')}</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>;
-          })}
-            </div>
-          </div>)}
-      </div>;
+    const statuses = ['draft', 'active', 'pending_review', 'approved', 'completed', 'rejected', 'in_progress', 'archived'];
+    return (
+      <StatusKanban
+        columns={statuses.map((status) => ({
+          key: status,
+          label: getStatusLabel(status),
+          items: shownForms.filter((form) => form.status === status),
+        }))}
+        renderItem={(form) => {
+          const editButtonState = getButtonState('forms', 'update', form.id);
+          const deleteButtonState = getButtonState('forms', 'delete', form.id);
+          return (
+            <Card className="enterprise-card bg-card transition-shadow duration-200 hover:shadow-md">
+              <CardContent className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <h4 className="min-w-0 font-semibold text-foreground line-clamp-2">
+                    <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
+                  </h4>
+                  {form.isPublic ? (
+                    <Badge variant="default" className="shrink-0 bg-cyan-500 text-white hover:bg-cyan-600">
+                      <Globe className="h-3 w-3" />
+                    </Badge>
+                  ) : null}
+                </div>
+                {form.description ? <p className="text-sm text-muted-foreground line-clamp-2">{form.description}</p> : null}
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Calendar className="h-3 w-3 text-module-workflows" />
+                  <span>{formatFormDate(form.createdAt, 'MMM d')}</span>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  <Button variant="ghost" size="sm" onClick={() => handleCopyForm(form)} disabled={copyingFormId === form.id} title={t('forms.duplicateForm')} className="h-8 w-8 p-0">
+                    <Files className="h-3 w-3 text-module-knowledge" />
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => handleViewForm(form.id)} title={t('forms.addRecord')} className="h-8 w-8 p-0">
+                    <Plus className="h-3 w-3 text-module-workflows" />
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => handleViewRecords(form.id)} className="h-8 w-8 p-0">
+                    <Database className="h-3 w-3 text-module-query" />
+                  </Button>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="sm" onClick={() => handleEditForm(form.id)} disabled={editButtonState.disabled} className="h-8 w-8 p-0">
+                          <Edit className="h-3 w-3 text-module-reports" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{editButtonState.disabled ? editButtonState.tooltip : t('forms.editForm')}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="sm" onClick={() => handleDeleteForm(form.id)} disabled={deleteButtonState.disabled} className="h-8 w-8 p-0">
+                          <Trash2 className="h-3 w-3 text-module-compliance" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{deleteButtonState.disabled ? deleteButtonState.tooltip : t('forms.deleteForm')}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        }}
+      />
+    );
   };
   return <div className="space-y-5">
       <PageToolbar

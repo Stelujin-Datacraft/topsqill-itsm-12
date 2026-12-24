@@ -394,15 +394,20 @@ export default function EmailTemplatesPage() {
   }
 
   return (
-    <DashboardLayout title="Email Templates">
-      <div className="space-y-6">
-        <div className="flex justify-end gap-2">
+    <DashboardLayout
+      title="Email Templates"
+      description="Create and manage email templates"
+      actions={(
+        <div className="flex flex-wrap items-center gap-2">
           <AIEmailTemplateGenerator onTemplateCreated={loadTemplates} />
           <Button onClick={() => setIsCreating(true)}>
             <Plus className="icon-md mr-2" />
             Create Template
           </Button>
         </div>
+      )}
+    >
+      <div className="space-y-6">
 
         {/* Existing Templates */}
         {templates.length === 0 ? (
@@ -411,10 +416,6 @@ export default function EmailTemplatesPage() {
               <Mail className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
               <h3 className="text-lg font-semibold">No email templates yet</h3>
               <p className="mt-1 text-sm text-muted-foreground">Create a template to use in form rules and workflows.</p>
-              <Button className="mt-4" onClick={() => setIsCreating(true)}>
-                <Plus className="icon-md mr-2" />
-                Create Template
-              </Button>
             </CardContent>
           </Card>
         ) : (

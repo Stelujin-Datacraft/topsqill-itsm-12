@@ -89,7 +89,7 @@ export default function VisExecutions() {
 
   if (loading) {
     return (
-      <VisPageShell>
+      <VisPageShell title="Executions">
         <div className="flex items-center justify-center py-24 gap-2 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" /> Loading…
         </div>
@@ -108,13 +108,11 @@ export default function VisExecutions() {
     const dead = detail.deadLetters || [];
 
     return (
-      <VisPageShell>
-        <VisPageHeader
-          title="Execution Details"
-          backTo="/vis/executions"
-          backLabel="All executions"
-          eyebrow="Integration Studio"
-          actions={
+      <VisPageShell
+        title="Execution Details"
+        backTo="/vis/executions"
+        backLabel="All executions"
+        actions={
             <>
               <Badge>{detail.status}</Badge>
               <Badge variant="outline" className="font-mono text-[10px] font-normal">
@@ -131,8 +129,8 @@ export default function VisExecutions() {
                 </Button>
               )}
             </>
-          }
-        />
+        }
+      >
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
           <Stat label="Elapsed" value={formatElapsed(detail.startedAt, detail.completedAt)} />
@@ -252,11 +250,10 @@ export default function VisExecutions() {
   }
 
   return (
-    <VisPageShell>
-      <VisPageHeader
-        title="Executions"
-        description="Live execution history for Integration Studio."
-      />
+    <VisPageShell
+      title="Executions"
+      description="Live execution history for Integration Studio."
+    >
       <VisSubnav active="executions" />
 
       <Card className="border-border/70 shadow-none">

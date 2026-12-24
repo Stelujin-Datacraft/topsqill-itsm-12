@@ -3,6 +3,8 @@ import { Plus, Search, ClipboardList, Trash2, Edit, ChevronRight, AlertTriangle,
 import { PageBackButton } from '@/components/PageBackButton';
 import DashboardLayout from '@/components/DashboardLayout';
 import { PageSearch } from '@/components/shared/PageSearch';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -71,6 +73,7 @@ const AuditPage = () => {
       back={<PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>}
     >
     <div className="space-y-6">
+      <PagePanel>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -92,16 +95,20 @@ const AuditPage = () => {
         </CardContent></Card>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <PageSearch value={search} onChange={setSearch} placeholder="Search audits..." />
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            {AUDIT_STATUSES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
+      <PageToolbar
+        right={(
+          <>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="h-10 w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                {AUDIT_STATUSES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <PageSearch value={search} onChange={setSearch} placeholder="Search audits" />
+          </>
+        )}
+      />
 
       {isLoading ? (
         <div className="space-y-3">{[1, 2, 3].map(i => <Card key={i} className="animate-pulse"><CardContent className="p-4 h-20" /></Card>)}</div>
@@ -140,6 +147,7 @@ const AuditPage = () => {
           })}
         </div>
       )}
+      </PagePanel>
 
       {/* Create Audit Dialog */}
       <Dialog open={showCreate} onOpenChange={open => { if (!open) setShowCreate(false); }}>

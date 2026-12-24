@@ -70,7 +70,7 @@ export default function VisDashboard() {
 
   if (loading) {
     return (
-      <VisPageShell>
+      <VisPageShell title="Dashboard">
         <div className="flex items-center justify-center py-24 text-muted-foreground gap-2">
           <Loader2 className="h-5 w-5 animate-spin" /> Loading Integration Studio…
         </div>
@@ -80,7 +80,7 @@ export default function VisDashboard() {
 
   if (error) {
     return (
-      <VisPageShell>
+      <VisPageShell title="Dashboard">
         <div className="max-w-lg space-y-4 py-8">
           <p className="text-destructive font-medium">{error}</p>
           <Button
@@ -113,11 +113,10 @@ export default function VisDashboard() {
   const integrations = Array.isArray(data.integrations) ? data.integrations : [];
 
   return (
-    <VisPageShell>
-      <VisPageHeader
-        title="Dashboard"
-        description="Primary path: Connections → CrowdStrike + Form API → Map & execute. Describe (/vis/new) is optional for natural-language design."
-        actions={
+    <VisPageShell
+      title="Dashboard"
+      description="Primary path: Connections → CrowdStrike + Form API → Map & execute. Describe (/vis/new) is optional for natural-language design."
+      actions={
           <>
             <Button variant="outline" asChild>
               <Link to="/vis/connections">
@@ -151,8 +150,8 @@ export default function VisDashboard() {
               <Link to="/vis/new">Describe (advanced)</Link>
             </Button>
           </>
-        }
-      />
+      }
+    >
 
       <VisSubnav active="dashboard" />
 

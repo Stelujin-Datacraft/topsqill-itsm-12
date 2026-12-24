@@ -52,7 +52,7 @@ export default function VisIntegrationsList() {
 
   if (loading) {
     return (
-      <VisPageShell>
+      <VisPageShell title="Integrations">
         <div className="flex items-center justify-center py-24 gap-2 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" /> Loading…
         </div>
@@ -61,11 +61,10 @@ export default function VisIntegrationsList() {
   }
 
   return (
-    <VisPageShell>
-      <VisPageHeader
-        title="Integrations"
-        description="An Integration is the runnable job (map fields → dry-run → execute). Connections are only the endpoints it uses."
-        actions={
+    <VisPageShell
+      title="Integrations"
+      description="An Integration is the runnable job (map fields → dry-run → execute). Connections are only the endpoints it uses."
+      actions={
           <div className="flex flex-wrap gap-2">
             <Button asChild>
               <Link to="/vis/connections">
@@ -77,8 +76,8 @@ export default function VisIntegrationsList() {
               <Link to="/vis/new">Describe (advanced)</Link>
             </Button>
           </div>
-        }
-      />
+      }
+    >
       <VisSubnav active="integrations" />
       {error && <p className="text-destructive text-sm">{error}</p>}
 
