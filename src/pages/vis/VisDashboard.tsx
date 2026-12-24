@@ -17,6 +17,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { VisPageHeader, VisPageShell, VisSubnav } from '@/components/vis/VisPageShell';
+import { PagePanel } from '@/components/shared/PagePanel';
 import { useToast } from '@/hooks/use-toast';
 
 async function loadStudio() {
@@ -159,15 +160,15 @@ export default function VisDashboard() {
       )}
 
       {integrations.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border/80 bg-card px-5 py-8 space-y-4">
+        <PagePanel>
           <div className="space-y-1">
             <p className="text-sm font-medium text-foreground">Get started</p>
             <p className="text-sm text-muted-foreground max-w-xl">
               1) Add CrowdStrike Mockoon · 2) Add Form API target · 3) Map &amp; execute on the CrowdStrike row.
             </p>
           </div>
-            <p className="text-sm text-muted-foreground">Use Connections in the header to add the source and target systems.</p>
-        </div>
+          <p className="text-sm text-muted-foreground">Use Connections in the header to add the source and target systems.</p>
+        </PagePanel>
       ) : (
         <>
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">

@@ -7,8 +7,6 @@ import { formOpenPath } from '@/lib/formOpenPath';
 import { cn } from '@/lib/utils';
 import {
   columnIdToSolutionId,
-  solutionColor,
-  unassignedColor,
   type SolutionColumn,
 } from '@/lib/solutions/solutionBoard';
 
@@ -40,30 +38,24 @@ export function SolutionsKanban<F extends KanbanForm>({
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <div className="flex gap-4 overflow-x-auto pb-4">
+      <div className="flex gap-4 overflow-x-auto pb-2">
         {columns.map((column) => {
-          const color = column.solution ? solutionColor(column.solution.color) : unassignedColor();
           return (
             <div
               key={column.id}
-              className={cn('flex w-72 shrink-0 flex-col rounded-lg border-2', color.column)}
+              className="flex w-72 shrink-0 flex-col rounded-lg border border-border bg-muted/30"
             >
-              <div
-                className={cn(
-                  'flex items-center justify-between gap-2 rounded-t-md px-3 py-2.5 font-semibold',
-                  color.header,
-                )}
-              >
+              <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2.5 text-sm font-semibold">
                 <span className="min-w-0 truncate">
                   {column.solution ? (
-                    <OpenLink to={`/form-solutions/${column.solution.id}`} className="text-inherit">
+                    <OpenLink to={`/form-solutions/${column.solution.id}`}>
                       {column.solution.name}
                     </OpenLink>
                   ) : (
                     t('solutions.unassigned', 'Not in a solution')
                   )}
                 </span>
-                <span className="shrink-0 rounded-full bg-black/15 px-2 text-xs">{column.forms.length}</span>
+                <span className="shrink-0 rounded-full bg-background px-2 text-xs text-muted-foreground">{column.forms.length}</span>
               </div>
               <Droppable droppableId={column.id} isDropDisabled={!canManage}>
                 {(dropProvided, dropSnapshot) => (
@@ -71,7 +63,7 @@ export function SolutionsKanban<F extends KanbanForm>({
                     ref={dropProvided.innerRef}
                     {...dropProvided.droppableProps}
                     className={cn(
-                      'min-h-[320px] flex-1 space-y-2 p-2 transition-colors',
+                      'min-h-[16rem] flex-1 space-y-3 p-3 transition-colors',
                       dropSnapshot.isDraggingOver && 'bg-primary/10',
                     )}
                   >
