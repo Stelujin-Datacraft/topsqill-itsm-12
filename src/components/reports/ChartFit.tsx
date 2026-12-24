@@ -5,6 +5,7 @@ const MIN_CHART_WIDTH = 280;
 const MIN_CHART_HEIGHT = 220;
 const MAX_DRAW_WIDTH = 960;
 const MAX_DRAW_HEIGHT = 720;
+const MAX_LABEL_BOOST = 180;
 
 /**
  * Draws the chart at a readable size, then scales that drawing down so the
@@ -51,8 +52,8 @@ export function ChartFit({ children }: { children: ReactNode }) {
       const next = labelOverflowBoost(measureLabelOverflow(node), scale);
       if (next.width === 0 && next.height === 0) return;
       setBoost((prev) => {
-        const width = Math.min(MAX_DRAW_WIDTH - Math.max(frame.width, MIN_CHART_WIDTH), prev.width + next.width);
-        const height = Math.min(MAX_DRAW_HEIGHT - Math.max(frame.height, MIN_CHART_HEIGHT), prev.height + next.height);
+        const width = Math.min(MAX_LABEL_BOOST, prev.width + next.width);
+        const height = Math.min(MAX_LABEL_BOOST, prev.height + next.height);
         if (width === prev.width && height === prev.height) return prev;
         return { width: Math.max(0, width), height: Math.max(0, height) };
       });

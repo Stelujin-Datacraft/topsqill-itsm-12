@@ -4864,6 +4864,7 @@ export function ChartPreview({
                     }}
                   />
                   <Scatter 
+                    name={scatterAxisYLabel}
                     data={scatterTransformedData} 
                     fill={colors[0]} 
                     style={{ cursor: 'pointer' }} 
@@ -5038,6 +5039,7 @@ export function ChartPreview({
                       }}
                     />
                     <Scatter 
+                      name={bubbleYLabel}
                       data={bubbleData} 
                       fill={colors[0]}
                       style={{ cursor: 'pointer' }}
