@@ -2,7 +2,12 @@ import type { ReactElement } from 'react';
 import { Legend } from 'recharts';
 
 /** Room for the axis title above the plot, tick labels, and a balanced inset. */
-export const cartesianChartMargin = { top: 32, right: 16, left: 8, bottom: 36 };
+export function cartesianMargin(showLegend: boolean) {
+  return { top: 32, right: 16, left: 8, bottom: showLegend ? 4 : 28 };
+}
+
+/** @deprecated Use cartesianMargin so the legend and axis title share the bottom band. */
+export const cartesianChartMargin = cartesianMargin(true);
 
 export const numericYAxisWidth = 52;
 export const textYAxisWidth = 88;
@@ -12,6 +17,22 @@ export const chartLegendHeight = 32;
 type AxisLabelProps = {
   viewBox?: { x?: number; y?: number; width?: number };
 };
+
+/**
+ * Size the category axis to the longest label so short names do not leave a
+ * large empty band under the plot. Long labels stay readable and ChartFit
+ * grows the drawing if a label still spills past the card.
+ */
+export function categoryAxisHeight(
+  labels: Array<string | number | null | undefined>,
+  options?: { angled?: boolean; title?: boolean },
+) {
+  const angled = options?.angled !== false;
+  const longest = labels.reduce<number>((max, label) => Math.max(max, String(label ?? '').trim().length), 0);
+  const tickRoom = angled ? Math.ceil(Math.min(longest, 18) * 4.6) + 18 : 28;
+  const titleRoom = options?.title ? 16 : 0;
+  return Math.min(84, Math.max(angled ? 40 : 28, tickRoom + titleRoom));
+}
 
 /**
  * Draws the Y-axis title above the plot and fully to the left of the axis line,
