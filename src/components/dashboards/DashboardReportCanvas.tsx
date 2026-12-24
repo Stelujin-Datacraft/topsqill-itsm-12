@@ -387,12 +387,14 @@ export function DashboardReportCanvas({
       )}
 
       <ResponsiveGridLayout
-        className="layout"
+        className="layout min-h-[36rem]"
         layouts={{ lg: gridLayout, md: gridLayout, sm: gridLayout, xs: gridLayout }}
         breakpoints={{ lg: 1100, md: 800, sm: 500, xs: 0 }}
         cols={{ lg: 12, md: 12, sm: 12, xs: 12 }}
         rowHeight={36}
         margin={[12, 12]}
+        compactType={null}
+        preventCollision
         isDraggable={canDrag}
         isResizable={canDrag}
         draggableCancel={DASHBOARD_DRAG_CANCEL_SELECTOR}

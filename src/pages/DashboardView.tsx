@@ -191,7 +191,7 @@ const DashboardView = () => {
       <div className="space-y-6">
         {isEditing && (
           <div className="rounded-lg border border-blue-200 bg-blue-100 p-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-900 dark:text-blue-200">
-            Editing this dashboard. Drag reports to move them, rename a report in its box, and use Configure to change a chart or table.
+            Editing this dashboard. Drag reports to move them across or down the canvas, rename a report in its box, and use Configure to change a chart or table.
           </div>
         )}
         {dashboard.description && (
