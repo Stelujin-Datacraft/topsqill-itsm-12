@@ -910,7 +910,10 @@ export function DynamicTable({
       console.log('DynamicTable: Transformed fields with customConfig:', transformedFields);
       setFormFields(transformedFields);
       if (selectedColumns.length === 0 && transformedFields && transformedFields.length > 0) {
-        setSelectedColumns(transformedFields.map(f => f.id));
+        const configuredIds = Array.isArray(config.selectedColumns)
+          ? config.selectedColumns.filter((id: string) => transformedFields.some((field: { id: string }) => field.id === id))
+          : [];
+        setSelectedColumns(configuredIds.length > 0 ? configuredIds : transformedFields.map(f => f.id));
       }
 
       // Load the full form structure for access control
