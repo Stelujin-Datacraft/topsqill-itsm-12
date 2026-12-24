@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Responsive, WidthProvider, type Layout } from 'react-grid-layout';
 import { Check, Edit2, Move, Settings, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -159,6 +160,7 @@ export function DashboardReportCanvas({
   onReportsChanged,
 }: DashboardReportCanvasProps) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const { updateReport, updateReportComponent, saveReportComponent } = useReports();
   const { hasPermission, checkPermissionWithAlert } = useUnifiedAccessControl();
   const [componentsByReport, setComponentsByReport] = useState<Record<string, ReportComponent[]>>({});
@@ -285,9 +287,10 @@ export function DashboardReportCanvas({
       next[item.i] = { x: item.x, y: item.y, w: item.w, h: item.h };
     }
     setLayouts(next);
+    const nextSavedLayout = nextLayout.map((item) => ({ i: item.i, x: item.x, y: item.y, w: item.w, h: item.h }));
     const { error } = await supabase
       .from('dashboards')
-      .update({ layout: nextLayout.map((item) => ({ i: item.i, x: item.x, y: item.y, w: item.w, h: item.h })) })
+      .update({ layout: nextSavedLayout })
       .eq('id', dashboardId);
     if (error) {
       console.error('Error saving dashboard layout:', error);
@@ -296,7 +299,13 @@ export function DashboardReportCanvas({
         description: 'Failed to save report positions',
         variant: 'destructive',
       });
+      return;
     }
+    // Dashboard reads stay cached for several minutes, so keep the saved size and position in that cache.
+    queryClient.setQueryData(['dashboard', dashboardId], (current: unknown) => {
+      if (!current || typeof current !== 'object') return current;
+      return { ...current, layout: nextSavedLayout };
+    });
   };
 
   const startRename = (report: DashboardCanvasReport) => {
