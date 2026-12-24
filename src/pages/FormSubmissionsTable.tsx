@@ -7,6 +7,7 @@ import { FileText, Save } from 'lucide-react';
 import { PageBackButton } from '@/components/PageBackButton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useForm } from '@/contexts/FormContext';
+import { useFormLoader } from '@/hooks/useFormLoader';
 import { useFormSubmissionAccess } from '@/hooks/useFormSubmissionAccess';
 import { useAccessibleForms } from '@/hooks/useAccessibleForms';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
@@ -41,11 +42,13 @@ export default function FormSubmissionsTable() {
 
   const { userProfile } = useAuth();
   const { forms, updateForm } = useForm();
+  const { form: loadedForm } = useFormLoader(selectedFormId || undefined);
   const { accessibleForms } = useAccessibleForms();
   const { canViewSubmissions } = useFormSubmissionAccess(selectedFormId);
   const { isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
   const canSelectReports = isOrgAdmin || isProjectAdmin;
-  const selectedForm = forms.find(f => f.id === selectedFormId);
+  const selectedForm = forms.find(f => f.id === selectedFormId)
+    || (loadedForm?.id === selectedFormId ? loadedForm : undefined);
   const preferredDefaultReportId = selectedForm?.shareSettings?.submissionsDefaultReportId;
   const { reports, linkedReports, defaultReport, savedReports, componentsByReport } = useFormWorkspaceReports(
     selectedFormId || undefined,
@@ -288,7 +291,7 @@ export default function FormSubmissionsTable() {
         {selectedFormId ? (
           <div className="h-full min-h-0 flex flex-col gap-0">
             {extraChartCount > 0 ? (
-              <div className="shrink-0 max-h-[55%] min-h-0 overflow-y-auto px-0.5">
+              <div className="shrink-0 max-h-[42%] min-h-0 overflow-y-auto px-0.5">
                 <FormWorkspaceCharts
                   embed
                   reports={reports}
