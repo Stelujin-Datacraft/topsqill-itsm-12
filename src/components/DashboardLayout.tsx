@@ -12,7 +12,7 @@ interface DashboardLayoutProps {
   title?: string;
   description?: string;
   actions?: React.ReactNode;
-  /** Rendered last in the header action row (after `actions`). */
+  /** Rendered beside the title, before the page actions. */
   back?: React.ReactNode;
   contentClassName?: string;
 }
@@ -41,16 +41,16 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <SidebarTrigger className="shrink-0" />
+            {back ? <div className="shrink-0">{back}</div> : null}
             <div className="min-w-[10rem] sm:min-w-[14rem] flex-1">
               {title && <h1 className="page-header-title truncate" title={title}>{title}</h1>}
               {description && <p className="page-header-description line-clamp-2 mt-0.5">{description}</p>}
             </div>
           </div>
-          {actions || back ? (
-            <div className="flex min-w-0 max-w-full items-center gap-2 flex-wrap [&>*]:shrink-0">
+          {actions ? (
+            <div className="flex min-w-0 max-w-full items-center justify-end gap-2 flex-wrap [&>*]:shrink-0">
               <DelegationSwitcher />
               {actions}
-              {back}
             </div>
           ) : (
             <div className="flex items-center gap-2">

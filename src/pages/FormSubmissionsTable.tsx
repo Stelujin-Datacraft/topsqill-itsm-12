@@ -228,7 +228,7 @@ export default function FormSubmissionsTable() {
   const formAndReports = (
     <>
       <Select value={selectedFormId} onValueChange={setSelectedFormId}>
-        <SelectTrigger className="w-[9.5rem] h-8 text-sm" aria-label="Select Forms">
+        <SelectTrigger className="h-9 w-[9.5rem] text-sm" aria-label="Select Forms">
           <span className="truncate">Select Forms</span>
         </SelectTrigger>
         <SelectContent>
@@ -299,7 +299,7 @@ export default function FormSubmissionsTable() {
     <DashboardLayout
       title={selectedForm?.name || 'Select a form'}
       actions={headerActions}
-      back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}
+      back={<PageBackButton className="h-9" onClick={handleBack}>Back</PageBackButton>}
       contentClassName="p-1 sm:p-1 lg:p-1 overflow-hidden"
     >
       <div className="h-full min-h-0 flex flex-col">

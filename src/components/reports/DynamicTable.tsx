@@ -1213,22 +1213,22 @@ export function DynamicTable({
                       <DropdownMenuSeparator />
                       <ExportDropdown data={exportData} formId={config.formId} formName={currentForm?.name} asSubMenu />
                       <DropdownMenuItem onClick={() => setShowImportDialog(true)}>
-                        <Upload className="icon-md mr-2 text-module-forms" />
+                        <Upload className="icon-md text-module-forms" />
                         Import Data
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowUpdateDialog(true)}>
-                        <RefreshCw className="icon-md mr-2 text-module-forms" />
+                        <RefreshCw className="icon-md text-module-forms" />
                         Update Records
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowPolicyDialog(true)}>
-                        <ScrollText className="icon-md mr-2 text-module-forms " />
+                        <ScrollText className="icon-md text-module-forms" />
                         Create Docs
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowLinkageMap(true)}>
-                        <GitBranch className="icon-md mr-2 text-module-forms" />
+                        <GitBranch className="icon-md text-module-forms" />
                         Relationship Map
                       </DropdownMenuItem>
                     </DropdownMenuContent>

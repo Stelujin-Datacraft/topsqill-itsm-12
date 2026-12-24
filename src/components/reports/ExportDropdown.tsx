@@ -63,23 +63,23 @@ export function ExportDropdown({ data, disabled, formId, formName, asSubMenu = f
   const exportItems = (
     <>
       <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleExport('csv'); }}>
-        <FileText className="icon-md mr-2" />
+        <FileText className="icon-md" />
         Export as CSV
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleExport('pdf'); }}>
-        <FileText className="icon-md mr-2" />
+        <FileText className="icon-md" />
         Export as PDF
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleExport('json'); }}>
-        <FileJson className="icon-md mr-2" />
+        <FileJson className="icon-md" />
         Export as JSON
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleExport('parquet'); }}>
-        <Database className="icon-md mr-2" />
+        <Database className="icon-md" />
         Export as Parquet
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleExport('avro'); }}>
-        <Database className="icon-md mr-2" />
+        <Database className="icon-md" />
         Export as Avro
       </DropdownMenuItem>
     </>
@@ -89,7 +89,7 @@ export function ExportDropdown({ data, disabled, formId, formName, asSubMenu = f
     return (
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
-          <Download className="icon-md mr-2 text-module-forms" />
+          <Download className="icon-md text-module-forms" />
           Export Data
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent className="bg-popover">

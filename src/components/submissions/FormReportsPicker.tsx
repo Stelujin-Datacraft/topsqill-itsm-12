@@ -41,7 +41,7 @@ export function FormReportsPicker({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 px-2" disabled={disabled || reports.length === 0}>
+        <Button variant="outline" size="sm" className="h-9 px-2" disabled={disabled || reports.length === 0}>
           <BarChart3 className="h-3.5 w-3.5 mr-1.5" />
           Reports
           {selectedIds.length > 0 && (

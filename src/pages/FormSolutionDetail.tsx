@@ -170,7 +170,7 @@ const SolutionDetail = () => {
             <DropdownMenuSeparator />
             <DropdownMenuSub>
               <DropdownMenuSubTrigger disabled={otherSolutions.length === 0}>
-                <ArrowRightLeft className="me-2 h-4 w-4" />
+                <ArrowRightLeft className="h-4 w-4" />
                 {t('solutions.moveTo', 'Move to solution')}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
