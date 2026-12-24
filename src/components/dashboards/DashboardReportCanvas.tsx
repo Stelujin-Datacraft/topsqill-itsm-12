@@ -19,6 +19,13 @@ import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
+const DRAG_START_DISTANCE = 5;
+const DRAG_CANCEL_SELECTOR =
+  "button, input, select, textarea, a, [role='button'], .dashboard-no-drag, .react-resizable-handle";
+
+function isDragCancelled(target: EventTarget | null) {
+  return target instanceof Element && Boolean(target.closest(DRAG_CANCEL_SELECTOR));
+}
 
 export interface DashboardCanvasReport {
   id: string;
@@ -167,6 +174,57 @@ export function DashboardReportCanvas({
   const [draftName, setDraftName] = useState('');
   const [configTarget, setConfigTarget] = useState<{ reportId: string; component: ReportComponent | null } | null>(null);
   const dragMovedRef = useRef(false);
+  const allowNativeDragRef = useRef(false);
+  const pendingDragCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => pendingDragCleanupRef.current?.(), []);
+
+  const beginDeferredDrag = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!canDrag || event.button !== 0 || allowNativeDragRef.current) return;
+    if (isDragCancelled(event.target)) return;
+
+    // Hold the grid drag until the pointer moves, so a click can still open chart records.
+    event.stopPropagation();
+    pendingDragCleanupRef.current?.();
+
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const target = event.target instanceof Element ? event.target : event.currentTarget;
+
+    const stopPending = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      pendingDragCleanupRef.current = null;
+    };
+
+    const onMove = (moveEvent: MouseEvent) => {
+      const distance = Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY);
+      if (distance < DRAG_START_DISTANCE) return;
+      stopPending();
+      dragMovedRef.current = true;
+      allowNativeDragRef.current = true;
+      target.dispatchEvent(
+        new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true,
+          view: window,
+          clientX: moveEvent.clientX,
+          clientY: moveEvent.clientY,
+          button: 0,
+          buttons: 1,
+        }),
+      );
+      allowNativeDragRef.current = false;
+    };
+
+    const onUp = () => {
+      stopPending();
+    };
+
+    pendingDragCleanupRef.current = stopPending;
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
 
   const reportIds = reports.map((report) => report.id).join(',');
 
@@ -341,7 +399,7 @@ export function DashboardReportCanvas({
         margin={[12, 12]}
         isDraggable={canDrag}
         isResizable={canDrag}
-        draggableCancel="button, input, select, textarea, a, [role='button'], .dashboard-no-drag, .react-resizable-handle"
+        draggableCancel={DRAG_CANCEL_SELECTOR}
         onDragStart={() => {
           dragMovedRef.current = false;
         }}
@@ -366,6 +424,7 @@ export function DashboardReportCanvas({
             <div
               key={report.id}
               className="h-full min-h-0"
+              onMouseDownCapture={beginDeferredDrag}
               onClickCapture={(event) => {
                 if (!dragMovedRef.current) return;
                 dragMovedRef.current = false;
