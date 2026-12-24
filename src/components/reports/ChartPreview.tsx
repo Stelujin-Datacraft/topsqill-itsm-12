@@ -4,7 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Edit, ArrowLeft, ChevronRight, Filter, RotateCcw, Layers, Eye } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, PieChart as RechartsPieChart, Pie, Cell, LineChart as RechartsLineChart, Line, AreaChart as RechartsAreaChart, Area, ScatterChart as RechartsScatterChart, Scatter, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, FunnelChart, Funnel, Treemap, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, PieChart as RechartsPieChart, Pie, Cell, LineChart as RechartsLineChart, Line, AreaChart as RechartsAreaChart, Area, ScatterChart as RechartsScatterChart, Scatter, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, FunnelChart, Funnel, Treemap, ResponsiveContainer, Tooltip } from 'recharts';
 import { useNavigate } from 'react-router-dom';
 import { useReports } from '@/hooks/useReports';
 import { useFormsData } from '@/hooks/useFormsData';
@@ -15,6 +15,7 @@ import { HeatmapCell } from './HeatmapCell';
 import { evaluateFilterCondition, evaluateSubmissionFilters } from '@/utils/filterUtils';
 import { ChartExportButton } from './ChartExportButton';
 import { ChartFit } from './ChartFit';
+import { cartesianChartMargin, categoryXAxisHeight, chartLegend, numericYAxisWidth, pieChartLayout, textYAxisWidth, yAxisTitle } from './chartAxis';
 import { DRILLDOWN_BACK_ACTION } from './utils/drilldownState';
 interface ChartPreviewProps {
   config: ChartConfig;
@@ -2996,7 +2997,7 @@ export function ChartPreview({
           <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsLineChart data={sortedData} margin={{ top: 20, right: 30, left: 60, bottom: 60 }}>
+                <RechartsLineChart data={sortedData} margin={cartesianChartMargin}>
                   <XAxis 
                     type="number" 
                     dataKey="x" 
@@ -3004,15 +3005,16 @@ export function ChartPreview({
                     domain={xDomain}
                     label={{ value: field1Name, position: 'insideBottom', offset: -5 }}
                   />
-                  <YAxis 
+                  <YAxis width={numericYAxisWidth} 
                     type="number" 
                     dataKey="y" 
                     tick={{ fontSize: 11 }}
                     domain={yDomain}
-                    label={{ value: field2Name, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                    label={yAxisTitle(field2Name)}
                   />
                   {compareTooltip}
                   <Line type="monotone" dataKey="y" stroke={colors[0]} strokeWidth={2} dot={{ fill: colors[0], r: 4, cursor: 'pointer', onClick: (props: any) => handleBarClick(props, 0) }} activeDot={{ r: 8, stroke: colors[0], strokeWidth: 2, cursor: 'pointer', onClick: (props: any) => handleBarClick(props, 0) }} />
+                  {chartLegend(config.showLegend !== false)}
                 </RechartsLineChart>
               </ResponsiveContainer>
             </div>
@@ -3025,7 +3027,7 @@ export function ChartPreview({
           <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsAreaChart data={sortedData} margin={{ top: 20, right: 30, left: 60, bottom: 60 }}>
+                <RechartsAreaChart data={sortedData} margin={cartesianChartMargin}>
                   <XAxis 
                     type="number" 
                     dataKey="x" 
@@ -3033,15 +3035,16 @@ export function ChartPreview({
                     domain={xDomain}
                     label={{ value: field1Name, position: 'insideBottom', offset: -5 }}
                   />
-                  <YAxis 
+                  <YAxis width={numericYAxisWidth} 
                     type="number" 
                     dataKey="y" 
                     tick={{ fontSize: 11 }}
                     domain={yDomain}
-                    label={{ value: field2Name, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                    label={yAxisTitle(field2Name)}
                   />
                   {compareTooltip}
                   <Area type="monotone" dataKey="y" stroke={colors[0]} fill={colors[0]} fillOpacity={0.3} dot={{ r: 4, cursor: 'pointer', onClick: (props: any) => handleBarClick(props, 0) }} activeDot={{ r: 8, stroke: colors[0], strokeWidth: 2, cursor: 'pointer', onClick: (props: any) => handleBarClick(props, 0) }} />
+                  {chartLegend(config.showLegend !== false)}
                 </RechartsAreaChart>
               </ResponsiveContainer>
             </div>
@@ -3060,20 +3063,20 @@ export function ChartPreview({
           <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={barData} margin={{ top: 20, right: 30, left: 60, bottom: 80 }}>
+                <BarChart data={barData} margin={cartesianChartMargin}>
                   <XAxis 
                     dataKey="xLabel" 
                     tick={{ fontSize: 11 }}
                     angle={-45}
                     textAnchor="end"
-                    height={80}
+                    height={categoryXAxisHeight}
                     interval={0}
                     label={{ value: field1Name, position: 'insideBottom', offset: -5 }}
                   />
-                  <YAxis 
+                  <YAxis width={numericYAxisWidth} 
                     tick={{ fontSize: 11 }}
                     domain={yDomain}
-                    label={{ value: field2Name, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                    label={yAxisTitle(field2Name)}
                   />
                   <Tooltip 
                     content={({ payload }) => {
@@ -3097,10 +3100,7 @@ export function ChartPreview({
                       );
                     }}
                   />
-                  <Legend 
-                    wrapperStyle={{ paddingTop: '10px' }}
-                    formatter={(value) => <span className="text-foreground">{value}</span>}
-                  />
+                  {chartLegend(config.showLegend !== false)}
                   <Bar
                     dataKey="y" 
                     name={field2Name} 
@@ -3137,20 +3137,20 @@ export function ChartPreview({
           <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={barData} margin={{ top: 20, right: 30, left: 60, bottom: 80 }}>
+                <BarChart data={barData} margin={cartesianChartMargin}>
                   <XAxis 
                     dataKey="xLabel" 
                     tick={{ fontSize: 11 }}
                     angle={-45}
                     textAnchor="end"
-                    height={80}
+                    height={categoryXAxisHeight}
                     interval={0}
                     label={{ value: field1Name, position: 'insideBottom', offset: -5 }}
                   />
-                  <YAxis 
+                  <YAxis width={numericYAxisWidth} 
                     tick={{ fontSize: 11 }}
                     domain={yDomain}
-                    label={{ value: field2Name, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                    label={yAxisTitle(field2Name)}
                   />
                   <Tooltip 
                     content={({ payload }) => {
@@ -3174,10 +3174,7 @@ export function ChartPreview({
                       );
                     }}
                   />
-                  <Legend 
-                    wrapperStyle={{ paddingTop: '10px' }}
-                    formatter={(value) => <span className="text-foreground">{value}</span>}
-                  />
+                  {chartLegend(config.showLegend !== false)}
                   <Bar
                     dataKey="y" 
                     name={field2Name} 
@@ -3293,7 +3290,7 @@ export function ChartPreview({
           <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsScatterChart margin={{ top: 20, right: 30, left: hasCompareYMapping ? 100 : 60, bottom: hasCompareXMapping ? 80 : 60 }}>
+                <RechartsScatterChart margin={cartesianChartMargin}>
                   <XAxis 
                     type="number" 
                     dataKey="x" 
@@ -3316,14 +3313,14 @@ export function ChartPreview({
                     dataKey="y" 
                     name={field2Name}
                     tick={{ fontSize: 11 }}
-                    width={hasCompareYMapping ? 100 : 60}
+                    width={hasCompareYMapping ? 100 : numericYAxisWidth}
                     ticks={hasCompareYMapping ? compareYMapping.map((m: any) => m.number) : undefined}
                     tickFormatter={hasCompareYMapping ? (value) => {
                       const mapping = compareYMapping.find((m: any) => m.number === value);
                       return mapping ? mapping.label : String(value);
                     } : undefined}
                     domain={compareYDomain}
-                    label={{ value: field2Name, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                    label={yAxisTitle(field2Name)}
                   />
                   <Tooltip 
                     cursor={{ strokeDasharray: '3 3' }}
@@ -3471,7 +3468,7 @@ export function ChartPreview({
           <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsScatterChart margin={{ top: 20, right: 30, left: hasBubbleCompareYMapping ? 100 : 60, bottom: hasBubbleCompareXMapping ? 80 : 60 }}>
+                <RechartsScatterChart margin={cartesianChartMargin}>
                   <XAxis 
                     type="number" 
                     dataKey="x" 
@@ -3494,14 +3491,14 @@ export function ChartPreview({
                     dataKey="y" 
                     name={field2Name}
                     tick={{ fontSize: 11 }}
-                    width={hasBubbleCompareYMapping ? 100 : 60}
+                    width={hasBubbleCompareYMapping ? 100 : numericYAxisWidth}
                     ticks={hasBubbleCompareYMapping ? bubbleCompareYMapping.map((m: any) => m.number) : undefined}
                     tickFormatter={hasBubbleCompareYMapping ? (value) => {
                       const mapping = bubbleCompareYMapping.find((m: any) => m.number === value);
                       return mapping ? mapping.label : String(value);
                     } : undefined}
                     domain={bubbleCompareYDomain}
-                    label={{ value: field2Name, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                    label={yAxisTitle(field2Name)}
                   />
                   <Tooltip 
                     cursor={{ strokeDasharray: '3 3' }}
@@ -3594,7 +3591,7 @@ export function ChartPreview({
                       </div>
                     );
                   }} />
-                  <Legend formatter={(value) => <span className="text-foreground">{value}</span>} />
+                  {chartLegend(config.showLegend !== false)}
                 </RechartsPieChart>
               </ResponsiveContainer>
             </div>
@@ -3642,7 +3639,7 @@ export function ChartPreview({
                       </div>
                     );
                   }} />
-                  <Legend formatter={(value) => <span className="text-foreground">{value}</span>} />
+                  {chartLegend(config.showLegend !== false)}
                 </RechartsPieChart>
               </ResponsiveContainer>
             </div>
@@ -3665,22 +3662,22 @@ export function ChartPreview({
           <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsScatterChart margin={{ top: 20, right: 80, left: 60, bottom: 80 }}>
+                <RechartsScatterChart margin={cartesianChartMargin}>
                   <XAxis 
                     type="category" 
                     dataKey="x" 
                     tick={{ fontSize: 11 }}
                     angle={-45}
                     textAnchor="end"
-                    height={80}
+                    height={categoryXAxisHeight}
                     interval={0}
                     label={{ value: field1Name, position: 'insideBottom', offset: -5 }}
                   />
-                  <YAxis 
+                  <YAxis width={textYAxisWidth} 
                     type="category" 
                     dataKey="y" 
                     tick={{ fontSize: 11 }}
-                    label={{ value: field2Name, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                    label={yAxisTitle(field2Name)}
                   />
                   <Tooltip content={({ payload }) => {
                     if (!payload || payload.length === 0) return null;
@@ -3730,20 +3727,20 @@ export function ChartPreview({
         <div className="relative w-full h-full min-h-0">
           <div className="absolute inset-0">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={defaultBarData} margin={{ top: 20, right: 30, left: 60, bottom: 80 }}>
+              <BarChart data={defaultBarData} margin={cartesianChartMargin}>
                 <XAxis 
                   dataKey="xLabel" 
                   tick={{ fontSize: 11 }}
                   angle={-45}
                   textAnchor="end"
-                  height={80}
+                  height={categoryXAxisHeight}
                   interval={0}
                   label={{ value: field1Name, position: 'insideBottom', offset: -5 }}
                 />
-                <YAxis 
+                <YAxis width={numericYAxisWidth} 
                   tick={{ fontSize: 11 }}
                   domain={yDomain}
-                  label={{ value: field2Name, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                  label={yAxisTitle(field2Name)}
                 />
                 {compareTooltip}
                 <Bar
@@ -3760,6 +3757,7 @@ export function ChartPreview({
                     />
                   ))}
                 </Bar>
+                {chartLegend(config.showLegend !== false)}
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -3839,7 +3837,7 @@ export function ChartPreview({
                   </div>
                 );
               }} />
-              <Legend formatter={(value) => <span className="text-foreground">{value}</span>} />
+              {chartLegend(config.showLegend !== false)}
             </RechartsPieChart>
           );
         }
@@ -3853,24 +3851,24 @@ export function ChartPreview({
           };
           
           return (
-            <RechartsLineChart data={sanitizedChartData} margin={{ top: 20, right: 20, left: 80, bottom: 80 }}>
+            <RechartsLineChart data={sanitizedChartData} margin={cartesianChartMargin}>
               <XAxis 
                 dataKey="name" 
                 tick={{ fontSize: 11 }}
                 angle={-45}
                 textAnchor="end"
-                height={80}
+                height={categoryXAxisHeight}
                 interval={0}
                 label={{ value: xAxisFieldName, position: 'insideBottom', offset: -5 }}
               />
-              <YAxis 
+              <YAxis width={textYAxisWidth} 
                 type="number" 
                 tick={{ fontSize: 11 }}
                 domain={[0.5, maxEncodedValue + 0.5]}
                 ticks={lineYAxisTicks}
                 tickFormatter={lineYAxisTickFormatter}
                 allowDecimals={false}
-                label={{ value: yAxisFieldName, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                label={yAxisTitle(yAxisFieldName)}
               />
               <Tooltip content={({ payload }) => {
                 if (!payload || payload.length === 0) return null;
@@ -3900,6 +3898,7 @@ export function ChartPreview({
                 strokeWidth={2} 
                 dot={{ fill: colors[0], r: 4, cursor: 'pointer', onClick: (props: any) => handleBarClick(props, 0) }} 
               />
+              {chartLegend(config.showLegend !== false)}
             </RechartsLineChart>
           );
         }
@@ -3913,24 +3912,24 @@ export function ChartPreview({
           };
           
           return (
-            <RechartsAreaChart data={sanitizedChartData} margin={{ top: 20, right: 20, left: 80, bottom: 80 }}>
+            <RechartsAreaChart data={sanitizedChartData} margin={cartesianChartMargin}>
               <XAxis 
                 dataKey="name" 
                 tick={{ fontSize: 11 }}
                 angle={-45}
                 textAnchor="end"
-                height={80}
+                height={categoryXAxisHeight}
                 interval={0}
                 label={{ value: xAxisFieldName, position: 'insideBottom', offset: -5 }}
               />
-              <YAxis 
+              <YAxis width={textYAxisWidth} 
                 type="number" 
                 tick={{ fontSize: 11 }}
                 domain={[0.5, maxEncodedValue + 0.5]}
                 ticks={areaYAxisTicks}
                 tickFormatter={areaYAxisTickFormatter}
                 allowDecimals={false}
-                label={{ value: yAxisFieldName, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                label={yAxisTitle(yAxisFieldName)}
               />
               <Tooltip content={({ payload }) => {
                 if (!payload || payload.length === 0) return null;
@@ -3961,6 +3960,7 @@ export function ChartPreview({
                 fillOpacity={0.3}
                 dot={{ r: 4, cursor: 'pointer', onClick: (props: any) => handleBarClick(props, 0) }} 
               />
+              {chartLegend(config.showLegend !== false)}
             </RechartsAreaChart>
           );
         }
@@ -3993,25 +3993,25 @@ export function ChartPreview({
           };
           
           return (
-            <RechartsScatterChart margin={{ top: 20, right: 20, left: 80, bottom: 80 }}>
+            <RechartsScatterChart margin={cartesianChartMargin}>
               <XAxis 
                 dataKey="name" 
                 type="category"
                 tick={{ fontSize: 11 }}
                 angle={-45}
                 textAnchor="end"
-                height={80}
+                height={categoryXAxisHeight}
                 interval={0}
                 label={{ value: xAxisFieldName, position: 'insideBottom', offset: -5 }}
               />
-              <YAxis 
+              <YAxis width={textYAxisWidth} 
                 type="number" 
                 dataKey="encodedValue"
                 tick={{ fontSize: 11 }}
                 ticks={yAxisTicks}
                 tickFormatter={yAxisTickFormatter}
                 domain={[0.5, maxEncodedValue + 0.5]}
-                label={{ value: yAxisFieldName, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                label={yAxisTitle(yAxisFieldName)}
               />
               <Tooltip content={({ payload }) => {
                 if (!payload || payload.length === 0) return null;
@@ -4139,14 +4139,14 @@ export function ChartPreview({
         return (
           <BarChart 
             data={sanitizedChartData} 
-            margin={{ top: 20, right: 20, left: 80, bottom: 80 }}
+            margin={cartesianChartMargin}
           >
             <XAxis 
               dataKey="name" 
               tick={{ fontSize: 11 }}
               angle={-45}
               textAnchor="end"
-              height={80}
+              height={categoryXAxisHeight}
               interval={0}
               label={{
                 value: xAxisFieldName,
@@ -4154,22 +4154,14 @@ export function ChartPreview({
                 offset: -5
               }} 
             />
-            <YAxis 
+            <YAxis width={textYAxisWidth} 
               type="number" 
               tick={{ fontSize: 11 }}
               domain={[0.5, maxEncodedValue + 0.5]}
               ticks={barYAxisTicks}
               tickFormatter={barYAxisTickFormatter}
               allowDecimals={false}
-              label={{
-                value: yAxisFieldName,
-                angle: 0,
-                position: 'insideTopLeft',
-                offset: 20,
-                dy: -25,
-                dx: 5,
-                style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' }
-              }}
+              label={yAxisTitle(yAxisFieldName)}
             />
             <Tooltip 
               content={({ payload }) => {
@@ -4214,6 +4206,7 @@ export function ChartPreview({
                 );
               })}
             </Bar>
+            {chartLegend(config.showLegend !== false)}
           </BarChart>
         );
       };
@@ -4267,18 +4260,13 @@ export function ChartPreview({
         return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={sanitizedChartData} margin={{
-                top: 20,
-                right: 30,
-                left: 60,
-                bottom: 80
-              }}>
+                <BarChart data={sanitizedChartData} margin={cartesianChartMargin}>
                   <XAxis 
                     dataKey="name" 
                     tick={{ fontSize: 11 }}
                     angle={-45}
                     textAnchor="end"
-                    height={80}
+                    height={categoryXAxisHeight}
                     interval={0}
                     label={{
                       value: config.xAxisLabel
@@ -4289,21 +4277,13 @@ export function ChartPreview({
                       offset: -5
                     }} 
                   />
-                  <YAxis 
+                  <YAxis width={numericYAxisWidth} 
                     type="number" 
                     tick={{ fontSize: 11 }}
                     domain={getYAxisDomain(sanitizedChartData, primaryMetric)} 
                     ticks={getYAxisTicks(sanitizedChartData, primaryMetric)} 
                     allowDataOverflow={false}
-                    label={{
-                      value: config.yAxisLabel || (config.groupingMode ? 'Count' : 'Value'),
-                      angle: 0,
-                position: 'insideTopLeft',
-                offset: 20,
-                dy: -25,
-                dx: 5,
-                      style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' }
-                    }}
+                    label={yAxisTitle(config.yAxisLabel || (config.groupingMode ? 'Count' : 'Value'))}
                   />
                    <Tooltip 
                     content={({ payload, label }) => getEnhancedTooltipContent(payload, label)}
@@ -4368,6 +4348,7 @@ export function ChartPreview({
                     </Bar>
                   ))}
                 </>}
+                {chartLegend(config.showLegend !== false)}
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -4376,15 +4357,10 @@ export function ChartPreview({
         return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={sanitizedChartData} margin={{
-                top: 20,
-                right: 30,
-                left: 40,
-                bottom: 80
-              }}>
+                <BarChart data={sanitizedChartData} margin={cartesianChartMargin}>
                   <XAxis dataKey="name" tick={{
                   fontSize: 11
-                }} angle={-45} textAnchor="end" height={80} interval={0} label={{
+                }} angle={-45} textAnchor="end" height={categoryXAxisHeight} interval={0} label={{
                   value: config.xAxisLabel
                     || (config.groupingMode
                       ? getFormFieldName(getActiveDrilldownFieldForCurrentData())
@@ -4392,17 +4368,9 @@ export function ChartPreview({
                   position: 'insideBottom',
                   offset: -5
                 }} />
-                  <YAxis tick={{
+                  <YAxis width={numericYAxisWidth} tick={{
                   fontSize: 11
-                }} label={{
-                  value: config.yAxisLabel || (config.groupingMode ? 'Count' : 'Value'),
-                  angle: 0,
-                position: 'insideTopLeft',
-                offset: 20,
-                dy: -25,
-                dx: 5,
-                  style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' }
-                }} domain={getYAxisDomain(sanitizedChartData, primaryMetric)} ticks={getYAxisTicks(sanitizedChartData, primaryMetric)} allowDataOverflow={false} />
+                }} label={yAxisTitle(config.yAxisLabel || (config.groupingMode ? 'Count' : 'Value'))} domain={getYAxisDomain(sanitizedChartData, primaryMetric)} ticks={getYAxisTicks(sanitizedChartData, primaryMetric)} allowDataOverflow={false} />
                   <Tooltip 
                     content={({ payload, label }) => getEnhancedTooltipContent(payload, label)}
                     contentStyle={{
@@ -4466,6 +4434,7 @@ export function ChartPreview({
                     </Bar>
                   ))}
                 </>}
+                {chartLegend(config.showLegend !== false)}
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -4474,8 +4443,8 @@ export function ChartPreview({
         return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsPieChart>
-                  <Pie data={sanitizedChartData} cx="50%" cy="50%" outerRadius="72%" fill="#8884d8" dataKey={primaryMetric} label={({
+                <RechartsPieChart margin={pieChartLayout(config.showLegend !== false).margin}>
+                  <Pie data={sanitizedChartData} nameKey="name" cx="50%" cy={pieChartLayout(config.showLegend !== false).cy} outerRadius={pieChartLayout(config.showLegend !== false).outerRadius} fill="#8884d8" dataKey={primaryMetric} label={({
                   name,
                   value,
                   percent
@@ -4514,7 +4483,7 @@ export function ChartPreview({
                       );
                     }}
                   />
-                   
+                  {chartLegend(config.showLegend !== false)}
               </RechartsPieChart>
               </ResponsiveContainer>
             </div>
@@ -4523,8 +4492,8 @@ export function ChartPreview({
         return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsPieChart>
-                  <Pie data={sanitizedChartData} cx="50%" cy="50%" innerRadius="42%" outerRadius="72%" fill="#8884d8" dataKey={primaryMetric} label={({
+                <RechartsPieChart margin={pieChartLayout(config.showLegend !== false).margin}>
+                  <Pie data={sanitizedChartData} nameKey="name" cx="50%" cy={pieChartLayout(config.showLegend !== false).cy} innerRadius="42%" outerRadius={pieChartLayout(config.showLegend !== false).outerRadius} fill="#8884d8" dataKey={primaryMetric} label={({
                   name,
                   value,
                   percent
@@ -4559,7 +4528,7 @@ export function ChartPreview({
                       );
                     }}
                   />
-                   
+                  {chartLegend(config.showLegend !== false)}
                 </RechartsPieChart>
               </ResponsiveContainer>
             </div>
@@ -4568,15 +4537,10 @@ export function ChartPreview({
         return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsLineChart data={sanitizedChartData} margin={{
-                top: 20,
-                right: 30,
-                left: 40,
-                bottom: 80
-              }}>
+                <RechartsLineChart data={sanitizedChartData} margin={cartesianChartMargin}>
                   <XAxis dataKey="name" tick={{
                   fontSize: 11
-                }} angle={-45} textAnchor="end" height={80} interval={0} label={{
+                }} angle={-45} textAnchor="end" height={categoryXAxisHeight} interval={0} label={{
                   value: config.xAxisLabel
                     || (config.groupingMode
                       ? getFormFieldName(getActiveDrilldownFieldForCurrentData())
@@ -4584,17 +4548,9 @@ export function ChartPreview({
                   position: 'insideBottom',
                   offset: -5
                 }} />
-                  <YAxis tick={{
+                  <YAxis width={numericYAxisWidth} tick={{
                   fontSize: 11
-                }} label={{
-                  value: config.yAxisLabel || (config.groupingMode ? 'Count' : 'Value'),
-                  angle: 0,
-                position: 'insideTopLeft',
-                offset: 20,
-                dy: -25,
-                dx: 5,
-                  style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' }
-                }} domain={getYAxisDomain(sanitizedChartData, primaryMetric)} ticks={getYAxisTicks(sanitizedChartData, primaryMetric)} allowDataOverflow={false} />
+                }} label={yAxisTitle(config.yAxisLabel || (config.groupingMode ? 'Count' : 'Value'))} domain={getYAxisDomain(sanitizedChartData, primaryMetric)} ticks={getYAxisTicks(sanitizedChartData, primaryMetric)} allowDataOverflow={false} />
                   <Tooltip 
                     content={({ payload, label }) => {
                       if (!payload || payload.length === 0) return null;
@@ -4685,6 +4641,7 @@ export function ChartPreview({
                     />
                   )} />)}
                      </>}
+                {chartLegend(config.showLegend !== false)}
                 </RechartsLineChart>
               </ResponsiveContainer>
             </div>
@@ -4693,15 +4650,10 @@ export function ChartPreview({
         return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsAreaChart data={sanitizedChartData} margin={{
-                top: 20,
-                right: 30,
-                left: 40,
-                bottom: 80
-              }}>
+                <RechartsAreaChart data={sanitizedChartData} margin={cartesianChartMargin}>
                   <XAxis dataKey="name" tick={{
                   fontSize: 11
-                }} angle={-45} textAnchor="end" height={80} interval={0} label={{
+                }} angle={-45} textAnchor="end" height={categoryXAxisHeight} interval={0} label={{
                   value: config.xAxisLabel
                     || (config.groupingMode
                       ? getFormFieldName(getActiveDrilldownFieldForCurrentData())
@@ -4709,17 +4661,9 @@ export function ChartPreview({
                   position: 'insideBottom',
                   offset: -5
                 }} />
-                  <YAxis tick={{
+                  <YAxis width={numericYAxisWidth} tick={{
                   fontSize: 11
-                }} label={{
-                  value: config.yAxisLabel || (config.groupingMode ? 'Count' : 'Value'),
-                  angle: 0,
-                position: 'insideTopLeft',
-                offset: 20,
-                dy: -25,
-                dx: 5,
-                  style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' }
-                }} domain={getYAxisDomain(sanitizedChartData, primaryMetric)} ticks={getYAxisTicks(sanitizedChartData, primaryMetric)} allowDataOverflow={false} />
+                }} label={yAxisTitle(config.yAxisLabel || (config.groupingMode ? 'Count' : 'Value'))} domain={getYAxisDomain(sanitizedChartData, primaryMetric)} ticks={getYAxisTicks(sanitizedChartData, primaryMetric)} allowDataOverflow={false} />
                   <Tooltip 
                     content={({ payload, label }) => {
                       if (!payload || payload.length === 0) return null;
@@ -4772,6 +4716,7 @@ export function ChartPreview({
                       onClick={() => handleBarClick(props, index + 1)}
                     />
                 )} />)}
+                {chartLegend(config.showLegend !== false)}
                 </RechartsAreaChart>
               </ResponsiveContainer>
             </div>
@@ -4856,12 +4801,7 @@ export function ChartPreview({
         return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsScatterChart margin={{
-                top: 20,
-                right: 30,
-                left: 80,
-                bottom: 80
-              }}>
+                <RechartsScatterChart margin={cartesianChartMargin}>
                   <XAxis 
                     type="number"
                     dataKey="x"
@@ -4869,7 +4809,7 @@ export function ChartPreview({
                     name={scatterAxisXLabel}
                     angle={(scatterHasTextX || hasXMapping) ? -45 : 0}
                     textAnchor={(scatterHasTextX || hasXMapping) ? "end" : "middle"}
-                    height={(scatterHasTextX || hasXMapping) ? 80 : 60}
+                    height={(scatterHasTextX || hasXMapping) ? categoryXAxisHeight : 36}
                     interval={0}
                     ticks={hasXMapping ? scatterXMapping.map((m: any) => m.number) : undefined}
                     tickFormatter={hasXMapping ? (value) => {
@@ -4888,21 +4828,13 @@ export function ChartPreview({
                     dataKey="y" 
                     tick={{ fontSize: 11 }} 
                     name={scatterAxisYLabel}
-                    width={(scatterHasTextY || hasYMapping) ? 100 : 60}
+                    width={(scatterHasTextY || hasYMapping) ? 100 : numericYAxisWidth}
                     ticks={hasYMapping ? scatterYMapping.map((m: any) => m.number) : undefined}
                     tickFormatter={hasYMapping ? (value) => {
                       const mapping = scatterYMapping.find((m: any) => m.number === value);
                       return mapping ? mapping.label : String(value);
                     } : undefined}
-                    label={{
-                      value: scatterAxisYLabel,
-                      angle: 0,
-                position: 'insideTopLeft',
-                offset: 20,
-                dy: -25,
-                dx: 5,
-                      style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' }
-                    }}
+                    label={yAxisTitle(scatterAxisYLabel)}
                     domain={hasYMapping ? [0.5, scatterYMapping.length + 0.5] : ['auto', 'auto']}
                   />
                   <Tooltip 
@@ -4937,6 +4869,7 @@ export function ChartPreview({
                     style={{ cursor: 'pointer' }} 
                     onClick={(data: any) => handleBarClick(data?.payload || data, 0)}
                   />
+                {chartLegend(config.showLegend !== false)}
                 </RechartsScatterChart>
               </ResponsiveContainer>
             </div>
@@ -5040,7 +4973,7 @@ export function ChartPreview({
         return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <RechartsScatterChart margin={{ top: 20, right: 30, left: 80, bottom: 80 }}>
+                <RechartsScatterChart margin={cartesianChartMargin}>
                     <XAxis 
                       type="number"
                       dataKey="x"
@@ -5048,7 +4981,7 @@ export function ChartPreview({
                       name={bubbleXLabel}
                       angle={(bubbleHasTextX || hasBubbleXMapping) ? -45 : 0}
                       textAnchor={(bubbleHasTextX || hasBubbleXMapping) ? "end" : "middle"}
-                      height={(bubbleHasTextX || hasBubbleXMapping) ? 80 : 60}
+                      height={(bubbleHasTextX || hasBubbleXMapping) ? categoryXAxisHeight : 36}
                       interval={0}
                       ticks={hasBubbleXMapping ? bubbleXMapping.map((m: any) => m.number) : undefined}
                       tickFormatter={hasBubbleXMapping ? (value) => {
@@ -5063,13 +4996,13 @@ export function ChartPreview({
                       dataKey="y"
                       tick={{ fontSize: 11 }}
                       name={bubbleYLabel}
-                      width={(bubbleHasTextY || hasBubbleYMapping) ? 100 : 60}
+                      width={(bubbleHasTextY || hasBubbleYMapping) ? 100 : numericYAxisWidth}
                       ticks={hasBubbleYMapping ? bubbleYMapping.map((m: any) => m.number) : undefined}
                       tickFormatter={hasBubbleYMapping ? (value) => {
                         const mapping = bubbleYMapping.find((m: any) => m.number === value);
                         return mapping ? mapping.label : String(value);
                       } : undefined}
-                      label={{ value: bubbleYLabel, angle: 0, position: 'insideTopLeft', offset: 10, dy: -10, dx: 5, style: { textAnchor: 'start', fontWeight: 500, fill: 'hsl(var(--foreground))' } }}
+                      label={yAxisTitle(bubbleYLabel)}
                       domain={hasBubbleYMapping ? [0.5, bubbleYMapping.length + 0.5] : ['auto', 'auto']}
                     />
                     <Tooltip 
@@ -5117,6 +5050,7 @@ export function ChartPreview({
                         />
                       ))}
                     </Scatter>
+                {chartLegend(config.showLegend !== false)}
                 </RechartsScatterChart>
               </ResponsiveContainer>
             </div>
@@ -5153,7 +5087,7 @@ export function ChartPreview({
           const intensityLabel = intensityField ? getFormFieldName(intensityField) : 'Value';
           const effectiveAgg = config.metricAggregations?.[0]?.aggregation || config.aggregation || 'count';
           
-          return <div className="relative w-full h-full flex flex-col">
+          return <div className="relative flex h-full w-full flex-col items-stretch justify-center">
               <div className="text-sm text-muted-foreground mb-3">
                 <span className="font-medium">{dimensionLabel}</span>
                 <span className="text-xs ml-2">(Intensity: {intensityLabel}, Aggregation: {effectiveAgg})</span>

@@ -15,17 +15,12 @@ import { useReports } from '@/hooks/useReports';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useToast } from '@/hooks/use-toast';
 import type { ReportComponent } from '@/types/reports';
+import { DASHBOARD_DRAG_CANCEL_SELECTOR, isDashboardDragCancelled } from './dashboardDrag';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
 const DRAG_START_DISTANCE = 5;
-const DRAG_CANCEL_SELECTOR =
-  "button, input, select, textarea, a, [role='button'], .dashboard-no-drag, .react-resizable-handle";
-
-function isDragCancelled(target: EventTarget | null) {
-  return target instanceof Element && Boolean(target.closest(DRAG_CANCEL_SELECTOR));
-}
 
 export interface DashboardCanvasReport {
   id: string;
@@ -181,15 +176,16 @@ export function DashboardReportCanvas({
 
   const beginDeferredDrag = (event: React.MouseEvent<HTMLDivElement>) => {
     if (!canDrag || event.button !== 0 || allowNativeDragRef.current) return;
-    if (isDragCancelled(event.target)) return;
+    if (isDashboardDragCancelled(event.target)) return;
 
     // Hold the grid drag until the pointer moves, so a click can still open chart records.
+    event.preventDefault();
     event.stopPropagation();
     pendingDragCleanupRef.current?.();
 
     const startX = event.clientX;
     const startY = event.clientY;
-    const target = event.target instanceof Element ? event.target : event.currentTarget;
+    const dragTarget = event.currentTarget;
 
     const stopPending = () => {
       window.removeEventListener('mousemove', onMove);
@@ -203,7 +199,7 @@ export function DashboardReportCanvas({
       stopPending();
       dragMovedRef.current = true;
       allowNativeDragRef.current = true;
-      target.dispatchEvent(
+      dragTarget.dispatchEvent(
         new MouseEvent('mousedown', {
           bubbles: true,
           cancelable: true,
@@ -399,7 +395,7 @@ export function DashboardReportCanvas({
         margin={[12, 12]}
         isDraggable={canDrag}
         isResizable={canDrag}
-        draggableCancel={DRAG_CANCEL_SELECTOR}
+        draggableCancel={DASHBOARD_DRAG_CANCEL_SELECTOR}
         onDragStart={() => {
           dragMovedRef.current = false;
         }}
@@ -432,7 +428,7 @@ export function DashboardReportCanvas({
                 event.stopPropagation();
               }}
             >
-              <Card className={`flex h-full min-h-0 flex-col overflow-hidden ${canDrag ? 'cursor-move' : ''}`}>
+              <Card className={`flex h-full min-h-0 flex-col overflow-hidden ${canDrag ? 'cursor-move select-none' : ''}`}>
                 <div className="flex items-center gap-2 border-b px-3 py-2">
                   {editingNameId === report.id ? (
                     <div className="flex min-w-0 flex-1 items-center gap-1">
