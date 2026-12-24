@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { forwardRef, useImperativeHandle, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useITAssets, ITAsset } from '@/hooks/useITAssets';
-import { Plus, Search, Trash2, Edit, Monitor, Server, Laptop, Smartphone } from 'lucide-react';
+import { Trash2, Edit, Monitor, Server, Laptop, Smartphone } from 'lucide-react';
 import { format } from 'date-fns';
 import { AssetDetailView } from './AssetDetailView';
 import { PageSearch } from '@/components/shared/PageSearch';
@@ -25,7 +25,11 @@ const ASSET_TYPES = ['workstation', 'server', 'laptop', 'mobile', 'network', 'pr
 const STATUSES = ['active', 'inactive', 'maintenance', 'retired', 'disposed', 'lost', 'stolen'];
 const CONDITIONS = ['new', 'good', 'fair', 'poor', 'broken'];
 
-export function AssetList() {
+export interface AssetListHandle {
+  openAdd: () => void;
+}
+
+export const AssetList = forwardRef<AssetListHandle>(function AssetList(_, ref) {
   const { assets, loading, createAsset, updateAsset, deleteAsset } = useITAssets();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -62,6 +66,8 @@ export function AssetList() {
     setEditAsset(null);
     setShowAddDialog(true);
   };
+
+  useImperativeHandle(ref, () => ({ openAdd: openAddDialog }));
 
   const openEditDialog = (asset: ITAsset) => {
     setFormData({
@@ -123,7 +129,6 @@ export function AssetList() {
                   {filteredAssets.length} {filteredAssets.length === 1 ? 'asset' : 'assets'}
                 </span>
                 <PageSearch value={search} onChange={setSearch} placeholder="Search assets" />
-                <Button onClick={openAddDialog}><Plus className="icon-md mr-2" />Add Asset</Button>
               </>
             )}
           />
@@ -275,4 +280,4 @@ export function AssetList() {
       </Dialog>
     </PagePanel>
   );
-}
+});

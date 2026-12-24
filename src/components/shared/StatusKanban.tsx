@@ -23,7 +23,7 @@ export function StatusKanban<T extends { id: string }>({
       {columns.map((column) => (
         <div
           key={column.key}
-          className="flex w-72 shrink-0 flex-col rounded-lg border border-border bg-muted/30"
+          className="flex w-80 shrink-0 flex-col rounded-lg border border-border bg-muted/30"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2.5 text-sm font-semibold">
             <span className="min-w-0 truncate">{column.label}</span>

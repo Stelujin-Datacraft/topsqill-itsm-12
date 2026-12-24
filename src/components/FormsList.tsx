@@ -413,9 +413,9 @@ export function FormsList() {
                 {form.description ? <p className="text-sm text-muted-foreground line-clamp-2">{form.description}</p> : null}
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Calendar className="h-3 w-3 text-module-workflows" />
-                  <span>{formatFormDate(form.createdAt, 'MMM d')}</span>
+                  <span>{formatFormDate(form.createdAt, 'MMM d, yyyy')}</span>
                 </div>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-nowrap gap-1">
                   <Button variant="ghost" size="sm" onClick={() => handleCopyForm(form)} disabled={copyingFormId === form.id} title={t('forms.duplicateForm')} className="h-8 w-8 p-0">
                     <Files className="h-3 w-3 text-module-knowledge" />
                   </Button>
@@ -437,6 +437,7 @@ export function FormsList() {
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
+                  <ShareLinkButton assetType="form" assetId={form.id} assetName={form.name} className="h-8 w-8 p-0" />
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>

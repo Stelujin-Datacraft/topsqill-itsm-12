@@ -245,7 +245,7 @@ const Solutions = () => {
             </div>
             <div className="flex shrink-0 items-center gap-1" onClick={(event) => event.stopPropagation()}>
               {canManage && (
-                <Button variant="outline" size="sm" onClick={() => setAddTarget(solution!)}>
+                <Button variant="outline" onClick={() => setAddTarget(solution!)}>
                   <FolderInput className="me-1.5 h-4 w-4" />
                   {t('solutions.addForms', 'Add forms')}
                 </Button>

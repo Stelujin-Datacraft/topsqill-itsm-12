@@ -211,7 +211,7 @@ export default function EmailConfigPage() {
 
   if (loading) {
     return (
-      <DashboardLayout title="Email Configuration">
+      <DashboardLayout title="Email Configuration" description="Configure SMTP settings for outgoing mail">
         <div className="flex items-center justify-center p-8">
           <div className="text-muted-foreground">Loading...</div>
         </div>
@@ -228,11 +228,12 @@ export default function EmailConfigPage() {
   return (
     <DashboardLayout 
       title="Email Configuration"
+      description="Configure SMTP settings for outgoing mail"
       actions={
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="outline">
                 <BarChart2 className="icon-md mr-2 text-module-workflows" />
                 Data Analytics
                 <ChevronDown className="icon-md ml-2" />
@@ -274,11 +275,11 @@ export default function EmailConfigPage() {
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="sm" variant="outline" onClick={() => window.location.href = '/email-templates'}>
+          <Button variant="outline" onClick={() => window.location.href = '/email-templates'}>
             <Mail className="icon-md mr-2" />
             Templates
           </Button>
-          <Button size="sm" onClick={() => setIsCreating(true)}>
+          <Button onClick={() => setIsCreating(true)}>
             <Plus className="icon-md mr-2" />
             Add SMTP Config
           </Button>
@@ -293,11 +294,7 @@ export default function EmailConfigPage() {
             <CardContent className="py-12 text-center">
               <Server className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
               <h3 className="text-lg font-semibold">No SMTP servers configured</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Add an SMTP server so the organisation can send email.</p>
-              <Button className="mt-4" onClick={() => setIsCreating(true)}>
-                <Plus className="icon-md mr-2" />
-                Add SMTP Config
-              </Button>
+              <p className="mt-1 text-sm text-muted-foreground">Add an SMTP server from the header so the organisation can send email.</p>
             </CardContent>
           </Card>
         ) : (

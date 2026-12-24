@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Monitor, Cpu, Download, History, BarChart3, ShieldCheck, FileText, Radar, Cloud, Radio, Network, Link2, Lock } from 'lucide-react';
+import { Monitor, Cpu, Download, History, BarChart3, ShieldCheck, FileText, Radar, Cloud, Radio, Network, Link2, Lock, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { AssetDashboard } from '@/components/itam/AssetDashboard';
-import { AssetList } from '@/components/itam/AssetList';
+import { AssetList, type AssetListHandle } from '@/components/itam/AssetList';
 import { AgentManagement } from '@/components/itam/AgentManagement';
 import { SoftwareInventory } from '@/components/itam/SoftwareInventory';
 import { AssetHistoryView } from '@/components/itam/AssetHistoryView';
@@ -18,6 +19,7 @@ import { useEntitlements } from '@/hooks/useEntitlements';
 
 const ITAssets = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
+  const assetListRef = useRef<AssetListHandle>(null);
   const discoveryLocked = useEntitlements().levelOf('asset-discovery') === 'none';
   const lockMark = discoveryLocked ? <Lock aria-label="Not in your plan" className="h-3 w-3 text-muted-foreground" /> : null;
   const discovery = (panel: React.ReactNode) => <ModuleGate module="asset-discovery" compact>{panel}</ModuleGate>;
@@ -26,6 +28,12 @@ const ITAssets = () => {
     <DashboardLayout
       title="IT Asset Management"
       description="Track, manage, and monitor all IT assets across your organization"
+      actions={activeTab === 'assets' ? (
+        <Button onClick={() => assetListRef.current?.openAdd()}>
+          <Plus className="icon-md me-2" />
+          Add Asset
+        </Button>
+      ) : undefined}
     >
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-4">
         <div className="w-full overflow-x-auto scrollbar-hide -mx-1 px-1">
@@ -87,7 +95,7 @@ const ITAssets = () => {
         </div>
 
         <TabsContent value="dashboard"><AssetDashboard /></TabsContent>
-        <TabsContent value="assets"><AssetList /></TabsContent>
+        <TabsContent value="assets"><AssetList ref={assetListRef} /></TabsContent>
         <TabsContent value="discovery">{discovery(<NetworkDiscoveryPanel />)}</TabsContent>
         <TabsContent value="cloud">{discovery(<CloudDiscoveryPanel />)}</TabsContent>
         <TabsContent value="intelligence">{discovery(<NetworkIntelligencePanel />)}</TabsContent>
