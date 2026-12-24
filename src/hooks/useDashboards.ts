@@ -22,19 +22,20 @@ export function useDashboards() {
     if (!currentProject) return;
     detachRunRef.current = true;
 
-    const { data: attachedReports, error: attachedError } = await supabase
+    // Nest rejects null filter values, so split attached reports in the client.
+    const { data: projectReports, error: attachedError } = await supabase
       .from('reports')
-      .select('id')
-      .eq('project_id', currentProject.id)
-      .not('dashboard_id', 'is', null);
+      .select('id, dashboard_id')
+      .eq('project_id', currentProject.id);
     if (attachedError) {
       console.error('Error checking Record Menu dashboard links:', attachedError);
       detachRunRef.current = false;
       return;
     }
-    if (!attachedReports?.length) return;
-
-    const attachedIds = attachedReports.map((row) => row.id);
+    const attachedIds = (projectReports || [])
+      .filter((row: { dashboard_id?: string | null }) => Boolean(row.dashboard_id))
+      .map((row: { id: string }) => row.id);
+    if (!attachedIds.length) return;
     const { data: attachedComponents, error: attachedComponentsError } = await supabase
       .from('report_components')
       .select('report_id, config')
@@ -198,19 +199,21 @@ export function useDashboards() {
     try {
       await detachRecordMenuReports();
 
-      // Check for reports without a dashboard
-      const { data: orphanReports, error: fetchError } = await supabase
+      // Check for reports without a dashboard. Nest rejects null filter values.
+      const { data: projectReports, error: fetchError } = await supabase
         .from('reports')
-        .select('id')
-        .eq('project_id', currentProject.id)
-        .is('dashboard_id', null);
+        .select('id, dashboard_id')
+        .eq('project_id', currentProject.id);
 
       if (fetchError) {
         console.error('Error checking orphan reports:', fetchError);
         return;
       }
-      
-      if (!orphanReports?.length) return;
+
+      const orphanReports = (projectReports || []).filter(
+        (row: { dashboard_id?: string | null }) => !row.dashboard_id,
+      );
+      if (!orphanReports.length) return;
 
       const candidateIds = orphanReports.map((r) => r.id);
       const { data: orphanComponents, error: componentsError } = await supabase
