@@ -9,12 +9,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { FileText, Eye, Edit, Trash2, Share, Settings, Calendar, User, Grid, List, Columns, Lock, Globe, Database, Table, Plus, Copy, Files } from 'lucide-react';
+import { FileText, Edit, Trash2, Share, Settings, Calendar, User, Grid, List, Columns, Lock, Globe, Database, Table, Plus, Copy, Files } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { grcFoundationSortIndex, GRC_FOUNDATION_REFERENCE_IDS } from '@/lib/grc/foundationCatalog';
 import { REGULATORY_REGISTERS, regulatoryRegisterSortIndex } from '@/lib/regulatory/regulatoryFormAccess';
 export function FormsList() {
@@ -241,7 +242,9 @@ export function FormsList() {
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="space-y-2 flex-1">
-                  <CardTitle className="text-lg text-foreground">{form.name}</CardTitle>
+                  <CardTitle className="text-lg text-foreground">
+                    <OpenLink to={editButtonState.disabled ? `/form/${form.id}` : `/form-builder/${form.id}`}>{form.name}</OpenLink>
+                  </CardTitle>
                   {/*{form.description && <p className="text-sm text-muted-foreground">{form.description}</p>}*/}
                   <div className="flex items-center gap-2">
                     <Badge {...statusBadgeProps}>
@@ -315,7 +318,9 @@ export function FormsList() {
                 <div className="flex items-start sm:items-center gap-3 sm:gap-4 flex-1 min-w-0">
                   <FileText className="h-7 w-7 sm:h-8 sm:w-8 text-module-forms shrink-0 mt-0.5 sm:mt-0" />
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-base sm:text-lg font-semibold text-foreground truncate">{form.name}</h3>
+                    <h3 className="text-base sm:text-lg font-semibold text-foreground truncate">
+                      <OpenLink to={editButtonState.disabled ? `/form/${form.id}` : `/form-builder/${form.id}`}>{form.name}</OpenLink>
+                    </h3>
                     {form.description && (
                       <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">{form.description}</p>
                     )}
@@ -435,7 +440,9 @@ export function FormsList() {
                     <CardContent className="p-4">
                       <div className="space-y-3">
                         <div className="flex items-start justify-between">
-                          <h4 className="font-semibold text-foreground line-clamp-2">{form.name}</h4>
+                          <h4 className="font-semibold text-foreground line-clamp-2">
+                            <OpenLink to={editButtonState.disabled ? `/form/${form.id}` : `/form-builder/${form.id}`}>{form.name}</OpenLink>
+                          </h4>
                           <Badge variant={form.isPublic ? 'default' : 'secondary'} className={`ml-2 shrink-0 ${form.isPublic ? 'bg-cyan-500 hover:bg-cyan-600 text-white border-cyan-400' : 'bg-slate-600 hover:bg-slate-700 text-white border-slate-500'}`}>
                             {form.isPublic ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
                           </Badge>

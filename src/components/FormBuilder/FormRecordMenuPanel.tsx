@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bookmark, Edit, Eye, Share2, Star } from 'lucide-react';
+import { Bookmark, Edit, Share2, Star } from 'lucide-react';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { RecordMenuShareDialog } from '@/components/submissions/RecordMenuShareDialog';
 import type { FormWorkspaceReport } from '@/hooks/useFormWorkspaceReports';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -90,7 +91,7 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
                 <li key={report.id} className="flex items-center gap-3 px-3 py-2.5">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="truncate font-medium text-sm">{report.name}</span>
+                      <OpenLink to={`/report-view/${report.id}`} className="truncate text-sm">{report.name}</OpenLink>
                       {isDefault ? <Badge variant="secondary">Default</Badge> : null}
                     </div>
                     {report.description ? (
@@ -122,17 +123,6 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
                       {savingId === report.id ? 'Saving…' : 'Make default'}
                     </Button>
                   ) : null}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 shrink-0"
-                    title="View Report"
-                    onClick={() => navigate(`/report-view/${report.id}`)}
-                  >
-                    <Eye className="h-3.5 w-3.5 mr-1" />
-                    View
-                  </Button>
                   <Button
                     type="button"
                     variant="ghost"

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import NoProjectSelected from '@/components/NoProjectSelected';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -134,7 +135,7 @@ const Solutions = () => {
     </Button>
   ) : null;
 
-  const solutionMenu = (solution: Solution) => (
+  const solutionMenu = (solution: Solution) => canManage ? (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={t('solutions.actions', 'Solution actions')}>
@@ -142,10 +143,6 @@ const Solutions = () => {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => navigate(`/form-solutions/${solution.id}`)}>
-          <Boxes className="me-2 h-4 w-4" />
-          {t('solutions.openSolution', 'Open solution')}
-        </DropdownMenuItem>
         {canManage && (
           <>
             <DropdownMenuItem onClick={() => setAddTarget(solution)}>
@@ -165,13 +162,13 @@ const Solutions = () => {
         )}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
+  ) : null;
 
   const formChips = (formsInSolution: { id: string; name: string }[]) => (
     <div className="flex flex-wrap gap-1.5">
       {formsInSolution.slice(0, PREVIEW_FORMS).map((form) => (
         <Badge key={form.id} variant="secondary" className="max-w-[12rem] truncate font-normal">
-          {form.name}
+          <OpenLink to={`/form-submissions?formId=${form.id}`} className="font-normal">{form.name}</OpenLink>
         </Badge>
       ))}
       {formsInSolution.length > PREVIEW_FORMS && (
@@ -196,7 +193,9 @@ const Solutions = () => {
           <CardContent className="space-y-3 p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="truncate text-lg font-semibold">{solution!.name}</h3>
+                <h3 className="truncate text-lg font-semibold">
+                  <OpenLink to={`/form-solutions/${solution!.id}`}>{solution!.name}</OpenLink>
+                </h3>
                 <p className="text-sm text-muted-foreground">{formCount(inSolution.length)}</p>
               </div>
               <div onClick={(event) => event.stopPropagation()}>{solutionMenu(solution!)}</div>
@@ -228,7 +227,9 @@ const Solutions = () => {
               <span className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-baseline gap-x-3">
-                  <h3 className="truncate text-base font-semibold">{solution!.name}</h3>
+                  <h3 className="truncate text-base font-semibold">
+                    <OpenLink to={`/form-solutions/${solution!.id}`}>{solution!.name}</OpenLink>
+                  </h3>
                   <span className="text-sm text-muted-foreground">{formCount(inSolution.length)}</span>
                 </div>
                 {solution!.description && (
@@ -289,8 +290,6 @@ const Solutions = () => {
           columns={kanbanColumns}
           canManage={canManage}
           onMove={handleMove}
-          onOpenSolution={(id) => navigate(`/form-solutions/${id}`)}
-          onOpenForm={(id) => navigate(`/form-submissions?formId=${id}`)}
         />
       );
     }

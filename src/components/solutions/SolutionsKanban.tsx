@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd';
 import { FileText, GripVertical } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { cn } from '@/lib/utils';
 import {
   columnIdToSolutionId,
@@ -20,8 +21,6 @@ interface SolutionsKanbanProps<F extends KanbanForm> {
   columns: SolutionColumn<F>[];
   canManage: boolean;
   onMove: (formId: string, toSolutionId: string | null) => void;
-  onOpenSolution: (solutionId: string) => void;
-  onOpenForm: (formId: string) => void;
 }
 
 /** Each solution is a column; drag a form card to move it to another solution. */
@@ -29,8 +28,6 @@ export function SolutionsKanban<F extends KanbanForm>({
   columns,
   canManage,
   onMove,
-  onOpenSolution,
-  onOpenForm,
 }: SolutionsKanbanProps<F>) {
   const { t } = useTranslation();
 
@@ -50,22 +47,23 @@ export function SolutionsKanban<F extends KanbanForm>({
               key={column.id}
               className={cn('flex w-72 shrink-0 flex-col rounded-lg border-2', color.column)}
             >
-              <button
-                type="button"
-                disabled={!column.solution}
-                onClick={() => column.solution && onOpenSolution(column.solution.id)}
+              <div
                 className={cn(
-                  'flex items-center justify-between gap-2 rounded-t-md px-3 py-2.5 text-left font-semibold',
+                  'flex items-center justify-between gap-2 rounded-t-md px-3 py-2.5 font-semibold',
                   color.header,
-                  column.solution && 'hover:opacity-90',
                 )}
-                title={column.solution ? t('solutions.openSolution', 'Open solution') : undefined}
               >
-                <span className="truncate">
-                  {column.solution ? column.solution.name : t('solutions.unassigned', 'Not in a solution')}
+                <span className="min-w-0 truncate">
+                  {column.solution ? (
+                    <OpenLink to={`/form-solutions/${column.solution.id}`} className="text-inherit">
+                      {column.solution.name}
+                    </OpenLink>
+                  ) : (
+                    t('solutions.unassigned', 'Not in a solution')
+                  )}
                 </span>
                 <span className="shrink-0 rounded-full bg-black/15 px-2 text-xs">{column.forms.length}</span>
-              </button>
+              </div>
               <Droppable droppableId={column.id} isDropDisabled={!canManage}>
                 {(dropProvided, dropSnapshot) => (
                   <div
@@ -104,14 +102,9 @@ export function SolutionsKanban<F extends KanbanForm>({
                               </span>
                             )}
                             <FileText className="h-4 w-4 shrink-0 text-module-forms" />
-                            <button
-                              type="button"
-                              onClick={() => onOpenForm(form.id)}
-                              className="min-w-0 flex-1 truncate text-left text-sm font-medium hover:underline"
-                              title={form.name}
-                            >
+                            <OpenLink to={`/form-submissions?formId=${form.id}`} className="min-w-0 flex-1 truncate text-sm">
                               {form.name}
-                            </button>
+                            </OpenLink>
                             {form.status && (
                               <Badge variant="outline" className="shrink-0 text-[10px] capitalize">
                                 {form.status.replace('_', ' ')}

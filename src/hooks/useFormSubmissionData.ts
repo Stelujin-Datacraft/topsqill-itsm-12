@@ -8,6 +8,7 @@ interface FormSubmission {
   submitted_by: string;
   submitted_at: string;
   submission_data: Record<string, any>;
+  submission_ref_id?: string;
   approval_status?: string;
   approved_by?: string;
   approval_timestamp?: string;
@@ -21,6 +22,7 @@ interface DatabaseSubmission {
   submitted_by: string;
   submitted_at: string;
   submission_data: any;
+  submission_ref_id?: string;
   approval_status?: string;
   approved_by?: string;
   approval_timestamp?: string;
@@ -42,7 +44,7 @@ export function useFormSubmissionData(formId?: string) {
       setLoading(true);
       const { data, error } = await supabase
         .from('form_submissions')
-        .select('id, form_id, submitted_by, submitted_at, submission_data, approval_status, approved_by, approval_timestamp')
+        .select('id, form_id, submitted_by, submitted_at, submission_data, submission_ref_id, approval_status, approved_by, approval_timestamp')
         .eq('form_id', selectedFormId)
         .order('submitted_at', { ascending: false });
 
@@ -56,6 +58,7 @@ export function useFormSubmissionData(formId?: string) {
         submission_data: typeof submission.submission_data === 'string' 
           ? JSON.parse(submission.submission_data) 
           : submission.submission_data || {},
+        submission_ref_id: submission.submission_ref_id,
         approval_status: submission.approval_status,
         approved_by: submission.approved_by,
         approval_timestamp: submission.approval_timestamp,

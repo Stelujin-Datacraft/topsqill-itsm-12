@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useITAssets, ITAsset } from '@/hooks/useITAssets';
-import { Plus, Search, Trash2, Edit, Eye, Monitor, Server, Laptop, Smartphone } from 'lucide-react';
+import { Plus, Search, Trash2, Edit, Monitor, Server, Laptop, Smartphone } from 'lucide-react';
 import { format } from 'date-fns';
 import { AssetDetailView } from './AssetDetailView';
 
@@ -151,7 +151,16 @@ export function AssetList() {
                       <TableCell className="font-mono text-xs">{asset.asset_tag}</TableCell>
                       <TableCell>
                         <div>
-                          <p className="font-medium text-sm">{asset.display_name}</p>
+                          <button
+                            type="button"
+                            className="font-medium text-sm text-primary hover:underline"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setViewAsset(asset);
+                            }}
+                          >
+                            {asset.display_name}
+                          </button>
                           {asset.hostname && <p className="text-xs text-muted-foreground">{asset.hostname}</p>}
                         </div>
                       </TableCell>
@@ -162,7 +171,6 @@ export function AssetList() {
                       <TableCell className="text-xs">{format(new Date(asset.created_at), 'MMM d, yyyy')}</TableCell>
                       <TableCell className="text-right" onClick={e => e.stopPropagation()}>
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" onClick={() => setViewAsset(asset)}><Eye className="icon-md" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => openEditDialog(asset)}><Edit className="icon-md" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => deleteAsset(asset.id)}><Trash2 className="icon-md text-destructive" /></Button>
                         </div>

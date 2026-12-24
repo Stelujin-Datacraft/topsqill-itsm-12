@@ -1,9 +1,8 @@
-import { useNavigate } from 'react-router-dom';
 import { BarChart3, Bookmark, GitBranch, LayoutDashboard } from 'lucide-react';
+import { OpenLink } from '@/components/shared/OpenLink';
 import type { FormBranch } from '@/lib/solutions/objectHierarchy';
 
 export function FormHierarchyBranch({ branch }: { branch: FormBranch }) {
-  const navigate = useNavigate();
   if (!branch.workflows.length && !branch.dashboards.length && !branch.recordMenus.length) return null;
 
   return (
@@ -17,16 +16,7 @@ export function FormHierarchyBranch({ branch }: { branch: FormBranch }) {
           <ul className="space-y-0.5 ps-4">
             {branch.workflows.map((workflow) => (
               <li key={workflow.id}>
-                <button
-                  type="button"
-                  className="text-left text-foreground hover:underline"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    navigate(`/workflow-designer/${workflow.id}`);
-                  }}
-                >
-                  {workflow.name}
-                </button>
+                <OpenLink to={`/workflow-view/${workflow.id}`}>{workflow.name}</OpenLink>
               </li>
             ))}
           </ul>
@@ -41,16 +31,7 @@ export function FormHierarchyBranch({ branch }: { branch: FormBranch }) {
           <ul className="space-y-0.5 ps-4">
             {branch.recordMenus.map((item) => (
               <li key={item.id}>
-                <button
-                  type="button"
-                  className="text-left text-foreground hover:underline"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    navigate(`/report-view/${item.id}`);
-                  }}
-                >
-                  {item.name}
-                </button>
+                <OpenLink to={`/report-view/${item.id}`}>{item.name}</OpenLink>
               </li>
             ))}
           </ul>
@@ -65,31 +46,13 @@ export function FormHierarchyBranch({ branch }: { branch: FormBranch }) {
           <ul className="space-y-1 ps-4">
             {branch.dashboards.map((dashboard) => (
               <li key={dashboard.id}>
-                <button
-                  type="button"
-                  className="text-left font-medium text-foreground hover:underline"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    navigate(`/dashboard-view/${dashboard.id}`);
-                  }}
-                >
-                  {dashboard.name}
-                </button>
+                <OpenLink to={`/dashboard-view/${dashboard.id}`}>{dashboard.name}</OpenLink>
                 {dashboard.reports.length > 0 && (
                   <ul className="mt-0.5 space-y-0.5 ps-4 text-muted-foreground">
                     {dashboard.reports.map((report) => (
                       <li key={report.id} className="flex items-center gap-1">
                         <BarChart3 className="h-3 w-3 shrink-0" />
-                        <button
-                          type="button"
-                          className="text-left hover:underline"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            navigate(`/report-view/${report.id}`);
-                          }}
-                        >
-                          {report.name}
-                        </button>
+                        <OpenLink to={`/report-view/${report.id}`}>{report.name}</OpenLink>
                       </li>
                     ))}
                   </ul>

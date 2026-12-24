@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
-import { ChevronUp, ChevronDown, Search, Filter, Settings, Eye, Maximize2, Minimize2, Trash2, Edit3, FileText, User, Calendar, CheckCircle, ExternalLink, Move, History, PlayCircle, ChevronDown as ChevronDownIcon, Database, Zap, Download, Upload, RefreshCw, Columns, ScrollText, GitBranch } from 'lucide-react';
+import { ChevronUp, ChevronDown, Search, Filter, Settings, Maximize2, Minimize2, Trash2, Edit3, FileText, User, Calendar, CheckCircle, ExternalLink, Move, History, PlayCircle, ChevronDown as ChevronDownIcon, Database, Zap, Download, Upload, RefreshCw, Columns, ScrollText, GitBranch } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,6 +52,7 @@ import { SubmissionUpdateDialog } from '@/components/submissions/SubmissionUpdat
 import { RecordHistoryDialog } from '@/components/RecordHistoryDialog';
 import { ManualWorkflowTrigger } from '@/components/ManualWorkflowTrigger';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { useBulkWorkflowTrigger } from '@/hooks/useBulkWorkflowTrigger';
 import { BulkWorkflowTriggerDialog } from './BulkWorkflowTriggerDialog';
 import { PolicyGeneratorDialog } from './PolicyGeneratorDialog';
@@ -162,7 +163,6 @@ export function DynamicTable({
   const [crossReferenceTargetFormId, setCrossReferenceTargetFormId] = useState<string>();
   const [crossReferenceDisplayFields, setCrossReferenceDisplayFields] = useState<string[]>([]);
   const [highlightedSubmissionRef, setHighlightedSubmissionRef] = useState<string | null>(null);
-  const [selectedSubmissionForView, setSelectedSubmissionForView] = useState<{ id: string; refId: string } | null>(null);
   const [showRecordHistory, setShowRecordHistory] = useState(false);
   const [recordHistorySubmission, setRecordHistorySubmission] = useState<{ id: string; refId: string } | null>(null);
   const [showBulkWorkflowTrigger, setShowBulkWorkflowTrigger] = useState(false);
@@ -680,9 +680,6 @@ export function DynamicTable({
   }, [config.highlightSubmissionRef, data]);
 
   // Regular functions and event handlers
-  const handleViewSubmission = (submissionId: string) => {
-    navigate(`/submission/${submissionId}`);
-  };
   const handleDeleteSubmission = async (submissionId: string) => {
     const { error } = await supabase.from('form_submissions').delete().eq('id', submissionId);
     if (error) {
@@ -1566,7 +1563,7 @@ export function DynamicTable({
                         
                         {/* Submission ID */}
                         <TableCell className="py-2 bg-white">
-                          <Button variant="link" className="p-0 h-auto" onClick={() => setSelectedSubmissionForView({ id: row.id, refId: row.submission_ref_id || row.id.slice(0, 8) })}>
+                          <OpenLink to={`/submission/${row.id}`} className="font-mono">
                             <SubmissionRefDisplay
                               submissionRefId={row.submission_ref_id}
                               submissionId={row.id}
@@ -1575,7 +1572,7 @@ export function DynamicTable({
                               variant="compact"
                               className="underline hover:no-underline"
                             />
-                          </Button>
+                          </OpenLink>
                         </TableCell>
                         
                         {/* User Info */}
@@ -1606,9 +1603,6 @@ export function DynamicTable({
                        
                         <TableCell className="py-2 bg-background">
                            <div className="flex items-center justify-center gap-1">
-                                <Button variant="ghost" size="sm" onClick={() => handleViewSubmission(row.id)} className="icon-xl p-0 hover:bg-blue-500/10" title="View submission">
-                                  <Eye className="icon-xs text-blue-500" />
-                               </Button>
                                {canEditSubmission(row.submission_data || {}) && (
                                  <Button variant="ghost" size="sm" onClick={e => {
                                     e.stopPropagation();
@@ -1744,37 +1738,6 @@ export function DynamicTable({
         displayFieldIds={crossReferenceDisplayFields}
       />
       
-      {/* View Submission Dialog */}
-      <Dialog open={!!selectedSubmissionForView} onOpenChange={(open) => !open && setSelectedSubmissionForView(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>View Submission</DialogTitle>
-          </DialogHeader>
-          <div className="py-4">
-            <p className="text-sm text-muted-foreground mb-4">
-              You selected submission <span className="font-mono font-medium text-foreground">{selectedSubmissionForView?.refId}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Would you like to view the full details of this submission?
-            </p>
-          </div>
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" onClick={() => setSelectedSubmissionForView(null)}>
-              Cancel
-            </Button>
-            <Button onClick={() => {
-              if (selectedSubmissionForView) {
-                navigate(`/submission/${selectedSubmissionForView.id}`);
-                setSelectedSubmissionForView(null);
-              }
-            }}>
-              <ExternalLink className="icon-md mr-2" />
-              View Submission
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
       {/* Record History Dialog */}
       <RecordHistoryDialog
         open={showRecordHistory}

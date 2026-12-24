@@ -21,6 +21,7 @@ import { POLICY_CATEGORIES, POLICY_STATUSES, POLICY_PRIORITIES } from '@/types/p
 import { PolicyDashboard } from '@/components/policies/PolicyDashboard';
 import type { PolicyTemplate } from '@/types/policy';
 import { format, isPast } from 'date-fns';
+import { OpenLink } from '@/components/shared/OpenLink';
 
 const Policies = () => {
   const navigate = useNavigate();
@@ -203,7 +204,9 @@ const Policies = () => {
                             {policy.policy_number && (
                               <span className="text-xs font-mono text-muted-foreground">{policy.policy_number}</span>
                             )}
-                            <h3 className="font-medium text-foreground truncate">{policy.name}</h3>
+                            <h3 className="truncate font-medium">
+                              <OpenLink to={`/policy/${policy.id}`}>{policy.name}</OpenLink>
+                            </h3>
                             {getStatusBadge(policy.status)}
                             <Badge variant="outline">{policy.category}</Badge>
                             {getPriorityBadge(policy.priority || 'medium')}

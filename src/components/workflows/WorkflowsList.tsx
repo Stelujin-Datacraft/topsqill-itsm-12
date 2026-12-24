@@ -12,8 +12,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Plus, FileText, Calendar, User, Eye, Edit, Trash2, Play, Pause, Share2, Copy } from 'lucide-react';
+import { Plus, FileText, Calendar, User, Edit, Trash2, Play, Pause, Share2, Copy } from 'lucide-react';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { format } from 'date-fns';
 import { CreateWorkflowDialog } from './CreateWorkflowDialog';
 import { useToast } from '@/hooks/use-toast';
@@ -81,13 +82,13 @@ async function healWorkflowStartTriggerForm(workflowId: string): Promise<void> {
 }
 export interface WorkflowsListProps {
   workflows: Workflow[];
-  onView: (workflow: Workflow) => void;
+  onView?: (workflow: Workflow) => void;
   onEdit: (workflow: Workflow) => void;
   onDelete: (workflowId: string) => void;
   getPermissions?: (workflow: Workflow) => { canEdit: boolean; canDelete: boolean; canView: boolean };
 }
 
-export function WorkflowsList({ workflows, onEdit, onDelete, onView, getPermissions }: WorkflowsListProps) {
+export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: WorkflowsListProps) {
   const { createWorkflow, updateWorkflow } = useWorkflowData();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -253,7 +254,9 @@ export function WorkflowsList({ workflows, onEdit, onDelete, onView, getPermissi
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="space-y-1">
-                      <CardTitle className="text-lg">{workflow.name}</CardTitle>
+                      <CardTitle className="text-lg">
+                        <OpenLink to={`/workflow-view/${workflow.id}`}>{workflow.name}</OpenLink>
+                      </CardTitle>
                       {workflow.description && (
                         <CardDescription>{workflow.description}</CardDescription>
                       )}
@@ -272,14 +275,6 @@ export function WorkflowsList({ workflows, onEdit, onDelete, onView, getPermissi
                         assetId={workflow.id} 
                         assetName={workflow.name} 
                       />
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onView(workflow)}
-                        title="View Workflow"
-                      >
-                        <Eye className="h-4 w-4 text-module-overview" />
-                      </Button>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>

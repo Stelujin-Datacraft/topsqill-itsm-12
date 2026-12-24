@@ -4,9 +4,8 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { useNavigate } from 'react-router-dom';
 import { backend as supabase } from '@/services/api';
-import { Loader2, ExternalLink, ChevronDown, ChevronRight, Maximize2, Minimize2, Search, ArrowUpDown, ArrowUp, ArrowDown, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { Loader2, ChevronDown, ChevronRight, Maximize2, Minimize2, Search, ArrowUpDown, ArrowUp, ArrowDown, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { exportData, ExportFormat } from '@/utils/exportUtils';
 import { useToast } from '@/hooks/use-toast';
@@ -15,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { extractComparableValue, extractNumericValue } from '@/utils/filterUtils';
 import { FormDataCell } from './FormDataCell';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
+import { OpenLink } from '@/components/shared/OpenLink';
 interface TableCellSubmissionsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -62,7 +62,6 @@ export function TableCellSubmissionsDialog({
   crossRefLinkedIds,
   additionalFilters = []
 }: TableCellSubmissionsDialogProps) {
-  const navigate = useNavigate();
   const { toast } = useToast();
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [loading, setLoading] = useState(false);
@@ -318,10 +317,6 @@ export function TableCellSubmissionsDialog({
     }
   };
 
-  const handleViewSubmission = (submissionId: string) => {
-    navigate(`/submission/${submissionId}`);
-    onOpenChange(false);
-  };
 
   const toggleExpanded = (submissionId: string) => {
     setExpandedSubmissions(prev => {
@@ -668,21 +663,15 @@ export function TableCellSubmissionsDialog({
                             )}
                           </Button>
                         )}
-                        <SubmissionRefDisplay
-                          submissionRefId={submission.submission_ref_id}
-                          submissionId={submission.id}
-                          variant="compact"
-                          showFormPrefix={false}
-                        />
+                        <OpenLink to={`/submission/${submission.id}`} className="font-mono">
+                          <SubmissionRefDisplay
+                            submissionRefId={submission.submission_ref_id}
+                            submissionId={submission.id}
+                            variant="compact"
+                            showFormPrefix={false}
+                          />
+                        </OpenLink>
                       </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleViewSubmission(submission.id)}
-                      >
-                        <ExternalLink className="icon-md mr-1" />
-                        View
-                      </Button>
                     </div>
                     
                     {hasDisplayFields && isExpanded && (

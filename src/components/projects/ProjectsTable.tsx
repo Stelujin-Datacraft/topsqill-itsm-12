@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { 
   Settings, 
   Shield, 
@@ -183,7 +184,7 @@ export function ProjectsTable({
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <div className="font-medium truncate">{project.name}</div>
+                      <OpenLink to={`/projects/${project.id}/overview`} className="font-medium truncate">{project.name}</OpenLink>
                       {project.description && (
                         <div className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{project.description}</div>
                       )}
@@ -250,7 +251,7 @@ export function ProjectsTable({
                 >
                   <TableCell>
                     <div>
-                      <div className="font-medium">{project.name}</div>
+                      <OpenLink to={`/projects/${project.id}/overview`}>{project.name}</OpenLink>
                       {project.description && (
                         <div className="text-sm text-muted-foreground">
                           {project.description}

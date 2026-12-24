@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,12 +6,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, ArrowUpDown, ArrowUp, ArrowDown, Eye, Database, X, Filter, Plus, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Search, ArrowUpDown, ArrowUp, ArrowDown, Eye, Database, X, Filter, Plus, ChevronDown, ChevronUp } from 'lucide-react';
 import { backend as supabase } from '@/services/api';
 import { useReports } from '@/hooks/useReports';
 import { useTableData } from '@/hooks/useTableData';
 import { FormDataCell } from './FormDataCell';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { evaluateFilterCondition, rowPassesSearch, extractComparableValue, valueContainsSearchWithConfig, extractNumericValue } from '@/utils/filterUtils';
 import { sortTableRows } from './utils/tableSort';
 
@@ -54,7 +53,6 @@ interface ActiveFilter {
 }
 
 export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDynamicTableProps) {
-  const navigate = useNavigate();
   const [formFields, setFormFields] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortConfig, setSortConfig] = useState<{ field: string; direction: 'asc' | 'desc' } | null>(null);
@@ -63,7 +61,6 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
   const [appliedFilters, setAppliedFilters] = useState<ActiveFilter[]>([]); // Client-side filters
   const [showFilterPanel, setShowFilterPanel] = useState(false);
-  const [selectedSubmission, setSelectedSubmission] = useState<{ id: string; refId: string } | null>(null);
 
   const { forms } = useReports();
 
@@ -692,6 +689,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
           <Table>
             <TableHeader>
               <TableRow>
+                {!aggregatedData && <TableHead className="whitespace-nowrap">Unique ID</TableHead>}
                 {displayFields.map(field => {
                   const canDrilldown = isDrilldownEnabled(field.id);
                   const isDrilldownField = canDrilldown && aggregatedData;
@@ -841,7 +839,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                 filteredData.length === 0 ? (
                   <TableRow>
                     <TableCell 
-                      colSpan={displayFields.length + (config.showMetadata ? 2 : 0)} 
+                      colSpan={displayFields.length + 1 + (config.showMetadata ? 2 : 0)}
                       className="text-center py-8 text-muted-foreground"
                     >
                       {data.length === 0 ? 'No data available' : 'No matching records'}
@@ -851,9 +849,13 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                   filteredData.map(row => (
                     <TableRow 
                       key={row.id}
-                      className="cursor-pointer hover:bg-muted/50 transition-colors"
-                      onClick={() => row.id && setSelectedSubmission({ id: row.id, refId: row.submission_ref_id || row.id.slice(0, 8) })}
+                      className="hover:bg-muted/50 transition-colors"
                     >
+                      <TableCell>
+                        <OpenLink to={`/submission/${row.id}`} className="font-mono text-sm">
+                          {row.submission_ref_id || row.id.slice(0, 8)}
+                        </OpenLink>
+                      </TableCell>
                       {displayFields.map(field => {
                         const fieldValue = getFieldValue(row, field.id);
                         
@@ -924,36 +926,6 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
           )}
         </div>
         
-        {/* View Submission Dialog */}
-        <Dialog open={!!selectedSubmission} onOpenChange={(open) => !open && setSelectedSubmission(null)}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>View Submission</DialogTitle>
-            </DialogHeader>
-            <div className="py-4">
-              <p className="text-sm text-muted-foreground mb-4">
-                You selected submission <span className="font-mono font-medium text-foreground">{selectedSubmission?.refId}</span>
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Would you like to view the full details of this submission?
-              </p>
-            </div>
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button variant="outline" onClick={() => setSelectedSubmission(null)}>
-                Cancel
-              </Button>
-              <Button onClick={() => {
-                if (selectedSubmission) {
-                  navigate(`/submission/${selectedSubmission.id}`);
-                  setSelectedSubmission(null);
-                }
-              }}>
-                <ExternalLink className="icon-md mr-2" />
-                View Submission
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
       </CardContent>
     </Card>
   );

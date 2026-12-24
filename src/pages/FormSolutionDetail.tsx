@@ -7,7 +7,6 @@ import {
   ArrowRightLeft,
   Calendar,
   Columns,
-  Database,
   Edit,
   FileText,
   FolderInput,
@@ -23,6 +22,7 @@ import {
 import DashboardLayout from '@/components/DashboardLayout';
 import { PageBackButton } from '@/components/PageBackButton';
 import NoProjectSelected from '@/components/NoProjectSelected';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -157,10 +157,6 @@ const SolutionDetail = () => {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuItem onClick={() => navigate(`/form-submissions?formId=${form.id}`)}>
-          <Database className="me-2 h-4 w-4" />
-          {t('forms.viewRecords', 'View records')}
-        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate(`/form/${form.id}`)}>
           <Plus className="me-2 h-4 w-4" />
           {t('forms.addRecord', 'Add record')}
@@ -220,13 +216,9 @@ const SolutionDetail = () => {
         <Card key={form.id} className="enterprise-card transition-shadow hover:shadow-md">
           <CardContent className="space-y-3 p-4">
             <div className="flex items-start justify-between gap-2">
-              <button
-                type="button"
-                className="min-w-0 text-left"
-                onClick={() => navigate(`/form-submissions?formId=${form.id}`)}
-              >
-                <h3 className="truncate text-base font-semibold hover:underline">{form.name}</h3>
-              </button>
+              <h3 className="min-w-0 truncate text-base font-semibold">
+                <OpenLink to={`/form-submissions?formId=${form.id}`}>{form.name}</OpenLink>
+              </h3>
               {formMenu(form)}
             </div>
             {form.description && <p className="line-clamp-2 text-sm text-muted-foreground">{form.description}</p>}
@@ -251,14 +243,12 @@ const SolutionDetail = () => {
           <CardContent className="space-y-3 p-3 sm:p-4">
             <div className="flex items-center gap-3">
               <FileText className="h-7 w-7 shrink-0 text-module-forms" />
-              <button
-                type="button"
-                className="min-w-0 flex-1 text-left"
-                onClick={() => navigate(`/form-submissions?formId=${form.id}`)}
-              >
-                <h3 className="truncate font-semibold hover:underline">{form.name}</h3>
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate font-semibold">
+                  <OpenLink to={`/form-submissions?formId=${form.id}`}>{form.name}</OpenLink>
+                </h3>
                 {form.description && <p className="line-clamp-1 text-sm text-muted-foreground">{form.description}</p>}
-              </button>
+              </div>
               <span className="hidden items-center gap-1 text-sm text-muted-foreground sm:flex">
                 <Calendar className="h-3 w-3" />
                 {formatDate(form.createdAt)}
@@ -290,14 +280,9 @@ const SolutionDetail = () => {
               {column.forms.map((form) => (
                 <div key={form.id} className="flex items-center gap-2 rounded-md border bg-card p-2.5 shadow-sm">
                   <FileText className="h-4 w-4 shrink-0 text-module-forms" />
-                  <button
-                    type="button"
-                    className="min-w-0 flex-1 truncate text-left text-sm font-medium hover:underline"
-                    onClick={() => navigate(`/form-submissions?formId=${form.id}`)}
-                    title={form.name}
-                  >
+                  <OpenLink to={`/form-submissions?formId=${form.id}`} className="min-w-0 flex-1 truncate text-sm">
                     {form.name}
-                  </button>
+                  </OpenLink>
                   {formMenu(form)}
                 </div>
               ))}

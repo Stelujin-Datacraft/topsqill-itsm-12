@@ -25,8 +25,8 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-  ExternalLink
 } from 'lucide-react';
+import { OpenLink } from '@/components/shared/OpenLink';
 import {
   Select,
   SelectContent,
@@ -34,13 +34,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
 import { useReports } from '@/hooks/useReports';
 import { useFormSubmissionData } from '@/hooks/useFormSubmissionData';
 import { backend as supabase } from '@/services/api';
@@ -79,7 +72,6 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [approvalFilter, setApprovalFilter] = useState<string>('all');
   const [formFields, setFormFields] = useState<FormField[]>([]);
-  const [selectedSubmission, setSelectedSubmission] = useState<{ id: string; refId: string } | null>(null);
   
   const { forms } = useReports();
   const { submissions, loading } = useFormSubmissionData(config.formId);
@@ -442,6 +434,7 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Unique ID</TableHead>
               {getDisplayColumns().map((column) => (
                 <TableHead 
                   key={column.id}
@@ -460,9 +453,15 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
             {filteredAndSortedData.slice(0, config.pageSize || 50).map((submission, index) => (
               <TableRow 
                 key={submission.id || index}
-                className="cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => submission.id && setSelectedSubmission({ id: submission.id, refId: submission.id.slice(0, 8) })}
+                className="hover:bg-muted/50 transition-colors"
               >
+                <TableCell>
+                  {submission.id ? (
+                    <OpenLink to={`/submission/${submission.id}`} className="font-mono text-sm">
+                      {submission.submission_ref_id || submission.id.slice(0, 8)}
+                    </OpenLink>
+                  ) : '--'}
+                </TableCell>
                 {getDisplayColumns().map((column) => (
                   <TableCell key={column.id}>
                     {renderCellValue(submission, column.id, column.type)}
@@ -484,36 +483,6 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
         Showing {Math.min(filteredAndSortedData.length, config.pageSize || 50)} of {filteredAndSortedData.length} submissions
       </div>
       
-      {/* View Submission Dialog */}
-      <Dialog open={!!selectedSubmission} onOpenChange={(open) => !open && setSelectedSubmission(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>View Submission</DialogTitle>
-          </DialogHeader>
-          <div className="py-4">
-            <p className="text-sm text-muted-foreground mb-4">
-              You selected submission <span className="font-mono font-medium text-foreground">{selectedSubmission?.refId}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Would you like to view the full details of this submission?
-            </p>
-          </div>
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" onClick={() => setSelectedSubmission(null)}>
-              Cancel
-            </Button>
-            <Button onClick={() => {
-              if (selectedSubmission) {
-                navigate(`/submission/${selectedSubmission.id}`);
-                setSelectedSubmission(null);
-              }
-            }}>
-              <ExternalLink className="icon-md mr-2" />
-              View Submission
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

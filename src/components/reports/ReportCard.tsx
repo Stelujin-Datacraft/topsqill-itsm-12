@@ -4,8 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Calendar, Eye, Edit, Trash2, Copy } from 'lucide-react';
+import { Calendar, Edit, Trash2, Copy } from 'lucide-react';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { format } from 'date-fns';
 
 interface ReportCardProps {
@@ -13,7 +14,7 @@ interface ReportCardProps {
   editButtonState: { disabled: boolean; tooltip: string };
   deleteButtonState: { disabled: boolean; tooltip: string };
   loading: boolean;
-  onView: (report: Report) => void;
+  onView?: (report: Report) => void;
   onEdit: (report: Report) => void;
   onDelete: (report: Report) => void;
   onCopyId: (id: string, name: string) => void;
@@ -25,7 +26,6 @@ export const ReportCard = memo(function ReportCard({
   editButtonState,
   deleteButtonState,
   loading,
-  onView,
   onEdit,
   onDelete,
   onCopyId,
@@ -35,7 +35,9 @@ export const ReportCard = memo(function ReportCard({
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="space-y-1">
-            <CardTitle className="text-lg">{report.name}</CardTitle>
+            <CardTitle className="text-lg">
+              <OpenLink to={`/report-view/${report.id}`}>{report.name}</OpenLink>
+            </CardTitle>
             {report.description && <CardDescription>{report.description}</CardDescription>}
           </div>
           <div className="flex space-x-1">
@@ -52,9 +54,6 @@ export const ReportCard = memo(function ReportCard({
               assetId={report.id} 
               assetName={report.name} 
             />
-            <Button variant="ghost" size="sm" onClick={() => onView(report)} title="View Report">
-              <Eye className="icon-md text-module-overview" />
-            </Button>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>

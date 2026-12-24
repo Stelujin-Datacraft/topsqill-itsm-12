@@ -1,4 +1,4 @@
-import { Bookmark, Edit, Eye, Share2 } from 'lucide-react';
+import { Bookmark, Edit, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { FormWorkspaceReport } from '@/hooks/useFormWorkspaceReports';
+import { OpenLink } from '@/components/shared/OpenLink';
 
 interface FormSavedReportsMenuProps {
   reports: FormWorkspaceReport[];
@@ -56,26 +57,11 @@ export function FormSavedReportsMenu({
               <div key={report.id} className="flex items-center gap-0.5 pr-1">
                 <DropdownMenuItem className="flex-1 min-w-0" onSelect={() => onOpen(report.id)}>
                   <span className="truncate">
-                    {report.name}
+                    <OpenLink to={`/report-view/${report.id}`}>{report.name}</OpenLink>
                     {report.id === defaultReportId ? ' (Default)' : ''}
                     {currentUserId && report.created_by === currentUserId && report.id !== defaultReportId ? ' · yours' : ''}
                   </span>
                 </DropdownMenuItem>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 shrink-0"
-                  aria-label={`View ${report.name}`}
-                  title="View Report"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    onOpen(report.id);
-                  }}
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                </Button>
                 {onEdit ? (
                   <Button
                     type="button"

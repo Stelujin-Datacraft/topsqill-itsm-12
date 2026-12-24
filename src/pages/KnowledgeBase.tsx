@@ -16,6 +16,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { format } from 'date-fns';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { OpenLink } from '@/components/shared/OpenLink';
 
 const KnowledgeBase = () => {
   const navigate = useNavigate();
@@ -173,7 +174,7 @@ const KnowledgeBase = () => {
                     <div>
                       <div className="flex items-center gap-2">
                         {p.policy_number && <span className="text-xs font-mono text-muted-foreground">{p.policy_number}</span>}
-                        <span className="text-sm font-medium">{p.name}</span>
+                        <OpenLink to={`/policy/${p.id}`} className="text-sm">{p.name}</OpenLink>
                         <Badge variant="outline" className="text-[10px]">{p.item_type === 'audit' ? 'audit' : 'doc'}</Badge>
                         <Badge variant="secondary" className="text-[10px]">{p.status}</Badge>
                       </div>
@@ -224,7 +225,9 @@ const KnowledgeBase = () => {
                         <FolderOpen className="icon-lg text-module-knowledge" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-foreground">{folder.name}</h3>
+                        <h3 className="font-semibold">
+                          <OpenLink to={`/knowledge-base/${folder.id}`}>{folder.name}</OpenLink>
+                        </h3>
                         {folder.description && (
                           <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{folder.description}</p>
                         )}
@@ -268,7 +271,9 @@ const KnowledgeBase = () => {
                     <FileText className="icon-lg text-muted-foreground" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">Unassigned Items</h3>
+                    <h3 className="font-semibold">
+                      <OpenLink to="/knowledge-base/unassigned">Unassigned Items</OpenLink>
+                    </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">Docs & audits not in any folder</p>
                   </div>
                 </div>

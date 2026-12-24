@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, ChevronLeft, ChevronRight, Database, LinkIcon, Eye, RefreshCw, Plus, X } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Database, LinkIcon, RefreshCw, Plus, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -15,6 +14,7 @@ import { SortControls, getSortIcon } from './components/SortControls';
 import { useOptimizedFormSubmissionData } from '@/hooks/useOptimizedFormSubmissionData';
 import { useUsersAndGroups } from '@/hooks/useUsersAndGroups';
 import { backend as supabase } from '@/services/api';
+import { OpenLink } from '@/components/shared/OpenLink';
 interface FilterCondition {
   id: string;
   field: string;
@@ -91,7 +91,6 @@ export function OptimizedFormDataTable({
   isEditing = false,
   disabled = false
 }: OptimizedFormDataTableProps) {
-  const navigate = useNavigate();
   const { getUserDisplayName, getGroupDisplayName } = useUsersAndGroups();
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -460,9 +459,6 @@ export function OptimizedFormDataTable({
     setSearchTerm(value);
     setCurrentPage(1);
   };
-  const handleViewSubmission = (submissionId: string) => {
-    navigate(`/submission/${submissionId}`);
-  };
   const formatCellValue = (value: any, fieldType?: string) => {
     if (value === null || value === undefined || value === '' || value === '-') {
       return <span className="text-gray-400">-</span>;
@@ -550,17 +546,9 @@ export function OptimizedFormDataTable({
 
     if (isHyperlink && row.id) {
       return (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            navigate(`/submission/${row.id}`);
-          }}
-          className="text-primary underline hover:text-primary/80 font-medium cursor-pointer text-left"
-        >
+        <OpenLink to={`/submission/${row.id}`} className="font-mono text-sm">
           {formattedValue}
-        </button>
+        </OpenLink>
       );
     }
 
@@ -782,7 +770,9 @@ export function OptimizedFormDataTable({
                                   <Checkbox checked={modalSelectedRecordIds.has(row.id)} onCheckedChange={checked => handleRecordSelection(row.id, checked as boolean)} />
                                 </TableCell>
                                 <TableCell className="font-mono text-sm">
-                                  {row.submission_ref_id || `SUB-${String(index + 1).padStart(3, '0')}`}
+                                  <OpenLink to={`/submission/${row.id}`}>
+                                    {row.submission_ref_id || `SUB-${String(index + 1).padStart(3, '0')}`}
+                                  </OpenLink>
                                 </TableCell>
                                 {visibleColumns.map(fieldId => {
                           const field = formFields.find(f => f.id === fieldId);
@@ -906,19 +896,18 @@ export function OptimizedFormDataTable({
                   </TableHead>)}
                 {!isCrossReference && <TableHead>Status</TableHead>}
                 {!isCrossReference && <TableHead>Submitted</TableHead>}
-                {!disabled && <TableHead className="w-24">Actions</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (isCrossReference ? 2 : 4) - (disabled ? 1 : 0)} className="text-center py-8">
+                  <TableCell colSpan={visibleColumns.length + (isCrossReference ? 1 : 3)} className="text-center py-8">
                     <div className="flex items-center justify-center gap-2">
                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
                       Loading...
                     </div>
                   </TableCell>
                 </TableRow> : displayData.length === 0 ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (isCrossReference ? 2 : 4) - (disabled ? 1 : 0)} className="text-center py-8 text-gray-500">
+                  <TableCell colSpan={visibleColumns.length + (isCrossReference ? 1 : 3)} className="text-center py-8 text-gray-500">
                     {error ? 'Error loading data' : isCrossReference ? 'No records selected' : 'No submissions have been made yet!'}
                     {config.isParentReference && !error && !isCrossReference && <div className="text-sm mt-1">
                         Parent form records will appear here when available
@@ -930,7 +919,7 @@ export function OptimizedFormDataTable({
                         row, 
                         'submission_ref_id', 
                         undefined, 
-                        config.hyperlinkField === 'submission_ref_id'
+                        true
                       )}
                     </TableCell>
                     {visibleColumns.map(fieldId => {
@@ -945,11 +934,6 @@ export function OptimizedFormDataTable({
                     </TableCell>}
                     {!isCrossReference && <TableCell className="text-sm text-gray-500">
                       {row.submitted_at ? new Date(row.submitted_at).toLocaleDateString() : '-'}
-                    </TableCell>}
-                    {!disabled && <TableCell>
-                      <Button variant="ghost" size="sm" onClick={() => handleViewSubmission(row.id)} className="h-8 w-8 p-0" title="View Submission">
-                        <Eye className="h-4 w-4" />
-                      </Button>
                     </TableCell>}
                   </TableRow>)}
             </TableBody>

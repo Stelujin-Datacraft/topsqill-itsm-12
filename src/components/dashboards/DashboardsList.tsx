@@ -4,13 +4,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { LayoutDashboard, Calendar, Eye, Edit, Trash2, FileText, Plus, Copy, Star } from 'lucide-react';
+import { LayoutDashboard, Calendar, Edit, Trash2, FileText, Plus, Copy, Star } from 'lucide-react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useDashboards } from '@/hooks/useDashboards';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { CreateDashboardDialog } from './CreateDashboardDialog';
 import { SetDefaultDashboardDialog } from './SetDefaultDashboardDialog';
 
@@ -153,7 +154,9 @@ export function DashboardsList({
                     <div className="space-y-1 flex-1">
                       <div className="flex items-center gap-2">
                         <LayoutDashboard className="h-4 w-4 text-module-reports" />
-                        <CardTitle className="text-lg">{dashboard.name}</CardTitle>
+                        <CardTitle className="text-lg">
+                          <OpenLink to={`/dashboard-view/${dashboard.id}`}>{dashboard.name}</OpenLink>
+                        </CardTitle>
                         {isDefault && <Badge variant="default" className="text-[10px]">Default</Badge>}
                       </div>
                       {dashboard.description && (
@@ -177,9 +180,6 @@ export function DashboardsList({
                         <Copy className="h-4 w-4 text-module-relationship" />
                       </Button>
                       <ShareLinkButton assetType="dashboard" assetId={dashboard.id} assetName={dashboard.name} />
-                      <Button variant="ghost" size="sm" onClick={() => onView(dashboard)} title="View Dashboard">
-                        <Eye className="h-4 w-4 text-module-overview" />
-                      </Button>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
