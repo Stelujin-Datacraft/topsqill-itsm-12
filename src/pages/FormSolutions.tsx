@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   Boxes,
-  FileText,
   MoreVertical,
   Pencil,
   Plus,
@@ -30,7 +29,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
 import { SolutionDialog } from '@/components/solutions/SolutionDialog';
 import { AddFormsDialog } from '@/components/solutions/AddFormsDialog';
 import { DeleteSolutionDialog } from '@/components/solutions/DeleteSolutionDialog';
@@ -43,7 +41,6 @@ import {
   columnsVisibleToViewer,
   groupFormsBySolution,
   solutionColor,
-  UNASSIGNED_COLUMN_ID,
   type Solution,
 } from '@/lib/solutions/solutionBoard';
 
@@ -87,15 +84,13 @@ const Solutions = () => {
     [solutions, links, visibleForms, canManage],
   );
   const hasSolutions = columns.some((column) => column.solution);
-  const unassignedCount = columns.find((column) => column.id === UNASSIGNED_COLUMN_ID)?.forms.length ?? 0;
   const term = query.trim().toLowerCase();
   const solutionColumns = columns.filter(
     (column) =>
       column.solution &&
       (!term ||
         column.solution.name.toLowerCase().includes(term) ||
-        (column.solution.description || '').toLowerCase().includes(term) ||
-        column.forms.some((form) => form.name.toLowerCase().includes(term))),
+        (column.solution.description || '').toLowerCase().includes(term)),
   );
   const changeView = (mode: ViewMode) => {
     setViewMode(mode);
@@ -299,19 +294,11 @@ const Solutions = () => {
             />
           )}
           right={(
-            <>
-              {!loading && !error && hasSolutions && (
-                <span className="flex items-center gap-1.5 whitespace-nowrap text-sm text-muted-foreground">
-                  <FileText className="h-4 w-4" />
-                  {t('solutions.unassignedCount', '{{count}} form(s) not in a solution', { count: unassignedCount })}
-                </span>
-              )}
-              <PageSearch
-                value={query}
-                onChange={setQuery}
-                placeholder={t('solutions.search', 'Search solutions or forms')}
-              />
-            </>
+            <PageSearch
+              value={query}
+              onChange={setQuery}
+              placeholder={t('solutions.search', 'Search solutions')}
+            />
           )}
         />
         {renderBody()}
