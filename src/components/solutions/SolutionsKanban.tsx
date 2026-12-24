@@ -21,7 +21,6 @@ interface KanbanForm {
 interface SolutionsKanbanProps<F extends KanbanForm> {
   columns: SolutionColumn<F>[];
   canManage: boolean;
-  canEditForm?: (formId: string) => boolean;
   onMove: (formId: string, toSolutionId: string | null) => void;
 }
 
@@ -29,7 +28,6 @@ interface SolutionsKanbanProps<F extends KanbanForm> {
 export function SolutionsKanban<F extends KanbanForm>({
   columns,
   canManage,
-  canEditForm,
   onMove,
 }: SolutionsKanbanProps<F>) {
   const { t } = useTranslation();
@@ -105,7 +103,7 @@ export function SolutionsKanban<F extends KanbanForm>({
                               </span>
                             )}
                             <FileText className="h-4 w-4 shrink-0 text-module-forms" />
-                            <OpenLink to={formOpenPath(form.id, canEditForm ? canEditForm(form.id) : canManage)} className="min-w-0 flex-1 truncate text-sm">
+                            <OpenLink to={formOpenPath(form.id)} className="min-w-0 flex-1 truncate text-sm">
                               {form.name}
                             </OpenLink>
                             {form.status && (

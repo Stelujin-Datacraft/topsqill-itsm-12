@@ -4,7 +4,6 @@
 import assert from 'node:assert/strict';
 import { formOpenPath } from './formOpenPath';
 
-assert.equal(formOpenPath('form-1', true), '/form-builder/form-1');
-assert.equal(formOpenPath('form-1', false), '/form/form-1');
+assert.equal(formOpenPath('form-1'), '/form-submissions?formId=form-1');
 
 console.log('formOpenPath tests passed');

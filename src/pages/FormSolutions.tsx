@@ -62,7 +62,7 @@ const Solutions = () => {
   const navigate = useNavigate();
   const { currentProject } = useProject();
   const { forms, loading: formsLoading } = useFormsData();
-  const { getVisibleResources, getButtonState, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const { getVisibleResources, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
   const {
     solutions,
     links,
@@ -169,7 +169,7 @@ const Solutions = () => {
     <div className="flex flex-wrap gap-1.5">
       {formsInSolution.slice(0, PREVIEW_FORMS).map((form) => (
         <Badge key={form.id} variant="secondary" className="max-w-[12rem] truncate font-normal">
-          <OpenLink to={formOpenPath(form.id, !getButtonState('forms', 'update', form.id).disabled)} className="font-normal">{form.name}</OpenLink>
+          <OpenLink to={formOpenPath(form.id)} className="font-normal">{form.name}</OpenLink>
         </Badge>
       ))}
       {formsInSolution.length > PREVIEW_FORMS && (
@@ -290,7 +290,6 @@ const Solutions = () => {
         <SolutionsKanban
           columns={kanbanColumns}
           canManage={canManage}
-          canEditForm={(formId) => !getButtonState('forms', 'update', formId).disabled}
           onMove={handleMove}
         />
       );

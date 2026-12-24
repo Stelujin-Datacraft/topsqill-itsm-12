@@ -1,4 +1,4 @@
-/** Open the form itself. Editors go to the builder; everyone else opens the form. */
-export function formOpenPath(formId: string, canEdit: boolean): string {
-  return canEdit ? `/form-builder/${formId}` : `/form/${formId}`;
+/** Open the form's records page. */
+export function formOpenPath(formId: string): string {
+  return `/form-submissions?formId=${encodeURIComponent(formId)}`;
 }

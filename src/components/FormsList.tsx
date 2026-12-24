@@ -239,11 +239,11 @@ export function FormsList() {
       const editButtonState = getButtonState('forms', 'update', form.id);
       const deleteButtonState = getButtonState('forms', 'delete', form.id);
       const statusBadgeProps = getStatusBadgeProps(form.status);
-      return <Card key={form.id} className="enterprise-card min-w-0 cursor-pointer overflow-hidden hover:shadow-md transition-shadow duration-200" onClick={() => navigate(formOpenPath(form.id, !editButtonState.disabled))}>
+      return <Card key={form.id} className="enterprise-card min-w-0 cursor-pointer overflow-hidden hover:shadow-md transition-shadow duration-200" onClick={() => navigate(formOpenPath(form.id))}>
             <CardHeader className="space-y-3">
               <div className="min-w-0 space-y-2">
                   <CardTitle className="text-lg leading-snug text-foreground">
-                    <OpenLink to={formOpenPath(form.id, !editButtonState.disabled)} className="break-words">{form.name}</OpenLink>
+                    <OpenLink to={formOpenPath(form.id)} className="break-words">{form.name}</OpenLink>
                   </CardTitle>
                   {/*{form.description && <p className="text-sm text-muted-foreground">{form.description}</p>}*/}
                   <div className="flex items-center gap-2">
@@ -311,14 +311,14 @@ export function FormsList() {
       const editButtonState = getButtonState('forms', 'update', form.id);
       const deleteButtonState = getButtonState('forms', 'delete', form.id);
       const statusBadgeProps = getStatusBadgeProps(form.status);
-      return <Card key={form.id} className="enterprise-card cursor-pointer hover:shadow-md transition-shadow duration-200" onClick={() => navigate(formOpenPath(form.id, !editButtonState.disabled))}>
+      return <Card key={form.id} className="enterprise-card cursor-pointer hover:shadow-md transition-shadow duration-200" onClick={() => navigate(formOpenPath(form.id))}>
             <CardContent className="p-3 sm:p-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-start sm:items-center gap-3 sm:gap-4 flex-1 min-w-0">
                   <FileText className="h-7 w-7 sm:h-8 sm:w-8 text-module-forms shrink-0 mt-0.5 sm:mt-0" />
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base sm:text-lg font-semibold text-foreground truncate">
-                      <OpenLink to={formOpenPath(form.id, !editButtonState.disabled)}>{form.name}</OpenLink>
+                      <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
                     </h3>
                     {form.description && (
                       <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">{form.description}</p>
@@ -440,7 +440,7 @@ export function FormsList() {
                       <div className="space-y-3">
                         <div className="flex items-start justify-between">
                           <h4 className="font-semibold text-foreground line-clamp-2">
-                            <OpenLink to={formOpenPath(form.id, !editButtonState.disabled)}>{form.name}</OpenLink>
+                            <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
                           </h4>
                           <Badge variant={form.isPublic ? 'default' : 'secondary'} className={`ml-2 shrink-0 ${form.isPublic ? 'bg-cyan-500 hover:bg-cyan-600 text-white border-cyan-400' : 'bg-slate-600 hover:bg-slate-700 text-white border-slate-500'}`}>
                             {form.isPublic ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
