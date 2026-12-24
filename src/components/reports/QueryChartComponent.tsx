@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, Play, RefreshCw, AlertCircle, Clock } from 'lucide-react';
 import { executeUserQuery, QueryResult } from '@/services/sqlParser';
 import { QueryChartConfig } from '@/types/reports';
+import { ChartFit } from '@/components/reports/ChartFit';
 import { 
   BarChart, Bar, LineChart, Line, PieChart, Pie, 
   ScatterChart, Scatter, AreaChart, Area,
@@ -346,7 +347,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
         return (
           <div className="flex h-full">
             <ScrollArea className="flex-1 h-full">
-              <div style={{ minWidth: Math.max(400, chartData.length * 60), height: 280 }}>
+              <div style={{ minWidth: embed ? '100%' : Math.max(400, chartData.length * 60), height: '100%' }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" />
@@ -383,7 +384,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
         return (
           <div className="flex h-full">
             <ScrollArea className="flex-1 h-full">
-              <div style={{ minWidth: Math.max(400, chartData.length * 60), height: 280 }}>
+              <div style={{ minWidth: embed ? '100%' : Math.max(400, chartData.length * 60), height: '100%' }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" />
@@ -416,7 +417,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
         return (
           <div className="flex h-full">
             <ScrollArea className="flex-1 h-full">
-              <div style={{ minWidth: Math.max(400, chartData.length * 60), height: 280 }}>
+              <div style={{ minWidth: embed ? '100%' : Math.max(400, chartData.length * 60), height: '100%' }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" />
@@ -448,7 +449,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
       case 'pie':
       case 'donut':
         return (
-          <ResponsiveContainer width="100%" height={280}>
+          <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
                 data={pieChartData}
@@ -456,8 +457,8 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                 nameKey="name"
                 cx="50%"
                 cy="50%"
-                innerRadius={chartType === 'donut' ? 50 : 0}
-                outerRadius={80}
+                innerRadius={chartType === 'donut' ? '42%' : 0}
+                outerRadius="72%"
                 label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
               >
                 {pieChartData.map((_, index) => (
@@ -473,7 +474,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
       case 'scatter':
         return (
           <div className="flex h-full">
-            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ? "calc(100% - 140px)" : "100%"} height={280}>
+            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ? "calc(100% - 140px)" : "100%"} height="100%">
               <ScatterChart margin={{ top: 20, right: 20, bottom: xAxisTextMapping ? 60 : 20, left: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis 
@@ -533,7 +534,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
       case 'bubble':
         return (
           <div className="flex h-full">
-            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ? "calc(100% - 140px)" : "100%"} height={280}>
+            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ? "calc(100% - 140px)" : "100%"} height="100%">
               <ScatterChart margin={{ top: 20, right: 20, bottom: xAxisTextMapping ? 60 : 20, left: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis 
@@ -616,7 +617,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
             <Loader2 className="icon-xl animate-spin text-muted-foreground" />
           </div>
         ) : (
-          renderChart()
+          <ChartFit>{renderChart()}</ChartFit>
         )}
       </div>
     );
@@ -656,7 +657,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
           </div>
         </div>
       </CardHeader>
-      <CardContent className="flex-1 overflow-hidden pb-2">
+      <CardContent className="flex-1 min-h-0 overflow-hidden pb-2">
         {error && (
           <div className="flex items-center gap-2 text-destructive text-sm mb-2">
             <AlertCircle className="icon-md" />
@@ -668,7 +669,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
             <Loader2 className="icon-xl animate-spin text-muted-foreground" />
           </div>
         ) : (
-          renderChart()
+          <ChartFit>{renderChart()}</ChartFit>
         )}
       </CardContent>
     </Card>

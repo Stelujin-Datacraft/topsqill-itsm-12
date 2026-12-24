@@ -14,6 +14,7 @@ import { TableCellSubmissionsDialog } from './TableCellSubmissionsDialog';
 import { HeatmapCell } from './HeatmapCell';
 import { evaluateFilterCondition, evaluateSubmissionFilters } from '@/utils/filterUtils';
 import { ChartExportButton } from './ChartExportButton';
+import { ChartFit } from './ChartFit';
 import { DRILLDOWN_BACK_ACTION } from './utils/drilldownState';
 interface ChartPreviewProps {
   config: ChartConfig;
@@ -2992,7 +2993,7 @@ export function ChartPreview({
       // Render based on selected chart type
       if (chartType === 'line') {
         return (
-          <div className="relative w-full h-full min-h-[300px]">
+          <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsLineChart data={sortedData} margin={{ top: 20, right: 30, left: 60, bottom: 60 }}>
@@ -3021,7 +3022,7 @@ export function ChartPreview({
 
       if (chartType === 'area') {
         return (
-          <div className="relative w-full h-full min-h-[300px]">
+          <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsAreaChart data={sortedData} margin={{ top: 20, right: 30, left: 60, bottom: 60 }}>
@@ -3056,7 +3057,7 @@ export function ChartPreview({
         }));
 
         return (
-          <div className="relative w-full h-full min-h-[300px]">
+          <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={barData} margin={{ top: 20, right: 30, left: 60, bottom: 80 }}>
@@ -3133,7 +3134,7 @@ export function ChartPreview({
         }));
 
         return (
-          <div className="relative w-full h-full min-h-[300px]">
+          <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={barData} margin={{ top: 20, right: 30, left: 60, bottom: 80 }}>
@@ -3289,7 +3290,7 @@ export function ChartPreview({
         }
         
         return (
-          <div className="relative w-full h-full min-h-[300px]">
+          <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsScatterChart margin={{ top: 20, right: 30, left: hasCompareYMapping ? 100 : 60, bottom: hasCompareXMapping ? 80 : 60 }}>
@@ -3467,7 +3468,7 @@ export function ChartPreview({
         };
         
         return (
-          <div className="relative w-full h-full min-h-[300px]">
+          <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsScatterChart margin={{ top: 20, right: 30, left: hasBubbleCompareYMapping ? 100 : 60, bottom: hasBubbleCompareXMapping ? 80 : 60 }}>
@@ -3562,7 +3563,7 @@ export function ChartPreview({
           ...item
         }));
         return (
-          <div className="relative w-full h-full min-h-[300px]">
+          <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsPieChart>
@@ -3609,7 +3610,7 @@ export function ChartPreview({
           ...item
         }));
         return (
-          <div className="relative w-full h-full min-h-[300px]">
+          <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsPieChart>
@@ -3661,7 +3662,7 @@ export function ChartPreview({
         const maxValue = Math.max(...heatmapData.map(d => d.value), 1);
         
         return (
-          <div className="relative w-full h-full min-h-[300px]">
+          <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsScatterChart margin={{ top: 20, right: 80, left: 60, bottom: 80 }}>
@@ -3726,7 +3727,7 @@ export function ChartPreview({
       }));
 
       return (
-        <div className="relative w-full h-full min-h-[300px]">
+        <div className="relative w-full h-full min-h-0">
           <div className="absolute inset-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={defaultBarData} margin={{ top: 20, right: 30, left: 60, bottom: 80 }}>
@@ -4221,7 +4222,7 @@ export function ChartPreview({
       const showLegendSidebar = config.crossRefConfig?.showLegendSidebar !== false;
       
       return (
-        <div className={`relative w-full h-full min-h-[300px] ${showLegendSidebar ? 'flex gap-4' : ''}`}>
+        <div className={`relative w-full h-full min-h-0 ${showLegendSidebar ? 'flex gap-4' : ''}`}>
           {/* Chart Area */}
           <div className={showLegendSidebar ? 'flex-1 relative min-w-0' : 'absolute inset-0'}>
             <ResponsiveContainer width="100%" height="100%">
@@ -4263,7 +4264,7 @@ export function ChartPreview({
     switch (chartType) {
       case 'bar':
         // Bar chart = vertical bars (categories on X-axis, values on Y-axis)
-        return <div className="relative w-full h-full min-h-[300px]">
+        return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={sanitizedChartData} margin={{
@@ -4372,7 +4373,7 @@ export function ChartPreview({
             </div>
           </div>;
       case 'column':
-        return <div className="relative w-full h-full min-h-[300px]">
+        return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={sanitizedChartData} margin={{
@@ -4470,11 +4471,11 @@ export function ChartPreview({
             </div>
           </div>;
       case 'pie':
-        return <div className="relative w-full h-full min-h-[300px]">
+        return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsPieChart>
-                  <Pie data={sanitizedChartData} cx="50%" cy="50%" outerRadius={120} fill="#8884d8" dataKey={primaryMetric} label={({
+                  <Pie data={sanitizedChartData} cx="50%" cy="50%" outerRadius="72%" fill="#8884d8" dataKey={primaryMetric} label={({
                   name,
                   value,
                   percent
@@ -4519,11 +4520,11 @@ export function ChartPreview({
             </div>
           </div>;
       case 'donut':
-        return <div className="relative w-full h-full min-h-[300px]">
+        return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsPieChart>
-                  <Pie data={sanitizedChartData} cx="50%" cy="50%" innerRadius={config.innerRadius || 60} outerRadius={120} fill="#8884d8" dataKey={primaryMetric} label={({
+                  <Pie data={sanitizedChartData} cx="50%" cy="50%" innerRadius="42%" outerRadius="72%" fill="#8884d8" dataKey={primaryMetric} label={({
                   name,
                   value,
                   percent
@@ -4564,7 +4565,7 @@ export function ChartPreview({
             </div>
           </div>;
       case 'line':
-        return <div className="relative w-full h-full min-h-[300px]">
+        return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsLineChart data={sanitizedChartData} margin={{
@@ -4689,7 +4690,7 @@ export function ChartPreview({
             </div>
           </div>;
       case 'area':
-        return <div className="relative w-full h-full min-h-[300px]">
+        return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsAreaChart data={sanitizedChartData} margin={{
@@ -4852,7 +4853,7 @@ export function ChartPreview({
         const scatterAxisYLabel = config.groupingMode
           ? (config.yAxisLabel || 'Count')
           : scatterYLabel;
-        return <div className="relative w-full h-full min-h-[300px]">
+        return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsScatterChart margin={{
@@ -5036,7 +5037,7 @@ export function ChartPreview({
           return 5 + normalized * 25; // Size range from 5 to 30
         };
         
-        return <div className="relative w-full h-full min-h-[300px]">
+        return <div className="relative w-full h-full min-h-0">
             <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsScatterChart margin={{ top: 20, right: 30, left: 80, bottom: 80 }}>
@@ -5892,7 +5893,7 @@ export function ChartPreview({
       {/* Chart Container - Fills available space */}
       <div className={hideControls
         ? "flex-1 min-h-0 min-w-0 overflow-hidden"
-        : "flex-1 min-h-[300px] min-w-0 overflow-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent hover:scrollbar-thumb-muted-foreground/40"}>
+        : "flex-1 min-h-0 min-w-0 overflow-hidden"}>
         {config.showAsTable ? (
           <div className="h-full overflow-auto">
             <table className="w-full border-collapse border border-border">
@@ -6092,8 +6093,8 @@ export function ChartPreview({
             </table>
           </div>
         ) : (
-          <div className={hideControls ? "w-full h-full min-h-0" : "w-full h-full min-h-[300px]"}>
-            {renderChart()}
+          <div className="w-full h-full min-h-0">
+            <ChartFit>{renderChart()}</ChartFit>
           </div>
         )}
       </div>
