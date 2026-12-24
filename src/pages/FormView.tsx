@@ -92,10 +92,10 @@ const FormView = () => {
               
               <div className="space-y-3">
                 {user ? (
-                  <Link to="/dashboard" className="block">
+                  <Link to="/projects" className="block">
                     <Button className="w-full">
                       <Home className="icon-md mr-2" />
-                      Go to Dashboard
+                      Go to Projects
                     </Button>
                   </Link>
                 ) : (
@@ -365,10 +365,10 @@ const FormView = () => {
               </p>
               
               <div className="space-y-3">
-                <Link to="/dashboard" className="block">
+                <Link to="/projects" className="block">
                   <Button className="w-full">
                     <Home className="icon-md mr-2" />
-                    Go to Dashboard
+                    Go to Projects
                   </Button>
                 </Link>
                 

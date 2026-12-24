@@ -13,6 +13,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { backend as supabase } from '@/services/api';
 import { RouteLoader } from '@/components/RouteLoader';
 import { ModulePathGate } from '@/components/entitlements/ModuleGate';
+import { APP_HOME_PATH } from '@/lib/appHome';
 
 // Context to signal that we're inside ProtectedLayout
 // DashboardLayout checks this to avoid double-wrapping
@@ -37,7 +38,7 @@ function ContentLoader() {
  */
 const ProtectedLayout: React.FC = () => {
   const { user, userProfile, isLoading, profileError, retryProfile } = useAuth();
-  const { currentProject } = useProject();
+  const { currentProject, loading: projectLoading } = useProject();
   const { isImpersonating } = useImpersonation();
   const { isActingOnBehalf } = useDelegation();
   const { hasPermission, loading: permissionLoading } = useUnifiedAccessControl();
@@ -62,7 +63,8 @@ const ProtectedLayout: React.FC = () => {
    // Enable real-time permission sync for authenticated users
    usePermissionRealtimeSync();
 
-  // Auto-redirect to default dashboard on initial login (when landing on /dashboard)
+  // /dashboard no longer shows Overview. Open a default dashboard when one is assigned,
+  // otherwise continue to the projects home.
   useEffect(() => {
     if (!user || isNewUser || location.pathname !== '/dashboard') {
       defaultDashboardChecked.current = false;
@@ -70,7 +72,11 @@ const ProtectedLayout: React.FC = () => {
       return;
     }
 
-    if (!currentProject?.id) return;
+    if (projectLoading) return;
+    if (!currentProject?.id) {
+      navigate(APP_HOME_PATH, { replace: true });
+      return;
+    }
 
     const hasCheckedCurrentProject =
       defaultDashboardChecked.current &&
@@ -159,14 +165,18 @@ const ProtectedLayout: React.FC = () => {
           } else {
             navigate(`/dashboard-view/${projectDefault.id}`, { replace: true });
           }
+          return;
         }
+
+        navigate(APP_HOME_PATH, { replace: true });
       } catch (err) {
         console.error('Failed to check default dashboard:', err);
+        navigate(APP_HOME_PATH, { replace: true });
       }
     };
 
     checkDefaultDashboard();
-  }, [currentProject?.id, user, location.pathname, navigate, hasPermission, permissionLoading, isNewUser]);
+  }, [currentProject?.id, projectLoading, user, location.pathname, navigate, hasPermission, permissionLoading, isNewUser]);
 
   // Auth loading state - show full page loader since we don't know if user is authenticated
   if (isLoading && !shouldKeepShellVisible) {

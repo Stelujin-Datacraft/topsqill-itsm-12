@@ -46,11 +46,11 @@ export function PromotionalTransferGate({ children }: { children: ReactNode }) {
   }, [clientEnabled]);
 
   if (userProfile && userProfile.role !== 'admin') {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/projects" replace />;
   }
 
   if (!clientEnabled) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/projects" replace />;
   }
 
   if (!checked) {
@@ -62,7 +62,7 @@ export function PromotionalTransferGate({ children }: { children: ReactNode }) {
   }
 
   if (serverEnabled === false) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/projects" replace />;
   }
 
   return <>{children}</>;

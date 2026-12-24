@@ -130,7 +130,7 @@ export default function BlogAdmin() {
           </CardHeader>
           <CardContent>
             <Button asChild variant="outline">
-              <Link to="/dashboard">Back to dashboard</Link>
+              <Link to="/projects">Back to projects</Link>
             </Button>
           </CardContent>
         </Card>

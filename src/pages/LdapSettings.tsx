@@ -141,7 +141,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
               </CardDescription>
             </CardHeader>
             <CardContent className="flex justify-center">
-              <PageBackButton to="/dashboard">Back to Dashboard</PageBackButton>
+              <PageBackButton to="/projects">Back to Projects</PageBackButton>
             </CardContent>
           </Card>
         </div>

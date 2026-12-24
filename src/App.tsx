@@ -60,7 +60,7 @@ const lazyWithRetry = <T extends React.ComponentType<any>>(
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
-import Dashboard from "./pages/Dashboard";
+import DashboardLanding from "./pages/DashboardLanding";
 const AIStudio = lazyWithRetry(() => import("./pages/AIStudio"));
 import QueryPage from "./pages/QueryPage";
 import Forms from "./pages/Forms";
@@ -219,7 +219,7 @@ const ChatbotGate = () => {
 
 const RedirectWithId = ({ to }: { to: (id: string) => string }) => {
   const { id } = useParams();
-  if (!id) return <Navigate to="/dashboard" replace />;
+  if (!id) return <Navigate to="/projects" replace />;
   return <Navigate to={to(id)} replace />;
 };
 
@@ -367,7 +367,7 @@ const App = () => (
                       {/* Protected routes - nested under ProtectedLayout for persistent sidebar */}
                       <Route element={<ProtectedLayout />}>
                         {/* Dashboard */}
-                        <Route path="/dashboard" element={<Dashboard />} />
+                        <Route path="/dashboard" element={<DashboardLanding />} />
                         <Route path="/build" element={
                           <Suspense fallback={<RouteLoader />}>
                             <AIStudio />

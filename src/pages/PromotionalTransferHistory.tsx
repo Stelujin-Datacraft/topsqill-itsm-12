@@ -32,7 +32,7 @@ export default function PromotionalTransferHistory() {
   }, [userProfile?.role]);
 
   if (userProfile && userProfile.role !== 'admin') {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/projects" replace />;
   }
 
   return (

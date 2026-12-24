@@ -69,7 +69,7 @@ export default function AuthCallback() {
             token_hash: hashedToken,
           });
           if (verifyErr) throw verifyErr;
-          navigate("/dashboard", { replace: true });
+          navigate("/projects", { replace: true });
           return;
         }
 

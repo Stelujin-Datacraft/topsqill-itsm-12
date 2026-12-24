@@ -132,7 +132,7 @@ export default function PromotionalTransferWizard() {
   }
 
   if (userProfile && userProfile.role !== 'admin') {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/projects" replace />;
   }
 
   const stepIndex = STEPS.indexOf(step);
