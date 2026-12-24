@@ -299,7 +299,7 @@ const ReportViewerPage = () => {
         </DropdownMenuContent>
       </DropdownMenu>
       
-      <Button onClick={() => navigate(`/report-editor/${id}`)} disabled={editButtonState.disabled} title={editButtonState.tooltip || undefined}>
+      <Button onClick={() => navigate(dashboardId ? `/dashboard-view/${dashboardId}?edit=1` : `/report-editor/${id}`)} disabled={editButtonState.disabled} title={editButtonState.tooltip || undefined}>
         Edit Report
       </Button>
     </div>
@@ -307,7 +307,7 @@ const ReportViewerPage = () => {
 
   return (
     <DashboardLayout
-      title={report.name}
+      title={dashboardId ? 'Dashboard report' : report.name}
       actions={headerActions}
       back={<PageBackButton to={backTarget}>{backLabel}</PageBackButton>}
     >
@@ -351,7 +351,7 @@ const ReportViewerPage = () => {
                   <div className="text-muted-foreground">
                     This report doesn't have any components yet.
                   </div>
-                  <Button onClick={() => navigate(`/report-editor/${id}`)} disabled={editButtonState.disabled} title={editButtonState.tooltip || undefined}>
+                  <Button onClick={() => navigate(dashboardId ? `/dashboard-view/${dashboardId}?edit=1` : `/report-editor/${id}`)} disabled={editButtonState.disabled} title={editButtonState.tooltip || undefined}>
                     Add Components
                   </Button>
                 </div>

@@ -18,9 +18,10 @@ import { Plus } from 'lucide-react';
 interface CreateReportDialogProps {
   children?: React.ReactNode;
   dashboardId: string;
+  onCreated?: (report: { id: string }) => void;
 }
 
-export function CreateReportDialog({ children, dashboardId }: CreateReportDialogProps) {
+export function CreateReportDialog({ children, dashboardId, onCreated }: CreateReportDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [reportName, setReportName] = useState('');
   const [reportDescription, setReportDescription] = useState('');
@@ -67,8 +68,11 @@ export function CreateReportDialog({ children, dashboardId }: CreateReportDialog
         setReportDescription('');
         setIsOpen(false);
 
-        // Navigate to the report editor with the actual report ID
-        navigate(`/report-editor/${newReport.id}`);
+        if (onCreated) {
+          onCreated(newReport);
+        } else {
+          navigate(`/dashboard-view/${dashboardId}?edit=1`);
+        }
       }
     } catch (error: any) {
       console.error('Error creating report:', error);

@@ -2,21 +2,18 @@ import React, { useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Plus, FileText, Eye, Edit, Trash2, Calendar, Copy, Star } from 'lucide-react';
+import { Plus, FileText, Edit } from 'lucide-react';
 import { PageBackButton } from '@/components/PageBackButton';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { backend as supabase } from '@/services/api';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { CreateReportDialog } from '@/components/reports/CreateReportDialog';
-import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
-import { SetDefaultReportDialog } from '@/components/dashboards/SetDefaultReportDialog';
 import { EditDashboardDialog } from '@/components/dashboards/EditDashboardDialog';
+import { DashboardReportCanvas } from '@/components/dashboards/DashboardReportCanvas';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
 
 const DashboardView = () => {
   const { id } = useParams<{ id: string }>();
@@ -24,8 +21,6 @@ const DashboardView = () => {
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [deleting, setDeleting] = useState<string | null>(null);
-  const [defaultReportTarget, setDefaultReportTarget] = useState<any>(null);
   const [renameOpen, setRenameOpen] = useState(false);
   const { hasPermission, getButtonState, checkPermissionWithAlert, loading: permissionLoading } = useUnifiedAccessControl();
   const dashboardEditState = getButtonState('dashboards', 'update', id);
@@ -45,25 +40,6 @@ const DashboardView = () => {
     enabled: !!id,
   });
 
-  const handleCopyReportId = (reportId: string) => {
-    navigator.clipboard.writeText(reportId);
-    toast({
-      title: "Copied",
-      description: "Report ID copied to clipboard",
-    });
-  };
-
-  const handleViewReport = (reportId: string) => {
-    navigate(`/report-view/${reportId}`);
-  };
-
-  const handleEditReport = (reportId: string) => {
-    if (!checkPermissionWithAlert('reports', 'update', reportId)) {
-      return;
-    }
-    navigate(`/report-editor/${reportId}`);
-  };
-
   const handleDeleteReport = async (reportId: string, reportName: string) => {
     if (!checkPermissionWithAlert('reports', 'delete', reportId)) {
       return;
@@ -71,8 +47,6 @@ const DashboardView = () => {
     
     if (window.confirm(`Are you sure you want to delete "${reportName}"?`)) {
       try {
-        setDeleting(reportId);
-
         // Delete report components first
         const { error: componentsError } = await supabase
           .from('report_components')
@@ -120,7 +94,7 @@ const DashboardView = () => {
           variant: "destructive"
         });
       } finally {
-        setDeleting(null);
+        // Keep the dashboard canvas in place after a failed delete.
       }
     }
   };
@@ -158,7 +132,7 @@ const DashboardView = () => {
   }
 
   const CreateReportButton = () => (
-    <CreateReportDialog dashboardId={dashboard.id}>
+    <CreateReportDialog dashboardId={dashboard.id} onCreated={() => queryClient.invalidateQueries({ queryKey: ['dashboard', id] })}>
       <Button disabled={createButtonState.disabled}>
         <Plus className="icon-md mr-2 text-module-workflows" />
         Add Report
@@ -217,7 +191,7 @@ const DashboardView = () => {
       <div className="space-y-6">
         {isEditing && (
           <div className="rounded-lg border border-blue-200 bg-blue-100 p-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-900 dark:text-blue-200">
-            Editing this dashboard. Rename it, add reports, and use Edit on a report to change that report.
+            Editing this dashboard. Drag reports to move them, rename a report in its box, and use Configure to change a chart or table.
           </div>
         )}
         {dashboard.description && (
@@ -237,7 +211,7 @@ const DashboardView = () => {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <div>
-                        <CreateReportDialog dashboardId={dashboard.id}>
+                        <CreateReportDialog dashboardId={dashboard.id} onCreated={() => queryClient.invalidateQueries({ queryKey: ['dashboard', id] })}>
                           <Button disabled={createButtonState.disabled}>Add First Report</Button>
                         </CreateReportDialog>
                       </div>
@@ -248,133 +222,23 @@ const DashboardView = () => {
                   </Tooltip>
                 </TooltipProvider>
               ) : (
-                <CreateReportDialog dashboardId={dashboard.id}>
+                <CreateReportDialog dashboardId={dashboard.id} onCreated={() => queryClient.invalidateQueries({ queryKey: ['dashboard', id] })}>
                   <Button>Add First Report</Button>
                 </CreateReportDialog>
               ))}
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {dashboard.reports?.filter((report: any) => hasPermission('reports', 'read', report.id)).map((report: any) => {
-              const editButtonState = getButtonState('reports', 'update', report.id);
-              const deleteButtonState = getButtonState('reports', 'delete', report.id);
-              const isDeleting = deleting === report.id;
-              const isDefaultReport = report.is_default_report;
-
-              return (
-                <Card key={report.id} className={`hover:shadow-md transition-shadow ${isDefaultReport ? 'ring-2 ring-primary' : ''}`}>
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <CardTitle className="text-lg">{report.name}</CardTitle>
-                          {isDefaultReport && <Badge variant="default" className="text-[10px]">Default</Badge>}
-                        </div>
-                        {report.description && <CardDescription>{report.description}</CardDescription>}
-                      </div>
-                      <div className="flex space-x-1">
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                onClick={() => {
-                                  if (!checkPermissionWithAlert('reports', 'update')) return;
-                                  setDefaultReportTarget(report);
-                                }}
-                                disabled={editButtonState.disabled}
-                              >
-                                <Star className={`h-4 w-4 ${isDefaultReport ? 'fill-module-performance text-module-performance' : 'text-module-performance'}`} />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>{isDefaultReport ? 'Remove as Default Report' : 'Set as Default Report'}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          onClick={() => handleCopyReportId(report.id)} 
-                          title="Copy Report ID"
-                        >
-                          <Copy className="icon-md text-module-relationship" />
-                        </Button>
-                        <ShareLinkButton 
-                          assetType="report" 
-                          assetId={report.id} 
-                          assetName={report.name} 
-                        />
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          onClick={() => handleViewReport(report.id)} 
-                          title="View Report"
-                        >
-                          <Eye className="icon-md text-module-overview" />
-                        </Button>
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                onClick={() => handleEditReport(report.id)} 
-                                disabled={editButtonState.disabled}
-                              >
-                                <Edit className="icon-md text-module-reports" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>{editButtonState.disabled ? editButtonState.tooltip : "Edit Report"}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                onClick={() => handleDeleteReport(report.id, report.name)} 
-                                disabled={deleteButtonState.disabled || isDeleting}
-                              >
-                                <Trash2 className="icon-md text-module-compliance" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>{deleteButtonState.disabled ? deleteButtonState.tooltip : "Delete Report"}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex items-center justify-between text-sm text-muted-foreground">
-                      <div className="flex items-center space-x-1">
-                        <Calendar className="icon-xs text-module-workflows" />
-                        <span>{format(new Date(report.created_at), 'MMM d, yyyy')}</span>
-                      </div>
-                      {report.is_public && <Badge variant="secondary">Public</Badge>}
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+          <DashboardReportCanvas
+            dashboardId={dashboard.id}
+            reports={(dashboard.reports || []).filter((report: any) => hasPermission('reports', 'read', report.id))}
+            savedLayout={dashboard.layout}
+            isEditing={isEditing}
+            onDeleteReport={isEditing ? handleDeleteReport : undefined}
+            onReportsChanged={() => queryClient.invalidateQueries({ queryKey: ['dashboard', id] })}
+          />
         )}
       </div>
-
-      {/* Set Default Report Dialog */}
-      <SetDefaultReportDialog
-        report={defaultReportTarget}
-        dashboardId={dashboard.id}
-        isOpen={!!defaultReportTarget}
-        onClose={() => setDefaultReportTarget(null)}
-      />
 
       <EditDashboardDialog
         dashboard={dashboard}
