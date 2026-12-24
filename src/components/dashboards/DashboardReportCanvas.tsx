@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Responsive, WidthProvider, type Layout } from 'react-grid-layout';
 import { Check, Edit2, Move, Settings, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -107,7 +107,7 @@ function ReportVisual({
   }
   if (component.type === 'table' || component.type === 'dynamic-table') {
     return (
-      <div className="h-full min-h-0 overflow-auto">
+      <div className="dashboard-no-drag h-full min-h-0 overflow-auto">
         <EnhancedDynamicTable
           key={`${component.id}-${configKey}`}
           config={component.config as any}
@@ -118,7 +118,7 @@ function ReportVisual({
   }
   if (component.type === 'form-submissions') {
     return (
-      <div className="h-full min-h-0 overflow-auto">
+      <div className="dashboard-no-drag h-full min-h-0 overflow-auto">
         <FormSubmissionsTable
           key={`${component.id}-${configKey}`}
           config={component.config as any}
@@ -166,6 +166,7 @@ export function DashboardReportCanvas({
   const [editingNameId, setEditingNameId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState('');
   const [configTarget, setConfigTarget] = useState<{ reportId: string; component: ReportComponent | null } | null>(null);
+  const dragMovedRef = useRef(false);
 
   const reportIds = reports.map((report) => report.id).join(',');
 
@@ -340,10 +341,18 @@ export function DashboardReportCanvas({
         margin={[12, 12]}
         isDraggable={canDrag}
         isResizable={canDrag}
-        draggableHandle=".dashboard-drag-handle"
-        draggableCancel="button, input, select, textarea, a, [role='button']"
+        draggableCancel="button, input, select, textarea, a, [role='button'], .dashboard-no-drag, .react-resizable-handle"
+        onDragStart={() => {
+          dragMovedRef.current = false;
+        }}
+        onDrag={() => {
+          dragMovedRef.current = true;
+        }}
         onDragStop={(layout) => {
           if (canDrag) void persistLayout(layout);
+          window.setTimeout(() => {
+            dragMovedRef.current = false;
+          }, 0);
         }}
         onResizeStop={(layout) => {
           if (canDrag) void persistLayout(layout);
@@ -354,9 +363,18 @@ export function DashboardReportCanvas({
           const canUpdate = hasPermission('reports', 'update', report.id);
           const primary = components[0] || null;
           return (
-            <div key={report.id} className="h-full min-h-0">
-              <Card className="flex h-full min-h-0 flex-col overflow-hidden">
-                <div className={`dashboard-drag-handle flex items-center gap-2 border-b px-3 py-2 ${canDrag ? 'cursor-move' : ''}`}>
+            <div
+              key={report.id}
+              className="h-full min-h-0"
+              onClickCapture={(event) => {
+                if (!dragMovedRef.current) return;
+                dragMovedRef.current = false;
+                event.preventDefault();
+                event.stopPropagation();
+              }}
+            >
+              <Card className={`flex h-full min-h-0 flex-col overflow-hidden ${canDrag ? 'cursor-move' : ''}`}>
+                <div className="flex items-center gap-2 border-b px-3 py-2">
                   {editingNameId === report.id ? (
                     <div className="flex min-w-0 flex-1 items-center gap-1">
                       <Input
