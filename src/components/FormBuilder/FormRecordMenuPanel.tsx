@@ -22,15 +22,15 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
   const canSetDefault = isOrgAdmin || isProjectAdmin;
   const form = forms.find((item) => item.id === formId)
     || (loadedForm?.id === formId ? loadedForm : undefined);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [shareReport, setShareReport] = useState<FormWorkspaceReport | null>(null);
+  const [localDefaultId, setLocalDefaultId] = useState<string | null>(null);
   const preferredDefaultReportId = localDefaultId || form?.shareSettings?.submissionsDefaultReportId;
   const { savedReports, defaultReport, loading } = useFormWorkspaceReports(
     formId,
     preferredDefaultReportId,
     userProfile?.id,
   );
-  const [savingId, setSavingId] = useState<string | null>(null);
-  const [shareReport, setShareReport] = useState<FormWorkspaceReport | null>(null);
-  const [localDefaultId, setLocalDefaultId] = useState<string | null>(null);
 
   const setDefault = async (reportId: string) => {
     if (!form || !canSetDefault) return;
