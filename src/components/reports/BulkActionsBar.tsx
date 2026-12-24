@@ -29,19 +29,21 @@ export function BulkActionsBar({
 }: BulkActionsBarProps) {
   if (selectedCount === 0) return null;
 
+  const selectionLabel = selectedCount === 1 ? 'Record Selected' : 'Records Selected';
+
   return (
-    <Card className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 shadow-lg border-2">
-      <div className="flex items-center gap-4 p-4">
-        <Badge variant="secondary" className="font-medium">
-          {selectedCount} record{selectedCount > 1 ? 's' : ''} selected
+    <Card className="fixed bottom-[4.75rem] left-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 border-2 shadow-lg">
+      <div className="flex flex-nowrap items-center gap-3 overflow-x-auto px-3 py-2">
+        <Badge variant="secondary" className="h-7 shrink-0 whitespace-nowrap px-2.5 text-xs font-medium leading-none">
+          {selectedCount} {selectionLabel}
         </Badge>
         
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 flex-nowrap items-center gap-2">
           <Button 
             variant="outline" 
             size="sm" 
             onClick={onBulkEdit}
-            className="flex items-center gap-2"
+            className="flex h-8 shrink-0 items-center gap-2 whitespace-nowrap"
           >
             <Edit3 className="icon-md" />
             Bulk Edit
@@ -51,7 +53,7 @@ export function BulkActionsBar({
             variant="outline" 
             size="sm" 
             onClick={onMultiLineEdit}
-            className="flex items-center gap-2"
+            className="flex h-8 shrink-0 items-center gap-2 whitespace-nowrap"
           >
             <Users className="icon-md" />
             Multi-Line Edit
@@ -61,7 +63,7 @@ export function BulkActionsBar({
             variant="outline" 
             size="sm" 
             onClick={onCopyRecords}
-            className="flex items-center gap-2"
+            className="flex h-8 shrink-0 items-center gap-2 whitespace-nowrap"
           >
             <Copy className="icon-md" />
             Copy Record{selectedCount > 1 ? 's' : ''}
@@ -73,7 +75,7 @@ export function BulkActionsBar({
               variant="outline" 
               size="sm" 
               onClick={onRetriggerSelected}
-              className="flex items-center gap-2"
+              className="flex h-8 shrink-0 items-center gap-2 whitespace-nowrap"
             >
               <Play className="icon-md" />
               Run Workflow ({selectedCount})
@@ -85,7 +87,7 @@ export function BulkActionsBar({
               variant="destructive" 
               size="sm" 
               onClick={onBulkDelete}
-              className="flex items-center gap-2"
+              className="flex h-8 shrink-0 items-center gap-2 whitespace-nowrap"
             >
               <Trash2 className="icon-md" />
               Bulk Delete
@@ -96,7 +98,7 @@ export function BulkActionsBar({
             variant="ghost" 
             size="sm" 
             onClick={onClearSelection}
-            className="flex items-center gap-1"
+            className="flex h-8 shrink-0 items-center gap-1 whitespace-nowrap"
           >
             <X className="icon-md" />
             Clear
@@ -106,4 +108,3 @@ export function BulkActionsBar({
     </Card>
   );
 }
-
