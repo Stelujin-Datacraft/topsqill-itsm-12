@@ -17,7 +17,7 @@ export const INSIGHT_GRID_COLS = 12;
 const DEFAULT_CARD_W = 4;
 const DEFAULT_CARD_H = 4;
 const MIN_CARD_W = 1;
-const MIN_CARD_H = 1;
+const MIN_CARD_H = 2;
 
 const RESIZE_HANDLES: Array<'s' | 'w' | 'e' | 'n' | 'sw' | 'nw' | 'se' | 'ne'> = [
   's', 'w', 'e', 'n', 'sw', 'nw', 'se', 'ne',

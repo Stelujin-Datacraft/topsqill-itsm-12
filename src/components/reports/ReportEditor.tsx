@@ -574,7 +574,7 @@ export function ReportEditor({
     w: component.layout.w,
     h: component.layout.h,
     minW: component.type === 'chart' || component.type === 'query-chart' ? 1 : 2,
-    minH: component.type === 'chart' || component.type === 'query-chart' ? 1 : 2
+    minH: 2
   }));
 
   const mediaGridItems = mediaItems.map(media => ({
