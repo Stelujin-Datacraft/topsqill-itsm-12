@@ -16,6 +16,7 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 import { OpenLink } from '@/components/shared/OpenLink';
+import { formOpenPath } from '@/lib/formOpenPath';
 import { grcFoundationSortIndex, GRC_FOUNDATION_REFERENCE_IDS } from '@/lib/grc/foundationCatalog';
 import { REGULATORY_REGISTERS, regulatoryRegisterSortIndex } from '@/lib/regulatory/regulatoryFormAccess';
 export function FormsList() {
@@ -238,11 +239,11 @@ export function FormsList() {
       const editButtonState = getButtonState('forms', 'update', form.id);
       const deleteButtonState = getButtonState('forms', 'delete', form.id);
       const statusBadgeProps = getStatusBadgeProps(form.status);
-      return <Card key={form.id} className="enterprise-card min-w-0 overflow-hidden hover:shadow-md transition-shadow duration-200">
+      return <Card key={form.id} className="enterprise-card min-w-0 cursor-pointer overflow-hidden hover:shadow-md transition-shadow duration-200" onClick={() => navigate(formOpenPath(form.id, !editButtonState.disabled))}>
             <CardHeader className="space-y-3">
               <div className="min-w-0 space-y-2">
                   <CardTitle className="text-lg leading-snug text-foreground">
-                    <OpenLink to={editButtonState.disabled ? `/form/${form.id}` : `/form-builder/${form.id}`} className="break-words">{form.name}</OpenLink>
+                    <OpenLink to={formOpenPath(form.id, !editButtonState.disabled)} className="break-words">{form.name}</OpenLink>
                   </CardTitle>
                   {/*{form.description && <p className="text-sm text-muted-foreground">{form.description}</p>}*/}
                   <div className="flex items-center gap-2">
@@ -254,7 +255,7 @@ export function FormsList() {
 </Badge>
                   </div>
               </div>
-                <div className="flex flex-wrap items-center gap-0.5">
+                <div className="flex flex-wrap items-center gap-0.5" onClick={(event) => event.stopPropagation()}>
                   {/* <Button variant="ghost" size="sm" onClick={() => handleCopyId(form.id)} title="Copy Form ID">
                     <Copy className="h-4 w-4 text-module-relationship" />
                   </Button> */}
@@ -310,14 +311,14 @@ export function FormsList() {
       const editButtonState = getButtonState('forms', 'update', form.id);
       const deleteButtonState = getButtonState('forms', 'delete', form.id);
       const statusBadgeProps = getStatusBadgeProps(form.status);
-      return <Card key={form.id} className="enterprise-card hover:shadow-md transition-shadow duration-200">
+      return <Card key={form.id} className="enterprise-card cursor-pointer hover:shadow-md transition-shadow duration-200" onClick={() => navigate(formOpenPath(form.id, !editButtonState.disabled))}>
             <CardContent className="p-3 sm:p-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-start sm:items-center gap-3 sm:gap-4 flex-1 min-w-0">
                   <FileText className="h-7 w-7 sm:h-8 sm:w-8 text-module-forms shrink-0 mt-0.5 sm:mt-0" />
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base sm:text-lg font-semibold text-foreground truncate">
-                      <OpenLink to={editButtonState.disabled ? `/form/${form.id}` : `/form-builder/${form.id}`}>{form.name}</OpenLink>
+                      <OpenLink to={formOpenPath(form.id, !editButtonState.disabled)}>{form.name}</OpenLink>
                     </h3>
                     {form.description && (
                       <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">{form.description}</p>
@@ -333,7 +334,7 @@ export function FormsList() {
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center flex-wrap sm:flex-nowrap gap-1 -mx-1 sm:mx-0 sm:justify-end shrink-0">
+                <div className="flex items-center flex-wrap sm:flex-nowrap gap-1 -mx-1 sm:mx-0 sm:justify-end shrink-0" onClick={(event) => event.stopPropagation()}>
                   <Button variant="ghost" size="sm" onClick={() => handleCopyForm(form)} disabled={copyingFormId === form.id} title={t('forms.duplicateForm')}>
                     <Files className="h-4 w-4 text-module-knowledge" />
                   </Button>
@@ -439,7 +440,7 @@ export function FormsList() {
                       <div className="space-y-3">
                         <div className="flex items-start justify-between">
                           <h4 className="font-semibold text-foreground line-clamp-2">
-                            <OpenLink to={editButtonState.disabled ? `/form/${form.id}` : `/form-builder/${form.id}`}>{form.name}</OpenLink>
+                            <OpenLink to={formOpenPath(form.id, !editButtonState.disabled)}>{form.name}</OpenLink>
                           </h4>
                           <Badge variant={form.isPublic ? 'default' : 'secondary'} className={`ml-2 shrink-0 ${form.isPublic ? 'bg-cyan-500 hover:bg-cyan-600 text-white border-cyan-400' : 'bg-slate-600 hover:bg-slate-700 text-white border-slate-500'}`}>
                             {form.isPublic ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}

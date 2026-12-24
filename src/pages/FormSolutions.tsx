@@ -18,6 +18,7 @@ import {
 import DashboardLayout from '@/components/DashboardLayout';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { OpenLink } from '@/components/shared/OpenLink';
+import { formOpenPath } from '@/lib/formOpenPath';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -61,7 +62,7 @@ const Solutions = () => {
   const navigate = useNavigate();
   const { currentProject } = useProject();
   const { forms, loading: formsLoading } = useFormsData();
-  const { getVisibleResources, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const { getVisibleResources, getButtonState, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
   const {
     solutions,
     links,
@@ -168,7 +169,7 @@ const Solutions = () => {
     <div className="flex flex-wrap gap-1.5">
       {formsInSolution.slice(0, PREVIEW_FORMS).map((form) => (
         <Badge key={form.id} variant="secondary" className="max-w-[12rem] truncate font-normal">
-          <OpenLink to={`/form-submissions?formId=${form.id}`} className="font-normal">{form.name}</OpenLink>
+          <OpenLink to={formOpenPath(form.id, !getButtonState('forms', 'update', form.id).disabled)} className="font-normal">{form.name}</OpenLink>
         </Badge>
       ))}
       {formsInSolution.length > PREVIEW_FORMS && (
@@ -289,6 +290,7 @@ const Solutions = () => {
         <SolutionsKanban
           columns={kanbanColumns}
           canManage={canManage}
+          canEditForm={(formId) => !getButtonState('forms', 'update', formId).disabled}
           onMove={handleMove}
         />
       );

@@ -23,6 +23,7 @@ import DashboardLayout from '@/components/DashboardLayout';
 import { PageBackButton } from '@/components/PageBackButton';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { OpenLink } from '@/components/shared/OpenLink';
+import { formOpenPath } from '@/lib/formOpenPath';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -71,7 +72,7 @@ const SolutionDetail = () => {
   const navigate = useNavigate();
   const { currentProject } = useProject();
   const { forms, loading: formsLoading } = useFormsData();
-  const { getVisibleResources, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const { getVisibleResources, getButtonState, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
   const {
     solutions,
     formSolutionIds,
@@ -213,13 +214,13 @@ const SolutionDetail = () => {
   const renderGrid = () => (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {solutionForms.map((form) => (
-        <Card key={form.id} className="enterprise-card transition-shadow hover:shadow-md">
+        <Card key={form.id} className="enterprise-card cursor-pointer transition-shadow hover:shadow-md" onClick={() => navigate(formOpenPath(form.id, !getButtonState('forms', 'update', form.id).disabled))}>
           <CardContent className="space-y-3 p-4">
             <div className="flex items-start justify-between gap-2">
               <h3 className="min-w-0 truncate text-base font-semibold">
-                <OpenLink to={`/form-submissions?formId=${form.id}`}>{form.name}</OpenLink>
+                <OpenLink to={formOpenPath(form.id, !getButtonState('forms', 'update', form.id).disabled)}>{form.name}</OpenLink>
               </h3>
-              {formMenu(form)}
+              <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
             </div>
             {form.description && <p className="line-clamp-2 text-sm text-muted-foreground">{form.description}</p>}
             <div className="flex items-center justify-between text-sm text-muted-foreground">
@@ -239,13 +240,13 @@ const SolutionDetail = () => {
   const renderList = () => (
     <div className="space-y-3">
       {solutionForms.map((form) => (
-        <Card key={form.id} className="enterprise-card transition-shadow hover:shadow-md">
+        <Card key={form.id} className="enterprise-card cursor-pointer transition-shadow hover:shadow-md" onClick={() => navigate(formOpenPath(form.id, !getButtonState('forms', 'update', form.id).disabled))}>
           <CardContent className="space-y-3 p-3 sm:p-4">
             <div className="flex items-center gap-3">
               <FileText className="h-7 w-7 shrink-0 text-module-forms" />
               <div className="min-w-0 flex-1">
                 <h3 className="truncate font-semibold">
-                  <OpenLink to={`/form-submissions?formId=${form.id}`}>{form.name}</OpenLink>
+                  <OpenLink to={formOpenPath(form.id, !getButtonState('forms', 'update', form.id).disabled)}>{form.name}</OpenLink>
                 </h3>
                 {form.description && <p className="line-clamp-1 text-sm text-muted-foreground">{form.description}</p>}
               </div>
@@ -254,7 +255,7 @@ const SolutionDetail = () => {
                 {formatDate(form.createdAt)}
               </span>
               {statusBadge(form)}
-              {formMenu(form)}
+              <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
             </div>
             <FormHierarchyBranch branch={branchFor(form.id)} />
           </CardContent>
@@ -278,12 +279,12 @@ const SolutionDetail = () => {
             </div>
             <div className="min-h-[240px] space-y-2 p-2">
               {column.forms.map((form) => (
-                <div key={form.id} className="flex items-center gap-2 rounded-md border bg-card p-2.5 shadow-sm">
+                <div key={form.id} className="flex cursor-pointer items-center gap-2 rounded-md border bg-card p-2.5 shadow-sm" onClick={() => navigate(formOpenPath(form.id, !getButtonState('forms', 'update', form.id).disabled))}>
                   <FileText className="h-4 w-4 shrink-0 text-module-forms" />
-                  <OpenLink to={`/form-submissions?formId=${form.id}`} className="min-w-0 flex-1 truncate text-sm">
+                  <OpenLink to={formOpenPath(form.id, !getButtonState('forms', 'update', form.id).disabled)} className="min-w-0 flex-1 truncate text-sm">
                     {form.name}
                   </OpenLink>
-                  {formMenu(form)}
+                  <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
                 </div>
               ))}
             </div>
