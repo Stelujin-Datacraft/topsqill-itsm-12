@@ -185,6 +185,8 @@ export const DashboardReportCanvas = forwardRef<DashboardReportCanvasHandle, Das
   const layoutDirtyRef = useRef(false);
   const saveChainRef = useRef(Promise.resolve());
   const latestLayoutRef = useRef<DashboardReportBox[] | null>(null);
+  const dragOriginRef = useRef<DashboardReportBox[] | null>(null);
+  const resizeOriginRef = useRef<DashboardReportBox[] | null>(null);
 
   useEffect(() => () => pendingDragCleanupRef.current?.(), []);
 
@@ -451,20 +453,40 @@ export const DashboardReportCanvas = forwardRef<DashboardReportCanvasHandle, Das
         isDraggable={canDrag}
         isResizable={canDrag}
         draggableCancel={DASHBOARD_DRAG_CANCEL_SELECTOR}
-        onDragStart={() => {
+        onDragStart={(layout) => {
           dragMovedRef.current = false;
+          dragOriginRef.current = toLayoutItems(layout);
         }}
         onDrag={() => {
           dragMovedRef.current = true;
         }}
         onDragStop={(layout, oldItem, newItem) => {
-          if (canDrag) void persistLayout(settleDraggedReport(toLayoutItems(layout), newItem.i, oldItem));
+          const origin = dragOriginRef.current || toLayoutItems(layout);
+          const dropped = toLayoutItems(layout).find((item) => item.i === newItem.i) || {
+            i: newItem.i,
+            x: newItem.x,
+            y: newItem.y,
+            w: newItem.w,
+            h: newItem.h,
+          };
+          if (canDrag) void persistLayout(settleDraggedReport(origin, dropped, oldItem));
+          dragOriginRef.current = null;
           window.setTimeout(() => {
             dragMovedRef.current = false;
           }, 0);
         }}
-        onResizeStop={(layout, _oldItem, newItem) => {
-          if (canDrag) void persistLayout(settleResizedReport(toLayoutItems(layout), newItem.i));
+        onResizeStart={(layout) => {
+          resizeOriginRef.current = toLayoutItems(layout);
+        }}
+        onResizeStop={(_layout, _oldItem, newItem) => {
+          const origin = resizeOriginRef.current || [];
+          const next = origin.map((item) =>
+            item.i === newItem.i
+              ? { i: item.i, x: newItem.x, y: newItem.y, w: newItem.w, h: newItem.h }
+              : item,
+          );
+          if (canDrag) void persistLayout(settleResizedReport(next.length ? next : toLayoutItems(_layout), newItem.i));
+          resizeOriginRef.current = null;
         }}
       >
         {reports.map((report) => {

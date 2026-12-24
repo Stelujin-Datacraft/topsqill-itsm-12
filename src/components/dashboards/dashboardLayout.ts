@@ -60,27 +60,28 @@ export function placeReportWithoutOverlap(layout: DashboardReportBox[], reportId
  * The dragged card takes the other card's box, and the other card takes the dragged card's previous box.
  */
 export function settleDraggedReport(
-  layout: DashboardReportBox[],
-  movedId: string,
+  originLayout: DashboardReportBox[],
+  dropped: DashboardReportBox,
   previous: DashboardReportRect,
 ) {
-  const next = cloneLayout(layout).map(clampBox);
-  const moved = next.find((item) => item.i === movedId);
+  const next = cloneLayout(originLayout).map(clampBox);
+  const moved = next.find((item) => item.i === dropped.i);
   if (!moved) return next;
 
+  const dropBox = clampBox({ ...dropped });
   let target: DashboardReportBox | null = null;
   let bestArea = 0;
   for (const other of next) {
-    if (other.i === movedId) continue;
-    const area = overlapArea(moved, other);
+    if (other.i === dropped.i) continue;
+    const area = overlapArea(dropBox, other);
     if (area > bestArea) {
       bestArea = area;
       target = other;
     }
   }
 
-  const movedArea = Math.max(moved.w * moved.h, 1);
-  if (target && bestArea / movedArea >= SWAP_OVERLAP_RATIO) {
+  const dropArea = Math.max(dropBox.w * dropBox.h, 1);
+  if (target && bestArea / dropArea >= SWAP_OVERLAP_RATIO) {
     moved.x = target.x;
     moved.y = target.y;
     moved.w = target.w;
@@ -92,7 +93,11 @@ export function settleDraggedReport(
     return next.map(clampBox);
   }
 
-  return placeReportWithoutOverlap(next, movedId);
+  moved.x = dropBox.x;
+  moved.y = dropBox.y;
+  moved.w = dropBox.w;
+  moved.h = dropBox.h;
+  return placeReportWithoutOverlap(next, dropped.i);
 }
 
 /** Keep the resized card and move covered cards below it. */

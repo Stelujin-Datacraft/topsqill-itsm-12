@@ -15,11 +15,8 @@ const sideBySide = [
 ];
 
 const swapped = settleDraggedReport(
-  [
-    { i: 'a', x: 6, y: 0, w: 6, h: 8 },
-    { i: 'b', x: 6, y: 0, w: 6, h: 8 },
-  ],
-  'a',
+  sideBySide,
+  { i: 'a', x: 6, y: 0, w: 6, h: 8 },
   { x: 0, y: 0, w: 6, h: 8 },
 );
 assert.deepEqual(
@@ -32,11 +29,8 @@ assert.deepEqual(
 );
 
 const droppedBelow = settleDraggedReport(
-  [
-    { i: 'a', x: 0, y: 8, w: 6, h: 8 },
-    { i: 'b', x: 6, y: 0, w: 6, h: 8 },
-  ],
-  'a',
+  sideBySide,
+  { i: 'a', x: 0, y: 8, w: 6, h: 8 },
   { x: 0, y: 0, w: 6, h: 8 },
 );
 assert.equal(droppedBelow.find((item) => item.i === 'a')?.y, 8);
