@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog';
 
 const CARD =
-  'rounded-xl border border-border/60 bg-white px-2 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)] h-full min-h-0 overflow-hidden flex flex-col';
+  'rounded-lg border border-border/60 bg-white px-1.5 py-0.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] h-full min-h-0 overflow-hidden flex flex-col';
 
 interface InsightChartCardProps {
   title: string;
@@ -26,13 +26,13 @@ export function InsightChartCard({ title, description, children }: InsightChartC
       <article className={CARD}>
         <header className="min-w-0 shrink-0 flex items-center gap-1">
           <div className="min-w-0 flex-1">
-            <h3 className="text-[12px] font-semibold truncate leading-tight">{title}</h3>
+            <h3 className="text-[11px] font-semibold truncate leading-none">{title}</h3>
           </div>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="h-6 w-6 shrink-0"
+            className="h-5 w-5 shrink-0"
             title={description ? `Expand chart · ${description}` : 'Expand chart'}
             aria-label={`Expand ${title}`}
             onClick={() => setOpen(true)}

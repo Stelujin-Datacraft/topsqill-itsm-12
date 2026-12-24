@@ -14,9 +14,10 @@ const ResponsiveGridLayout = WidthProvider(Responsive);
 export const INSIGHT_MAX_CARDS = 10;
 export const INSIGHT_MAX_COLS = 4;
 export const INSIGHT_GRID_COLS = 12;
-const DEFAULT_CARD_H = 5;
-const MIN_CARD_W = 2;
-const MIN_CARD_H = 2;
+const DEFAULT_CARD_W = 4;
+const DEFAULT_CARD_H = 4;
+const MIN_CARD_W = 1;
+const MIN_CARD_H = 1;
 
 const RESIZE_HANDLES: Array<'s' | 'w' | 'e' | 'n' | 'sw' | 'nw' | 'se' | 'ne'> = [
   's', 'w', 'e', 'n', 'sw', 'nw', 'se', 'ne',
@@ -58,7 +59,9 @@ function chartDescription(component: ReportComponent | null, reportName: string)
 
 function defaultItemLayout(id: string, index: number, total: number): Layout {
   const perRow = Math.min(Math.max(total, 1), INSIGHT_MAX_COLS);
-  const w = Math.max(MIN_CARD_W, Math.floor(INSIGHT_GRID_COLS / perRow));
+  const w = total === 1
+    ? DEFAULT_CARD_W
+    : Math.max(MIN_CARD_W, Math.floor(INSIGHT_GRID_COLS / perRow));
   const col = index % perRow;
   const row = Math.floor(index / perRow);
   return {

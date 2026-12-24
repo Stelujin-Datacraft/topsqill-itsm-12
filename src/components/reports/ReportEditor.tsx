@@ -573,8 +573,8 @@ export function ReportEditor({
     y: component.layout.y,
     w: component.layout.w,
     h: component.layout.h,
-    minW: 2,
-    minH: 2
+    minW: component.type === 'chart' || component.type === 'query-chart' ? 1 : 2,
+    minH: component.type === 'chart' || component.type === 'query-chart' ? 1 : 2
   }));
 
   const mediaGridItems = mediaItems.map(media => ({
@@ -779,7 +779,7 @@ export function ReportEditor({
             {/* Render report components */}
             {components.map(component => <div key={component.id} className="relative group">
                 <Card className={`h-full overflow-hidden transition-all ${!isDragEnabled ? 'cursor-pointer' : 'cursor-move'} ${selectedComponent?.id === component.id ? 'ring-2 ring-primary shadow-lg' : !isDragEnabled ? 'hover:shadow-md hover:ring-1 hover:ring-muted-foreground/20' : ''}`} onClick={e => handleComponentClick(component, e)}>
-                  <CardContent className="p-4 h-full relative">
+                  <CardContent className={`${component.type === 'chart' || component.type === 'query-chart' ? 'p-1' : 'p-4'} h-full relative`}>
                     {renderComponent(component)}
                   </CardContent>
                 </Card>
