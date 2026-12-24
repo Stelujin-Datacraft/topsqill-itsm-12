@@ -2,11 +2,11 @@ import type { ReactElement } from 'react';
 import { Legend } from 'recharts';
 
 /** Room for the axis title above the plot, tick labels, and a balanced inset. */
-export const cartesianChartMargin = { top: 28, right: 16, left: 8, bottom: 12 };
+export const cartesianChartMargin = { top: 32, right: 16, left: 8, bottom: 28 };
 
 export const numericYAxisWidth = 52;
 export const textYAxisWidth = 88;
-export const categoryXAxisHeight = 64;
+export const categoryXAxisHeight = 72;
 export const chartLegendHeight = 32;
 
 type AxisLabelProps = {
@@ -30,7 +30,7 @@ export function yAxisTitle(value: string) {
       return (
         <text
           x={axisX - 8}
-          y={Math.max(12, axisY - 8)}
+          y={Math.max(14, axisY - 12)}
           textAnchor="end"
           fill="hsl(var(--foreground))"
           fontSize={12}
