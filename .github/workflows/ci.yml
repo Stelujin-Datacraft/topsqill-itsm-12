@@ -103,6 +103,10 @@ jobs:
         run: |
           npx tsx --tsconfig tsconfig.app.json src/lib/solutions/solutionBoard.test.ts
           npx tsx --tsconfig tsconfig.app.json src/lib/solutions/objectHierarchy.test.ts
+          npx tsx --tsconfig tsconfig.app.json src/lib/formOpenPath.test.ts
+          npx tsx --tsconfig tsconfig.app.json src/components/reports/chartFitOverflow.test.ts
+          npx tsx --tsconfig tsconfig.app.json src/components/reports/chartAxis.test.ts
+          npx tsx --tsconfig tsconfig.app.json src/components/dashboards/dashboardDrag.test.ts
 
       - name: Package format (package-spec) and backend copy in sync
         run: |

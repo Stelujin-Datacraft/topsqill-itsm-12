@@ -1,14 +1,33 @@
-import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { useMemo } from 'react';
+import { Responsive, WidthProvider, type Layout } from 'react-grid-layout';
 import { ChartPreview } from '@/components/reports/ChartPreview';
 import { MetricCard } from '@/components/reports/MetricCard';
 import { QueryChartComponent } from '@/components/reports/QueryChartComponent';
 import { InsightChartCard } from '@/components/submissions/InsightChartCard';
-import { useReports } from '@/hooks/useReports';
-import { withFormRecordsConfig } from '@/lib/formDefaultReport';
 import type { ReportComponent } from '@/types/reports';
 import type { FormWorkspaceReport } from '@/hooks/useFormWorkspaceReports';
+import 'react-grid-layout/css/styles.css';
+import 'react-resizable/css/styles.css';
+
+const ResponsiveGridLayout = WidthProvider(Responsive);
+
+export const INSIGHT_MAX_CARDS = 10;
+export const INSIGHT_MAX_COLS = 4;
+export const INSIGHT_GRID_COLS = 12;
+const DEFAULT_CARD_W = 4;
+const DEFAULT_CARD_H = 4;
+const MIN_CARD_W = 1;
+const MIN_CARD_H = 2;
+
+const RESIZE_HANDLES: Array<'s' | 'w' | 'e' | 'n' | 'sw' | 'nw' | 'se' | 'ne'> = [
+  's', 'w', 'e', 'n', 'sw', 'nw', 'se', 'ne',
+];
+
+const CHART_TYPES = new Set(['chart', 'query-chart', 'metric-card']);
+const TABLE_TYPES = new Set(['table', 'dynamic-table', 'form-submissions']);
+
+export type InsightCardLayout = { x: number; y: number; w: number; h: number };
+export type InsightLayoutMap = Record<string, InsightCardLayout>;
 
 interface FormWorkspaceChartsProps {
   reports: FormWorkspaceReport[];
@@ -17,38 +36,18 @@ interface FormWorkspaceChartsProps {
   defaultReportId?: string;
   componentsByReport: Record<string, ReportComponent[]>;
   formName?: string;
-  /** Render chart cards only — parent places them in the two-row insights band. */
+  layouts?: InsightLayoutMap;
+  onLayoutsChange?: (layouts: InsightLayoutMap) => void;
   embed?: boolean;
-  canRename?: boolean;
-  formId?: string;
-  tableConfig?: Record<string, unknown>;
-  onCreatedReport?: (reportId: string, sourceReportId: string) => void;
 }
 
-const MAX_METRICS = 5;
-export const INSIGHT_BUILTIN_CARDS = 3;
-export const INSIGHT_MAX_CARDS = 10;
-export const INSIGHT_MAX_COLS = 5;
-export const INSIGHT_MAX_ROWS = 2;
-export const INSIGHT_ROW_HEIGHT = 76;
-export const INSIGHT_ROW_GAP = 4;
-export const INSIGHT_MAX_EXTRA_CHARTS = INSIGHT_MAX_CARDS - INSIGHT_BUILTIN_CARDS;
+type WorkspaceVisualArgs = Pick<
+  FormWorkspaceChartsProps,
+  'reports' | 'linkedReports' | 'selectedIds' | 'defaultReportId' | 'componentsByReport'
+>;
 
-const MAX_CHARTS = INSIGHT_MAX_EXTRA_CHARTS;
-
-function isGenericChartTitle(title: string | undefined) {
-  const raw = title?.trim() || '';
-  return !raw || /^new chart$/i.test(raw);
-}
-
-function chartTitle(component: ReportComponent, reportName: string, siblingIndex: number, siblingCount: number) {
-  const config = component.config as { title?: string; description?: string };
-  if (!isGenericChartTitle(config?.title)) return config.title!.trim();
-  if (siblingCount <= 1) return reportName;
-  return `${reportName} (${siblingIndex + 1})`;
-}
-
-function chartDescription(component: ReportComponent, reportName: string) {
+function chartDescription(component: ReportComponent | null, reportName: string) {
+  if (!component) return reportName;
   const config = component.config as { description?: string; chartType?: string };
   if (config?.description?.trim()) return config.description;
   if (config?.chartType) {
@@ -58,225 +57,180 @@ function chartDescription(component: ReportComponent, reportName: string) {
   return reportName;
 }
 
-function chartGridClass(count: number) {
-  if (count <= 1) return 'grid grid-cols-1 gap-2';
-  if (count === 2) return 'grid grid-cols-1 lg:grid-cols-2 gap-2';
-  return 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2';
+function defaultItemLayout(id: string, index: number, total: number): Layout {
+  const perRow = Math.min(Math.max(total, 1), INSIGHT_MAX_COLS);
+  const w = total === 1
+    ? DEFAULT_CARD_W
+    : Math.max(MIN_CARD_W, Math.floor(INSIGHT_GRID_COLS / perRow));
+  const col = index % perRow;
+  const row = Math.floor(index / perRow);
+  return {
+    i: id,
+    x: col * w,
+    y: row * DEFAULT_CARD_H,
+    w,
+    h: DEFAULT_CARD_H,
+    minW: MIN_CARD_W,
+    minH: MIN_CARD_H,
+  };
 }
 
-type WorkspaceVisualArgs = Pick<
-  FormWorkspaceChartsProps,
-  'reports' | 'linkedReports' | 'selectedIds' | 'defaultReportId' | 'componentsByReport'
->;
+function isChartLike(component: ReportComponent) {
+  if (CHART_TYPES.has(component.type)) return true;
+  const config = component.config as { chartType?: string };
+  return Boolean(config?.chartType);
+}
+
+function pickVisual(components: ReportComponent[]): ReportComponent | null {
+  if (!components.length) return null;
+  return (
+    components.find((component) => component.type === 'chart')
+    || components.find((component) => component.type === 'query-chart')
+    || components.find((component) => component.type === 'metric-card')
+    || components.find(isChartLike)
+    || components.find((component) => TABLE_TYPES.has(component.type))
+    || components[0]
+    || null
+  );
+}
 
 export function getWorkspaceCharts(args: WorkspaceVisualArgs) {
-  const fallbackIds = (args.linkedReports && args.linkedReports.length > 0 ? args.linkedReports : []).map((report) => report.id);
-  const displayIds = Array.from(new Set([
-    ...(args.defaultReportId ? [args.defaultReportId] : []),
-    ...(args.selectedIds.length > 0 ? args.selectedIds : fallbackIds),
-  ]));
-  const selected = args.reports.filter((report) => displayIds.includes(report.id));
-  const visuals = selected.flatMap((report) =>
-    (args.componentsByReport[report.id] || [])
-      .filter((component) => ['chart', 'metric-card', 'query-chart'].includes(component.type))
-      .map((component) => ({ report, component })),
-  );
+  const selectedById = new Map(args.reports.map((report) => [report.id, report]));
+  const ordered = Array.from(new Set(args.selectedIds))
+    .map((id) => selectedById.get(id))
+    .filter((report): report is FormWorkspaceReport => Boolean(report))
+    .slice(0, INSIGHT_MAX_CARDS);
 
+  const cards = ordered.map((report) => ({
+    report,
+    component: pickVisual(args.componentsByReport[report.id] || []),
+  }));
+
+  const visuals = cards.filter((item) => item.component && isChartLike(item.component));
   return {
-    metrics: visuals.filter((item) => item.component.type === 'metric-card').slice(0, MAX_METRICS),
-    charts: visuals.filter((item) => item.component.type !== 'metric-card').slice(0, MAX_CHARTS),
+    metrics: visuals.filter((item) => item.component?.type === 'metric-card'),
+    charts: visuals.filter((item) => item.component?.type !== 'metric-card'),
+    cards,
   };
 }
 
-function ChartCards({
-  charts,
-  canRename,
-  defaultReportId,
-  formId,
-  tableConfig,
-  onCreatedReport,
-}: {
-  charts: ReturnType<typeof getWorkspaceCharts>['charts'];
-  canRename?: boolean;
-  defaultReportId?: string;
-  formId?: string;
-  tableConfig?: Record<string, unknown>;
-  onCreatedReport?: (reportId: string, sourceReportId: string) => void;
-}) {
-  const { createReport, saveReportComponent, placeReportOnDefaultDashboard } = useReports();
-  const queryClient = useQueryClient();
-  const [titleOverrides, setTitleOverrides] = useState<Record<string, string>>({});
+function toLayoutMap(layout: Layout[]): InsightLayoutMap {
+  const next: InsightLayoutMap = {};
+  for (const item of layout) {
+    next[item.i] = { x: item.x, y: item.y, w: item.w, h: item.h };
+  }
+  return next;
+}
 
-  const saveChartAsReport = async (
-    report: FormWorkspaceReport,
-    component: ReportComponent,
-    next: string,
-  ) => {
-    const title = next.trim();
-    if (!title) return;
-    const fromDefault = report.id === defaultReportId;
-    if (!fromDefault) {
-      setTitleOverrides((current) => ({ ...current, [component.id]: title }));
-    }
-    try {
-      const created = await createReport({
-        name: title,
-        description: `Chart saved from ${report.name}`,
-      });
-      if (!created?.id) throw new Error('Report was not created');
-      await saveReportComponent({
-        report_id: created.id,
-        type: component.type,
-        config: { ...(component.config as object), title } as ReportComponent['config'],
-        layout: component.layout || { x: 0, y: 0, w: 6, h: 4 },
-      });
-      if (formId) {
-        await saveReportComponent({
-          report_id: created.id,
-          type: 'table',
-          config: withFormRecordsConfig(
-            { ...(tableConfig || {}), title, formId },
-            formId,
-            false,
-          ) as ReportComponent['config'],
-          layout: { x: 0, y: 4, w: 12, h: 8 },
-        });
-      }
-      try {
-        await placeReportOnDefaultDashboard(created.id);
-      } catch (attachError) {
-        console.error('Could not attach report to dashboard', attachError);
-      }
-      await queryClient.invalidateQueries({ queryKey: ['form-workspace-reports'] });
-      await queryClient.refetchQueries({ queryKey: ['form-workspace-reports'] });
-      onCreatedReport?.(created.id, report.id);
-      toast.success(fromDefault
-        ? 'Saved as a new report. The default was not changed.'
-        : 'Saved as a new report.');
-      if (!fromDefault) {
-        setTitleOverrides((current) => {
-          const copy = { ...current };
-          delete copy[component.id];
-          return copy;
-        });
-      }
-    } catch (error) {
-      setTitleOverrides((current) => {
-        const copy = { ...current };
-        delete copy[component.id];
-        return copy;
-      });
-      toast.error(error instanceof Error ? error.message : 'Could not save as a new report');
-      throw error;
-    }
-  };
+const FIT =
+  'insight-chart-fit h-full w-full min-h-0 min-w-0 overflow-hidden [&_.recharts-wrapper]:!h-full [&_.recharts-wrapper]:!w-full [&_.recharts-responsive-container]:!h-full [&_.recharts-responsive-container]:!w-full [&_.recharts-surface]:overflow-visible';
+
+function ChartBody({
+  component,
+  title,
+}: {
+  component: ReportComponent | null;
+  title: string;
+}) {
+  if (!component) {
+    return (
+      <div className="h-full min-h-0 flex items-center justify-center px-3 text-center">
+        <p className="text-[11px] text-muted-foreground leading-snug">No chart on this report yet.</p>
+      </div>
+    );
+  }
+
+  if (component.type === 'metric-card') {
+    return (
+      <div className={FIT}>
+        <MetricCard config={component.config as any} variant="kpi" />
+      </div>
+    );
+  }
+
+  if (component.type === 'query-chart') {
+    return (
+      <div className={FIT}>
+        <QueryChartComponent config={component.config as any} embed />
+      </div>
+    );
+  }
+
+  if (isChartLike(component)) {
+    return (
+      <div className={FIT}>
+        <ChartPreview config={{ ...(component.config as any), title }} hideControls />
+      </div>
+    );
+  }
 
   return (
-    <>
-      {charts.map(({ report, component }) => {
-        const siblings = charts.filter((item) => item.report.id === report.id);
-        const siblingIndex = siblings.findIndex((item) => item.component.id === component.id);
-        const resolved = titleOverrides[component.id]
-          || chartTitle(component, report.name, siblingIndex, siblings.length);
-        return (
-          <InsightChartCard
-            key={component.id}
-            title={resolved}
-            description={chartDescription(component, report.name)}
-            onRename={canRename ? (next) => saveChartAsReport(report, component, next) : undefined}
-          >
-            {() => (
-              <div className="h-full min-h-0 cursor-pointer">
-                {component.type === 'query-chart' ? (
-                  <QueryChartComponent config={component.config as any} embed />
-                ) : (
-                  <ChartPreview config={{ ...(component.config as any), title: resolved }} hideControls />
-                )}
-              </div>
-            )}
-          </InsightChartCard>
-        );
-      })}
-    </>
+    <div className="h-full min-h-0 flex items-center justify-center px-3 text-center">
+      <p className="text-[11px] text-muted-foreground leading-snug">
+        This report is a records table. Open it from Record Menu for the full grid.
+      </p>
+    </div>
   );
 }
 
 export function FormWorkspaceCharts({
   reports,
-  linkedReports,
   selectedIds,
-  defaultReportId,
   componentsByReport,
-  embed,
-  canRename,
-  formId,
-  tableConfig,
-  onCreatedReport,
+  layouts,
+  onLayoutsChange,
 }: FormWorkspaceChartsProps) {
-  const { metrics, charts } = getWorkspaceCharts({
+  const { cards } = getWorkspaceCharts({
     reports,
-    linkedReports,
     selectedIds,
-    defaultReportId,
     componentsByReport,
   });
 
-  if (embed) {
-    if (charts.length === 0) return null;
-    return (
-      <ChartCards
-        charts={charts}
-        canRename={canRename}
-        defaultReportId={defaultReportId}
-        formId={formId}
-        tableConfig={tableConfig}
-        onCreatedReport={onCreatedReport}
-      />
-    );
-  }
+  const gridLayout = useMemo<Layout[]>(() => {
+    return cards.map(({ report }, index) => {
+      const saved = layouts?.[report.id];
+      if (saved) {
+        return {
+          i: report.id,
+          x: saved.x,
+          y: saved.y,
+          w: Math.max(saved.w, MIN_CARD_W),
+          h: Math.max(saved.h, MIN_CARD_H),
+          minW: MIN_CARD_W,
+          minH: MIN_CARD_H,
+        };
+      }
+      return defaultItemLayout(report.id, index, cards.length);
+    });
+  }, [cards, layouts]);
 
-  if (metrics.length === 0 && charts.length === 0) return null;
+  if (cards.length === 0) return null;
 
   return (
-    <section className="space-y-2">
-      <div className="flex items-end justify-between gap-3 px-0.5">
-        <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold tracking-tight text-foreground truncate">
-            Saved report charts
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {selectedIds.length > 0
-              ? 'Charts from the reports pinned on this form, including the default'
-              : 'Charts from this form’s default and linked reports — pick Reports to curate'}
-          </p>
+    <ResponsiveGridLayout
+      className="layout submissions-chart-band"
+      layouts={{ lg: gridLayout, md: gridLayout, sm: gridLayout, xs: gridLayout }}
+      breakpoints={{ lg: 1100, md: 800, sm: 500, xs: 0 }}
+      cols={{ lg: INSIGHT_GRID_COLS, md: INSIGHT_GRID_COLS, sm: 6, xs: 2 }}
+      rowHeight={28}
+      margin={[6, 6]}
+      containerPadding={[4, 4]}
+      isDraggable
+      isResizable
+      isBounded
+      resizeHandles={RESIZE_HANDLES}
+      compactType="vertical"
+      draggableCancel="button, input, select, textarea, a, [role='button'], .recharts-wrapper"
+      onResizeStop={(layout) => onLayoutsChange?.(toLayoutMap(layout))}
+      onDragStop={(layout) => onLayoutsChange?.(toLayoutMap(layout))}
+    >
+      {cards.map(({ report, component }) => (
+        <div key={report.id} className="h-full min-h-0">
+          <InsightChartCard title={report.name} description={chartDescription(component, report.name)}>
+            {() => <ChartBody component={component} title={report.name} />}
+          </InsightChartCard>
         </div>
-      </div>
-
-      {metrics.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2">
-          {metrics.map(({ component }, index) => (
-            <MetricCard
-              key={component.id}
-              config={component.config as any}
-              variant="kpi"
-              kpiTone={index}
-            />
-          ))}
-        </div>
-      )}
-
-      {charts.length > 0 && (
-        <div className={chartGridClass(charts.length)}>
-          <ChartCards
-            charts={charts}
-            canRename={canRename}
-            defaultReportId={defaultReportId}
-            formId={formId}
-            tableConfig={tableConfig}
-            onCreatedReport={onCreatedReport}
-          />
-        </div>
-      )}
-    </section>
+      ))}
+    </ResponsiveGridLayout>
   );
 }

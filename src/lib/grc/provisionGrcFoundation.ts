@@ -38,15 +38,18 @@ export async function provisionGrcFoundationIfMissing(
   const createdReferenceIds: string[] = [];
   const forms: ProvisionFoundationResult['forms'] = [];
 
-  for (const spec of GRC_FOUNDATION_FORMS) {
+  const ensured = await Promise.all(GRC_FOUNDATION_FORMS.map(async (spec) => {
     let form = await findForm(client, input.projectId, spec.referenceId);
     if (form) {
       await ensureRegulatoryFormFillAccess(client, form.id, form.permissions);
-    } else {
-      form = await insertForm(client, input, spec);
-      createdReferenceIds.push(spec.referenceId);
+      return { form, created: false, referenceId: spec.referenceId };
     }
-    forms.push(form);
+    form = await insertForm(client, input, spec);
+    return { form, created: true, referenceId: spec.referenceId };
+  }));
+  for (const item of ensured) {
+    forms.push(item.form);
+    if (item.created) createdReferenceIds.push(item.referenceId);
   }
 
   const formsByReference = new Map<string, { id: string } & Record<string, unknown>>();
@@ -56,18 +59,34 @@ export async function provisionGrcFoundationIfMissing(
   const requirement = await findForm(client, input.projectId, 'grc.requirement-register');
   if (requirement) formsByReference.set('grc.requirement-register', requirement);
 
-  for (const link of GRC_CROSS_LINKS) {
+  const fieldCache = new Map<string, Promise<Array<Record<string, any>>>>();
+  const cachedFields = (formId: string) => {
+    const existing = fieldCache.get(formId);
+    if (existing) return existing;
+    const pending = fieldsForForm(client, formId);
+    fieldCache.set(formId, pending);
+    return pending;
+  };
+  const knownFormIds = [...formsByReference.values()].map((form) => String(form.id));
+  if (knownFormIds.length > 0) {
+    const batched = fieldsForForms(client, knownFormIds);
+    for (const formId of knownFormIds) {
+      fieldCache.set(formId, batched.then((rows) => rows.filter((row) => String(row.form_id) === formId)));
+    }
+  }
+
+  await Promise.all(GRC_CROSS_LINKS.map(async (link) => {
     const source = formsByReference.get(link.sourceReferenceId);
     const target = formsByReference.get(link.targetReferenceId);
-    if (!source || !target) continue;
-    const displayColumns = await displayColumnIds(client, target.id, link.displayKeys);
-    if (displayColumns.length !== link.displayKeys.length) continue;
-    await repairCrossReference(client, source.id, link, {
+    if (!source || !target) return;
+    const displayColumns = await displayColumnIds(cachedFields, target.id, link.displayKeys);
+    if (displayColumns.length !== link.displayKeys.length) return;
+    await repairCrossReference(cachedFields, client, source.id, link, {
       targetFormId: target.id,
       targetFormName: link.targetFormName,
       displayColumns,
-    });
-  }
+    }, () => fieldCache.delete(source.id));
+  }));
   await wireGrcCalculations(client, formsByReference);
 
   return { createdReferenceIds, forms };
@@ -85,14 +104,26 @@ async function findForm(client: DbClient, projectId: string, referenceId: string
   return (row || null) as ({ id: string; reference_id?: string; permissions?: unknown } & Record<string, unknown>) | null;
 }
 
+const FOUNDATION_FIELD_COLUMNS = 'id, form_id, label, field_type, custom_config, tooltip, field_order';
+
 async function fieldsForForm(client: DbClient, formId: string) {
-  const { data, error } = await client.from('form_fields').select('*').eq('form_id', formId);
+  const { data, error } = await client.from('form_fields').select(FOUNDATION_FIELD_COLUMNS).eq('form_id', formId);
   if (error) throw new Error(error.message || 'Failed to load form fields');
   return (data || []) as Array<Record<string, any>>;
 }
 
-async function displayColumnIds(client: DbClient, formId: string, keys: readonly string[]) {
-  const fields = await fieldsForForm(client, formId);
+async function fieldsForForms(client: DbClient, formIds: string[]) {
+  const { data, error } = await client.from('form_fields').select(FOUNDATION_FIELD_COLUMNS).in('form_id', formIds);
+  if (error) throw new Error(error.message || 'Failed to load form fields');
+  return (data || []) as Array<Record<string, any>>;
+}
+
+async function displayColumnIds(
+  loadFields: (formId: string) => Promise<Array<Record<string, any>>>,
+  formId: string,
+  keys: readonly string[],
+) {
+  const fields = await loadFields(formId);
   return keys.flatMap((key) => {
     const match = fields.find((field) => parseConfig(field.custom_config).libraryKey === key);
     return match?.id ? [String(match.id)] : [];
@@ -153,12 +184,14 @@ async function insertForm(
 }
 
 async function repairCrossReference(
+  loadFields: (formId: string) => Promise<Array<Record<string, any>>>,
   client: DbClient,
   formId: string,
   link: FoundationCrossLink,
   target: { targetFormId: string; targetFormName: string; displayColumns: string[] },
+  onUpdated: () => void,
 ) {
-  const fields = await fieldsForForm(client, formId);
+  const fields = await loadFields(formId);
   const field = fields.find((row) => parseConfig(row.custom_config).libraryKey === link.libraryKey);
   if (!field) return;
   const config = parseConfig(field.custom_config);
@@ -184,6 +217,7 @@ async function repairCrossReference(
     }),
   }).eq('id', field.id);
   if (error) throw new Error(error.message || 'Failed to configure cross-reference');
+  onUpdated();
 }
 
 function parseConfig(raw: unknown): Record<string, any> {

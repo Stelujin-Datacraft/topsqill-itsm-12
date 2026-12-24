@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { backend as supabase } from '@/services/api';
-import { Loader2, ExternalLink, Link2, Plus, Minus, Download } from 'lucide-react';
+import { Loader2, Link2, Plus, Minus, Download } from 'lucide-react';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useNavigate } from 'react-router-dom';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { exportCrossRefHierarchyToExcel } from '@/utils/crossRefExcelExport';
 import { useToast } from '@/hooks/use-toast';
 
@@ -44,7 +44,6 @@ export function CrossReferenceInlineExpand({
   const allowedFields = (tableDisplayFields && tableDisplayFields.length > 0)
     ? tableDisplayFields
     : null; // null means show all available fields
-  const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
@@ -221,12 +220,9 @@ export function CrossReferenceInlineExpand({
                        </td>
                      )}
                      <td className="px-3 py-2 whitespace-nowrap sticky left-0 bg-inherit">
-                       <div className="flex items-center gap-1.5">
+                       <OpenLink to={`/submission/${rec.id}`} className="font-mono text-sm">
                          <SubmissionRefDisplay submissionRefId={rec.submissionRefId} submissionId={rec.id} formName={targetFormName || undefined} variant="compact" />
-                         <Button variant="ghost" size="sm" className="h-5 px-1 text-xs" onClick={() => navigate(`/submission/${rec.id}`)}>
-                           <ExternalLink className="icon-xs text-info" />
-                         </Button>
-                       </div>
+                       </OpenLink>
                      </td>
                      {allFields.map((f) => {
                        const recField = rec.fields.find((rf) => rf.id === f.id);
@@ -276,7 +272,6 @@ const DEPTH_STYLES = [
 
 function MultiRecordTable({ linkedRecords, formId, formName, depth = 0 }: { linkedRecords: any[]; formId: string; formName: string; depth?: number }) {
   const ds = DEPTH_STYLES[depth % DEPTH_STYLES.length];
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [formFields, setFormFields] = useState<{ id: string; label: string; fieldType: string; options?: any }[]>([]);
   const [crossRefColumns, setCrossRefColumns] = useState<{ fieldId: string; label: string; targetFormId: string; targetFormName: string }[]>([]);
@@ -393,12 +388,9 @@ function MultiRecordTable({ linkedRecords, formId, formName, depth = 0 }: { link
                       </td>
                     )}
                     <td className="px-3 py-1.5 whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
+                      <OpenLink to={`/submission/${rec.id}`} className="font-mono text-sm">
                         <SubmissionRefDisplay submissionRefId={rec.submission_ref_id || rec.id?.slice(0, 8)} submissionId={rec.id} formName={formName} variant="compact" />
-                        <Button variant="ghost" size="sm" className="h-5 px-1 text-xs" onClick={() => navigate(`/submission/${rec.id}`)}>
-                          <ExternalLink className="icon-xs text-info" />
-                        </Button>
-                      </div>
+                      </OpenLink>
                     </td>
                     {formFields.map((f) => {
                       const val = submissionData[f.id];

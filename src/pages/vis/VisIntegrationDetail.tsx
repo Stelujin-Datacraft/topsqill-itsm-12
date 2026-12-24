@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { visApi, LANGUAGES } from '@/lib/vis/api';
 import { Button } from '@/components/ui/button';
 import { PageBackButton } from '@/components/PageBackButton';
+import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -723,35 +724,27 @@ export default function VisIntegrationDetail() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-16 text-muted-foreground gap-2">
-        <Loader2 className="h-5 w-5 animate-spin" /> Loading design…
-      </div>
+      <DashboardLayout title="Integration">
+        <div className="flex items-center justify-center p-16 text-muted-foreground gap-2">
+          <Loader2 className="h-5 w-5 animate-spin" /> Loading design…
+        </div>
+      </DashboardLayout>
     );
   }
 
   if (error || !integration) {
     return (
-      <div className="p-8">
+      <DashboardLayout title="Integration" back={<PageBackButton to="/vis">Back to Integration Studio</PageBackButton>}>
         <p className="text-destructive">{error || 'Not found'}</p>
-        <Button asChild variant="outline" className="mt-4">
-          <Link to="/vis">Back</Link>
-        </Button>
-      </div>
+      </DashboardLayout>
     );
   }
 
   return (
-    <div className="w-full min-h-full overflow-y-auto">
-      <div className="w-full max-w-[1400px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 space-y-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{integration.name}</h1>
-          <div className="flex flex-wrap gap-2 mt-2">
-            <Badge variant="outline">{integration.status}</Badge>
-            {design?.language && <Badge variant="secondary">{design.language}</Badge>}
-            {integration.__clientMode && <Badge variant="outline">Local studio</Badge>}
-          </div>
-        </div>
+    <DashboardLayout
+      title={integration.name}
+      back={<PageBackButton to="/vis/integrations">Back to integrations</PageBackButton>}
+      actions={(
         <div className="flex flex-wrap gap-2 shrink-0">
           <Button
             variant="ghost"
@@ -772,8 +765,13 @@ export default function VisIntegrationDetail() {
           >
             Next <ArrowRight className="h-4 w-4 ml-1" />
           </Button>
-          <PageBackButton to="/vis/integrations">Back to Integrations</PageBackButton>
         </div>
+      )}
+    >
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Badge variant="outline">{integration.status}</Badge>
+        {design?.language && <Badge variant="secondary">{design.language}</Badge>}
+        {integration.__clientMode && <Badge variant="outline">Local studio</Badge>}
       </div>
 
       <div className="flex flex-wrap gap-1.5 overflow-x-auto pb-1">
@@ -1564,7 +1562,6 @@ export default function VisIntegrationDetail() {
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> Working…
         </p>
       )}
-      </div>
-    </div>
+    </DashboardLayout>
   );
 }

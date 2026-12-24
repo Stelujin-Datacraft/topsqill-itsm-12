@@ -4,7 +4,9 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { backend as supabase } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
-import { Search, Clock, History } from 'lucide-react';
+import { Clock, History } from 'lucide-react';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { format, formatDistanceToNow } from 'date-fns';
 
 interface HistoryEntry {
@@ -82,9 +84,8 @@ export function AssetHistoryView() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="relative mb-4">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search history..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+          <div className="mb-4">
+            <PageToolbar right={<PageSearch value={search} onChange={setSearch} placeholder="Search history" />} />
           </div>
 
           {loading ? (

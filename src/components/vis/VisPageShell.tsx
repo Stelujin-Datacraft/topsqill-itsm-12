@@ -2,35 +2,48 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { PageBackButton } from '@/components/PageBackButton';
+import DashboardLayout from '@/components/DashboardLayout';
 
 /**
- * Shared Integration Studio page chrome — full-width content area aligned
- * with the rest of the app shell (no narrow centered column).
+ * Shared Integration Studio page chrome. Uses the same page header as the rest of the app.
  */
 export function VisPageShell({
   children,
   className,
+  title = 'Integration Studio',
+  description,
+  actions,
+  backTo,
+  backLabel = 'Back',
 }: {
   children: ReactNode;
   className?: string;
+  title?: string;
+  description?: string;
+  actions?: ReactNode;
+  backTo?: string;
+  backLabel?: string;
 }) {
+  const resolvedBackLabel = backLabel.startsWith('Back')
+    ? backLabel
+    : `Back to ${backLabel}`;
+
   return (
-    <div className={cn('w-full min-h-full overflow-y-auto', className)}>
-      <div className="w-full max-w-[1400px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 space-y-5">
+    <DashboardLayout
+      title={title}
+      description={description}
+      actions={actions}
+      back={backTo ? <PageBackButton to={backTo}>{resolvedBackLabel}</PageBackButton> : undefined}
+    >
+      <div className={cn('space-y-5', className)}>
         {children}
       </div>
-    </div>
+    </DashboardLayout>
   );
 }
 
-export function VisPageHeader({
-  eyebrow = 'Integration Studio',
-  title,
-  description,
-  backTo,
-  backLabel = 'Back',
-  actions,
-}: {
+/** Kept so existing pages compile; the shared layout now owns the title and actions. */
+export function VisPageHeader(_props: {
   eyebrow?: string;
   title: string;
   description?: string;
@@ -38,37 +51,7 @@ export function VisPageHeader({
   backLabel?: string;
   actions?: ReactNode;
 }) {
-  const resolvedBackLabel = backLabel.startsWith('Back')
-    ? backLabel
-    : `Back to ${backLabel}`;
-
-  return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 space-y-1.5">
-        {eyebrow && (
-          <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-foreground">
-          {title}
-        </h1>
-        {description && (
-          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-            {description}
-          </p>
-        )}
-      </div>
-      {(actions || backTo) && (
-        <div className="flex flex-wrap items-center gap-2 shrink-0 sm:pt-1">
-          {actions}
-          {backTo && (
-            <PageBackButton to={backTo}>{resolvedBackLabel}</PageBackButton>
-          )}
-        </div>
-      )}
-    </div>
-  );
+  return null;
 }
 
 export function VisSubnav({
@@ -76,17 +59,15 @@ export function VisSubnav({
 }: {
   active: 'dashboard' | 'integrations' | 'connections' | 'executions' | 'enterprise';
 }) {
-  // Enterprise admin stays at /vis/enterprise but is not in the main Studio path —
-  // it confuses external third-party testing (OIDC, HA, self-healing, etc.).
   const items = [
-    { id: 'dashboard' as const, label: 'Dashboard', to: '/vis' },
+    { id: 'dashboard' as const, label: 'Overview', to: '/vis' },
     { id: 'integrations' as const, label: 'Integrations', to: '/vis/integrations' },
     { id: 'connections' as const, label: 'Connections', to: '/vis/connections' },
     { id: 'executions' as const, label: 'Executions', to: '/vis/executions' },
   ];
 
   return (
-    <nav className="flex flex-wrap gap-1 border-b border-border/60 -mx-1 px-1 pb-px">
+    <nav className="inline-flex min-h-10 max-w-full items-center overflow-x-auto rounded-md bg-muted p-1 text-muted-foreground">
       {items.map((item) => {
         const isActive = item.id === active;
         return (
@@ -94,10 +75,10 @@ export function VisSubnav({
             key={item.id}
             to={item.to}
             className={cn(
-              'px-3 py-2 text-sm rounded-t-md transition-colors',
+              'inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all',
               isActive
-                ? 'text-foreground font-medium border-b-2 border-primary -mb-px'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50',
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'hover:text-foreground',
             )}
           >
             {item.label}

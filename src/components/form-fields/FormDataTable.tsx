@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, ArrowUpDown, ChevronLeft, ChevronRight, Database, LinkIcon, Eye, X, RefreshCw } from 'lucide-react';
+import { Search, ArrowUpDown, ChevronLeft, ChevronRight, Database, LinkIcon, X, RefreshCw } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormDataTableProps, TableFilter, TableSort } from './types/tableTypes';
 import { FilterControls } from './components/FilterControls';
 import { useFormSubmissionTableData, getSubmissionData } from '@/hooks/useFormSubmissionTableData';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
+import { OpenLink } from '@/components/shared/OpenLink';
 
 export function FormDataTable({ config, fieldType, currentFormId, targetFormFields = [] }: FormDataTableProps) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -84,10 +85,6 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
     setCurrentPage(1);
   };
 
-  const handleViewSubmission = (submissionId: string) => {
-    const url = `/submission/${submissionId}`;
-    window.open(url, '_blank');
-  };
 
   const formatCellValue = (value: any, fieldType?: string) => {
     if (value === null || value === undefined || value === '' || value === '-') {
@@ -289,13 +286,12 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
                 ))}
                 <TableHead>Status</TableHead>
                 <TableHead>Submitted</TableHead>
-                <TableHead className="w-24">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={displayColumns.length + 4} className="text-center py-8">
+                  <TableCell colSpan={displayColumns.length + 3} className="text-center py-8">
                     <div className="flex items-center justify-center gap-2">
                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
                       Loading...
@@ -304,7 +300,7 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
                 </TableRow>
               ) : data.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={displayColumns.length + 4} className="text-center py-8 text-gray-500">
+                  <TableCell colSpan={displayColumns.length + 3} className="text-center py-8 text-gray-500">
                     {error ? 'Error loading data' : 'No records found'}
                     {config.isParentReference && !error && (
                       <div className="text-sm mt-1">
@@ -317,12 +313,14 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
                 data.map((row, index) => (
                   <TableRow key={row.id || index}>
                     <TableCell>
-                      <SubmissionRefDisplay
-                        submissionRefId={row.submission_ref_id}
-                        submissionId={row.id}
-                        variant="compact"
-                        showFormPrefix={false}
-                      />
+                      <OpenLink to={`/submission/${row.id}`} className="font-mono text-sm">
+                        <SubmissionRefDisplay
+                          submissionRefId={row.submission_ref_id}
+                          submissionId={row.id}
+                          variant="compact"
+                          showFormPrefix={false}
+                        />
+                      </OpenLink>
                     </TableCell>
                     {displayColumns.map(fieldId => {
                       const field = getFieldById(fieldId);
@@ -337,16 +335,6 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
                     </TableCell>
                     <TableCell className="text-sm text-gray-500">
                       {row.submitted_at ? new Date(row.submitted_at).toLocaleDateString() : '-'}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleViewSubmission(row.id)}
-                        className="h-8 w-8 p-0"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
                     </TableCell>
                   </TableRow>
                 ))

@@ -10,9 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { ChevronRight, Loader2, ExternalLink, Layers, Link2 } from 'lucide-react';
+import { ChevronRight, Loader2, Layers, Link2 } from 'lucide-react';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
-import { useNavigate } from 'react-router-dom';
+import { OpenLink } from '@/components/shared/OpenLink';
 
 interface BreadcrumbItem {
   submissionId: string;
@@ -56,7 +56,6 @@ export function CrossReferenceDrilldownModal({
   formId,
   formName,
 }: CrossReferenceDrilldownModalProps) {
-  const navigate = useNavigate();
   const [breadcrumbs, setBreadcrumbs] = useState<BreadcrumbItem[]>([]);
   const [currentSubmissionId, setCurrentSubmissionId] = useState(submissionId);
   const [currentFormId, setCurrentFormId] = useState(formId);
@@ -301,21 +300,14 @@ export function CrossReferenceDrilldownModal({
             <div className="space-y-6">
               {/* Record ID */}
               <div className="flex items-center gap-2">
-                <SubmissionRefDisplay
-                  submissionRefId={currentRefId}
-                  submissionId={currentSubmissionId}
-                  formName={currentFormName}
-                  variant="compact"
-                />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 px-2 text-xs"
-                  onClick={() => navigate(`/submission/${currentSubmissionId}`)}
-                >
-                  <ExternalLink className="icon-xs mr-1 text-info" />
-                  Open
-                </Button>
+                <OpenLink to={`/submission/${currentSubmissionId}`} className="font-mono text-sm">
+                  <SubmissionRefDisplay
+                    submissionRefId={currentRefId}
+                    submissionId={currentSubmissionId}
+                    formName={currentFormName}
+                    variant="compact"
+                  />
+                </OpenLink>
               </div>
 
               {/* Regular Fields */}
@@ -364,12 +356,14 @@ export function CrossReferenceDrilldownModal({
                             }
                           >
                             <div className="flex items-center gap-2">
-                              <SubmissionRefDisplay
-                                submissionRefId={rec.submission_ref_id}
-                                submissionId={rec.id}
-                                formName={cr.targetFormName}
-                                variant="compact"
-                              />
+                              <OpenLink to={`/submission/${rec.id}`} className="font-mono text-sm">
+                                <SubmissionRefDisplay
+                                  submissionRefId={rec.submission_ref_id}
+                                  submissionId={rec.id}
+                                  formName={cr.targetFormName}
+                                  variant="compact"
+                                />
+                              </OpenLink>
                               {cr.tableDisplayFields?.length > 0 && (
                                 <span className="text-xs text-muted-foreground truncate max-w-[250px]">
                                   {cr.tableDisplayFields

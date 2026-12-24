@@ -66,10 +66,6 @@ export function ConnectorList({
             (real-time events or batch sync).
           </CardDescription>
         </div>
-        <Button type="button" onClick={onCreate} className="shrink-0">
-          <Plus className="h-4 w-4 mr-2" />
-          Add connector
-        </Button>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -87,10 +83,6 @@ export function ConnectorList({
                 the right client key, secret, URL, or username/password for that tool.
               </p>
             </div>
-            <Button type="button" onClick={onCreate}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add connector
-            </Button>
           </div>
         ) : (
           <Table>

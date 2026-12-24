@@ -7,21 +7,23 @@ import { FileText, Save } from 'lucide-react';
 import { PageBackButton } from '@/components/PageBackButton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useForm } from '@/contexts/FormContext';
+import { useFormLoader } from '@/hooks/useFormLoader';
 import { useFormSubmissionAccess } from '@/hooks/useFormSubmissionAccess';
 import { useAccessibleForms } from '@/hooks/useAccessibleForms';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useFormWorkspaceReports } from '@/hooks/useFormWorkspaceReports';
+import { useDashboards } from '@/hooks/useDashboards';
 import { DynamicTable } from '@/components/reports/DynamicTable';
 import { ReportSaveDialog } from '@/components/ReportSaveDialog';
 import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
 import { FormSavedReportsMenu } from '@/components/submissions/FormSavedReportsMenu';
-import { FormRecordsDashboard } from '@/components/submissions/FormRecordsDashboard';
+import { RecordMenuShareDialog } from '@/components/submissions/RecordMenuShareDialog';
+import type { FormWorkspaceReport } from '@/hooks/useFormWorkspaceReports';
 import {
   FormWorkspaceCharts,
   getWorkspaceCharts,
-  INSIGHT_BUILTIN_CARDS,
   INSIGHT_MAX_CARDS,
-  INSIGHT_MAX_EXTRA_CHARTS,
+  type InsightLayoutMap,
 } from '@/components/submissions/FormWorkspaceCharts';
 import DashboardLayout from '@/components/DashboardLayout';
 import { toast } from 'sonner';
@@ -35,27 +37,52 @@ export default function FormSubmissionsTable() {
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedReportIds, setSelectedReportIds] = useState<string[]>([]);
+  const [chartLayouts, setChartLayouts] = useState<InsightLayoutMap>({});
   const [savingReports, setSavingReports] = useState(false);
+  const [shareReport, setShareReport] = useState<FormWorkspaceReport | null>(null);
 
   const { userProfile } = useAuth();
   const { forms, updateForm } = useForm();
+  const { form: loadedForm } = useFormLoader(selectedFormId || undefined);
   const { accessibleForms } = useAccessibleForms();
   const { canViewSubmissions } = useFormSubmissionAccess(selectedFormId);
-  const { isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const { isOrgAdmin, isProjectAdmin, checkPermissionWithAlert } = useUnifiedAccessControl();
   const canSelectReports = isOrgAdmin || isProjectAdmin;
-  const selectedForm = forms.find(f => f.id === selectedFormId);
+  const selectedForm = forms.find(f => f.id === selectedFormId)
+    || (loadedForm?.id === selectedFormId ? loadedForm : undefined);
   const preferredDefaultReportId = selectedForm?.shareSettings?.submissionsDefaultReportId;
   const { reports, linkedReports, defaultReport, savedReports, componentsByReport } = useFormWorkspaceReports(
     selectedFormId || undefined,
     preferredDefaultReportId,
     userProfile?.id,
   );
+  const { detachRecordMenuReports } = useDashboards();
+
+  useEffect(() => {
+    void detachRecordMenuReports();
+  }, [detachRecordMenuReports]);
 
   const savedReportIds = selectedForm?.shareSettings?.submissionsViewReportIds || [];
 
   useEffect(() => {
     setSelectedReportIds(selectedForm?.shareSettings?.submissionsViewReportIds || []);
-  }, [selectedFormId, selectedForm?.shareSettings?.submissionsViewReportIds]);
+    const savedLayouts = selectedForm?.shareSettings?.submissionsChartLayouts || {};
+    let localLayouts: InsightLayoutMap = {};
+    if (selectedFormId) {
+      try {
+        const raw = localStorage.getItem(`form-submissions-chart-layouts:${selectedFormId}`);
+        if (raw) localLayouts = JSON.parse(raw) as InsightLayoutMap;
+      } catch {
+        localLayouts = {};
+      }
+    }
+    setChartLayouts({ ...localLayouts, ...savedLayouts });
+  }, [selectedFormId, selectedForm?.shareSettings?.submissionsViewReportIds, selectedForm?.shareSettings?.submissionsChartLayouts]);
+
+  useEffect(() => {
+    if (selectedFormId || accessibleForms.length === 0) return;
+    setSelectedFormId(accessibleForms[0].id);
+  }, [accessibleForms, selectedFormId]);
 
   useEffect(() => {
     if (selectedFormId) {
@@ -67,11 +94,13 @@ export default function FormSubmissionsTable() {
     }
   }, [selectedFormId, navigate, searchParams]);
 
+  const savedLayouts = selectedForm?.shareSettings?.submissionsChartLayouts || {};
+
   const reportsDirty = useMemo(() => {
     const a = [...selectedReportIds].sort().join(',');
     const b = [...savedReportIds].sort().join(',');
-    return a !== b;
-  }, [selectedReportIds, savedReportIds]);
+    return a !== b || JSON.stringify(chartLayouts) !== JSON.stringify(savedLayouts);
+  }, [selectedReportIds, savedReportIds, chartLayouts, savedLayouts]);
 
   const extraChartCount = useMemo(
     () => getWorkspaceCharts({
@@ -80,23 +109,25 @@ export default function FormSubmissionsTable() {
       selectedIds: selectedReportIds,
       defaultReportId: defaultReport?.id,
       componentsByReport,
-    }).charts.length,
+    }).cards.length,
     [reports, linkedReports, selectedReportIds, defaultReport?.id, componentsByReport],
   );
 
-  const insightCardCount = Math.min(INSIGHT_BUILTIN_CARDS + extraChartCount, INSIGHT_MAX_CARDS);
+  const insightCardCount = Math.min(extraChartCount, INSIGHT_MAX_CARDS);
 
-  const extraChartCountForIds = (ids: string[]) => getWorkspaceCharts({
-    reports,
-    linkedReports,
-    selectedIds: ids,
-    defaultReportId: defaultReport?.id,
-    componentsByReport,
-  }).charts.length;
+  const persistLayouts = (next: InsightLayoutMap) => {
+    setChartLayouts(next);
+    if (!selectedFormId) return;
+    try {
+      localStorage.setItem(`form-submissions-chart-layouts:${selectedFormId}`, JSON.stringify(next));
+    } catch {
+      /* ignore quota */
+    }
+  };
 
   const handleReportsChange = (ids: string[]) => {
-    if (extraChartCountForIds(ids) > INSIGHT_MAX_EXTRA_CHARTS) {
-      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed. Charts must stay in 2 rows.`);
+    if (ids.length > INSIGHT_MAX_CARDS) {
+      toast.warning(`Only ${INSIGHT_MAX_CARDS} report cards allowed.`);
       return;
     }
     setSelectedReportIds(ids);
@@ -136,6 +167,7 @@ export default function FormSubmissionsTable() {
         shareSettings: {
           ...selectedForm.shareSettings,
           submissionsViewReportIds: selectedReportIds,
+          submissionsChartLayouts: chartLayouts,
         },
       });
       toast.success('Workspace reports saved for this form');
@@ -146,25 +178,12 @@ export default function FormSubmissionsTable() {
     }
   };
 
-  const handleChartSavedAsReport = (reportId: string, sourceReportId: string) => {
-    setSelectedReportIds((ids) => {
-      const keepSource = sourceReportId === defaultReport?.id;
-      const base = keepSource ? ids : ids.filter((id) => id !== sourceReportId);
-      const next = Array.from(new Set([...base, reportId]));
-      if (extraChartCountForIds(next) > INSIGHT_MAX_EXTRA_CHARTS) {
-        toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed. Open the new report from Saved reports.`);
-        return base;
-      }
-      return next;
-    });
-  };
-
   const handleReportSaved = async (report: { id: string; name: string; isDefault: boolean }) => {
     if (!report.isDefault || !selectedForm || !canSelectReports) return;
     const nextIds = Array.from(new Set([report.id, ...selectedReportIds]));
-    const fits = extraChartCountForIds(nextIds) <= INSIGHT_MAX_EXTRA_CHARTS;
+    const fits = nextIds.length <= INSIGHT_MAX_CARDS;
     if (!fits) {
-      toast.warning(`Only ${INSIGHT_MAX_CARDS} cards allowed. Charts must stay in 2 rows.`);
+      toast.warning(`Only ${INSIGHT_MAX_CARDS} report cards allowed.`);
     }
     const pinIds = fits ? nextIds : selectedReportIds;
     setSelectedReportIds(pinIds);
@@ -174,6 +193,7 @@ export default function FormSubmissionsTable() {
           ...selectedForm.shareSettings,
           submissionsDefaultReportId: report.id,
           submissionsViewReportIds: pinIds,
+          submissionsChartLayouts: chartLayouts,
         },
       });
     } catch {
@@ -183,7 +203,7 @@ export default function FormSubmissionsTable() {
 
   if (!canViewSubmissions && selectedFormId) {
     return (
-      <DashboardLayout title="Form Submissions" back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}>
+      <DashboardLayout title={selectedForm?.name || 'Records'} back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}>
         <div className="flex items-center justify-center h-full">
           <Card className="w-full max-w-md">
             <CardHeader>
@@ -234,7 +254,13 @@ export default function FormSubmissionsTable() {
           reports={savedReports}
           defaultReportId={defaultReport?.id}
           currentUserId={userProfile?.id}
+          isAdmin={canSelectReports}
           onOpen={(reportId) => navigate(`/report-view/${reportId}`)}
+          onEdit={(reportId) => {
+            if (!checkPermissionWithAlert('reports', 'update', reportId)) return;
+            navigate(`/report-editor/${reportId}`);
+          }}
+          onShare={setShareReport}
         />
       )}
     </>
@@ -262,7 +288,7 @@ export default function FormSubmissionsTable() {
           )}
           <Button variant="outline" size="sm" onClick={() => setShowSaveDialog(true)}>
             <Save className="icon-md mr-1 text-module-workflows" />
-            Save as Report
+            Save to Record Menu
           </Button>
         </>
       )}
@@ -271,38 +297,30 @@ export default function FormSubmissionsTable() {
 
   return (
     <DashboardLayout
-      title="Form Submissions"
+      title={selectedForm?.name || 'Select a form'}
       actions={headerActions}
       back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}
       contentClassName="p-1 sm:p-1 lg:p-1 overflow-hidden"
     >
       <div className="h-full min-h-0 flex flex-col">
         {selectedFormId ? (
-          <div className="h-full min-h-0 flex flex-col gap-0.5">
-            <div className="shrink-0 max-h-[26%] min-h-0 overflow-hidden">
-              <FormRecordsDashboard
-                formId={selectedFormId}
-                formName={selectedForm?.name}
-                fields={selectedForm?.fields || []}
-                extraChartCount={extraChartCount}
-                extraCharts={
-                  <FormWorkspaceCharts
-                    embed
-                    reports={reports}
-                    linkedReports={linkedReports}
-                    selectedIds={selectedReportIds}
-                    defaultReportId={defaultReport?.id}
-                    componentsByReport={componentsByReport}
-                    formName={selectedForm?.name}
-                    canRename
-                    formId={selectedFormId}
-                    tableConfig={tableConfig}
-                    onCreatedReport={handleChartSavedAsReport}
-                  />
-                }
-              />
-            </div>
-            <div className="flex-1 min-h-0 overflow-hidden">
+          <div className="h-full min-h-0 flex flex-col gap-0">
+            {extraChartCount > 0 ? (
+              <div className="shrink-0 max-h-[42%] min-h-0 overflow-y-auto px-0.5">
+                <FormWorkspaceCharts
+                  embed
+                  reports={reports}
+                  linkedReports={linkedReports}
+                  selectedIds={selectedReportIds}
+                  defaultReportId={defaultReport?.id}
+                  componentsByReport={componentsByReport}
+                  formName={selectedForm?.name}
+                  layouts={chartLayouts}
+                  onLayoutsChange={persistLayouts}
+                />
+              </div>
+            ) : null}
+            <div className="flex-1 min-h-0 overflow-hidden min-h-[12rem]">
               <DynamicTable
                 config={tableConfig}
                 isExpanded={isExpanded}
@@ -335,6 +353,14 @@ export default function FormSubmissionsTable() {
         canSetDefault={canSelectReports}
         existingDefault={defaultReport}
         onSaved={handleReportSaved}
+      />
+      <RecordMenuShareDialog
+        reportId={shareReport?.id || null}
+        reportName={shareReport?.name}
+        open={Boolean(shareReport)}
+        onOpenChange={(open) => {
+          if (!open) setShareReport(null);
+        }}
       />
     </DashboardLayout>
   );

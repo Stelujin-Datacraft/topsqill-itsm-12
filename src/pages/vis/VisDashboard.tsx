@@ -17,6 +17,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { VisPageHeader, VisPageShell, VisSubnav } from '@/components/vis/VisPageShell';
+import { PagePanel } from '@/components/shared/PagePanel';
 import { useToast } from '@/hooks/use-toast';
 
 async function loadStudio() {
@@ -70,7 +71,7 @@ export default function VisDashboard() {
 
   if (loading) {
     return (
-      <VisPageShell>
+      <VisPageShell title="Integration Studio">
         <div className="flex items-center justify-center py-24 text-muted-foreground gap-2">
           <Loader2 className="h-5 w-5 animate-spin" /> Loading Integration Studio…
         </div>
@@ -80,7 +81,7 @@ export default function VisDashboard() {
 
   if (error) {
     return (
-      <VisPageShell>
+      <VisPageShell title="Integration Studio">
         <div className="max-w-lg space-y-4 py-8">
           <p className="text-destructive font-medium">{error}</p>
           <Button
@@ -113,22 +114,17 @@ export default function VisDashboard() {
   const integrations = Array.isArray(data.integrations) ? data.integrations : [];
 
   return (
-    <VisPageShell>
-      <VisPageHeader
-        title="Dashboard"
-        description="Primary path: Connections → CrowdStrike + Form API → Map & execute. Describe (/vis/new) is optional for natural-language design."
-        actions={
+    <VisPageShell
+      title="Integration Studio"
+      description="Connect systems, map fields, and run integrations."
+      actions={
           <>
-            <Button variant="outline" asChild>
-              <Link to="/vis/connections">
-                <Cable className="h-4 w-4 mr-1.5" />
-                Connections
-              </Link>
+            <Button asChild variant="outline">
+              <Link to="/vis/new">Describe</Link>
             </Button>
             {integrations.length > 0 && (
               <Button
-                variant="ghost"
-                size="sm"
+                variant="outline"
                 onClick={() => void resetStudioData()}
                 disabled={resetting}
                 title="Reset local studio cache"
@@ -147,12 +143,9 @@ export default function VisDashboard() {
                 Connections
               </Link>
             </Button>
-            <Button asChild variant="outline">
-              <Link to="/vis/new">Describe (advanced)</Link>
-            </Button>
           </>
-        }
-      />
+      }
+    >
 
       <VisSubnav active="dashboard" />
 
@@ -167,28 +160,15 @@ export default function VisDashboard() {
       )}
 
       {integrations.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border/80 bg-card px-5 py-8 space-y-4">
+        <PagePanel>
           <div className="space-y-1">
             <p className="text-sm font-medium text-foreground">Get started</p>
             <p className="text-sm text-muted-foreground max-w-xl">
               1) Add CrowdStrike Mockoon · 2) Add Form API target · 3) Map &amp; execute on the CrowdStrike row.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild>
-              <Link to="/vis/connections">
-                <Cable className="h-4 w-4 mr-1.5" />
-                Open Connections
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link to="/vis/new">
-                <Plus className="h-4 w-4 mr-1.5" />
-                Describe instead
-              </Link>
-            </Button>
-          </div>
-        </div>
+          <p className="text-sm text-muted-foreground">Use Connections in the header to add the source and target systems.</p>
+        </PagePanel>
       ) : (
         <>
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">

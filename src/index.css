@@ -400,6 +400,27 @@
     background-color: #e2e8f0;
   }
 
+  /* Compact insight cards: charts must shrink with the card, not keep a 300px floor. */
+  .insight-chart-fit .min-h-\[300px\],
+  .insight-chart-fit .h-64 {
+    min-height: 0 !important;
+    height: 100% !important;
+  }
+
+  .insight-chart-fit,
+  .insight-chart-fit > *,
+  .insight-chart-fit .flex-1 {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .insight-chart-fit .recharts-responsive-container,
+  .insight-chart-fit .recharts-wrapper {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
   /* Always-visible dual-axis bars for Form Submissions records.
      Overlay scrollbars (Windows 11) hide until hover; these rules force a
      classic 16px rail so both axes stay on screen. */
@@ -409,37 +430,38 @@
     overflow-y: scroll !important;
     scrollbar-gutter: stable;
     scrollbar-width: auto;
-    scrollbar-color: #94a3b8 #e2e8f0;
+    scrollbar-color: #475569 #cbd5e1;
+    border-right: 1px solid #94a3b8;
   }
 
   .records-table-scroll::-webkit-scrollbar {
     -webkit-appearance: none;
     appearance: none;
     display: block !important;
-    width: 16px !important;
-    height: 16px !important;
-    background-color: #e2e8f0;
+    width: 18px !important;
+    height: 18px !important;
+    background-color: #cbd5e1;
   }
 
   .records-table-scroll::-webkit-scrollbar-thumb {
-    background-color: #94a3b8;
+    background-color: #475569;
     border-radius: 8px;
-    border: 2px solid #e2e8f0;
+    border: 3px solid #cbd5e1;
     min-height: 48px;
   }
 
   .records-table-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: #64748b;
+    background-color: #334155;
   }
 
   .records-table-scroll::-webkit-scrollbar-track {
-    background-color: #e2e8f0;
-    border-left: 1px solid #cbd5e1;
-    border-top: 1px solid #cbd5e1;
+    background-color: #cbd5e1;
+    border-left: 1px solid #94a3b8;
+    border-top: 1px solid #94a3b8;
   }
 
   .records-table-scroll::-webkit-scrollbar-corner {
-    background-color: #e2e8f0;
+    background-color: #cbd5e1;
   }
 
   /* Extra-small scrollbar for form/content panes */
@@ -464,5 +486,29 @@
 
   .scrollbar-xs::-webkit-scrollbar-track {
     background: transparent;
+  }
+
+  .submissions-chart-band .react-resizable-handle {
+    z-index: 20;
+    opacity: 0.45;
+  }
+
+  .submissions-chart-band .react-resizable-handle-n,
+  .submissions-chart-band .react-resizable-handle-s {
+    height: 12px;
+  }
+
+  .submissions-chart-band .react-resizable-handle-e,
+  .submissions-chart-band .react-resizable-handle-w {
+    width: 12px;
+  }
+
+  .submissions-chart-band .react-grid-item:hover .react-resizable-handle,
+  .submissions-chart-band .react-grid-item.resizing .react-resizable-handle {
+    opacity: 1;
+  }
+
+  .submissions-chart-band .react-resizable-handle::after {
+    border-color: hsl(var(--primary) / 0.7);
   }
 }

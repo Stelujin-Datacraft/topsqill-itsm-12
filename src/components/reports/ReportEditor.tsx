@@ -54,6 +54,7 @@ export function ReportEditor({
   const [isDragEnabled, setIsDragEnabled] = useState(true);
   const [isEditingName, setIsEditingName] = useState(false);
   const [tempReportName, setTempReportName] = useState(reportName);
+  const [displayName, setDisplayName] = useState(reportName);
   const [isMediaDialogOpen, setIsMediaDialogOpen] = useState(false);
   const [isAIBuilderOpen, setIsAIBuilderOpen] = useState(false);
   const [isEditMediaDialogOpen, setIsEditMediaDialogOpen] = useState(false);
@@ -92,6 +93,7 @@ export function ReportEditor({
 
   useEffect(() => {
     setTempReportName(reportName);
+    setDisplayName(reportName);
   }, [reportName]);
 
   const loadMedia = async () => {
@@ -196,13 +198,16 @@ export function ReportEditor({
 
   const handleStartEditingName = () => {
     setIsEditingName(true);
-    setTempReportName(reportName);
+    setTempReportName(displayName);
   };
 
   const handleSaveReportName = async () => {
+    const nextName = tempReportName.trim();
+    if (!nextName) return;
     try {
       // Update the report name in the database
-      await updateReport(reportId, { name: tempReportName });
+      await updateReport(reportId, { name: nextName });
+      setDisplayName(nextName);
       setIsEditingName(false);
       toast({
         title: "Success",
@@ -220,7 +225,7 @@ export function ReportEditor({
 
   const handleCancelEditingName = () => {
     setIsEditingName(false);
-    setTempReportName(reportName);
+    setTempReportName(displayName);
   };
   const handleAddComponent = (type: string) => {
     setNewComponentType(type);
@@ -539,9 +544,9 @@ export function ReportEditor({
       case 'chart':
         return <ChartPreview key={`${component.id}-${configKey}`} config={component.config as any} hideControls={true} onDrilldown={(level, value) => handleDrilldown(component.id, level, value)} drilldownState={drilldownStates[component.id]} />;
       case 'table':
-        return <EnhancedDynamicTable key={`${component.id}-${configKey}`} config={component.config as any} onEdit={() => handleEditComponent(component)} onDrilldown={(level, value) => handleDrilldown(component.id, level, value)} drilldownState={drilldownStates[component.id]} />;
+        return <EnhancedDynamicTable key={`${component.id}-${configKey}`} config={component.config as any} hideTitle onDrilldown={(level, value) => handleDrilldown(component.id, level, value)} drilldownState={drilldownStates[component.id]} />;
       case 'form-submissions':
-        return <FormSubmissionsTable key={`${component.id}-${configKey}`} config={component.config as any} />;
+        return <FormSubmissionsTable key={`${component.id}-${configKey}`} config={component.config as any} hideTitle />;
       case 'metric-card':
         return <MetricCard config={component.config as any} />;
       case 'query-chart':
@@ -573,7 +578,7 @@ export function ReportEditor({
     y: component.layout.y,
     w: component.layout.w,
     h: component.layout.h,
-    minW: 2,
+    minW: component.type === 'chart' || component.type === 'query-chart' ? 1 : 2,
     minH: 2
   }));
 
@@ -590,52 +595,6 @@ export function ReportEditor({
   const gridItems = [...componentGridItems, ...mediaGridItems];
   return (
     <div className="space-y-6">
-      {/* Report Name Header */}
-      <div className="flex items-center gap-3">
-        {isEditingName ? (
-          <>
-            <input
-              type="text"
-              value={tempReportName}
-              onChange={(e) => setTempReportName(e.target.value)}
-              className="text-2xl font-bold bg-transparent border-b-2 border-primary focus:outline-none flex-1"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleSaveReportName();
-                if (e.key === 'Escape') handleCancelEditingName();
-              }}
-              autoFocus
-            />
-            <Button
-              size="sm"
-              onClick={handleSaveReportName}
-              className="size-8 p-0"
-            >
-              <Check className="icon-md" />
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleCancelEditingName}
-              className="size-8 p-0"
-            >
-              <X className="icon-md" />
-            </Button>
-          </>
-        ) : (
-          <>
-            <h1 className="text-2xl font-bold flex-1">{reportName}</h1>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleStartEditingName}
-              className="size-8 p-0 hover:bg-muted"
-            >
-              <Edit2 className="icon-md" />
-            </Button>
-          </>
-        )}
-      </div>
-
       {/* Action Buttons - Consolidated */}
       <div className="flex items-center justify-end gap-2">
           {/* Drag Mode Toggle */}
@@ -743,7 +702,7 @@ export function ReportEditor({
       {!isDragEnabled && <div className="bg-blue-100 dark:bg-blue-900 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mb-4">
           <p className="text-sm text-blue-800 dark:text-blue-200 flex items-center gap-2">
             <MousePointer className="icon-md" />
-            <span><strong>Select Mode:</strong> Click on charts to open properties panel. Switch to Drag Mode to rearrange components.</span>
+            <span><strong>Select Mode:</strong> Click a chart or table to open properties, then use Edit Configuration. Switch to Drag Mode to rearrange components.</span>
           </p>
         </div>}
 
@@ -778,8 +737,41 @@ export function ReportEditor({
         onLayoutChange={isDragEnabled ? handleLayoutChange : undefined}>
             {/* Render report components */}
             {components.map(component => <div key={component.id} className="relative group">
-                <Card className={`h-full overflow-hidden transition-all ${!isDragEnabled ? 'cursor-pointer' : 'cursor-move'} ${selectedComponent?.id === component.id ? 'ring-2 ring-primary shadow-lg' : !isDragEnabled ? 'hover:shadow-md hover:ring-1 hover:ring-muted-foreground/20' : ''}`} onClick={e => handleComponentClick(component, e)}>
-                  <CardContent className="p-4 h-full relative">
+                <Card className={`flex h-full flex-col overflow-hidden transition-all ${!isDragEnabled ? 'cursor-pointer' : 'cursor-move'} ${selectedComponent?.id === component.id ? 'ring-2 ring-primary shadow-lg' : !isDragEnabled ? 'hover:shadow-md hover:ring-1 hover:ring-muted-foreground/20' : ''}`} onClick={e => handleComponentClick(component, e)}>
+                  <div className="flex items-center gap-2 border-b px-2 py-1">
+                    {isEditingName ? (
+                      <input
+                        type="text"
+                        value={tempReportName}
+                        onChange={(e) => setTempReportName(e.target.value)}
+                        className="h-7 min-w-0 flex-1 rounded border px-2 text-sm"
+                        onClick={(e) => e.stopPropagation()}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleSaveReportName();
+                          if (e.key === 'Escape') handleCancelEditingName();
+                        }}
+                        autoFocus
+                      />
+                    ) : (
+                      <button type="button" className="min-w-0 flex-1 truncate text-left text-sm font-semibold" onClick={(e) => { e.stopPropagation(); handleStartEditingName(); }}>
+                        {displayName}
+                      </button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleEditComponent(component);
+                      }}
+                    >
+                      Configure
+                    </Button>
+                  </div>
+                  <CardContent className={`${component.type === 'chart' || component.type === 'query-chart' ? 'p-1' : 'p-4'} min-h-0 flex-1 relative`}>
                     {renderComponent(component)}
                   </CardContent>
                 </Card>
@@ -801,6 +793,23 @@ export function ReportEditor({
             ))}
           </ResponsiveGridLayout> : <Card className="h-64 flex items-center justify-center">
             <div className="text-center">
+              {isEditingName ? (
+                <input
+                  type="text"
+                  value={tempReportName}
+                  onChange={(e) => setTempReportName(e.target.value)}
+                  className="mb-3 h-8 rounded border px-2 text-sm"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleSaveReportName();
+                    if (e.key === 'Escape') handleCancelEditingName();
+                  }}
+                  autoFocus
+                />
+              ) : (
+                <button type="button" className="mb-3 text-sm font-semibold" onClick={handleStartEditingName}>
+                  {displayName}
+                </button>
+              )}
               <Plus className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
               <p className="text-lg font-medium mb-2">Start building your report</p>
               <p className="text-muted-foreground mb-4">Add charts, tables, metrics, text, or media components</p>

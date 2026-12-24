@@ -17,6 +17,12 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import NoProjectSelected from '@/components/NoProjectSelected';
+import { OpenLink } from '@/components/shared/OpenLink';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
+import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
+import { formOpenPath } from '@/lib/formOpenPath';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -130,11 +136,11 @@ const Solutions = () => {
   const actions = canManage ? (
     <Button onClick={openCreate}>
       <Plus className="icon-md me-2" />
-      {t('solutions.new', 'New solution')}
+      {t('solutions.create', 'Create solution')}
     </Button>
   ) : null;
 
-  const solutionMenu = (solution: Solution) => (
+  const solutionMenu = (solution: Solution) => canManage ? (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={t('solutions.actions', 'Solution actions')}>
@@ -142,10 +148,6 @@ const Solutions = () => {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => navigate(`/form-solutions/${solution.id}`)}>
-          <Boxes className="me-2 h-4 w-4" />
-          {t('solutions.openSolution', 'Open solution')}
-        </DropdownMenuItem>
         {canManage && (
           <>
             <DropdownMenuItem onClick={() => setAddTarget(solution)}>
@@ -165,13 +167,13 @@ const Solutions = () => {
         )}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
+  ) : null;
 
   const formChips = (formsInSolution: { id: string; name: string }[]) => (
     <div className="flex flex-wrap gap-1.5">
       {formsInSolution.slice(0, PREVIEW_FORMS).map((form) => (
         <Badge key={form.id} variant="secondary" className="max-w-[12rem] truncate font-normal">
-          {form.name}
+          <OpenLink to={formOpenPath(form.id)} className="font-normal">{form.name}</OpenLink>
         </Badge>
       ))}
       {formsInSolution.length > PREVIEW_FORMS && (
@@ -196,7 +198,9 @@ const Solutions = () => {
           <CardContent className="space-y-3 p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="truncate text-lg font-semibold">{solution!.name}</h3>
+                <h3 className="truncate text-lg font-semibold">
+                  <OpenLink to={`/form-solutions/${solution!.id}`}>{solution!.name}</OpenLink>
+                </h3>
                 <p className="text-sm text-muted-foreground">{formCount(inSolution.length)}</p>
               </div>
               <div onClick={(event) => event.stopPropagation()}>{solutionMenu(solution!)}</div>
@@ -228,7 +232,9 @@ const Solutions = () => {
               <span className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-baseline gap-x-3">
-                  <h3 className="truncate text-base font-semibold">{solution!.name}</h3>
+                  <h3 className="truncate text-base font-semibold">
+                    <OpenLink to={`/form-solutions/${solution!.id}`}>{solution!.name}</OpenLink>
+                  </h3>
                   <span className="text-sm text-muted-foreground">{formCount(inSolution.length)}</span>
                 </div>
                 {solution!.description && (
@@ -239,7 +245,7 @@ const Solutions = () => {
             </div>
             <div className="flex shrink-0 items-center gap-1" onClick={(event) => event.stopPropagation()}>
               {canManage && (
-                <Button variant="outline" size="sm" onClick={() => setAddTarget(solution!)}>
+                <Button variant="outline" onClick={() => setAddTarget(solution!)}>
                   <FolderInput className="me-1.5 h-4 w-4" />
                   {t('solutions.addForms', 'Add forms')}
                 </Button>
@@ -275,10 +281,9 @@ const Solutions = () => {
             </p>
           </div>
           {canManage && (
-            <Button onClick={openCreate}>
-              <Plus className="me-2 h-4 w-4" />
-              {t('solutions.new', 'New solution')}
-            </Button>
+            <p className="text-sm text-muted-foreground">
+              {t('solutions.noneCreateHint', 'Use Create solution in the header to get started.')}
+            </p>
           )}
         </div>
       );
@@ -289,8 +294,6 @@ const Solutions = () => {
           columns={kanbanColumns}
           canManage={canManage}
           onMove={handleMove}
-          onOpenSolution={(id) => navigate(`/form-solutions/${id}`)}
-          onOpenForm={(id) => navigate(`/form-submissions?formId=${id}`)}
         />
       );
     }
@@ -306,47 +309,42 @@ const Solutions = () => {
       description={t('solutions.description', 'Group related forms into solutions and move forms between them.')}
       actions={actions}
     >
-      <div className="smart-panel space-y-5 rounded-lg border border-border bg-card p-4 shadow-sm sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <Button variant={viewMode === 'grid' ? 'default' : 'outline'} size="sm" onClick={() => changeView('grid')}>
-              <Grid className="me-1 h-4 w-4" />
-              {t('forms.gridView', 'Grid')}
-            </Button>
-            <Button variant={viewMode === 'list' ? 'default' : 'outline'} size="sm" onClick={() => changeView('list')}>
-              <List className="me-1 h-4 w-4" />
-              {t('forms.listView', 'List')}
-            </Button>
-            <Button variant={viewMode === 'kanban' ? 'default' : 'outline'} size="sm" onClick={() => changeView('kanban')}>
-              <Columns className="me-1 h-4 w-4" />
-              {t('solutions.kanbanView', 'Kanban')}
-            </Button>
-          </div>
-          <div className="flex items-center gap-3">
-            {!loading && !error && hasSolutions && (
-              <span className="flex items-center gap-1.5 whitespace-nowrap text-sm text-muted-foreground">
-                <FileText className="h-4 w-4" />
-                {t('solutions.unassignedCount', '{{count}} form(s) not in a solution', { count: unassignedCount })}
-              </span>
-            )}
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+      <PagePanel>
+        <PageToolbar
+          left={(
+            <ViewModeToggle
+              value={viewMode}
+              onChange={changeView}
+              labels={{
+                grid: t('forms.gridView', 'Grid'),
+                list: t('forms.listView', 'List'),
+                kanban: t('solutions.kanbanView', 'Kanban'),
+              }}
+            />
+          )}
+          right={(
+            <>
+              {!loading && !error && hasSolutions && (
+                <span className="flex items-center gap-1.5 whitespace-nowrap text-sm text-muted-foreground">
+                  <FileText className="h-4 w-4" />
+                  {t('solutions.unassignedCount', '{{count}} form(s) not in a solution', { count: unassignedCount })}
+                </span>
+              )}
+              <PageSearch
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={setQuery}
                 placeholder={t('solutions.search', 'Search solutions or forms')}
-                className="pl-9"
               />
-            </div>
-          </div>
-        </div>
+            </>
+          )}
+        />
         {viewMode === 'kanban' && canManage && hasSolutions && !loading && !error && (
           <p className="text-sm text-muted-foreground">
             {t('solutions.kanbanHint', 'Drag a form to another column to move it to that solution.')}
           </p>
         )}
         {renderBody()}
-      </div>
+      </PagePanel>
 
       <SolutionDialog
         open={dialogOpen}

@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import {
   RefreshCw,
   Search,
@@ -176,7 +178,7 @@ const FormAuditLogs: React.FC = () => {
   useEffect(() => {
     fetchLogs();
     fetchAvailableForms();
-  }, [user, page, eventFilter, formFilter]);
+  }, [user, page, eventFilter, formFilter, searchTerm]);
 
   const getEventIcon = (eventType: string) => {
     if (eventType.includes('created') || eventType.includes('added')) return <Plus className="icon-md" />;
@@ -255,11 +257,6 @@ const FormAuditLogs: React.FC = () => {
     return 'Unknown Form';
   };
 
-  const handleSearch = () => {
-    setPage(0);
-    fetchLogs();
-  };
-
   const eventTypes = [
     { value: 'all', label: 'All Events' },
     { value: 'form_created', label: 'Form Created' },
@@ -327,19 +324,14 @@ const FormAuditLogs: React.FC = () => {
                   {totalCount} total event{totalCount !== 1 ? 's' : ''}
                 </CardDescription>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Search events..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    className="w-48"
-                  />
-                  <Button variant="outline" size="icon" onClick={handleSearch}>
-                    <Search className="icon-md" />
-                  </Button>
-                </div>
+              <PageToolbar
+                right={(
+                  <>
+                <PageSearch
+                  value={searchTerm}
+                  onChange={(value) => { setSearchTerm(value); setPage(0); }}
+                  placeholder="Search events"
+                />
                 <Select value={eventFilter} onValueChange={(v) => { setEventFilter(v); setPage(0); }}>
                   <SelectTrigger className="w-44">
                     <Filter className="icon-md mr-2" />
@@ -363,7 +355,9 @@ const FormAuditLogs: React.FC = () => {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+                  </>
+                )}
+              />
             </div>
           </CardHeader>
           <CardContent>

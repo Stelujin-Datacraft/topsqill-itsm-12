@@ -41,13 +41,13 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <SidebarTrigger className="shrink-0" />
-            <div className="min-w-0 flex-1">
-              {title && <h1 className="page-header-title truncate">{title}</h1>}
+            <div className="min-w-[10rem] sm:min-w-[14rem] flex-1">
+              {title && <h1 className="page-header-title truncate" title={title}>{title}</h1>}
               {description && <p className="page-header-description line-clamp-2 mt-0.5">{description}</p>}
             </div>
           </div>
           {actions || back ? (
-            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap [&>*]:shrink-0 overflow-x-auto scrollbar-hide -mx-1 px-1">
+            <div className="flex min-w-0 max-w-full items-center gap-2 flex-wrap [&>*]:shrink-0">
               <DelegationSwitcher />
               {actions}
               {back}

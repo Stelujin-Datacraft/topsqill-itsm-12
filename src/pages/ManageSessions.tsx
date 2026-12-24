@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { formatDistanceToNow, differenceInMinutes, differenceInSeconds } from 'date-fns';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
 import { BackToMembersButton } from '@/components/users/BackToMembersButton';
 import {
   Monitor,
@@ -402,15 +403,11 @@ const ManageSessions: React.FC = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
-                <div className="relative">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search user, IP, device..."
-                    className="pl-8 w-full sm:w-64"
-                  />
-                </div>
+                <PageSearch
+                  value={searchTerm}
+                  onChange={setSearchTerm}
+                  placeholder="Search user, IP, device"
+                />
                 <Tabs value={statusFilter} onValueChange={(v) => setStatusFilter(v as any)}>
                   <TabsList>
                     <TabsTrigger value="all">All</TabsTrigger>

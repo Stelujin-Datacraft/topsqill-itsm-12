@@ -55,10 +55,11 @@ export interface HierarchyDashboard {
 export interface FormBranch {
   workflows: { id: string; name: string }[];
   dashboards: { id: string; name: string; reports: { id: string; name: string }[] }[];
+  recordMenus: { id: string; name: string }[];
 }
 
 export function emptyBranch(): FormBranch {
-  return { workflows: [], dashboards: [] };
+  return { workflows: [], dashboards: [], recordMenus: [] };
 }
 
 export function groupChildrenByForm(input: {
@@ -128,9 +129,18 @@ export function groupChildrenByForm(input: {
     });
   }
 
+  for (const report of input.reports) {
+    if (report.dashboardId) continue;
+    const formId = uniqueOwner(reportFormIds.get(report.id) || []);
+    const branch = formId ? branches.get(formId) : undefined;
+    if (!branch) continue;
+    branch.recordMenus.push({ id: report.id, name: report.name });
+  }
+
   for (const branch of branches.values()) {
     branch.workflows.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     branch.dashboards.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    branch.recordMenus.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     for (const dashboard of branch.dashboards) {
       dashboard.reports.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     }

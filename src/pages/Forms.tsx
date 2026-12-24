@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { FormsList } from '@/components/FormsList';
+import { PagePanel } from '@/components/shared/PagePanel';
 import { CreateFormDialog } from '@/components/CreateFormDialog';
 import { FormSubmissionsDialog } from '@/components/FormSubmissionsDialog';
 import { Button } from '@/components/ui/button';
@@ -75,7 +76,7 @@ const Forms = () => {
     <div className="flex flex-wrap items-center gap-2">
       {canReadForms && (
         <FormSubmissionsDialog>
-          <Button variant="outline" size="sm">
+          <Button variant="outline">
             <BarChart3 className="icon-md me-2 text-module-forms" />
             {t('forms.viewDataTables')}
           </Button>
@@ -86,13 +87,12 @@ const Forms = () => {
           onApply={handleAIFormApply}
           buttonLabel={t('forms.generateWithAi')}
           buttonVariant="outline"
-          buttonSize="default"
         />
       )}
       {canCreateForm && !permissionLoading && <CreateFormDialog />}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="icon">
             <MoreVertical className="icon-md" />
           </Button>
         </DropdownMenuTrigger>
@@ -120,9 +120,9 @@ const Forms = () => {
 
   return (
     <DashboardLayout title={t('forms.title')} description={t('forms.description')} actions={actions}>
-      <div className="smart-panel rounded-lg border border-border bg-card shadow-sm p-4 sm:p-6">
+      <PagePanel>
         <FormsList />
-      </div>
+      </PagePanel>
     </DashboardLayout>
   );
 };

@@ -4,8 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Calendar, Eye, Edit, Trash2, Copy } from 'lucide-react';
+import { Calendar, Edit, Trash2, Copy } from 'lucide-react';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { format } from 'date-fns';
 
 interface ReportCardProps {
@@ -13,7 +14,7 @@ interface ReportCardProps {
   editButtonState: { disabled: boolean; tooltip: string };
   deleteButtonState: { disabled: boolean; tooltip: string };
   loading: boolean;
-  onView: (report: Report) => void;
+  onView?: (report: Report) => void;
   onEdit: (report: Report) => void;
   onDelete: (report: Report) => void;
   onCopyId: (id: string, name: string) => void;
@@ -25,23 +26,24 @@ export const ReportCard = memo(function ReportCard({
   editButtonState,
   deleteButtonState,
   loading,
-  onView,
   onEdit,
   onDelete,
   onCopyId,
 }: ReportCardProps) {
   return (
-    <Card className="hover:shadow-md transition-shadow">
-      <CardHeader>
-        <div className="flex items-start justify-between">
-          <div className="space-y-1">
-            <CardTitle className="text-lg">{report.name}</CardTitle>
-            {report.description && <CardDescription>{report.description}</CardDescription>}
-          </div>
-          <div className="flex space-x-1">
+    <Card className="min-w-0 overflow-hidden hover:shadow-md transition-shadow">
+      <CardHeader className="space-y-3">
+        <div className="min-w-0 space-y-1">
+            <CardTitle className="text-lg leading-snug">
+              <OpenLink to={`/report-view/${report.id}`} className="break-words">{report.name}</OpenLink>
+            </CardTitle>
+            {report.description && <CardDescription className="line-clamp-2">{report.description}</CardDescription>}
+        </div>
+          <div className="flex flex-wrap items-center gap-0.5">
             <Button 
               variant="ghost" 
               size="sm" 
+              className="h-8 w-8 p-0"
               onClick={() => onCopyId(report.id, report.name)} 
               title="Copy Report ID"
             >
@@ -50,17 +52,16 @@ export const ReportCard = memo(function ReportCard({
             <ShareLinkButton 
               assetType="report" 
               assetId={report.id} 
-              assetName={report.name} 
+              assetName={report.name}
+              className="h-8 w-8 p-0"
             />
-            <Button variant="ghost" size="sm" onClick={() => onView(report)} title="View Report">
-              <Eye className="icon-md text-module-overview" />
-            </Button>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button 
                     variant="ghost" 
                     size="sm" 
+                    className="h-8 w-8 p-0"
                     onClick={() => onEdit(report)} 
                     disabled={editButtonState.disabled}
                   >
@@ -78,6 +79,7 @@ export const ReportCard = memo(function ReportCard({
                   <Button 
                     variant="ghost" 
                     size="sm" 
+                    className="h-8 w-8 p-0"
                     onClick={() => onDelete(report)} 
                     disabled={deleteButtonState.disabled || loading}
                   >
@@ -90,7 +92,6 @@ export const ReportCard = memo(function ReportCard({
               </Tooltip>
             </TooltipProvider>
           </div>
-        </div>
       </CardHeader>
       <CardContent>
         <div className="flex items-center justify-between text-sm text-muted-foreground">

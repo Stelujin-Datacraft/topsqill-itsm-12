@@ -35,7 +35,10 @@ function parseJson<T>(raw: unknown, fallback: T): T {
 const libraryKeyOf = (row: FieldRow) => parseJson<Record<string, any>>(row.custom_config, {}).libraryKey;
 
 async function fieldsOf(client: DbClient, formId: string): Promise<FieldRow[]> {
-  const { data, error } = await client.from('form_fields').select('*').eq('form_id', formId);
+  const { data, error } = await client
+    .from('form_fields')
+    .select('id, form_id, label, field_type, custom_config, tooltip, field_order')
+    .eq('form_id', formId);
   if (error) throw new Error(error.message || 'Failed to load form fields');
   return (data || []) as FieldRow[];
 }

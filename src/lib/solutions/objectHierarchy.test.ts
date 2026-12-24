@@ -52,11 +52,13 @@ const tree = groupChildrenByForm({
     { id: 'r-open', name: 'Open incidents', dashboardId: 'd-inc' },
     { id: 'r-a', name: 'A', dashboardId: 'd-shared' },
     { id: 'r-b', name: 'B', dashboardId: 'd-shared' },
+    { id: 'r-menu', name: 'Incident records', dashboardId: null },
   ],
   componentFormIds: [
     { reportId: 'r-open', formId: 'f-incident' },
     { reportId: 'r-a', formId: 'f-incident' },
     { reportId: 'r-b', formId: 'f-change' },
+    { reportId: 'r-menu', formId: 'f-incident' },
   ],
 });
 
@@ -66,6 +68,8 @@ assert.equal(incident.workflows[0].name, 'Incident flow');
 assert.equal(incident.dashboards.length, 1);
 assert.equal(incident.dashboards[0].name, 'Incident ops');
 assert.equal(incident.dashboards[0].reports[0].name, 'Open incidents');
+assert.equal(incident.recordMenus.length, 1);
+assert.equal(incident.recordMenus[0].name, 'Incident records');
 
 const change = tree.get('f-change')!;
 assert.equal(change.workflows.length, 0);

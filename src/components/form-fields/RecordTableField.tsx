@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, Filter, ArrowUpDown, Eye, Edit, Trash2 } from 'lucide-react';
+import { Search, Filter, ArrowUpDown, Edit, Trash2 } from 'lucide-react';
 import { backend as supabase } from '@/services/api';
 import { FormField } from '@/types/form';
+import { OpenLink } from '@/components/shared/OpenLink';
 
 interface RecordTableFieldProps {
   field: FormField;
@@ -204,11 +205,6 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
     return targetField?.label || columnId;
   };
 
-  const handleViewRecord = (record: FormRecord) => {
-    console.log('Viewing record:', record);
-    // TODO: Implement view functionality - could open a modal or navigate to detail page
-  };
-
   const handleEditRecord = (record: FormRecord) => {
     console.log('Editing record:', record);
     // TODO: Implement edit functionality - could open a form modal or navigate to edit page
@@ -324,6 +320,7 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="font-medium">Unique ID</TableHead>
                   {displayColumns.map((columnId: string) => (
                     <TableHead key={columnId} className="font-medium">
                       <div className="flex items-center gap-2">
@@ -340,13 +337,18 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
               <TableBody>
                 {records.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={displayColumns.length + 1} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={displayColumns.length + 2} className="text-center py-8 text-gray-500">
                       No records found
                     </TableCell>
                   </TableRow>
                 ) : (
                   records.map((record) => (
                     <TableRow key={record.id}>
+                      <TableCell>
+                        <OpenLink to={`/submission/${record.id}`} className="font-mono text-sm">
+                          {record.submission_ref_id || record.id.slice(0, 8)}
+                        </OpenLink>
+                      </TableCell>
                       {displayColumns.map((columnId: string) => (
                         <TableCell key={columnId}>
                           {formatCellValue(record[columnId], columnId)}
@@ -354,18 +356,6 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
                       ))}
                       <TableCell>
                         <div className="flex items-center gap-1">
-                          <Button 
-                            variant="ghost" 
-                            size="sm"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              handleViewRecord(record);
-                            }}
-                            title="View Record"
-                          >
-                            <Eye className="h-3 w-3" />
-                          </Button>
                           <Button 
                             variant="ghost" 
                             size="sm"

@@ -21,8 +21,15 @@ import {
   Trash2,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
+import { StatusKanban } from '@/components/shared/StatusKanban';
+import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
 import { PageBackButton } from '@/components/PageBackButton';
 import NoProjectSelected from '@/components/NoProjectSelected';
+import { OpenLink } from '@/components/shared/OpenLink';
+import { formOpenPath } from '@/lib/formOpenPath';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -54,15 +61,15 @@ import type { Form } from '@/types/form';
 
 type ViewMode = 'grid' | 'list' | 'kanban';
 
-const STATUS_COLUMNS: Array<{ key: Form['status']; className: string }> = [
-  { key: 'draft', className: 'bg-amber-500' },
-  { key: 'active', className: 'bg-emerald-500' },
-  { key: 'pending_review', className: 'bg-orange-500' },
-  { key: 'in_progress', className: 'bg-purple-500' },
-  { key: 'approved', className: 'bg-green-600' },
-  { key: 'completed', className: 'bg-blue-500' },
-  { key: 'rejected', className: 'bg-red-500' },
-  { key: 'archived', className: 'bg-gray-500' },
+const STATUS_COLUMNS: Array<Form['status']> = [
+  'draft',
+  'active',
+  'pending_review',
+  'in_progress',
+  'approved',
+  'completed',
+  'rejected',
+  'archived',
 ];
 
 const SolutionDetail = () => {
@@ -83,6 +90,7 @@ const SolutionDetail = () => {
     moveForms,
   } = useSolutions();
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [query, setQuery] = useState('');
   const [editOpen, setEditOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -98,6 +106,11 @@ const SolutionDetail = () => {
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
     [visibleForms, formSolutionIds, id],
   );
+  const shownForms = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return solutionForms;
+    return solutionForms.filter((form) => form.name.toLowerCase().includes(term) || (form.description || '').toLowerCase().includes(term));
+  }, [solutionForms, query]);
   const formIds = useMemo(() => solutionForms.map((form) => form.id), [solutionForms]);
   const { branchFor } = useSolutionHierarchy(formIds);
   const solution = loadedSolution && (canManage || solutionForms.length > 0) ? loadedSolution : null;
@@ -157,13 +170,13 @@ const SolutionDetail = () => {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuItem onClick={() => navigate(`/form-submissions?formId=${form.id}`)}>
-          <Database className="me-2 h-4 w-4" />
-          {t('forms.viewRecords', 'View records')}
-        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate(`/form/${form.id}`)}>
           <Plus className="me-2 h-4 w-4" />
           {t('forms.addRecord', 'Add record')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => navigate(`/form-submissions?formId=${form.id}`)}>
+          <Database className="me-2 h-4 w-4" />
+          {t('forms.viewRecords', 'View records')}
         </DropdownMenuItem>
         {hasPermission('forms', 'update', form.id) && (
           <DropdownMenuItem onClick={() => navigate(`/form-builder/${form.id}`)}>
@@ -216,18 +229,14 @@ const SolutionDetail = () => {
 
   const renderGrid = () => (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {solutionForms.map((form) => (
-        <Card key={form.id} className="enterprise-card transition-shadow hover:shadow-md">
+      {shownForms.map((form) => (
+        <Card key={form.id} className="enterprise-card cursor-pointer transition-shadow hover:shadow-md" onClick={() => navigate(formOpenPath(form.id))}>
           <CardContent className="space-y-3 p-4">
             <div className="flex items-start justify-between gap-2">
-              <button
-                type="button"
-                className="min-w-0 text-left"
-                onClick={() => navigate(`/form-submissions?formId=${form.id}`)}
-              >
-                <h3 className="truncate text-base font-semibold hover:underline">{form.name}</h3>
-              </button>
-              {formMenu(form)}
+              <h3 className="min-w-0 truncate text-base font-semibold">
+                <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
+              </h3>
+              <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
             </div>
             {form.description && <p className="line-clamp-2 text-sm text-muted-foreground">{form.description}</p>}
             <div className="flex items-center justify-between text-sm text-muted-foreground">
@@ -246,25 +255,23 @@ const SolutionDetail = () => {
 
   const renderList = () => (
     <div className="space-y-3">
-      {solutionForms.map((form) => (
-        <Card key={form.id} className="enterprise-card transition-shadow hover:shadow-md">
+      {shownForms.map((form) => (
+        <Card key={form.id} className="enterprise-card cursor-pointer transition-shadow hover:shadow-md" onClick={() => navigate(formOpenPath(form.id))}>
           <CardContent className="space-y-3 p-3 sm:p-4">
             <div className="flex items-center gap-3">
               <FileText className="h-7 w-7 shrink-0 text-module-forms" />
-              <button
-                type="button"
-                className="min-w-0 flex-1 text-left"
-                onClick={() => navigate(`/form-submissions?formId=${form.id}`)}
-              >
-                <h3 className="truncate font-semibold hover:underline">{form.name}</h3>
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate font-semibold">
+                  <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
+                </h3>
                 {form.description && <p className="line-clamp-1 text-sm text-muted-foreground">{form.description}</p>}
-              </button>
+              </div>
               <span className="hidden items-center gap-1 text-sm text-muted-foreground sm:flex">
                 <Calendar className="h-3 w-3" />
                 {formatDate(form.createdAt)}
               </span>
               {statusBadge(form)}
-              {formMenu(form)}
+              <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
             </div>
             <FormHierarchyBranch branch={branchFor(form.id)} />
           </CardContent>
@@ -273,62 +280,46 @@ const SolutionDetail = () => {
     </div>
   );
 
-  const renderKanban = () => {
-    const columns = STATUS_COLUMNS.map((column) => ({
-      ...column,
-      forms: solutionForms.filter((form) => form.status === column.key),
-    })).filter((column) => column.forms.length > 0 || column.key === 'draft' || column.key === 'active');
-    return (
-      <div className="flex gap-4 overflow-x-auto pb-4">
-        {columns.map((column) => (
-          <div key={column.key} className="flex w-72 shrink-0 flex-col rounded-lg border bg-muted/30">
-            <div className={cn('flex items-center justify-between rounded-t-lg px-3 py-2.5 font-semibold text-white', column.className)}>
-              <span>{statusLabel(column.key)}</span>
-              <span className="rounded-full bg-black/15 px-2 text-xs">{column.forms.length}</span>
-            </div>
-            <div className="min-h-[240px] space-y-2 p-2">
-              {column.forms.map((form) => (
-                <div key={form.id} className="flex items-center gap-2 rounded-md border bg-card p-2.5 shadow-sm">
-                  <FileText className="h-4 w-4 shrink-0 text-module-forms" />
-                  <button
-                    type="button"
-                    className="min-w-0 flex-1 truncate text-left text-sm font-medium hover:underline"
-                    onClick={() => navigate(`/form-submissions?formId=${form.id}`)}
-                    title={form.name}
-                  >
-                    {form.name}
-                  </button>
-                  {formMenu(form)}
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  };
+  const renderKanban = () => (
+    <StatusKanban
+      columns={STATUS_COLUMNS.map((status) => ({
+        key: status,
+        label: statusLabel(status),
+        items: shownForms.filter((form) => form.status === status),
+      }))}
+      renderItem={(form) => (
+        <div className="flex cursor-pointer items-center gap-2 rounded-md border bg-card p-2.5 shadow-sm" onClick={() => navigate(formOpenPath(form.id))}>
+          <FileText className="h-4 w-4 shrink-0 text-module-forms" />
+          <OpenLink to={formOpenPath(form.id)} className="min-w-0 flex-1 truncate text-sm">
+            {form.name}
+          </OpenLink>
+          <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
+        </div>
+      )}
+    />
+  );
 
   const color = solutionColor(solution.color);
   const actions = (canManage || isOrgAdmin) ? (
     <div className="flex flex-wrap items-center gap-2">
       {canManage && (
         <>
-          <Button size="sm" onClick={() => setAddOpen(true)}>
+          <Button onClick={() => setAddOpen(true)}>
             <FolderInput className="me-2 h-4 w-4" />
             {t('solutions.addForms', 'Add forms')}
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+          <Button variant="outline" onClick={() => setEditOpen(true)}>
             <Pencil className="me-2 h-4 w-4" />
             {t('solutions.edit', 'Edit')}
           </Button>
-          <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteOpen(true)}>
+          <Button variant="outline" className="text-destructive" onClick={() => setDeleteOpen(true)}>
             <Trash2 className="me-2 h-4 w-4" />
             {t('solutions.delete', 'Delete')}
           </Button>
         </>
       )}
       {isOrgAdmin && (
-        <Button variant="outline" size="sm" onClick={() => setExportOpen(true)}>
+        <Button variant="outline" onClick={() => setExportOpen(true)}>
           <PackageOpen className="me-2 h-4 w-4" />
           {t('solutions.exportPackage', 'Export as package')}
         </Button>
@@ -347,38 +338,40 @@ const SolutionDetail = () => {
         </PageBackButton>
       }
     >
-      <div className="smart-panel space-y-5 rounded-lg border border-border bg-card p-4 shadow-sm sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className={cn('h-3 w-3 rounded-full', color.dot)} />
-            {t('solutions.formCount', '{{count}} form(s)', { count: solutionForms.length })}
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant={viewMode === 'grid' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('grid')}>
-              <Grid className="me-1 h-4 w-4" />
-              {t('forms.gridView', 'Grid')}
-            </Button>
-            <Button variant={viewMode === 'list' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('list')}>
-              <List className="me-1 h-4 w-4" />
-              {t('forms.listView', 'List')}
-            </Button>
-            <Button variant={viewMode === 'kanban' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('kanban')}>
-              <Columns className="me-1 h-4 w-4" />
-              {t('solutions.kanbanView', 'Kanban')}
-            </Button>
-          </div>
-        </div>
+      <PagePanel>
+        <PageToolbar
+          left={(
+            <ViewModeToggle
+              value={viewMode}
+              onChange={setViewMode}
+              labels={{
+                grid: t('forms.gridView', 'Grid'),
+                list: t('forms.listView', 'List'),
+                kanban: t('solutions.kanbanView', 'Kanban'),
+              }}
+            />
+          )}
+          right={(
+            <>
+              <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span className={cn('h-3 w-3 rounded-full', color.dot)} />
+                {t('solutions.formCount', '{{count}} form(s)', { count: solutionForms.length })}
+              </span>
+              <PageSearch
+                value={query}
+                onChange={setQuery}
+                placeholder={t('forms.search', 'Search forms')}
+              />
+            </>
+          )}
+        />
         {solutionForms.length === 0 ? (
           <div className="space-y-4 py-12 text-center">
             <FileText className="mx-auto h-12 w-12 text-muted-foreground" />
-            <p className="text-muted-foreground">{t('solutions.emptyDetail', 'This solution has no forms yet.')}</p>
-            {canManage && (
-              <Button onClick={() => setAddOpen(true)}>
-                <FolderInput className="me-2 h-4 w-4" />
-                {t('solutions.addForms', 'Add forms')}
-              </Button>
-            )}
+            <p className="text-muted-foreground">{t('solutions.emptyDetail', 'This solution has no forms yet. Use Add forms in the header.')}</p>
           </div>
+        ) : shownForms.length === 0 ? (
+          <p className="py-12 text-center text-muted-foreground">{t('forms.noMatches', 'No forms match your search.')}</p>
         ) : viewMode === 'grid' ? (
           renderGrid()
         ) : viewMode === 'list' ? (
@@ -386,7 +379,7 @@ const SolutionDetail = () => {
         ) : (
           renderKanban()
         )}
-      </div>
+      </PagePanel>
 
       <SolutionDialog
         open={editOpen}

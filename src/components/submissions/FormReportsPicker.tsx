@@ -56,7 +56,7 @@ export function FormReportsPicker({
           Charts from this form’s reports
           {typeof cardCount === 'number' && typeof maxCards === 'number' ? (
             <span className="block font-normal text-muted-foreground">
-              {cardCount} of {maxCards} cards · 2 rows max
+              {cardCount} of {maxCards} reports · charts scale to the card, drag edges to enlarge
             </span>
           ) : null}
         </DropdownMenuLabel>

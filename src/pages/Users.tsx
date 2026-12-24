@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import DashboardLayout from '@/components/DashboardLayout';
-import { SmartPanel, SmartPanelFooter } from '@/components/ui/smart-panel';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { AppIcon } from '@/components/icons';
@@ -309,7 +311,7 @@ const Users = () => {
           />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="outline">
                 <BarChart2 className="icon-md mr-2 text-module-access" />
                 {t('common.dataAnalytics')}
                 <ChevronDown className="icon-md ml-2" />
@@ -368,7 +370,7 @@ const Users = () => {
           </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="outline">
                 <Shield className="icon-md mr-2 text-module-compliance" />
                 {t('users.administration')}
                 <ChevronDown className="icon-md ml-2" />
@@ -395,7 +397,7 @@ const Users = () => {
           </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm">
+              <Button>
                 <UserPlus className="icon-md mr-2" />
                 {t('common.create')}
                 <ChevronDown className="icon-md ml-2" />
@@ -436,7 +438,7 @@ const Users = () => {
     >
       <div className="space-y-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto gap-1">
+          <TabsList>
             <TabsTrigger value="users">{t('users.tabUsers')}</TabsTrigger>
             {effectiveRole === 'admin' && <TabsTrigger value="roles">{t('users.tabRoles')}</TabsTrigger>}
             {effectiveRole === 'admin' && <TabsTrigger value="groups">{t('users.tabGroups')}</TabsTrigger>}
@@ -444,26 +446,21 @@ const Users = () => {
           </TabsList>
 
           <TabsContent value="users" className="space-y-6">
-        <SmartPanel
-          title={t('users.tabUsers')}
-          description={t('users.description')}
-          footer={
-            <SmartPanelFooter
-              left={<span>{filteredUsers.length} {t('users.totalMembers').toLowerCase()}</span>}
-            />
-          }
-        >
-            <div className="p-4 border-b border-border/60 bg-muted/30">
-              <div className="relative max-w-sm">
-                <AppIcon icon={Search} size="md" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder={t('users.searchMembers')}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-9 bg-background border-border focus-visible:ring-primary/20"
-                />
-              </div>
-            </div>
+        <PagePanel>
+              <PageToolbar
+                right={(
+                  <>
+                    <span className="whitespace-nowrap text-sm text-muted-foreground">
+                      {filteredUsers.length} {t('users.totalMembers').toLowerCase()}
+                    </span>
+                    <PageSearch
+                      value={searchTerm}
+                      onChange={setSearchTerm}
+                      placeholder={t('users.searchMembers')}
+                    />
+                  </>
+                )}
+              />
 
             {/* Mobile card view */}
             <div className="sm:hidden divide-y divide-border/40">
@@ -729,13 +726,13 @@ const Users = () => {
                 </TableBody>
               </Table>
             </div>
-        </SmartPanel>
+        </PagePanel>
           </TabsContent>
 
           {effectiveRole === 'admin' && (
             <TabsContent value="roles" className="space-y-6">
               <Tabs defaultValue="create-roles" className="space-y-4">
-                <TabsList className="grid w-full grid-cols-2 sm:w-auto sm:inline-flex h-auto gap-1">
+                <TabsList>
                   <TabsTrigger value="create-roles">{t('users.createRoles')}</TabsTrigger>
                   <TabsTrigger value="assign-roles">{t('users.assignRoles')}</TabsTrigger>
                 </TabsList>

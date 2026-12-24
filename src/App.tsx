@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { RouteSeo } from "@/components/RouteSeo";
@@ -217,6 +217,12 @@ const ChatbotGate = () => {
   return <AIChatbot />;
 };
 
+const RedirectWithId = ({ to }: { to: (id: string) => string }) => {
+  const { id } = useParams();
+  if (!id) return <Navigate to="/dashboard" replace />;
+  return <Navigate to={to(id)} replace />;
+};
+
 const App = () => (
   <HelmetProvider>
   <QueryClientProvider client={queryClient}>
@@ -380,8 +386,11 @@ const App = () => (
                         <Route path="/form/:id/submit" element={<FormSubmission />} />
                         <Route path="/form/:id/preview" element={<FormPreviewPage />} />
                         <Route path="/form/:id/access" element={<FormAccessManagement />} />
+                        <Route path="/form-access/:id" element={<RedirectWithId to={(id) => `/form/${id}/access`} />} />
                         <Route path="/form/:id/settings" element={<FormView />} />
                         <Route path="/submission/:submissionId" element={<SubmissionView />} />
+                        <Route path="/submission-view/:id" element={<RedirectWithId to={(id) => `/submission/${id}`} />} />
+                        <Route path="/submissions/:id" element={<RedirectWithId to={(id) => `/submission/${id}`} />} />
                         <Route path="/form-submissions" element={<FormSubmissionsTable />} />
                         
                         {/* Workflows */}
@@ -412,6 +421,7 @@ const App = () => (
                         {/* Admin */}
                         <Route path="/users" element={<Users />} />
                         <Route path="/roles-and-access" element={<RolesAndAccess />} />
+                        <Route path="/roles-access" element={<Navigate to="/roles-and-access" replace />} />
                         <Route path="/projects" element={<Projects />} />
                         <Route path="/projects/:projectId/access" element={<ProjectAccessPage />} />
                         <Route path="/projects/:projectId/overview" element={<ProjectOverview />} />

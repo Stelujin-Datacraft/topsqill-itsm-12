@@ -459,6 +459,7 @@ export interface Form {
     }>;
     submissionsViewReportIds?: string[];
     submissionsDefaultReportId?: string;
+    submissionsChartLayouts?: Record<string, { x: number; y: number; w: number; h: number }>;
   };
   layout: {
     columns: number;

@@ -10,6 +10,7 @@ import { AIApiKeySuggester, type ApiKeyCreatePrefill } from '@/components/ai/AIA
 import { ConnectorList } from '@/components/integrations/ConnectorList';
 import { ConnectorDialog } from '@/components/integrations/ConnectorDialog';
 import { useOutboundConnectors } from '@/hooks/useOutboundConnectors';
+import { PagePanel } from '@/components/shared/PagePanel';
 import type { OutboundConnector, OutboundConnectorFormData } from '@/types/outboundConnector';
 
 type IntegrationsTab = 'connectors' | 'api-keys';
@@ -122,6 +123,7 @@ const Integrations: React.FC = () => {
         </TabsList>
 
         <TabsContent value="connectors" className="space-y-4">
+          <PagePanel>
           {loadError && (
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
@@ -142,9 +144,11 @@ const Integrations: React.FC = () => {
             onDelete={deleteConnector}
             onToggleActive={toggleActive}
           />
+          </PagePanel>
         </TabsContent>
 
         <TabsContent value="api-keys">
+          <PagePanel>
           {activeTab === 'api-keys' && (
             <ApiKeyManagement
               showCreateDialog={showCreateKeyDialog}
@@ -153,6 +157,7 @@ const Integrations: React.FC = () => {
               onCreatePrefillConsumed={handleCreatePrefillConsumed}
             />
           )}
+          </PagePanel>
         </TabsContent>
       </Tabs>
 

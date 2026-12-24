@@ -71,10 +71,12 @@ export default function SettingsPage() {
         .eq('organization_id', userProfile.organization_id);
 
       // Load email templates count
-      const { data: templates } = await supabase
-        .from('email_templates')
-        .select('id, is_active')
-        .eq('project_id', currentProject?.id || '');
+      const { data: templates } = currentProject?.id
+        ? await supabase
+            .from('email_templates')
+            .select('id, is_active')
+            .eq('project_id', currentProject.id)
+        : { data: [] };
 
       // Load email logs for today
       const today = new Date();
@@ -116,7 +118,7 @@ export default function SettingsPage() {
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="outline">
                 <BarChart2 className="icon-md mr-2 text-module-workflows" />
                 {t('common.dataAnalytics')}
                 <ChevronDown className="icon-md ms-2" />
@@ -172,11 +174,11 @@ export default function SettingsPage() {
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="sm" onClick={() => navigate('/email-templates')}>
+          <Button onClick={() => navigate('/email-templates?create=1')}>
             <Plus className="icon-md mr-2" />
             {t('settings.createTemplate')}
           </Button>
-          <Button size="sm" onClick={() => navigate('/email-config')}>
+          <Button onClick={() => navigate('/email-config?create=1')}>
             <Plus className="icon-md me-2" />
             {t('settings.addSmtpConfig')}
           </Button>
@@ -204,11 +206,7 @@ export default function SettingsPage() {
                 <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
                   <Server className="icon-xl text-muted-foreground" />
                 </div>
-                <p className="text-muted-foreground mb-4">{t('settings.noSmtpServers')}</p>
-                <Button onClick={() => navigate('/email-config')}>
-                  <Plus className="icon-md me-2" />
-                  {t('settings.addSmtpServer')}
-                </Button>
+                <p className="text-muted-foreground">{t('settings.noSmtpServers')}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -256,11 +254,7 @@ export default function SettingsPage() {
                 <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
                   <FileText className="icon-xl text-muted-foreground" />
                 </div>
-                <p className="text-muted-foreground mb-4">{t('settings.noTemplates')}</p>
-                <Button onClick={() => navigate('/email-templates')}>
-                  <Plus className="icon-md me-2" />
-                  {t('settings.createTemplate')}
-                </Button>
+                <p className="text-muted-foreground">{t('settings.noTemplates')}</p>
               </div>
             ) : (
               <div className="space-y-3">

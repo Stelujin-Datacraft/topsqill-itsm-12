@@ -5,10 +5,12 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, Play, RefreshCw, AlertCircle, Clock } from 'lucide-react';
 import { executeUserQuery, QueryResult } from '@/services/sqlParser';
 import { QueryChartConfig } from '@/types/reports';
+import { ChartFit } from '@/components/reports/ChartFit';
+import { cartesianMargin, categoryAxisHeight, chartLegend, numericYAxisWidth, pieChartLayout } from '@/components/reports/chartAxis';
 import { 
   BarChart, Bar, LineChart, Line, PieChart, Pie, 
   ScatterChart, Scatter, AreaChart, Area,
-  Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, 
+  Cell, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ZAxis 
 } from 'recharts';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
@@ -333,6 +335,13 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
     const secondColumn = queryResult.columns[1];
     const thirdColumn = queryResult.columns[2];
 
+    const queryMargin = cartesianMargin(true);
+    const queryCategoryHeight = categoryAxisHeight(
+      chartData.map((item) => item[firstColumn]),
+      { angled: chartData.length > 6 },
+    );
+    const queryPie = pieChartLayout(true);
+
     // Calculate axis domains for text encoding
     const xDomain = xAxisTextMapping 
       ? [0, xAxisTextMapping.values.length + 1] as [number, number]
@@ -346,9 +355,9 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
         return (
           <div className="flex h-full">
             <ScrollArea className="flex-1 h-full">
-              <div style={{ minWidth: Math.max(400, chartData.length * 60), height: 280 }}>
+              <div style={{ minWidth: embed ? '100%' : Math.max(400, chartData.length * 60), height: '100%' }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                  <BarChart data={chartData} margin={queryMargin}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis 
                       dataKey={firstColumn} 
@@ -356,15 +365,15 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                       tick={{ fontSize: 12 }}
                       angle={chartData.length > 6 ? -45 : 0}
                       textAnchor={chartData.length > 6 ? "end" : "middle"}
-                      height={chartData.length > 6 ? 80 : 30}
+                      height={queryCategoryHeight}
                     />
                     <YAxis 
                       domain={yDomain}
                       tickFormatter={yAxisTextMapping ? yAxisTickFormatter : undefined}
-                      width={yAxisTextMapping ? 60 : undefined}
+                      width={yAxisTextMapping ? 72 : numericYAxisWidth}
                     />
                     <Tooltip content={renderEnhancedTooltip(firstColumn, secondColumn)} />
-                    <Legend />
+                    {chartLegend(true)}
                     <Bar dataKey={secondColumn} fill={barFill}>
                       {colorful && chartData.map((_, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -383,9 +392,9 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
         return (
           <div className="flex h-full">
             <ScrollArea className="flex-1 h-full">
-              <div style={{ minWidth: Math.max(400, chartData.length * 60), height: 280 }}>
+              <div style={{ minWidth: embed ? '100%' : Math.max(400, chartData.length * 60), height: '100%' }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                  <LineChart data={chartData} margin={queryMargin}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis 
                       dataKey={firstColumn} 
@@ -393,15 +402,15 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                       tick={{ fontSize: 12 }}
                       angle={chartData.length > 6 ? -45 : 0}
                       textAnchor={chartData.length > 6 ? "end" : "middle"}
-                      height={chartData.length > 6 ? 80 : 30}
+                      height={queryCategoryHeight}
                     />
                     <YAxis 
                       domain={yDomain}
                       tickFormatter={yAxisTextMapping ? yAxisTickFormatter : undefined}
-                      width={yAxisTextMapping ? 60 : undefined}
+                      width={yAxisTextMapping ? 72 : numericYAxisWidth}
                     />
                     <Tooltip content={renderEnhancedTooltip(firstColumn, secondColumn)} />
-                    <Legend />
+                    {chartLegend(true)}
                     <Line type="monotone" dataKey={secondColumn} stroke={lineStroke} />
                   </LineChart>
                 </ResponsiveContainer>
@@ -416,9 +425,9 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
         return (
           <div className="flex h-full">
             <ScrollArea className="flex-1 h-full">
-              <div style={{ minWidth: Math.max(400, chartData.length * 60), height: 280 }}>
+              <div style={{ minWidth: embed ? '100%' : Math.max(400, chartData.length * 60), height: '100%' }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                  <AreaChart data={chartData} margin={queryMargin}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis 
                       dataKey={firstColumn} 
@@ -426,15 +435,15 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                       tick={{ fontSize: 12 }}
                       angle={chartData.length > 6 ? -45 : 0}
                       textAnchor={chartData.length > 6 ? "end" : "middle"}
-                      height={chartData.length > 6 ? 80 : 30}
+                      height={queryCategoryHeight}
                     />
                     <YAxis 
                       domain={yDomain}
                       tickFormatter={yAxisTextMapping ? yAxisTickFormatter : undefined}
-                      width={yAxisTextMapping ? 60 : undefined}
+                      width={yAxisTextMapping ? 72 : numericYAxisWidth}
                     />
                     <Tooltip content={renderEnhancedTooltip(firstColumn, secondColumn)} />
-                    <Legend />
+                    {chartLegend(true)}
                     <Area type="monotone" dataKey={secondColumn} stroke={lineStroke} fill={areaFill} fillOpacity={0.3} />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -448,16 +457,16 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
       case 'pie':
       case 'donut':
         return (
-          <ResponsiveContainer width="100%" height={280}>
-            <PieChart>
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart margin={queryPie.margin}>
               <Pie
                 data={pieChartData}
                 dataKey="value"
                 nameKey="name"
                 cx="50%"
-                cy="50%"
-                innerRadius={chartType === 'donut' ? 50 : 0}
-                outerRadius={80}
+                cy={queryPie.cy}
+                innerRadius={chartType === 'donut' ? '42%' : 0}
+                outerRadius={queryPie.outerRadius}
                 label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
               >
                 {pieChartData.map((_, index) => (
@@ -465,7 +474,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                 ))}
               </Pie>
               <Tooltip formatter={(value: number) => value.toLocaleString()} />
-              <Legend />
+              {chartLegend(true)}
             </PieChart>
           </ResponsiveContainer>
         );
@@ -473,8 +482,8 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
       case 'scatter':
         return (
           <div className="flex h-full">
-            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ? "calc(100% - 140px)" : "100%"} height={280}>
-              <ScatterChart margin={{ top: 20, right: 20, bottom: xAxisTextMapping ? 60 : 20, left: 20 }}>
+            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ? "calc(100% - 140px)" : "100%"} height="100%">
+              <ScatterChart margin={queryMargin}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis 
                   type="number" 
@@ -491,6 +500,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                   dataKey="y" 
                   name={secondColumn}
                   domain={yDomain}
+                  width={yAxisTextMapping ? 72 : numericYAxisWidth}
                   ticks={yAxisTextMapping ? yAxisTextMapping.values.map((_, i) => i + 1) : undefined}
                   tickFormatter={yAxisTextMapping ? yAxisTickFormatter : undefined}
                 />
@@ -518,7 +528,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                     );
                   }}
                 />
-                <Legend />
+                {chartLegend(true)}
                 <Scatter name="Data" data={scatterData} fill={COLORS[0]}>
                   {colorful && scatterData.map((_, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -533,8 +543,8 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
       case 'bubble':
         return (
           <div className="flex h-full">
-            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ? "calc(100% - 140px)" : "100%"} height={280}>
-              <ScatterChart margin={{ top: 20, right: 20, bottom: xAxisTextMapping ? 60 : 20, left: 20 }}>
+            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ? "calc(100% - 140px)" : "100%"} height="100%">
+              <ScatterChart margin={queryMargin}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis 
                   type="number" 
@@ -551,6 +561,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                   dataKey="y" 
                   name={secondColumn}
                   domain={yDomain}
+                  width={yAxisTextMapping ? 72 : numericYAxisWidth}
                   ticks={yAxisTextMapping ? yAxisTextMapping.values.map((_, i) => i + 1) : undefined}
                   tickFormatter={yAxisTextMapping ? yAxisTickFormatter : undefined}
                 />
@@ -585,7 +596,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                     );
                   }}
                 />
-                <Legend />
+                {chartLegend(true)}
                 <Scatter name="Data" data={scatterData} fill={COLORS[0]}>
                   {colorful && scatterData.map((_, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -616,7 +627,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
             <Loader2 className="icon-xl animate-spin text-muted-foreground" />
           </div>
         ) : (
-          renderChart()
+          <ChartFit>{renderChart()}</ChartFit>
         )}
       </div>
     );
@@ -656,7 +667,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
           </div>
         </div>
       </CardHeader>
-      <CardContent className="flex-1 overflow-hidden pb-2">
+      <CardContent className="flex-1 min-h-0 overflow-hidden pb-2">
         {error && (
           <div className="flex items-center gap-2 text-destructive text-sm mb-2">
             <AlertCircle className="icon-md" />
@@ -668,7 +679,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
             <Loader2 className="icon-xl animate-spin text-muted-foreground" />
           </div>
         ) : (
-          renderChart()
+          <ChartFit>{renderChart()}</ChartFit>
         )}
       </CardContent>
     </Card>

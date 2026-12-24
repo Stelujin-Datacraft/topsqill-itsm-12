@@ -1,9 +1,11 @@
-import React, { useState, useMemo, useCallback } from 'react';
-import { generatePolicyPreviewBlob } from '@/utils/policyPdfPreview';
-import { Loader2 } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, Search, FileText, Shield, BarChart3, LayoutTemplate, CalendarClock, FolderOpen, Users, Lock, Copy } from 'lucide-react';
 import { PageBackButton } from '@/components/PageBackButton';
+import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +20,7 @@ import { useKnowledgeBasePermission } from '@/hooks/useKnowledgeBasePermission';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { POLICY_CATEGORIES, POLICY_STATUSES, POLICY_PRIORITIES } from '@/types/policy';
 import { PolicyDashboard } from '@/components/policies/PolicyDashboard';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { format, isPast } from 'date-fns';
 import { FolderAccessControls } from '@/components/policies/FolderAccessControls';
 import { PolicyBulkActions } from '@/components/policies/PolicyBulkActions';
@@ -53,24 +56,6 @@ const KnowledgeBaseFolder = () => {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [activeTab, setActiveTab] = useState('list');
-
-  const [previewIframeUrl, setPreviewIframeUrl] = useState<string | null>(null);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
-  const [previewLoading, setPreviewLoading] = useState(false);
-
-  const handleViewPolicy = useCallback(async (policy: any) => {
-    setPreviewLoading(true);
-    setShowPreviewModal(true);
-    setPreviewIframeUrl(null);
-    try {
-      const blobUrl = await generatePolicyPreviewBlob(policy);
-      setPreviewIframeUrl(blobUrl);
-    } catch (err) {
-      console.error('Failed to generate preview:', err);
-    } finally {
-      setPreviewLoading(false);
-    }
-  }, []);
 
   // Template state
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
@@ -119,37 +104,24 @@ const KnowledgeBaseFolder = () => {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <FolderOpen className="icon-lg text-module-knowledge" />
-              <h1 className="text-2xl font-bold text-foreground">{folderName}</h1>
-            </div>
-            {folder?.description && (
-              <p className="text-sm text-muted-foreground ml-7">{folder.description}</p>
-            )}
-          </div>
+    <DashboardLayout
+      title={folderName}
+      description={folder?.description || undefined}
+      actions={isAdmin ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" onClick={() => navigate('/policies/create-template')}>
+            <LayoutTemplate className="icon-md me-2 text-module-workflows" />
+            Create Template
+          </Button>
+          <Button onClick={() => navigate(`/policies/create?folder=${folderId}&type=policy`)}>
+            <FileText className="icon-md me-2" />
+            Create Doc
+          </Button>
         </div>
-        <div className="flex items-center gap-2">
-          {isAdmin && (
-            <>
-              <Button variant="outline" onClick={() => navigate('/policies/create-template')} className="gap-2">
-                <LayoutTemplate className="icon-md text-module-workflows" />
-                Create Template
-              </Button>
-              <Button onClick={() => navigate(`/policies/create?folder=${folderId}&type=policy`)} className="gap-2">
-                <FileText className="icon-md" />
-                Create Doc
-              </Button>
-            </>
-          )}
-          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
-        </div>
-      </div>
-
+      ) : undefined}
+      back={<PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>}
+    >
+    <div className="space-y-6">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="list" className="gap-2">
@@ -178,16 +150,9 @@ const KnowledgeBaseFolder = () => {
             onBulkDelete={async (ids) => { await bulkDelete.mutateAsync(ids); }}
             onClone={async (id) => { await clonePolicy.mutateAsync(id); }}
           />
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
-            <div className="relative flex-1 sm:min-w-[280px] w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search by name, description, or doc number..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="pl-10"
-              />
-            </div>
+          <PagePanel>
+          <PageToolbar
+            left={(
             <div className="grid grid-cols-2 sm:flex sm:flex-row gap-3">
             <Select value={typeFilter} onValueChange={setTypeFilter}>
               <SelectTrigger className="w-full sm:w-[130px]"><SelectValue placeholder="Type" /></SelectTrigger>
@@ -216,7 +181,9 @@ const KnowledgeBaseFolder = () => {
               </SelectContent>
             </Select>
             </div>
-          </div>
+            )}
+            right={<PageSearch value={search} onChange={setSearch} placeholder="Search docs and audits" />}
+          />
 
           {isLoading ? (
             <div className="space-y-3">
@@ -269,7 +236,9 @@ const KnowledgeBaseFolder = () => {
                             {policy.policy_number && (
                               <span className="text-xs font-mono text-muted-foreground">{policy.policy_number}</span>
                             )}
-                            <h3 className="font-medium text-foreground truncate">{policy.name}</h3>
+                            <h3 className="truncate font-medium">
+                              <OpenLink to={`/policy/${policy.id}`}>{policy.name}</OpenLink>
+                            </h3>
                             {getStatusBadge(policy.status)}
                             <Badge variant="outline">{policy.category}</Badge>
                             {getPriorityBadge(policy.priority || 'medium')}
@@ -285,17 +254,6 @@ const KnowledgeBaseFolder = () => {
                         </div>
                         </div>
                         <div className="flex items-center gap-2 ml-4 shrink-0">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="gap-1 text-xs h-7"
-                            onClick={(e) => {
-  e.stopPropagation();
-  handleViewPolicy(policy);
-}}
-                          >
-                            <Eye className="icon-xs" /> View
-                          </Button>
                           <div className="text-right text-xs text-muted-foreground space-y-0.5">
                             <div>v{policy.current_version}</div>
                             <div>{format(new Date(policy.updated_at), 'MMM d, yyyy')}</div>
@@ -308,51 +266,9 @@ const KnowledgeBaseFolder = () => {
               })}
             </div>
           )}
+          </PagePanel>
         </TabsContent>
 
-<Dialog
-  open={showPreviewModal}
-  onOpenChange={(open) => {
-    if (!open) {
-      setShowPreviewModal(false);
-      if (previewIframeUrl) {
-        URL.revokeObjectURL(previewIframeUrl);
-      }
-      setPreviewIframeUrl(null);
-    }
-  }}
->
-  <DialogContent className="max-w-5xl h-[85vh] flex flex-col p-0">
-    <DialogHeader className="px-6 pt-6 pb-2">
-      <DialogTitle>Document Preview</DialogTitle>
-    </DialogHeader>
-
-    <div className="flex-1 px-6 pb-6">
-      {previewLoading ? (
-        <div className="flex items-center justify-center h-full gap-2">
-          <Loader2 className="icon-lg animate-spin text-module-knowledge" />
-          <span className="text-sm text-muted-foreground">Generating preview...</span>
-        </div>
-      ) : previewIframeUrl ? (
-        <object
-          data={previewIframeUrl}
-          type="application/pdf"
-          className="w-full h-full border rounded-md"
-          aria-label="Document Preview"
-        >
-          <div className="flex flex-col items-center justify-center h-full gap-3 text-sm text-muted-foreground">
-            <p>PDF preview not supported in this browser.</p>
-            <a href={previewIframeUrl} download="preview.pdf" className="text-primary underline">Download PDF</a>
-          </div>
-        </object>
-      ) : (
-        <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
-          No preview available
-        </div>
-      )}
-    </div>
-  </DialogContent>
-</Dialog>
         <TabsContent value="templates" className="space-y-4">
           {templatesLoading ? (
             <div className="space-y-3">
@@ -461,6 +377,7 @@ const KnowledgeBaseFolder = () => {
         </DialogContent>
       </Dialog>
     </div>
+    </DashboardLayout>
   );
 };
 

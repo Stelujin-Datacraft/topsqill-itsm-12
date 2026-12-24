@@ -15,6 +15,7 @@
    DropdownMenuTrigger,
    DropdownMenuSeparator,
  } from '@/components/ui/dropdown-menu';
+ import DashboardLayout from '@/components/DashboardLayout';
 
  export default function SLAManagementPage() {
    const [activeTab, setActiveTab] = useState('dashboard');
@@ -29,20 +30,13 @@
    ];
 
    return (
-     <div className="container mx-auto py-6 space-y-6">
-       {/* Header */}
-       <div className="flex items-center justify-between">
-         <div>
-           <h1 className="text-3xl font-bold text-foreground">SLA & Escalation Management</h1>
-           <p className="text-muted-foreground mt-1">
-             Configure service level agreements and escalation chains for your workflows
-           </p>
-         </div>
-
-         {/* Stats Dropdown */}
+     <DashboardLayout
+       title="SLA & Escalation Management"
+       description="Configure service level agreements and escalation chains for your workflows"
+       actions={(
          <DropdownMenu>
            <DropdownMenuTrigger asChild>
-             <Button variant="outline" size="sm" className="gap-2">
+             <Button variant="outline" className="gap-2">
                <TrendingUp className="icon-md text-module-performance" />
                Quick Stats
                <ChevronDown className="icon-xs" />
@@ -63,11 +57,11 @@
              ))}
            </DropdownMenuContent>
          </DropdownMenu>
-       </div>
-
+       )}
+     >
        {/* Main Tabs */}
        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          <TabsList className="flex w-full max-w-3xl justify-start sm:grid sm:grid-cols-5 h-auto">
+          <TabsList>
             <TabsTrigger value="predictions" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap">
               <Brain className="icon-md shrink-0" />
               <span className="hidden sm:inline">AI </span>Predictions
@@ -110,6 +104,6 @@
            <BusinessHolidaysTab />
          </TabsContent>
        </Tabs>
-     </div>
+     </DashboardLayout>
    );
  }

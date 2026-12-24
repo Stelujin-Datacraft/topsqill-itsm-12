@@ -12,10 +12,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Plus, FileText, Calendar, User, Eye, Edit, Trash2, Play, Pause, Share2, Copy } from 'lucide-react';
+import { FileText, Calendar, User, Edit, Trash2, Play, Pause, Share2, Copy } from 'lucide-react';
+import { PageEmptyState } from '@/components/shared/PageEmptyState';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
+import { StatusKanban } from '@/components/shared/StatusKanban';
+import { ViewModeToggle, type ViewMode } from '@/components/shared/ViewModeToggle';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { format } from 'date-fns';
-import { CreateWorkflowDialog } from './CreateWorkflowDialog';
 import { useToast } from '@/hooks/use-toast';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { useNavigate } from 'react-router-dom';
@@ -81,35 +86,20 @@ async function healWorkflowStartTriggerForm(workflowId: string): Promise<void> {
 }
 export interface WorkflowsListProps {
   workflows: Workflow[];
-  onView: (workflow: Workflow) => void;
+  onView?: (workflow: Workflow) => void;
   onEdit: (workflow: Workflow) => void;
   onDelete: (workflowId: string) => void;
   getPermissions?: (workflow: Workflow) => { canEdit: boolean; canDelete: boolean; canView: boolean };
 }
 
-export function WorkflowsList({ workflows, onEdit, onDelete, onView, getPermissions }: WorkflowsListProps) {
+export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: WorkflowsListProps) {
   const { createWorkflow, updateWorkflow } = useWorkflowData();
   const { toast } = useToast();
   const navigate = useNavigate();
   const { getButtonState, checkPermissionWithAlert } = useUnifiedAccessControl();
   const [workflowToDelete, setWorkflowToDelete] = useState<Workflow | null>(null);
-
-  const handleCreateWorkflow = async (workflowId: string) => {
-    try {
-      // Workflow creation is handled by the dialog
-      toast({
-        title: "Success",
-        description: "Workflow created successfully",
-      });
-    } catch (error) {
-      console.error('Error creating workflow:', error);
-      toast({
-        title: "Error", 
-        description: "Failed to create workflow",
-        variant: "destructive",
-      });
-    }
-  };
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [query, setQuery] = useState('');
 
   const handleActivateWorkflow = async (workflow: Workflow) => {
     if (!checkPermissionWithAlert('workflows', 'update', workflow.id)) {
@@ -192,76 +182,36 @@ export function WorkflowsList({ workflows, onEdit, onDelete, onView, getPermissi
     });
   };
 
-  const createButtonState = getButtonState('workflows', 'create');
-
   if (!workflows) {
     return <LoadingScreen message="Loading workflows..." />;
   }
 
-  const CreateWorkflowButton = () => (
-    <Button 
-      disabled={createButtonState.disabled}
-      onClick={() => createButtonState.disabled ? checkPermissionWithAlert('workflows', 'create') : undefined}
-    >
-      <Plus className="h-4 w-4 mr-2" />
-      Create Your First Workflow
-    </Button>
-  );
+  const shownWorkflows = workflows.filter((workflow) => {
+    const term = query.trim().toLowerCase();
+    if (!term) return true;
+    return workflow.name.toLowerCase().includes(term) || (workflow.description || '').toLowerCase().includes(term);
+  });
 
-  return (
-    <div className="space-y-6">
-
-      {workflows.length === 0 ? (
-        <Card>
-          <CardContent className="py-12">
-            <div className="text-center space-y-4">
-              <FileText className="h-12 w-12 text-module-forms mx-auto" />
-              <div>
-                <h3 className="text-lg font-semibold">No workflows yet</h3>
-                <p className="text-muted-foreground">
-                  Get started by creating your first workflow to automate your
-                  processes.
-                </p>
-              </div>
-              {createButtonState.disabled ? (
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div>
-                        <CreateWorkflowButton />
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{createButtonState.tooltip}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              ) : (
-                <CreateWorkflowDialog onWorkflowCreated={handleCreateWorkflow} />
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {workflows.map((workflow) => {
+  const renderWorkflowCard = (workflow: Workflow) => {
             const editButtonState = getButtonState('workflows', 'update', workflow.id);
             const deleteButtonState = getButtonState('workflows', 'delete', workflow.id);
             
             return (
-              <Card key={workflow.id} className="hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-1">
-                      <CardTitle className="text-lg">{workflow.name}</CardTitle>
+              <Card key={workflow.id} className="min-w-0 overflow-hidden hover:shadow-md transition-shadow">
+                <CardHeader className="space-y-3">
+                  <div className="min-w-0 space-y-1">
+                      <CardTitle className="text-lg leading-snug">
+                        <OpenLink to={`/workflow-view/${workflow.id}`} className="break-words">{workflow.name}</OpenLink>
+                      </CardTitle>
                       {workflow.description && (
-                        <CardDescription>{workflow.description}</CardDescription>
+                        <CardDescription className="line-clamp-2">{workflow.description}</CardDescription>
                       )}
-                    </div>
-                    <div className="flex space-x-1">
+                  </div>
+                    <div className="flex flex-wrap items-center gap-0.5">
                       <Button
                         variant="ghost"
                         size="sm"
+                        className="h-8 w-8 p-0"
                         onClick={() => handleCopyId(workflow.id)}
                         title="Copy Workflow ID"
                       >
@@ -270,22 +220,16 @@ export function WorkflowsList({ workflows, onEdit, onDelete, onView, getPermissi
                       <ShareLinkButton 
                         assetType="workflow" 
                         assetId={workflow.id} 
-                        assetName={workflow.name} 
+                        assetName={workflow.name}
+                        className="h-8 w-8 p-0"
                       />
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onView(workflow)}
-                        title="View Workflow"
-                      >
-                        <Eye className="h-4 w-4 text-module-overview" />
-                      </Button>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button
                               variant="ghost"
                               size="sm"
+                              className="h-8 w-8 p-0"
                               onClick={() => handleEditClick(workflow)}
                               disabled={editButtonState.disabled}
                             >
@@ -303,6 +247,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, onView, getPermissi
                             <Button
                               variant="ghost"
                               size="sm"
+                              className="h-8 w-8 p-0"
                               onClick={() => handleDeleteClick(workflow)}
                               disabled={deleteButtonState.disabled}
                             >
@@ -315,7 +260,6 @@ export function WorkflowsList({ workflows, onEdit, onDelete, onView, getPermissi
                         </Tooltip>
                       </TooltipProvider>
                     </div>
-                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center justify-between text-sm text-muted-foreground mb-3">
@@ -366,8 +310,47 @@ export function WorkflowsList({ workflows, onEdit, onDelete, onView, getPermissi
                 </CardContent>
               </Card>
             );
-          })}
-        </div>
+  };
+
+
+  return (
+    <div className="space-y-5">
+      <PageToolbar
+        left={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
+        right={(
+          <>
+            <span className="whitespace-nowrap text-sm text-muted-foreground">
+              {shownWorkflows.length} {shownWorkflows.length === 1 ? 'workflow' : 'workflows'}
+            </span>
+            <PageSearch value={query} onChange={setQuery} placeholder="Search workflows" />
+          </>
+        )}
+      />
+      {workflows.length === 0 ? (
+        <PageEmptyState
+          icon={<FileText className="h-12 w-12 text-module-workflows" />}
+          title="No workflows yet"
+          description="Create a workflow from the header to automate your processes."
+        />
+      ) : (
+        <>
+          {shownWorkflows.length === 0 ? (
+            <p className="py-12 text-center text-muted-foreground">No workflows match your search.</p>
+          ) : viewMode === 'kanban' ? (
+            <StatusKanban
+              columns={[
+                { key: 'draft', label: 'Draft', items: shownWorkflows.filter((workflow) => workflow.status === 'draft') },
+                { key: 'active', label: 'Active', items: shownWorkflows.filter((workflow) => workflow.status === 'active') },
+                { key: 'inactive', label: 'Inactive', items: shownWorkflows.filter((workflow) => workflow.status === 'inactive') },
+              ]}
+              renderItem={renderWorkflowCard}
+            />
+          ) : (
+            <div className={viewMode === 'list' ? 'space-y-4' : 'grid gap-6 md:grid-cols-2 xl:grid-cols-3'}>
+              {shownWorkflows.map((workflow) => renderWorkflowCard(workflow))}
+            </div>
+          )}
+        </>
       )}
 
       <AlertDialog open={!!workflowToDelete} onOpenChange={(open) => !open && setWorkflowToDelete(null)}>

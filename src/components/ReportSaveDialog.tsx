@@ -8,13 +8,23 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useReports } from '@/hooks/useReports';
-import { withFormRecordsConfig } from '@/lib/formDefaultReport';
+import { recordMenuAccessFromConfig, withFormRecordsConfig } from '@/lib/formDefaultReport';
 import { toast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -43,6 +53,7 @@ export function ReportSaveDialog({
   const [reportDescription, setReportDescription] = useState(`Records report for ${formName}`);
   const [makeDefault, setMakeDefault] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const queryClient = useQueryClient();
   const {
     createReport,
@@ -50,7 +61,6 @@ export function ReportSaveDialog({
     saveReportComponent,
     updateReportComponent,
     fetchReportComponents,
-    placeReportOnDefaultDashboard,
   } = useReports();
 
   const updateExistingDefault = Boolean(canSetDefault && makeDefault && existingDefault);
@@ -59,6 +69,7 @@ export function ReportSaveDialog({
     if (!isOpen) return;
     const willMakeDefault = Boolean(canSetDefault && !existingDefault);
     setMakeDefault(willMakeDefault);
+    setConfirmOpen(false);
     setReportName(`${formName} Data Table`);
     setReportDescription(
       willMakeDefault
@@ -71,15 +82,7 @@ export function ReportSaveDialog({
     try {
       setSaving(true);
       const isDefault = Boolean(canSetDefault && makeDefault);
-      const tablePayload = withFormRecordsConfig(
-        {
-          ...tableConfig,
-          title: reportName,
-          description: reportDescription,
-        },
-        formId,
-        isDefault,
-      );
+      let existingAccess = recordMenuAccessFromConfig(tableConfig);
 
       let reportId = updateExistingDefault ? existingDefault?.id : undefined;
 
@@ -92,6 +95,17 @@ export function ReportSaveDialog({
         const tableComponent = (components || []).find(
           (component: { type?: string }) => component.type === 'table' || component.type === 'dynamic-table',
         );
+        existingAccess = recordMenuAccessFromConfig(tableComponent?.config ?? tableConfig);
+        const tablePayload = withFormRecordsConfig(
+          {
+            ...tableConfig,
+            title: reportName,
+            description: reportDescription,
+            recordMenuAccess: existingAccess,
+          },
+          formId,
+          isDefault,
+        );
         if (tableComponent?.id) {
           await updateReportComponent(tableComponent.id, { config: tablePayload as any });
         } else {
@@ -103,9 +117,21 @@ export function ReportSaveDialog({
           });
         }
       } else {
+        const tablePayload = withFormRecordsConfig(
+          {
+            ...tableConfig,
+            title: reportName,
+            description: reportDescription,
+            recordMenuAccess: existingAccess,
+          },
+          formId,
+          isDefault,
+        );
         const report = await createReport({
           name: reportName,
           description: reportDescription,
+          dashboardId: null,
+          isPublic: false,
         });
         if (!report) throw new Error('Report was not created');
         reportId = report.id;
@@ -115,11 +141,6 @@ export function ReportSaveDialog({
           config: tablePayload as any,
           layout: { x: 0, y: 0, w: 12, h: 8 },
         });
-        try {
-          await placeReportOnDefaultDashboard(report.id);
-        } catch (attachError) {
-          console.error('Could not attach report to dashboard', attachError);
-        }
       }
 
       if (!reportId) throw new Error('Report id missing after save');
@@ -128,10 +149,10 @@ export function ReportSaveDialog({
       await onSaved?.({ id: reportId, name: reportName, isDefault });
 
       toast({
-        title: isDefault ? (updateExistingDefault ? 'Default report updated' : 'Default report saved') : 'Report saved',
+        title: isDefault ? (updateExistingDefault ? 'Default Record Menu updated' : 'Default Record Menu saved') : 'Saved to Record Menu',
         description: isDefault
-          ? 'This is the default when anyone opens this form’s records.'
-          : 'Open it anytime from Saved reports on this page.',
+          ? 'This is the default when anyone opens this form’s records. Admins can change it in Form Builder → Record Menu.'
+          : 'Open it anytime from Record Menu on this page. It is not added to a dashboard.',
       });
 
       onOpenChange(false);
@@ -139,7 +160,7 @@ export function ReportSaveDialog({
       console.error('Error saving report:', error);
       toast({
         title: 'Error',
-        description: 'Failed to save report',
+        description: 'Failed to save Record Menu',
         variant: 'destructive',
       });
     } finally {
@@ -148,27 +169,28 @@ export function ReportSaveDialog({
   };
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {updateExistingDefault ? 'Update default report' : 'Save as Report'}
+            {updateExistingDefault ? 'Update default Record Menu' : 'Save to Record Menu'}
           </DialogTitle>
           <DialogDescription>
             {canSetDefault
-              ? 'Admins can set the form default. Otherwise this report is added to Saved reports for people to open when they want.'
-              : 'This report is added to Saved reports on this page. Click it there whenever you want to open it.'}
+              ? 'This is saved on the form’s Record Menu, not on a dashboard. Admins can also set the default in Form Builder → Record Menu.'
+              : 'This is saved on this form’s Record Menu. It is not added to a dashboard.'}
           </DialogDescription>
         </DialogHeader>
         
         <div className="space-y-4">
           <div>
-            <Label htmlFor="report-name">Report Name</Label>
+            <Label htmlFor="report-name">Record Menu name</Label>
             <Input
               id="report-name"
               value={reportName}
               onChange={(e) => setReportName(e.target.value)}
-              placeholder="Enter report name"
+              placeholder="Enter Record Menu name"
             />
           </div>
           
@@ -204,11 +226,42 @@ export function ReportSaveDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={saving || !reportName.trim() || !formId}>
-            {saving ? 'Saving...' : updateExistingDefault ? 'Update default' : 'Save report'}
+          <Button
+            onClick={() => setConfirmOpen(true)}
+            disabled={saving || !reportName.trim() || !formId}
+          >
+            {saving ? 'Saving...' : updateExistingDefault ? 'Update default' : 'Save to Record Menu'}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {updateExistingDefault ? 'Update the default Record Menu?' : 'Save to Record Menu?'}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {updateExistingDefault
+                ? `This will update the default Record Menu “${existingDefault?.name}” to “${reportName.trim()}”.`
+                : `This will save “${reportName.trim()}” to this form’s Record Menu. It will not be added to a dashboard.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={saving}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(event) => {
+                event.preventDefault();
+                setConfirmOpen(false);
+                void handleSave();
+              }}
+              disabled={saving}
+            >
+              {updateExistingDefault ? 'Update default' : 'Save to Record Menu'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
