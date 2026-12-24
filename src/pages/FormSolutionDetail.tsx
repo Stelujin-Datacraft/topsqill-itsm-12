@@ -41,14 +41,12 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { FormHierarchyBranch } from '@/components/solutions/FormHierarchyBranch';
 import { AddFormsDialog } from '@/components/solutions/AddFormsDialog';
 import { DeleteSolutionDialog } from '@/components/solutions/DeleteSolutionDialog';
 import { ExportPackageDialog } from '@/components/solutions/ExportPackageDialog';
 import { SolutionDialog } from '@/components/solutions/SolutionDialog';
 import { useProject } from '@/contexts/ProjectContext';
 import { useFormsData } from '@/hooks/useFormsData';
-import { useSolutionHierarchy } from '@/hooks/useSolutionHierarchy';
 import { useSolutions } from '@/hooks/useSolutions';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { cn } from '@/lib/utils';
@@ -96,8 +94,6 @@ const SolutionDetail = () => {
     if (!term) return solutionForms;
     return solutionForms.filter((form) => form.name.toLowerCase().includes(term) || (form.description || '').toLowerCase().includes(term));
   }, [solutionForms, query]);
-  const formIds = useMemo(() => solutionForms.map((form) => form.id), [solutionForms]);
-  const { branchFor } = useSolutionHierarchy(formIds);
   const solution = loadedSolution && (canManage || solutionForms.length > 0) ? loadedSolution : null;
   const otherSolutions = solutions.filter((item) => item.id !== id).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -231,7 +227,6 @@ const SolutionDetail = () => {
               </span>
               {statusBadge(form)}
             </div>
-            <FormHierarchyBranch branch={branchFor(form.id)} />
           </CardContent>
         </Card>
       ))}
@@ -258,7 +253,6 @@ const SolutionDetail = () => {
               {statusBadge(form)}
               <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
             </div>
-            <FormHierarchyBranch branch={branchFor(form.id)} />
           </CardContent>
         </Card>
       ))}
