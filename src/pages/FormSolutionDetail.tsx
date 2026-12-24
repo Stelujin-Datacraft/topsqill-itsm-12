@@ -7,6 +7,7 @@ import {
   ArrowRightLeft,
   Calendar,
   Columns,
+  Database,
   Edit,
   FileText,
   FolderInput,
@@ -161,6 +162,10 @@ const SolutionDetail = () => {
         <DropdownMenuItem onClick={() => navigate(`/form/${form.id}`)}>
           <Plus className="me-2 h-4 w-4" />
           {t('forms.addRecord', 'Add record')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => navigate(`/form-submissions?formId=${form.id}`)}>
+          <Database className="me-2 h-4 w-4" />
+          {t('forms.viewRecords', 'View records')}
         </DropdownMenuItem>
         {hasPermission('forms', 'update', form.id) && (
           <DropdownMenuItem onClick={() => navigate(`/form-builder/${form.id}`)}>
