@@ -6,13 +6,10 @@ import { toast } from 'sonner';
 import {
   ArrowRightLeft,
   Calendar,
-  Columns,
   Database,
   Edit,
   FileText,
   FolderInput,
-  Grid,
-  List,
   MinusCircle,
   MoreVertical,
   PackageOpen,

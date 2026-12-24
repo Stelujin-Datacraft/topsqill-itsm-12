@@ -4,14 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   Boxes,
-  Columns,
   FileText,
-  Grid,
-  List,
   MoreVertical,
   Pencil,
   Plus,
-  Search,
   Trash2,
   FolderInput,
 } from 'lucide-react';
