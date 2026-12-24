@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { MoreVertical, Play, Pencil, Trash2, History, Clock, RefreshCw, ArrowRightLeft, Plus } from 'lucide-react';
+import { PageEmptyState } from '@/components/shared/PageEmptyState';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
 import { StatusKanban } from '@/components/shared/StatusKanban';
@@ -171,23 +172,26 @@ export function DataFeedList({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <PageToolbar
+        left={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
+        right={(
+          <>
+            <span className="whitespace-nowrap text-sm text-muted-foreground">
+              {shownFeeds.length} {shownFeeds.length === 1 ? 'data feed' : 'data feeds'}
+            </span>
+            <PageSearch value={query} onChange={setQuery} placeholder="Search data feeds" />
+          </>
+        )}
+      />
       {feeds.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <ArrowRightLeft className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium mb-2">No Data Feeds</h3>
-            <p className="text-sm text-muted-foreground text-center">
-              Create your first data feed to sync data between forms automatically.
-            </p>
-          </CardContent>
-        </Card>
+        <PageEmptyState
+          icon={<ArrowRightLeft className="h-12 w-12" />}
+          title="No data feeds"
+          description="Create a data feed from the header to sync data between forms automatically."
+        />
       ) : (
         <>
-          <PageToolbar
-            left={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
-            right={<PageSearch value={query} onChange={setQuery} placeholder="Search data feeds" />}
-          />
           {shownFeeds.length === 0 ? (
             <p className="py-12 text-center text-muted-foreground">No data feeds match your search.</p>
           ) : viewMode === 'kanban' ? (

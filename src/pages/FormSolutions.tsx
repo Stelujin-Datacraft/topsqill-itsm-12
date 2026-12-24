@@ -281,10 +281,9 @@ const Solutions = () => {
             </p>
           </div>
           {canManage && (
-            <Button onClick={openCreate}>
-              <Plus className="me-2 h-4 w-4" />
-              {t('solutions.create', 'Create solution')}
-            </Button>
+            <p className="text-sm text-muted-foreground">
+              {t('solutions.noneCreateHint', 'Use Create solution in the header to get started.')}
+            </p>
           )}
         </div>
       );

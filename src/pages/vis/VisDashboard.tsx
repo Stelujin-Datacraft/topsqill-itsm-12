@@ -70,7 +70,7 @@ export default function VisDashboard() {
 
   if (loading) {
     return (
-      <VisPageShell title="Dashboard">
+      <VisPageShell title="Integration Studio">
         <div className="flex items-center justify-center py-24 text-muted-foreground gap-2">
           <Loader2 className="h-5 w-5 animate-spin" /> Loading Integration Studio…
         </div>
@@ -80,7 +80,7 @@ export default function VisDashboard() {
 
   if (error) {
     return (
-      <VisPageShell title="Dashboard">
+      <VisPageShell title="Integration Studio">
         <div className="max-w-lg space-y-4 py-8">
           <p className="text-destructive font-medium">{error}</p>
           <Button
@@ -114,20 +114,16 @@ export default function VisDashboard() {
 
   return (
     <VisPageShell
-      title="Dashboard"
-      description="Primary path: Connections → CrowdStrike + Form API → Map & execute. Describe (/vis/new) is optional for natural-language design."
+      title="Integration Studio"
+      description="Connect systems, map fields, and run integrations."
       actions={
           <>
-            <Button variant="outline" asChild>
-              <Link to="/vis/connections">
-                <Cable className="h-4 w-4 mr-1.5" />
-                Connections
-              </Link>
+            <Button asChild variant="outline">
+              <Link to="/vis/new">Describe</Link>
             </Button>
             {integrations.length > 0 && (
               <Button
-                variant="ghost"
-                size="sm"
+                variant="outline"
                 onClick={() => void resetStudioData()}
                 disabled={resetting}
                 title="Reset local studio cache"
@@ -145,9 +141,6 @@ export default function VisDashboard() {
                 <Plus className="h-4 w-4 mr-1.5" />
                 Connections
               </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to="/vis/new">Describe (advanced)</Link>
             </Button>
           </>
       }
@@ -173,20 +166,7 @@ export default function VisDashboard() {
               1) Add CrowdStrike Mockoon · 2) Add Form API target · 3) Map &amp; execute on the CrowdStrike row.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild>
-              <Link to="/vis/connections">
-                <Cable className="h-4 w-4 mr-1.5" />
-                Open Connections
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link to="/vis/new">
-                <Plus className="h-4 w-4 mr-1.5" />
-                Describe instead
-              </Link>
-            </Button>
-          </div>
+            <p className="text-sm text-muted-foreground">Use Connections in the header to add the source and target systems.</p>
         </div>
       ) : (
         <>

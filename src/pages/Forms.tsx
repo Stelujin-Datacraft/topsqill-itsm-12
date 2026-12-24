@@ -76,7 +76,7 @@ const Forms = () => {
     <div className="flex flex-wrap items-center gap-2">
       {canReadForms && (
         <FormSubmissionsDialog>
-          <Button variant="outline" size="sm">
+          <Button variant="outline">
             <BarChart3 className="icon-md me-2 text-module-forms" />
             {t('forms.viewDataTables')}
           </Button>
@@ -87,13 +87,12 @@ const Forms = () => {
           onApply={handleAIFormApply}
           buttonLabel={t('forms.generateWithAi')}
           buttonVariant="outline"
-          buttonSize="sm"
         />
       )}
       {canCreateForm && !permissionLoading && <CreateFormDialog />}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="icon">
             <MoreVertical className="icon-md" />
           </Button>
         </DropdownMenuTrigger>

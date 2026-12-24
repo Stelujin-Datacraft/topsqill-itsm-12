@@ -471,11 +471,16 @@ export function FormsList() {
           />
         )}
         right={(
-          <PageSearch
-            value={query}
-            onChange={setQuery}
-            placeholder={t('forms.search', 'Search forms')}
-          />
+          <>
+            <span className="whitespace-nowrap text-sm text-muted-foreground">
+              {shownForms.length} {shownForms.length === 1 ? 'form' : 'forms'}
+            </span>
+            <PageSearch
+              value={query}
+              onChange={setQuery}
+              placeholder={t('forms.search', 'Search forms')}
+            />
+          </>
         )}
       />
 

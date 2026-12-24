@@ -72,10 +72,10 @@ const Reports = () => {
       description={t('reports.description')}
       actions={
         <>
-          <Button variant="outline" size="sm" onClick={() => navigate('/data-table-builder')} className="whitespace-nowrap">
+          <Button variant="outline" onClick={() => navigate('/data-table-builder')} className="whitespace-nowrap">
             {t('reports.dataTableReports')}
           </Button>
-          <Button variant="outline" size="sm" onClick={() => navigate('/analytics-dashboard')} className="whitespace-nowrap">
+          <Button variant="outline" onClick={() => navigate('/analytics-dashboard')} className="whitespace-nowrap">
             {t('reports.formAnalysis')}
           </Button>
           {(() => {

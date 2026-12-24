@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { BackToMembersButton } from '@/components/users/BackToMembersButton';
 import {
   RefreshCw,
@@ -120,7 +122,7 @@ const AuditLogs: React.FC = () => {
 
   useEffect(() => {
     fetchLogs();
-  }, [user, page, categoryFilter]);
+  }, [user, page, categoryFilter, searchTerm]);
 
   const getEventIcon = (eventType: string) => {
     if (eventType.includes('login')) return <LogIn className="icon-md text-module-knowledge" />;
@@ -167,11 +169,6 @@ const AuditLogs: React.FC = () => {
     return userInfo.email;
   };
 
-  const handleSearch = () => {
-    setPage(0);
-    fetchLogs();
-  };
-
   const headerActions = (
     <div className="flex gap-2">
       <BackToMembersButton />
@@ -209,19 +206,14 @@ const AuditLogs: React.FC = () => {
                   {totalCount} total event{totalCount !== 1 ? 's' : ''}
                 </CardDescription>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Search events..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    className="w-48"
-                  />
-                  <Button variant="outline" size="icon" onClick={handleSearch}>
-                    <Search className="icon-md text-module-query" />
-                  </Button>
-                </div>
+              <PageToolbar
+                right={(
+                  <>
+                <PageSearch
+                  value={searchTerm}
+                  onChange={(value) => { setSearchTerm(value); setPage(0); }}
+                  placeholder="Search events"
+                />
                 <Select value={categoryFilter} onValueChange={(v) => { setCategoryFilter(v); setPage(0); }}>
                   <SelectTrigger className="w-44">
                     <Filter className="icon-md mr-2 text-module-query" />
@@ -233,7 +225,9 @@ const AuditLogs: React.FC = () => {
                     <SelectItem value="authentication">Authentication</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+                  </>
+                )}
+              />
             </div>
           </CardHeader>
           <CardContent>

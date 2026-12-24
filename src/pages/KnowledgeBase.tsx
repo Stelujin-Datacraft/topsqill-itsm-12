@@ -19,6 +19,7 @@ import DashboardLayout from '@/components/DashboardLayout';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PagePanel } from '@/components/shared/PagePanel';
 import { PageToolbar } from '@/components/shared/PageToolbar';
+import { PageEmptyState } from '@/components/shared/PageEmptyState';
 import { OpenLink } from '@/components/shared/OpenLink';
 
 const KnowledgeBase = () => {
@@ -145,7 +146,14 @@ const KnowledgeBase = () => {
 
       <PagePanel>
       <PageToolbar
-        right={<PageSearch value={search} onChange={setSearch} placeholder="Search folders, docs, audits" />}
+        right={(
+          <>
+            <span className="whitespace-nowrap text-sm text-muted-foreground">
+              {filtered.length} {filtered.length === 1 ? 'folder' : 'folders'}
+            </span>
+            <PageSearch value={search} onChange={setSearch} placeholder="Search folders, docs, audits" />
+          </>
+        )}
       />
 
       {/* KB-wide search results */}
@@ -189,13 +197,11 @@ const KnowledgeBase = () => {
           ))}
         </div>
       ) : filtered.length === 0 && orphanedCount === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <FolderOpen className="h-12 w-12 text-muted-foreground mb-3" />
-            <h3 className="text-lg font-medium">No folders yet</h3>
-            <p className="text-sm text-muted-foreground mt-1">Create your first Knowledge Base folder to organize docs and audits.</p>
-          </CardContent>
-        </Card>
+        <PageEmptyState
+          icon={<FolderOpen className="h-12 w-12" />}
+          title="No folders yet"
+          description="Create a folder from the header to organize docs and audits."
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map(folder => {

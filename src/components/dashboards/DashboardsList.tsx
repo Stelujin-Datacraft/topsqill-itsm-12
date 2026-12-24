@@ -4,7 +4,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { LayoutDashboard, Calendar, Edit, Trash2, FileText, Plus, Copy, Star } from 'lucide-react';
+import { LayoutDashboard, Calendar, Edit, Trash2, FileText, Copy, Star } from 'lucide-react';
+import { PageEmptyState } from '@/components/shared/PageEmptyState';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
 import { StatusKanban } from '@/components/shared/StatusKanban';
@@ -16,7 +17,6 @@ import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useDashboards } from '@/hooks/useDashboards';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 import { OpenLink } from '@/components/shared/OpenLink';
-import { CreateDashboardDialog } from './CreateDashboardDialog';
 import { SetDefaultDashboardDialog } from './SetDefaultDashboardDialog';
 
 export interface DashboardsListProps {
@@ -30,7 +30,6 @@ export function DashboardsList({
   dashboards = [],
   onView,
   onDelete,
-  onCreate
 }: DashboardsListProps) {
   const [loading, setLoading] = useState(false);
   const [defaultDashboard, setDefaultDashboard] = useState<DashboardWithReports | null>(null);
@@ -92,25 +91,6 @@ export function DashboardsList({
       }
     }
   };
-
-  const createButtonState = getButtonState('dashboards', 'create');
-
-  const CreateDashboardButton = () => (
-    <CreateDashboardDialog>
-      <Button disabled={createButtonState.disabled}>
-        <Plus className="h-4 w-4 mr-2" />
-        Create Dashboard
-      </Button>
-    </CreateDashboardDialog>
-  );
-
-  const CreateFirstDashboardButton = () => (
-    <CreateDashboardDialog>
-      <Button disabled={createButtonState.disabled}>
-        Create Your First Dashboard
-      </Button>
-    </CreateDashboardDialog>
-  );
 
   const shownDashboards = dashboards.filter((dashboard) => {
     const term = query.trim().toLowerCase();
@@ -203,43 +183,25 @@ export function DashboardsList({
 
   return (
     <div className="space-y-5">
-
+      <PageToolbar
+        left={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
+        right={(
+          <>
+            <span className="whitespace-nowrap text-sm text-muted-foreground">
+              {shownDashboards.length} {shownDashboards.length === 1 ? 'dashboard' : 'dashboards'}
+            </span>
+            <PageSearch value={query} onChange={setQuery} placeholder="Search dashboards" />
+          </>
+        )}
+      />
       {dashboards.length === 0 ? (
-        <Card>
-          <CardContent className="py-12">
-            <div className="text-center space-y-4">
-              <LayoutDashboard className="h-12 w-12 text-module-reports mx-auto" />
-              <div>
-                <h3 className="text-lg font-semibold">No dashboards yet</h3>
-                <p className="text-muted-foreground">
-                  Get started by creating your first dashboard to organize your reports.
-                </p>
-              </div>
-              {createButtonState.disabled ? (
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div>
-                        <CreateFirstDashboardButton />
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{createButtonState.tooltip}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              ) : (
-                <CreateFirstDashboardButton />
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <PageEmptyState
+          icon={<LayoutDashboard className="h-12 w-12 text-module-reports" />}
+          title="No dashboards yet"
+          description="Create a dashboard from the header to organize your reports."
+        />
       ) : (
         <>
-          <PageToolbar
-            left={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
-            right={<PageSearch value={query} onChange={setQuery} placeholder="Search dashboards" />}
-          />
           {shownDashboards.length === 0 ? (
             <p className="py-12 text-center text-muted-foreground">No dashboards match your search.</p>
           ) : viewMode === 'kanban' ? (

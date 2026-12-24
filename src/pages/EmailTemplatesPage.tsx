@@ -20,6 +20,8 @@ import { EmailPreview } from '@/components/email/EmailPreview';
 import { EmailTagInput } from '@/components/email/EmailTagInput';
 import { EMAIL_TEMPLATES } from '@/data/emailTemplates';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageEmptyState } from '@/components/shared/PageEmptyState';
 import { AIContentGenerator } from '@/components/ai/AIContentGenerator';
 import { AIEmailTemplateGenerator } from '@/components/email/AIEmailTemplateGenerator';
 
@@ -407,17 +409,13 @@ export default function EmailTemplatesPage() {
         </div>
       )}
     >
-      <div className="space-y-6">
-
-        {/* Existing Templates */}
+      <PagePanel>
         {templates.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <Mail className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-              <h3 className="text-lg font-semibold">No email templates yet</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Create a template to use in form rules and workflows.</p>
-            </CardContent>
-          </Card>
+          <PageEmptyState
+            icon={<Mail className="h-12 w-12" />}
+            title="No email templates yet"
+            description="Create a template from the header to use in form rules and workflows."
+          />
         ) : (
         <div className="grid gap-4">
           {templates.map((template) => (
@@ -504,7 +502,7 @@ export default function EmailTemplatesPage() {
           ))}
         </div>
         )}
-      </div>
+      </PagePanel>
     </DashboardLayout>
   );
 }

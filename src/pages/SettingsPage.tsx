@@ -118,7 +118,7 @@ export default function SettingsPage() {
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="outline">
                 <BarChart2 className="icon-md mr-2 text-module-workflows" />
                 {t('common.dataAnalytics')}
                 <ChevronDown className="icon-md ms-2" />
@@ -206,11 +206,7 @@ export default function SettingsPage() {
                 <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
                   <Server className="icon-xl text-muted-foreground" />
                 </div>
-                <p className="text-muted-foreground mb-4">{t('settings.noSmtpServers')}</p>
-                <Button onClick={() => navigate('/email-config?create=1')}>
-                  <Plus className="icon-md me-2" />
-                  {t('settings.addSmtpServer')}
-                </Button>
+                <p className="text-muted-foreground">{t('settings.noSmtpServers')}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -258,11 +254,7 @@ export default function SettingsPage() {
                 <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
                   <FileText className="icon-xl text-muted-foreground" />
                 </div>
-                <p className="text-muted-foreground mb-4">{t('settings.noTemplates')}</p>
-                <Button onClick={() => navigate('/email-templates?create=1')}>
-                  <Plus className="icon-md me-2" />
-                  {t('settings.createTemplate')}
-                </Button>
+                <p className="text-muted-foreground">{t('settings.noTemplates')}</p>
               </div>
             ) : (
               <div className="space-y-3">

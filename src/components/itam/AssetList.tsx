@@ -13,6 +13,8 @@ import { Plus, Search, Trash2, Edit, Monitor, Server, Laptop, Smartphone } from 
 import { format } from 'date-fns';
 import { AssetDetailView } from './AssetDetailView';
 import { PageSearch } from '@/components/shared/PageSearch';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 
 const STATUS_VARIANTS: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   active: 'default', inactive: 'secondary', maintenance: 'outline',
@@ -95,33 +97,36 @@ export function AssetList() {
   }
 
   return (
-    <div className="space-y-4 mt-4">
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-lg">Asset Inventory</CardTitle>
-            <Button onClick={openAddDialog}><Plus className="icon-md mr-2" />Add Asset</Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {/* Filters */}
-          <div className="flex flex-wrap gap-3 mb-4">
-            <PageSearch value={search} onChange={setSearch} placeholder="Search assets" className="sm:w-80" />
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[140px]"><SelectValue placeholder="Status" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                {STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-[140px]"><SelectValue placeholder="Type" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                {ASSET_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
+    <PagePanel>
+          <PageToolbar
+            left={(
+              <>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-[140px]"><SelectValue placeholder="Status" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    {STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                  <SelectTrigger className="w-[140px]"><SelectValue placeholder="Type" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Types</SelectItem>
+                    {ASSET_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </>
+            )}
+            right={(
+              <>
+                <span className="whitespace-nowrap text-sm text-muted-foreground">
+                  {filteredAssets.length} {filteredAssets.length === 1 ? 'asset' : 'assets'}
+                </span>
+                <PageSearch value={search} onChange={setSearch} placeholder="Search assets" />
+                <Button onClick={openAddDialog}><Plus className="icon-md mr-2" />Add Asset</Button>
+              </>
+            )}
+          />
 
           {/* Table */}
           {loading ? (
@@ -179,8 +184,6 @@ export function AssetList() {
               </Table>
             </div>
           )}
-        </CardContent>
-      </Card>
 
       {/* Add/Edit Dialog */}
       <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
@@ -270,6 +273,6 @@ export function AssetList() {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </PagePanel>
   );
 }

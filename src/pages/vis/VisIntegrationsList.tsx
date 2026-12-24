@@ -66,14 +66,14 @@ export default function VisIntegrationsList() {
       description="An Integration is the runnable job (map fields → dry-run → execute). Connections are only the endpoints it uses."
       actions={
           <div className="flex flex-wrap gap-2">
-            <Button asChild>
-              <Link to="/vis/connections">
-                <Plus className="h-4 w-4 mr-1.5" />
-                Connections
-              </Link>
-            </Button>
             <Button asChild variant="outline">
-              <Link to="/vis/new">Describe (advanced)</Link>
+              <Link to="/vis/connections">Connections</Link>
+            </Button>
+            <Button asChild>
+              <Link to="/vis/new">
+                <Plus className="h-4 w-4 mr-1.5" />
+                Describe
+              </Link>
             </Button>
           </div>
       }

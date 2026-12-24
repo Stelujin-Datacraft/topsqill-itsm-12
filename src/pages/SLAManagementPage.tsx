@@ -36,7 +36,7 @@
        actions={(
          <DropdownMenu>
            <DropdownMenuTrigger asChild>
-             <Button variant="outline" size="sm" className="gap-2">
+             <Button variant="outline" className="gap-2">
                <TrendingUp className="icon-md text-module-performance" />
                Quick Stats
                <ChevronDown className="icon-xs" />

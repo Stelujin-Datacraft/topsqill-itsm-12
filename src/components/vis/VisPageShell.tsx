@@ -60,14 +60,14 @@ export function VisSubnav({
   active: 'dashboard' | 'integrations' | 'connections' | 'executions' | 'enterprise';
 }) {
   const items = [
-    { id: 'dashboard' as const, label: 'Dashboard', to: '/vis' },
+    { id: 'dashboard' as const, label: 'Overview', to: '/vis' },
     { id: 'integrations' as const, label: 'Integrations', to: '/vis/integrations' },
     { id: 'connections' as const, label: 'Connections', to: '/vis/connections' },
     { id: 'executions' as const, label: 'Executions', to: '/vis/executions' },
   ];
 
   return (
-    <nav className="flex flex-wrap gap-1 border-b border-border/60 -mx-1 px-1 pb-px">
+    <nav className="inline-flex min-h-10 max-w-full items-center overflow-x-auto rounded-md bg-muted p-1 text-muted-foreground">
       {items.map((item) => {
         const isActive = item.id === active;
         return (
@@ -75,10 +75,10 @@ export function VisSubnav({
             key={item.id}
             to={item.to}
             className={cn(
-              'px-3 py-2 text-sm rounded-t-md transition-colors',
+              'inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all',
               isActive
-                ? 'text-foreground font-medium border-b-2 border-primary -mb-px'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50',
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'hover:text-foreground',
             )}
           >
             {item.label}
