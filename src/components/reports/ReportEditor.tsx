@@ -539,7 +539,7 @@ export function ReportEditor({
       case 'chart':
         return <ChartPreview key={`${component.id}-${configKey}`} config={component.config as any} hideControls={true} onDrilldown={(level, value) => handleDrilldown(component.id, level, value)} drilldownState={drilldownStates[component.id]} />;
       case 'table':
-        return <EnhancedDynamicTable key={`${component.id}-${configKey}`} config={component.config as any} onEdit={() => handleEditComponent(component)} onDrilldown={(level, value) => handleDrilldown(component.id, level, value)} drilldownState={drilldownStates[component.id]} />;
+        return <EnhancedDynamicTable key={`${component.id}-${configKey}`} config={component.config as any} onDrilldown={(level, value) => handleDrilldown(component.id, level, value)} drilldownState={drilldownStates[component.id]} />;
       case 'form-submissions':
         return <FormSubmissionsTable key={`${component.id}-${configKey}`} config={component.config as any} />;
       case 'metric-card':
@@ -743,7 +743,7 @@ export function ReportEditor({
       {!isDragEnabled && <div className="bg-blue-100 dark:bg-blue-900 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mb-4">
           <p className="text-sm text-blue-800 dark:text-blue-200 flex items-center gap-2">
             <MousePointer className="icon-md" />
-            <span><strong>Select Mode:</strong> Click on charts to open properties panel. Switch to Drag Mode to rearrange components.</span>
+            <span><strong>Select Mode:</strong> Click a chart or table to open properties, then use Edit Configuration. Switch to Drag Mode to rearrange components.</span>
           </p>
         </div>}
 
