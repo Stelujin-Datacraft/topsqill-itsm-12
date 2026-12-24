@@ -40,7 +40,7 @@ export function InsightChartCard({ title, description, children }: InsightChartC
             <Maximize2 className="h-3 w-3" />
           </Button>
         </header>
-        <div className="flex-1 min-h-0 overflow-hidden">{children(false)}</div>
+        <div className="insight-chart-fit flex-1 min-h-0 overflow-hidden">{children(false)}</div>
       </article>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl flex flex-col gap-4 overflow-visible sm:max-h-[85vh]">

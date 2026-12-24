@@ -3,11 +3,13 @@
  */
 import assert from 'node:assert/strict';
 import {
+  canViewRecordMenuItem,
   isFormDefaultTableConfig,
   isRecordMenuComponentConfig,
   listFormSavedReports,
   orphanReportIdsNotOnRecordMenu,
   pickFormDefaultReport,
+  recordMenuAccessFromConfig,
   withFormRecordsConfig,
 } from '@/lib/formDefaultReport';
 
@@ -20,6 +22,7 @@ const marked = withFormRecordsConfig({ title: 'Records' }, 'f-9', true);
 assert.equal(marked.formId, 'f-9');
 assert.equal(marked.isFormDefault, true);
 assert.equal(marked.fromRecordsPage, true);
+assert.deepEqual(marked.recordMenuAccess, { userIds: [], groupIds: [], roleIds: [] });
 
 const userSave = withFormRecordsConfig({ title: 'Mine' }, 'f-9', false);
 assert.equal(userSave.isFormDefault, false);
@@ -46,7 +49,40 @@ assert.equal(
 );
 
 const listed = listFormSavedReports(reports, components, 'f-1', 'u-1').map((row) => row.id);
-assert.deepEqual(listed, ['user-new', 'user-old', 'flagged']);
+assert.deepEqual(listed, ['user-new', 'user-old']);
+
+const asAdmin = listFormSavedReports(reports, components, 'f-1', 'u-1', { isAdmin: true }).map((row) => row.id);
+assert.deepEqual(asAdmin, ['user-new', 'user-old', 'flagged']);
+
+assert.deepEqual(recordMenuAccessFromConfig({ recordMenuAccess: { userIds: ['u-2'] } }).userIds, ['u-2']);
+assert.equal(
+  canViewRecordMenuItem({
+    createdBy: 'u-9',
+    currentUserId: 'u-2',
+    isAdmin: false,
+    access: { userIds: ['u-2'], groupIds: [], roleIds: [] },
+  }),
+  true,
+);
+assert.equal(
+  canViewRecordMenuItem({
+    createdBy: 'u-9',
+    currentUserId: 'u-3',
+    isAdmin: false,
+    access: { userIds: ['u-2'], groupIds: ['g-1'], roleIds: [] },
+    viewerGroupIds: ['g-1'],
+  }),
+  true,
+);
+assert.equal(
+  canViewRecordMenuItem({
+    createdBy: 'u-9',
+    currentUserId: 'u-3',
+    isAdmin: false,
+    access: { userIds: [], groupIds: [], roleIds: [] },
+  }),
+  false,
+);
 
 assert.equal(isRecordMenuComponentConfig({ fromRecordsPage: true }), true);
 assert.equal(isRecordMenuComponentConfig({ title: 'Chart' }), false);

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bookmark, Star } from 'lucide-react';
+import { Bookmark, Share2, Star } from 'lucide-react';
+import { RecordMenuShareDialog } from '@/components/submissions/RecordMenuShareDialog';
+import type { FormWorkspaceReport } from '@/hooks/useFormWorkspaceReports';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -24,6 +26,7 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
     userProfile?.id,
   );
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [shareReport, setShareReport] = useState<FormWorkspaceReport | null>(null);
 
   const setDefault = async (reportId: string) => {
     if (!form || !canSetDefault) return;
@@ -62,6 +65,7 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
         </CardTitle>
         <p className="text-sm text-muted-foreground font-normal">
           Views saved from Form Submissions stay here. They are not added to dashboards.
+          Each item is private to its creator and admins until they share it with users, groups, or roles.
           {canSetDefault ? ' Admins can mark one as the default records view.' : ''}
         </p>
       </CardHeader>
@@ -76,6 +80,7 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
           <ul className="divide-y rounded-md border">
             {savedReports.map((report) => {
               const isDefault = report.id === defaultReport?.id;
+              const canShare = canSetDefault || report.created_by === userProfile?.id;
               return (
                 <li key={report.id} className="flex items-center gap-3 px-3 py-2.5">
                   <div className="min-w-0 flex-1">
@@ -87,6 +92,18 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
                       <p className="text-xs text-muted-foreground truncate">{report.description}</p>
                     ) : null}
                   </div>
+                  {canShare ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 shrink-0"
+                      onClick={() => setShareReport(report)}
+                    >
+                      <Share2 className="h-3.5 w-3.5 mr-1" />
+                      Share
+                    </Button>
+                  ) : null}
                   {canSetDefault && !isDefault ? (
                     <Button
                       type="button"
@@ -115,6 +132,14 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
           </ul>
         )}
       </CardContent>
+      <RecordMenuShareDialog
+        reportId={shareReport?.id || null}
+        reportName={shareReport?.name}
+        open={Boolean(shareReport)}
+        onOpenChange={(open) => {
+          if (!open) setShareReport(null);
+        }}
+      />
     </Card>
   );
 }

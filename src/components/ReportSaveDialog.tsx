@@ -24,7 +24,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useReports } from '@/hooks/useReports';
-import { withFormRecordsConfig } from '@/lib/formDefaultReport';
+import { recordMenuAccessFromConfig, withFormRecordsConfig } from '@/lib/formDefaultReport';
 import { toast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -82,15 +82,7 @@ export function ReportSaveDialog({
     try {
       setSaving(true);
       const isDefault = Boolean(canSetDefault && makeDefault);
-      const tablePayload = withFormRecordsConfig(
-        {
-          ...tableConfig,
-          title: reportName,
-          description: reportDescription,
-        },
-        formId,
-        isDefault,
-      );
+      let existingAccess = recordMenuAccessFromConfig(tableConfig);
 
       let reportId = updateExistingDefault ? existingDefault?.id : undefined;
 
@@ -103,6 +95,17 @@ export function ReportSaveDialog({
         const tableComponent = (components || []).find(
           (component: { type?: string }) => component.type === 'table' || component.type === 'dynamic-table',
         );
+        existingAccess = recordMenuAccessFromConfig(tableComponent?.config ?? tableConfig);
+        const tablePayload = withFormRecordsConfig(
+          {
+            ...tableConfig,
+            title: reportName,
+            description: reportDescription,
+            recordMenuAccess: existingAccess,
+          },
+          formId,
+          isDefault,
+        );
         if (tableComponent?.id) {
           await updateReportComponent(tableComponent.id, { config: tablePayload as any });
         } else {
@@ -114,10 +117,21 @@ export function ReportSaveDialog({
           });
         }
       } else {
+        const tablePayload = withFormRecordsConfig(
+          {
+            ...tableConfig,
+            title: reportName,
+            description: reportDescription,
+            recordMenuAccess: existingAccess,
+          },
+          formId,
+          isDefault,
+        );
         const report = await createReport({
           name: reportName,
           description: reportDescription,
           dashboardId: null,
+          isPublic: false,
         });
         if (!report) throw new Error('Report was not created');
         reportId = report.id;

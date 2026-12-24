@@ -15,6 +15,8 @@ import { DynamicTable } from '@/components/reports/DynamicTable';
 import { ReportSaveDialog } from '@/components/ReportSaveDialog';
 import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
 import { FormSavedReportsMenu } from '@/components/submissions/FormSavedReportsMenu';
+import { RecordMenuShareDialog } from '@/components/submissions/RecordMenuShareDialog';
+import type { FormWorkspaceReport } from '@/hooks/useFormWorkspaceReports';
 import {
   FormWorkspaceCharts,
   getWorkspaceCharts,
@@ -35,6 +37,7 @@ export default function FormSubmissionsTable() {
   const [selectedReportIds, setSelectedReportIds] = useState<string[]>([]);
   const [chartLayouts, setChartLayouts] = useState<InsightLayoutMap>({});
   const [savingReports, setSavingReports] = useState(false);
+  const [shareReport, setShareReport] = useState<FormWorkspaceReport | null>(null);
 
   const { userProfile } = useAuth();
   const { forms, updateForm } = useForm();
@@ -186,7 +189,7 @@ export default function FormSubmissionsTable() {
 
   if (!canViewSubmissions && selectedFormId) {
     return (
-      <DashboardLayout title="Form Submissions" back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}>
+      <DashboardLayout title={selectedForm?.name || 'Records'} back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}>
         <div className="flex items-center justify-center h-full">
           <Card className="w-full max-w-md">
             <CardHeader>
@@ -237,7 +240,9 @@ export default function FormSubmissionsTable() {
           reports={savedReports}
           defaultReportId={defaultReport?.id}
           currentUserId={userProfile?.id}
+          isAdmin={canSelectReports}
           onOpen={(reportId) => navigate(`/report-view/${reportId}`)}
+          onShare={setShareReport}
         />
       )}
     </>
@@ -274,7 +279,7 @@ export default function FormSubmissionsTable() {
 
   return (
     <DashboardLayout
-      title="Form Submissions"
+      title={selectedForm?.name || 'Select a form'}
       actions={headerActions}
       back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}
       contentClassName="p-1 sm:p-1 lg:p-1 overflow-hidden"
@@ -297,7 +302,7 @@ export default function FormSubmissionsTable() {
                 />
               </div>
             ) : null}
-            <div className="flex-1 min-h-0 overflow-hidden">
+            <div className="flex-1 min-h-0 overflow-hidden min-h-[12rem]">
               <DynamicTable
                 config={tableConfig}
                 isExpanded={isExpanded}
@@ -330,6 +335,14 @@ export default function FormSubmissionsTable() {
         canSetDefault={canSelectReports}
         existingDefault={defaultReport}
         onSaved={handleReportSaved}
+      />
+      <RecordMenuShareDialog
+        reportId={shareReport?.id || null}
+        reportName={shareReport?.name}
+        open={Boolean(shareReport)}
+        onOpenChange={(open) => {
+          if (!open) setShareReport(null);
+        }}
       />
     </DashboardLayout>
   );

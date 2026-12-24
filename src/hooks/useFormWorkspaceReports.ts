@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { backend as supabase } from '@/services/api';
 import { useProject } from '@/contexts/ProjectContext';
+import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { formIdFromReportConfig } from '@/lib/solutions/objectHierarchy';
 import { listFormSavedReports, pickFormDefaultReport } from '@/lib/formDefaultReport';
 import type { ReportComponent } from '@/types/reports';
@@ -21,6 +22,8 @@ export function useFormWorkspaceReports(
   currentUserId?: string | null,
 ) {
   const { currentProject } = useProject();
+  const { isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const isAdmin = isOrgAdmin || isProjectAdmin;
 
   const query = useQuery({
     queryKey: ['form-workspace-reports', currentProject?.id, formId],
@@ -105,6 +108,23 @@ export function useFormWorkspaceReports(
     },
   });
 
+  const memberships = useQuery({
+    queryKey: ['record-menu-memberships', currentUserId],
+    enabled: Boolean(currentUserId),
+    staleTime: 30_000,
+    queryFn: async () => {
+      if (!currentUserId) return { groupIds: [] as string[], roleIds: [] as string[] };
+      const [groups, roles] = await Promise.all([
+        supabase.from('group_memberships').select('group_id').eq('user_id', currentUserId),
+        supabase.from('user_role_assignments').select('role_id').eq('user_id', currentUserId),
+      ]);
+      return {
+        groupIds: (groups.data || []).map((row: { group_id: string }) => row.group_id),
+        roleIds: (roles.data || []).map((row: { role_id: string }) => row.role_id),
+      };
+    },
+  });
+
   const reports = query.data?.reports || [];
   const linkedReports = query.data?.linkedReports || [];
   const componentsByReport = query.data?.componentsByReport || {};
@@ -113,8 +133,14 @@ export function useFormWorkspaceReports(
     [formId, reports, componentsByReport, preferredDefaultReportId],
   );
   const savedReports = useMemo(
-    () => (formId ? listFormSavedReports(reports, componentsByReport, formId, currentUserId) : []),
-    [formId, reports, componentsByReport, currentUserId],
+    () => (formId
+      ? listFormSavedReports(reports, componentsByReport, formId, currentUserId, {
+        isAdmin,
+        viewerGroupIds: memberships.data?.groupIds,
+        viewerRoleIds: memberships.data?.roleIds,
+      })
+      : []),
+    [formId, reports, componentsByReport, currentUserId, isAdmin, memberships.data?.groupIds, memberships.data?.roleIds],
   );
 
   const chartComponents = useMemo(() => {

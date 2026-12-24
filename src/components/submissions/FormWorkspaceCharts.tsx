@@ -14,9 +14,9 @@ const ResponsiveGridLayout = WidthProvider(Responsive);
 export const INSIGHT_MAX_CARDS = 10;
 export const INSIGHT_MAX_COLS = 4;
 export const INSIGHT_GRID_COLS = 12;
-const DEFAULT_CARD_H = 6;
-const MIN_CARD_W = 3;
-const MIN_CARD_H = 4;
+const DEFAULT_CARD_H = 4;
+const MIN_CARD_W = 2;
+const MIN_CARD_H = 2;
 
 const RESIZE_HANDLES: Array<'s' | 'w' | 'e' | 'n' | 'sw' | 'nw' | 'se' | 'ne'> = [
   's', 'w', 'e', 'n', 'sw', 'nw', 'se', 'ne',
@@ -120,7 +120,7 @@ function toLayoutMap(layout: Layout[]): InsightLayoutMap {
 }
 
 const FIT =
-  'h-full w-full min-h-0 min-w-0 overflow-hidden [&_.recharts-wrapper]:h-full [&_.recharts-wrapper]:w-full [&_.recharts-surface]:overflow-visible';
+  'insight-chart-fit h-full w-full min-h-0 min-w-0 overflow-hidden [&_.recharts-wrapper]:!h-full [&_.recharts-wrapper]:!w-full [&_.recharts-responsive-container]:!h-full [&_.recharts-responsive-container]:!w-full [&_.recharts-surface]:overflow-visible';
 
 function ChartBody({
   component,
@@ -209,7 +209,7 @@ export function FormWorkspaceCharts({
       layouts={{ lg: gridLayout, md: gridLayout, sm: gridLayout, xs: gridLayout }}
       breakpoints={{ lg: 1100, md: 800, sm: 500, xs: 0 }}
       cols={{ lg: INSIGHT_GRID_COLS, md: INSIGHT_GRID_COLS, sm: 6, xs: 2 }}
-      rowHeight={36}
+      rowHeight={28}
       margin={[6, 6]}
       containerPadding={[4, 4]}
       isDraggable

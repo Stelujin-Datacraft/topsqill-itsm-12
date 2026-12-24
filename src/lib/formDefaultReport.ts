@@ -11,16 +11,75 @@ export function isFormDefaultTableConfig(config: unknown, formId: string): boole
   return record.isFormDefault === true || record.is_form_default === true;
 }
 
+export type RecordMenuAccess = {
+  userIds: string[];
+  groupIds: string[];
+  roleIds: string[];
+};
+
+export const EMPTY_RECORD_MENU_ACCESS: RecordMenuAccess = {
+  userIds: [],
+  groupIds: [],
+  roleIds: [],
+};
+
+function asIdList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
+}
+
+export function recordMenuAccessFromConfig(config: unknown): RecordMenuAccess {
+  const parsed = typeof config === 'string' ? safeParseJson(config) : config;
+  if (!parsed || typeof parsed !== 'object') return { ...EMPTY_RECORD_MENU_ACCESS };
+  const record = parsed as Record<string, unknown>;
+  const nested = record.recordMenuAccess;
+  if (nested && typeof nested === 'object') {
+    const access = nested as Record<string, unknown>;
+    return {
+      userIds: asIdList(access.userIds),
+      groupIds: asIdList(access.groupIds),
+      roleIds: asIdList(access.roleIds),
+    };
+  }
+  return { ...EMPTY_RECORD_MENU_ACCESS };
+}
+
+export function recordMenuAccessFromComponents(
+  components: Array<{ type: string; config: unknown }>,
+): RecordMenuAccess {
+  const table = components.find((component) => isTableComponent(component.type));
+  return recordMenuAccessFromConfig(table?.config);
+}
+
+export function canViewRecordMenuItem(args: {
+  createdBy?: string | null;
+  currentUserId?: string | null;
+  isAdmin: boolean;
+  access: RecordMenuAccess;
+  viewerGroupIds?: string[];
+  viewerRoleIds?: string[];
+}): boolean {
+  if (args.isAdmin) return true;
+  if (args.currentUserId && args.createdBy === args.currentUserId) return true;
+  if (args.currentUserId && args.access.userIds.includes(args.currentUserId)) return true;
+  const groups = args.viewerGroupIds || [];
+  if (args.access.groupIds.some((id) => groups.includes(id))) return true;
+  const roles = args.viewerRoleIds || [];
+  if (args.access.roleIds.some((id) => roles.includes(id))) return true;
+  return false;
+}
+
 export function withFormRecordsConfig<T extends Record<string, unknown>>(
   config: T,
   formId: string,
   isDefault: boolean,
-): T & { formId: string; fromRecordsPage: true; isFormDefault: boolean } {
+): T & { formId: string; fromRecordsPage: true; isFormDefault: boolean; recordMenuAccess: RecordMenuAccess } {
   return {
     ...config,
     formId,
     fromRecordsPage: true,
     isFormDefault: isDefault,
+    recordMenuAccess: recordMenuAccessFromConfig(config),
   };
 }
 
@@ -103,6 +162,11 @@ export function listFormSavedReports<T extends { id: string; created_by?: string
   componentsByReport: Record<string, Array<{ type: string; config: unknown }>>,
   formId: string,
   currentUserId?: string | null,
+  visibility?: {
+    isAdmin?: boolean;
+    viewerGroupIds?: string[];
+    viewerRoleIds?: string[];
+  },
 ): T[] {
   const matched = reports.filter((report) => {
     const components = componentsByReport[report.id] || [];
@@ -115,10 +179,21 @@ export function listFormSavedReports<T extends { id: string; created_by?: string
     );
   });
 
-  const byRecent = (left: T, right: T) => String(right.updated_at || '').localeCompare(String(left.updated_at || ''));
-  if (!currentUserId) return [...matched].sort(byRecent);
+  const visible = matched.filter((report) =>
+    canViewRecordMenuItem({
+      createdBy: report.created_by,
+      currentUserId,
+      isAdmin: Boolean(visibility?.isAdmin),
+      access: recordMenuAccessFromComponents(componentsByReport[report.id] || []),
+      viewerGroupIds: visibility?.viewerGroupIds,
+      viewerRoleIds: visibility?.viewerRoleIds,
+    }),
+  );
 
-  const mine = matched.filter((report) => report.created_by === currentUserId).sort(byRecent);
-  const others = matched.filter((report) => report.created_by !== currentUserId).sort(byRecent);
+  const byRecent = (left: T, right: T) => String(right.updated_at || '').localeCompare(String(left.updated_at || ''));
+  if (!currentUserId) return [...visible].sort(byRecent);
+
+  const mine = visible.filter((report) => report.created_by === currentUserId).sort(byRecent);
+  const others = visible.filter((report) => report.created_by !== currentUserId).sort(byRecent);
   return [...mine, ...others];
 }

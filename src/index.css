@@ -400,6 +400,19 @@
     background-color: #e2e8f0;
   }
 
+  /* Compact insight cards: charts must shrink with the card, not keep a 300px floor. */
+  .insight-chart-fit .min-h-\[300px\] {
+    min-height: 0 !important;
+    height: 100%;
+  }
+
+  .insight-chart-fit .recharts-responsive-container,
+  .insight-chart-fit .recharts-wrapper {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
   /* Always-visible dual-axis bars for Form Submissions records.
      Overlay scrollbars (Windows 11) hide until hover; these rules force a
      classic 16px rail so both axes stay on screen. */
@@ -407,7 +420,7 @@
     overflow: scroll !important;
     overflow-x: scroll !important;
     overflow-y: scroll !important;
-    scrollbar-gutter: stable;
+    scrollbar-gutter: stable both-edges;
     scrollbar-width: auto;
     scrollbar-color: #94a3b8 #e2e8f0;
   }

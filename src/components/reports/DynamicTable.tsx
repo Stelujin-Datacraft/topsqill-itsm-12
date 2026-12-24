@@ -85,7 +85,7 @@ function DynamicTableScrollFrame({ compact, children }: { compact?: boolean; chi
   if (compact) {
     return (
       <div className="flex-1 min-h-0 h-full bg-background overflow-hidden border-t">
-        <div className="records-table-scroll h-full w-full min-h-0">
+        <div className="records-table-scroll h-full w-full min-h-0 overflow-x-scroll overflow-y-scroll">
           {children}
         </div>
       </div>

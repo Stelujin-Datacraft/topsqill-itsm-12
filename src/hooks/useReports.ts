@@ -32,7 +32,7 @@ export function useReports() {
     enabled: !!currentProject,
   });
 
-  const createReport = async (reportData: { name: string; description?: string; dashboardId?: string | null }) => {
+  const createReport = async (reportData: { name: string; description?: string; dashboardId?: string | null; isPublic?: boolean }) => {
     if (!userProfile?.organization_id || !currentProject) {
       throw new Error('Organization and project required');
     }
@@ -45,8 +45,7 @@ export function useReports() {
         project_id: currentProject.id,
         organization_id: userProfile.organization_id,
         created_by: userProfile.id,
-        // Non-admin users' reports are shared (public within project) by default
-        is_public: userProfile.role !== 'admin' ? true : false,
+        is_public: reportData.isPublic ?? (userProfile.role !== 'admin'),
         ...(reportData.dashboardId !== undefined ? { dashboard_id: reportData.dashboardId } : {}),
       })
       .select()
