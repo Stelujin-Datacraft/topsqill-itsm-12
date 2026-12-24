@@ -61,6 +61,7 @@ interface FormSubmissionsTableProps {
   isEditing?: boolean;
   onConfigChange?: (config: FormSubmissionsTableConfig) => void;
   onEdit?: () => void;
+  hideTitle?: boolean;
 }
 
 interface FormField {
@@ -71,7 +72,7 @@ interface FormField {
   options?: any;
 }
 
-export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit }: FormSubmissionsTableProps) {
+export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit, hideTitle }: FormSubmissionsTableProps) {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [sortColumn, setSortColumn] = useState<string | null>(null);
@@ -402,7 +403,7 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
       )}
       
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">{config.title || 'Form Submissions'}</h3>
+        {hideTitle ? <span /> : <h3 className="text-lg font-semibold">{config.title || 'Form Submissions'}</h3>}
         <Button variant="outline" size="sm" onClick={handleExport}>
           <Download className="icon-md mr-2" />
           Export CSV

@@ -111,6 +111,7 @@ function ReportVisual({
         <EnhancedDynamicTable
           key={`${component.id}-${configKey}`}
           config={component.config as any}
+          hideTitle
         />
       </div>
     );
@@ -121,6 +122,7 @@ function ReportVisual({
         <FormSubmissionsTable
           key={`${component.id}-${configKey}`}
           config={component.config as any}
+          hideTitle
         />
       </div>
     );
@@ -362,6 +364,7 @@ export function DashboardReportCanvas({
                         onChange={(event) => setDraftName(event.target.value)}
                         className="h-8"
                         autoFocus
+                        onFocus={(event) => event.currentTarget.select()}
                         onKeyDown={(event) => {
                           if (event.key === 'Enter') void saveRename(report.id);
                           if (event.key === 'Escape') setEditingNameId(null);

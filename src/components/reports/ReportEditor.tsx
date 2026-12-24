@@ -544,9 +544,9 @@ export function ReportEditor({
       case 'chart':
         return <ChartPreview key={`${component.id}-${configKey}`} config={component.config as any} hideControls={true} onDrilldown={(level, value) => handleDrilldown(component.id, level, value)} drilldownState={drilldownStates[component.id]} />;
       case 'table':
-        return <EnhancedDynamicTable key={`${component.id}-${configKey}`} config={component.config as any} onEdit={() => handleEditComponent(component)} onDrilldown={(level, value) => handleDrilldown(component.id, level, value)} drilldownState={drilldownStates[component.id]} />;
+        return <EnhancedDynamicTable key={`${component.id}-${configKey}`} config={component.config as any} hideTitle onDrilldown={(level, value) => handleDrilldown(component.id, level, value)} drilldownState={drilldownStates[component.id]} />;
       case 'form-submissions':
-        return <FormSubmissionsTable key={`${component.id}-${configKey}`} config={component.config as any} />;
+        return <FormSubmissionsTable key={`${component.id}-${configKey}`} config={component.config as any} hideTitle />;
       case 'metric-card':
         return <MetricCard config={component.config as any} />;
       case 'query-chart':
@@ -746,6 +746,7 @@ export function ReportEditor({
                         onChange={(e) => setTempReportName(e.target.value)}
                         className="h-7 min-w-0 flex-1 rounded border px-2 text-sm"
                         onClick={(e) => e.stopPropagation()}
+                        onFocus={(e) => e.currentTarget.select()}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleSaveReportName();
                           if (e.key === 'Escape') handleCancelEditingName();

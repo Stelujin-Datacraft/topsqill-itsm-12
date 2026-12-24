@@ -35,6 +35,7 @@ interface EnhancedTableConfig {
 interface EnhancedDynamicTableProps {
   config: EnhancedTableConfig;
   onEdit?: () => void;
+  hideTitle?: boolean;
   onDrilldown?: (level: string, value: string) => void;
   drilldownState?: { path: string[], values: string[] };
 }
@@ -52,7 +53,7 @@ interface ActiveFilter {
   logicalOperator: 'AND' | 'OR'; // Logical operator with next filter
 }
 
-export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTableProps) {
+export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDynamicTableProps) {
   const navigate = useNavigate();
   const [formFields, setFormFields] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -469,8 +470,8 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
-            <Database className="icon-lg" />
-            {config.title || 'Data Table'}
+            {!hideTitle && <Database className="icon-lg" />}
+            {!hideTitle && (config.title || 'Data Table')}
             {config.joinConfig?.enabled && (
               <Badge variant="secondary" className="text-xs">Joined</Badge>
             )}
