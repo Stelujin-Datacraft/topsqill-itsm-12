@@ -238,7 +238,7 @@ export function DashboardsList({
         <>
           <PageToolbar
             left={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
-            right={<PageSearch value={query} onChange={setQuery} placeholder="Search dashboards by name or description" />}
+            right={<PageSearch value={query} onChange={setQuery} placeholder="Search dashboards" />}
           />
           {shownDashboards.length === 0 ? (
             <p className="py-12 text-center text-muted-foreground">No dashboards match your search.</p>

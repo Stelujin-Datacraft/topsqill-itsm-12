@@ -164,11 +164,7 @@ export function ProjectsTable({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Your Projects</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <div>
         {/* Mobile cards */}
         <div className="sm:hidden space-y-3">
           {projects.map((project) => {
@@ -345,7 +341,6 @@ export function ProjectsTable({
           </TableBody>
         </Table>
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

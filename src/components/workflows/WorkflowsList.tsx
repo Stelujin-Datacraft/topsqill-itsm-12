@@ -380,7 +380,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
         <>
           <PageToolbar
             left={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
-            right={<PageSearch value={query} onChange={setQuery} placeholder="Search workflows by name or description" />}
+            right={<PageSearch value={query} onChange={setQuery} placeholder="Search workflows" />}
           />
           {shownWorkflows.length === 0 ? (
             <p className="py-12 text-center text-muted-foreground">No workflows match your search.</p>

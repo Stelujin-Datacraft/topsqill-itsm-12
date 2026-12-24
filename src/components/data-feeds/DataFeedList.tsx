@@ -192,7 +192,7 @@ export function DataFeedList({
         <>
           <PageToolbar
             left={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
-            right={<PageSearch value={query} onChange={setQuery} placeholder="Search data feeds by name or description" />}
+            right={<PageSearch value={query} onChange={setQuery} placeholder="Search data feeds" />}
           />
           {shownFeeds.length === 0 ? (
             <p className="py-12 text-center text-muted-foreground">No data feeds match your search.</p>

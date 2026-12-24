@@ -74,18 +74,16 @@ const Projects = () => {
       actions={canCreateProject ? <CreateProjectDialog onProjectCreated={handleProjectCreated} /> : undefined}
     >
       <PagePanel>
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-base font-semibold">Your Projects</h2>
-            <p className="text-sm text-muted-foreground">
-              {filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'}
-              {searchTerm && ` matching "${searchTerm}"`}
-            </p>
-          </div>
-        </div>
         <PageToolbar
           left={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
-          right={<PageSearch value={searchTerm} onChange={setSearchTerm} placeholder="Search projects by name or description..." />}
+          right={(
+            <>
+              <span className="whitespace-nowrap text-sm text-muted-foreground">
+                {filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'}
+              </span>
+              <PageSearch value={searchTerm} onChange={setSearchTerm} placeholder="Search projects" />
+            </>
+          )}
         />
         {loading ? (
           <div className="flex h-32 items-center justify-center">

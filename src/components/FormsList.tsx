@@ -535,7 +535,7 @@ export function FormsList() {
           <PageSearch
             value={query}
             onChange={setQuery}
-            placeholder={t('forms.search', 'Search forms by name or description')}
+            placeholder={t('forms.search', 'Search forms')}
           />
         )}
       />
