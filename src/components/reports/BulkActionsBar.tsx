@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Edit3, Trash2, X, Users, Copy, Play } from 'lucide-react';
@@ -16,6 +16,31 @@ interface BulkActionsBarProps {
   hasWorkflows?: boolean;
 }
 
+function useMainColumnBox() {
+  const [box, setBox] = useState<{ left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const main = document.querySelector('main');
+    if (!main) return;
+
+    const update = () => {
+      const rect = main.getBoundingClientRect();
+      setBox({ left: rect.left, width: rect.width });
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(main);
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  return box;
+}
+
 export function BulkActionsBar({ 
   selectedCount, 
   onBulkEdit, 
@@ -27,12 +52,20 @@ export function BulkActionsBar({
   canDelete,
   hasWorkflows = false
 }: BulkActionsBarProps) {
+  const column = useMainColumnBox();
+
   if (selectedCount === 0) return null;
 
   const selectionLabel = selectedCount === 1 ? 'Record Selected' : 'Records Selected';
+  const positionStyle = column
+    ? { left: column.left + column.width / 2, maxWidth: Math.max(column.width - 24, 240) }
+    : undefined;
 
   return (
-    <Card className="fixed bottom-[4.75rem] left-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 border-2 shadow-lg">
+    <Card
+      className="fixed bottom-[4.75rem] left-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 border-2 shadow-lg"
+      style={positionStyle}
+    >
       <div className="flex flex-nowrap items-center gap-3 overflow-x-auto px-3 py-2">
         <Badge variant="secondary" className="h-7 shrink-0 whitespace-nowrap px-2.5 text-xs font-medium leading-none">
           {selectedCount} {selectionLabel}
