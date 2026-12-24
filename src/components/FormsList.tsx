@@ -434,8 +434,8 @@ export function FormsList() {
       headerColor: 'bg-gray-500 text-white',
       count: shownForms.filter(f => f.status === 'archived').length
     }];
-    return <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {statusColumns.map(status => <div key={status.key} className={`space-y-4 p-4 rounded-lg border-2 ${status.bgColor} min-h-[400px]`}>
+    return <div className="flex gap-4 overflow-x-auto pb-2">
+        {statusColumns.map(status => <div key={status.key} className={`w-72 shrink-0 space-y-4 p-4 rounded-lg border-2 ${status.bgColor} min-h-[400px]`}>
             <div className={`font-bold text-center p-3 rounded-lg ${status.headerColor} shadow-sm`}>
               <div>{status.label}</div>
               <div className="text-sm opacity-90">({status.count})</div>
@@ -462,8 +462,8 @@ export function FormsList() {
                             <span>{formatFormDate(form.createdAt, 'MMM d')}</span>
                           </div>
                         </div>
-                        <div className="flex justify-between gap-1">
-                          <div className="flex gap-1">
+                        <div className="flex flex-wrap justify-between gap-1">
+                          <div className="flex flex-wrap gap-1">
                             <Button variant="ghost" size="sm" onClick={() => handleCopyId(form.id)} title={t('forms.copyFormId')} className="h-8 w-8 p-0">
                               <Copy className="h-3 w-3 text-module-relationship" />
                             </Button>
