@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { backend as supabase } from '@/services/api';
 import { Form, FormField, FormPage, FieldRule, FormRule } from '@/types/form';
+import { parseShareSettings } from '@/lib/formShareSettings';
 
 export function useFormLoader(formId: string | undefined) {
   const [form, setForm] = useState<Form | null>(null);
@@ -247,7 +248,7 @@ export function useFormLoader(formId: string | undefined) {
           updatedAt: formData.updated_at,
           createdBy: formData.created_by,
           isPublic: formData.is_public,
-          shareSettings: safeParseJson(formData.share_settings, { allowPublicAccess: false, sharedUsers: [] }),
+          shareSettings: parseShareSettings(formData.share_settings),
           fieldRules: safeParseJson(formData.field_rules, []) as FieldRule[],
           formRules: safeParseJson(formData.form_rules, []) as FormRule[],
           layout: safeParseJson(formData.layout, { columns: 1 }),

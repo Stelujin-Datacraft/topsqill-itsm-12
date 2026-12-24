@@ -18,6 +18,7 @@ import { ReportSaveDialog } from '@/components/ReportSaveDialog';
 import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
 import { FormSavedReportsMenu } from '@/components/submissions/FormSavedReportsMenu';
 import { syncRecordMenuDefaultFlags } from '@/lib/recordMenuDefault';
+import { parseShareSettings } from '@/lib/formShareSettings';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   FormWorkspaceCharts,
@@ -51,7 +52,7 @@ export default function FormSubmissionsTable() {
   const canSelectReports = isOrgAdmin || isProjectAdmin;
   const selectedForm = forms.find(f => f.id === selectedFormId)
     || (loadedForm?.id === selectedFormId ? loadedForm : undefined);
-  const preferredDefaultReportId = selectedForm?.shareSettings?.submissionsDefaultReportId;
+  const preferredDefaultReportId = parseShareSettings(selectedForm?.shareSettings).submissionsDefaultReportId;
   const { reports, linkedReports, defaultReport, savedReports, componentsByReport } = useFormWorkspaceReports(
     selectedFormId || undefined,
     preferredDefaultReportId,
@@ -166,7 +167,7 @@ export default function FormSubmissionsTable() {
     try {
       await updateForm(selectedForm.id, {
         shareSettings: {
-          ...selectedForm.shareSettings,
+          ...parseShareSettings(selectedForm.shareSettings),
           submissionsViewReportIds: selectedReportIds,
           submissionsChartLayouts: chartLayouts,
         },
@@ -185,7 +186,7 @@ export default function FormSubmissionsTable() {
     try {
       await updateForm(selectedForm.id, {
         shareSettings: {
-          ...selectedForm.shareSettings,
+          ...parseShareSettings(selectedForm.shareSettings),
           submissionsDefaultReportId: reportId,
         },
       });

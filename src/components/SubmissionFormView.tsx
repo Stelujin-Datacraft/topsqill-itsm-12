@@ -17,6 +17,7 @@ import { useLifecycleHistory } from '@/hooks/useLifecycleHistory';
 import { SubmissionCommentBox } from './SubmissionCommentBox';
 import { ManualWorkflowTrigger } from './ManualWorkflowTrigger';
 import { Form, FormField } from '@/types/form';
+import { parseShareSettings } from '@/lib/formShareSettings';
 import { backend as supabase } from '@/services/api';
 import { toast } from '@/hooks/use-toast';
 import { WorkflowExecutionService } from '@/services/workflowExecution';
@@ -210,7 +211,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         updatedAt: formData.updated_at,
         createdBy: formData.created_by,
         isPublic: formData.is_public,
-        shareSettings: safeParseJson(formData.share_settings, { allowPublicAccess: false, sharedUsers: [] }),
+        shareSettings: parseShareSettings(formData.share_settings),
         fieldRules: safeParseJson(formData.field_rules, []),
         formRules: safeParseJson(formData.form_rules, []),
         layout: safeParseJson(formData.layout, { columns: 1 }),

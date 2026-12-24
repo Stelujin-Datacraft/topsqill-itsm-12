@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bookmark, Edit, Star } from 'lucide-react';
 import { OpenLink } from '@/components/shared/OpenLink';
 import { syncRecordMenuDefaultFlags } from '@/lib/recordMenuDefault';
+import { parseShareSettings } from '@/lib/formShareSettings';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,7 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [localDefaultId, setLocalDefaultId] = useState<string | null>(null);
   const queryClient = useQueryClient();
-  const preferredDefaultReportId = localDefaultId || form?.shareSettings?.submissionsDefaultReportId;
+  const preferredDefaultReportId = localDefaultId || parseShareSettings(form?.shareSettings).submissionsDefaultReportId;
   const { savedReports, defaultReport, componentsByReport, loading } = useFormWorkspaceReports(
     formId,
     preferredDefaultReportId,
@@ -39,7 +40,7 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
     try {
       await updateForm(form.id, {
         shareSettings: {
-          ...form.shareSettings,
+          ...parseShareSettings(form.shareSettings),
           submissionsDefaultReportId: reportId,
         },
       });

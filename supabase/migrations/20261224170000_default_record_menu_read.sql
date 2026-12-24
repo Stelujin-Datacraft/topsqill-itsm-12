@@ -11,7 +11,13 @@ AS $$
   SELECT EXISTS (
     SELECT 1
     FROM public.forms f
-    WHERE f.share_settings->>'submissionsDefaultReportId' = _report_id::text
+    WHERE (
+      CASE
+        WHEN jsonb_typeof(f.share_settings) = 'object' THEN f.share_settings->>'submissionsDefaultReportId'
+        WHEN jsonb_typeof(f.share_settings) = 'string' THEN ((f.share_settings #>> '{}')::jsonb)->>'submissionsDefaultReportId'
+        ELSE NULL
+      END
+    ) = _report_id::text
       AND EXISTS (
         SELECT 1
         FROM public.user_profiles up

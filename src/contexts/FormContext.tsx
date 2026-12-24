@@ -8,6 +8,7 @@ import { useProject } from './ProjectContext';
 import { logFormAuditEvent } from '@/utils/formAuditLogger';
 import { ensureSystemStatusField } from '@/lib/systemStatusField';
 import { formatFormDeleteError } from '@/lib/formDeleteCleanup';
+import { parseShareSettings } from '@/lib/formShareSettings';
 
 interface FormContextType {
   forms: Form[];
@@ -50,10 +51,7 @@ const transformDatabaseFormToAppForm = (dbForm: any): Form => {
         }),
     fieldRules: dbForm.field_rules || [],
     formRules: dbForm.form_rules || [],
-    shareSettings: dbForm.share_settings || {
-      allowPublicAccess: false,
-      sharedUsers: [],
-    },
+    shareSettings: parseShareSettings(dbForm.share_settings),
     layout: dbForm.layout || {
       columns: 1,
     },
@@ -73,7 +71,9 @@ const transformAppFormToDatabaseForm = (appForm: Partial<Form>) => {
     permissions: JSON.stringify(appForm.permissions),
     field_rules: JSON.stringify(appForm.fieldRules),
     form_rules: JSON.stringify(appForm.formRules),
-    share_settings: JSON.stringify(appForm.shareSettings),
+    share_settings: appForm.shareSettings === undefined
+      ? undefined
+      : JSON.stringify(parseShareSettings(appForm.shareSettings)),
     layout: JSON.stringify(appForm.layout),
     pages: JSON.stringify(appForm.pages),
   };
@@ -305,7 +305,10 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
     setLoading(true);
     setError(null);
     try {
-      const dbUpdates = transformAppFormToDatabaseForm(updates);
+      const normalizedUpdates = updates.shareSettings === undefined
+        ? updates
+        : { ...updates, shareSettings: parseShareSettings(updates.shareSettings) };
+      const dbUpdates = transformAppFormToDatabaseForm(normalizedUpdates);
       
       const { error } = await supabase
         .from('forms')
@@ -315,8 +318,8 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
       if (error) {
         setError(error.message);
       } else {
-        setForms(forms.map(form => (form.id === formId ? { ...form, ...updates } : form)));
-        setCurrentForm(prevForm => prevForm?.id === formId ? { ...prevForm, ...updates } : prevForm);
+        setForms(forms.map(form => (form.id === formId ? { ...form, ...normalizedUpdates } : form)));
+        setCurrentForm(prevForm => prevForm?.id === formId ? { ...prevForm, ...normalizedUpdates } : prevForm);
       }
     } catch (err: any) {
       setError(err.message);

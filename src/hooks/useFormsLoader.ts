@@ -10,6 +10,7 @@ import { provisionRegulatoryRegistersIfMissing } from '@/lib/regulatory/provisio
 import { provisionGrcFoundationIfMissing } from '@/lib/grc/provisionGrcFoundation';
 import { canSeeLoadedForm } from '@/lib/regulatory/regulatoryFormAccess';
 import { createRunOncePerKey } from '@/lib/runOncePerKey';
+import { parseShareSettings } from '@/lib/formShareSettings';
 
 type LoadedForm = Record<string, unknown>;
 
@@ -342,7 +343,7 @@ export function useFormsLoader() {
           permissions: safeParseJson(form.permissions, { view: ['*'], submit: ['*'], edit: ['admin'] }),
           fieldRules: safeParseJson(form.field_rules, []),
           formRules: safeParseJson(form.form_rules, []),
-          shareSettings: safeParseJson(form.share_settings, { allowPublicAccess: false, sharedUsers: [] }),
+          shareSettings: parseShareSettings(form.share_settings),
           layout: safeParseJson(form.layout, { columns: 1 }),
           pages: updatedPages,
           reference_id: form.reference_id || undefined,

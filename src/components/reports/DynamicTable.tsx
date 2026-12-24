@@ -26,6 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubmissionAccessFilter } from '@/hooks/useSubmissionAccessFilter';
 import { Form } from '@/types/form';
+import { parseShareSettings } from '@/lib/formShareSettings';
 import { useDebounce } from '@/hooks/useDebounce';
 import { DynamicTableColumnSelector } from './DynamicTableColumnSelector';
 import { SubmissionAnalytics } from './SubmissionAnalytics';
@@ -965,7 +966,7 @@ export function DynamicTable({
         updatedAt: formData.updated_at,
         createdBy: formData.created_by,
         isPublic: formData.is_public,
-        shareSettings: safeParseJson(formData.share_settings, { allowPublicAccess: false, sharedUsers: [] }),
+        shareSettings: parseShareSettings(formData.share_settings),
         fieldRules: safeParseJson(formData.field_rules, []),
         formRules: safeParseJson(formData.form_rules, []),
         layout: safeParseJson(formData.layout, { columns: 1 }),

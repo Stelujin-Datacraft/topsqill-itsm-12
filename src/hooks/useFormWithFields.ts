@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { backend as supabase } from '@/services/api';
 import { Form, FormField } from '@/types/form';
+import { parseShareSettings } from '@/lib/formShareSettings';
 
 interface FormWithFields extends Omit<Form, 'fields'> {
   fields: FormField[];
@@ -107,7 +108,7 @@ export function useFormWithFields(formId: string | undefined) {
           createdBy: formData.created_by,
           isPublic: formData.is_public || false,
           permissions: safeParseJson(formData.permissions, { view: ['*'], submit: ['*'], edit: ['admin'] }),
-          shareSettings: safeParseJson(formData.share_settings, { allowPublicAccess: false, sharedUsers: [] }),
+          shareSettings: parseShareSettings(formData.share_settings),
           fieldRules: safeParseJson(formData.field_rules, []),
           formRules: safeParseJson(formData.form_rules, []),
           layout: safeParseJson(formData.layout, { columns: 1 }),
