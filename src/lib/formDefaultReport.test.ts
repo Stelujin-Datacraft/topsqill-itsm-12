@@ -52,8 +52,23 @@ assert.equal(
 const listed = listFormSavedReports(reports, components, 'f-1', 'u-1').map((row) => row.id);
 assert.deepEqual(listed, ['user-new', 'user-old']);
 
-const asAdmin = listFormSavedReports(reports, components, 'f-1', 'u-1', { isAdmin: true }).map((row) => row.id);
-assert.deepEqual(asAdmin, ['user-new', 'user-old', 'flagged']);
+const withDefault = listFormSavedReports(reports, components, 'f-1', 'u-1', { defaultReportId: 'flagged' }).map((row) => row.id);
+assert.deepEqual(withDefault, ['flagged', 'user-new', 'user-old']);
+
+const sharedOnly = listFormSavedReports(
+  [...reports, { id: 'shared', name: 'Shared view', created_by: 'u-9', updated_at: '2026-06-01T00:00:00Z' }],
+  {
+    ...components,
+    shared: [{ type: 'table', config: { formId: 'f-1', fromRecordsPage: true, recordMenuAccess: { userIds: ['u-1'], groupIds: [], roleIds: [] } } }],
+  },
+  'f-1',
+  'u-1',
+  { defaultReportId: 'flagged' },
+).map((row) => row.id);
+assert.deepEqual(sharedOnly, ['flagged', 'user-new', 'user-old']);
+
+const asAdmin = listFormSavedReports(reports, components, 'f-1', 'u-1', { isAdmin: true, defaultReportId: 'flagged' }).map((row) => row.id);
+assert.deepEqual(asAdmin, ['flagged', 'user-new', 'user-old']);
 
 assert.deepEqual(recordMenuAccessFromConfig({ recordMenuAccess: { userIds: ['u-2'] } }).userIds, ['u-2']);
 assert.equal(

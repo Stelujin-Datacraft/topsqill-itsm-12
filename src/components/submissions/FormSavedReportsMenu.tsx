@@ -1,4 +1,4 @@
-import { Bookmark, Edit, Share2 } from 'lucide-react';
+import { Bookmark, Edit, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -16,9 +16,10 @@ interface FormSavedReportsMenuProps {
   defaultReportId?: string;
   currentUserId?: string;
   isAdmin?: boolean;
+  makingDefaultId?: string | null;
   onOpen: (reportId: string) => void;
   onEdit?: (reportId: string) => void;
-  onShare?: (report: FormWorkspaceReport) => void;
+  onMakeDefault?: (reportId: string) => void;
 }
 
 export function FormSavedReportsMenu({
@@ -26,9 +27,10 @@ export function FormSavedReportsMenu({
   defaultReportId,
   currentUserId,
   isAdmin,
+  makingDefaultId,
   onOpen,
   onEdit,
-  onShare,
+  onMakeDefault,
 }: FormSavedReportsMenuProps) {
   return (
     <DropdownMenu>
@@ -43,25 +45,43 @@ export function FormSavedReportsMenu({
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-80 max-h-80 overflow-y-auto bg-popover">
+      <DropdownMenuContent align="start" className="w-96 max-h-80 overflow-y-auto bg-popover">
         <DropdownMenuLabel>Record Menu for this form</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {reports.length === 0 ? (
           <div className="px-2 py-3 text-xs text-muted-foreground">
-            Save to Record Menu to add one. Only you and admins can see it until you share it.
+            Save to Record Menu to add one. You see the ones you create and the default.
           </div>
         ) : (
           reports.map((report) => {
-            const canShare = Boolean(onShare && (isAdmin || (currentUserId && report.created_by === currentUserId)));
+            const isDefault = report.id === defaultReportId;
             return (
               <div key={report.id} className="flex items-center gap-0.5 pr-1">
                 <DropdownMenuItem className="flex-1 min-w-0" onSelect={() => onOpen(report.id)}>
                   <span className="truncate">
                     <OpenLink to={`/report-view/${report.id}`}>{report.name}</OpenLink>
-                    {report.id === defaultReportId ? ' (Default)' : ''}
-                    {currentUserId && report.created_by === currentUserId && report.id !== defaultReportId ? ' · yours' : ''}
+                    {isDefault ? ' (Default)' : ''}
+                    {currentUserId && report.created_by === currentUserId && !isDefault ? ' · yours' : ''}
                   </span>
                 </DropdownMenuItem>
+                {isAdmin && onMakeDefault && !isDefault ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 shrink-0 px-1.5 text-xs"
+                    aria-label={`Make ${report.name} the default`}
+                    disabled={makingDefaultId === report.id}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      onMakeDefault(report.id);
+                    }}
+                  >
+                    <Star className="h-3.5 w-3.5 mr-1" />
+                    {makingDefaultId === report.id ? 'Saving…' : 'Make default'}
+                  </Button>
+                ) : null}
                 {onEdit ? (
                   <Button
                     type="button"
@@ -77,23 +97,6 @@ export function FormSavedReportsMenu({
                     }}
                   >
                     <Edit className="h-3.5 w-3.5" />
-                  </Button>
-                ) : null}
-                {canShare ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 shrink-0"
-                    aria-label={`Share ${report.name}`}
-                    title="Share Report"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      onShare?.(report);
-                    }}
-                  >
-                    <Share2 className="h-3.5 w-3.5" />
                   </Button>
                 ) : null}
               </div>

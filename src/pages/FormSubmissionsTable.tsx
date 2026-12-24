@@ -17,8 +17,8 @@ import { DynamicTable } from '@/components/reports/DynamicTable';
 import { ReportSaveDialog } from '@/components/ReportSaveDialog';
 import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
 import { FormSavedReportsMenu } from '@/components/submissions/FormSavedReportsMenu';
-import { RecordMenuShareDialog } from '@/components/submissions/RecordMenuShareDialog';
-import type { FormWorkspaceReport } from '@/hooks/useFormWorkspaceReports';
+import { syncRecordMenuDefaultFlags } from '@/lib/recordMenuDefault';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   FormWorkspaceCharts,
   getWorkspaceCharts,
@@ -39,7 +39,8 @@ export default function FormSubmissionsTable() {
   const [selectedReportIds, setSelectedReportIds] = useState<string[]>([]);
   const [chartLayouts, setChartLayouts] = useState<InsightLayoutMap>({});
   const [savingReports, setSavingReports] = useState(false);
-  const [shareReport, setShareReport] = useState<FormWorkspaceReport | null>(null);
+  const [makingDefaultId, setMakingDefaultId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const { userProfile } = useAuth();
   const { forms, updateForm } = useForm();
@@ -178,27 +179,28 @@ export default function FormSubmissionsTable() {
     }
   };
 
-  const handleReportSaved = async (report: { id: string; name: string; isDefault: boolean }) => {
-    if (!report.isDefault || !selectedForm || !canSelectReports) return;
-    const nextIds = Array.from(new Set([report.id, ...selectedReportIds]));
-    const fits = nextIds.length <= INSIGHT_MAX_CARDS;
-    if (!fits) {
-      toast.warning(`Only ${INSIGHT_MAX_CARDS} report cards allowed.`);
-    }
-    const pinIds = fits ? nextIds : selectedReportIds;
-    setSelectedReportIds(pinIds);
+  const handleMakeDefault = async (reportId: string) => {
+    if (!selectedForm || !canSelectReports) return;
+    setMakingDefaultId(reportId);
     try {
       await updateForm(selectedForm.id, {
         shareSettings: {
           ...selectedForm.shareSettings,
-          submissionsDefaultReportId: report.id,
-          submissionsViewReportIds: pinIds,
-          submissionsChartLayouts: chartLayouts,
+          submissionsDefaultReportId: reportId,
         },
       });
+      await syncRecordMenuDefaultFlags(selectedForm.id, reportId, componentsByReport);
+      await queryClient.invalidateQueries({ queryKey: ['form-workspace-reports'] });
+      toast.success('Default Record Menu saved for this form');
     } catch {
-      toast.error('Default report was saved, but it could not be pinned on this form');
+      toast.error('Could not set the default Record Menu');
+    } finally {
+      setMakingDefaultId(null);
     }
+  };
+
+  const handleReportSaved = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['form-workspace-reports'] });
   };
 
   if (!canViewSubmissions && selectedFormId) {
@@ -255,12 +257,13 @@ export default function FormSubmissionsTable() {
           defaultReportId={defaultReport?.id}
           currentUserId={userProfile?.id}
           isAdmin={canSelectReports}
+          makingDefaultId={makingDefaultId}
           onOpen={(reportId) => navigate(`/report-view/${reportId}`)}
           onEdit={(reportId) => {
             if (!checkPermissionWithAlert('reports', 'update', reportId)) return;
             navigate(`/report-editor/${reportId}`);
           }}
-          onShare={setShareReport}
+          onMakeDefault={canSelectReports ? (reportId) => { void handleMakeDefault(reportId); } : undefined}
         />
       )}
     </>
@@ -350,17 +353,7 @@ export default function FormSubmissionsTable() {
         tableConfig={tableConfig}
         formId={selectedFormId}
         formName={selectedForm?.name || ''}
-        canSetDefault={canSelectReports}
-        existingDefault={defaultReport}
         onSaved={handleReportSaved}
-      />
-      <RecordMenuShareDialog
-        reportId={shareReport?.id || null}
-        reportName={shareReport?.name}
-        open={Boolean(shareReport)}
-        onOpenChange={(open) => {
-          if (!open) setShareReport(null);
-        }}
       />
     </DashboardLayout>
   );

@@ -44,13 +44,6 @@ export function recordMenuAccessFromConfig(config: unknown): RecordMenuAccess {
   return { ...EMPTY_RECORD_MENU_ACCESS };
 }
 
-export function recordMenuAccessFromComponents(
-  components: Array<{ type: string; config: unknown }>,
-): RecordMenuAccess {
-  const table = components.find((component) => isTableComponent(component.type));
-  return recordMenuAccessFromConfig(table?.config);
-}
-
 export function canViewRecordMenuItem(args: {
   createdBy?: string | null;
   currentUserId?: string | null;
@@ -172,6 +165,7 @@ export function listFormSavedReports<T extends { id: string; created_by?: string
   currentUserId?: string | null,
   visibility?: {
     isAdmin?: boolean;
+    defaultReportId?: string | null;
     viewerGroupIds?: string[];
     viewerRoleIds?: string[];
   },
@@ -187,21 +181,18 @@ export function listFormSavedReports<T extends { id: string; created_by?: string
     );
   });
 
-  const visible = matched.filter((report) =>
-    canViewRecordMenuItem({
-      createdBy: report.created_by,
-      currentUserId,
-      isAdmin: Boolean(visibility?.isAdmin),
-      access: recordMenuAccessFromComponents(componentsByReport[report.id] || []),
-      viewerGroupIds: visibility?.viewerGroupIds,
-      viewerRoleIds: visibility?.viewerRoleIds,
-    }),
-  );
+  const defaultReportId = visibility?.defaultReportId || null;
+  const visible = matched.filter((report) => {
+    if (visibility?.isAdmin) return true;
+    if (currentUserId && report.created_by === currentUserId) return true;
+    return Boolean(defaultReportId && report.id === defaultReportId);
+  });
 
   const byRecent = (left: T, right: T) => String(right.updated_at || '').localeCompare(String(left.updated_at || ''));
-  if (!currentUserId) return [...visible].sort(byRecent);
-
-  const mine = visible.filter((report) => report.created_by === currentUserId).sort(byRecent);
-  const others = visible.filter((report) => report.created_by !== currentUserId).sort(byRecent);
-  return [...mine, ...others];
+  const sorted = [...visible].sort(byRecent);
+  if (!defaultReportId) return sorted;
+  return [
+    ...sorted.filter((report) => report.id === defaultReportId),
+    ...sorted.filter((report) => report.id !== defaultReportId),
+  ];
 }

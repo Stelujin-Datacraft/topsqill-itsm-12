@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bookmark, Edit, Share2, Star } from 'lucide-react';
+import { Bookmark, Edit, Star } from 'lucide-react';
 import { OpenLink } from '@/components/shared/OpenLink';
-import { RecordMenuShareDialog } from '@/components/submissions/RecordMenuShareDialog';
-import type { FormWorkspaceReport } from '@/hooks/useFormWorkspaceReports';
+import { syncRecordMenuDefaultFlags } from '@/lib/recordMenuDefault';
+import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -24,10 +24,10 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
   const form = forms.find((item) => item.id === formId)
     || (loadedForm?.id === formId ? loadedForm : undefined);
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [shareReport, setShareReport] = useState<FormWorkspaceReport | null>(null);
   const [localDefaultId, setLocalDefaultId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const preferredDefaultReportId = localDefaultId || form?.shareSettings?.submissionsDefaultReportId;
-  const { savedReports, defaultReport, loading } = useFormWorkspaceReports(
+  const { savedReports, defaultReport, componentsByReport, loading } = useFormWorkspaceReports(
     formId,
     preferredDefaultReportId,
     userProfile?.id,
@@ -43,6 +43,8 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
           submissionsDefaultReportId: reportId,
         },
       });
+      await syncRecordMenuDefaultFlags(form.id, reportId, componentsByReport);
+      await queryClient.invalidateQueries({ queryKey: ['form-workspace-reports'] });
       setLocalDefaultId(reportId);
       toast.success('Default Record Menu saved for this form');
     } catch {
@@ -70,9 +72,8 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
           Record Menu
         </CardTitle>
         <p className="text-sm text-muted-foreground font-normal">
-          Views saved from Form Submissions stay here. They are not added to dashboards.
-          Each item is private to its creator and admins until they share it with users, groups, or roles.
-          {canSetDefault ? ' Admins can mark one as the default records view.' : ''}
+          This stays a list. You see the Record Menus you created and the default.
+          {canSetDefault ? ' Choose one item in the list to make it the default.' : ''}
         </p>
       </CardHeader>
       <CardContent>
@@ -86,7 +87,6 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
           <ul className="divide-y rounded-md border">
             {savedReports.map((report) => {
               const isDefault = report.id === defaultReport?.id;
-              const canShare = canSetDefault || report.created_by === userProfile?.id;
               return (
                 <li key={report.id} className="flex items-center gap-3 px-3 py-2.5">
                   <div className="min-w-0 flex-1">
@@ -98,18 +98,6 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
                       <p className="text-xs text-muted-foreground truncate">{report.description}</p>
                     ) : null}
                   </div>
-                  {canShare ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-7 shrink-0"
-                      onClick={() => setShareReport(report)}
-                    >
-                      <Share2 className="h-3.5 w-3.5 mr-1" />
-                      Share
-                    </Button>
-                  ) : null}
                   {canSetDefault && !isDefault ? (
                     <Button
                       type="button"
@@ -143,14 +131,6 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
           </ul>
         )}
       </CardContent>
-      <RecordMenuShareDialog
-        reportId={shareReport?.id || null}
-        reportName={shareReport?.name}
-        open={Boolean(shareReport)}
-        onOpenChange={(open) => {
-          if (!open) setShareReport(null);
-        }}
-      />
     </Card>
   );
 }
