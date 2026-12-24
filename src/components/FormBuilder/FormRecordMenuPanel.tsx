@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bookmark, Share2, Star } from 'lucide-react';
+import { Bookmark, Edit, Eye, Share2, Star } from 'lucide-react';
 import { RecordMenuShareDialog } from '@/components/submissions/RecordMenuShareDialog';
 import type { FormWorkspaceReport } from '@/hooks/useFormWorkspaceReports';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,7 +18,7 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
   const { userProfile } = useAuth();
   const { forms, updateForm } = useForm();
   const { form: loadedForm } = useFormLoader(formId);
-  const { isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const { isOrgAdmin, isProjectAdmin, checkPermissionWithAlert } = useUnifiedAccessControl();
   const canSetDefault = isOrgAdmin || isProjectAdmin;
   const form = forms.find((item) => item.id === formId)
     || (loadedForm?.id === formId ? loadedForm : undefined);
@@ -127,9 +127,25 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
                     variant="ghost"
                     size="sm"
                     className="h-7 shrink-0"
-                    onClick={() => navigate(`/form-submissions?formId=${formId}`)}
+                    title="View Report"
+                    onClick={() => navigate(`/report-view/${report.id}`)}
                   >
-                    Open records
+                    <Eye className="h-3.5 w-3.5 mr-1" />
+                    View
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 shrink-0"
+                    title="Edit Report"
+                    onClick={() => {
+                      if (!checkPermissionWithAlert('reports', 'update', report.id)) return;
+                      navigate(`/report-editor/${report.id}`);
+                    }}
+                  >
+                    <Edit className="h-3.5 w-3.5 mr-1" />
+                    Edit
                   </Button>
                 </li>
               );

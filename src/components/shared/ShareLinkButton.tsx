@@ -10,7 +10,7 @@ import { Share2, Copy, ExternalLink } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface ShareLinkButtonProps {
-  assetType: 'workflow' | 'report' | 'form';
+  assetType: 'workflow' | 'report' | 'form' | 'dashboard';
   assetId: string;
   assetName: string;
   variant?: 'ghost' | 'outline' | 'default';
@@ -35,6 +35,8 @@ export function ShareLinkButton({
         return `${baseUrl}/report-view/${assetId}`;
       case 'form':
         return `${baseUrl}/form/${assetId}`;
+      case 'dashboard':
+        return `${baseUrl}/dashboard-view/${assetId}`;
       default:
         return `${baseUrl}/${assetType}/${assetId}`;
     }

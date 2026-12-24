@@ -1,4 +1,4 @@
-import { Bookmark, Share2 } from 'lucide-react';
+import { Bookmark, Edit, Eye, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -16,6 +16,7 @@ interface FormSavedReportsMenuProps {
   currentUserId?: string;
   isAdmin?: boolean;
   onOpen: (reportId: string) => void;
+  onEdit?: (reportId: string) => void;
   onShare?: (report: FormWorkspaceReport) => void;
 }
 
@@ -25,6 +26,7 @@ export function FormSavedReportsMenu({
   currentUserId,
   isAdmin,
   onOpen,
+  onEdit,
   onShare,
 }: FormSavedReportsMenuProps) {
   return (
@@ -59,6 +61,38 @@ export function FormSavedReportsMenu({
                     {currentUserId && report.created_by === currentUserId && report.id !== defaultReportId ? ' · yours' : ''}
                   </span>
                 </DropdownMenuItem>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 shrink-0"
+                  aria-label={`View ${report.name}`}
+                  title="View Report"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onOpen(report.id);
+                  }}
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                </Button>
+                {onEdit ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 shrink-0"
+                    aria-label={`Edit ${report.name}`}
+                    title="Edit Report"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      onEdit(report.id);
+                    }}
+                  >
+                    <Edit className="h-3.5 w-3.5" />
+                  </Button>
+                ) : null}
                 {canShare ? (
                   <Button
                     type="button"
@@ -66,6 +100,7 @@ export function FormSavedReportsMenu({
                     size="icon"
                     className="h-7 w-7 shrink-0"
                     aria-label={`Share ${report.name}`}
+                    title="Share Report"
                     onClick={(event) => {
                       event.preventDefault();
                       event.stopPropagation();

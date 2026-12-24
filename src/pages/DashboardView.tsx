@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,6 +13,7 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { CreateReportDialog } from '@/components/reports/CreateReportDialog';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 import { SetDefaultReportDialog } from '@/components/dashboards/SetDefaultReportDialog';
+import { EditDashboardDialog } from '@/components/dashboards/EditDashboardDialog';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -20,11 +21,15 @@ import { format } from 'date-fns';
 const DashboardView = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [deleting, setDeleting] = useState<string | null>(null);
   const [defaultReportTarget, setDefaultReportTarget] = useState<any>(null);
+  const [renameOpen, setRenameOpen] = useState(false);
   const { hasPermission, getButtonState, checkPermissionWithAlert, loading: permissionLoading } = useUnifiedAccessControl();
+  const dashboardEditState = getButtonState('dashboards', 'update', id);
+  const isEditing = searchParams.get('edit') === '1' && !dashboardEditState.disabled;
 
   const { data: dashboard, isLoading } = useQuery({
     queryKey: ['dashboard', id],
@@ -163,19 +168,42 @@ const DashboardView = () => {
 
   const headerActions = (
     <div className="flex items-center gap-2">
-      {createButtonState.disabled ? (
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div><CreateReportButton /></div>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{createButtonState.tooltip}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+      {isEditing ? (
+        <>
+          <Button variant="outline" onClick={() => setRenameOpen(true)}>
+            <Edit className="icon-md mr-2" />
+            Rename
+          </Button>
+          {createButtonState.disabled ? (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div><CreateReportButton /></div>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{createButtonState.tooltip}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          ) : (
+            <CreateReportButton />
+          )}
+          <Button variant="outline" onClick={() => navigate(`/dashboard-view/${dashboard.id}`)}>
+            Done
+          </Button>
+        </>
       ) : (
-        <CreateReportButton />
+        <Button
+          onClick={() => {
+            if (!checkPermissionWithAlert('dashboards', 'update', id)) return;
+            navigate(`/dashboard-view/${dashboard.id}?edit=1`);
+          }}
+          disabled={dashboardEditState.disabled}
+          title={dashboardEditState.tooltip || 'Edit Dashboard'}
+        >
+          <Edit className="icon-md mr-2" />
+          Edit Dashboard
+        </Button>
       )}
     </div>
   );
@@ -187,6 +215,11 @@ const DashboardView = () => {
       back={<PageBackButton to="/reports">Back to Dashboards</PageBackButton>}
     >
       <div className="space-y-6">
+        {isEditing && (
+          <div className="rounded-lg border border-blue-200 bg-blue-100 p-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-900 dark:text-blue-200">
+            Editing this dashboard. Rename it, add reports, and use Edit on a report to change that report.
+          </div>
+        )}
         {dashboard.description && (
           <p className="text-muted-foreground">{dashboard.description}</p>
         )}
@@ -196,8 +229,10 @@ const DashboardView = () => {
             <CardContent className="py-12 text-center">
               <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="font-semibold">No reports in this dashboard</h3>
-              <p className="text-muted-foreground mb-4">Add reports to start building your dashboard</p>
-              {createButtonState.disabled ? (
+              <p className="text-muted-foreground mb-4">
+                {isEditing ? 'Add reports to start building your dashboard' : 'Edit this dashboard to add reports.'}
+              </p>
+              {isEditing && (createButtonState.disabled ? (
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -216,7 +251,7 @@ const DashboardView = () => {
                 <CreateReportDialog dashboardId={dashboard.id}>
                   <Button>Add First Report</Button>
                 </CreateReportDialog>
-              )}
+              ))}
             </CardContent>
           </Card>
         ) : (
@@ -339,6 +374,15 @@ const DashboardView = () => {
         dashboardId={dashboard.id}
         isOpen={!!defaultReportTarget}
         onClose={() => setDefaultReportTarget(null)}
+      />
+
+      <EditDashboardDialog
+        dashboard={dashboard}
+        isOpen={renameOpen}
+        onClose={() => setRenameOpen(false)}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ['dashboard', id] });
+        }}
       />
     </DashboardLayout>
   );

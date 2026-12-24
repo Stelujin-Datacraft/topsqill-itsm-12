@@ -10,8 +10,8 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useDashboards } from '@/hooks/useDashboards';
+import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 import { CreateDashboardDialog } from './CreateDashboardDialog';
-import { EditDashboardDialog } from './EditDashboardDialog';
 import { SetDefaultDashboardDialog } from './SetDefaultDashboardDialog';
 
 export interface DashboardsListProps {
@@ -28,12 +28,11 @@ export function DashboardsList({
   onCreate
 }: DashboardsListProps) {
   const [loading, setLoading] = useState(false);
-  const [editingDashboard, setEditingDashboard] = useState<DashboardWithReports | null>(null);
   const [defaultDashboard, setDefaultDashboard] = useState<DashboardWithReports | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
   const { getButtonState, checkPermissionWithAlert } = useUnifiedAccessControl();
-  const { deleteDashboard, refetchDashboards } = useDashboards();
+  const { deleteDashboard } = useDashboards();
 
   const handleCopyId = (dashboardId: string) => {
     navigator.clipboard.writeText(dashboardId);
@@ -47,7 +46,7 @@ export function DashboardsList({
     if (!checkPermissionWithAlert('dashboards', 'update')) {
       return;
     }
-    setEditingDashboard(dashboard);
+    navigate(`/dashboard-view/${dashboard.id}?edit=1`);
   };
 
   const handleSetDefault = (dashboard: DashboardWithReports) => {
@@ -177,6 +176,7 @@ export function DashboardsList({
                       <Button variant="ghost" size="sm" onClick={() => handleCopyId(dashboard.id)} title="Copy Dashboard ID">
                         <Copy className="h-4 w-4 text-module-relationship" />
                       </Button>
+                      <ShareLinkButton assetType="dashboard" assetId={dashboard.id} assetName={dashboard.name} />
                       <Button variant="ghost" size="sm" onClick={() => onView(dashboard)} title="View Dashboard">
                         <Eye className="h-4 w-4 text-module-overview" />
                       </Button>
@@ -227,14 +227,6 @@ export function DashboardsList({
           })}
         </div>
       )}
-
-      {/* Edit Dashboard Dialog */}
-      <EditDashboardDialog
-        dashboard={editingDashboard}
-        isOpen={!!editingDashboard}
-        onClose={() => setEditingDashboard(null)}
-        onSuccess={() => refetchDashboards()}
-      />
 
       {/* Set Default Dashboard Dialog */}
       <SetDefaultDashboardDialog

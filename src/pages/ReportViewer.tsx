@@ -247,7 +247,7 @@ const ReportViewerPage = () => {
       <DashboardLayout title="Access Denied">
         <div className="text-center py-12">
           <p className="text-muted-foreground mb-4">You do not have permission to view this report</p>
-          <PageBackButton to="/reports">Back to Reports</PageBackButton>
+          <PageBackButton to="/reports">Back to Dashboards</PageBackButton>
         </div>
       </DashboardLayout>
     );
@@ -258,13 +258,16 @@ const ReportViewerPage = () => {
       <DashboardLayout title="Report Not Found">
         <div className="text-center py-12">
           <p className="text-muted-foreground mb-4">Report not found</p>
-          <PageBackButton to="/reports">Back to Reports</PageBackButton>
+          <PageBackButton to="/reports">Back to Dashboards</PageBackButton>
         </div>
       </DashboardLayout>
     );
   }
 
   const editButtonState = getButtonState('reports', 'update', id);
+  const dashboardId = (report as Report & { dashboard_id?: string | null }).dashboard_id;
+  const backTarget = dashboardId ? `/dashboard-view/${dashboardId}` : '/reports';
+  const backLabel = dashboardId ? 'Back to Dashboard' : 'Back to Dashboards';
 
   const headerActions = (
     <div className="flex items-center gap-2">
@@ -306,7 +309,7 @@ const ReportViewerPage = () => {
     <DashboardLayout
       title={report.name}
       actions={headerActions}
-      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+      back={<PageBackButton to={backTarget}>{backLabel}</PageBackButton>}
     >
       <div className="space-y-6">
 

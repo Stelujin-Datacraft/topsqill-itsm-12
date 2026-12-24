@@ -46,7 +46,7 @@ export default function FormSubmissionsTable() {
   const { form: loadedForm } = useFormLoader(selectedFormId || undefined);
   const { accessibleForms } = useAccessibleForms();
   const { canViewSubmissions } = useFormSubmissionAccess(selectedFormId);
-  const { isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const { isOrgAdmin, isProjectAdmin, checkPermissionWithAlert } = useUnifiedAccessControl();
   const canSelectReports = isOrgAdmin || isProjectAdmin;
   const selectedForm = forms.find(f => f.id === selectedFormId)
     || (loadedForm?.id === selectedFormId ? loadedForm : undefined);
@@ -251,6 +251,10 @@ export default function FormSubmissionsTable() {
           currentUserId={userProfile?.id}
           isAdmin={canSelectReports}
           onOpen={(reportId) => navigate(`/report-view/${reportId}`)}
+          onEdit={(reportId) => {
+            if (!checkPermissionWithAlert('reports', 'update', reportId)) return;
+            navigate(`/report-editor/${reportId}`);
+          }}
           onShare={setShareReport}
         />
       )}

@@ -108,17 +108,19 @@ const ReportEditorPage = () => {
         <div className="text-center py-12">
           <p className="text-muted-foreground">Report not found</p>
           <div className="mt-4">
-            <PageBackButton to="/reports">Back to Reports</PageBackButton>
+            <PageBackButton to="/reports">Back to Dashboards</PageBackButton>
           </div>
         </div>
       </DashboardLayout>
     );
   }
 
+  const dashboardId = (report as Report & { dashboard_id?: string | null }).dashboard_id;
+
   return (
     <DashboardLayout
       title={`Report: ${report.name}`}
-      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+      back={<PageBackButton to={dashboardId ? `/dashboard-view/${dashboardId}` : '/reports'}>{dashboardId ? 'Back to Dashboard' : 'Back to Dashboards'}</PageBackButton>}
     >
       <div className="h-full flex flex-col">
         <ReportEditor
