@@ -160,7 +160,7 @@ export function ReportSaveDialog({
       console.error('Error saving report:', error);
       toast({
         title: 'Error',
-        description: 'Failed to save report',
+        description: 'Failed to save Record Menu',
         variant: 'destructive',
       });
     } finally {
@@ -185,12 +185,12 @@ export function ReportSaveDialog({
         
         <div className="space-y-4">
           <div>
-            <Label htmlFor="report-name">Report Name</Label>
+            <Label htmlFor="report-name">Record Menu name</Label>
             <Input
               id="report-name"
               value={reportName}
               onChange={(e) => setReportName(e.target.value)}
-              placeholder="Enter report name"
+              placeholder="Enter Record Menu name"
             />
           </div>
           
@@ -243,7 +243,7 @@ export function ReportSaveDialog({
             </AlertDialogTitle>
             <AlertDialogDescription>
               {updateExistingDefault
-                ? `This will update the default report “${existingDefault?.name}” to “${reportName.trim()}”.`
+                ? `This will update the default Record Menu “${existingDefault?.name}” to “${reportName.trim()}”.`
                 : `This will save “${reportName.trim()}” to this form’s Record Menu. It will not be added to a dashboard.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
