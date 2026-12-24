@@ -244,27 +244,27 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {workflows.map((workflow) => {
             const editButtonState = getButtonState('workflows', 'update', workflow.id);
             const deleteButtonState = getButtonState('workflows', 'delete', workflow.id);
             
             return (
-              <Card key={workflow.id} className="hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-1">
-                      <CardTitle className="text-lg">
-                        <OpenLink to={`/workflow-view/${workflow.id}`}>{workflow.name}</OpenLink>
+              <Card key={workflow.id} className="min-w-0 overflow-hidden hover:shadow-md transition-shadow">
+                <CardHeader className="space-y-3">
+                  <div className="min-w-0 space-y-1">
+                      <CardTitle className="text-lg leading-snug">
+                        <OpenLink to={`/workflow-view/${workflow.id}`} className="break-words">{workflow.name}</OpenLink>
                       </CardTitle>
                       {workflow.description && (
-                        <CardDescription>{workflow.description}</CardDescription>
+                        <CardDescription className="line-clamp-2">{workflow.description}</CardDescription>
                       )}
-                    </div>
-                    <div className="flex space-x-1">
+                  </div>
+                    <div className="flex flex-wrap items-center gap-0.5">
                       <Button
                         variant="ghost"
                         size="sm"
+                        className="h-8 w-8 p-0"
                         onClick={() => handleCopyId(workflow.id)}
                         title="Copy Workflow ID"
                       >
@@ -273,7 +273,8 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                       <ShareLinkButton 
                         assetType="workflow" 
                         assetId={workflow.id} 
-                        assetName={workflow.name} 
+                        assetName={workflow.name}
+                        className="h-8 w-8 p-0"
                       />
                       <TooltipProvider>
                         <Tooltip>
@@ -281,6 +282,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                             <Button
                               variant="ghost"
                               size="sm"
+                              className="h-8 w-8 p-0"
                               onClick={() => handleEditClick(workflow)}
                               disabled={editButtonState.disabled}
                             >
@@ -298,6 +300,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                             <Button
                               variant="ghost"
                               size="sm"
+                              className="h-8 w-8 p-0"
                               onClick={() => handleDeleteClick(workflow)}
                               disabled={deleteButtonState.disabled}
                             >
@@ -310,7 +313,6 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                         </Tooltip>
                       </TooltipProvider>
                     </div>
-                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center justify-between text-sm text-muted-foreground mb-3">

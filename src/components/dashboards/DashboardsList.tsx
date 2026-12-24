@@ -140,7 +140,7 @@ export function DashboardsList({
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {dashboards.map(dashboard => {
             const editButtonState = getButtonState('dashboards', 'update');
             const deleteButtonState = getButtonState('dashboards', 'delete');
@@ -148,63 +148,61 @@ export function DashboardsList({
             const isDefault = (dashboard as any).is_default;
             
             return (
-              <Card key={dashboard.id} className={`hover:shadow-md transition-shadow cursor-pointer ${isDefault ? 'ring-2 ring-primary' : ''}`} onClick={() => onView(dashboard)}>
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-1 flex-1">
-                      <div className="flex items-center gap-2">
-                        <LayoutDashboard className="h-4 w-4 text-module-reports" />
-                        <CardTitle className="text-lg">
-                          <OpenLink to={`/dashboard-view/${dashboard.id}`}>{dashboard.name}</OpenLink>
-                        </CardTitle>
-                        {isDefault && <Badge variant="default" className="text-[10px]">Default</Badge>}
-                      </div>
-                      {dashboard.description && (
-                        <CardDescription className="line-clamp-2">{dashboard.description}</CardDescription>
-                      )}
+              <Card key={dashboard.id} className={`min-w-0 overflow-hidden hover:shadow-md transition-shadow cursor-pointer ${isDefault ? 'ring-2 ring-primary' : ''}`} onClick={() => onView(dashboard)}>
+                <CardHeader className="space-y-3">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-start gap-2">
+                      <LayoutDashboard className="mt-1 h-4 w-4 shrink-0 text-module-reports" />
+                      <CardTitle className="min-w-0 text-lg leading-snug">
+                        <OpenLink to={`/dashboard-view/${dashboard.id}`} className="break-words">{dashboard.name}</OpenLink>
+                      </CardTitle>
+                      {isDefault && <Badge variant="default" className="shrink-0 text-[10px]">Default</Badge>}
                     </div>
-                    <div className="flex space-x-1" onClick={(e) => e.stopPropagation()}>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button variant="ghost" size="sm" onClick={() => handleSetDefault(dashboard)} disabled={editButtonState.disabled || loading}>
-                              <Star className={`h-4 w-4 ${isDefault ? 'fill-primary text-primary' : 'text-primary'}`} />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>{isDefault ? 'Remove as Default' : 'Set as Default'}</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                      <Button variant="ghost" size="sm" onClick={() => handleCopyId(dashboard.id)} title="Copy Dashboard ID">
-                        <Copy className="h-4 w-4 text-module-relationship" />
-                      </Button>
-                      <ShareLinkButton assetType="dashboard" assetId={dashboard.id} assetName={dashboard.name} />
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button variant="ghost" size="sm" onClick={() => handleEditClick(dashboard)} disabled={editButtonState.disabled}>
-                              <Edit className="h-4 w-4 text-module-reports" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>{editButtonState.disabled ? editButtonState.tooltip : "Edit Dashboard"}</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button variant="ghost" size="sm" onClick={() => handleDeleteClick(dashboard)} disabled={deleteButtonState.disabled || loading}>
-                              <Trash2 className="h-4 w-4 text-module-compliance" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>{deleteButtonState.disabled ? deleteButtonState.tooltip : "Delete Dashboard"}</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
+                    {dashboard.description && (
+                      <CardDescription className="line-clamp-2">{dashboard.description}</CardDescription>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleSetDefault(dashboard)} disabled={editButtonState.disabled || loading}>
+                            <Star className={`h-4 w-4 ${isDefault ? 'fill-primary text-primary' : 'text-primary'}`} />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{isDefault ? 'Remove as Default' : 'Set as Default'}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleCopyId(dashboard.id)} title="Copy Dashboard ID">
+                      <Copy className="h-4 w-4 text-module-relationship" />
+                    </Button>
+                    <ShareLinkButton assetType="dashboard" assetId={dashboard.id} assetName={dashboard.name} className="h-8 w-8 p-0" />
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleEditClick(dashboard)} disabled={editButtonState.disabled}>
+                            <Edit className="h-4 w-4 text-module-reports" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{editButtonState.disabled ? editButtonState.tooltip : "Edit Dashboard"}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleDeleteClick(dashboard)} disabled={deleteButtonState.disabled || loading}>
+                            <Trash2 className="h-4 w-4 text-module-compliance" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{deleteButtonState.disabled ? deleteButtonState.tooltip : "Delete Dashboard"}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                   </div>
                 </CardHeader>
                 <CardContent>

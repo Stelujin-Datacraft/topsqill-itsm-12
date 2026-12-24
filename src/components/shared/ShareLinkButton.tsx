@@ -15,6 +15,7 @@ interface ShareLinkButtonProps {
   assetName: string;
   variant?: 'ghost' | 'outline' | 'default';
   size?: 'sm' | 'default' | 'icon';
+  className?: string;
 }
 
 export function ShareLinkButton({ 
@@ -22,7 +23,8 @@ export function ShareLinkButton({
   assetId, 
   assetName,
   variant = 'ghost',
-  size = 'sm'
+  size = 'sm',
+  className,
 }: ShareLinkButtonProps) {
   const { toast } = useToast();
 
@@ -59,7 +61,7 @@ export function ShareLinkButton({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant={variant} size={size} title={`Share ${assetName}`}>
+        <Button variant={variant} size={size} className={className} title={`Share ${assetName}`}>
           <Share2 className="h-4 w-4 text-module-relationship" />
         </Button>
       </DropdownMenuTrigger>

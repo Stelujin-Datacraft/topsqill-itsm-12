@@ -31,19 +31,19 @@ export const ReportCard = memo(function ReportCard({
   onCopyId,
 }: ReportCardProps) {
   return (
-    <Card className="hover:shadow-md transition-shadow">
-      <CardHeader>
-        <div className="flex items-start justify-between">
-          <div className="space-y-1">
-            <CardTitle className="text-lg">
-              <OpenLink to={`/report-view/${report.id}`}>{report.name}</OpenLink>
+    <Card className="min-w-0 overflow-hidden hover:shadow-md transition-shadow">
+      <CardHeader className="space-y-3">
+        <div className="min-w-0 space-y-1">
+            <CardTitle className="text-lg leading-snug">
+              <OpenLink to={`/report-view/${report.id}`} className="break-words">{report.name}</OpenLink>
             </CardTitle>
-            {report.description && <CardDescription>{report.description}</CardDescription>}
-          </div>
-          <div className="flex space-x-1">
+            {report.description && <CardDescription className="line-clamp-2">{report.description}</CardDescription>}
+        </div>
+          <div className="flex flex-wrap items-center gap-0.5">
             <Button 
               variant="ghost" 
               size="sm" 
+              className="h-8 w-8 p-0"
               onClick={() => onCopyId(report.id, report.name)} 
               title="Copy Report ID"
             >
@@ -52,7 +52,8 @@ export const ReportCard = memo(function ReportCard({
             <ShareLinkButton 
               assetType="report" 
               assetId={report.id} 
-              assetName={report.name} 
+              assetName={report.name}
+              className="h-8 w-8 p-0"
             />
             <TooltipProvider>
               <Tooltip>
@@ -60,6 +61,7 @@ export const ReportCard = memo(function ReportCard({
                   <Button 
                     variant="ghost" 
                     size="sm" 
+                    className="h-8 w-8 p-0"
                     onClick={() => onEdit(report)} 
                     disabled={editButtonState.disabled}
                   >
@@ -77,6 +79,7 @@ export const ReportCard = memo(function ReportCard({
                   <Button 
                     variant="ghost" 
                     size="sm" 
+                    className="h-8 w-8 p-0"
                     onClick={() => onDelete(report)} 
                     disabled={deleteButtonState.disabled || loading}
                   >
@@ -89,7 +92,6 @@ export const ReportCard = memo(function ReportCard({
               </Tooltip>
             </TooltipProvider>
           </div>
-        </div>
       </CardHeader>
       <CardContent>
         <div className="flex items-center justify-between text-sm text-muted-foreground">

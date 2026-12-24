@@ -233,17 +233,16 @@ export function FormsList() {
       </Card>
     </div>;
   }
-  const renderGridView = () => <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+  const renderGridView = () => <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
       {visibleForms.map(form => {
       const editButtonState = getButtonState('forms', 'update', form.id);
       const deleteButtonState = getButtonState('forms', 'delete', form.id);
       const statusBadgeProps = getStatusBadgeProps(form.status);
-      return <Card key={form.id} className="enterprise-card hover:shadow-md transition-shadow duration-200">
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="space-y-2 flex-1">
-                  <CardTitle className="text-lg text-foreground">
-                    <OpenLink to={editButtonState.disabled ? `/form/${form.id}` : `/form-builder/${form.id}`}>{form.name}</OpenLink>
+      return <Card key={form.id} className="enterprise-card min-w-0 overflow-hidden hover:shadow-md transition-shadow duration-200">
+            <CardHeader className="space-y-3">
+              <div className="min-w-0 space-y-2">
+                  <CardTitle className="text-lg leading-snug text-foreground">
+                    <OpenLink to={editButtonState.disabled ? `/form/${form.id}` : `/form-builder/${form.id}`} className="break-words">{form.name}</OpenLink>
                   </CardTitle>
                   {/*{form.description && <p className="text-sm text-muted-foreground">{form.description}</p>}*/}
                   <div className="flex items-center gap-2">
@@ -254,24 +253,24 @@ export function FormsList() {
   {form.isPublic ? t('forms.public') : ''}
 </Badge>
                   </div>
-                </div>
-                <div className="flex space-x-0">
+              </div>
+                <div className="flex flex-wrap items-center gap-0.5">
                   {/* <Button variant="ghost" size="sm" onClick={() => handleCopyId(form.id)} title="Copy Form ID">
                     <Copy className="h-4 w-4 text-module-relationship" />
                   </Button> */}
-                  <Button variant="ghost" size="sm" onClick={() => handleCopyForm(form)} disabled={copyingFormId === form.id} title={t('forms.duplicateForm')}>
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleCopyForm(form)} disabled={copyingFormId === form.id} title={t('forms.duplicateForm')}>
                     <Files className="h-4 w-4 text-module-knowledge" />
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleViewForm(form.id)} title={t('forms.addRecord')}>
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleViewForm(form.id)} title={t('forms.addRecord')}>
                     <Plus className="h-4 w-4 text-module-workflows" />
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleViewRecords(form.id)} title={t('forms.viewRecords')}>
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleViewRecords(form.id)} title={t('forms.viewRecords')}>
                     <Database className="h-4 w-4 text-module-query" />
                   </Button>
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button variant="ghost" size="sm" onClick={() => handleEditForm(form.id)} disabled={editButtonState.disabled}>
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleEditForm(form.id)} disabled={editButtonState.disabled}>
                           <Edit className="h-4 w-4 text-module-reports" />
                         </Button>
                       </TooltipTrigger>
@@ -280,11 +279,11 @@ export function FormsList() {
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
-                  <ShareLinkButton assetType="form" assetId={form.id} assetName={form.name} />
+                  <ShareLinkButton assetType="form" assetId={form.id} assetName={form.name} className="h-8 w-8 p-0" />
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button variant="ghost" size="sm" onClick={() => handleDeleteForm(form.id)} disabled={deleteButtonState.disabled}>
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleDeleteForm(form.id)} disabled={deleteButtonState.disabled}>
                           <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </TooltipTrigger>
@@ -294,7 +293,6 @@ export function FormsList() {
                     </Tooltip>
                   </TooltipProvider>
                 </div>
-              </div>
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between text-sm text-muted-foreground">

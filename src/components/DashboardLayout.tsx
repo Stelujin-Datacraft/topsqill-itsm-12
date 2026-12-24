@@ -47,7 +47,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             </div>
           </div>
           {actions || back ? (
-            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap [&>*]:shrink-0 overflow-x-auto scrollbar-hide -mx-1 px-1">
+            <div className="flex min-w-0 max-w-full items-center gap-2 flex-wrap [&>*]:shrink-0">
               <DelegationSwitcher />
               {actions}
               {back}
