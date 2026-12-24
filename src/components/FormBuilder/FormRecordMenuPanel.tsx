@@ -22,7 +22,7 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
   const canSetDefault = isOrgAdmin || isProjectAdmin;
   const form = forms.find((item) => item.id === formId)
     || (loadedForm?.id === formId ? loadedForm : undefined);
-  const preferredDefaultReportId = form?.shareSettings?.submissionsDefaultReportId;
+  const preferredDefaultReportId = localDefaultId || form?.shareSettings?.submissionsDefaultReportId;
   const { savedReports, defaultReport, loading } = useFormWorkspaceReports(
     formId,
     preferredDefaultReportId,
@@ -30,6 +30,7 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
   );
   const [savingId, setSavingId] = useState<string | null>(null);
   const [shareReport, setShareReport] = useState<FormWorkspaceReport | null>(null);
+  const [localDefaultId, setLocalDefaultId] = useState<string | null>(null);
 
   const setDefault = async (reportId: string) => {
     if (!form || !canSetDefault) return;
@@ -41,6 +42,7 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
           submissionsDefaultReportId: reportId,
         },
       });
+      setLocalDefaultId(reportId);
       toast.success('Default Record Menu saved for this form');
     } catch {
       toast.error('Could not set the default Record Menu');
