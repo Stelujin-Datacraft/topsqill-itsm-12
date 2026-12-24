@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { Legend } from 'recharts';
 
 /** Room for the axis title above the plot, tick labels, and a balanced inset. */
-export const cartesianChartMargin = { top: 32, right: 16, left: 8, bottom: 28 };
+export const cartesianChartMargin = { top: 32, right: 16, left: 8, bottom: 36 };
 
 export const numericYAxisWidth = 52;
 export const textYAxisWidth = 88;
@@ -41,6 +41,12 @@ export function yAxisTitle(value: string) {
       );
     }) as unknown as ReactElement,
   };
+}
+
+/** Axis titles sit in the same band as the legend, so the legend carries the series name. */
+export function xAxisTitle(value: string, showLegend: boolean) {
+  if (showLegend || !value) return undefined;
+  return { value, position: 'insideBottom' as const, offset: -5 };
 }
 
 export function chartLegend(show: boolean) {

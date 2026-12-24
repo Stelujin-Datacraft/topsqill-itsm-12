@@ -15,7 +15,7 @@ import { HeatmapCell } from './HeatmapCell';
 import { evaluateFilterCondition, evaluateSubmissionFilters } from '@/utils/filterUtils';
 import { ChartExportButton } from './ChartExportButton';
 import { ChartFit } from './ChartFit';
-import { cartesianChartMargin, categoryXAxisHeight, chartLegend, numericYAxisWidth, pieChartLayout, textYAxisWidth, yAxisTitle } from './chartAxis';
+import { cartesianChartMargin, categoryXAxisHeight, chartLegend, numericYAxisWidth, pieChartLayout, textYAxisWidth, xAxisTitle, yAxisTitle } from './chartAxis';
 import { DRILLDOWN_BACK_ACTION } from './utils/drilldownState';
 interface ChartPreviewProps {
   config: ChartConfig;
@@ -4268,14 +4268,10 @@ export function ChartPreview({
                     textAnchor="end"
                     height={categoryXAxisHeight}
                     interval={0}
-                    label={{
-                      value: config.xAxisLabel
+                    label={xAxisTitle(config.xAxisLabel
                         || (config.groupingMode
                           ? getFormFieldName(getActiveDrilldownFieldForCurrentData())
-                          : getFormFieldName(primaryMetric)),
-                      position: 'insideBottom',
-                      offset: -5
-                    }} 
+                          : getFormFieldName(primaryMetric)), config.showLegend !== false)} 
                   />
                   <YAxis width={numericYAxisWidth} 
                     type="number" 
@@ -4360,14 +4356,10 @@ export function ChartPreview({
                 <BarChart data={sanitizedChartData} margin={cartesianChartMargin}>
                   <XAxis dataKey="name" tick={{
                   fontSize: 11
-                }} angle={-45} textAnchor="end" height={categoryXAxisHeight} interval={0} label={{
-                  value: config.xAxisLabel
+                }} angle={-45} textAnchor="end" height={categoryXAxisHeight} interval={0} label={xAxisTitle(config.xAxisLabel
                     || (config.groupingMode
                       ? getFormFieldName(getActiveDrilldownFieldForCurrentData())
-                      : getFormFieldName(primaryMetric)),
-                  position: 'insideBottom',
-                  offset: -5
-                }} />
+                      : getFormFieldName(primaryMetric)), config.showLegend !== false)} />
                   <YAxis width={numericYAxisWidth} tick={{
                   fontSize: 11
                 }} label={yAxisTitle(config.yAxisLabel || (config.groupingMode ? 'Count' : 'Value'))} domain={getYAxisDomain(sanitizedChartData, primaryMetric)} ticks={getYAxisTicks(sanitizedChartData, primaryMetric)} allowDataOverflow={false} />
@@ -4540,14 +4532,10 @@ export function ChartPreview({
                 <RechartsLineChart data={sanitizedChartData} margin={cartesianChartMargin}>
                   <XAxis dataKey="name" tick={{
                   fontSize: 11
-                }} angle={-45} textAnchor="end" height={categoryXAxisHeight} interval={0} label={{
-                  value: config.xAxisLabel
+                }} angle={-45} textAnchor="end" height={categoryXAxisHeight} interval={0} label={xAxisTitle(config.xAxisLabel
                     || (config.groupingMode
                       ? getFormFieldName(getActiveDrilldownFieldForCurrentData())
-                      : getFormFieldName(primaryMetric)),
-                  position: 'insideBottom',
-                  offset: -5
-                }} />
+                      : getFormFieldName(primaryMetric)), config.showLegend !== false)} />
                   <YAxis width={numericYAxisWidth} tick={{
                   fontSize: 11
                 }} label={yAxisTitle(config.yAxisLabel || (config.groupingMode ? 'Count' : 'Value'))} domain={getYAxisDomain(sanitizedChartData, primaryMetric)} ticks={getYAxisTicks(sanitizedChartData, primaryMetric)} allowDataOverflow={false} />
@@ -4653,14 +4641,10 @@ export function ChartPreview({
                 <RechartsAreaChart data={sanitizedChartData} margin={cartesianChartMargin}>
                   <XAxis dataKey="name" tick={{
                   fontSize: 11
-                }} angle={-45} textAnchor="end" height={categoryXAxisHeight} interval={0} label={{
-                  value: config.xAxisLabel
+                }} angle={-45} textAnchor="end" height={categoryXAxisHeight} interval={0} label={xAxisTitle(config.xAxisLabel
                     || (config.groupingMode
                       ? getFormFieldName(getActiveDrilldownFieldForCurrentData())
-                      : getFormFieldName(primaryMetric)),
-                  position: 'insideBottom',
-                  offset: -5
-                }} />
+                      : getFormFieldName(primaryMetric)), config.showLegend !== false)} />
                   <YAxis width={numericYAxisWidth} tick={{
                   fontSize: 11
                 }} label={yAxisTitle(config.yAxisLabel || (config.groupingMode ? 'Count' : 'Value'))} domain={getYAxisDomain(sanitizedChartData, primaryMetric)} ticks={getYAxisTicks(sanitizedChartData, primaryMetric)} allowDataOverflow={false} />
