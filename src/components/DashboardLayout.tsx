@@ -39,16 +39,16 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     <>
       <header className="sticky top-0 z-20 border-b border-border/60 bg-background/90 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75 px-4 py-3 sm:py-3.5 shrink-0 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
             <SidebarTrigger className="shrink-0" />
             {back ? <div className="shrink-0">{back}</div> : null}
-            <div className="min-w-[10rem] sm:min-w-[14rem] flex-1">
+            <div className="min-w-0 flex-1">
               {title && <h1 className="page-header-title truncate" title={title}>{title}</h1>}
               {description && <p className="page-header-description line-clamp-2 mt-0.5">{description}</p>}
             </div>
           </div>
           {actions ? (
-            <div className="flex min-w-0 max-w-full items-center justify-end gap-2 flex-wrap [&>*]:shrink-0">
+            <div className="flex shrink-0 items-center justify-end gap-2 flex-wrap sm:flex-nowrap [&>*]:shrink-0">
               <DelegationSwitcher />
               {actions}
             </div>
