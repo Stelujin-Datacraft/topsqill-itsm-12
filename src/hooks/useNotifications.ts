@@ -217,7 +217,7 @@ interface Notification {
       channelRef.current = channel;
 
       // Polling fallback: service-role inserts may not trigger RLS-filtered realtime events.
-      // Poll every 10 seconds for new unread notifications and merge them into state.
+      // Poll every 30 seconds for new unread notifications and merge them into state.
       const pollInterval = setInterval(async () => {
         try {
           const { data, error } = await supabase
@@ -254,7 +254,7 @@ interface Notification {
         } catch {
           // Silent polling error
         }
-      }, 2000);
+      }, 30000);
 
       return () => {
         clearInterval(pollInterval);

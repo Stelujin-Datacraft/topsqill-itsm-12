@@ -17,6 +17,26 @@ type LoadedForm = Record<string, unknown>;
 // API calls, so they run once per project per page load.
 const provisionProjectOnce = createRunOncePerKey<LoadedForm[]>();
 
+function provisionStorageKey(organizationId: string, projectId: string) {
+  return `topsqill-form-provision:${organizationId}:${projectId}`;
+}
+
+function provisionAlreadyChecked(organizationId: string, projectId: string) {
+  try {
+    return sessionStorage.getItem(provisionStorageKey(organizationId, projectId)) === 'done';
+  } catch {
+    return false;
+  }
+}
+
+function rememberProvisionCheck(organizationId: string, projectId: string) {
+  try {
+    sessionStorage.setItem(provisionStorageKey(organizationId, projectId), 'done');
+  } catch {
+    // Private mode can reject session storage; the in-memory guard still applies.
+  }
+}
+
 async function provisionProjectForms(input: {
   organizationId: string;
   projectId: string;
@@ -24,6 +44,9 @@ async function provisionProjectForms(input: {
   loadedForms: LoadedForm[];
 }): Promise<{ value: LoadedForm[]; retry: boolean }> {
   const { organizationId, projectId, userId, loadedForms } = input;
+  if (provisionAlreadyChecked(organizationId, projectId)) {
+    return { value: [], retry: false };
+  }
   const created: LoadedForm[] = [];
   let retry = false;
   try {
@@ -64,7 +87,39 @@ async function provisionProjectForms(input: {
     retry = true;
     console.error('Failed to provision control objective and asset foundation forms:', foundationError);
   }
+  if (!retry) rememberProvisionCheck(organizationId, projectId);
   return { value: created, retry };
+}
+
+function formFromProvisionedRow(form: LoadedForm, organizationId: string, projectId: string): Form {
+  return {
+    id: String(form.id),
+    name: String(form.name || 'Untitled Form'),
+    description: String(form.description || ''),
+    organizationId: String(form.organization_id || organizationId),
+    projectId: String(form.project_id || projectId),
+    status: (form.status as Form['status']) || 'draft',
+    createdAt: String(form.created_at || new Date().toISOString()),
+    updatedAt: form.updated_at ? String(form.updated_at) : undefined,
+    createdBy: form.created_by ? String(form.created_by) : undefined,
+    isPublic: Boolean(form.is_public),
+    fields: [],
+    permissions: { view: ['*'], submit: ['*'], edit: ['admin'] },
+    fieldRules: [],
+    formRules: [],
+    shareSettings: { allowPublicAccess: false, sharedUsers: [] },
+    layout: { columns: 1 },
+    pages: [{ id: 'default', name: 'Page 1', order: 0, fields: [] }],
+    reference_id: form.reference_id ? String(form.reference_id) : undefined,
+  };
+}
+
+function mergeProvisionedForms(current: Form[], createdForms: LoadedForm[], organizationId: string, projectId: string) {
+  const seen = new Set(current.map((form) => form.id));
+  const additions = createdForms
+    .filter((form) => form.id && !seen.has(String(form.id)))
+    .map((form) => formFromProvisionedRow(form, organizationId, projectId));
+  return additions.length ? [...additions, ...current] : current;
 }
 
 export function useFormsLoader() {
@@ -190,14 +245,7 @@ export function useFormsLoader() {
  
       // Filter forms based on permissions
       let formsData = allForms || [];
-      if (canProvisionRegulatory) {
-        const loadedForms = formsData;
-        const createdForms = await provisionProjectOnce(`${organizationId}:${projectId}`, () =>
-          provisionProjectForms({ organizationId, projectId, userId, loadedForms }),
-        );
-        const loadedIds = new Set(formsData.map((form) => form.id));
-        formsData = [...createdForms.filter((form) => !loadedIds.has(form.id)), ...formsData];
-      }
+      const loadedForms = formsData;
       const readableFormIds = {
         has: (id: string) => formPermissions.get(id)?.has('read') ?? false,
       };
@@ -302,6 +350,17 @@ export function useFormsLoader() {
       });
  
       setForms(formsWithFields);
+      // Repair checks re-read foundation fields many times. Let the list render first.
+      if (canProvisionRegulatory) {
+        void provisionProjectOnce(`${organizationId}:${projectId}`, () =>
+          provisionProjectForms({ organizationId, projectId, userId, loadedForms }),
+        ).then((createdForms) => {
+          if (!createdForms.length) return;
+          setForms((prev) => mergeProvisionedForms(prev, createdForms, organizationId, projectId));
+        }).catch((provisionError) => {
+          console.error('Background form provisioning failed:', provisionError);
+        });
+      }
     } catch (error) {
       toast({
         title: "Error loading forms",

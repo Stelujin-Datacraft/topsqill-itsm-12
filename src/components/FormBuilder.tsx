@@ -37,8 +37,9 @@ import { orderedFieldsForPage } from './FormBuilder/moveFieldBetweenPages';
 const FORM_BUILDER_TABS = new Set(['details', 'builder', 'rules', 'preview', 'access', 'share', 'record-menu']);
 
 function FormBuilderContent({
-  formId
-}: FormBuilderProps) {
+  formId,
+  loadedForm,
+}: FormBuilderProps & { loadedForm?: Form | null }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
@@ -67,8 +68,10 @@ function FormBuilderContent({
   // Ref to prevent concurrent save operations
   const savingInProgressRef = useRef(false);
 
-  // Load the full form with all fields including customConfig
-  const { form: currentForm, loading } = useFormLoader(formId);
+  // The page shell already loaded this form. Fetch again only if that load did not finish.
+  const { form: fetchedForm, loading: fetchLoading } = useFormLoader(loadedForm ? undefined : formId);
+  const currentForm = loadedForm || fetchedForm;
+  const loading = loadedForm ? false : fetchLoading;
 
   // Use snapshot context
   const {
@@ -677,14 +680,11 @@ export function FormBuilder({
   // Load the complete form with all fields using useFormLoader
   // This ensures we have consistent form data with proper field IDs
   const { form: loadedForm, loading: formLoading } = useFormLoader(formId);
-  const { loading: formsLoading } = useFormsData();
-  
-  const loading = formLoading || formsLoading;
-  
+
   return <FormSnapshotProvider initialForm={loadedForm}>
-      {loading && !loadedForm ? <div className="flex-1 flex items-center justify-center">
+      {formLoading && !loadedForm ? <div className="flex-1 flex items-center justify-center">
           <div className="text-muted-foreground">Loading forms...</div>
-        </div> : <FormBuilderContent formId={formId} />}
+        </div> : <FormBuilderContent formId={formId} loadedForm={loadedForm} />}
     </FormSnapshotProvider>;
 }
 export default FormBuilder;

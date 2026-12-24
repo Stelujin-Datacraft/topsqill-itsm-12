@@ -115,7 +115,7 @@ export function useFormWorkspaceReports(
     queryFn: async () => {
       if (!currentUserId) return { groupIds: [] as string[], roleIds: [] as string[] };
       const [groups, roles] = await Promise.all([
-        supabase.from('group_memberships').select('group_id').eq('user_id', currentUserId),
+        supabase.from('group_memberships').select('group_id').eq('member_id', currentUserId).eq('member_type', 'user'),
         supabase.from('user_role_assignments').select('role_id').eq('user_id', currentUserId),
       ]);
       return {

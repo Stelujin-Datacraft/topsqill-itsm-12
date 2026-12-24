@@ -39,9 +39,6 @@ export function FormsList() {
   } = useUnifiedAccessControl();
   const [viewMode, setViewMode] = useState<'grid' | 'list' | 'kanban'>('list');
   const [copyingFormId, setCopyingFormId] = useState<string | null>(null);
-  console.log('📋 FormsList - Current project:', currentProject?.id);
-  console.log('📋 FormsList - Forms data:', forms);
-  console.log('📋 FormsList - Loading state:', loading);
   const getStatusLabel = (status: string) =>
     t(`forms.status.${status}`, status.replace('_', ' '));
 
@@ -71,16 +68,13 @@ export function FormsList() {
     const order = libraryIndex(a.reference_id) - libraryIndex(b.reference_id);
     return order;
   });
-  console.log('📋 FormsList - Visible forms:', visibleForms.length, 'out of', forms.length);
   const handleViewForm = (formId: string) => {
-    console.log('👁️ Viewing form:', formId);
     navigate(`/form/${formId}`);
   };
   const handleEditForm = (formId: string) => {
     if (!checkPermissionWithAlert('forms', 'update', formId)) {
       return;
     }
-    console.log('✏️ Editing form:', formId);
     navigate(`/form-builder/${formId}`);
   };
   const handleDeleteForm = async (formId: string) => {
@@ -90,7 +84,6 @@ export function FormsList() {
     if (window.confirm(t('forms.deleteConfirm'))) {
       try {
         await deleteForm(formId);
-        console.log('🗑️ Form deleted successfully');
       } catch (error) {
         console.error('❌ Error deleting form:', error);
       }
@@ -109,7 +102,6 @@ export function FormsList() {
     navigate(`/form/${formId}/settings`);
   };
   const handleViewRecords = (formId: string) => {
-    console.log('📊 Viewing form records:', formId);
     navigate(`/form-submissions?formId=${formId}`);
   };
   

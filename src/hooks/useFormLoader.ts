@@ -11,14 +11,13 @@ export function useFormLoader(formId: string | undefined) {
   useEffect(() => {
     const loadForm = async () => {
       if (!formId) {
-        setError('Form ID not provided');
+        setForm(null);
+        setError(null);
         setLoading(false);
         return;
       }
 
       try {
-        console.log('useFormLoader: Loading form:', formId);
-        
         // Load form from Supabase - load any status when editing
         const { data: formData, error: formError } = await supabase
           .from('forms')
@@ -127,8 +126,6 @@ export function useFormLoader(formId: string | undefined) {
             parsed = customConfigData;
           }
 
-          console.log('useFormLoader: Parsed custom config for field type:', fieldType, parsed);
-          
           // Ensure proper structure based on field type with safe property access
           const safeParsed = parsed as any;
           
@@ -220,7 +217,6 @@ export function useFormLoader(formId: string | undefined) {
           status: formData.status as Form['status'],
           fields: (formData.fields || []).map((field: any): FormField => {
             const customConfig = parseCustomConfig(field.custom_config, field.field_type);
-            console.log('useFormLoader: Processing field:', field.label, 'type:', field.field_type, 'customConfig:', customConfig);
             
             // Determine which page this field belongs to
             const fieldPageId = parsedPages.find(page => page.fields.includes(field.id))?.id || 'default';
@@ -258,9 +254,6 @@ export function useFormLoader(formId: string | undefined) {
           pages: parsedPages,
         };
 
-        console.log('useFormLoader: Form loaded successfully with', transformedForm.fields.length, 'fields');
-        console.log('useFormLoader: Pages:', transformedForm.pages);
-        console.log('useFormLoader: Fields with custom config:', transformedForm.fields.filter(f => f.customConfig && Object.keys(f.customConfig).length > 0).map(f => ({ label: f.label, type: f.type, config: f.customConfig })));
         setForm(transformedForm);
       } catch (error) {
         console.error('useFormLoader: Unexpected error loading form:', error);
