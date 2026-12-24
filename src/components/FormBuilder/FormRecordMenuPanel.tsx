@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useForm } from '@/contexts/FormContext';
+import { useFormLoader } from '@/hooks/useFormLoader';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useFormWorkspaceReports } from '@/hooks/useFormWorkspaceReports';
 import { toast } from 'sonner';
@@ -16,9 +17,11 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
   const navigate = useNavigate();
   const { userProfile } = useAuth();
   const { forms, updateForm } = useForm();
+  const { form: loadedForm } = useFormLoader(formId);
   const { isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
   const canSetDefault = isOrgAdmin || isProjectAdmin;
-  const form = forms.find((item) => item.id === formId);
+  const form = forms.find((item) => item.id === formId)
+    || (loadedForm?.id === formId ? loadedForm : undefined);
   const preferredDefaultReportId = form?.shareSettings?.submissionsDefaultReportId;
   const { savedReports, defaultReport, loading } = useFormWorkspaceReports(
     formId,

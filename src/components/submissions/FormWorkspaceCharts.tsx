@@ -14,7 +14,7 @@ const ResponsiveGridLayout = WidthProvider(Responsive);
 export const INSIGHT_MAX_CARDS = 10;
 export const INSIGHT_MAX_COLS = 4;
 export const INSIGHT_GRID_COLS = 12;
-const DEFAULT_CARD_H = 4;
+const DEFAULT_CARD_H = 5;
 const MIN_CARD_W = 2;
 const MIN_CARD_H = 2;
 

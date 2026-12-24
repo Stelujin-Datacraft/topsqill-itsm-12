@@ -12,6 +12,7 @@ import { useFormSubmissionAccess } from '@/hooks/useFormSubmissionAccess';
 import { useAccessibleForms } from '@/hooks/useAccessibleForms';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useFormWorkspaceReports } from '@/hooks/useFormWorkspaceReports';
+import { useDashboards } from '@/hooks/useDashboards';
 import { DynamicTable } from '@/components/reports/DynamicTable';
 import { ReportSaveDialog } from '@/components/ReportSaveDialog';
 import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
@@ -55,6 +56,11 @@ export default function FormSubmissionsTable() {
     preferredDefaultReportId,
     userProfile?.id,
   );
+  const { detachRecordMenuReports } = useDashboards();
+
+  useEffect(() => {
+    void detachRecordMenuReports();
+  }, [detachRecordMenuReports]);
 
   const savedReportIds = selectedForm?.shareSettings?.submissionsViewReportIds || [];
 

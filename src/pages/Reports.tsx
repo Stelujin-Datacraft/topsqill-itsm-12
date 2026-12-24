@@ -15,13 +15,14 @@ import { Plus } from 'lucide-react';
 const Reports = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { dashboards, loading, migrateOrphanReports, refetchDashboards } = useDashboards();
+  const { dashboards, loading, migrateOrphanReports, detachRecordMenuReports, refetchDashboards } = useDashboards();
   const { hasPermission, checkPermissionWithAlert, getButtonState, getVisibleResources, loading: permissionLoading } = useUnifiedAccessControl();
   const { currentProject } = useProject();
 
   // Auto-migrate orphan reports on mount
   useEffect(() => {
     if (currentProject) {
+      void detachRecordMenuReports();
       migrateOrphanReports();
     }
   }, [currentProject]);

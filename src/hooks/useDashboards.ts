@@ -3,7 +3,7 @@ import { backend as supabase } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProject } from '@/contexts/ProjectContext';
 import { Dashboard, DashboardWithReports, ReportMedia } from '@/types/dashboard';
-import { orphanReportIdsNotOnRecordMenu } from '@/lib/formDefaultReport';
+import { orphanReportIdsNotOnRecordMenu, recordMenuReportIds } from '@/lib/formDefaultReport';
 import { useToast } from '@/hooks/use-toast';
 import { useRef, useCallback } from 'react';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
@@ -15,6 +15,53 @@ export function useDashboards() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const migrationRunRef = useRef(false);
+  const detachRunRef = useRef(false);
+
+  const detachRecordMenuReports = useCallback(async () => {
+    if (detachRunRef.current) return;
+    if (!currentProject) return;
+    detachRunRef.current = true;
+
+    const { data: attachedReports, error: attachedError } = await supabase
+      .from('reports')
+      .select('id')
+      .eq('project_id', currentProject.id)
+      .not('dashboard_id', 'is', null);
+    if (attachedError) {
+      console.error('Error checking Record Menu dashboard links:', attachedError);
+      detachRunRef.current = false;
+      return;
+    }
+    if (!attachedReports?.length) return;
+
+    const attachedIds = attachedReports.map((row) => row.id);
+    const { data: attachedComponents, error: attachedComponentsError } = await supabase
+      .from('report_components')
+      .select('report_id, config')
+      .in('report_id', attachedIds);
+    if (attachedComponentsError) {
+      console.error('Error checking Record Menu reports on dashboards:', attachedComponentsError);
+      detachRunRef.current = false;
+      return;
+    }
+
+    const menuIds = recordMenuReportIds(attachedComponents || []);
+    if (!menuIds.length) return;
+
+    const { error: detachError } = await supabase
+      .from('reports')
+      .update({ dashboard_id: null })
+      .in('id', menuIds);
+    if (detachError) {
+      console.error('Failed to take Record Menu reports off dashboards:', detachError);
+      detachRunRef.current = false;
+      return;
+    }
+
+    await queryClient.invalidateQueries({ queryKey: ['dashboards'] });
+    await queryClient.invalidateQueries({ queryKey: ['reports'] });
+    await queryClient.invalidateQueries({ queryKey: ['form-workspace-reports'] });
+  }, [currentProject, queryClient]);
 
   const { data: dashboards = [], isLoading: loading, refetch: refetchDashboards } = useQuery({
     queryKey: ['dashboards', currentProject?.id],
@@ -149,6 +196,8 @@ export function useDashboards() {
     migrationRunRef.current = true;
 
     try {
+      await detachRecordMenuReports();
+
       // Check for reports without a dashboard
       const { data: orphanReports, error: fetchError } = await supabase
         .from('reports')
@@ -235,7 +284,7 @@ export function useDashboards() {
     } catch (error) {
       console.error('Migration error:', error);
     }
-  }, [userProfile?.organization_id, currentProject?.id, queryClient, toast]);
+  }, [userProfile?.organization_id, currentProject?.id, queryClient, toast, detachRecordMenuReports]);
 
   // Report media management
   const addReportMedia = async (mediaData: Omit<ReportMedia, 'id' | 'created_at' | 'updated_at'>) => {
@@ -304,6 +353,7 @@ export function useDashboards() {
     setDefaultDashboard,
     createReportInDashboard,
     migrateOrphanReports,
+    detachRecordMenuReports,
     addReportMedia,
     updateReportMedia,
     deleteReportMedia,

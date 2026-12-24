@@ -125,13 +125,21 @@ export function orphanReportIdsNotOnRecordMenu(
   orphanIds: string[],
   components: Array<{ report_id: string; config: unknown }>,
 ): string[] {
-  const onMenu = new Set<string>();
+  const onMenu = new Set(recordMenuReportIds(components));
+  return orphanIds.filter((id) => !onMenu.has(id));
+}
+
+/** Reports whose table config marks them as Form Submissions Record Menu saves. */
+export function recordMenuReportIds(
+  components: Array<{ report_id: string; config: unknown }>,
+): string[] {
+  const ids = new Set<string>();
   for (const component of components) {
     if (isRecordMenuComponentConfig(component.config)) {
-      onMenu.add(component.report_id);
+      ids.add(component.report_id);
     }
   }
-  return orphanIds.filter((id) => !onMenu.has(id));
+  return [...ids];
 }
 
 export function pickFormDefaultReport<T extends { id: string; updated_at?: string | null }>(

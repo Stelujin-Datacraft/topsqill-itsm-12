@@ -401,8 +401,16 @@
   }
 
   /* Compact insight cards: charts must shrink with the card, not keep a 300px floor. */
-  .insight-chart-fit .min-h-\[300px\] {
+  .insight-chart-fit .min-h-\[300px\],
+  .insight-chart-fit .h-64 {
     min-height: 0 !important;
+    height: 100% !important;
+  }
+
+  .insight-chart-fit,
+  .insight-chart-fit > *,
+  .insight-chart-fit .flex-1 {
+    min-height: 0;
     height: 100%;
   }
 

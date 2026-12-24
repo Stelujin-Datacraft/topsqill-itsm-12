@@ -8,6 +8,7 @@ import {
   isRecordMenuComponentConfig,
   listFormSavedReports,
   orphanReportIdsNotOnRecordMenu,
+  recordMenuReportIds,
   pickFormDefaultReport,
   recordMenuAccessFromConfig,
   withFormRecordsConfig,
@@ -96,6 +97,14 @@ assert.deepEqual(
     ],
   ),
   ['orphan'],
+);
+assert.deepEqual(
+  recordMenuReportIds([
+    { report_id: 'menu', config: { fromRecordsPage: true } },
+    { report_id: 'orphan', config: { title: 'Chart' } },
+    { report_id: 'menu', config: { isFormDefault: true } },
+  ]).sort(),
+  ['menu'],
 );
 
 console.log('formDefaultReport tests passed');
