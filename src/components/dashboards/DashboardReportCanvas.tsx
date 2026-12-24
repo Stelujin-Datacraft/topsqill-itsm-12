@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Responsive, WidthProvider, type Layout } from 'react-grid-layout';
 import { Check, Edit2, Move, Settings, Trash2, X } from 'lucide-react';
@@ -17,6 +17,12 @@ import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useToast } from '@/hooks/use-toast';
 import type { ReportComponent } from '@/types/reports';
 import { DASHBOARD_DRAG_CANCEL_SELECTOR, isDashboardDragCancelled } from './dashboardDrag';
+import {
+  nextOpenReportLayout,
+  settleDraggedReport,
+  settleResizedReport,
+  type DashboardReportBox,
+} from './dashboardLayout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 
@@ -33,8 +39,14 @@ interface DashboardReportCanvasProps {
   reports: DashboardCanvasReport[];
   savedLayout?: unknown;
   isEditing: boolean;
+  configureReportId?: string | null;
+  onConfigureHandled?: () => void;
   onDeleteReport?: (reportId: string, reportName: string) => void;
   onReportsChanged?: () => void;
+}
+
+export interface DashboardReportCanvasHandle {
+  saveLayout: () => Promise<void>;
 }
 
 type ReportLayout = { x: number; y: number; w: number; h: number };
@@ -66,13 +78,8 @@ function safeJson(value: string) {
   }
 }
 
-function defaultLayout(index: number): ReportLayout {
-  return {
-    x: (index % 2) * 6,
-    y: Math.floor(index / 2) * 8,
-    w: 6,
-    h: 8,
-  };
+function toLayoutItems(layout: Array<{ i: string; x: number; y: number; w: number; h: number }>): DashboardReportBox[] {
+  return layout.map((item) => ({ i: item.i, x: item.x, y: item.y, w: item.w, h: item.h }));
 }
 
 function parseComponent(row: any): ReportComponent {
@@ -151,14 +158,16 @@ function ReportVisual({
   );
 }
 
-export function DashboardReportCanvas({
+export const DashboardReportCanvas = forwardRef<DashboardReportCanvasHandle, DashboardReportCanvasProps>(function DashboardReportCanvas({
   dashboardId,
   reports,
   savedLayout,
   isEditing,
+  configureReportId,
+  onConfigureHandled,
   onDeleteReport,
   onReportsChanged,
-}: DashboardReportCanvasProps) {
+}, ref) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { updateReport, updateReportComponent, saveReportComponent } = useReports();
@@ -173,6 +182,9 @@ export function DashboardReportCanvas({
   const dragMovedRef = useRef(false);
   const allowNativeDragRef = useRef(false);
   const pendingDragCleanupRef = useRef<(() => void) | null>(null);
+  const layoutDirtyRef = useRef(false);
+  const saveChainRef = useRef(Promise.resolve());
+  const latestLayoutRef = useRef<DashboardReportBox[] | null>(null);
 
   useEffect(() => () => pendingDragCleanupRef.current?.(), []);
 
@@ -227,6 +239,7 @@ export function DashboardReportCanvas({
   const reportIds = reports.map((report) => report.id).join(',');
 
   useEffect(() => {
+    if (layoutDirtyRef.current) return;
     setLayouts(parseLayout(savedLayout));
   }, [savedLayout]);
 
@@ -265,10 +278,11 @@ export function DashboardReportCanvas({
   }, [reportIds, toast]);
 
   const gridLayout = useMemo<Layout[]>(
-    () =>
-      reports.map((report, index) => {
-        const saved = layouts[report.id] || defaultLayout(index);
-        return {
+    () => {
+      const placed: DashboardReportBox[] = [];
+      return reports.map((report, index) => {
+        const saved = layouts[report.id] || nextOpenReportLayout(placed, index);
+        const item = {
           i: report.id,
           x: saved.x,
           y: saved.y,
@@ -277,36 +291,56 @@ export function DashboardReportCanvas({
           minW: 3,
           minH: 4,
         };
-      }),
+        placed.push(item);
+        return item;
+      });
+    },
     [layouts, reports],
   );
 
-  const persistLayout = async (nextLayout: Layout[]) => {
+  const persistLayout = (nextLayout: Array<{ i: string; x: number; y: number; w: number; h: number }>) => {
+    const items = toLayoutItems(nextLayout);
     const next: Record<string, ReportLayout> = {};
-    for (const item of nextLayout) {
+    for (const item of items) {
       next[item.i] = { x: item.x, y: item.y, w: item.w, h: item.h };
     }
+    layoutDirtyRef.current = true;
+    latestLayoutRef.current = items;
     setLayouts(next);
-    const nextSavedLayout = nextLayout.map((item) => ({ i: item.i, x: item.x, y: item.y, w: item.w, h: item.h }));
-    const { error } = await supabase
-      .from('dashboards')
-      .update({ layout: nextSavedLayout })
-      .eq('id', dashboardId);
-    if (error) {
-      console.error('Error saving dashboard layout:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to save report positions',
-        variant: 'destructive',
+
+    const nextSavedLayout = items.map((item) => ({ i: item.i, x: item.x, y: item.y, w: item.w, h: item.h }));
+    const save = saveChainRef.current.then(async () => {
+      const { error } = await supabase
+        .from('dashboards')
+        .update({ layout: nextSavedLayout })
+        .eq('id', dashboardId);
+      if (error) {
+        console.error('Error saving dashboard layout:', error);
+        layoutDirtyRef.current = false;
+        toast({
+          title: 'Error',
+          description: 'Failed to save report positions',
+          variant: 'destructive',
+        });
+        return;
+      }
+      // Dashboard reads stay cached for several minutes, so keep the saved size and position in that cache.
+      queryClient.setQueryData(['dashboard', dashboardId], (current: unknown) => {
+        if (!current || typeof current !== 'object') return current;
+        return { ...current, layout: nextSavedLayout };
       });
-      return;
-    }
-    // Dashboard reads stay cached for several minutes, so keep the saved size and position in that cache.
-    queryClient.setQueryData(['dashboard', dashboardId], (current: unknown) => {
-      if (!current || typeof current !== 'object') return current;
-      return { ...current, layout: nextSavedLayout };
+      if (latestLayoutRef.current === items) layoutDirtyRef.current = false;
     });
+    saveChainRef.current = save.then(() => undefined, () => undefined);
+    return save;
   };
+
+  useImperativeHandle(ref, () => ({
+    saveLayout: async () => {
+      if (latestLayoutRef.current) await persistLayout(latestLayoutRef.current);
+      else await saveChainRef.current;
+    },
+  }));
 
   const startRename = (report: DashboardCanvasReport) => {
     if (!checkPermissionWithAlert('reports', 'update', report.id)) return;
@@ -335,6 +369,16 @@ export function DashboardReportCanvas({
     if (!checkPermissionWithAlert('reports', 'update', reportId)) return;
     setConfigTarget({ reportId, component });
   };
+
+  useEffect(() => {
+    if (!configureReportId || loading) return;
+    if (!reports.some((report) => report.id === configureReportId)) return;
+    const component = (componentsByReport[configureReportId] || [])[0] || null;
+    openConfigure(configureReportId, component);
+    onConfigureHandled?.();
+    // Open configure once for a newly created report.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [configureReportId, loading, reports, componentsByReport]);
 
   const saveConfiguration = async (payload: any) => {
     if (!configTarget) return;
@@ -403,7 +447,7 @@ export function DashboardReportCanvas({
         rowHeight={36}
         margin={[12, 12]}
         compactType={null}
-        preventCollision
+        preventCollision={false}
         isDraggable={canDrag}
         isResizable={canDrag}
         draggableCancel={DASHBOARD_DRAG_CANCEL_SELECTOR}
@@ -413,14 +457,14 @@ export function DashboardReportCanvas({
         onDrag={() => {
           dragMovedRef.current = true;
         }}
-        onDragStop={(layout) => {
-          if (canDrag) void persistLayout(layout);
+        onDragStop={(layout, oldItem, newItem) => {
+          if (canDrag) void persistLayout(settleDraggedReport(toLayoutItems(layout), newItem.i, oldItem));
           window.setTimeout(() => {
             dragMovedRef.current = false;
           }, 0);
         }}
-        onResizeStop={(layout) => {
-          if (canDrag) void persistLayout(layout);
+        onResizeStop={(layout, _oldItem, newItem) => {
+          if (canDrag) void persistLayout(settleResizedReport(toLayoutItems(layout), newItem.i));
         }}
       >
         {reports.map((report) => {
@@ -533,4 +577,4 @@ export function DashboardReportCanvas({
       />
     </div>
   );
-}
+});

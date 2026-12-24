@@ -121,7 +121,8 @@ export function useReports() {
     const { error: componentsError } = await supabase
       .from('report_components')
       .delete()
-      .eq('report_id', reportId);
+      .eq('report_id', reportId)
+      .allowEmpty();
 
     if (componentsError) throw componentsError;
 

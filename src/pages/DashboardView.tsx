@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,7 @@ import { backend as supabase } from '@/services/api';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { CreateReportDialog } from '@/components/reports/CreateReportDialog';
 import { EditDashboardDialog } from '@/components/dashboards/EditDashboardDialog';
-import { DashboardReportCanvas } from '@/components/dashboards/DashboardReportCanvas';
+import { DashboardReportCanvas, type DashboardReportCanvasHandle } from '@/components/dashboards/DashboardReportCanvas';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useToast } from '@/hooks/use-toast';
 
@@ -22,6 +22,8 @@ const DashboardView = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [renameOpen, setRenameOpen] = useState(false);
+  const [configureReportId, setConfigureReportId] = useState<string | null>(null);
+  const canvasRef = useRef<DashboardReportCanvasHandle>(null);
   const { hasPermission, getButtonState, checkPermissionWithAlert, loading: permissionLoading } = useUnifiedAccessControl();
   const dashboardEditState = getButtonState('dashboards', 'update', id);
   const isEditing = searchParams.get('edit') === '1' && !dashboardEditState.disabled;
@@ -51,7 +53,8 @@ const DashboardView = () => {
         const { error: componentsError } = await supabase
           .from('report_components')
           .delete()
-          .eq('report_id', reportId);
+          .eq('report_id', reportId)
+          .allowEmpty();
 
         if (componentsError) {
           console.error('Error deleting report components:', componentsError);
@@ -131,8 +134,13 @@ const DashboardView = () => {
     );
   }
 
+  const handleReportCreated = (report: { id: string }) => {
+    setConfigureReportId(report.id);
+    void queryClient.invalidateQueries({ queryKey: ['dashboard', id] });
+  };
+
   const CreateReportButton = () => (
-    <CreateReportDialog dashboardId={dashboard.id} onCreated={() => queryClient.invalidateQueries({ queryKey: ['dashboard', id] })}>
+    <CreateReportDialog dashboardId={dashboard.id} onCreated={handleReportCreated}>
       <Button disabled={createButtonState.disabled}>
         <Plus className="icon-md mr-2 text-module-workflows" />
         Add Report
@@ -162,7 +170,15 @@ const DashboardView = () => {
           ) : (
             <CreateReportButton />
           )}
-          <Button variant="outline" onClick={() => navigate(`/dashboard-view/${dashboard.id}`)}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              void (async () => {
+                await canvasRef.current?.saveLayout();
+                navigate(`/dashboard-view/${dashboard.id}`);
+              })();
+            }}
+          >
             Done
           </Button>
         </>
@@ -191,7 +207,7 @@ const DashboardView = () => {
       <div className="space-y-6">
         {isEditing && (
           <div className="rounded-lg border border-blue-200 bg-blue-100 p-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-900 dark:text-blue-200">
-            Editing this dashboard. Drag reports to move them across or down the canvas, rename a report in its box, and use Configure to change a chart or table.
+            Editing this dashboard. Drag a report onto another report to swap them, resize a report from its corner, rename a report in its box, and use Configure to change a chart or table.
           </div>
         )}
         {dashboard.description && (
@@ -211,7 +227,7 @@ const DashboardView = () => {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <div>
-                        <CreateReportDialog dashboardId={dashboard.id} onCreated={() => queryClient.invalidateQueries({ queryKey: ['dashboard', id] })}>
+                        <CreateReportDialog dashboardId={dashboard.id} onCreated={handleReportCreated}>
                           <Button disabled={createButtonState.disabled}>Add First Report</Button>
                         </CreateReportDialog>
                       </div>
@@ -222,7 +238,7 @@ const DashboardView = () => {
                   </Tooltip>
                 </TooltipProvider>
               ) : (
-                <CreateReportDialog dashboardId={dashboard.id} onCreated={() => queryClient.invalidateQueries({ queryKey: ['dashboard', id] })}>
+                <CreateReportDialog dashboardId={dashboard.id} onCreated={handleReportCreated}>
                   <Button>Add First Report</Button>
                 </CreateReportDialog>
               ))}
@@ -230,10 +246,13 @@ const DashboardView = () => {
           </Card>
         ) : (
           <DashboardReportCanvas
+            ref={canvasRef}
             dashboardId={dashboard.id}
             reports={(dashboard.reports || []).filter((report: any) => hasPermission('reports', 'read', report.id))}
             savedLayout={dashboard.layout}
             isEditing={isEditing}
+            configureReportId={configureReportId}
+            onConfigureHandled={() => setConfigureReportId(null)}
             onDeleteReport={isEditing ? handleDeleteReport : undefined}
             onReportsChanged={() => queryClient.invalidateQueries({ queryKey: ['dashboard', id] })}
           />

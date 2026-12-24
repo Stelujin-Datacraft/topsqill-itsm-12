@@ -107,6 +107,7 @@ jobs:
           npx tsx --tsconfig tsconfig.app.json src/components/reports/chartFitOverflow.test.ts
           npx tsx --tsconfig tsconfig.app.json src/components/reports/chartAxis.test.ts
           npx tsx --tsconfig tsconfig.app.json src/components/dashboards/dashboardDrag.test.ts
+          npx tsx --tsconfig tsconfig.app.json src/components/dashboards/dashboardLayout.test.ts
 
       - name: Package format (package-spec) and backend copy in sync
         run: |
