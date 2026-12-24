@@ -304,22 +304,22 @@ const SolutionDetail = () => {
     <div className="flex flex-wrap items-center gap-2">
       {canManage && (
         <>
-          <Button size="sm" onClick={() => setAddOpen(true)}>
+          <Button onClick={() => setAddOpen(true)}>
             <FolderInput className="me-2 h-4 w-4" />
             {t('solutions.addForms', 'Add forms')}
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+          <Button variant="outline" onClick={() => setEditOpen(true)}>
             <Pencil className="me-2 h-4 w-4" />
             {t('solutions.edit', 'Edit')}
           </Button>
-          <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteOpen(true)}>
+          <Button variant="outline" className="text-destructive" onClick={() => setDeleteOpen(true)}>
             <Trash2 className="me-2 h-4 w-4" />
             {t('solutions.delete', 'Delete')}
           </Button>
         </>
       )}
       {isOrgAdmin && (
-        <Button variant="outline" size="sm" onClick={() => setExportOpen(true)}>
+        <Button variant="outline" onClick={() => setExportOpen(true)}>
           <PackageOpen className="me-2 h-4 w-4" />
           {t('solutions.exportPackage', 'Export as package')}
         </Button>
@@ -368,13 +368,7 @@ const SolutionDetail = () => {
         {solutionForms.length === 0 ? (
           <div className="space-y-4 py-12 text-center">
             <FileText className="mx-auto h-12 w-12 text-muted-foreground" />
-            <p className="text-muted-foreground">{t('solutions.emptyDetail', 'This solution has no forms yet.')}</p>
-            {canManage && (
-              <Button onClick={() => setAddOpen(true)}>
-                <FolderInput className="me-2 h-4 w-4" />
-                {t('solutions.addForms', 'Add forms')}
-              </Button>
-            )}
+            <p className="text-muted-foreground">{t('solutions.emptyDetail', 'This solution has no forms yet. Use Add forms in the header.')}</p>
           </div>
         ) : shownForms.length === 0 ? (
           <p className="py-12 text-center text-muted-foreground">{t('forms.noMatches', 'No forms match your search.')}</p>

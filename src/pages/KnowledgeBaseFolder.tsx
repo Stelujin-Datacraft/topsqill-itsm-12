@@ -109,7 +109,7 @@ const KnowledgeBaseFolder = () => {
       description={folder?.description || undefined}
       actions={isAdmin ? (
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => navigate('/policies/create-template')}>
+          <Button variant="outline" onClick={() => navigate('/policies/create-template')}>
             <LayoutTemplate className="icon-md me-2 text-module-workflows" />
             Create Template
           </Button>

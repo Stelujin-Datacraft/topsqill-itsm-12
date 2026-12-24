@@ -524,7 +524,7 @@ export default function RelationshipMap() {
   const exportMenu = treeRoot ? (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline">
           <Download className="icon-md me-2" /> Export
         </Button>
       </DropdownMenuTrigger>

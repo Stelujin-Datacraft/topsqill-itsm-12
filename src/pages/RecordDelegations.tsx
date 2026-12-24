@@ -7,8 +7,8 @@ import { useForm as useFormCtx } from '@/contexts/FormContext';
 import { useProject } from '@/contexts/ProjectContext';
 import { useToast } from '@/hooks/use-toast';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PagePanel } from '@/components/shared/PagePanel';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -543,24 +543,22 @@ export default function RecordDelegations() {
       title="Record Delegation"
       description="Temporarily hand off your records to another user (e.g. during leave)"
       actions={
-        <Button size="sm" onClick={() => { resetForm(); setOpen(true); }}>
+        <Button onClick={() => { resetForm(); setOpen(true); }}>
           <Plus className="icon-md mr-2" /> New Delegation
         </Button>
       }
     >
       <div className="space-y-4 w-full">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Shield className="icon-md text-primary" />
-              How it works
-            </CardTitle>
-            <CardDescription>
-              While a delegation is active, the delegate can view and act on records you own within the chosen scope.
-              All actions are logged with an "on behalf of" attribution. End the delegation any time.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <PagePanel>
+          <div className="flex items-center gap-2 text-base font-semibold">
+            <Shield className="icon-md text-primary" />
+            How it works
+          </div>
+          <p className="text-sm text-muted-foreground">
+            While a delegation is active, the delegate can view and act on records you own within the chosen scope.
+            All actions are logged with an "on behalf of" attribution. End the delegation any time.
+          </p>
+        </PagePanel>
 
         <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
           <TabsList>
@@ -580,14 +578,13 @@ export default function RecordDelegations() {
                 </div>
               </div>
             )}
-            <Card><CardContent className="p-0">{loading ? <div className="p-6 text-sm text-muted-foreground">Loading…</div> : renderTable(mine, false)}</CardContent></Card>
+            <PagePanel className="p-0 sm:p-0">{loading ? <div className="p-6 text-sm text-muted-foreground">Loading…</div> : renderTable(mine, false)}</PagePanel>
           </TabsContent>
           <TabsContent value="received">
-            <Card><CardContent className="p-0">{loading ? <div className="p-6 text-sm text-muted-foreground">Loading…</div> : renderTable(received, true)}</CardContent></Card>
+            <PagePanel className="p-0 sm:p-0">{loading ? <div className="p-6 text-sm text-muted-foreground">Loading…</div> : renderTable(received, true)}</PagePanel>
           </TabsContent>
           <TabsContent value="activity">
-            <Card>
-              <CardContent className="p-0">
+            <PagePanel className="p-0 sm:p-0">
                 {activityLoading ? (
                   <div className="p-6 text-sm text-muted-foreground">Loading…</div>
                 ) : activity.length === 0 ? (
@@ -628,8 +625,7 @@ export default function RecordDelegations() {
                     </TableBody>
                   </Table>
                 )}
-              </CardContent>
-            </Card>
+            </PagePanel>
           </TabsContent>
         </Tabs>
       </div>

@@ -52,6 +52,7 @@ import {
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import DashboardLayout from "@/components/DashboardLayout";
+import { PagePanel } from "@/components/shared/PagePanel";
 import { PageBackButton } from "@/components/PageBackButton";
 import { LdapGroupMappings } from "@/components/ldap/LdapGroupMappings";
 import { LdapSyncLogs } from "@/components/ldap/LdapSyncLogs";
@@ -751,7 +752,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
       description="Configure enterprise authentication and user synchronization"
       actions={createDialogButton}
     >
-      <div className="space-y-6">
+      <PagePanel>
 
         {/* Content */}
         {isLoading ? (
@@ -1056,7 +1057,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
             />
           </div>
         )}
-      </div>
+      </PagePanel>
 
       {/* Edit Dialog */}
       <Dialog open={!!editingConfig} onOpenChange={(open) => { if (!open) { setEditingConfig(null); resetForm(); } }}>

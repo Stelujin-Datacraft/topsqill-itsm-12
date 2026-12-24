@@ -61,7 +61,7 @@
      >
        {/* Main Tabs */}
        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          <TabsList className="flex w-full max-w-3xl justify-start sm:grid sm:grid-cols-5 h-auto">
+          <TabsList>
             <TabsTrigger value="predictions" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap">
               <Brain className="icon-md shrink-0" />
               <span className="hidden sm:inline">AI </span>Predictions
