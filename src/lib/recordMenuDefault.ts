@@ -19,6 +19,22 @@ function asConfig(config: unknown): Record<string, unknown> | null {
   return typeof config === 'object' ? config as Record<string, unknown> : null;
 }
 
+/** Delete a Record Menu report and the table saved with it. */
+export async function deleteRecordMenuReport(reportId: string) {
+  const { error: componentsError } = await supabase
+    .from('report_components')
+    .delete()
+    .eq('report_id', reportId)
+    .allowEmpty();
+  if (componentsError) throw componentsError;
+
+  const { error: reportError } = await supabase
+    .from('reports')
+    .delete()
+    .eq('id', reportId);
+  if (reportError) throw reportError;
+}
+
 /** Keep the saved default flag aligned with the form’s chosen Record Menu. */
 export async function syncRecordMenuDefaultFlags(
   formId: string,
