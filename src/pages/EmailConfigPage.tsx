@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -34,6 +35,7 @@ interface SMTPConfig {
 
 export default function EmailConfigPage() {
   const { userProfile } = useAuth();
+  const [searchParams] = useSearchParams();
   const [configs, setConfigs] = useState<SMTPConfig[]>([]);
   const [isCreating, setIsCreating] = useState(false);
   const [editingConfig, setEditingConfig] = useState<SMTPConfig | null>(null);
@@ -43,7 +45,10 @@ export default function EmailConfigPage() {
   const [configToTest, setConfigToTest] = useState<SMTPConfig | null>(null);
 
   const loadConfigs = async () => {
-    if (!userProfile?.organization_id) return;
+    if (!userProfile?.organization_id) {
+      setLoading(false);
+      return;
+    }
 
     try {
       const { data, error } = await supabase
@@ -69,6 +74,10 @@ export default function EmailConfigPage() {
   useEffect(() => {
     loadConfigs();
   }, [userProfile?.organization_id]);
+
+  useEffect(() => {
+    if (searchParams.get('create') === '1') setIsCreating(true);
+  }, [searchParams]);
 
   const createNewConfig = (): SMTPConfig => ({
     id: '',
@@ -279,6 +288,19 @@ export default function EmailConfigPage() {
       <div className="space-y-6 w-full">
 
         {/* Existing Configurations */}
+        {configs.length === 0 && !isCreating && !editingConfig ? (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <Server className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+              <h3 className="text-lg font-semibold">No SMTP servers configured</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Add an SMTP server so the organisation can send email.</p>
+              <Button className="mt-4" onClick={() => setIsCreating(true)}>
+                <Plus className="icon-md mr-2" />
+                Add SMTP Config
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
         <div className="grid grid-cols-1 gap-4 w-full">
           {configs.map((config) => (
             <Card key={config.id}>
@@ -336,6 +358,7 @@ export default function EmailConfigPage() {
             </Card>
           ))}
         </div>
+        )}
 
         {/* Create/Edit Form */}
         {(isCreating || editingConfig) && (

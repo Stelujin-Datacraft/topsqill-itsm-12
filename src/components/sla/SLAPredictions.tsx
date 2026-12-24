@@ -189,7 +189,7 @@
                    <div
                      key={prediction.id}
                      className="p-4 hover:bg-muted/50 transition-colors cursor-pointer"
-                     onClick={() => navigate(`/submissions/${prediction.submission_id}`)}
+                     onClick={() => navigate(`/submission/${prediction.submission_id}`)}
                    >
                      <div className="flex items-start justify-between gap-4">
                        <div className="flex-1 min-w-0">

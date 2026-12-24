@@ -399,7 +399,7 @@ export function SimpleTablePreview({
                                 onClick={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
-                                  navigate(`/submission-view/${row.id}`);
+                                  navigate(`/submission/${row.id}`);
                                 }}
                                 className="text-primary hover:text-primary/80 hover:underline font-medium cursor-pointer text-left"
                               >

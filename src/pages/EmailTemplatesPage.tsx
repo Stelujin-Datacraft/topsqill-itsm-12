@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -85,6 +86,7 @@ interface SMTPConfig {
 export default function EmailTemplatesPage() {
   const { userProfile } = useAuth();
   const { currentProject } = useProject();
+  const [searchParams] = useSearchParams();
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [forms, setForms] = useState<FormInfo[]>([]);
@@ -96,7 +98,10 @@ export default function EmailTemplatesPage() {
   const [showPreview, setShowPreview] = useState(false);
 
   const loadTemplates = async () => {
-    if (!currentProject?.id) return;
+    if (!currentProject?.id) {
+      setLoading(false);
+      return;
+    }
 
     try {
       const { data, error } = await supabase
@@ -202,6 +207,10 @@ export default function EmailTemplatesPage() {
     loadForms();
     loadSMTPConfigs();
   }, [currentProject?.id, userProfile?.organization_id]);
+
+  useEffect(() => {
+    if (searchParams.get('create') === '1') setIsCreating(true);
+  }, [searchParams]);
 
   const createNewTemplate = (): EmailTemplate => ({
     id: '',
@@ -396,6 +405,19 @@ export default function EmailTemplatesPage() {
         </div>
 
         {/* Existing Templates */}
+        {templates.length === 0 ? (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <Mail className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+              <h3 className="text-lg font-semibold">No email templates yet</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Create a template to use in form rules and workflows.</p>
+              <Button className="mt-4" onClick={() => setIsCreating(true)}>
+                <Plus className="icon-md mr-2" />
+                Create Template
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
         <div className="grid gap-4">
           {templates.map((template) => (
             <Card key={template.id}>
@@ -480,6 +502,7 @@ export default function EmailTemplatesPage() {
             </Card>
           ))}
         </div>
+        )}
       </div>
     </DashboardLayout>
   );

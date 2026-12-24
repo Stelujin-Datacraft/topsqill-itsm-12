@@ -160,7 +160,7 @@ export function EmailTemplateSelector({ value, onChange, formFields, projectId: 
               </p>
               <Button 
                 onClick={() => {
-                  navigate(`/email-templates/${projectId}`);
+                  navigate('/email-templates?create=1');
                 }}
                 className="w-full"
               >

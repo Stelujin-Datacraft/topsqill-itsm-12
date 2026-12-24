@@ -259,7 +259,7 @@ export function FormSubmissions({
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            navigate(`/submission-view/${submission.id}`);
+            navigate(`/submission/${submission.id}`);
           }}
           className="text-primary hover:text-primary/80 hover:underline font-medium cursor-pointer text-left"
         >

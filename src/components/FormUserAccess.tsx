@@ -75,7 +75,7 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
             
             <Button
               variant="outline"
-              onClick={() => navigate('/roles-access')}
+              onClick={() => navigate('/roles-and-access')}
               className="flex items-center gap-2 text-xs md:text-sm px-2 md:px-4 py-1 md:py-2"
               size="sm"
             >

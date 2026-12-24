@@ -80,6 +80,11 @@ export default function FormSubmissionsTable() {
   }, [selectedFormId, selectedForm?.shareSettings?.submissionsViewReportIds, selectedForm?.shareSettings?.submissionsChartLayouts]);
 
   useEffect(() => {
+    if (selectedFormId || accessibleForms.length === 0) return;
+    setSelectedFormId(accessibleForms[0].id);
+  }, [accessibleForms, selectedFormId]);
+
+  useEffect(() => {
     if (selectedFormId) {
       const newParams = new URLSearchParams(searchParams);
       newParams.set('formId', selectedFormId);

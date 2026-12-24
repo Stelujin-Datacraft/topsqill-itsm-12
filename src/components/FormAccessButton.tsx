@@ -14,7 +14,7 @@ export function FormAccessButton({ formId, variant = 'outline', size = 'sm' }: F
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate(`/form-access/${formId}`);
+    navigate(`/form/${formId}/access`);
   };
 
   return (
