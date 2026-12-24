@@ -4800,7 +4800,7 @@ export function ChartPreview({
                       const mapping = scatterXMapping.find((m: any) => m.number === value);
                       return mapping ? mapping.label : String(value);
                     } : undefined}
-                    label={{
+                    label={config.showLegend !== false ? undefined : {
                       value: scatterAxisXLabel,
                       position: 'insideBottom',
                       offset: (scatterHasTextX || hasXMapping) ? -20 : -5
@@ -4973,7 +4973,7 @@ export function ChartPreview({
                         const mapping = bubbleXMapping.find((m: any) => m.number === value);
                         return mapping ? mapping.label : String(value);
                       } : undefined}
-                      label={{ value: bubbleXLabel, position: 'insideBottom', offset: (bubbleHasTextX || hasBubbleXMapping) ? -20 : -5 }}
+                      label={config.showLegend !== false ? undefined : { value: bubbleXLabel, position: 'insideBottom', offset: (bubbleHasTextX || hasBubbleXMapping) ? -20 : -5 }}
                       domain={hasBubbleXMapping ? [0.5, bubbleXMapping.length + 0.5] : ['auto', 'auto']}
                     />
                     <YAxis 
