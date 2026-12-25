@@ -231,12 +231,9 @@ export function LifecycleStatusBar({
   return (
     <TooltipProvider>
       <div className="w-full space-y-1">
-        {/* Full-row stages: each row stretches to the container; columns shrink or wrap as options grow */}
+        {/* Full-row stages: every row stretches; stages shrink and wrap as more values are added */}
         <div className="w-full overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-          <div
-            className="grid w-full gap-px bg-border"
-            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr))' }}
-          >
+          <div data-lifecycle-stages className="flex w-full flex-wrap gap-px bg-border">
             {options.map((option: any, index: number) => {
               const optionValue = getOptionValue(option);
               const optionLabel = getOptionLabel(option);
@@ -247,7 +244,7 @@ export function LifecycleStatusBar({
               const canTransition = isTransitionAllowed(value, optionValue);
 
               return (
-                <div key={optionValue} className="min-w-0">
+                <div key={optionValue} className="min-w-[min(100%,6.5rem)] flex-1">
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <button
