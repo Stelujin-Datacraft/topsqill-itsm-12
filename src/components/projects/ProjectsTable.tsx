@@ -22,6 +22,7 @@ import {
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { copyText } from '@/lib/copyText';
 
 interface ProjectsTableProps {
   projects: Project[];
@@ -70,8 +71,9 @@ export function ProjectsTable({
 
   const handleCopyId = (e: React.MouseEvent, projectId: string) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(projectId);
-    toast.success('Project ID copied to clipboard');
+    void copyText(projectId)
+      .then(() => toast.success('Project ID copied to clipboard'))
+      .catch(() => toast.error('Could not copy project ID'));
   };
 
   const handleRename = (e: React.MouseEvent, project: Project) => {

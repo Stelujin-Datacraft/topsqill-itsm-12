@@ -18,6 +18,7 @@ import { OpenLink } from '@/components/shared/OpenLink';
 import { Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { copyText } from '@/lib/copyText';
 
 const Projects = () => {
   const { projects, loading, setCurrentProject, deleteProject, duplicateProject, setProjectStatus, userProjectPermissions } = useProject();
@@ -46,8 +47,9 @@ const Projects = () => {
 
   const handleCopyId = (event: MouseEvent, projectId: string) => {
     event.stopPropagation();
-    navigator.clipboard.writeText(projectId);
-    toast.success('Project ID copied to clipboard');
+    void copyText(projectId)
+      .then(() => toast.success('Project ID copied to clipboard'))
+      .catch(() => toast.error('Could not copy project ID'));
   };
 
   const handleRenameClick = (event: MouseEvent, project: Project) => {
