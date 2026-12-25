@@ -102,7 +102,7 @@ export function SidebarIndex({ items, isAdmin, query, onQueryChange }: SidebarIn
               <Button type="button" size="sm" className="h-7 flex-1" disabled={saving || !!term} onClick={() => void saveDraft()}>
                 Save
               </Button>
-              <Button type="button" size="sm" variant="outline" className="h-7 flex-1" disabled={saving} onClick={() => setEditing(false)}>
+              <Button type="button" size="sm" variant="outline" className="h-7 flex-1 bg-background text-foreground" disabled={saving} onClick={() => setEditing(false)}>
                 Cancel
               </Button>
             </div>
@@ -121,7 +121,7 @@ export function SidebarIndex({ items, isAdmin, query, onQueryChange }: SidebarIn
                   <Input
                     value={item.title}
                     aria-label={`Rename ${item.title}`}
-                    className="h-8"
+                    className="h-8 bg-background text-foreground"
                     onChange={(event) => {
                       const title = event.target.value;
                       setDraft((current) => current.map((entry) => (entry.url === item.url ? { ...entry, title } : entry)));
