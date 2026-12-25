@@ -35,7 +35,7 @@ interface ProjectSolution {
 export default function ProjectOverview() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  const { projects, loadProjects, setCurrentProject } = useProject();
+  const { projects, deleteProject, setCurrentProject } = useProject();
   const { userProfile } = useAuth();
   const [project, setProject] = useState<Project | null>(null);
   const [solutions, setSolutions] = useState<ProjectSolution[]>([]);
@@ -129,11 +129,15 @@ export default function ProjectOverview() {
   };
 
   const canDeleteProject = () => {
-    return isProjectAdmin || isOrgAdmin;
+    return isOrgAdmin;
   };
 
   const handleDeleteProject = async () => {
     if (!project) return;
+    if (!isOrgAdmin) {
+      toast.error('Only administrators can delete projects');
+      return;
+    }
 
     const confirmMessage = `Are you sure you want to delete "${project.name}"? This action cannot be undone and will delete the solutions and forms in this project.`;
     
@@ -144,26 +148,12 @@ export default function ProjectOverview() {
     try {
       setDeleting(true);
 
-      // Delete the project
-      const { error } = await supabase
-        .from('projects')
-        .delete()
-        .eq('id', project.id);
-
-      if (error) {
-        console.error('Error deleting project:', error);
-        toast.error('Failed to delete project');
-        return;
-      }
-
+      await deleteProject(project.id);
       toast.success('Project deleted successfully');
-      
-      // Refresh the projects list and navigate
-      await loadProjects();
       navigate('/projects');
     } catch (error) {
       console.error('Error deleting project:', error);
-      toast.error('An unexpected error occurred');
+      toast.error(error instanceof Error ? error.message : 'Failed to delete project');
     } finally {
       setDeleting(false);
     }
@@ -314,10 +304,12 @@ export default function ProjectOverview() {
               <div className="py-8 text-center text-muted-foreground">
                 <Boxes className="mx-auto mb-2 size-8 text-muted-foreground/50" />
                 <p>No solutions in this project yet.</p>
-                <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate('/form-solutions')}>
-                  <Plus className="icon-md mr-1" />
-                  Create solution
-                </Button>
+                {isOrgAdmin && (
+                  <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate('/form-solutions')}>
+                    <Plus className="icon-md mr-1" />
+                    Create solution
+                  </Button>
+                )}
               </div>
             )}
           </CardContent>

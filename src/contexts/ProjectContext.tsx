@@ -35,6 +35,8 @@ interface ProjectContextType {
   setCurrentProject: (project: Project | null) => void;
   loading: boolean;
   createProject: (projectData: any) => Promise<Project | null>;
+  updateProject: (projectId: string, updates: { name: string; description?: string }) => Promise<Project>;
+  deleteProject: (projectId: string) => Promise<void>;
   loadProjects: () => Promise<void>;
   getProjectUsers: (projectId: string) => Promise<ProjectUser[]>;
   addUserToProject: (projectId: string, userId: string, role: string) => Promise<void>;
@@ -279,6 +281,49 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const updateProject = async (projectId: string, updates: { name: string; description?: string }) => {
+    if (userProfile?.role !== 'admin') {
+      throw new Error('Only administrators can rename projects');
+    }
+
+    const { data, error } = await supabase
+      .from('projects')
+      .update({
+        name: updates.name,
+        description: updates.description || null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', projectId)
+      .select()
+      .single();
+
+    if (error || !data) {
+      throw new Error(error?.message || 'Failed to rename project');
+    }
+
+    const typedProject = normalizeProject(data);
+    await loadProjects();
+    setCurrentProject((previous) => (previous?.id === projectId ? typedProject : previous));
+    return typedProject;
+  };
+
+  const deleteProject = async (projectId: string) => {
+    if (userProfile?.role !== 'admin') {
+      throw new Error('Only administrators can delete projects');
+    }
+
+    const { error } = await supabase
+      .from('projects')
+      .delete()
+      .eq('id', projectId);
+
+    if (error) {
+      throw new Error(error.message || 'Failed to delete project');
+    }
+
+    await loadProjects();
+  };
+
   const getProjectUsers = async (projectId: string): Promise<ProjectUser[]> => {
     try {
       const { data: projectUsersData, error: projectUsersError } = await supabase
@@ -500,6 +545,8 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       setCurrentProject,
       loading,
       createProject,
+      updateProject,
+      deleteProject,
       loadProjects,
       getProjectUsers,
       addUserToProject,
@@ -524,6 +571,8 @@ export function useProject() {
       loading: true,
       setCurrentProject: () => {},
       createProject: async () => null,
+      updateProject: async () => { throw new Error('Projects are still loading'); },
+      deleteProject: async () => { throw new Error('Projects are still loading'); },
       loadProjects: async () => {},
       getProjectUsers: async () => [],
       addUserToProject: async () => {},

@@ -78,6 +78,7 @@ const Solutions = () => {
   const [deleteTarget, setDeleteTarget] = useState<Solution | null>(null);
 
   const canManage = isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update');
+  const canAdminSolutions = isOrgAdmin;
   const visibleForms = useMemo(() => getVisibleResources('forms', forms), [getVisibleResources, forms]);
   const columns = useMemo(
     () => columnsVisibleToViewer(groupFormsBySolution(solutions, links, visibleForms), canManage),
@@ -114,7 +115,7 @@ const Solutions = () => {
     );
   }
 
-  const actions = canManage ? (
+  const actions = canAdminSolutions ? (
     <Button onClick={openCreate}>
       <Plus className="icon-md me-2" />
       {t('solutions.create', 'Create solution')}
@@ -139,11 +140,15 @@ const Solutions = () => {
               <Pencil className="me-2 h-4 w-4" />
               {t('solutions.edit', 'Edit')}
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeleteTarget(solution)}>
-              <Trash2 className="me-2 h-4 w-4" />
-              {t('solutions.delete', 'Delete')}
-            </DropdownMenuItem>
+            {canAdminSolutions && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeleteTarget(solution)}>
+                  <Trash2 className="me-2 h-4 w-4" />
+                  {t('solutions.delete', 'Delete')}
+                </DropdownMenuItem>
+              </>
+            )}
           </>
         )}
       </DropdownMenuContent>
@@ -256,12 +261,12 @@ const Solutions = () => {
           <div>
             <h3 className="text-lg font-semibold">{t('solutions.noneTitle', 'No solutions yet')}</h3>
             <p className="mx-auto max-w-md text-muted-foreground">
-              {canManage
+              {canAdminSolutions
                 ? t('solutions.noneDescription', 'Create a solution to group related forms, then add forms to it.')
                 : t('solutions.noneVisibleDescription', 'You will see a solution here once your role gives you access to one of its forms.')}
             </p>
           </div>
-          {canManage && (
+          {canAdminSolutions && (
             <p className="text-sm text-muted-foreground">
               {t('solutions.noneCreateHint', 'Use Create solution in the header to get started.')}
             </p>

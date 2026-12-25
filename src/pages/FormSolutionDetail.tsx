@@ -272,10 +272,12 @@ const SolutionDetail = () => {
             <Pencil className="me-2 h-4 w-4" />
             {t('solutions.edit', 'Edit')}
           </Button>
-          <Button variant="outline" className="text-destructive" onClick={() => setDeleteOpen(true)}>
-            <Trash2 className="me-2 h-4 w-4" />
-            {t('solutions.delete', 'Delete')}
-          </Button>
+          {isOrgAdmin && (
+            <Button variant="outline" className="text-destructive" onClick={() => setDeleteOpen(true)}>
+              <Trash2 className="me-2 h-4 w-4" />
+              {t('solutions.delete', 'Delete')}
+            </Button>
+          )}
         </>
       )}
       {isOrgAdmin && (

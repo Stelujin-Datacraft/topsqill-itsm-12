@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { useProject } from '@/contexts/ProjectContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CreateProjectDialog } from '@/components/projects/CreateProjectDialog';
 import { ProjectsTable } from '@/components/projects/ProjectsTable';
+import { RenameProjectDialog } from '@/components/projects/RenameProjectDialog';
+import { ProjectSolutionsDialog } from '@/components/projects/ProjectSolutionsDialog';
+import { ProjectRowActions } from '@/components/projects/ProjectRowActions';
 import { Project } from '@/types/project';
 import { PagePanel } from '@/components/shared/PagePanel';
 import { PageSearch } from '@/components/shared/PageSearch';
@@ -16,15 +18,18 @@ import { ViewModeToggle, type ViewMode } from '@/components/shared/ViewModeToggl
 import { OpenLink } from '@/components/shared/OpenLink';
 import { Calendar } from 'lucide-react';
 import { format } from 'date-fns';
+import { toast } from 'sonner';
 
 const Projects = () => {
-  const { projects, loading, setCurrentProject, currentProject } = useProject();
+  const { projects, loading, setCurrentProject, currentProject, deleteProject, userProjectPermissions } = useProject();
   const { userProfile } = useAuth();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [renameTarget, setRenameTarget] = useState<Project | null>(null);
+  const [solutionsTarget, setSolutionsTarget] = useState<Project | null>(null);
 
-  const canCreateProject = userProfile?.role === 'admin';
+  const isAdmin = userProfile?.role === 'admin';
 
   const handleSelectProject = (project: Project) => {
     setCurrentProject(project);
@@ -39,6 +44,59 @@ const Projects = () => {
   };
 
   const handleProjectCreated = (_projectId: string) => {};
+
+  const canManageAccess = (project: Project) => {
+    if (!userProfile) return false;
+    if (userProfile.role === 'admin') return true;
+    if (project.created_by === userProfile.id) return true;
+    const permissions = userProjectPermissions[project.id] || [];
+    return permissions.includes('admin') || permissions.includes('manage_access');
+  };
+
+  const handleCopyId = (event: MouseEvent, projectId: string) => {
+    event.stopPropagation();
+    navigator.clipboard.writeText(projectId);
+    toast.success('Project ID copied to clipboard');
+  };
+
+  const handleAccessClick = (event: MouseEvent, project: Project) => {
+    event.stopPropagation();
+    handleManageAccess(project);
+  };
+
+  const handleRenameClick = (event: MouseEvent, project: Project) => {
+    event.stopPropagation();
+    if (!isAdmin) {
+      toast.error('Only administrators can rename projects');
+      return;
+    }
+    setRenameTarget(project);
+  };
+
+  const handleSolutionsClick = (event: MouseEvent, project: Project) => {
+    event.stopPropagation();
+    if (!isAdmin) {
+      toast.error('Only administrators can add or remove solutions');
+      return;
+    }
+    setSolutionsTarget(project);
+  };
+
+  const handleDeleteClick = async (event: MouseEvent, project: Project) => {
+    event.stopPropagation();
+    if (!isAdmin) {
+      toast.error('Only administrators can delete projects');
+      return;
+    }
+    const confirmMessage = `Are you sure you want to delete "${project.name}"? This action cannot be undone and will delete all forms, workflows, and reports in this project.`;
+    if (!window.confirm(confirmMessage)) return;
+    try {
+      await deleteProject(project.id);
+      toast.success('Project deleted successfully');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to delete project');
+    }
+  };
 
   const filteredProjects = projects.filter((project) => {
     const term = searchTerm.toLowerCase();
@@ -56,12 +114,28 @@ const Projects = () => {
         </CardTitle>
         {project.description && <p className="line-clamp-2 text-sm text-muted-foreground">{project.description}</p>}
       </CardHeader>
-      <CardContent className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-        <span className="flex items-center gap-1">
-          <Calendar className="h-3 w-3" />
-          {format(new Date(project.created_at), 'MMM d, yyyy')}
-        </span>
-        <Badge variant={project.status === 'active' ? 'default' : 'secondary'}>{project.status}</Badge>
+      <CardContent className="space-y-3">
+        <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <Calendar className="h-3 w-3" />
+            {format(new Date(project.created_at), 'MMM d, yyyy')}
+          </span>
+          <Badge variant={project.status === 'active' ? 'default' : 'secondary'}>{project.status}</Badge>
+        </div>
+        {(canManageAccess(project) || isAdmin) && (
+          <div onClick={(event) => event.stopPropagation()}>
+            <ProjectRowActions
+              project={project}
+              canManageAccess={canManageAccess(project)}
+              isAdmin={isAdmin}
+              onCopyId={handleCopyId}
+              onManageAccess={handleAccessClick}
+              onRename={handleRenameClick}
+              onManageSolutions={handleSolutionsClick}
+              onDelete={handleDeleteClick}
+            />
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -70,7 +144,7 @@ const Projects = () => {
     <DashboardLayout
       title="Projects"
       description="Manage your projects and collaborate with team members"
-      actions={canCreateProject ? <CreateProjectDialog onProjectCreated={handleProjectCreated} /> : undefined}
+      actions={isAdmin ? <CreateProjectDialog onProjectCreated={handleProjectCreated} /> : undefined}
     >
       <PagePanel>
         <PageToolbar
@@ -89,7 +163,11 @@ const Projects = () => {
             <div className="text-muted-foreground">Loading projects...</div>
           </div>
         ) : filteredProjects.length === 0 ? (
-          <p className="py-12 text-center text-muted-foreground">No projects match your search.</p>
+          <p className="py-12 text-center text-muted-foreground">
+            {projects.length === 0 && isAdmin
+              ? 'No projects yet. Use Create Project to add one.'
+              : 'No projects match your search.'}
+          </p>
         ) : viewMode === 'list' ? (
           <ProjectsTable
             projects={filteredProjects}
@@ -97,6 +175,8 @@ const Projects = () => {
             onSelectProject={handleSelectProject}
             onManageAccess={handleManageAccess}
             onManageSettings={handleManageSettings}
+            onRename={setRenameTarget}
+            onManageSolutions={setSolutionsTarget}
           />
         ) : (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -104,6 +184,16 @@ const Projects = () => {
           </div>
         )}
       </PagePanel>
+      <RenameProjectDialog
+        project={renameTarget}
+        open={!!renameTarget}
+        onOpenChange={(open) => !open && setRenameTarget(null)}
+      />
+      <ProjectSolutionsDialog
+        project={solutionsTarget}
+        open={!!solutionsTarget}
+        onOpenChange={(open) => !open && setSolutionsTarget(null)}
+      />
     </DashboardLayout>
   );
 };
