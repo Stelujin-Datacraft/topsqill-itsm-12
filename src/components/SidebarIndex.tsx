@@ -121,7 +121,7 @@ export function SidebarIndex({ items, isAdmin, query, onQueryChange }: SidebarIn
                   <Input
                     value={item.title}
                     aria-label={`Rename ${item.title}`}
-                    className="h-8 bg-background text-foreground"
+                    className="h-8 bg-background text-black"
                     onChange={(event) => {
                       const title = event.target.value;
                       setDraft((current) => current.map((entry) => (entry.url === item.url ? { ...entry, title } : entry)));

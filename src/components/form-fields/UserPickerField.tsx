@@ -210,7 +210,7 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className="h-10 w-full justify-between rounded-md px-3 font-normal"
+            className="h-10 w-full justify-between rounded-md px-3 font-normal text-black disabled:opacity-100 disabled:text-black"
             disabled={disabled}
           >
             <span className="flex min-w-0 items-center gap-2">

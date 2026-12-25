@@ -232,21 +232,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </div>
       </SidebarHeader>
       <SidebarContent>
-        <div className="px-2 pt-2 group-data-[collapsible=icon]:hidden">
-          <input
-            value={indexQuery}
-            onChange={(event) => setIndexQuery(event.target.value)}
-            placeholder="Search index"
-            aria-label="Search index"
-            className="h-8 w-full rounded-md border border-sidebar-border bg-background px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-          />
-        </div>
         {/* Project Switcher Section */}
         <div className="px-2 py-4 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-2">
           <div className="text-xs font-medium text-sidebar-foreground/60 mb-2 px-2 group-data-[collapsible=icon]:hidden">
             {t('nav.currentProject')}
           </div>
           <ProjectSwitcher />
+        </div>
+        <div className="px-2 pb-2 group-data-[collapsible=icon]:hidden">
+          <input
+            value={indexQuery}
+            onChange={(event) => setIndexQuery(event.target.value)}
+            placeholder="Search index"
+            aria-label="Search index"
+            className="h-8 w-full rounded-md border border-sidebar-border bg-background px-2 text-sm text-black outline-none placeholder:text-neutral-600 focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          />
         </div>
         
         <SidebarSeparator />
