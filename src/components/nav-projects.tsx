@@ -55,7 +55,7 @@ export function NavProjects({
                   <span>{project.name}</span>
                 </Link>
               </SidebarMenuButton>
-              {canReorder && !collapsed && (
+              {canReorder && !collapsed && allProjectIds.length > 1 && (
                 <ReorderButtons
                   canMoveUp={index > 0}
                   canMoveDown={index >= 0 && index < allProjectIds.length - 1}
