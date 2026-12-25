@@ -231,9 +231,12 @@ export function LifecycleStatusBar({
   return (
     <TooltipProvider>
       <div className="w-full space-y-1">
-        {/* Snake wrap — all Status options visible without horizontal scroll */}
-        <div className="w-full rounded-xl border border-border bg-card shadow-sm p-1.5">
-          <div className="flex flex-wrap gap-1.5">
+        {/* Full-row stages: each row stretches to the container; columns shrink or wrap as options grow */}
+        <div className="w-full overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          <div
+            className="grid w-full gap-px bg-border"
+            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr))' }}
+          >
             {options.map((option: any, index: number) => {
               const optionValue = getOptionValue(option);
               const optionLabel = getOptionLabel(option);
@@ -244,59 +247,61 @@ export function LifecycleStatusBar({
               const canTransition = isTransitionAllowed(value, optionValue);
 
               return (
-                <Tooltip key={optionValue}>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => handleOptionClick(optionValue)}
-                      disabled={readOnly || disabled || !isEditing || isSelected}
-                      className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md text-xs font-medium transition-all duration-200 ${interactive && !isSelected && canTransition ? 'cursor-pointer hover:brightness-110' : 'cursor-default'} ${!canTransition && interactive && !isSelected ? 'opacity-50 cursor-not-allowed' : ''} ${isSelected ? 'font-semibold ring-2 ring-offset-1 ring-white/40' : ''} ${isFuture && !interactive ? 'opacity-60' : ''}`}
-                      style={{
-                        backgroundColor: color.bg,
-                        color: '#ffffff',
-                        opacity: isFuture && !interactive ? 0.55 : 1,
-                      }}
-                    >
-                      <span className="flex-shrink-0">
-                        {isPast ? (
-                          <span className="flex items-center justify-center w-4 h-4 rounded-full bg-white/30">
-                            <Check className="h-3 w-3 text-white" />
-                          </span>
-                        ) : isSelected ? (
-                          <span className="flex items-center justify-center w-4 h-4 rounded-full bg-white/30">
-                            <Circle className="h-2.5 w-2.5 fill-white text-white" />
-                          </span>
-                        ) : (
-                          <span className="flex items-center justify-center w-4 h-4 rounded-full border-2 border-white/40">
-                            <Circle className="h-2 w-2 text-white/40" />
+                <div key={optionValue} className="min-w-0">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={() => handleOptionClick(optionValue)}
+                        disabled={readOnly || disabled || !isEditing || isSelected}
+                        className={`flex h-full w-full min-w-0 items-center justify-center gap-1.5 px-2 py-2 text-xs font-medium transition-all duration-200 ${interactive && !isSelected && canTransition ? 'cursor-pointer hover:brightness-110' : 'cursor-default'} ${!canTransition && interactive && !isSelected ? 'opacity-50 cursor-not-allowed' : ''} ${isSelected ? 'font-semibold ring-2 ring-inset ring-white/50' : ''} ${isFuture && !interactive ? 'opacity-60' : ''}`}
+                        style={{
+                          backgroundColor: color.bg,
+                          color: '#ffffff',
+                          opacity: isFuture && !interactive ? 0.55 : 1,
+                        }}
+                      >
+                        <span className="flex-shrink-0">
+                          {isPast ? (
+                            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-white/30">
+                              <Check className="h-3 w-3 text-white" />
+                            </span>
+                          ) : isSelected ? (
+                            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-white/30">
+                              <Circle className="h-2.5 w-2.5 fill-white text-white" />
+                            </span>
+                          ) : (
+                            <span className="flex items-center justify-center w-4 h-4 rounded-full border-2 border-white/40">
+                              <Circle className="h-2 w-2 text-white/40" />
+                            </span>
+                          )}
+                        </span>
+
+                        <span className="min-w-0 truncate">{optionLabel}</span>
+
+                        {isSelected && timeInStage && (
+                          <span className="shrink-0 text-[10px] opacity-80 whitespace-nowrap">
+                            ({timeInStage})
                           </span>
                         )}
-                      </span>
-
-                      <span className="whitespace-nowrap">{optionLabel}</span>
-
-                      {isSelected && timeInStage && (
-                        <span className="text-[10px] opacity-80 whitespace-nowrap ml-0.5">
-                          ({timeInStage})
-                        </span>
-                      )}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">
-                    <div className="text-center">
-                      <p className="font-medium">{optionLabel}</p>
-                      {isSelected && <p className="text-xs opacity-70">Current stage</p>}
-                      {isPast && <p className="text-xs opacity-70">Completed</p>}
-                      {isFuture && <p className="text-xs opacity-70">Upcoming</p>}
-                      {!canTransition && interactive && !isSelected && (
-                        <p className="text-xs text-destructive">Transition not allowed</p>
-                      )}
-                      {readOnly && isSelected && (
-                        <p className="text-xs opacity-70">Change via Status field</p>
-                      )}
-                    </div>
-                  </TooltipContent>
-                </Tooltip>
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">
+                      <div className="text-center">
+                        <p className="font-medium">{optionLabel}</p>
+                        {isSelected && <p className="text-xs opacity-70">Current stage</p>}
+                        {isPast && <p className="text-xs opacity-70">Completed</p>}
+                        {isFuture && <p className="text-xs opacity-70">Upcoming</p>}
+                        {!canTransition && interactive && !isSelected && (
+                          <p className="text-xs text-destructive">Transition not allowed</p>
+                        )}
+                        {readOnly && isSelected && (
+                          <p className="text-xs opacity-70">Change via Status field</p>
+                        )}
+                      </div>
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
               );
             })}
           </div>

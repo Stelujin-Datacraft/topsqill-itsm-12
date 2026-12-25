@@ -760,7 +760,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
           </div>
 
         </div>
-        {/* Row 2: Lifecycle buttons - auto width based on number of buttons */}
+        {/* Row 2: Lifecycle bar spans the full row and resizes stages to the option count */}
        {lifecycleFields.length > 0 && (
   <div className="w-full mt-4"> {/* Added width full and some top spacing */}
     {lifecycleFields.map((field) => (
