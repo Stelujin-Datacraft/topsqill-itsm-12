@@ -75,7 +75,7 @@ function expandFieldQuery(query: string): string[] {
   return [...out];
 }
 
-/** Small edit-distance for typos like"Stauts" →"Status". */
+/** Small edit-distance for typos like "Stauts" → "Status". */
 function editDistance(a: string, b: string): number {
   if (a === b) return 0;
   if (!a.length) return b.length;
@@ -183,7 +183,7 @@ export function matchOptionValueByHint(
   ) {
     return requested;
   }
-  // Always sanitize so"Closed, Set Priority To High" binds to existing Closed
+  // Always sanitize so "Closed, Set Priority To High" binds to existing Closed
   const preferred = resolvePreferredOptionValue(field, requested);
   if (preferred) return preferred;
   return sanitizeConditionValueHint(String(requested));
@@ -202,7 +202,7 @@ const META_FIELD_HINTS = new Set([
 ]);
 
 /**
- *"Create a workflow…" /"Build a form…" style prompts are not condition clauses.
+ * "Create a workflow…" / "Build a form…" style prompts are not condition clauses.
  * Without if/when, do not mine them for field predicates.
  */
 export function isCreateEntityPrompt(prompt: string): boolean {
@@ -234,7 +234,7 @@ function isUsableFieldHint(hint: string): boolean {
 function mapOperatorHint(raw: string): ComparisonOperator {
   const t = String(raw || '').trim().toLowerCase().replace(/\s+/g, '_');
   if (t === 'is' || t === 'equals' || t === 'equal' || t === '==') return '==';
-  if (t === 'is_not' || t ==="isn't" || t === '!=') return '!=';
+  if (t === 'is_not' || t === "isn't" || t === '!=') return '!=';
   return normalizeConditionOperator(raw);
 }
 
@@ -249,7 +249,7 @@ export function expandYearOnlyDateValue(
   const raw = String(value ?? '').trim();
   const yearOnly = raw.match(/^(19|20)\d{2}$/);
   if (!yearOnly) {
-    //"2006 year" / just expand via normalizer
+    // "2006 year" / just expand via normalizer
     const bare = raw.match(/^(?:year\s+)?((?:19|20)\d{2})$/i);
     if (!bare) return normalizeConditionDateValue(value);
     return expandYearOnlyDateValue(operator, bare[1]);
@@ -293,7 +293,7 @@ function buildValueForField(
  *  - Date of Birth is after 2006-10-01 AND Gender equals Male
  *  - if gender is male
  *
- * Does NOT treat"create a workflow…" as a condition (that falsely planned a"Create" field).
+ * Does NOT treat "create a workflow…" as a condition (that falsely planned a "Create" field).
  */
 export function parseConditionPredicates(prompt: string): InferredPredicate[] {
   const text = String(prompt || '').replace(/\s+/g, ' ').trim();
@@ -302,7 +302,7 @@ export function parseConditionPredicates(prompt: string): InferredPredicate[] {
   // Bare create/build workflow|form prompts have no field conditions to mine
   if (isCreateEntityPrompt(text)) return [];
 
-  // Prefer the clause after"if"/"when" and before"then" / trailing noise
+  // Prefer the clause after "if"/"when" and before "then" / trailing noise
   let scope = text;
   const ifMatch = text.match(/\b(?:if|when)\b(.+?)(?:\bthen\b|$)/i);
   const hasIfWhen = Boolean(ifMatch);
@@ -314,21 +314,21 @@ export function parseConditionPredicates(prompt: string): InferredPredicate[] {
     scope = ifMatch[1];
   } else {
     // Only mine the full prompt when it looks like a condition fragment
-    // (operator words or short"field value" style) — not narrative create text.
+    // (operator words or short "field value" style) — not narrative create text.
     if (!looksLikeCondition) return [];
     scope = text
       .replace(/^.*?\b(?:if|when)\b/i, '')
       .replace(/\bthen\b[\s\S]*$/i, '');
   }
   // Drop trailing action clauses so
-  //"Status is Closed, set Priority to High" → condition value is Closed (not the whole phrase)
+  // "Status is Closed, set Priority to High" → condition value is Closed (not the whole phrase)
   scope = scope
     .replace(/[,.]?\s+(?:and\s+)?(?:then\s+)?(?:set|change|update)\s+[A-Za-z][\w\s/-]{0,40}?\s+to\b[\s\S]*$/i, '')
     .replace(/\s+\bthen\b[\s\S]*$/i, '')
     .trim();
   if (!scope) return [];
 
-  // Split AND/OR clauses so"gender male" works without an explicit operator word
+  // Split AND/OR clauses so "gender male" works without an explicit operator word
   const parts = scope.split(/\s+(?:and|or|&)\s+/i).map((p) => p.trim()).filter(Boolean);
   const predicates: InferredPredicate[] = [];
 
@@ -362,7 +362,7 @@ export function parseConditionPredicates(prompt: string): InferredPredicate[] {
       continue;
     }
 
-    // Loose"gender male" — only for if/when scopes or short condition-like prompts
+    // Loose "gender male" — only for if/when scopes or short condition-like prompts
     if (!hasIfWhen && !looksLikeCondition) continue;
     const loose = cleaned.match(/^([A-Za-z][A-Za-z0-9 /_-]{1,40}?)\s+([A-Za-z0-9][A-Za-z0-9 _/-]*)$/i);
     if (loose) {
@@ -394,7 +394,7 @@ export function parseConditionPredicates(prompt: string): InferredPredicate[] {
 
 /**
  * Extract “set Field to Value” / “change Field to Value” from prompts.
- * When form fields are provided, match real labels even without the word"to".
+ * When form fields are provided, match real labels even without the word "to".
  */
 export function parseFieldUpdates(
   prompt: string,
@@ -578,7 +578,7 @@ function applyUpdatesToActionConfig(
   const existingNameUnusable = isUnusableFieldLabel(config.targetFieldName, config.targetFieldId)
     || looksLikeFormNameAsField(config.targetFieldName, formName || config.targetFormName);
 
-  // Prompt wins: always use the field/value from"set Priority to High"
+  // Prompt wins: always use the field/value from "set Priority to High"
   const targetFieldId = promptWins
     ? field.id
     : (isLikelyUuid(config.targetFieldId) ? config.targetFieldId : field.id);
@@ -803,7 +803,7 @@ export function enrichWorkflowNodesFromPrompt(
         triggerFormName: formName,
       });
 
-      // Prompt wins: LLM often labels"Check if Status is Closed" but stores Approved
+      // Prompt wins: LLM often labels "Check if Status is Closed" but stores Approved
       // because Closed is missing from Status options. Always apply parsed predicates.
       if (predicates.length) {
         config = applyPredicatesToConditionConfig(config, predicates, fields, formId);
@@ -824,7 +824,7 @@ export function enrichWorkflowNodesFromPrompt(
 
     if (type === 'action') {
       if (updates.length) {
-        // Prompt wins for"set Priority to High" even when LLM filled form name / wrong value
+        // Prompt wins for "set Priority to High" even when LLM filled form name / wrong value
         config = applyUpdatesToActionConfig(config, updates, fields, formId, formName, true);
       } else if (actionNeedsEnrichment(config)) {
         config = applyUpdatesToActionConfig(config, updates, fields, formId, formName, false);

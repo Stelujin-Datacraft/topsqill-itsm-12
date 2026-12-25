@@ -23,7 +23,7 @@ export function RuleDynamicValueInput({
   onChange, 
   operator, 
   disabled = false,
-  placeholder ="Enter value" 
+  placeholder = "Enter value" 
 }: RuleDynamicValueInputProps) {
   
   // Don't show value input for operators that don't need a value

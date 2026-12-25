@@ -17,8 +17,8 @@ export function MaxDataPointsControl({
   config, 
   onConfigChange, 
   stepNumber,
-  label ="Max Records Visible",
-  description ="Limit the number of data points shown on the chart"
+  label = "Max Records Visible",
+  description = "Limit the number of data points shown on the chart"
 }: MaxDataPointsControlProps) {
   const handleChange = (value: string) => {
     const num = parseInt(value);

@@ -78,7 +78,7 @@ export function TagsField({
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
           onBlur={addTag}
-          placeholder={field.placeholder ||"Type and press Enter to add tags"}
+          placeholder={field.placeholder || "Type and press Enter to add tags"}
           disabled={disabled || !field.isEnabled}
           className={error ? 'border-red-500' : ''}
         />

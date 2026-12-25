@@ -314,9 +314,9 @@ export function CreateRolesTab() {
   const handleSubmit = async () => {
     if (!roleName.trim()) {
       toast({
-        title:"Error",
-        description:"Role name is required",
-        variant:"destructive",
+        title: "Error",
+        description: "Role name is required",
+        variant: "destructive",
       });
       return;
     }
@@ -332,14 +332,14 @@ export function CreateRolesTab() {
       if (editingRole) {
         await updateRole({ ...roleData, roleId: editingRole.id });
         toast({
-          title:"Success",
-          description:"Role updated successfully",
+          title: "Success",
+          description: "Role updated successfully",
         });
       } else {
         await createRole(roleData);
         toast({
-          title:"Success", 
-          description:"Role created successfully",
+          title: "Success", 
+          description: "Role created successfully",
         });
       }
 
@@ -347,9 +347,9 @@ export function CreateRolesTab() {
       handleCancel();
     } catch (error: any) {
       toast({
-        title:"Error",
-        description: error.message ||"Failed to save role",
-        variant:"destructive",
+        title: "Error",
+        description: error.message || "Failed to save role",
+        variant: "destructive",
       });
     }
   };
@@ -389,7 +389,7 @@ export function CreateRolesTab() {
           user_id: userId,
           type: 'role_revoked',
           title: 'Role removed',
-          message: `The role"${roleToDelete.name}" was deleted by an administrator. Access granted solely by this role has been revoked.`,
+          message: `The role "${roleToDelete.name}" was deleted by an administrator. Access granted solely by this role has been revoked.`,
           data: {
             roleId: roleToDelete.id,
             roleName: roleToDelete.name,
@@ -424,20 +424,20 @@ export function CreateRolesTab() {
 
       const summary: any = revokeResult || {};
       toast({
-        title:"Success",
+        title: "Success",
         description:
           affectedUserIds.length > 0
-            ? `Role"${roleToDelete.name}" deleted. ${affectedUserIds.length} user${affectedUserIds.length === 1 ? '' : 's'} affected · ${summary.memberships_revoked ?? 0} project membership${(summary.memberships_revoked ?? 0) === 1 ? '' : 's'} revoked · ${summary.assets_revoked ?? 0} asset grant${(summary.assets_revoked ?? 0) === 1 ? '' : 's'} removed.`
-            : `Role"${roleToDelete.name}" deleted successfully`,
+            ? `Role "${roleToDelete.name}" deleted. ${affectedUserIds.length} user${affectedUserIds.length === 1 ? '' : 's'} affected · ${summary.memberships_revoked ?? 0} project membership${(summary.memberships_revoked ?? 0) === 1 ? '' : 's'} revoked · ${summary.assets_revoked ?? 0} asset grant${(summary.assets_revoked ?? 0) === 1 ? '' : 's'} removed.`
+            : `Role "${roleToDelete.name}" deleted successfully`,
       });
 
       setRoleToDelete(null);
       refetchRoles();
     } catch (error: any) {
       toast({
-        title:"Error",
-        description: error.message ||"Failed to delete role",
-        variant:"destructive",
+        title: "Error",
+        description: error.message || "Failed to delete role",
+        variant: "destructive",
       });
     } finally {
       setDeleting(false);

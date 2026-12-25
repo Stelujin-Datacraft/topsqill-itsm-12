@@ -492,7 +492,7 @@ function findNextNonEnd(mapped: AiWorkflowNodeDef[], fromIndex: number): AiWorkf
 
 /**
  * Fill missing edges per-node after remap.
- * Unlike the old"all-or-nothing" gate, this still connects nodes that have empty
+ * Unlike the old "all-or-nothing" gate, this still connects nodes that have empty
  * connections even when some other nodes already have edges.
  */
 function fillMissingConnections(mapped: AiWorkflowNodeDef[]): void {

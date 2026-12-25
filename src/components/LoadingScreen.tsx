@@ -8,9 +8,9 @@ interface LoadingScreenProps {
 }
 
 export function LoadingScreen({ 
-  message ="Loading...", 
+  message = "Loading...", 
   size = 48, 
-  className ="" 
+  className = "" 
 }: LoadingScreenProps) {
   return (
     <div className={`flex flex-col items-center justify-center w-full min-h-[50vh] space-y-4 ${className}`}>

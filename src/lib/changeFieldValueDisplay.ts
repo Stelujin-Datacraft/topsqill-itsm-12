@@ -6,7 +6,7 @@ export function isLikelyUuid(value: unknown): boolean {
   return typeof value === 'string' && UUID_RE.test(value.trim());
 }
 
-/** True when a stored"name" is missing or just a copy of the field id/UUID. */
+/** True when a stored "name" is missing or just a copy of the field id/UUID. */
 export function isUnusableFieldLabel(label: unknown, fieldId?: unknown): boolean {
   const name = String(label ?? '').trim();
   if (!name) return true;
@@ -17,7 +17,7 @@ export function isUnusableFieldLabel(label: unknown, fieldId?: unknown): boolean
 
 /**
  * Structured field values (SAC `{users,groups}`, multi-select arrays, etc.)
- * must never be coerced with String() — that yields"[object Object]".
+ * must never be coerced with String() — that yields "[object Object]".
  */
 export function isStructuredFieldValue(value: unknown): boolean {
   if (value === null || value === undefined) return false;

@@ -1,9 +1,9 @@
 /**
  * Pure helpers for auth → profile → project loading gates and Nest auth header rules.
- * Keeps ProjectContext from treating a temporarily missing profile as"no projects".
+ * Keeps ProjectContext from treating a temporarily missing profile as "no projects".
  *
  * AuthContext must keep `authLoading` true until loadUserProfile settles so we do not
- * need a separate"profile_pending" phase (that would risk infinite deferral).
+ * need a separate "profile_pending" phase (that would risk infinite deferral).
  */
 
 export type ProfileLoadPhase = 'auth_loading' | 'ready' | 'failed';
@@ -67,7 +67,7 @@ export function buildBearerAuthorization(accessToken: string | null | undefined)
 
 /**
  * Pre-login security lookups (lockout by email) must not use the Nest database client.
- * They run before any session exists and would produce"No authorization header".
+ * They run before any session exists and would produce "No authorization header".
  */
 export function mustUseRawSupabaseForPreAuthProfileLookup(hasSession: boolean): boolean {
   return !hasSession;

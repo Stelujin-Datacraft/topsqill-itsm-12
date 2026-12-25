@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { DashboardWithReports } from '@/types/dashboard';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from"@/components/ui/card";
-import { Button } from"@/components/ui/button";
-import { Badge } from"@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from"@/components/ui/tooltip";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { LayoutDashboard, Calendar, Edit, Trash2, FileText, Copy, Star } from 'lucide-react';
 import { PageEmptyState } from '@/components/shared/PageEmptyState';
 import { PageSearch } from '@/components/shared/PageSearch';
@@ -42,8 +42,8 @@ export function DashboardsList({
   const handleCopyId = (dashboardId: string) => {
     navigator.clipboard.writeText(dashboardId);
     toast({
-      title:"Copied",
-      description:"Dashboard ID copied to clipboard",
+      title: "Copied",
+      description: "Dashboard ID copied to clipboard",
     });
   };
 
@@ -66,24 +66,24 @@ export function DashboardsList({
     
     const reportCount = dashboard.reports?.length || 0;
     const confirmMessage = reportCount > 0 
-      ? `Are you sure you want to delete"${dashboard.name}"? This will also delete ${reportCount} report(s) inside it.`
-      : `Are you sure you want to delete"${dashboard.name}"?`;
+      ? `Are you sure you want to delete "${dashboard.name}"? This will also delete ${reportCount} report(s) inside it.`
+      : `Are you sure you want to delete "${dashboard.name}"?`;
     
     if (window.confirm(confirmMessage)) {
       try {
         setLoading(true);
         await deleteDashboard(dashboard.id);
         toast({
-          title:"Success",
-          description:"Dashboard deleted successfully"
+          title: "Success",
+          description: "Dashboard deleted successfully"
         });
         onDelete(dashboard.id);
       } catch (error) {
         console.error('Error deleting dashboard:', error);
         toast({
-          title:"Error",
-          description:"Failed to delete dashboard",
-          variant:"destructive"
+          title: "Error",
+          description: "Failed to delete dashboard",
+          variant: "destructive"
         });
       } finally {
         setLoading(false);
@@ -143,7 +143,7 @@ export function DashboardsList({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>{editButtonState.disabled ? editButtonState.tooltip :"Edit Dashboard"}</p>
+                  <p>{editButtonState.disabled ? editButtonState.tooltip : "Edit Dashboard"}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -155,7 +155,7 @@ export function DashboardsList({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>{deleteButtonState.disabled ? deleteButtonState.tooltip :"Delete Dashboard"}</p>
+                  <p>{deleteButtonState.disabled ? deleteButtonState.tooltip : "Delete Dashboard"}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>

@@ -1,13 +1,13 @@
-import React from"react";
-import { useQuery } from"@tanstack/react-query";
+import React from "react";
+import { useQuery } from "@tanstack/react-query";
 import { backend as supabase } from '@/services/api';
-import { Label } from"@/components/ui/label";
-import { CheckCircle, Tag, Eye } from"lucide-react";
-import { Badge } from"@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from"@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from"@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from"@/components/ui/table";
-import { Checkbox } from"@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { CheckCircle, Tag, Eye } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const EXCLUDED_TYPES = ['section', 'divider', 'heading', 'paragraph', 'spacer', 'page-break'];
 const RECORD_NAME_ALLOWED_TYPES = ['text', 'number', 'date', 'time', 'datetime', 'short-text', 'long-text', 'email', 'url', 'phone'];
@@ -98,7 +98,7 @@ export function PolicyRecordSelector({
             <Tag className="h-3.5 w-3.5" />
             <Label className="text-xs font-medium">Record Name Field</Label>
           </div>
-          <p className="text-[11px] text-muted-foreground">Select a field whose value will be used as the record title instead of"Record 1, Record 2..."</p>
+          <p className="text-[11px] text-muted-foreground">Select a field whose value will be used as the record title instead of "Record 1, Record 2..."</p>
           <Select value={recordNameFieldId || '__none__'} onValueChange={v => onRecordNameFieldChange(v === '__none__' ? '' : v)}>
             <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Default (Record 1, 2...)" /></SelectTrigger>
             <SelectContent>
@@ -199,7 +199,7 @@ export function PolicyRecordSelector({
                   return (
                     <tr
                       key={record.id}
-                      className={`border-b hover:bg-muted/50 transition-colors ${isSelected ?"bg-primary/5" :""}`}
+                      className={`border-b hover:bg-muted/50 transition-colors ${isSelected ? "bg-primary/5" : ""}`}
                     >
                       <td className="p-2">
                         <Checkbox
@@ -211,9 +211,9 @@ export function PolicyRecordSelector({
                       <td className="p-2 text-xs">{record.submission_ref_id || record.id.slice(0, 8)}</td>
                       {allFields.map((field) => {
                         const value = record.submission_data?.[field.id];
-                        let displayValue ="—";
+                        let displayValue = "—";
                         if (Array.isArray(value)) {
-                          displayValue = value.map((v: any) => v.submission_ref_id || v.id || v).join(",");
+                          displayValue = value.map((v: any) => v.submission_ref_id || v.id || v).join(", ");
                         } else if (value !== null && value !== undefined && value !== '') {
                           displayValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
                         }
@@ -259,9 +259,9 @@ export function PolicyRecordSelector({
                       </TableCell>
                       {selectedFieldIds.map(fid => {
                         const value = record.submission_data?.[fid];
-                        let displayValue ="—";
+                        let displayValue = "—";
                         if (Array.isArray(value)) {
-                          displayValue = value.map((v: any) => v.submission_ref_id || v.id || v).join(",");
+                          displayValue = value.map((v: any) => v.submission_ref_id || v.id || v).join(", ");
                         } else if (value !== null && value !== undefined && value !== '') {
                           displayValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
                         }

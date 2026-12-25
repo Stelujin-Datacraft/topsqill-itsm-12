@@ -221,8 +221,8 @@ function ContributingRecordRow({ rec }: { rec: ContributingRecord }) {
                 {displayFields.map((field, fi) => (
                   <div key={fi} className="flex items-baseline justify-between gap-2 text-xs border-b border-border/30 pb-1">
                     <span className="text-muted-foreground truncate">{field.label}</span>
-                    <span className={cn("font-mono shrink-0 font-medium",
-                      field.isNumeric ?"text-primary" :"text-foreground"
+                    <span className={cn( "font-mono shrink-0 font-medium",
+                      field.isNumeric ? "text-primary" : "text-foreground"
                     )}>
                       {field.value}
                     </span>

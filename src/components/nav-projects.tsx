@@ -1,7 +1,7 @@
-import { LucideIcon } from"lucide-react"
-import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from"@/components/ui/sidebar"
-import { Link, useLocation } from"react-router-dom"
-import { useProject } from"@/contexts/ProjectContext"
+import { LucideIcon } from "lucide-react"
+import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
+import { Link, useLocation } from "react-router-dom"
+import { useProject } from "@/contexts/ProjectContext"
 
 export function NavProjects({
   projects,

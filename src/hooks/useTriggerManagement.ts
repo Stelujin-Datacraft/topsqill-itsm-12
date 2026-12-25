@@ -38,16 +38,16 @@ export function useTriggerManagement() {
       if (error) {
         console.error('❌ Error creating trigger:', error);
         toast({
-          title:"Error",
-          description:"Failed to create workflow trigger.",
-          variant:"destructive",
+          title: "Error",
+          description: "Failed to create workflow trigger.",
+          variant: "destructive",
         });
         return null;
       }
 
       toast({
-        title:"Success!",
-        description:"Workflow trigger created successfully.",
+        title: "Success!",
+        description: "Workflow trigger created successfully.",
       });
 
       return data;
@@ -70,16 +70,16 @@ export function useTriggerManagement() {
       if (error) {
         console.error('❌ Error deleting trigger:', error);
         toast({
-          title:"Error",
-          description:"Failed to delete workflow trigger.",
-          variant:"destructive",
+          title: "Error",
+          description: "Failed to delete workflow trigger.",
+          variant: "destructive",
         });
         return false;
       }
 
       toast({
-        title:"Success!",
-        description:"Workflow trigger deleted successfully.",
+        title: "Success!",
+        description: "Workflow trigger deleted successfully.",
       });
 
       return true;

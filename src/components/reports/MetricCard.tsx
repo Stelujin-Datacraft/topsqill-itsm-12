@@ -103,7 +103,7 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
       return NaN;
     }
 
-    // Currency field: stored as"USD:100" or { code:"USD", amount: 100 }
+    // Currency field: stored as "USD:100" or { code: "USD", amount: 100 }
     if (fieldType === 'currency') {
       if (typeof rawValue === 'string' && rawValue.includes(':')) {
         const parts = rawValue.split(':');
@@ -328,8 +328,8 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
   if (loading) {
     return (
       <div className={variant === 'kpi'
-        ?"flex items-center gap-3 rounded-2xl border border-border/60 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[88px]"
-        :"flex items-center justify-center h-32 bg-white rounded-lg border border-slate-200"}>
+        ? "flex items-center gap-3 rounded-2xl border border-border/60 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[88px]"
+        : "flex items-center justify-center h-32 bg-white rounded-lg border border-slate-200"}>
         <div className="text-slate-500 text-sm">Loading…</div>
       </div>
     );

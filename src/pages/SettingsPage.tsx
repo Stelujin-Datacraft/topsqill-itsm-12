@@ -27,7 +27,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from"@/components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu";
 
 interface Stats {
   totalConfigs: number;

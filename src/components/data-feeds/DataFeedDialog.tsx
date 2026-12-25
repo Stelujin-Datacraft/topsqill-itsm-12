@@ -1761,7 +1761,7 @@ export function DataFeedDialog({
                   {formData.matching_rules.length === 0 && (
                     <div className="p-6 border-2 border-dashed rounded-lg text-center">
                       <p className="text-sm text-muted-foreground">
-                        No matching rules defined. Click"Add Rule" to specify how source and target records should be matched.
+                        No matching rules defined. Click "Add Rule" to specify how source and target records should be matched.
                       </p>
                     </div>
                   )}

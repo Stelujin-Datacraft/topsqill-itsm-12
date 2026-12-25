@@ -153,8 +153,8 @@ function mapOptions(
 
 /**
  * Resolve a page from natural-language cues:
- * - page name:"Profile","on Profile page"
- * - ordinal/index:"2nd page","page 2","second page"
+ * - page name: "Profile", "on Profile page"
+ * - ordinal/index: "2nd page", "page 2", "second page"
  */
 export function resolveTargetPage(
   pages: FormPageInfo[],
@@ -411,7 +411,7 @@ export async function updateFormFromAiGeneration(
         .eq('id', existing.id)
         .eq('form_id', formId);
       if (deleteError) {
-        throw new Error(deleteError.message || `Failed to remove field"${existing.label}"`);
+        throw new Error(deleteError.message || `Failed to remove field "${existing.label}"`);
       }
       removeFieldFromPages(pages, existing.id);
       existingLabels.delete(labelKey(existing.label));
@@ -477,7 +477,7 @@ export async function updateFormFromAiGeneration(
             .eq('id', existing.id)
             .eq('form_id', formId);
           if (updateError) {
-            throw new Error(updateError.message || `Failed to update field"${existing.label}"`);
+            throw new Error(updateError.message || `Failed to update field "${existing.label}"`);
           }
           updatedFieldCount += 1;
         } else {
@@ -530,7 +530,7 @@ export async function updateFormFromAiGeneration(
             .from('form_fields')
             .update(updates)
             .eq('id', existingSame.id);
-          if (updateError) throw new Error(updateError.message || `Failed to update field"${addLabel}"`);
+          if (updateError) throw new Error(updateError.message || `Failed to update field "${addLabel}"`);
           updatedFieldCount += 1;
         } else {
           skippedCount += 1;
@@ -578,7 +578,7 @@ export async function updateFormFromAiGeneration(
       .single();
 
     if (fieldError || !newFieldRow) {
-      throw new Error(fieldError?.message || `Failed to add field"${addLabel}"`);
+      throw new Error(fieldError?.message || `Failed to add field "${addLabel}"`);
     }
 
     targetPage.fields.push(newFieldRow.id);

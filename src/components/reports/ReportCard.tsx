@@ -1,9 +1,9 @@
 import React, { memo } from 'react';
 import { Report } from '@/types/reports';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from"@/components/ui/card";
-import { Button } from"@/components/ui/button";
-import { Badge } from"@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from"@/components/ui/tooltip";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Calendar, Edit, Trash2, Copy } from 'lucide-react';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 import { OpenLink } from '@/components/shared/OpenLink';
@@ -69,7 +69,7 @@ export const ReportCard = memo(function ReportCard({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>{editButtonState.disabled ? editButtonState.tooltip :"Edit Report"}</p>
+                  <p>{editButtonState.disabled ? editButtonState.tooltip : "Edit Report"}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -87,7 +87,7 @@ export const ReportCard = memo(function ReportCard({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>{deleteButtonState.disabled ? deleteButtonState.tooltip :"Delete Report"}</p>
+                  <p>{deleteButtonState.disabled ? deleteButtonState.tooltip : "Delete Report"}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>

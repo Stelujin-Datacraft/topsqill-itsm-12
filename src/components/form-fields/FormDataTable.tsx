@@ -275,7 +275,7 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
                 {displayColumns.map(fieldId => (
                   <TableHead 
                     key={fieldId}
-                    className={config.enableSorting ?"cursor-pointer hover:bg-gray-50" :""}
+                    className={config.enableSorting ? "cursor-pointer hover:bg-gray-50" : ""}
                     onClick={() => handleSort(fieldId)}
                   >
                     <div className="flex items-center gap-2">

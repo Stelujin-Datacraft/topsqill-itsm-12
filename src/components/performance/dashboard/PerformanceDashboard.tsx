@@ -212,7 +212,7 @@ export function PerformanceDashboard({ perfProjectId, alerts, predictions, thres
 
   const runAIAnalysis = async (submissionId: string) => {
     if (!submissionId || !projectId || !perfProjectId) return;
-    // For"all records", send a special flag to the edge function
+    // For "all records", send a special flag to the edge function
     const isAll = submissionId === '__all__';
     analysisRanForRef.current = submissionId;
     setAiRunning(true);

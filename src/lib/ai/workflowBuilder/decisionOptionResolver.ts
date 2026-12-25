@@ -194,7 +194,7 @@ export function missingDecisionOptionLabels(
 
 /**
  * Infer approved/rejected/pending ONLY when the text is actually a decision synonym.
- * Arbitrary lifecycle values like"Closed" or"High" must return null — never default to approved.
+ * Arbitrary lifecycle values like "Closed" or "High" must return null — never default to approved.
  */
 export function inferDecisionKindFromText(raw: string): DecisionKind | null {
   const key = norm(raw);
@@ -215,16 +215,16 @@ export function inferDecisionKindFromText(raw: string): DecisionKind | null {
   return null;
 }
 
-/** Strip trailing"set/change Field to …" clauses wrongly glued onto condition values. */
+/** Strip trailing "set/change Field to …" clauses wrongly glued onto condition values. */
 export function sanitizeConditionValueHint(raw: string): string {
   return String(raw || '')
     .replace(/["'`]/g, '')
-    //"Closed, set Priority to High" /"Closed Set Priority To High"
+    // "Closed, set Priority to High" / "Closed Set Priority To High"
     .replace(/[,.]?\s+(?:and\s+)?(?:then\s+)?(?:set|change|update)\s+[A-Za-z][\w\s/-]{0,40}?\s+to\b[\s\S]*$/i, '')
-    //"Closed, set Priority High" (missing"to")
+    // "Closed, set Priority High" (missing "to")
     .replace(/[,.]?\s+(?:and\s+)?(?:then\s+)?(?:set|change|update)\s+[A-Za-z][\w\s/-]{0,60}$/i, '')
     .replace(/\s+\bthen\b[\s\S]*$/i, '')
-    // Leading"if/when" leftovers:"If Closed"
+    // Leading "if/when" leftovers: "If Closed"
     .replace(/^(?:if|when)\s+/i, '')
     .trim();
 }
@@ -241,14 +241,14 @@ export function isPollutedOptionLabel(raw: string): boolean {
 
 /**
  * Resolve requested text to an existing option.value.
- * Always sanitize first so"Closed, Set Priority To High" → prefer existing"Closed".
+ * Always sanitize first so "Closed, Set Priority To High" → prefer existing "Closed".
  * Never lock onto a polluted option when a clean match exists.
  */
 export function resolvePreferredOptionValue(
   field: { type?: string; options?: DecisionFieldOption[] } | undefined,
   requested: unknown,
 ): string {
-  // Structured values (SAC objects, arrays) must not become"[object Object]"
+  // Structured values (SAC objects, arrays) must not become "[object Object]"
   if (requested !== null && typeof requested === 'object') return '';
   const sanitized = sanitizeConditionValueHint(String(requested ?? ''));
   if (!sanitized) return '';
@@ -301,7 +301,7 @@ export function fieldHasPreferredOption(
   const keyC = compact(sanitized);
   return options.some((o) => {
     if (isPollutedOptionLabel(String(o.label || '')) || isPollutedOptionLabel(String(o.value || ''))) {
-      // Polluted options do not count as satisfying a clean request like"Closed"
+      // Polluted options do not count as satisfying a clean request like "Closed"
       return false;
     }
     return norm(o.value) === key

@@ -84,7 +84,7 @@ export class UserRoleAssignmentService {
 
       const title = `New Role Assignment`;
       const message = customMessage || 
-        `${assignerName} has assigned you the role"${roleName}".`;
+        `${assignerName} has assigned you the role "${roleName}".`;
 
       // Create notification
       await supabase

@@ -64,15 +64,15 @@ export function SavedFiltersManager({
     <>
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
-          <Button variant={compact ?"ghost" :"outline"} size="sm" className={compact ?"h-7 px-2" : undefined}>
+          <Button variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "h-7 px-2" : undefined}>
             <BookmarkPlus className={`${compact ?'h-3.5 w-3.5 mr-1' :'icon-md mr-2'}`} />
             {compact ? 'Saved' : 'Saved Filters'}
             {savedFilters.length > 0 && (
-              <Badge variant="secondary" className={compact ?"ml-1 h-4 px-1 text-[10px]" :"ml-2"}>
+              <Badge variant="secondary" className={compact ? "ml-1 h-4 px-1 text-[10px]" : "ml-2"}>
                 {savedFilters.length}
               </Badge>
             )}
-            <ChevronDown className={compact ?"h-3 w-3 ml-1" :"icon-md ml-2"} />
+            <ChevronDown className={compact ? "h-3 w-3 ml-1" : "icon-md ml-2"} />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-96 p-0" align="end">
@@ -155,7 +155,7 @@ export function SavedFiltersManager({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Saved Filter</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete the filter"{filterToDelete?.name}"? This action cannot be undone.
+              Are you sure you want to delete the filter "{filterToDelete?.name}"? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

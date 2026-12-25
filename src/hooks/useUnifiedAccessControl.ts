@@ -369,20 +369,20 @@ export function useUnifiedAccessControl(projectId?: string, userId?: string) {
     }
 
     // ---- Top-level project permissions are DEPRECATED ----
-    // Standalone"create" buttons follow simple rules:
+    // Standalone "create" buttons follow simple rules:
     //   - forms / workflows / policies / projects → admin only (already returned above)
     //   - reports / dashboards → any project member can create
     // Per-resource (resourceId) checks fall back to role-based permissions for
     // update/delete, while read defaults to true and is filtered via
     // getVisibleResources or per-asset access matrices.
     if (action === 'create' && !resourceId) {
-      // Global"Create" toggle for universal modules (dashboards, reports,
+      // Global "Create" toggle for universal modules (dashboards, reports,
       // and Knowledge Base — both folders and docs use the 'policies' type)
       // is stored as a role_permission with resource_id = 'all'.
       if (entityType === 'reports' || entityType === 'dashboards' || entityType === 'policies') {
         const globalCreate = state.rolePermissions[entityType]?.['all']?.can_create;
         if (globalCreate) return true;
-        // The role UI exposes a single"Create Dashboards & Reports" toggle stored
+        // The role UI exposes a single "Create Dashboards & Reports" toggle stored
         // under dashboards:all:create. Treat it as enabling report creation too.
         if (entityType === 'reports' && state.rolePermissions.dashboards?.['all']?.can_create) {
           return true;
@@ -408,10 +408,10 @@ export function useUnifiedAccessControl(projectId?: string, userId?: string) {
       if (resourceId) {
         const itemPerms = state.rolePermissions[entityType][resourceId];
         if (itemPerms?.can_read || itemPerms?.can_update || itemPerms?.can_delete) return true;
-        // Global"all" read grant covers every item of this entity type
+        // Global "all" read grant covers every item of this entity type
         const allPerms = state.rolePermissions[entityType]?.['all'];
         if (allPerms?.can_read || allPerms?.can_update || allPerms?.can_delete) return true;
-        // Cross-module: KB"Create Dashboards & Reports" does not imply read.
+        // Cross-module: KB "Create Dashboards & Reports" does not imply read.
         // But an explicit dashboards:all:read should grant report read too.
         if (entityType === 'reports' && state.rolePermissions.dashboards?.['all']?.can_read) return true;
         // Project-level read cascades ONLY to forms. Reports, dashboards,
@@ -478,7 +478,7 @@ export function useUnifiedAccessControl(projectId?: string, userId?: string) {
     }
 
     // Workflows / reports / dashboards / policies: any user with role
-    // assignments only sees resources explicitly granted (item, global"all",
+    // assignments only sees resources explicitly granted (item, global "all",
     // or project-scoped). Users without any role assignments retain legacy
     // org/project-wide visibility.
     return allResources.filter(resource => {

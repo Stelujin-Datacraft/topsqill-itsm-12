@@ -81,7 +81,7 @@ function MultiSelect({
                   const checked = selected.includes(o.value);
                   return (
                     <CommandItem key={o.value} value={`${o.label} ${o.sub ?? ''}`} onSelect={() => toggle(o.value)}>
-                      <div className={cn("mr-2 h-4 w-4 border rounded flex items-center justify-center", checked ?"bg-primary border-primary" :"border-input")}>
+                      <div className={cn("mr-2 h-4 w-4 border rounded flex items-center justify-center", checked ? "bg-primary border-primary" : "border-input")}>
                         {checked && <Check className="icon-xs -foreground" />}
                       </div>
                       <div className="flex flex-col">
@@ -407,7 +407,7 @@ export default function RecordDelegations() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Permanently delete this delegation record? This removes it from history and cannot be undone. Use"End" instead if you just want to revoke access.')) return;
+    if (!confirm('Permanently delete this delegation record? This removes it from history and cannot be undone. Use "End" instead if you just want to revoke access.')) return;
     const { error } = await supabase.from('record_delegations').delete().eq('id', id);
     if (error) return toast({ title: 'Failed to delete', description: error.message, variant: 'destructive' });
     toast({ title: 'Delegation deleted' });
@@ -557,7 +557,7 @@ export default function RecordDelegations() {
           </div>
           <p className="text-sm text-muted-foreground">
             While a delegation is active, the delegate can view and act on records you own within the chosen scope.
-            All actions are logged with an"on behalf of" attribution. End the delegation any time.
+            All actions are logged with an "on behalf of" attribution. End the delegation any time.
           </p>
         </PagePanel>
 
@@ -767,8 +767,8 @@ export default function RecordDelegations() {
             {(scope === 'form' || scope === 'project') && delegateIds.length > 0 && !grantDelegatorAccess && (
               <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground">
                 <AlertTriangle className="icon-md shrink-0 mt-0.5" />
-                <p>"Grant my access" is OFF — delegates will only see your records on a {scope === 'form' ? 'form' : 'project'} they already have access to.
-                  If the delegate isn't a member, share the {scope === 'form' ? 'form/project' : 'project'} with them first or turn on"Grant my access" below.
+                <p> "Grant my access" is OFF — delegates will only see your records on a {scope === 'form' ? 'form' : 'project'} they already have access to.
+                  If the delegate isn't a member, share the {scope === 'form' ? 'form/project' : 'project'} with them first or turn on "Grant my access" below.
                 </p>
               </div>
             )}

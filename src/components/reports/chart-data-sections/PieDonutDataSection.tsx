@@ -267,9 +267,9 @@ export function PieDonutDataSection({ config, formFields, onConfigChange, chartT
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {selectedDimension && selectedMetric
-                  ? `${chartLabel} chart showing ${metricAggregation} of"${getFieldLabel(selectedMetric)}" for each"${getFieldLabel(selectedDimension)}"`
+                  ? `${chartLabel} chart showing ${metricAggregation} of "${getFieldLabel(selectedMetric)}" for each "${getFieldLabel(selectedDimension)}"`
                   : selectedDimension
-                    ? `${chartLabel} chart showing count of records for each"${getFieldLabel(selectedDimension)}"`
+                    ? `${chartLabel} chart showing count of records for each "${getFieldLabel(selectedDimension)}"`
                     : `Select a category field to create your ${chartLabel.toLowerCase()} chart`
                 }
               </p>

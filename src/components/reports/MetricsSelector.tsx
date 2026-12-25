@@ -39,8 +39,8 @@ export function MetricsSelector({
   groupByField,
   onGroupByFieldChange,
   maxMetrics = 5,
-  label ="Metrics",
-  description ="Select numeric fields to measure and analyze"
+  label = "Metrics",
+  description = "Select numeric fields to measure and analyze"
 }: MetricsSelectorProps) {
   const metricCompatibleFields = getMetricCompatibleFields(formFields);
   const allFields = formFields; // For groupBy, we can use any field

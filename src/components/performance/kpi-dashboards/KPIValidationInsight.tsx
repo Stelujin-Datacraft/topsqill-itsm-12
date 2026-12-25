@@ -353,7 +353,7 @@ export function KPIValidationInsight({ kpiLabel, breakdown, context, onClose }: 
             if (status.includes('delay') || status.includes('overdue') || status.includes('behind')) {
               rootCauses.push({
                 child: getChildName(child, childLevel),
-                reason: `Status is"${asText(cd[childLevel === 'wbs' ? FIELDS.wbsStatus : FIELDS.activityStatus])}" — contributing to schedule deviation`,
+                reason: `Status is "${asText(cd[childLevel === 'wbs' ? FIELDS.wbsStatus : FIELDS.activityStatus])}" — contributing to schedule deviation`,
                 severity: 'high',
               });
             }

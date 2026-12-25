@@ -189,7 +189,7 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Security Template</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete"{templateToDelete?.name}"?
+              Are you sure you want to delete "{templateToDelete?.name}"?
               Users assigned to this template will fall back to organization defaults.
             </AlertDialogDescription>
           </AlertDialogHeader>

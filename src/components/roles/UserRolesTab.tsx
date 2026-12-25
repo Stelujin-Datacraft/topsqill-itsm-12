@@ -122,15 +122,15 @@ export function UserRolesTab() {
     try {
       await assignRole(userId, roleId);
       toast({
-        title:"Success",
-        description:"Role assigned successfully",
+        title: "Success",
+        description: "Role assigned successfully",
       });
     } catch (error: any) {
       console.error('Assign role error:', error);
       toast({
-        title:"Error",
-        description: error?.message ||"Failed to assign role",
-        variant:"destructive",
+        title: "Error",
+        description: error?.message || "Failed to assign role",
+        variant: "destructive",
       });
     }
   };
@@ -138,12 +138,12 @@ export function UserRolesTab() {
   const handleRemoveOneRole = async (userId: string, roleId: string) => {
     try {
       await removeOneRole(userId, roleId);
-      toast({ title:"Success", description:"Role removed successfully" });
+      toast({ title: "Success", description: "Role removed successfully" });
     } catch (error: any) {
       toast({
-        title:"Error",
-        description: error?.message ||"Failed to remove role",
-        variant:"destructive",
+        title: "Error",
+        description: error?.message || "Failed to remove role",
+        variant: "destructive",
       });
     }
   };
@@ -151,9 +151,9 @@ export function UserRolesTab() {
   const handleBulkAssign = async () => {
     if (selectedUsers.length === 0 || !selectedRole) {
       toast({
-        title:"Error",
-        description:"Please select users and a role",
-        variant:"destructive",
+        title: "Error",
+        description: "Please select users and a role",
+        variant: "destructive",
       });
       return;
     }
@@ -161,7 +161,7 @@ export function UserRolesTab() {
     try {
       await bulkAssignRole(selectedUsers, selectedRole);
       toast({
-        title:"Success",
+        title: "Success",
         description: `Role assigned to ${selectedUsers.length} users`,
       });
       setSelectedUsers([]);
@@ -170,9 +170,9 @@ export function UserRolesTab() {
     } catch (error: any) {
       console.error('Bulk assign error:', error);
       toast({
-        title:"Error",
-        description: error?.message ||"Failed to assign roles",
-        variant:"destructive",
+        title: "Error",
+        description: error?.message || "Failed to assign roles",
+        variant: "destructive",
       });
     }
   };
@@ -227,7 +227,7 @@ export function UserRolesTab() {
         </div>
         <Button 
           onClick={() => setShowBulkAssign(!showBulkAssign)}
-          variant={showBulkAssign ?"secondary" :"default"}
+          variant={showBulkAssign ? "secondary" : "default"}
         >
           <UserPlus className="h-4 w-4 mr-2" />
           {showBulkAssign ? 'Cancel Bulk Assign' : 'Bulk Assign Roles'}

@@ -103,8 +103,8 @@ export function AIChatbot() {
     <>
       {conditionResolutionDialogs}
     <div
-      className={cn("fixed bottom-6 right-6 bg-background border rounded-lg shadow-xl z-50 flex flex-col transition-all duration-200",
-        isMinimized ?"w-72 h-14" :"w-[420px] h-[550px]"
+      className={cn( "fixed bottom-6 right-6 bg-background border rounded-lg shadow-xl z-50 flex flex-col transition-all duration-200",
+        isMinimized ? "w-72 h-14" : "w-[420px] h-[550px]"
       )}
     >
       {/* Header */}
@@ -127,13 +127,13 @@ export function AIChatbot() {
             <Maximize className="h-4 w-4" />
           </Button>
           <Button
-            variant={copilotEnabled ?"default" :"ghost"}
+            variant={copilotEnabled ? "default" : "ghost"}
             size="icon"
             className="h-7 w-7"
             onClick={() => setCopilotEnabled(!copilotEnabled)}
-            title={copilotEnabled ?"Disable action execution" :"Enable action execution"}
+            title={copilotEnabled ? "Disable action execution" : "Enable action execution"}
           >
-            <Zap className={cn("h-4 w-4", copilotEnabled &&"text-primary-foreground")} />
+            <Zap className={cn("h-4 w-4", copilotEnabled && "text-primary-foreground")} />
           </Button>
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setIsMinimized(!isMinimized)}>
             {isMinimized ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
@@ -152,11 +152,11 @@ export function AIChatbot() {
               {messages.map((message) => (
                 <div
                   key={message.id}
-                  className={cn("flex", message.role === 'user' ?"justify-end" :"justify-start")}
+                  className={cn("flex", message.role === 'user' ? "justify-end" : "justify-start")}
                 >
                   <div
-                    className={cn("max-w-[85%] rounded-lg px-3 py-2 text-sm",
-                      message.role === 'user' ?"bg-primary text-primary-foreground" :"bg-muted"
+                    className={cn( "max-w-[85%] rounded-lg px-3 py-2 text-sm",
+                      message.role === 'user' ? "bg-primary text-primary-foreground" : "bg-muted"
                     )}
                   >
                     {message.role === 'assistant' ? (

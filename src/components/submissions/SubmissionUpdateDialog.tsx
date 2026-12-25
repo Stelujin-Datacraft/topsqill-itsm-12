@@ -91,7 +91,7 @@
 //     const hasSubmissionId = 'Submission ID' in firstRow || 'submission_id' in firstRow || 'submissionId' in firstRow;
 
 //     if (!hasSubmissionId) {
-//       setError('File must contain a"Submission ID" column');
+//       setError('File must contain a "Submission ID" column');
 //       return;
 //     }
 
@@ -182,7 +182,7 @@
 //             if (field) {
 //               // Handle cross-reference fields
 //               if (field.field_type === 'cross_reference') {
-//                 console.log(`Processing cross-reference field"${label}":`, value);
+//                 console.log(`Processing cross-reference field "${label}":`, value);
 //                 console.log(`Raw value type:`, typeof value);
                 
 //                 // Parse the value - could be JSON array string or comma-separated
@@ -195,7 +195,7 @@
 //                   // Check if it looks like a JSON array: starts with [ and ends with ]
 //                   if (trimmedValue.startsWith('[') && trimmedValue.endsWith(']')) {
 //                     try {
-//                       // Try parsing as JSON array:"[TF1251024002, TF1251024001]"
+//                       // Try parsing as JSON array: "[TF1251024002, TF1251024001]"
 //                       const parsed = JSON.parse(trimmedValue);
 //                       if (Array.isArray(parsed)) {
 //                         submissionRefIds = parsed.map(v => String(v).trim()).filter(Boolean);
@@ -207,7 +207,7 @@
 //                       submissionRefIds = withoutBrackets.split(',').map(id => id.trim()).filter(Boolean);
 //                     }
 //                   } else {
-//                     // Treat as comma-separated:"TF1251024002, TF1251024001" or"TF1251024002,TF1251024001"
+//                     // Treat as comma-separated: "TF1251024002, TF1251024001" or "TF1251024002,TF1251024001"
 //                     submissionRefIds = trimmedValue.split(',').map(id => id.trim()).filter(Boolean);
 //                   }
 //                 } else if (Array.isArray(value)) {
@@ -297,7 +297,7 @@
 //                   // Merge existing and new cross-references
 //                   newData[field.id] = [...existingCrossRefs, ...newCrossRefs];
                   
-//                   console.log(`Final merged cross-reference array for"${label}":`, JSON.stringify(newData[field.id], null, 2));
+//                   console.log(`Final merged cross-reference array for "${label}":`, JSON.stringify(newData[field.id], null, 2));
 //                   console.log(`Total count: ${newData[field.id].length} (${existingCrossRefs.length} existing + ${newCrossRefs.length} new)`);
 //                 } else {
 //                   console.warn(`No valid submission_ref_ids found for cross-reference field: ${label}`);
@@ -305,10 +305,10 @@
 //               } else {
 //                 // Handle non-cross-reference fields normally
 //                 newData[field.id] = value;
-//                 console.log(`Mapped"${label}" ->"${field.id}" ="${value}"`);
+//                 console.log(`Mapped "${label}" -> "${field.id}" = "${value}"`);
 //               }
 //             } else {
-//               console.warn(`No field found for label:"${label}"`);
+//               console.warn(`No field found for label: "${label}"`);
 //             }
 //           }
 
@@ -383,7 +383,7 @@
 //         <DialogHeader>
 //           <DialogTitle>Update Form Submissions</DialogTitle>
 //           <DialogDescription>
-//             Upload a CSV or Excel file with submission data to update. The file must include a"Submission ID" column to identify records.
+//             Upload a CSV or Excel file with submission data to update. The file must include a "Submission ID" column to identify records.
 //           </DialogDescription>
 //         </DialogHeader>
 
@@ -521,7 +521,7 @@ export function SubmissionUpdateDialog({
 
     const ext = selectedFile.name.split(".").pop()?.toLowerCase();
 
-    if (ext ==="csv") {
+    if (ext === "csv") {
       Papa.parse(selectedFile, {
         header: false,
         complete: (results) => {
@@ -534,12 +534,12 @@ export function SubmissionUpdateDialog({
         error: (err) => setError(`Error parsing CSV: ${err.message}`),
         skipEmptyLines: true,
       });
-    } else if (ext ==="xlsx" || ext ==="xls") {
+    } else if (ext === "xlsx" || ext === "xls") {
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const data = new Uint8Array(e.target?.result as ArrayBuffer);
-          const workbook = XLSX.read(data, { type:"array" });
+          const workbook = XLSX.read(data, { type: "array" });
           const sheet = workbook.Sheets[workbook.SheetNames[0]];
           const json = XLSX.utils.sheet_to_json(sheet, { header: 1 });
           const headers = json[0] as string[];
@@ -602,9 +602,9 @@ export function SubmissionUpdateDialog({
 
       if (mappableFields.length === 0) {
         toast({
-          title:"No Fields to Map",
-          description:"This form has no fields that can be mapped with CSV data.",
-          variant:"destructive",
+          title: "No Fields to Map",
+          description: "This form has no fields that can be mapped with CSV data.",
+          variant: "destructive",
         });
         return;
       }
@@ -661,9 +661,9 @@ export function SubmissionUpdateDialog({
 
     if (mappedRequiredFields.length !== requiredMappableFields.length) {
       toast({
-        title:"Missing Required Fields",
-        description:"All required fields must be mapped to CSV columns.",
-        variant:"destructive",
+        title: "Missing Required Fields",
+        description: "All required fields must be mapped to CSV columns.",
+        variant: "destructive",
       });
       return;
     }
@@ -671,9 +671,9 @@ export function SubmissionUpdateDialog({
     const mappedFieldsWithErrors = mappings.filter(m => m.csvColumn && !m.isValid);
     if (mappedFieldsWithErrors.length > 0) {
       toast({
-        title:"Invalid Mappings",
-        description:"Please fix all mapping errors before updating.",
-        variant:"destructive",
+        title: "Invalid Mappings",
+        description: "Please fix all mapping errors before updating.",
+        variant: "destructive",
       });
       return;
     }
@@ -686,11 +686,11 @@ export function SubmissionUpdateDialog({
       
       // Find Submission ID column
       const submissionIdColumn = csvData.headers.find(h => 
-        h ==="Submission ID" || h ==="submission_id" || h ==="submissionId"
+        h === "Submission ID" || h === "submission_id" || h === "submissionId"
       );
 
       if (!submissionIdColumn) {
-        setError('File must contain a"Submission ID" column');
+        setError('File must contain a "Submission ID" column');
         return;
       }
 
@@ -706,7 +706,7 @@ export function SubmissionUpdateDialog({
           continue;
         }
 
-        if (typeof submissionId ==="string" && submissionId.startsWith("#")) {
+        if (typeof submissionId === "string" && submissionId.startsWith("#")) {
           submissionId = submissionId.substring(1);
         }
 
@@ -723,7 +723,7 @@ export function SubmissionUpdateDialog({
         }
 
         const currentData =
-          typeof existing.submission_data ==="object" &&
+          typeof existing.submission_data === "object" &&
           existing.submission_data !== null
             ? existing.submission_data
             : {};
@@ -741,12 +741,12 @@ export function SubmissionUpdateDialog({
           const field = formFields.find(f => f.id === mapping.formField);
           if (!field) continue;
 
-          if (field.field_type ==="cross-reference") {
+          if (field.field_type === "cross-reference") {
             console.log(`🧩 Processing cross-reference field: ${field.label}`);
             console.log("Raw value:", value);
 
             const isEmptyValue =
-              value ==="" ||
+              value === "" ||
               value === null ||
               value === undefined ||
               value === 'N/A' ||
@@ -759,16 +759,16 @@ export function SubmissionUpdateDialog({
             }
 
             let refIds: string[] = [];
-            if (typeof value ==="string") {
+            if (typeof value === "string") {
               refIds = value
-                .replace(/[\[\]#\s]/g,"")
+                .replace(/[\[\]#\s]/g, "")
                 .split(",")
                 .map((v) => v.trim())
                 .filter(Boolean);
             } else if (Array.isArray(value)) {
-              refIds = value.map((v) => String(v).replace(/^#/,"").trim());
+              refIds = value.map((v) => String(v).replace(/^#/, "").trim());
             } else if (value) {
-              refIds = [String(value).replace(/^#/,"").trim()];
+              refIds = [String(value).replace(/^#/, "").trim()];
             }
 
             console.log(`Normalized refIds for ${field.label}:`, refIds);
@@ -782,7 +782,7 @@ export function SubmissionUpdateDialog({
             let customConfig: any = {};
             try {
               customConfig =
-                typeof field.custom_config ==="string"
+                typeof field.custom_config === "string"
                   ? JSON.parse(field.custom_config)
                   : field.custom_config || {};
             } catch (e) {
@@ -840,7 +840,7 @@ export function SubmissionUpdateDialog({
 
         for (const [key, value] of Object.entries(newData)) {
           const field = formFields.find((f) => f.id === key);
-          if (field?.field_type ==="cross-reference") {
+          if (field?.field_type === "cross-reference") {
             if (value === null || (Array.isArray(value) && value.length === 0)) {
               console.log(`🗑️ Removing cross-reference field from database: ${key}`);
               delete mergedData[key];
@@ -863,7 +863,7 @@ export function SubmissionUpdateDialog({
       }
 
       toast({
-        title:"Update Complete",
+        title: "Update Complete",
         description: `${success} updated, ${failed} failed.`,
       });
 
@@ -926,7 +926,7 @@ export function SubmissionUpdateDialog({
                         disabled={isProcessing}
                       />
                       <p className="text-sm text-muted-foreground mt-2">
-                        File must include a"Submission ID" column to identify records.
+                        File must include a "Submission ID" column to identify records.
                       </p>
                     </div>
 

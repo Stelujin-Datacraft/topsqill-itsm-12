@@ -89,8 +89,8 @@ export const QueryResultsTabs: React.FC<QueryResultsTabsProps> = ({
     const textValue = value !== null && value !== undefined ? String(value) : '';
     navigator.clipboard.writeText(textValue);
     toast({
-      title:"Copied to clipboard",
-      description:"Cell content copied successfully",
+      title: "Copied to clipboard",
+      description: "Cell content copied successfully",
     });
   };
 

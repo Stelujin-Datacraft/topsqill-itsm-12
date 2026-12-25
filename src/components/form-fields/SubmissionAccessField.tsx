@@ -261,7 +261,7 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
               ? `${selectedUsers.length + selectedGroups.length} item(s) selected`
               : selectedUsers.length > 0 ? selectedUsers[0].name : selectedGroups[0]?.name
           ) : (
-            field.placeholder ||"Select users or groups..."
+            field.placeholder || "Select users or groups..."
           )}
           {open ? (
             <ChevronUp className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -306,7 +306,7 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
                           onClick={() => handleUserSelect(user.id)}
                           className="w-full flex items-center gap-2 p-2 text-left hover:bg-blue-50 rounded-sm transition-colors"
                         >
-                          <Check className={cn("h-4 w-4 shrink-0 text-blue-600", selectedUserIds.includes(user.id) ?"opacity-100" :"opacity-0")} />
+                          <Check className={cn("h-4 w-4 shrink-0 text-blue-600", selectedUserIds.includes(user.id) ? "opacity-100" : "opacity-0")} />
                           <Users className="h-4 w-4 shrink-0" />
                           <div className="flex-1 min-w-0">
                             <div className="font-medium truncate">{user.name}</div>
@@ -330,7 +330,7 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
                           onClick={() => handleGroupSelect(group.id)}
                           className="w-full flex items-center gap-2 p-2 text-left hover:bg-green-50 rounded-sm transition-colors"
                         >
-                          <Check className={cn("h-4 w-4 shrink-0 text-green-600", selectedGroupIds.includes(group.id) ?"opacity-100" :"opacity-0")} />
+                          <Check className={cn("h-4 w-4 shrink-0 text-green-600", selectedGroupIds.includes(group.id) ? "opacity-100" : "opacity-0")} />
                           <UserCheck className="h-4 w-4 shrink-0" />
                           <div className="flex-1 min-w-0">
                             <div className="font-medium truncate">{group.name}</div>

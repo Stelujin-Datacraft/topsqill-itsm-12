@@ -187,9 +187,9 @@ export function CreateRoleDialog({ children, onRoleCreated, isOpen, onOpenChange
     
     if (!roleName.trim()) {
       toast({
-        title:"Error",
-        description:"Role name is required",
-        variant:"destructive",
+        title: "Error",
+        description: "Role name is required",
+        variant: "destructive",
       });
       return;
     }
@@ -255,8 +255,8 @@ export function CreateRoleDialog({ children, onRoleCreated, isOpen, onOpenChange
         });
         
         toast({
-          title:"Success",
-          description:"Role updated successfully",
+          title: "Success",
+          description: "Role updated successfully",
         });
       } else {
         // Create new role
@@ -268,8 +268,8 @@ export function CreateRoleDialog({ children, onRoleCreated, isOpen, onOpenChange
         });
         
         toast({
-          title:"Success",
-          description:"Role created successfully",
+          title: "Success",
+          description: "Role created successfully",
         });
       }
 
@@ -290,15 +290,15 @@ export function CreateRoleDialog({ children, onRoleCreated, isOpen, onOpenChange
       console.error('Error saving role:', error);
       
       // Provide more detailed error message
-      let errorMessage = editingRole ?"Failed to update role" :"Failed to create role";
+      let errorMessage = editingRole ? "Failed to update role" : "Failed to create role";
       if (error instanceof Error) {
         errorMessage += `: ${error.message}`;
       }
       
       toast({
-        title:"Error",
+        title: "Error",
         description: errorMessage,
-        variant:"destructive",
+        variant: "destructive",
       });
     }
   };

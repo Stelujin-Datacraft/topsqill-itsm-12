@@ -248,11 +248,11 @@ export interface WorkflowLevelSpec {
   approvalFieldId?: string;
   approvalFieldLabel?: string;
   /**
-   * Value on the decision field that means"Approved" for the condition
+   * Value on the decision field that means "Approved" for the condition
    * (Level N Status / Status fields with Approved synonym can skip asking).
    */
   approvedValue?: string;
-  /** Value that means"Rejected" (informational; reject path is condition false). */
+  /** Value that means "Rejected" (informational; reject path is condition false). */
   rejectedValue?: string;
   /** Comparison operator for decision field vs approvedValue (default ==). */
   decisionOperator?: string;

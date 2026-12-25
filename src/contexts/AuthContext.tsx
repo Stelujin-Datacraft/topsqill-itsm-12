@@ -336,7 +336,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (row) {
           // Update the session with the new token (token was refreshed).
           // Never call .eq('id', undefined) — JSON.stringify drops it and Nest/Postgres
-          // see uuid"undefined".
+          // see uuid "undefined".
           await supabase
             .from('user_sessions')
             .update({
@@ -921,7 +921,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         { onConflict: 'user_id,organization_id' },
       );
 
-    // Default project named after the organization (not a generic"Default Project")
+    // Default project named after the organization (not a generic "Default Project")
     const { data: project, error: projectError } = await rawSupabase
       .from('projects')
       .insert({

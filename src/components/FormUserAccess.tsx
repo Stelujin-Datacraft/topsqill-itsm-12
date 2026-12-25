@@ -38,7 +38,7 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl md:text-3xl font-bold truncate">Access Management</h1>
           <p className="text-muted-foreground mt-1 text-sm md:text-base">
-            Manage permissions and access control for"{form.name}"
+            Manage permissions and access control for "{form.name}"
           </p>
         </div>
         

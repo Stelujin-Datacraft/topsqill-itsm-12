@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from"react";
+import { useCallback, useEffect, useState } from "react";
 import { backend as supabase } from '@/services/api';
-import { useAuth } from"@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 export interface MyOrganization {
   organization_id: string;
@@ -44,7 +44,7 @@ export function useMyOrganizations() {
     });
     if (error) throw error;
     const result = data as { success: boolean; error?: string };
-    if (!result?.success) throw new Error(result?.error ||"Failed to switch organization");
+    if (!result?.success) throw new Error(result?.error || "Failed to switch organization");
     return result;
   }, []);
 

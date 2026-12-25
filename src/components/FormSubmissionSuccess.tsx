@@ -38,7 +38,7 @@ export function FormSubmissionSuccess({
         <h2 className="text-2xl font-bold text-green-600 mb-2">Form Submitted Successfully!</h2>
         
         <p className="text-muted-foreground mb-4">
-          Thank you for submitting"{formName}". Your submission has been recorded.
+          Thank you for submitting "{formName}". Your submission has been recorded.
         </p>
 
         {submissionRefId && (

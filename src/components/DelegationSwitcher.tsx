@@ -6,7 +6,7 @@ import { UserCheck, ChevronDown, Check } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 /**
- * Compact switcher to"Act on behalf of" a delegator who has granted
+ * Compact switcher to "Act on behalf of" a delegator who has granted
  * the current user a record delegation. Hidden when no delegations exist.
  */
 export function DelegationSwitcher() {

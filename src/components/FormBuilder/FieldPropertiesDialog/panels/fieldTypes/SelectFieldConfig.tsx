@@ -63,7 +63,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
     fetchSiblingFields();
   }, [formId, displayAsLifecycle]);
   
-  // Radio and dropdown don't need"Allow Other" option
+  // Radio and dropdown don't need "Allow Other" option
   const showAllowOther = fieldType === 'checkbox' || fieldType === 'multi-select';
 
   const handleOptionsChange = (newOptions: any[]) => {
@@ -172,7 +172,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
           
           {showAllowOther && (
             <div className="flex items-center justify-between">
-              <Label htmlFor="allowOther" className="text-sm font-normal">Allow"Other" option</Label>
+              <Label htmlFor="allowOther" className="text-sm font-normal">Allow "Other" option</Label>
               <Switch
                 id="allowOther"
                 checked={customConfig.allowOther || false}
@@ -386,7 +386,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
                   </Label>
                 </div>
 
-                {/* Condition fields - shown only when"show without condition" is unchecked */}
+                {/* Condition fields - shown only when "show without condition" is unchecked */}
                 {customConfig.showWithoutCondition === false && (
                   <div className="space-y-3 pl-1">
                     <p className="text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">

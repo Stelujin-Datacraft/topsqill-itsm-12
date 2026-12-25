@@ -64,7 +64,7 @@ export function ConditionConfigPanel({ config, onChange, onClose }: ConditionCon
         </div>
         <div className="flex gap-2">
           <Button
-            variant={useEnhancedBuilder ?"default" :"outline"}
+            variant={useEnhancedBuilder ? "default" : "outline"}
             size="sm"
             onClick={() => setUseEnhancedBuilder(!useEnhancedBuilder)}
           >

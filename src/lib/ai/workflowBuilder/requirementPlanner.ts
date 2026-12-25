@@ -70,7 +70,7 @@ function levelConfigured(level: WorkflowLevelSpec): boolean {
     || level.approvalFieldLabel
     || level.pendingDecisionFieldCreate,
   );
-  // Explicit rejection field (including"same as approval") — never implied
+  // Explicit rejection field (including "same as approval") — never implied
   const hasRejectionField = Boolean(level.rejectionFieldId || level.rejectionFieldLabel);
   const hasDecisionValues = Boolean(
     level.pendingDecisionFieldCreate
@@ -313,7 +313,7 @@ function planGenericActionRequirements(
   const action = definition.action;
 
   // Re-infer create/linked actions when the prompt clearly asks for them but
-  // intent fell through to change_field_value (e.g."create records").
+  // intent fell through to change_field_value (e.g. "create records").
   if (
     action.actionType === 'change_field_value'
     && !editTarget // don't override when editing a specific existing node
@@ -646,7 +646,7 @@ function planGenericActionRequirements(
         ].join('\n'),
         inputKind: 'confirm',
         options: [
-          { value: '__create_option__', label: `Yes, add"${wanted}"` },
+          { value: '__create_option__', label: `Yes, add "${wanted}"` },
           { value: '__pick_existing__', label: 'No — pick an existing option' },
         ],
       }));
@@ -1774,7 +1774,7 @@ function planGenericActionRequirements(
           ].join('\n'),
           inputKind: 'confirm',
           options: [
-            { value: '__create_option__', label: `Yes, add"${wanted}"` },
+            { value: '__create_option__', label: `Yes, add "${wanted}"` },
             { value: '__pick_existing__', label: 'No — pick an existing option' },
           ],
         }));
@@ -1992,7 +1992,7 @@ function planGenericActionRequirements(
         ].join('\n'),
         inputKind: 'confirm',
         options: [
-          { value: '__create_option__', label: `Yes, add"${wanted}"` },
+          { value: '__create_option__', label: `Yes, add "${wanted}"` },
           { value: '__pick_existing__', label: 'No — pick an existing option' },
         ],
       }));
@@ -2270,7 +2270,7 @@ function planApprovalRequirements(
         options: [
           {
             value: '__create_level_status__',
-            label: `Create"${statusLabel}" dropdown`,
+            label: `Create "${statusLabel}" dropdown`,
           },
           ...decisionSuggestions.map((f) => ({ value: f.id, label: `Use existing: ${f.label} (${f.type})` })),
         ],

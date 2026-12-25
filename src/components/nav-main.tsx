@@ -1,8 +1,8 @@
-import { Lock, LucideIcon } from"lucide-react"
-import { useTranslation } from"react-i18next"
-import { AppIcon } from"@/components/icons"
-import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from"@/components/ui/sidebar"
-import { Link, useLocation } from"react-router-dom"
+import { Lock, LucideIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import { AppIcon } from "@/components/icons"
+import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
+import { Link, useLocation } from "react-router-dom"
 
 export function NavMain({
   items,

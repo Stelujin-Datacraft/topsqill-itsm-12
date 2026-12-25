@@ -166,6 +166,6 @@ assert.equal(
   resolveCalculationQuery(score.query, { formId: () => 'f', fieldId: (key) => (key === 'integrity_impact' ? undefined : 'x') }),
   null,
 );
-assert.equal(isCurrentRecordUpdate('UPDATE FORM"11111111-1111-1111-1111-111111111111" SET FIELD("22222222-2222-2222-2222-222222222222") = 1 WHERE true'), false);
+assert.equal(isCurrentRecordUpdate('UPDATE FORM "11111111-1111-1111-1111-111111111111" SET FIELD("22222222-2222-2222-2222-222222222222") = 1 WHERE true'), false);
 
 console.log('asset scoring checks passed');

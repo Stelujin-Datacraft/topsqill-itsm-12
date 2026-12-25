@@ -60,7 +60,7 @@ interface UserInfo {
   role: string;
 }
 
-//"Online" if active within the last 5 minutes
+// "Online" if active within the last 5 minutes
 const ONLINE_THRESHOLD_MIN = 5;
 
 const ManageSessions: React.FC = () => {
@@ -73,7 +73,7 @@ const ManageSessions: React.FC = () => {
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'online' | 'idle'>('all');
-  // Tick every 30s so"time ago" stays fresh
+  // Tick every 30s so "time ago" stays fresh
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -589,7 +589,7 @@ const ManageSessions: React.FC = () => {
                               <AlertDialogDescription>
                                 {current
                                   ? 'You will be logged out immediately and redirected to the login page.'
-                                  :"This will sign out this session. The user will need to sign in again from that device."}
+                                  : "This will sign out this session. The user will need to sign in again from that device."}
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>

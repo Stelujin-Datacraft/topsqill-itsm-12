@@ -165,8 +165,8 @@
                value={prompt}
                onChange={(e) => setPrompt(e.target.value)}
                placeholder={type === 'template' 
-                 ?"e.g., Create an SLA for support tickets with 2 hour warning for high priority and 8 hours for low priority..."
-                 :"e.g., Create a 3-level escalation chain that notifies the team lead first, then manager, then director..."
+                 ? "e.g., Create an SLA for support tickets with 2 hour warning for high priority and 8 hours for low priority..."
+                 : "e.g., Create a 3-level escalation chain that notifies the team lead first, then manager, then director..."
                }
                className="min-h-[100px]"
              />

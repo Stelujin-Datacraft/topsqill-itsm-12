@@ -59,15 +59,15 @@ export function useProjectPermissions(projectId: string) {
 
       await loadPermissions();
       toast({
-        title:"Permission granted",
+        title: "Permission granted",
         description: `${permissionLevel} access granted for ${resourceType}`,
       });
     } catch (error) {
       console.error('Error granting permission:', error);
       toast({
-        title:"Error",
-        description:"Failed to grant permission",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to grant permission",
+        variant: "destructive",
       });
     }
   };
@@ -91,15 +91,15 @@ export function useProjectPermissions(projectId: string) {
 
       await loadPermissions();
       toast({
-        title:"Permission revoked",
+        title: "Permission revoked",
         description: `Access revoked for ${resourceType}`,
       });
     } catch (error) {
       console.error('Error revoking permission:', error);
       toast({
-        title:"Error",
-        description:"Failed to revoke permission",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to revoke permission",
+        variant: "destructive",
       });
     }
   };

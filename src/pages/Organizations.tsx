@@ -39,17 +39,17 @@ const Organizations = () => {
       if (error) throw error;
 
       toast({
-        title:"Organization updated",
-        description:"Your organization settings have been saved.",
+        title: "Organization updated",
+        description: "Your organization settings have been saved.",
       });
       setIsEditOpen(false);
       loadOrganizations();
     } catch (error: any) {
       console.error('Error saving organization:', error);
       toast({
-        title:"Error",
-        description: error.message ||"Failed to save organization.",
-        variant:"destructive",
+        title: "Error",
+        description: error.message || "Failed to save organization.",
+        variant: "destructive",
       });
     }
   };

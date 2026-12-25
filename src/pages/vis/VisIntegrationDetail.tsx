@@ -184,7 +184,7 @@ export default function VisIntegrationDetail() {
         if (stepParam != null && !Number.isNaN(Number(stepParam))) {
           setStep(normalizeWizardStep(Number(stepParam)));
         }
-        // If opened from Connections"Map & execute", ensure forms load for bound target
+        // If opened from Connections "Map & execute", ensure forms load for bound target
         const integ = id ? await visApi.getIntegration(id) : null;
         const targetId = integ?.directions?.[0]?.targetConnectionId;
         if (targetId) {
@@ -1253,7 +1253,7 @@ export default function VisIntegrationDetail() {
                 <Input
                   value={nlInstruction}
                   onChange={(e) => setNlInstruction(e.target.value)}
-                  placeholder='e.g."Map hostname to Host Name" or"Don&apos;t map the status field"'
+                  placeholder='e.g. "Map hostname to Host Name" or "Don&apos;t map the status field"'
                 />
               </div>
               <Button onClick={runNlMapping} disabled={busy || !nlInstruction.trim()}>

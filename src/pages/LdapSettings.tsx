@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from"react";
-import { useAuth } from"@/contexts/AuthContext";
-import { useLdapConfiguration, LdapConfiguration, CreateLdapConfigInput } from"@/hooks/useLdapConfiguration";
-import { Button } from"@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from"@/components/ui/card";
-import { Input } from"@/components/ui/input";
-import { Label } from"@/components/ui/label";
-import { Switch } from"@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from"@/components/ui/tabs";
-import { Badge } from"@/components/ui/badge";
-import { activeInactiveBadgeClass } from"@/lib/statusBadge";
-import { Separator } from"@/components/ui/separator";
+import React, { useState, useEffect } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLdapConfiguration, LdapConfiguration, CreateLdapConfigInput } from "@/hooks/useLdapConfiguration";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { activeInactiveBadgeClass } from "@/lib/statusBadge";
+import { Separator } from "@/components/ui/separator";
 import { 
   Dialog, 
   DialogContent, 
@@ -18,7 +18,7 @@ import {
   DialogTitle, 
   DialogTrigger,
   DialogFooter
-} from"@/components/ui/dialog";
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,7 +28,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from"@/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
 import { 
   Plus, 
   Settings, 
@@ -50,13 +50,13 @@ import {
   Lock,
   Zap,
   Building2
-} from"lucide-react";
-import { format, formatDistanceToNow } from"date-fns";
-import DashboardLayout from"@/components/DashboardLayout";
-import { PagePanel } from"@/components/shared/PagePanel";
-import { PageBackButton } from"@/components/PageBackButton";
-import { LdapGroupMappings } from"@/components/ldap/LdapGroupMappings";
-import { LdapSyncLogs } from"@/components/ldap/LdapSyncLogs";
+} from "lucide-react";
+import { format, formatDistanceToNow } from "date-fns";
+import DashboardLayout from "@/components/DashboardLayout";
+import { PagePanel } from "@/components/shared/PagePanel";
+import { PageBackButton } from "@/components/PageBackButton";
+import { LdapGroupMappings } from "@/components/ldap/LdapGroupMappings";
+import { LdapSyncLogs } from "@/components/ldap/LdapSyncLogs";
 import {
   PROVIDER_DEFINITIONS,
   PROVIDER_BY_ID,
@@ -64,8 +64,8 @@ import {
   isLdapProvider,
   getProviderLabel,
   type ProviderType,
-} from"@/lib/idp/providerDefaults";
-import { Cloud, Building, Globe } from"lucide-react";
+} from "@/lib/idp/providerDefaults";
+import { Cloud, Building, Globe } from "lucide-react";
 
 export default function LdapSettings() {
   const { userProfile } = useAuth();
@@ -505,7 +505,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
               type="password"
               value={formData.bind_password}
               onChange={(e) => setFormData({ ...formData, bind_password: e.target.value })}
-              placeholder={editingConfig ?"Leave blank to keep existing" :"Enter password"}
+              placeholder={editingConfig ? "Leave blank to keep existing" : "Enter password"}
             />
           </div>
 
@@ -815,7 +815,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       <p className="text-sm font-medium text-muted-foreground">Configurations</p>
                       <p className="text-3xl font-bold">{configurations.length}</p>
                     </div>
-                    <div className="p-3 rounded-full bg-primary/10">
+                    <div className="p-3 rounded-full bg-muted">
                       <Server className="icon-xl" />
                     </div>
                   </div>
@@ -829,8 +829,8 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       <p className="text-sm font-medium text-muted-foreground">Active</p>
                       <p className="text-3xl font-bold">{enabledConfigs}</p>
                     </div>
-                    <div className={`p-3 rounded-full ${enabledConfigs > 0 ? 'bg-green-100 dark:bg-green-900/30' : 'bg-muted'}`}>
-                      <Activity className={`h-6 w-6 ${enabledConfigs > 0 ? '' :'text-muted-foreground'}`} />
+                    <div className="p-3 rounded-full bg-muted">
+                      <Activity className="h-6 w-6" />
                     </div>
                   </div>
                 </CardContent>
@@ -851,8 +851,8 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                         )}
                       </p>
                     </div>
-                    <div className={`p-3 rounded-full ${hasFailedSync ? 'bg-destructive/10' : 'bg-blue-100 dark:bg-blue-900/30'}`}>
-                      <RefreshCw className={`h-6 w-6`} />
+                    <div className="p-3 rounded-full bg-muted">
+                      <RefreshCw className="h-6 w-6" />
                     </div>
                   </div>
                 </CardContent>
@@ -883,8 +883,8 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                 <CardHeader className="pb-4">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
-                      <div className={`p-2 sm:p-3 rounded-xl shrink-0 ${config.is_enabled ? 'bg-green-100 dark:bg-green-900/30' : 'bg-muted'}`}>
-                        <Server className={`h-5 w-5 sm:h-6 sm:w-6 ${config.is_enabled ? '' :'text-muted-foreground'}`} />
+                      <div className="p-2 sm:p-3 rounded-xl shrink-0 bg-muted">
+                        <Server className="h-5 w-5 sm:h-6 sm:w-6" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <CardTitle className="flex flex-wrap items-center gap-2 text-base sm:text-lg">

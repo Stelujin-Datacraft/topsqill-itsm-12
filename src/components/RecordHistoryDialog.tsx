@@ -117,12 +117,12 @@ export const RecordHistoryDialog: React.FC<RecordHistoryDialogProps> = ({
     }
   };
 
-  // Check if changed_by is a workflow identifier (format:"workflow:<userId>" or"workflow:system")
+  // Check if changed_by is a workflow identifier (format: "workflow:<userId>" or "workflow:system")
   const isWorkflowChange = (changedBy: string | null) => {
     return changedBy?.startsWith('workflow:') || false;
   };
 
-  // Check if changed_by is a data feed identifier (format:"datafeed:<userId>")
+  // Check if changed_by is a data feed identifier (format: "datafeed:<userId>")
   const isDataFeedChange = (changedBy: string | null) => {
     return changedBy?.startsWith('datafeed:') || false;
   };

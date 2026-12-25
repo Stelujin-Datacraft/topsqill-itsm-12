@@ -132,7 +132,7 @@ export function ChangeFieldValueConfig({
 
           {fieldUpdates.length === 0 && (
             <div className="text-sm text-muted-foreground text-center py-4 border border-dashed rounded-md">
-              No field updates configured. Click"Add Field" to add one.
+              No field updates configured. Click "Add Field" to add one.
             </div>
           )}
 
@@ -153,7 +153,7 @@ export function ChangeFieldValueConfig({
       {fieldUpdates.length > 0 && (
         <div className="text-xs text-blue-600 bg-blue-50 p-3 rounded">
           <strong>Configuration:</strong> Will update {fieldUpdates.length} field(s) 
-          in"{config.targetFormName || config.targetFormId}"
+          in "{config.targetFormName || config.targetFormId}"
         </div>
       )}
     </div>
@@ -399,7 +399,7 @@ function FieldUpdateItem({
                   }
                   return `"${displayStaticLabel}"`;
                 })()
-              : `from"${update.dynamicFieldName || update.dynamicValuePath}"`}
+              : `from "${update.dynamicFieldName || update.dynamicValuePath}"`}
           </div>
         )}
       </CardContent>

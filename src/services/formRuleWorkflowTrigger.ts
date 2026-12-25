@@ -74,7 +74,7 @@ export class FormRuleWorkflowTrigger {
 
         const conditionsMet = this.evaluateRuleConditions(rule, formData, formFields);
         
-        console.log(`📊 Rule"${rule.name}" (${rule.id}) evaluation:`, {
+        console.log(`📊 Rule "${rule.name}" (${rule.id}) evaluation:`, {
           conditionsMet,
           action: rule.action,
           actionValue: rule.actionValue
@@ -136,10 +136,10 @@ export class FormRuleWorkflowTrigger {
           break;
         // Other actions can be handled here as needed
         default:
-          console.log(`📝 Action"${rule.action}" does not require direct execution or is handled elsewhere`);
+          console.log(`📝 Action "${rule.action}" does not require direct execution or is handled elsewhere`);
       }
     } catch (error) {
-      console.error(`❌ Error executing rule action"${rule.action}":`, error);
+      console.error(`❌ Error executing rule action "${rule.action}":`, error);
     }
   }
 
@@ -389,7 +389,7 @@ export class FormRuleWorkflowTrigger {
   }
 
   /**
-   * Evaluate logical expression (e.g.,"1 AND (2 OR 3)")
+   * Evaluate logical expression (e.g., "1 AND (2 OR 3)")
    */
   private static evaluateExpression(expression: string, results: boolean[]): boolean {
     try {

@@ -159,7 +159,7 @@ export function ManualWorkflowTrigger({
   };
 
   // While the (shared) workflow list is loading, render nothing instead of
-  // a per-row spinner. Avoids the"multiple loading circles" across the table.
+  // a per-row spinner. Avoids the "multiple loading circles" across the table.
   if (loading) return null;
 
   if (workflows.length === 0) {
@@ -231,11 +231,11 @@ export function ManualWorkflowTrigger({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button 
-          variant={compact ?"ghost" :"outline"} 
+          variant={compact ? "ghost" : "outline"} 
           size="sm" 
           disabled={executing !== null}
-          className={compact ?"h-6 w-6 p-0 hover:bg-emerald-500/10 text-emerald-500" :""}
-          title={compact ?"Run workflow" : undefined}
+          className={compact ? "h-6 w-6 p-0 hover:bg-emerald-500/10 text-emerald-500" : ""}
+          title={compact ? "Run workflow" : undefined}
           onClick={(e) => compact && e.stopPropagation()}
         >
           {executing ? (

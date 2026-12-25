@@ -109,8 +109,8 @@ export function useFormSubmissionHandler(formId: string | undefined, form?: Form
       
       // Show success toast immediately
       toast({
-        title:"Success!",
-        description:"Your form has been submitted successfully.",
+        title: "Success!",
+        description: "Your form has been submitted successfully.",
       });
 
       // Trigger workflows in background (don't block submission)
@@ -148,11 +148,11 @@ export function useFormSubmissionHandler(formId: string | undefined, form?: Form
     } catch (error) {
       console.error('❌ Error submitting form:', error);
       toast({
-        title:"Submission Failed",
+        title: "Submission Failed",
         description: error instanceof Error && error.message
           ? `The record was not saved: ${error.message}`
-          :"There was an error submitting your form. Please try again.",
-        variant:"destructive",
+          : "There was an error submitting your form. Please try again.",
+        variant: "destructive",
       });
       throw error;
     }

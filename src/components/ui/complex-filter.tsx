@@ -173,15 +173,15 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
         // Force reload of saved filters by updating the component
         window.dispatchEvent(new CustomEvent('savedFiltersUpdated'));
         toast({
-          title:"Filter Saved",
-          description: `Filter"${name}" has been saved successfully.`,
+          title: "Filter Saved",
+          description: `Filter "${name}" has been saved successfully.`,
         });
       }
     } catch (error) {
       toast({
-        title:"Error",
-        description:"Failed to save filter. Please try again.",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to save filter. Please try again.",
+        variant: "destructive",
       });
     }
   };
@@ -197,8 +197,8 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
     <div className={cn("flex items-center gap-2", className)}>
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
-          <Button variant={compact ?"ghost" :"outline"} size="sm" className={cn(compact ?"h-7 px-2 gap-1" :"gap-2")}>
-            <Filter className={cn(compact ?"h-3.5 w-3.5" :"h-4 w-4")} />
+          <Button variant={compact ? "ghost" : "outline"} size="sm" className={cn(compact ? "h-7 px-2 gap-1" : "gap-2")}>
+            <Filter className={cn(compact ? "h-3.5 w-3.5" : "h-4 w-4")} />
             Filters
             {getActiveFilterCount() > 0 && (
               <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">
@@ -344,7 +344,7 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
                                   <p className="text-xs">
                                     Use condition numbers with AND, OR, NOT operators and parentheses.
                                     <br />
-                                    Examples:"1 AND 2","1 OR (2 AND 3)","NOT 1 AND 2"
+                                    Examples: "1 AND 2", "1 OR (2 AND 3)", "NOT 1 AND 2"
                                     <br />
                                     Condition numbers: {group.conditions.map((_, i) => i + 1).join(', ')}
                                   </p>
@@ -356,8 +356,8 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
                             value={group.logicExpression || ''}
                             onChange={(e) => updateFilterGroup(group.id, { logicExpression: e.target.value })}
                             placeholder={`e.g., 1 AND (2 OR 3) - Conditions: ${group.conditions.length}`}
-                            className={cn("font-mono text-sm",
-                              expressionErrors[group.id] &&"border-destructive"
+                            className={cn( "font-mono text-sm",
+                              expressionErrors[group.id] && "border-destructive"
                             )}
                           />
                           {expressionErrors[group.id] && (
@@ -405,14 +405,14 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
                             size="sm"
                             onClick={() => setShowSaveDialog(true)}
                             disabled={!canSaveFilter}
-                            className={canSaveFilter ?"" :"opacity-50"}
+                            className={canSaveFilter ? "" : "opacity-50"}
                           >
                             <Save className="h-4 w-4 mr-2" />
                             Save Filter
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          {!canSaveFilter ?"Add at least one filter condition to enable saving" :"Save current filter configuration"}
+                          {!canSaveFilter ? "Add at least one filter condition to enable saving" : "Save current filter configuration"}
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>

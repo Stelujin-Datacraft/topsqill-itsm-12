@@ -78,9 +78,9 @@ export function WorkflowInstances({ workflowId }: WorkflowInstancesProps) {
     } catch (error) {
       console.error('Error loading workflow executions:', error);
       toast({
-        title:"Error",
-        description:"Failed to load workflow executions.",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to load workflow executions.",
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -200,7 +200,7 @@ export function WorkflowInstances({ workflowId }: WorkflowInstancesProps) {
                       <TableCell>
                         <Button
                           size="sm"
-                          variant={selectedExecution === execution.id ?"default" :"outline"}
+                          variant={selectedExecution === execution.id ? "default" : "outline"}
                           onClick={() => handleViewDetails(
                             selectedExecution === execution.id ? null : execution.id
                           )}

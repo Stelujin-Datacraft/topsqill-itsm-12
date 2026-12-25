@@ -94,7 +94,7 @@ export interface EnhancedCondition {
   conditions?: ConditionItem[];
   // Manual expression mode
   useManualExpression?: boolean;
-  manualExpression?: string; // e.g.,"(1 AND 2) OR (3 AND 4)"
+  manualExpression?: string; // e.g., "(1 AND 2) OR (3 AND 4)"
 }
 
 export interface IfConditionConfig {

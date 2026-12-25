@@ -370,13 +370,13 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
             <TabsContent value="calculate" className="mt-3">
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Sum, average, or analyze a numeric field.
-                <span className="text-muted-foreground/70 italic"> Example:"Total sales by region"</span>
+                <span className="text-muted-foreground/70 italic"> Example: "Total sales by region"</span>
               </p>
             </TabsContent>
             <TabsContent value="compare" className="mt-3">
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Show two values side by side for comparison.
-                <span className="text-muted-foreground/70 italic"> Example:"Budget vs Actual"</span>
+                <span className="text-muted-foreground/70 italic"> Example: "Budget vs Actual"</span>
               </p>
             </TabsContent>
             <TabsContent value="grouping" className="mt-3">
@@ -676,7 +676,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                         <div className="flex-1">
                           <p className="text-sm font-medium text-foreground">Encoded Legend Mode (Auto)</p>
                           <p className="text-xs text-muted-foreground mt-1">
-                            Since"{yAxisField?.label}" is a text field, it will be shown as numbers on Y-axis with a legend.
+                            Since "{yAxisField?.label}" is a text field, it will be shown as numbers on Y-axis with a legend.
                           </p>
                         </div>
                       </div>
@@ -779,7 +779,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                         <div className="flex-1">
                           <p className="text-sm font-medium text-foreground">Encoded Legend Mode (Auto)</p>
                           <p className="text-xs text-muted-foreground mt-1">
-                            Since"{secondaryField?.label}" is a text field, it will be shown as numbers on Y-axis with a legend.
+                            Since "{secondaryField?.label}" is a text field, it will be shown as numbers on Y-axis with a legend.
                             <br />
                             <span className="italic">Example: John → 1 (Mumbai), Ria → 2 (Gujarat)</span>
                           </p>
@@ -1026,20 +1026,20 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                 {mode === 'count' && (
                   selectedDimensions.length >= 1
                     ? selectedDimensions.length >= 2
-                      ? `Your chart will count records by"${getFieldLabel(selectedDimensions[0])}", stacked/colored by"${getFieldLabel(selectedDimensions[1])}".`
-                      : `Your chart will count records grouped by"${getFieldLabel(selectedDimensions[0])}". Add a Stack/Color field to see distribution within each category.`
+                      ? `Your chart will count records by "${getFieldLabel(selectedDimensions[0])}", stacked/colored by "${getFieldLabel(selectedDimensions[1])}".`
+                      : `Your chart will count records grouped by "${getFieldLabel(selectedDimensions[0])}". Add a Stack/Color field to see distribution within each category.`
                     : 'Select an X-axis category field to see record counts per category.'
                 )}
                 {mode === 'calculate' && (
                   selectedMetrics.length > 0
                     ? selectedDimensions.length > 0
-                      ? `Your chart will show the ${metricAggregations[0]?.aggregation || 'sum'} of"${getFieldLabel(selectedMetrics[0])}" grouped by"${getFieldLabel(selectedDimensions[0])}".`
-                      : `Your chart will show the ${metricAggregations[0]?.aggregation || 'sum'} of"${getFieldLabel(selectedMetrics[0])}". Add a group field to break down by category.`
+                      ? `Your chart will show the ${metricAggregations[0]?.aggregation || 'sum'} of "${getFieldLabel(selectedMetrics[0])}" grouped by "${getFieldLabel(selectedDimensions[0])}".`
+                      : `Your chart will show the ${metricAggregations[0]?.aggregation || 'sum'} of "${getFieldLabel(selectedMetrics[0])}". Add a group field to break down by category.`
                     : 'Select a numeric field to calculate.'
                 )}
                 {mode === 'compare' && (
                   selectedMetrics.length === 2 
-                    ? `Your chart will compare"${getFieldLabel(selectedMetrics[0])}" (X-axis) vs"${getFieldLabel(selectedMetrics[1])}" (Y-axis).`
+                    ? `Your chart will compare "${getFieldLabel(selectedMetrics[0])}" (X-axis) vs "${getFieldLabel(selectedMetrics[1])}" (Y-axis).`
                     : 'Select two fields to compare.'
                 )}
                 {mode === 'grouping' && (

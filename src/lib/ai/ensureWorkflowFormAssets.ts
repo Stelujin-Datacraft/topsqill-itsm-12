@@ -32,7 +32,7 @@ import {
   fieldHasPreferredOption,
 } from '@/lib/ai/workflowBuilder/decisionOptionResolver';
 
-/** Labels that are command noise, not real form fields (e.g. prompt started with"create"). */
+/** Labels that are command noise, not real form fields (e.g. prompt started with "create"). */
 const META_PLANNED_FIELD_LABELS = new Set([
   'create', 'make', 'build', 'generate', 'design', 'add', 'new', 'please',
   'workflow', 'workflows', 'form', 'forms', 'automation', 'automate',
@@ -209,7 +209,7 @@ function collectRequirementsFromNodes(
 }
 
 function collectRequirementsFromPrompt(prompt: string): Array<{ label: string; type: string; value?: unknown; source: 'prompt' }> {
-  //"Create a workflow…" is not a request to insert form fields
+  // "Create a workflow…" is not a request to insert form fields
   if (isCreateEntityPrompt(prompt)) return [];
 
   const preds = parseConditionPredicates(prompt);
@@ -292,7 +292,7 @@ function uniqueLabels(values: unknown[]): string[] {
 
 /**
  * Only reuse Approved/Rejected/Pending semantics for labels that actually look like
- * decision states. Never map arbitrary values like"Closed" or"High" → Completed.
+ * decision states. Never map arbitrary values like "Closed" or "High" → Completed.
  */
 function decisionKindForOptionLabel(label: string): DecisionKind | null {
   return inferDecisionKindFromText(label);
@@ -302,7 +302,7 @@ function optionAlreadyExists(
   field: { type?: string; options?: Array<{ value?: string; label?: string }> },
   label: string,
 ): boolean {
-  // Sanitize so"Closed, Set Priority To High" counts as Closed when Closed exists
+  // Sanitize so "Closed, Set Priority To High" counts as Closed when Closed exists
   if (fieldHasPreferredOption(field as any, label)) return true;
   const key = sanitizeConditionValueHint(label).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   if (!key) return false;
@@ -361,7 +361,7 @@ export function planMissingWorkflowFormAssets(params: {
         for (const label of optionLabels) {
           if (optionAlreadyExists(matched, label)) continue;
           // Semantic reuse only for real decision words (Approved/Rejected/Pending),
-          // never map"Closed" → Completed or"High" → anything.
+          // never map "Closed" → Completed or "High" → anything.
           const kind = decisionKindForOptionLabel(label);
           if (kind && findExistingDecisionOption(matched, kind)) continue;
           // Avoid duplicate planned options

@@ -162,7 +162,7 @@ export function ExecutionNodeAccordion({ executionId, workflowId, currentNodeId 
         );
       case 'action':
         // Prefer action data from the log; fall back to the node's saved config
-        // so action nodes always show meaningful details instead of"empty".
+        // so action nodes always show meaningful details instead of "empty".
         const cfg = node?.config && typeof node.config === 'string'
           ? (() => { try { return JSON.parse(node.config as any); } catch { return node.config; } })()
           : node?.config;

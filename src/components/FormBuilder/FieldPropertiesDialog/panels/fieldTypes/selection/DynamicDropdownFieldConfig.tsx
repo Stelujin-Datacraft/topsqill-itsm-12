@@ -197,7 +197,7 @@ export function DynamicDropdownFieldConfig({ config, onUpdate, errors }: Dynamic
                     // Invalid JSON, don't update
                   }
                 }}
-                placeholder='{"Authorization":"Bearer token"}'
+                placeholder='{"Authorization": "Bearer token"}'
                 rows={3}
               />
             </div>

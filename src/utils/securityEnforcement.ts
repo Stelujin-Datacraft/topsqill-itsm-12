@@ -26,7 +26,7 @@ function preAuthDb() {
  */
 export async function checkAccountLockout(email: string): Promise<SecurityCheckResult> {
   try {
-    // Pre-auth: no session → Nest would return"No authorization header".
+    // Pre-auth: no session → Nest would return "No authorization header".
     const db = mustUseRawSupabaseForPreAuthProfileLookup(false) ? preAuthDb() : supabase;
 
     // First get the user ID from email

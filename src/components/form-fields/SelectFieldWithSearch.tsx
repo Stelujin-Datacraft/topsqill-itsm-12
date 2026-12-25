@@ -89,13 +89,13 @@ export function SelectFieldWithSearch({
         {filteredOptions.map((option) => (
           <div
             key={option.id}
-            className={cn("flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-accent transition-colors",
-              value === option.value &&"bg-accent"
+            className={cn( "flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-accent transition-colors",
+              value === option.value && "bg-accent"
             )}
             onClick={() => !disabled && handleSelect(option.value)}
           >
-            <div className={cn("h-4 w-4 rounded-full border-2 flex items-center justify-center flex-shrink-0",
-              value === option.value ?"border-primary" :"border-muted-foreground/40"
+            <div className={cn( "h-4 w-4 rounded-full border-2 flex items-center justify-center flex-shrink-0",
+              value === option.value ? "border-primary" : "border-muted-foreground/40"
             )}>
               {value === option.value && (
                 <div className="h-2 w-2 rounded-full bg-primary" />

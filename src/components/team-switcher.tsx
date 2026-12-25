@@ -1,8 +1,8 @@
-import { useState } from"react"
-import { Check, ChevronsUpDown, Building2, Plus } from"lucide-react"
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from"@/components/ui/sidebar"
-import { useOrganization } from"@/contexts/OrganizationContext"
-import { useNavigate } from"react-router-dom"
+import { useState } from "react"
+import { Check, ChevronsUpDown, Building2, Plus } from "lucide-react"
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
+import { useOrganization } from "@/contexts/OrganizationContext"
+import { useNavigate } from "react-router-dom"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,10 +10,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from"@/components/ui/dropdown-menu"
-import { useMyOrganizations } from"@/hooks/useMyOrganizations"
-import { useAuth } from"@/contexts/AuthContext"
-import { toast } from"@/hooks/use-toast"
+} from "@/components/ui/dropdown-menu"
+import { useMyOrganizations } from "@/hooks/useMyOrganizations"
+import { useAuth } from "@/contexts/AuthContext"
+import { toast } from "@/hooks/use-toast"
 
 export function TeamSwitcher({
   teams,
@@ -36,11 +36,11 @@ export function TeamSwitcher({
     setSwitching(orgId)
     try {
       await switchOrganization(orgId)
-      toast({ title:"Organization switched", description:"Reloading your workspace…" })
+      toast({ title: "Organization switched", description: "Reloading your workspace…" })
       // Hard reload to refresh all org-scoped caches/contexts safely
       window.location.reload()
     } catch (e: any) {
-      toast({ title:"Could not switch organization", description: e?.message ||"Try again", variant:"destructive" })
+      toast({ title: "Could not switch organization", description: e?.message || "Try again", variant: "destructive" })
     } finally {
       setSwitching(null)
     }
@@ -85,7 +85,7 @@ export function TeamSwitcher({
             )}
             {!loading && organizations.length === 0 && (
               <div className="px-2 py-3 text-sm text-muted-foreground">
-                You only belong to {currentOrganization?.name ||"this organization"}.
+                You only belong to {currentOrganization?.name || "this organization"}.
               </div>
             )}
             {organizations.map((org) => {

@@ -33,7 +33,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from"@/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
 
 interface FormCardProps {
   form: Form;
@@ -237,7 +237,7 @@ export function FormCard({
                     <AlertDialogHeader>
                       <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete the form"{form.name}" and all its associated data.
+                        This action cannot be undone. This will permanently delete the form "{form.name}" and all its associated data.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -368,7 +368,7 @@ export function FormCard({
                   <AlertDialogHeader>
                     <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This action cannot be undone. This will permanently delete the form"{form.name}" and all its associated data.
+                      This action cannot be undone. This will permanently delete the form "{form.name}" and all its associated data.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>

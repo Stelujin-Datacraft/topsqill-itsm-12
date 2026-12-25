@@ -28,7 +28,7 @@ const ReportEditorPage = () => {
     try {
       setLoading(true);
       
-      // Handle"new" report creation - redirect to reports page
+      // Handle "new" report creation - redirect to reports page
       if (id === 'new') {
         navigate('/reports');
         return;
@@ -50,9 +50,9 @@ const ReportEditorPage = () => {
     } catch (error) {
       console.error('Error loading report:', error);
       toast({
-        title:"Error",
-        description:"Failed to load report data",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to load report data",
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -70,9 +70,9 @@ const ReportEditorPage = () => {
   const handleSave = async () => {
     if (!report || !id || id === 'new') {
       toast({
-        title:"Error",
-        description:"Cannot save report. Please create the report first.",
-        variant:"destructive",
+        title: "Error",
+        description: "Cannot save report. Please create the report first.",
+        variant: "destructive",
       });
       return;
     }
@@ -86,16 +86,16 @@ const ReportEditorPage = () => {
       if (updatedReport) {
         setReport(updatedReport);
         toast({
-          title:"Success",
-          description:"Report saved successfully",
+          title: "Success",
+          description: "Report saved successfully",
         });
       }
     } catch (error) {
       console.error('Error saving report:', error);
       toast({
-        title:"Error",
-        description:"Failed to save report",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to save report",
+        variant: "destructive",
       });
     }
   };

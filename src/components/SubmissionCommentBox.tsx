@@ -117,7 +117,7 @@ export function SubmissionCommentBox({ open, onOpenChange, submissionId, formFie
       setComments(updatedComments);
       setComment('');
       setSelectedFieldId('');
-      toast({ title: 'Comment Added', description: `Comment added to"${selectedField.label}".` });
+      toast({ title: 'Comment Added', description: `Comment added to "${selectedField.label}".` });
     } catch (err: any) {
       console.error('Error saving comment:', err);
       toast({ title: 'Error', description: 'Failed to save comment.', variant: 'destructive' });

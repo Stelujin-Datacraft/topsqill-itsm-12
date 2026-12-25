@@ -88,9 +88,9 @@
      } catch (error) {
        console.error('Error loading queue data:', error);
        toast({
-         title:"Error",
-         description:"Failed to load queue data.",
-         variant:"destructive",
+         title: "Error",
+         description: "Failed to load queue data.",
+         variant: "destructive",
        });
      } finally {
        setLoading(false);
@@ -120,17 +120,17 @@
        }
 
        toast({
-         title:"Retry Queued",
-         description:"Item has been reset and will be processed shortly.",
+         title: "Retry Queued",
+         description: "Item has been reset and will be processed shortly.",
        });
 
        loadQueueData();
      } catch (error) {
        console.error('Error retrying item:', error);
        toast({
-         title:"Retry Failed",
-         description: error instanceof Error ? error.message :"Could not retry the queue item.",
-         variant:"destructive",
+         title: "Retry Failed",
+         description: error instanceof Error ? error.message : "Could not retry the queue item.",
+         variant: "destructive",
        });
      } finally {
        setRetrying(null);

@@ -709,7 +709,7 @@ export function SecurityParametersDialog({
                   <p className="text-sm font-medium">Template Settings Active</p>
                   <p className="text-xs text-muted-foreground">
                     Security parameters from the assigned template are being used. 
-                    Turn off"Use Template Settings" to customize individual parameters.
+                    Turn off "Use Template Settings" to customize individual parameters.
                   </p>
                 </div>
               </div>

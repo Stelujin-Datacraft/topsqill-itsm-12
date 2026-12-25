@@ -6,7 +6,7 @@ interface SimpleLoadingSpinnerProps {
   className?: string;
 }
 
-export function SimpleLoadingSpinner({ size = 24, className ="" }: SimpleLoadingSpinnerProps) {
+export function SimpleLoadingSpinner({ size = 24, className = "" }: SimpleLoadingSpinnerProps) {
   return (
     <div className={`flex items-center justify-center ${className}`}>
       <Loader2 className={`animate-spin text-muted-foreground`} size={size} />

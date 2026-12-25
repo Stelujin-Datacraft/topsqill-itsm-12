@@ -90,9 +90,9 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
         complete: (results) => {
           if (results.errors.length > 0) {
             toast({
-              title:"CSV Parse Error",
+              title: "CSV Parse Error",
               description: results.errors[0].message,
-              variant:"destructive",
+              variant: "destructive",
             });
             return;
           }
@@ -119,9 +119,9 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
 
           if (jsonData.length === 0) {
             toast({
-              title:"Empty File",
-              description:"The Excel file appears to be empty.",
-              variant:"destructive",
+              title: "Empty File",
+              description: "The Excel file appears to be empty.",
+              variant: "destructive",
             });
             return;
           }
@@ -134,18 +134,18 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
           setStep(2);
         } catch (error) {
           toast({
-            title:"Excel Parse Error",
-            description:"Error parsing Excel file. Please ensure it's a valid .xlsx or .xls file.",
-            variant:"destructive",
+            title: "Excel Parse Error",
+            description: "Error parsing Excel file. Please ensure it's a valid .xlsx or .xls file.",
+            variant: "destructive",
           });
         }
       };
       reader.readAsArrayBuffer(file);
     } else {
       toast({
-        title:"Invalid File",
-        description:"Please upload a CSV or Excel (.xlsx, .xls) file.",
-        variant:"destructive",
+        title: "Invalid File",
+        description: "Please upload a CSV or Excel (.xlsx, .xls) file.",
+        variant: "destructive",
       });
     }
   }, []);
@@ -153,9 +153,9 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
   const handleUrlImport = useCallback(async () => {
     if (!fileUrl.trim()) {
       toast({
-        title:"Invalid URL",
-        description:"Please enter a valid URL.",
-        variant:"destructive",
+        title: "Invalid URL",
+        description: "Please enter a valid URL.",
+        variant: "destructive",
       });
       return;
     }
@@ -169,9 +169,9 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
         complete: (results) => {
           if (results.errors.length > 0) {
             toast({
-              title:"CSV Parse Error",
+              title: "CSV Parse Error",
               description: results.errors[0].message,
-              variant:"destructive",
+              variant: "destructive",
             });
             return;
           }
@@ -188,9 +188,9 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
       });
     } catch (error) {
       toast({
-        title:"Import Error",
-        description:"Failed to fetch CSV from URL.",
-        variant:"destructive",
+        title: "Import Error",
+        description: "Failed to fetch CSV from URL.",
+        variant: "destructive",
       });
     } finally {
       setIsProcessing(false);
@@ -235,7 +235,7 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
             isValid: false, 
             errorMessage: allowOthers 
               ? `Some values in CSV don't match field options` 
-              : `Some values in CSV don't match field options. Enable"Allow Others" or fix CSV data.` 
+              : `Some values in CSV don't match field options. Enable "Allow Others" or fix CSV data.` 
           };
         }
         return { isValid: false, errorMessage: `Invalid ${fieldType} format in CSV data` };
@@ -285,9 +285,9 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
     // Check if there are no mappable fields
     if (mappableFields.length === 0) {
       toast({
-        title:"No Fields to Map",
-        description:"This form has no fields that can be mapped with CSV data. Please correct your form structure and try again.",
-        variant:"destructive",
+        title: "No Fields to Map",
+        description: "This form has no fields that can be mapped with CSV data. Please correct your form structure and try again.",
+        variant: "destructive",
       });
       return;
     }
@@ -327,9 +327,9 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
     // Only check required field mappings
     if (mappedRequiredFields.length !== requiredMappableFields.length) {
       toast({
-        title:"Missing Required Fields",
-        description:"All required fields must be mapped to CSV columns.",
-        variant:"destructive",
+        title: "Missing Required Fields",
+        description: "All required fields must be mapped to CSV columns.",
+        variant: "destructive",
       });
       return;
     }
@@ -338,9 +338,9 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
     const mappedFieldsWithErrors = mappings.filter(m => m.csvColumn && !m.isValid);
     if (mappedFieldsWithErrors.length > 0) {
       toast({
-        title:"Invalid Mappings",
-        description:"Please fix all mapping errors before importing.",
-        variant:"destructive",
+        title: "Invalid Mappings",
+        description: "Please fix all mapping errors before importing.",
+        variant: "destructive",
       });
       return;
     }
@@ -378,7 +378,7 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
       if (error) throw error;
 
       toast({
-        title:"Import Successful",
+        title: "Import Successful",
         description: `Successfully imported ${submissions.length} submissions.`,
       });
 
@@ -388,9 +388,9 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
     } catch (error) {
       console.error('Import error:', error);
       toast({
-        title:"Import Error",
-        description:"Failed to import data. Please try again.",
-        variant:"destructive",
+        title: "Import Error",
+        description: "Failed to import data. Please try again.",
+        variant: "destructive",
       });
     } finally {
       setIsProcessing(false);

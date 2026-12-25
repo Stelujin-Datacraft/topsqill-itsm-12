@@ -117,7 +117,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
       // Use the manual logic expression
       logicExpression = filterLogicExpression;
     } else if (filterLogicExpression) {
-      // Parse simple expressions like"1 OR 2" or"1 AND 2"
+      // Parse simple expressions like "1 OR 2" or "1 AND 2"
       if (filterLogicExpression.toUpperCase().includes(' OR ')) {
         logic = 'OR';
       } else {
@@ -564,7 +564,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                   return (
                     <Badge key={index} variant="secondary" className="gap-1">
                       <span className="text-xs">
-                        {field?.label || filter.field} {filter.operator}"{filter.value}"
+                        {field?.label || filter.field} {filter.operator} "{filter.value}"
                       </span>
                       <button
                         onClick={() => removeActiveFilter(index)}
@@ -810,7 +810,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                               {isDrilldownField ? (
                                 <button
                                   className="text-left hover:underline text-primary transition-colors font-semibold flex items-center gap-2"
-                                  title={`Click to drill down into"${item.value}"`}
+                                  title={`Click to drill down into "${item.value}"`}
                                 >
                                   <span className="text-primary">▶</span>
                                   {item.value}

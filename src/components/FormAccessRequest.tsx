@@ -24,9 +24,9 @@ export function FormAccessRequest({ form }: FormAccessRequestProps) {
   // Determine the reason for access denial
   const getAccessDenialReason = () => {
     if (!userProfile?.organization_id || userProfile.organization_id !== form.organizationId) {
-      return"You are not a member of the organization that owns this form.";
+      return "You are not a member of the organization that owns this form.";
     }
-    return"This form requires specific permissions that you currently don't have.";
+    return "This form requires specific permissions that you currently don't have.";
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

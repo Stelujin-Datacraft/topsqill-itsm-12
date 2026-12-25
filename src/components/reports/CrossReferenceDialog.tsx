@@ -32,7 +32,7 @@ export function CrossReferenceDialog({
   const extractValue = (val: any): any => {
     if (!val) return val;
     if (typeof val !== 'object') return val;
-    // Handle nested object structures like {_type:"...", value:"..."}
+    // Handle nested object structures like {_type: "...", value: "..."}
     if (val.value !== undefined) return extractValue(val.value);
     return val;
   };

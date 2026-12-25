@@ -20,7 +20,7 @@ export interface FieldRule {
   targetFieldId: string;
   conditions?: FieldRuleCondition[]; // Multiple conditions for new system
   condition?: FieldRuleCondition; // Legacy single condition (backward compatibility)
-  logicExpression?: string; // New: logical expression (e.g.,"1 AND (2 OR 3) AND NOT 4")
+  logicExpression?: string; // New: logical expression (e.g., "1 AND (2 OR 3) AND NOT 4")
   action: 'show' | 'hide' | 'enable' | 'disable' | 'require' | 'optional' | 'setRequired' | 'setOptional' | 'changeLabel' | 'changeOptions' | 'setDefault' | 'clearValue' | 'showTooltip' | 'showError' | 'filterOptions' | 'redirect' | 'lockForm' | 'unlockForm' | 'showSuccessModal' | 'allowSubmit' | 'preventSubmit' | 'notify' | 'sendEmail';
   actionValue?: string | number | boolean | any[];
   isActive: boolean;
@@ -42,7 +42,7 @@ export interface FormRule {
   name: string;
   conditions: FormRuleCondition[];
   rootLogic?: 'AND' | 'OR'; // Legacy logic (backward compatibility)
-  logicExpression?: string; // New: logical expression (e.g.,"1 AND (2 OR 3) AND NOT 4")
+  logicExpression?: string; // New: logical expression (e.g., "1 AND (2 OR 3) AND NOT 4")
   action: 'approve' | 'disapprove' | 'notify' | 'sendEmail' | 'triggerWebhook' | 'startWorkflow' | 'assignForm' | 'redirect' | 'lockForm' | 'unlockForm' | 'autoFillFields' | 'changeFormHeader' | 'saveDraft' | 'allowSubmit' | 'preventSubmit' | 'showMessage' | 'redirectTo' | 'updateField' | 'reject' | 'showSuccessModal';
   actionValue?: string | any;
   isActive: boolean;

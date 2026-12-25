@@ -6,12 +6,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from"@/components/ui/dialog";
-import { Button } from"@/components/ui/button";
-import { Input } from"@/components/ui/input";
-import { Label } from"@/components/ui/label";
-import { Textarea } from"@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from"@/components/ui/tabs";
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Image, Video, Link2, FileText, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { backend as supabase } from '@/services/api';
@@ -52,9 +52,9 @@ export function AddMediaDialog({ isOpen, onClose, onAdd, reportId }: AddMediaDia
     // Validate file size (max 50MB)
     if (file.size > 50 * 1024 * 1024) {
       toast({
-        title:"Error",
-        description:"File size must be less than 50MB",
-        variant:"destructive"
+        title: "Error",
+        description: "File size must be less than 50MB",
+        variant: "destructive"
       });
       return;
     }
@@ -82,15 +82,15 @@ export function AddMediaDialog({ isOpen, onClose, onAdd, reportId }: AddMediaDia
       }
 
       toast({
-        title:"Success",
-        description:"File uploaded successfully"
+        title: "Success",
+        description: "File uploaded successfully"
       });
     } catch (error) {
       console.error('Upload error:', error);
       toast({
-        title:"Error",
-        description:"Failed to upload file",
-        variant:"destructive"
+        title: "Error",
+        description: "Failed to upload file",
+        variant: "destructive"
       });
     } finally {
       setUploading(false);
@@ -100,18 +100,18 @@ export function AddMediaDialog({ isOpen, onClose, onAdd, reportId }: AddMediaDia
   const handleSubmit = async () => {
     if (!url.trim() && mediaType !== 'link') {
       toast({
-        title:"Error",
-        description:"Please provide a URL or upload a file",
-        variant:"destructive"
+        title: "Error",
+        description: "Please provide a URL or upload a file",
+        variant: "destructive"
       });
       return;
     }
 
     if (mediaType === 'link' && !url.trim()) {
       toast({
-        title:"Error",
-        description:"Please enter a URL",
-        variant:"destructive"
+        title: "Error",
+        description: "Please enter a URL",
+        variant: "destructive"
       });
       return;
     }
@@ -131,8 +131,8 @@ export function AddMediaDialog({ isOpen, onClose, onAdd, reportId }: AddMediaDia
       });
 
       toast({
-        title:"Success",
-        description:"Media added successfully"
+        title: "Success",
+        description: "Media added successfully"
       });
 
       resetForm();
@@ -140,9 +140,9 @@ export function AddMediaDialog({ isOpen, onClose, onAdd, reportId }: AddMediaDia
     } catch (error) {
       console.error('Error adding media:', error);
       toast({
-        title:"Error",
-        description:"Failed to add media",
-        variant:"destructive"
+        title: "Error",
+        description: "Failed to add media",
+        variant: "destructive"
       });
     } finally {
       setSaving(false);

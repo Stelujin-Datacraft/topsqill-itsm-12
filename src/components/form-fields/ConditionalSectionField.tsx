@@ -83,7 +83,7 @@ export function ConditionalSectionField({
 
     const summaryParts = conditions.map((condition: any, index: number) => {
       const connector = index === 0 ? '' : ` ${config.logic || 'AND'} `;
-      return `${connector}${condition.field} ${condition.operator}"${condition.value}"`;
+      return `${connector}${condition.field} ${condition.operator} "${condition.value}"`;
     });
 
     return summaryParts.join('');

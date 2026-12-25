@@ -7,10 +7,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Trash2, Plus, GripVertical, List, FileText, Upload, X } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
-import Picker from"@emoji-mart/react";
-import data from"@emoji-mart/data";
-import { Smile } from"lucide-react";
-import { Popover, PopoverTrigger, PopoverContent } from"@/components/ui/popover";
+import Picker from "@emoji-mart/react";
+import data from "@emoji-mart/data";
+import { Smile } from "lucide-react";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 interface Option {
   id: string;
@@ -211,7 +211,7 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
     <Input
       placeholder="Display label"
       value={option.label}
-      onChange={(e) => handleOptionChange(index,"label", e.target.value)}
+      onChange={(e) => handleOptionChange(index, "label", e.target.value)}
       className="h-8 flex-1"
     />
 
@@ -232,7 +232,7 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
         <Picker
           data={data}
           onEmojiSelect={(emoji) => {
-            handleOptionChange(index,"label", (option.label ||"") + emoji.native);
+            handleOptionChange(index, "label", (option.label || "") + emoji.native);
           }}
         />
       </PopoverContent>

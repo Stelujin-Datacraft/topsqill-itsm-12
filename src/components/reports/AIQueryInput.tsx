@@ -68,9 +68,9 @@ export function AIQueryInput({
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button
-            variant={compact ?"ghost" :"outline"}
+            variant={compact ? "ghost" : "outline"}
             size="sm"
-            className={compact ?"h-7 px-2 gap-1" :"gap-2"}
+            className={compact ? "h-7 px-2 gap-1" : "gap-2"}
             type="button"
           >
             <Sparkles className={`${compact ?'h-3.5 w-3.5' :'icon-md'}`} />

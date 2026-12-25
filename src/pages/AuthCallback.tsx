@@ -1,9 +1,9 @@
-import { useEffect, useState } from"react";
-import { useNavigate } from"react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { backend as supabase } from '@/services/api';
-import { getApiBaseUrl } from"@/services/api/apiClient";
-import { Loader2, AlertCircle } from"lucide-react";
-import { Button } from"@/components/ui/button";
+import { getApiBaseUrl } from "@/services/api/apiClient";
+import { Loader2, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 /**
  * OIDC callback page. Exchanges the authorization code at the
@@ -12,7 +12,7 @@ import { Button } from"@/components/ui/button";
  */
 export default function AuthCallback() {
   const navigate = useNavigate();
-  const [status, setStatus] = useState<"working" |"error">("working");
+  const [status, setStatus] = useState<"working" | "error">("working");
   const [message, setMessage] = useState("Finalizing sign-in…");
 
   useEffect(() => {
@@ -47,8 +47,8 @@ export default function AuthCallback() {
         // browser never re-attaches a stale auth session token to this public
         // callback exchange request.
         const response = await fetch(`${getApiBaseUrl()}/ldap/oauth-callback`, {
-          method:"POST",
-          headers: {"Content-Type":"application/json",
+          method: "POST",
+          headers: { "Content-Type": "application/json",
           },
           body: JSON.stringify({ code, state, redirectUri: window.location.origin + '/auth/callback' }),
         });
@@ -58,13 +58,13 @@ export default function AuthCallback() {
         if (!response.ok) {
           throw new Error(data?.message || `Sign-in failed (${response.status})`);
         }
-        if (!data?.success) throw new Error(data?.message ||"Sign-in failed");
+        if (!data?.success) throw new Error(data?.message || "Sign-in failed");
 
         const hashedToken: string | undefined = data.verification?.hashedToken;
         const email: string | undefined = data.email;
         if (hashedToken && email) {
           const { error: verifyErr } = await supabase.auth.verifyOtp({
-            type:"email",
+            type: "email",
             token_hash: hashedToken,
           });
           if (verifyErr) throw verifyErr;
@@ -82,7 +82,7 @@ export default function AuthCallback() {
       } catch (err: any) {
         console.error("OIDC callback error:", err);
         setStatus("error");
-        setMessage(err?.message ||"Could not complete sign-in.");
+        setMessage(err?.message || "Could not complete sign-in.");
       }
     })();
   }, [navigate]);
@@ -90,7 +90,7 @@ export default function AuthCallback() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-6">
       <div className="w-full max-w-md text-center space-y-4 border rounded-lg p-8 bg-card">
-        {status ==="working" ? (
+        {status === "working" ? (
           <>
             <Loader2 className="h-10 w-10 animate-spin mx-auto" />
             <h1 className="text-xl font-semibold">Signing you in</h1>

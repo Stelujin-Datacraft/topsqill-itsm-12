@@ -167,7 +167,7 @@ export function FormFieldsRenderer({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Execute all Query Fields configured for"on submit"
+    // Execute all Query Fields configured for "on submit"
     const submitTriggers = safeFields
       .filter(f => f.type === 'query-field' && f.customConfig?.executeOn === 'submit')
       .map(f => (window as any)[`queryField_${f.id}_submit`])
@@ -1243,7 +1243,7 @@ case 'query-field':
         return (
           <div className="p-4 border border-dashed border-gray-300 rounded-lg">
             <p className="text-sm text-gray-500">
-              Field type"{field.type}" is not yet implemented
+              Field type "{field.type}" is not yet implemented
             </p>
           </div>
         );

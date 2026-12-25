@@ -15,7 +15,7 @@ import type {
 /**
  * Persist outbound connectors in the existing `data_source_connections` table
  * (already deployed) so Integrations works without a separate migration.
- * Rows are tagged via http_headers["x-tsq-connector"] ="1".
+ * Rows are tagged via http_headers["x-tsq-connector"] = "1".
  */
 
 const CONNECTOR_MARKER = 'x-tsq-connector';

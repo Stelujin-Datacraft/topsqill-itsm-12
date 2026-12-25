@@ -11,9 +11,9 @@ export function useFormMutations() {
     if (!userProfile?.organization_id || !userProfile?.id) {
       console.error('useFormMutations: No organization or user ID for creating form');
       toast({
-        title:"Authentication required",
-        description:"Please log in to create forms.",
-        variant:"destructive",
+        title: "Authentication required",
+        description: "Please log in to create forms.",
+        variant: "destructive",
       });
       return null;
     }
@@ -46,21 +46,21 @@ export function useFormMutations() {
         
         if (error.message?.includes('permission denied')) {
           toast({
-            title:"Permission denied",
-            description:"You don't have permission to create forms.",
-            variant:"destructive",
+            title: "Permission denied",
+            description: "You don't have permission to create forms.",
+            variant: "destructive",
           });
         } else if (error.message?.includes('row-level security') || error.message?.includes('No rows were inserted')) {
           toast({
-            title:"Security policy violation",
-            description:"Form creation blocked by security policy. On Dev, confirm RLS helpers/policies from docs/dev-schema-repair are applied.",
-            variant:"destructive",
+            title: "Security policy violation",
+            description: "Form creation blocked by security policy. On Dev, confirm RLS helpers/policies from docs/dev-schema-repair are applied.",
+            variant: "destructive",
           });
         } else {
           toast({
-            title:"Error creating form",
+            title: "Error creating form",
             description: `Failed to create the form: ${error.message}`,
-            variant:"destructive",
+            variant: "destructive",
           });
         }
         return null;
@@ -103,7 +103,7 @@ export function useFormMutations() {
         eventType: 'form_created',
         formId: newForm.id,
         formName: newForm.name,
-        description: `Created form"${newForm.name}"`,
+        description: `Created form "${newForm.name}"`,
       });
       console.log('🔵 form_created log result:', logResult);
 
@@ -111,9 +111,9 @@ export function useFormMutations() {
     } catch (error) {
       console.error('useFormMutations: Unexpected error creating form:', error);
       toast({
-        title:"Unexpected error",
-        description:"An unexpected error occurred while creating the form.",
-        variant:"destructive",
+        title: "Unexpected error",
+        description: "An unexpected error occurred while creating the form.",
+        variant: "destructive",
       });
       return null;
     }
@@ -166,7 +166,7 @@ export function useFormMutations() {
           eventType: 'form_updated',
           formId: id,
           formName: formName || updates.name,
-          description: `Updated form"${formName || updates.name || id}"`,
+          description: `Updated form "${formName || updates.name || id}"`,
           changes: updates as Record<string, unknown>,
         });
         console.log('🟡 form_updated log result:', logResult);
@@ -174,9 +174,9 @@ export function useFormMutations() {
     } catch (error) {
       console.error('useFormMutations: Error updating form:', error);
       toast({
-        title:"Error updating form",
-        description:"Failed to update the form. Please try again.",
-        variant:"destructive",
+        title: "Error updating form",
+        description: "Failed to update the form. Please try again.",
+        variant: "destructive",
       });
       throw error;
     }
@@ -191,7 +191,7 @@ export function useFormMutations() {
         eventType: 'form_deleted',
         formId: id,
         formName: formName,
-        description: `Deleted form"${formName || id}"`,
+        description: `Deleted form "${formName || id}"`,
       });
       console.log('🔴 form_deleted log result:', logResult);
     } else {
@@ -218,9 +218,9 @@ export function useFormMutations() {
     } catch (error) {
       console.error('useFormMutations: Error deleting form:', error);
       toast({
-        title:"Error deleting form",
+        title: "Error deleting form",
         description: formatFormDeleteError(error),
-        variant:"destructive",
+        variant: "destructive",
       });
       throw error;
     }

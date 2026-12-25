@@ -273,7 +273,7 @@ export function RecordFieldConfigPanel({ field, onConfigChange }: RecordFieldCon
             </div>
           ) : (
             <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed">
-              <p>No filters configured. Click"Add Filter" to get started.</p>
+              <p>No filters configured. Click "Add Filter" to get started.</p>
             </div>
           )}
         </CardContent>

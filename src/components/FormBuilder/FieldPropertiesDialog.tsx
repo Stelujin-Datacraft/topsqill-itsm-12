@@ -153,9 +153,9 @@ export function FieldPropertiesDialog({
         }
       } catch (error) {
         toast({
-          title:"Error loading field data",
-          description:"Failed to load complete field configuration. Using cached data.",
-          variant:"destructive"
+          title: "Error loading field data",
+          description: "Failed to load complete field configuration. Using cached data.",
+          variant: "destructive"
         });
         // Fallback to selectedField if database fetch fails
         setFieldForConfig(selectedField);
@@ -280,8 +280,8 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
     try {
       await onSave(selectedField.id, configToSave);
       toast({
-        title:"Configuration saved",
-        description:"Field configuration has been saved successfully."
+        title: "Configuration saved",
+        description: "Field configuration has been saved successfully."
       });
 
       // Clear field config to force refresh on next open
@@ -289,9 +289,9 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
       onClose();
     } catch (error) {
       toast({
-        title:"Error saving configuration",
-        description:"Failed to save field configuration. Please try again.",
-        variant:"destructive"
+        title: "Error saving configuration",
+        description: "Failed to save field configuration. Please try again.",
+        variant: "destructive"
       });
     } finally {
       setIsSaving(false);

@@ -171,7 +171,7 @@ export function PolicyDynamicFieldsRenderer({ formId, displayFormat, selectedFie
         <CardContent className="py-6 text-center">
           <Database className="size-8 text-muted-foreground mx-auto mb-2" />
           <p className="text-sm text-muted-foreground">
-            No records found in the linked form"{formName}".
+            No records found in the linked form "{formName}".
           </p>
           <p className="text-xs text-muted-foreground mt-1">
             Submit data to the form to see dynamic field values here.

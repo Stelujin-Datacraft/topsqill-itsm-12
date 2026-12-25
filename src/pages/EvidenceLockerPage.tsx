@@ -97,19 +97,19 @@ const EvidenceLockerPage = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10"><FileBox className="icon-lg" /></div>
+          <div className="p-2 rounded-lg bg-muted"><FileBox className="icon-lg" /></div>
           <div><div className="text-2xl font-bold">{evidence.length}</div><div className="text-xs text-muted-foreground">Total Evidence</div></div>
         </CardContent></Card>
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-green-500/10"><File className="icon-lg" /></div>
+          <div className="p-2 rounded-lg bg-muted"><File className="icon-lg" /></div>
           <div><div className="text-2xl font-bold">{evidence.length - expiredCount}</div><div className="text-xs text-muted-foreground">Current</div></div>
         </CardContent></Card>
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-yellow-500/10"><AlertTriangle className="icon-lg" /></div>
+          <div className="p-2 rounded-lg bg-muted"><AlertTriangle className="icon-lg" /></div>
           <div><div className="text-2xl font-bold">{expiringSoonCount}</div><div className="text-xs text-muted-foreground">Expiring Soon</div></div>
         </CardContent></Card>
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-red-500/10"><Calendar className="icon-lg" /></div>
+          <div className="p-2 rounded-lg bg-muted"><Calendar className="icon-lg" /></div>
           <div><div className="text-2xl font-bold">{expiredCount}</div><div className="text-xs text-muted-foreground">Expired</div></div>
         </CardContent></Card>
       </div>
@@ -221,7 +221,7 @@ const EvidenceLockerPage = () => {
             <div className="border-t pt-4 space-y-3">
               <h4 className="text-sm font-medium flex items-center gap-1"><Link2 className="icon-md" /> Link to Resources</h4>
               <div><Label>Audit Program</Label>
-                <Select value={form.audit_id ||"none"} onValueChange={v => setForm(f => ({ ...f, audit_id: v ==="none" ?"" : v }))}>
+                <Select value={form.audit_id || "none"} onValueChange={v => setForm(f => ({ ...f, audit_id: v === "none" ? "" : v }))}>
                   <SelectTrigger><SelectValue placeholder="Select audit..." /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">None</SelectItem>
@@ -230,7 +230,7 @@ const EvidenceLockerPage = () => {
                 </Select>
               </div>
               <div><Label>Policy</Label>
-                <Select value={form.policy_id ||"none"} onValueChange={v => setForm(f => ({ ...f, policy_id: v ==="none" ?"" : v }))}>
+                <Select value={form.policy_id || "none"} onValueChange={v => setForm(f => ({ ...f, policy_id: v === "none" ? "" : v }))}>
                   <SelectTrigger><SelectValue placeholder="Select policy..." /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">None</SelectItem>

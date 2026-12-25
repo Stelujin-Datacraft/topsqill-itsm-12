@@ -13,7 +13,7 @@ export default function Privacy() {
           <section className="rounded-xl border border-border/60 bg-card p-6 shadow-xs">
             <h2 className="text-lg font-semibold text-foreground mb-3">1. Who we are</h2>
             <p>
-              TopSqill Pvt Ltd ("TopSqill","we","us") provides an enterprise platform for forms, workflows,
+              TopSqill Pvt Ltd ("TopSqill", "we", "us") provides an enterprise platform for forms, workflows,
               reports, knowledge documents, IT asset management and governance. Our registered office is at
               B-439, Bhutani Technopark, Sector 127, Noida — 201313, India. For any privacy question you can
               write to <a className="text-primary underline underline-offset-4" href="mailto:contact@topsqill.com">contact@topsqill.com</a>.

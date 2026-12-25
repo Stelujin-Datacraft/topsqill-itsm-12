@@ -195,7 +195,7 @@ export function SetDefaultDashboardDialog({ dashboard, isOpen, onClose }: SetDef
             Set Default Dashboard
           </DialogTitle>
           <DialogDescription>
-            Choose who will be auto-redirected to"<strong>{dashboard?.name}</strong>" after login.
+            Choose who will be auto-redirected to "<strong>{dashboard?.name}</strong>" after login.
           </DialogDescription>
         </DialogHeader>
 

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, memo, useCallback } from 'react';
 import { ChevronDown, ChevronRight, Copy, Plus, Database, Table, Type, Settings } from 'lucide-react';
 
-const sidebarIconClass ="text-primary";
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -68,7 +67,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleCopy}
           title="Copy Form ID"
         >
-          <Copy className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Copy className={`h-3 w-3`} />
         </Button>
         <Button
           size="sm"
@@ -77,7 +76,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleInsertId}
           title="Insert Form Reference"
         >
-          <Plus className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Plus className={`h-3 w-3`} />
         </Button>
       </div>
     );
@@ -91,7 +90,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleCopy}
           title="Copy Column Name"
         >
-          <Copy className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Copy className={`h-3 w-3`} />
         </Button>
         <Button
           size="sm"
@@ -100,7 +99,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleInsertId}
           title="Insert Column Reference"
         >
-          <Plus className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Plus className={`h-3 w-3`} />
         </Button>
       </div>
     );
@@ -114,7 +113,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleCopy}
           title="Copy Field ID"
         >
-          <Copy className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Copy className={`h-3 w-3`} />
         </Button>
         <Button
           size="sm"
@@ -123,7 +122,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleInsertId}
           title="Insert Field Reference"
         >
-          <Plus className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Plus className={`h-3 w-3`} />
         </Button>
         <Button
           size="sm"
@@ -132,7 +131,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleInsertSelect}
           title="Insert SELECT for this field"
         >
-          <Database className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Database className={`h-3 w-3`} />
         </Button>
       </div>
     );
@@ -375,7 +374,7 @@ const SystemTableItem = memo(function SystemTableItem({ table, onInsert }: Syste
           onClick={handleClick}
           title="Insert SELECT query with organization filter"
         >
-          <Plus className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Plus className={`h-3 w-3`} />
         </Button>
       </div>
     </div>

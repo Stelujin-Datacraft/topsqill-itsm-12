@@ -55,9 +55,9 @@ export function useFormAccessMatrix(formId: string) {
       if (error) {
         console.error('Error loading form permissions:', error);
         toast({
-          title:"Error",
-          description:"Failed to load form permissions",
-          variant:"destructive",
+          title: "Error",
+          description: "Failed to load form permissions",
+          variant: "destructive",
         });
         return;
       }
@@ -72,9 +72,9 @@ export function useFormAccessMatrix(formId: string) {
     } catch (error) {
       console.error('Error loading form permissions:', error);
       toast({
-        title:"Error",
-        description:"Failed to load form permissions",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to load form permissions",
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -101,15 +101,15 @@ export function useFormAccessMatrix(formId: string) {
 
       await loadFormPermissions();
       toast({
-        title:"Permission granted",
+        title: "Permission granted",
         description: `Permission ${permissionType} granted successfully`,
       });
     } catch (error) {
       console.error('Error granting permission:', error);
       toast({
-        title:"Error",
-        description:"Failed to grant permission",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to grant permission",
+        variant: "destructive",
       });
     } finally {
       setUpdating(null);
@@ -135,15 +135,15 @@ export function useFormAccessMatrix(formId: string) {
 
       await loadFormPermissions();
       toast({
-        title:"Permission revoked",
+        title: "Permission revoked",
         description: `Permission ${permissionType} revoked successfully`,
       });
     } catch (error) {
       console.error('Error revoking permission:', error);
       toast({
-        title:"Error",
-        description:"Failed to revoke permission",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to revoke permission",
+        variant: "destructive",
       });
     } finally {
       setUpdating(null);
@@ -208,15 +208,15 @@ export function useFormAccessMatrix(formId: string) {
  
        await loadFormPermissions();
        toast({
-         title:"Permissions updated",
+         title: "Permissions updated",
          description: `Bulk permissions updated for ${userIds.length} users`,
        });
      } catch (error) {
        console.error('Error updating bulk permissions:', error);
        toast({
-         title:"Error",
-         description:"Failed to update permissions",
-         variant:"destructive",
+         title: "Error",
+         description: "Failed to update permissions",
+         variant: "destructive",
        });
      } finally {
        setUpdating(null);

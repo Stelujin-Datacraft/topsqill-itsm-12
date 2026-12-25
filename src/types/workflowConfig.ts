@@ -26,7 +26,7 @@ export interface ChangeFieldValueConfig {
   targetFieldType?: string;
   valueType?: 'static' | 'dynamic';
   staticValue?: any;
-  dynamicValuePath?: string; // e.g.,"email" or"userDetails.phoneNumber"
+  dynamicValuePath?: string; // e.g., "email" or "userDetails.phoneNumber"
   dynamicFieldType?: string; // Type of the source field for value normalization
   submissionSource?: 'trigger' | 'specific'; // Use submission from trigger or specify an ID
   specificSubmissionId?: string;

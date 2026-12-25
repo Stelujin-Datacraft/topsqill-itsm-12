@@ -344,7 +344,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
           eventType: 'form_workflow_linked',
           formId: formId,
           formName: formData?.name || undefined,
-          description: `Linked workflow"${workflowData?.name || workflowId}" with trigger type"${dbTriggerType}"`,
+          description: `Linked workflow "${workflowData?.name || workflowId}" with trigger type "${dbTriggerType}"`,
           additionalMetadata: {
             workflowId,
             workflowName: workflowData?.name,
@@ -354,15 +354,15 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
       }
 
       toast({
-        title:"Trigger Created",
-        description:"Workflow trigger has been created successfully.",
+        title: "Trigger Created",
+        description: "Workflow trigger has been created successfully.",
       });
     } catch (error) {
       console.error('Error creating trigger:', error);
       toast({
-        title:"Error",
-        description:"Failed to create workflow trigger.",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to create workflow trigger.",
+        variant: "destructive",
       });
     }
   };
@@ -373,7 +373,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
       
       if (actionType === 'change_field_value') {
         if (!localConfig?.targetFormId) {
-          toast({ title:"Error", description:"Please select a target form", variant:"destructive" });
+          toast({ title: "Error", description: "Please select a target form", variant: "destructive" });
           return false;
         }
         // Check for new multi-field format OR legacy single-field format
@@ -381,7 +381,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
         const hasLegacyField = !!localConfig?.targetFieldId;
         
         if (!hasFieldUpdates && !hasLegacyField) {
-          toast({ title:"Error", description:"Please add at least one field to update", variant:"destructive" });
+          toast({ title: "Error", description: "Please add at least one field to update", variant: "destructive" });
           return false;
         }
         
@@ -389,19 +389,19 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
         if (hasFieldUpdates) {
           for (const update of localConfig.fieldUpdates) {
             if (!update.targetFieldId) {
-              toast({ title:"Error", description:"Please select a field for all field updates", variant:"destructive" });
+              toast({ title: "Error", description: "Please select a field for all field updates", variant: "destructive" });
               return false;
             }
             if (!update.valueType) {
-              toast({ title:"Error", description:"Please select a value type for all field updates", variant:"destructive" });
+              toast({ title: "Error", description: "Please select a value type for all field updates", variant: "destructive" });
               return false;
             }
             if (update.valueType === 'static' && update.staticValue === undefined && update.staticValue !== 0 && update.staticValue !== false) {
-              toast({ title:"Error", description:"Please enter a value for all static field updates", variant:"destructive" });
+              toast({ title: "Error", description: "Please enter a value for all static field updates", variant: "destructive" });
               return false;
             }
             if (update.valueType === 'dynamic' && !update.dynamicValuePath) {
-              toast({ title:"Error", description:"Please select a source field for all dynamic field updates", variant:"destructive" });
+              toast({ title: "Error", description: "Please select a source field for all dynamic field updates", variant: "destructive" });
               return false;
             }
           }
@@ -410,15 +410,15 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
         // Legacy single-field validation
         if (hasLegacyField && !hasFieldUpdates) {
           if (!localConfig?.valueType) {
-            toast({ title:"Error", description:"Please select a value type", variant:"destructive" });
+            toast({ title: "Error", description: "Please select a value type", variant: "destructive" });
             return false;
           }
           if (localConfig.valueType === 'static' && localConfig?.staticValue === undefined) {
-            toast({ title:"Error", description:"Please enter a static value", variant:"destructive" });
+            toast({ title: "Error", description: "Please enter a static value", variant: "destructive" });
             return false;
           }
           if (localConfig.valueType === 'dynamic' && !localConfig?.dynamicValuePath) {
-            toast({ title:"Error", description:"Please enter a dynamic value path", variant:"destructive" });
+            toast({ title: "Error", description: "Please enter a dynamic value path", variant: "destructive" });
             return false;
           }
         }
@@ -426,33 +426,33 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
       
       if (actionType === 'change_record_status') {
         if (!localConfig?.targetFormId) {
-          toast({ title:"Error", description:"Please select a target form", variant:"destructive" });
+          toast({ title: "Error", description: "Please select a target form", variant: "destructive" });
           return false;
         }
         if (!localConfig?.newStatus) {
-          toast({ title:"Error", description:"Please select a new status", variant:"destructive" });
+          toast({ title: "Error", description: "Please select a new status", variant: "destructive" });
           return false;
         }
       }
 
       if (actionType === 'create_record') {
         if (!localConfig?.targetFormId) {
-          toast({ title:"Error", description:"Please select a target form for record creation", variant:"destructive" });
+          toast({ title: "Error", description: "Please select a target form for record creation", variant: "destructive" });
           return false;
         }
         if (!localConfig?.recordCount || localConfig.recordCount < 1) {
-          toast({ title:"Error", description:"Please specify the number of records to create (at least 1)", variant:"destructive" });
+          toast({ title: "Error", description: "Please specify the number of records to create (at least 1)", variant: "destructive" });
           return false;
         }
         if (localConfig?.setSubmittedBy === 'specific_user' && !localConfig?.specificSubmitterId) {
-          toast({ title:"Error", description:"Please select a specific user for the 'Submitted By' option", variant:"destructive" });
+          toast({ title: "Error", description: "Please select a specific user for the 'Submitted By' option", variant: "destructive" });
           return false;
         }
         if (localConfig?.fieldConfigMode === 'field_mapping') {
           const mappings = localConfig?.fieldMappings || [];
           const hasIncompleteMappings = mappings.some((m: any) => !m.sourceFieldId || !m.targetFieldId);
           if (hasIncompleteMappings) {
-            toast({ title:"Error", description:"Please complete all field mappings or remove incomplete ones", variant:"destructive" });
+            toast({ title: "Error", description: "Please complete all field mappings or remove incomplete ones", variant: "destructive" });
             return false;
           }
         }
@@ -460,26 +460,26 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
       if (actionType === 'create_linked_record') {
         if (!localConfig?.crossReferenceFieldId) {
-          toast({ title:"Error", description:"Please select a cross-reference field", variant:"destructive" });
+          toast({ title: "Error", description: "Please select a cross-reference field", variant: "destructive" });
           return false;
         }
         if (!localConfig?.targetFormId) {
-          toast({ title:"Error", description:"Target form is required. Please ensure the cross-reference field has a target form configured.", variant:"destructive" });
+          toast({ title: "Error", description: "Target form is required. Please ensure the cross-reference field has a target form configured.", variant: "destructive" });
           return false;
         }
         if (!localConfig?.recordCount || localConfig.recordCount < 1) {
-          toast({ title:"Error", description:"Please specify the number of records to create (at least 1)", variant:"destructive" });
+          toast({ title: "Error", description: "Please specify the number of records to create (at least 1)", variant: "destructive" });
           return false;
         }
         if (localConfig?.setSubmittedBy === 'specific_user' && !localConfig?.specificSubmitterId) {
-          toast({ title:"Error", description:"Please select a specific user for the 'Submitted By' option", variant:"destructive" });
+          toast({ title: "Error", description: "Please select a specific user for the 'Submitted By' option", variant: "destructive" });
           return false;
         }
         if (localConfig?.fieldConfigMode === 'field_mapping') {
           const mappings = localConfig?.fieldMappings || [];
           const hasIncompleteMappings = mappings.some((m: any) => !m.sourceFieldId || !m.targetFieldId);
           if (hasIncompleteMappings) {
-            toast({ title:"Error", description:"Please complete all field mappings or remove incomplete ones", variant:"destructive" });
+            toast({ title: "Error", description: "Please complete all field mappings or remove incomplete ones", variant: "destructive" });
             return false;
           }
         }
@@ -487,32 +487,32 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
       if (actionType === 'link_existing_record') {
         if (!localConfig?.crossReferenceFieldId) {
-          toast({ title:"Error", description:"Please select a cross-reference field", variant:"destructive" });
+          toast({ title: "Error", description: "Please select a cross-reference field", variant: "destructive" });
           return false;
         }
         if (!localConfig?.targetFormId) {
-          toast({ title:"Error", description:"Child form is required. Select a cross-reference field with a target form, or pick the child form manually.", variant:"destructive" });
+          toast({ title: "Error", description: "Child form is required. Select a cross-reference field with a target form, or pick the child form manually.", variant: "destructive" });
           return false;
         }
         const mappings = localConfig?.fieldMappings || [];
         const complete = mappings.filter((m: any) => m.sourceFieldId && m.targetFieldId);
         if (!complete.length) {
-          toast({ title:"Error", description:"Add at least one Parent → Child field mapping to find a matching record", variant:"destructive" });
+          toast({ title: "Error", description: "Add at least one Parent → Child field mapping to find a matching record", variant: "destructive" });
           return false;
         }
         if (mappings.some((m: any) => !m.sourceFieldId || !m.targetFieldId)) {
-          toast({ title:"Error", description:"Please complete all field mappings or remove incomplete ones", variant:"destructive" });
+          toast({ title: "Error", description: "Please complete all field mappings or remove incomplete ones", variant: "destructive" });
           return false;
         }
       }
 
       if (actionType === 'update_linked_records') {
         if (!localConfig?.crossReferenceFieldId) {
-          toast({ title:"Error", description:"Please select a cross-reference field", variant:"destructive" });
+          toast({ title: "Error", description: "Please select a cross-reference field", variant: "destructive" });
           return false;
         }
         if (!localConfig?.targetFormId) {
-          toast({ title:"Error", description:"Target form is required. Please ensure the cross-reference field has a target form configured.", variant:"destructive" });
+          toast({ title: "Error", description: "Target form is required. Please ensure the cross-reference field has a target form configured.", variant: "destructive" });
           return false;
         }
         const mode = localConfig?.fieldConfigMode || 'field_mapping';
@@ -521,18 +521,18 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
         const usesMappings = mode === 'field_mapping' || mode === 'both';
         const usesValues = mode === 'field_values' || mode === 'both';
         if (usesMappings && mappings.some((m: any) => !m.sourceFieldId || !m.targetFieldId)) {
-          toast({ title:"Error", description:"Please complete all field mappings or remove incomplete ones", variant:"destructive" });
+          toast({ title: "Error", description: "Please complete all field mappings or remove incomplete ones", variant: "destructive" });
           return false;
         }
         if (usesValues && fieldValues.some((v: any) => !v.fieldId || !v.valueType)) {
-          toast({ title:"Error", description:"Please complete all static field values or remove incomplete ones", variant:"destructive" });
+          toast({ title: "Error", description: "Please complete all static field values or remove incomplete ones", variant: "destructive" });
           return false;
         }
         const totalConfigured =
           (usesMappings ? mappings.filter((m: any) => m.sourceFieldId && m.targetFieldId).length : 0) +
           (usesValues ? fieldValues.filter((v: any) => v.fieldId).length : 0);
         if (totalConfigured === 0) {
-          toast({ title:"Error", description:"Please add at least one field mapping or static field value", variant:"destructive" });
+          toast({ title: "Error", description: "Please add at least one field mapping or static field value", variant: "destructive" });
           return false;
         }
       }
@@ -626,11 +626,11 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                           ruleName
                         });
                       }}
-                      placeholder={localConfig?.triggerType === 'rule_success' ?"Select rule to trigger on success" :"Select rule to trigger on failure"}
+                      placeholder={localConfig?.triggerType === 'rule_success' ? "Select rule to trigger on success" : "Select rule to trigger on failure"}
                     />
                     {localConfig?.ruleId && (
                       <p className="text-xs text-green-600 mt-2">
-                        ✓ Workflow will trigger when"{localConfig.ruleName}" {localConfig.triggerType === 'rule_success' ? 'passes' : 'fails'}
+                        ✓ Workflow will trigger when "{localConfig.ruleName}" {localConfig.triggerType === 'rule_success' ? 'passes' : 'fails'}
                       </p>
                     )}
                   </div>
@@ -645,7 +645,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                   <strong>Manual Trigger</strong>
                 </p>
                 <p className="text-xs text-blue-600 mt-1">
-                  This workflow will be triggered manually using the"Run Workflow" button in the workflow designer.
+                  This workflow will be triggered manually using the "Run Workflow" button in the workflow designer.
                 </p>
               </div>
             )}
@@ -767,7 +767,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                   <div className="text-xs text-blue-600 bg-blue-50 p-2 rounded">
                     <strong>Configuration:</strong> Send {localConfig.notificationConfig.type} notification 
                     {localConfig.notificationConfig.type === 'email' && localConfig.notificationConfig.emailTemplateName && (
-                      <> using template"{localConfig.notificationConfig.emailTemplateName}"</>
+                      <> using template "{localConfig.notificationConfig.emailTemplateName}"</>
                     )} to {
                       localConfig.notificationConfig.recipient === 'form_submitter' 
                         ? 'form submitter' 
@@ -841,8 +841,8 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                 {localConfig?.targetFormId && localConfig?.newStatus && (
                   <div className="text-xs text-blue-600 bg-blue-50 p-3 rounded">
-                    <strong>Configuration:</strong> Will change the status of submissions in"{localConfig.targetFormName}" to"{localConfig.newStatus}"
-                    {localConfig.statusNotes && ` with notes:"${localConfig.statusNotes}"`}
+                    <strong>Configuration:</strong> Will change the status of submissions in "{localConfig.targetFormName}" to "{localConfig.newStatus}"
+                    {localConfig.statusNotes && ` with notes: "${localConfig.statusNotes}"`}
                   </div>
                 )}
               </div>
@@ -968,7 +968,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                           onValueChange={(value) => handleConfigUpdate('specificSubmitterId', value)}
                         >
                           <SelectTrigger className="h-9">
-                            <SelectValue placeholder={loadingUsers ?"Loading users..." :"Select a user"} />
+                            <SelectValue placeholder={loadingUsers ? "Loading users..." : "Select a user"} />
                           </SelectTrigger>
                           <SelectContent className="bg-background z-50">
                             {organizationUsers.map((user) => (
@@ -1032,7 +1032,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                 {localConfig?.targetFormId && (
                   <div className="text-xs text-cyan-700 bg-cyan-50 p-3 rounded border border-cyan-200">
-                    <strong>Summary:</strong> Will create {localConfig.recordCount || 1} record{(localConfig.recordCount || 1) > 1 ? 's' : ''} in"{localConfig.targetFormName}"
+                    <strong>Summary:</strong> Will create {localConfig.recordCount || 1} record{(localConfig.recordCount || 1) > 1 ? 's' : ''} in "{localConfig.targetFormName}"
                     {localConfig.fieldConfigMode === 'field_mapping' 
                       ? ` (mapping ${localConfig.fieldMappings?.length || 0} field${(localConfig.fieldMappings?.length || 0) !== 1 ? 's' : ''} from trigger form)`
                       : (localConfig.fieldValues?.length || 0) > 0 
@@ -1219,7 +1219,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                           onValueChange={(value) => handleConfigUpdate('specificSubmitterId', value)}
                         >
                           <SelectTrigger className="h-9">
-                            <SelectValue placeholder={loadingUsers ?"Loading users..." :"Select a user"} />
+                            <SelectValue placeholder={loadingUsers ? "Loading users..." : "Select a user"} />
                           </SelectTrigger>
                           <SelectContent className="bg-background z-50">
                             {organizationUsers.map((user) => (
@@ -1286,7 +1286,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                 {localConfig?.crossReferenceFieldId && localConfig?.targetFormId && (
                   <div className="text-xs text-violet-700 bg-violet-50 p-3 rounded border border-violet-200">
-                    <strong>Summary:</strong> Will create {localConfig.recordCount || 1} linked record{(localConfig.recordCount || 1) > 1 ? 's' : ''} in"{localConfig.targetFormName}" and update the"{localConfig.crossReferenceFieldName}" field in the parent form
+                    <strong>Summary:</strong> Will create {localConfig.recordCount || 1} linked record{(localConfig.recordCount || 1) > 1 ? 's' : ''} in "{localConfig.targetFormName}" and update the "{localConfig.crossReferenceFieldName}" field in the parent form
                     {localConfig.fieldConfigMode === 'field_mapping' 
                       ? ` (mapping ${localConfig.fieldMappings?.length || 0} field${(localConfig.fieldMappings?.length || 0) !== 1 ? 's' : ''})`
                       : localConfig.fieldConfigMode === 'field_values' && (localConfig.fieldValues?.length || 0) > 0 
@@ -1447,9 +1447,9 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                     {localConfig?.crossReferenceFieldId && localConfig?.targetFormId && (
                       <div className="text-xs text-sky-700 bg-sky-50 p-3 rounded border border-sky-200">
-                        <strong>Summary:</strong> Search"{localConfig.targetFormName || 'child form'}"
+                        <strong>Summary:</strong> Search "{localConfig.targetFormName || 'child form'}"
                         using {(localConfig.fieldMappings || []).filter((m: any) => m.sourceFieldId && m.targetFieldId).length}
-                        {' '}match field(s), then link into"{localConfig.crossReferenceFieldName || 'cross-reference'}"
+                        {' '}match field(s), then link into "{localConfig.crossReferenceFieldName || 'cross-reference'}"
                         ({localConfig.matchScope === 'all' ? 'all matches' : 'first match'}).
                         Existing links are not duplicated; no new child records are created.
                       </div>
@@ -1624,7 +1624,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                     {localConfig?.crossReferenceFieldId && localConfig?.targetFormId && ((localConfig?.fieldMappings?.length || 0) > 0 || (localConfig?.fieldValues?.length || 0) > 0) && (
                       <div className="text-xs text-teal-700 bg-teal-50 p-3 rounded border border-teal-200">
-                        <strong>Summary:</strong> Will update {localConfig.updateScope === 'all' ? 'all' : localConfig.updateScope === 'first' ? 'the first' : 'the last'} linked record{localConfig.updateScope === 'all' ? 's' : ''} in"{localConfig.targetFormName}"
+                        <strong>Summary:</strong> Will update {localConfig.updateScope === 'all' ? 'all' : localConfig.updateScope === 'first' ? 'the first' : 'the last'} linked record{localConfig.updateScope === 'all' ? 's' : ''} in "{localConfig.targetFormName}"
                         {(localConfig?.fieldMappings?.length || 0) > 0 && ` using ${localConfig.fieldMappings.length} field mapping${localConfig.fieldMappings.length !== 1 ? 's' : ''} from the trigger form`}
                         {(localConfig?.fieldMappings?.length || 0) > 0 && (localConfig?.fieldValues?.length || 0) > 0 && ' and'}
                         {(localConfig?.fieldValues?.length || 0) > 0 && ` ${localConfig.fieldValues.length} static/dynamic value${localConfig.fieldValues.length !== 1 ? 's' : ''}`}

@@ -78,7 +78,7 @@ export function useFieldData() {
     // If it's already a proper object
     if (typeof customConfig === 'object' && customConfig !== null) {
       // Check for undefined wrapper pattern
-      if (customConfig._type ==="undefined" && customConfig.value ==="undefined") {
+      if (customConfig._type === "undefined" && customConfig.value === "undefined") {
         return {};
       }
       

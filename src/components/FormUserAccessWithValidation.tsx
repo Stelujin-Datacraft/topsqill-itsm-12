@@ -41,6 +41,7 @@ import {
 import { useFormAccess } from '@/hooks/useFormAccess';
 import { useProjectMembership } from '@/hooks/useProjectMembership';
 import { useFormAssignmentCreator } from '@/hooks/useFormAssignmentCreator';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { useOrganizationUsers } from '@/hooks/useOrganizationUsers';
 import { UserSuggestionInput } from '@/components/UserSuggestionInput';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -165,7 +166,7 @@ export function FormUserAccessWithValidation({ form, onUpdateForm }: FormUserAcc
         <div>
           <h2 className="text-2xl font-bold">User Access Management</h2>
           <p className="text-muted-foreground">
-            Manage who can access"{form.name}"
+            Manage who can access "{form.name}"
           </p>
         </div>
         
@@ -221,7 +222,7 @@ export function FormUserAccessWithValidation({ form, onUpdateForm }: FormUserAcc
                   <ul className="mt-2 space-y-1 text-sm">
                     <li>• <strong>Viewers:</strong> Can be external users (no project membership required)</li>
                     <li>• <strong>Editors/Admins:</strong> Must be project members</li>
-                    <li>• External viewers will receive the form in their"Assigned Forms" section</li>
+                    <li>• External viewers will receive the form in their "Assigned Forms" section</li>
                   </ul>
                 </AlertDescription>
               </Alert>
@@ -320,7 +321,7 @@ export function FormUserAccessWithValidation({ form, onUpdateForm }: FormUserAcc
                           )}
                         </TableCell>
                         <TableCell>
-                          <span className={`px-2 py-1 rounded text-xs ${ userAccess.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }`}>
+                          <span className={`px-2 py-1 rounded text-xs ${String(userAccess.status) === 'active' || String(userAccess.status) === 'inactive' ? activeInactiveBadgeClass(String(userAccess.status)) : 'bg-secondary text-secondary-foreground'}`}>
                             {userAccess.status}
                           </span>
                         </TableCell>

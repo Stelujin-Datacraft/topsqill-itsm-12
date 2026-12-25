@@ -169,7 +169,7 @@ export function resolveFieldOptionValue(
   field: DiscoveredFormField | undefined,
   answer: unknown,
 ): string {
-  // Sanitize first — never lock onto"Closed, Set Priority To High" when Closed exists
+  // Sanitize first — never lock onto "Closed, Set Priority To High" when Closed exists
   return resolvePreferredOptionValue(field, answer);
 }
 
@@ -187,7 +187,7 @@ export function fieldHasOption(
   field: DiscoveredFormField | undefined,
   answer: unknown,
 ): boolean {
-  //"Closed, Set Priority To High" → treat as Closed if that option exists
+  // "Closed, Set Priority To High" → treat as Closed if that option exists
   if (fieldHasPreferredOption(field, answer)) return true;
   const sanitized = sanitizeConditionValueHint(String(answer ?? ''));
   if (!sanitized || !field) return false;

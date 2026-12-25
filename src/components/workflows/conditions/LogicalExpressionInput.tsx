@@ -99,7 +99,7 @@ export function LogicalExpressionInput({
             <AlertCircle className="h-3 w-3" />
           )}
           <span className={cn("text-xs",
-            validation.valid ?"text-green-600" :"text-destructive"
+            validation.valid ? "text-green-600" : "text-destructive"
           )}>
             {validation.valid ? 'Valid' : 'Invalid'}
           </span>
@@ -112,9 +112,9 @@ export function LogicalExpressionInput({
         onBlur={handleBlur}
         onFocus={() => setIsFocused(true)}
         onKeyDown={handleKeyDown}
-        placeholder={suggestion ||"e.g., (1 AND 2) OR 3"}
-        className={cn("font-mono text-sm",
-          !validation.valid && localValue &&"border-destructive focus-visible:ring-destructive"
+        placeholder={suggestion || "e.g., (1 AND 2) OR 3"}
+        className={cn( "font-mono text-sm",
+          !validation.valid && localValue && "border-destructive focus-visible:ring-destructive"
         )}
       />
 

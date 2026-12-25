@@ -476,7 +476,7 @@ export function DynamicTable({
               return actualValue <= filterValue;
             }
             case 'between': {
-              // Expect value format:"start,end" or"start|end"
+              // Expect value format: "start,end" or "start|end"
               const parts = filterValue.split(/[,|]/);
               if (parts.length === 2) {
                 const start = parts[0].trim();
@@ -1133,22 +1133,22 @@ export function DynamicTable({
   }
   const containerClasses = isExpanded
     ? (compactChrome || fillHeight
-      ?"fixed inset-0 z-50 bg-background p-4 flex flex-col min-h-0"
-      :"fixed inset-0 z-50 bg-background p-4 space-y-6")
+      ? "fixed inset-0 z-50 bg-background p-4 flex flex-col min-h-0"
+      : "fixed inset-0 z-50 bg-background p-4 space-y-6")
     : fillHeight
-      ?"h-full min-h-0 flex flex-col"
-      :"space-y-6";
+      ? "h-full min-h-0 flex flex-col"
+      : "space-y-6";
   return <div className={containerClasses} data-dynamic-table="main">
       {/* Analytics Section */}
       {/* {!isExpanded && <SubmissionAnalytics data={data} />} */}
       
       <Card
-        className={compactChrome || fillHeight ?"h-full min-h-0 w-full flex flex-col overflow-hidden" :"h-full flex flex-col overflow-hidden"}
+        className={compactChrome || fillHeight ? "h-full min-h-0 w-full flex flex-col overflow-hidden" : "h-full flex flex-col overflow-hidden"}
         style={fillHeight || compactChrome ? undefined : {
           width: isExpanded ? '100vw' : 'calc(100vw - 280px)',
         }}
       >
-        <CardHeader className={compactChrome ?"p-1 sm:p-1 pb-0 sm:pb-0 space-y-0 shrink-0" : hideHeaderActions ?"pb-2 pt-2 space-y-2" :"pb-2 space-y-3"}>
+        <CardHeader className={compactChrome ? "p-1 sm:p-1 pb-0 sm:pb-0 space-y-0 shrink-0" : hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
           {/* Row 1: Title + Primary Actions — skipped in compact chrome (merged into toolbar) */}
           {!compactChrome && (hideHeaderActions ? (
             <div className="flex items-center gap-2">
@@ -1188,11 +1188,11 @@ export function DynamicTable({
 
           {/* Professional Toolbar — grouped & labeled */}
           <div className={compactChrome
-            ?"flex items-center gap-2 min-w-0"
-            :"flex items-center justify-between gap-3 border-t border-b py-2 flex-wrap"}>
-            <div className={compactChrome ?"flex items-center gap-2 flex-nowrap flex-1 min-w-0 overflow-x-auto scrollbar-grey" :"contents"}>
+            ? "flex items-center gap-2 min-w-0"
+            : "flex items-center justify-between gap-3 border-t border-b py-2 flex-wrap"}>
+            <div className={compactChrome ? "flex items-center gap-2 flex-nowrap flex-1 min-w-0 overflow-x-auto scrollbar-grey" : "contents"}>
             {toolbarStart}
-            <div className={compactChrome ?"flex items-center gap-2 shrink-0" :"flex items-center gap-2 flex-wrap min-w-0"}>
+            <div className={compactChrome ? "flex items-center gap-2 shrink-0" : "flex items-center gap-2 flex-wrap min-w-0"}>
               {/* Group: Columns */}
               <div className="flex items-center gap-1 shrink-0">
                 {!compactChrome && <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Columns</span>}
@@ -1337,7 +1337,7 @@ export function DynamicTable({
               />
             )}
             </div>
-            <div className={compactChrome ?"flex items-center gap-2 shrink-0" :"flex items-center gap-2 flex-wrap ml-auto shrink-0"}>
+            <div className={compactChrome ? "flex items-center gap-2 shrink-0" : "flex items-center gap-2 flex-wrap ml-auto shrink-0"}>
               {!compactChrome && config.enableSearch && currentForm && (
                 <AIQueryInput
                   formFields={currentForm.fields}
@@ -1352,10 +1352,10 @@ export function DynamicTable({
                 />
               )}
               {config.enableSearch && (
-                <div className={compactChrome ?"relative w-32 min-w-[7.5rem]" :"relative w-64"}>
+                <div className={compactChrome ? "relative w-32 min-w-[7.5rem]" : "relative w-64"}>
                   <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                   <Input
-                    placeholder={compactChrome ?"Search..." :"Search records..."}
+                    placeholder={compactChrome ? "Search..." : "Search records..."}
                     value={searchTerm}
                     onChange={e => setSearchTerm(e.target.value)}
                     className="pl-8 pr-8 h-8 text-xs"
@@ -1429,9 +1429,9 @@ export function DynamicTable({
           )}
         </CardHeader>
       
-        <CardContent className={compactChrome || fillHeight ?"p-0 sm:p-0 flex flex-col flex-1 min-h-0 bg-background" :"p-0 flex flex-col h-full bg-muted/30"}>
+        <CardContent className={compactChrome || fillHeight ? "p-0 sm:p-0 flex flex-col flex-1 min-h-0 bg-background" : "p-0 flex flex-col h-full bg-muted/30"}>
           <div className={`${isExpanded ? 'h-[85vh]' : 'flex-1 min-h-0'} flex flex-col`}>
-            <div className={compactChrome ?"flex flex-col h-full min-h-0 p-0" :"flex flex-col h-full space-y-2 p-2"}>
+            <div className={compactChrome ? "flex flex-col h-full min-h-0 p-0" : "flex flex-col h-full space-y-2 p-2"}>
               {!compactChrome && (
               <div className="flex items-center justify-between px-2">
                 <div className="flex items-center space-x-1">
@@ -1453,8 +1453,8 @@ export function DynamicTable({
 
     <DynamicTableScrollFrame compact={compactChrome}>
     <Table
-      className={compactChrome ?"min-w-max" :"min-w-full"}
-      wrapperClassName={compactChrome ?"!overflow-visible w-max min-w-full" : undefined}
+      className={compactChrome ? "min-w-max" : "min-w-full"}
+      wrapperClassName={compactChrome ? "!overflow-visible w-max min-w-full" : undefined}
     >
 
                 <TableHeader className="sticky top-0 z-[5] bg-gradient-to-r from-primary/25 via-primary/15 to-primary/25 border-b-2 border-primary/50">

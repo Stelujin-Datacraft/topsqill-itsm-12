@@ -82,7 +82,7 @@ export function HorizontalLineFieldConfig({ config, onUpdate, errors }: Horizont
           placeholder="16px 0"
         />
         <p className="text-sm text-gray-500 mt-1">
-          Use CSS margin format (e.g.,"16px 0" for top/bottom margin)
+          Use CSS margin format (e.g., "16px 0" for top/bottom margin)
         </p>
       </div>
     </div>

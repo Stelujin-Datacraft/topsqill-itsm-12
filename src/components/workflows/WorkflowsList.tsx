@@ -8,10 +8,10 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from"@/components/ui/card";
-import { Button } from"@/components/ui/button";
-import { Badge } from"@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from"@/components/ui/tooltip";
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { FileText, Calendar, User, Edit, Trash2, Play, Pause, Share2, Copy } from 'lucide-react';
 import { PageEmptyState } from '@/components/shared/PageEmptyState';
 import { PageSearch } from '@/components/shared/PageSearch';
@@ -115,15 +115,15 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
         status: 'active'
       });
       toast({
-        title:"Success",
-        description:"Workflow activated successfully",
+        title: "Success",
+        description: "Workflow activated successfully",
       });
     } catch (error) {
       console.error('Error activating workflow:', error);
       toast({
-        title:"Error",
-        description:"Failed to activate workflow",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to activate workflow",
+        variant: "destructive",
       });
     }
   };
@@ -139,15 +139,15 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
         status: 'inactive'
       });
       toast({
-        title:"Workflow deactivated",
-        description:"This workflow will no longer be triggered until reactivated.",
+        title: "Workflow deactivated",
+        description: "This workflow will no longer be triggered until reactivated.",
       });
     } catch (error) {
       console.error('Error deactivating workflow:', error);
       toast({
-        title:"Error",
-        description:"Failed to deactivate workflow",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to deactivate workflow",
+        variant: "destructive",
       });
     }
   };
@@ -177,8 +177,8 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
   const handleCopyId = (id: string) => {
     navigator.clipboard.writeText(id);
     toast({
-      title:"Copied",
-      description:"Workflow ID copied to clipboard",
+      title: "Copied",
+      description: "Workflow ID copied to clipboard",
     });
   };
 
@@ -237,7 +237,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent>
-                            <p>{editButtonState.disabled ? editButtonState.tooltip :"Edit Workflow"}</p>
+                            <p>{editButtonState.disabled ? editButtonState.tooltip : "Edit Workflow"}</p>
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
@@ -255,7 +255,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent>
-                            <p>{deleteButtonState.disabled ? deleteButtonState.tooltip :"Delete Workflow"}</p>
+                            <p>{deleteButtonState.disabled ? deleteButtonState.tooltip : "Delete Workflow"}</p>
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
@@ -348,7 +348,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
             <AlertDialogTitle>Delete workflow?</AlertDialogTitle>
             <AlertDialogDescription>
               This will permanently delete the workflow
-              {workflowToDelete ? `"${workflowToDelete.name}"` : ''} along with its nodes,
+              {workflowToDelete ? ` "${workflowToDelete.name}"` : ''} along with its nodes,
               connections, and execution history. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

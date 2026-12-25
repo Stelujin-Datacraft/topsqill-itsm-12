@@ -20,19 +20,19 @@ const QUERY_EXAMPLES: QueryExample[] = [
     title: 'Select All Fields (*)',
     description: 'Get all field values from a form',
     query: `SELECT *
-FROM"550e8400-e29b-41d4-a716-446655440000"`
+FROM "550e8400-e29b-41d4-a716-446655440000"`
   },
   {
     title: 'Select Specific Fields',
     description: 'Choose fields using their UUIDs',
     query: `SELECT FIELD("a1b2c3d4-..."), FIELD("e5f6g7h8-...")
-FROM"550e8400-e29b-41d4-a716-446655440000"`
+FROM "550e8400-e29b-41d4-a716-446655440000"`
   },
   {
     title: 'COUNT with GROUP BY',
     description: 'Count submissions grouped by field value',
     query: `SELECT FIELD("status-field-uuid"), COUNT(*) as total
-FROM"550e8400-e29b-41d4-a716-446655440000"
+FROM "550e8400-e29b-41d4-a716-446655440000"
 GROUP BY FIELD("status-field-uuid")`
   },
   {
@@ -41,27 +41,27 @@ GROUP BY FIELD("status-field-uuid")`
     query: `SELECT FIELD("category-uuid"),
        SUM(FIELD("amount-uuid")) as total,
        AVG(FIELD("amount-uuid")) as avg
-FROM"550e8400-e29b-41d4-a716-446655440000"
+FROM "550e8400-e29b-41d4-a716-446655440000"
 GROUP BY FIELD("category-uuid")`
   },
   {
     title: 'ORDER BY (Sort)',
     description: 'Sort results ASC or DESC',
     query: `SELECT FIELD("name-uuid"), FIELD("score-uuid")
-FROM"550e8400-e29b-41d4-a716-446655440000"
+FROM "550e8400-e29b-41d4-a716-446655440000"
 ORDER BY FIELD("score-uuid") DESC`
   },
   {
     title: 'WHERE (Filter)',
     description: 'Filter with =, !=, >, <, LIKE',
     query: `SELECT FIELD("name-uuid"), FIELD("status-uuid")
-FROM"550e8400-e29b-41d4-a716-446655440000"
+FROM "550e8400-e29b-41d4-a716-446655440000"
 WHERE FIELD("status-uuid") = 'Active'`
   },
   {
     title: 'LIMIT & OFFSET',
     description: 'Paginate or limit results',
-    query: `SELECT * FROM"550e8400-e29b-41d4-a716-446655440000"
+    query: `SELECT * FROM "550e8400-e29b-41d4-a716-446655440000"
 ORDER BY submitted_at DESC
 LIMIT 10 OFFSET 0`
   },
@@ -69,8 +69,8 @@ LIMIT 10 OFFSET 0`
     title: 'JOIN Two Forms',
     description: 'Combine data from multiple forms',
     query: `SELECT a.FIELD("name-uuid"), b.FIELD("total-uuid")
-FROM"form-uuid-1" AS a
-INNER JOIN"form-uuid-2" AS b
+FROM "form-uuid-1" AS a
+INNER JOIN "form-uuid-2" AS b
 ON a.FIELD("ref-uuid") = b.FIELD("ref-uuid")`
   }
 ];

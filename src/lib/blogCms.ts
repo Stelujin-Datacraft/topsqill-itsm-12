@@ -43,7 +43,7 @@ export function isMissingRelationError(error: { message?: string; code?: string 
     || msg.includes('does not exist')
     || msg.includes('schema cache')
     || msg.includes("could not find the table 'public.blog_posts'")
-    || msg.includes('relation"blog_posts"')
+    || msg.includes('relation "blog_posts"')
   );
 }
 

@@ -139,7 +139,7 @@ export function AssetLevelPermissions({ user, open, onOpenChange }: AssetLevelPe
             <Info className="icon-md" />
             <AlertDescription>
               {assignedRole 
-                ? `Permissions are automatically applied based on the assigned role"${assignedRole.name}". These cannot be manually edited.`
+                ? `Permissions are automatically applied based on the assigned role "${assignedRole.name}". These cannot be manually edited.`
                 : 'No role assigned. User has default viewer access with read-only permissions. Assign a role to grant additional permissions.'
               }
             </AlertDescription>

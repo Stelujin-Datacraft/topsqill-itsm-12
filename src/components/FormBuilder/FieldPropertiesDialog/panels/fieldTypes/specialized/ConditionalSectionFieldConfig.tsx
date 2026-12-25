@@ -138,7 +138,7 @@ export function ConditionalSectionFieldConfig({ config, onUpdate, errors }: Cond
 
           {conditions.length === 0 && (
             <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed">
-              <p>No conditions configured. Click"Add Condition" to get started.</p>
+              <p>No conditions configured. Click "Add Condition" to get started.</p>
             </div>
           )}
         </div>

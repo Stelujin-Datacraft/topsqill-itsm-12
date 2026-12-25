@@ -187,7 +187,7 @@ export function BubbleDataSection({ config, formFields, onConfigChange }: Bubble
               disabled={!xAxisField}
             >
               <SelectTrigger className={`border-dashed border-2 ${!xAxisField ? 'opacity-50' : ''}`}>
-                <SelectValue placeholder={xAxisField ?"Select Y-axis field..." :"Select X-axis first"} />
+                <SelectValue placeholder={xAxisField ? "Select Y-axis field..." : "Select X-axis first"} />
               </SelectTrigger>
               <SelectContent>
                 {axisFields.filter(f => f.id !== xAxisField).map((field) => (
@@ -243,7 +243,7 @@ export function BubbleDataSection({ config, formFields, onConfigChange }: Bubble
               disabled={!xAxisField || !yAxisField}
             >
               <SelectTrigger className={`border-dashed border-2 ${!xAxisField || !yAxisField ? 'opacity-50' : ''}`}>
-                <SelectValue placeholder={xAxisField && yAxisField ?"Select size field..." :"Select X and Y axes first"} />
+                <SelectValue placeholder={xAxisField && yAxisField ? "Select size field..." : "Select X and Y axes first"} />
               </SelectTrigger>
               <SelectContent>
                 {numericFields.filter(f => f.id !== xAxisField && f.id !== yAxisField).map((field) => (
@@ -333,7 +333,7 @@ export function BubbleDataSection({ config, formFields, onConfigChange }: Bubble
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {xAxisField && yAxisField && sizeField
-                  ? `Bubble chart: X="${getFieldLabel(xAxisField)}", Y="${getFieldLabel(yAxisField)}", Size="${getFieldLabel(sizeField)}"${colorByField ? `, colored by"${getFieldLabel(colorByField)}"` : ''}`
+                  ? `Bubble chart: X="${getFieldLabel(xAxisField)}", Y="${getFieldLabel(yAxisField)}", Size="${getFieldLabel(sizeField)}"${colorByField ? `, colored by "${getFieldLabel(colorByField)}"` : ''}`
                   : 'Select X-axis, Y-axis, and Size fields to create a bubble chart'
                 }
               </p>

@@ -38,7 +38,7 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
         <div>
           <h1 className="text-3xl font-bold">Access Management</h1>
           <p className="text-muted-foreground mt-1">
-            Manage permissions and access control for"{form.name}"
+            Manage permissions and access control for "{form.name}"
           </p>
         </div>
         

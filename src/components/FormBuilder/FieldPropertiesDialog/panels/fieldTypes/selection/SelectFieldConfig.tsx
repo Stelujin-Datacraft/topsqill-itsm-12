@@ -437,7 +437,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
                             return (
                               <Badge
                                 key={optValue}
-                                variant={isTracked ?"default" :"outline"}
+                                variant={isTracked ? "default" : "outline"}
                                 className="cursor-pointer text-xs"
                                 onClick={() => {
                                   const newTracked = isTracked

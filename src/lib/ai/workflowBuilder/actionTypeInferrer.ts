@@ -15,14 +15,14 @@ export type InferredWorkflowActionType =
 const CROSS_REF_NOUN =
   '(?:cross\\s*-?\\s*refs?(?:erence)?s?|crossrefs?|x-?refs?|\\bxrs?\\b|linked|child)';
 
-/** Phrases that mean"create something" but not a form record. */
+/** Phrases that mean "create something" but not a form record. */
 function looksLikeNonRecordCreate(t: string): boolean {
   return /\bcreate\s+(?:an?\s+)?(?:new\s+)?(?:field|option|value|workflow|form|level|approver|user|role|group|status|dropdown|email|notification|rule)\b/.test(t);
 }
 
-/** Nouns that must not be treated as a form name for bare"create an X". */
+/** Nouns that must not be treated as a form name for bare "create an X". */
 function looksLikeBareCreateNoun(t: string): boolean {
-  //"create an Incident" /"create a Task" — but not cross/linked/child/etc.
+  // "create an Incident" / "create a Task" — but not cross/linked/child/etc.
   const m = t.match(/\bcreate\s+(?:an?\s+)(?!new\b)([a-z][\w/-]{1,40})\b/i);
   if (!m?.[1]) return false;
   const noun = m[1].toLowerCase();
@@ -44,7 +44,7 @@ function looksLikeCreateRecord(t: string): boolean {
     || looksLikeLinkExistingRecord(t)
   ) return false;
 
-  // Direct plurals / singulars:"create record(s)","creating records","new records"
+  // Direct plurals / singulars: "create record(s)", "creating records", "new records"
   if (
     /\bcreat(?:e|ing|es)\s+(?:an?\s+)?(?:new\s+)?records?\b/.test(t)
     || /\bnew\s+records?\b/.test(t)
@@ -53,7 +53,7 @@ function looksLikeCreateRecord(t: string): boolean {
     return true;
   }
 
-  // Explicit action-type wording:"create record action","action type create record"
+  // Explicit action-type wording: "create record action", "action type create record"
   if (
     /\bcreate[_\s-]?records?\s+action\b/.test(t)
     || /\baction\s+type\s*(?:is|:|=)?\s*create[_\s-]?records?\b/.test(t)
@@ -87,7 +87,7 @@ function looksLikeUpdateLinkedRecord(t: string): boolean {
     return true;
   }
 
-  //"update/set/change … on/via cross-ref / linked / child"
+  // "update/set/change … on/via cross-ref / linked / child"
   if (
     /\bupdate\s+linked\b/.test(t)
     || /\bupdate\s+(?:the\s+)?(?:linked|child)\b/.test(t)
@@ -132,7 +132,7 @@ function looksLikeCreateLinkedRecord(t: string): boolean {
     return true;
   }
 
-  //"create linked/child/cross-ref (record)"
+  // "create linked/child/cross-ref (record)"
   if (
     /\bcreate\s+linked\b/.test(t)
     || /\bcreate\s+(?:an?\s+)?(?:new\s+)?(?:linked|child)\s+records?\b/.test(t)
@@ -167,7 +167,7 @@ export function inferActionTypeFromPrompt(prompt: string): InferredWorkflowActio
     return 'link_existing_record';
   }
 
-  // Update linked / cross-ref (before create so"update cross ref" wins)
+  // Update linked / cross-ref (before create so "update cross ref" wins)
   if (looksLikeUpdateLinkedRecord(t)) {
     return 'update_linked_records';
   }
@@ -178,7 +178,7 @@ export function inferActionTypeFromPrompt(prompt: string): InferredWorkflowActio
   }
 
   // Create record (new submission on a form) — before change_field so
-  //"create a record and set Title to X" still becomes create_record.
+  // "create a record and set Title to X" still becomes create_record.
   if (looksLikeCreateRecord(t)) {
     return 'create_record';
   }

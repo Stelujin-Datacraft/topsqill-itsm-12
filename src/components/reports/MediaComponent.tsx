@@ -65,7 +65,7 @@ export function MediaComponent({ media, onEdit, onDelete, isEditing = false }: M
           </div>
         </CardHeader>
       )}
-      <CardContent className={media.title || isEditing ?"p-2" :"p-0"}>
+      <CardContent className={media.title || isEditing ? "p-2" : "p-0"}>
         {renderContent()}
       </CardContent>
     </Card>

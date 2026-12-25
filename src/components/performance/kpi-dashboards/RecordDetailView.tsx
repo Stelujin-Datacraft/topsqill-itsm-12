@@ -432,14 +432,14 @@ export function RecordDetailView({
             detail: `${w.actCount} activities linked`, rawData: w.rawData })) } } },
         { label: 'Total WBS', value: totalWBS, icon: BarChart3, formula: 'COUNT(WBS_ID)',
           breakdown: { formula: 'COUNT(WBS_ID)', variables: [{ label: 'WBS Count', fieldName: 'COUNT(WBS_ID)', value: totalWBS, highlight: true }], result: totalWBS } },
-        { label: 'Completed WBS', value: completedWBS, icon: CheckCircle2, trend: 'up', formula: 'COUNT_IF(WBS_Status ="Completed")',
-          breakdown: { formula: 'COUNT_IF(WBS_Status ="Completed")', variables: [{ label: 'Completed WBS', value: completedWBS, highlight: true }, { label: 'Total WBS', value: totalWBS }], result: completedWBS } },
+        { label: 'Completed WBS', value: completedWBS, icon: CheckCircle2, trend: 'up', formula: 'COUNT_IF(WBS_Status = "Completed")',
+          breakdown: { formula: 'COUNT_IF(WBS_Status = "Completed")', variables: [{ label: 'Completed WBS', value: completedWBS, highlight: true }, { label: 'Total WBS', value: totalWBS }], result: completedWBS } },
         { label: 'Total Activities', value: totalActivities, icon: BarChart3, formula: 'COUNT(Activity_ID)',
           breakdown: { formula: 'COUNT(Activity_ID)', variables: [{ label: 'Activity Count', value: totalActivities, highlight: true }], result: totalActivities } },
         { label: 'Total Tasks', value: totalTasks, icon: BarChart3, formula: 'COUNT(Task_ID)',
           breakdown: { formula: 'COUNT(Task_ID)', variables: [{ label: 'Task Count', value: totalTasks, highlight: true }], result: totalTasks } },
-        { label: 'Completed Tasks', value: completedTasks, icon: CheckCircle2, trend: 'up', formula: 'COUNT_IF(Task_Status ="Completed")',
-          breakdown: { formula: 'COUNT_IF(Task_Status ="Completed")', variables: [{ label: 'Completed Tasks', value: completedTasks, highlight: true }, { label: 'Total Tasks', value: totalTasks }], result: completedTasks,
+        { label: 'Completed Tasks', value: completedTasks, icon: CheckCircle2, trend: 'up', formula: 'COUNT_IF(Task_Status = "Completed")',
+          breakdown: { formula: 'COUNT_IF(Task_Status = "Completed")', variables: [{ label: 'Completed Tasks', value: completedTasks, highlight: true }, { label: 'Total Tasks', value: totalTasks }], result: completedTasks,
           contributingRecords: { title: 'Completed Tasks', valueLabel: 'Status', records: taskContrib.filter(t => t.completed).map(t => ({
             refId: t.refId, name: t.name, status: t.status, value: `${t.actual}h / ${t.planned}h`, variant: 'success' as const, detail: t.delay > 0 ? `Delayed ${t.delay}d` : 'On time', rawData: t.rawData })) } } },
         { label: 'Delayed Tasks', value: delayedTasks, icon: AlertTriangle,
@@ -819,8 +819,8 @@ export function RecordDetailView({
             detail: `${a.taskCount} tasks`
           , rawData: a.rawData })) } } },
         { label: 'Completed Activities', value: completedAct, icon: CheckCircle2, trend: 'up',
-          formula: 'COUNT_IF(Activity_Status ="Completed")',
-          breakdown: { formula: 'COUNT_IF(Activity_Status ="Completed")', variables: [{ label: 'Completed', value: completedAct, highlight: true }, { label: 'Total', value: totalActivities }], result: completedAct,
+          formula: 'COUNT_IF(Activity_Status = "Completed")',
+          breakdown: { formula: 'COUNT_IF(Activity_Status = "Completed")', variables: [{ label: 'Completed', value: completedAct, highlight: true }, { label: 'Total', value: totalActivities }], result: completedAct,
           contributingRecords: { title: 'Completed Activities', valueLabel: 'Status', records: wbsActivityContrib.filter(a => a.completed).map(a => ({
             refId: a.refId, name: a.name, status: a.status, value: '✅ Completed', variant: 'success' as const, detail: `${a.taskCount} tasks, ${a.actual}h`
           , rawData: a.rawData })) } } },
@@ -973,8 +973,8 @@ export function RecordDetailView({
             detail: `${t.resCount} resources${t.delay > 0 ? `, Delay: ${t.delay}d` : ''}${t.defects > 0 ? `, Defects: ${t.defects}` : ''}`
           , rawData: t.rawData })) } } },
         { label: 'Completed Tasks', value: completedTasks, icon: CheckCircle2, trend: 'up',
-          formula: 'COUNT_IF(Task_Status ="Completed")',
-          breakdown: { formula: 'COUNT_IF(Task_Status ="Completed")', variables: [{ label: 'Completed', value: completedTasks, highlight: true }, { label: 'Total', value: totalTasks }], result: completedTasks,
+          formula: 'COUNT_IF(Task_Status = "Completed")',
+          breakdown: { formula: 'COUNT_IF(Task_Status = "Completed")', variables: [{ label: 'Completed', value: completedTasks, highlight: true }, { label: 'Total', value: totalTasks }], result: completedTasks,
           contributingRecords: { title: 'Completed Tasks', valueLabel: 'Hours', records: actTaskContrib.filter(t => t.completed).map(t => ({
             refId: t.refId, name: t.name, status: t.status, value: `${t.actual}h`, variant: 'success' as const, detail: `Planned: ${t.planned}h`
           , rawData: t.rawData })) } } },

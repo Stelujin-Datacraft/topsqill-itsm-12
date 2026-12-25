@@ -18,7 +18,7 @@ export function DescriptionField({ field, isPreview = false }: DescriptionFieldP
   const styles = {
     fontSize: fontSize,
     color: color,
-    fontFamily:"'Inter', system-ui, sans-serif",
+    fontFamily: "'Inter', system-ui, sans-serif",
     lineHeight: '1.6',
     margin: 0,
   };

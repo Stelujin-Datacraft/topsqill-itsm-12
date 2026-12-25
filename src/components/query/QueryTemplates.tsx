@@ -21,7 +21,7 @@ const templates: QueryTemplate[] = [
     description: 'Retrieve all submissions from the current form',
     category: 'basic',
     icon: <Database className="h-4 w-4" />,
-    query: 'SELECT * FROM"{form_id}"',
+    query: 'SELECT * FROM "{form_id}"',
     variables: ['{form_id}']
   },
   {
@@ -30,7 +30,7 @@ const templates: QueryTemplate[] = [
     description: 'Select only specific fields from submissions',
     category: 'basic',
     icon: <Filter className="h-4 w-4" />,
-    query: 'SELECT"{field_id_1}","{field_id_2}" FROM"{form_id}"',
+    query: 'SELECT "{field_id_1}", "{field_id_2}" FROM "{form_id}"',
     variables: ['{form_id}', '{field_id_1}', '{field_id_2}']
   },
   {
@@ -39,7 +39,7 @@ const templates: QueryTemplate[] = [
     description: 'Get submissions where a field matches a value',
     category: 'filter',
     icon: <Filter className="h-4 w-4" />,
-    query: 'SELECT * FROM"{form_id}" WHERE"{field_id}" = \'value\'',
+    query: 'SELECT * FROM "{form_id}" WHERE "{field_id}" = \'value\'',
     variables: ['{form_id}', '{field_id}']
   },
   {
@@ -48,7 +48,7 @@ const templates: QueryTemplate[] = [
     description: 'Search for submissions containing text',
     category: 'filter',
     icon: <Filter className="h-4 w-4" />,
-    query: 'SELECT * FROM"{form_id}" WHERE"{field_id}" LIKE \'%search_term%\'',
+    query: 'SELECT * FROM "{form_id}" WHERE "{field_id}" LIKE \'%search_term%\'',
     variables: ['{form_id}', '{field_id}']
   },
   {
@@ -57,7 +57,7 @@ const templates: QueryTemplate[] = [
     description: 'Count total number of submissions',
     category: 'aggregate',
     icon: <TrendingUp className="h-4 w-4" />,
-    query: 'SELECT COUNT(*) as total FROM"{form_id}"',
+    query: 'SELECT COUNT(*) as total FROM "{form_id}"',
     variables: ['{form_id}']
   },
   {
@@ -66,7 +66,7 @@ const templates: QueryTemplate[] = [
     description: 'Calculate sum of a numeric field',
     category: 'aggregate',
     icon: <TrendingUp className="h-4 w-4" />,
-    query: 'SELECT SUM("{field_id}") as total FROM"{form_id}"',
+    query: 'SELECT SUM("{field_id}") as total FROM "{form_id}"',
     variables: ['{form_id}', '{field_id}']
   },
   {
@@ -75,7 +75,7 @@ const templates: QueryTemplate[] = [
     description: 'Count submissions grouped by a field value',
     category: 'aggregate',
     icon: <Users className="h-4 w-4" />,
-    query: 'SELECT"{field_id}", COUNT(*) as count FROM"{form_id}" GROUP BY"{field_id}"',
+    query: 'SELECT "{field_id}", COUNT(*) as count FROM "{form_id}" GROUP BY "{field_id}"',
     variables: ['{form_id}', '{field_id}']
   },
   {
@@ -84,7 +84,7 @@ const templates: QueryTemplate[] = [
     description: 'Get the 10 most recent submissions',
     category: 'advanced',
     icon: <Database className="h-4 w-4" />,
-    query: 'SELECT * FROM"{form_id}" ORDER BY submitted_at DESC LIMIT 10',
+    query: 'SELECT * FROM "{form_id}" ORDER BY submitted_at DESC LIMIT 10',
     variables: ['{form_id}']
   },
   {
@@ -93,7 +93,7 @@ const templates: QueryTemplate[] = [
     description: 'Calculate average of a rating field',
     category: 'aggregate',
     icon: <TrendingUp className="h-4 w-4" />,
-    query: 'SELECT AVG("{field_id}") as average FROM"{form_id}"',
+    query: 'SELECT AVG("{field_id}") as average FROM "{form_id}"',
     variables: ['{form_id}', '{field_id}']
   },
   {
@@ -102,7 +102,7 @@ const templates: QueryTemplate[] = [
     description: 'Filter with multiple conditions (AND)',
     category: 'advanced',
     icon: <Filter className="h-4 w-4" />,
-    query: 'SELECT * FROM"{form_id}" WHERE"{field_id_1}" = \'value1\' AND"{field_id_2}" = \'value2\'',
+    query: 'SELECT * FROM "{form_id}" WHERE "{field_id_1}" = \'value1\' AND "{field_id_2}" = \'value2\'',
     variables: ['{form_id}', '{field_id_1}', '{field_id_2}']
   },
   {
@@ -144,10 +144,10 @@ WHERE form_id = '{linked_form_id}'
     category: 'cross-reference',
     icon: <Database className="h-4 w-4" />,
     query: `SELECT *
-FROM"{linked_form_id}"
+FROM "{linked_form_id}"
 WHERE submission_id = (
   SELECT (FIELD("{cross_ref_field_id}")::jsonb -> 0 ->> 'submission_ref_id')
-  FROM"{current_form_id}"
+  FROM "{current_form_id}"
   WHERE submission_id = '{current_ref_id}'
 );`,
     variables: ['{linked_form_id}', '{cross_ref_field_id}', '{current_form_id}', '{current_ref_id}']
@@ -172,7 +172,7 @@ export function QueryTemplates({ onSelectTemplate, currentFormId }: QueryTemplat
     
     onSelectTemplate(query);
     toast({
-      title:"Template Applied",
+      title: "Template Applied",
       description: `"${template.name}" has been added to your query editor. Replace placeholder IDs with actual field IDs.`,
     });
   };
@@ -180,7 +180,7 @@ export function QueryTemplates({ onSelectTemplate, currentFormId }: QueryTemplat
   const handleCopyQuery = (query: string, templateName: string) => {
     navigator.clipboard.writeText(query);
     toast({
-      title:"Copied to Clipboard",
+      title: "Copied to Clipboard",
       description: `${templateName} query copied!`,
     });
   };
@@ -295,10 +295,10 @@ export function QueryTemplates({ onSelectTemplate, currentFormId }: QueryTemplat
           <div className="space-y-1">
             <p className="font-semibold text-foreground">Basic Syntax:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
-              <li><code className="bg-muted px-1 rounded">SELECT"{'{field_id}'}" FROM"{'{form_id}'}""</code> - Get specific field values</li>
-              <li><code className="bg-muted px-1 rounded">WHERE"{'{field_id}'}" = 'value'</code> - Filter by exact match</li>
-              <li><code className="bg-muted px-1 rounded">WHERE"{'{field_id}'}" LIKE '%text%'</code> - Search text (case-insensitive)</li>
-              <li><code className="bg-muted px-1 rounded">ORDER BY"{'{field_id}'}" DESC</code> - Sort results</li>
+              <li><code className="bg-muted px-1 rounded">SELECT "{'{field_id}'}" FROM "{'{form_id}'}""</code> - Get specific field values</li>
+              <li><code className="bg-muted px-1 rounded">WHERE "{'{field_id}'}" = 'value'</code> - Filter by exact match</li>
+              <li><code className="bg-muted px-1 rounded">WHERE "{'{field_id}'}" LIKE '%text%'</code> - Search text (case-insensitive)</li>
+              <li><code className="bg-muted px-1 rounded">ORDER BY "{'{field_id}'}" DESC</code> - Sort results</li>
               <li><code className="bg-muted px-1 rounded">LIMIT 10</code> - Limit number of results</li>
             </ul>
           </div>
@@ -308,7 +308,7 @@ export function QueryTemplates({ onSelectTemplate, currentFormId }: QueryTemplat
               <li><code className="bg-muted px-1 rounded">COUNT(*)</code> - Count submissions</li>
               <li><code className="bg-muted px-1 rounded">SUM("{'{field_id}'}")</code> - Sum numeric values</li>
               <li><code className="bg-muted px-1 rounded">AVG("{'{field_id}'}")</code> - Average of values</li>
-              <li><code className="bg-muted px-1 rounded">GROUP BY"{'{field_id}'}""</code> - Group results</li>
+              <li><code className="bg-muted px-1 rounded">GROUP BY "{'{field_id}'}""</code> - Group results</li>
             </ul>
           </div>
         </CardContent>

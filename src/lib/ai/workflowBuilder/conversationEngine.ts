@@ -928,10 +928,10 @@ export function continueWorkflowBuilderSession(params: {
     );
     const nextQ = getNextMissingRequirement(session.missingInformation);
     const ack = mode === 'edit'
-      ?"Got it — I'll **edit an existing node** in place."
+      ? "Got it — I'll **edit an existing node** in place."
       : mode === 'append' || mode === 'extend'
-        ?"Got it — I'll **add / append new node(s)** and keep the rest of the workflow."
-        :"Got it — I'll **replace** the current canvas with a new plan.";
+        ? "Got it — I'll **add / append new node(s)** and keep the rest of the workflow."
+        : "Got it — I'll **replace** the current canvas with a new plan.";
     const msg = nextQ ? `${ack}\n\n${formatQuestion(nextQ)}` : ack;
     session = touch({
       ...session,
@@ -967,7 +967,7 @@ export function continueWorkflowBuilderSession(params: {
     const existingAt = String(picked?.actionType || '').toLowerCase();
     const inferredAt = String(session.requirements.action?.actionType || '').toLowerCase();
     // First edit may upgrade create_record → linked from the prompt.
-    // Later"edit another" passes should keep each node's own action type.
+    // Later "edit another" passes should keep each node's own action type.
     const subsequentEdit = (session.editPatches?.length || 0) > 0;
     const promptHasSpecificAction = !subsequentEdit && [
       'create_record',
@@ -1257,9 +1257,9 @@ function buildAck(
 
   if (req.key === 'action_notification_channel') {
     if (answer === 'email' || /^email$/i.test(answer)) {
-      return"Got it — I'll send an **Email** notification.";
+      return "Got it — I'll send an **Email** notification.";
     }
-    return"Got it — I'll send an **In-App** notification.";
+    return "Got it — I'll send an **In-App** notification.";
   }
   if (req.key === 'action_email_template') {
     if (answer === 'in_app' || /^in[-\s]?app$/i.test(answer)) {
@@ -1270,12 +1270,12 @@ function buildAck(
   }
   if (req.key === 'apply_mode') {
     if (answer === 'replace' || /^replace$/i.test(answer)) {
-      return"Okay — I'll replace the current canvas with a new plan.";
+      return "Okay — I'll replace the current canvas with a new plan.";
     }
     if (answer === 'edit' || /^edit$/i.test(answer)) {
-      return"Okay — I'll edit an existing node in place.";
+      return "Okay — I'll edit an existing node in place.";
     }
-    return"Okay — I'll add / append new node(s) and keep the rest of the workflow.";
+    return "Okay — I'll add / append new node(s) and keep the rest of the workflow.";
   }
   if (req.key === 'apply_edit_node') {
     const label = optionLabel || answer;
@@ -1347,7 +1347,7 @@ function buildAck(
   if (req.key === 'decision_values') {
     return answer === 'skip'
       ? 'Continuing with existing values.'
-      :"I'll add those values after you confirm the final plan.";
+      : "I'll add those values after you confirm the final plan.";
   }
   if (req.key === 'condition_field') {
     if (field) return `Condition will use **${field.label}**.`;
@@ -1364,7 +1364,7 @@ function buildAck(
   }
   if (req.key === 'condition_value_create') {
     if (answer === '__create_option__' || /^(y|yes)/i.test(answer)) {
-      return"I'll add that option when we publish the workflow.";
+      return "I'll add that option when we publish the workflow.";
     }
     return 'Okay — pick an existing option instead.';
   }
@@ -1496,7 +1496,7 @@ function buildAck(
   }
   if (req.key === 'action_value_create') {
     if (answer === '__create_option__' || /^(y|yes)/i.test(answer)) {
-      return"I'll add that option when we publish the workflow.";
+      return "I'll add that option when we publish the workflow.";
     }
     return 'Okay — pick an existing option instead.';
   }

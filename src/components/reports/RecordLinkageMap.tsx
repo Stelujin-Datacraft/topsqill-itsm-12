@@ -63,10 +63,10 @@ async function getCrossRefFields(formId: string) {
   const result = (fields || [])
     .map((f) => {
       let config: any = f.custom_config;
-      if (typeof config ==="string") {
+      if (typeof config === "string") {
         try { config = JSON.parse(config); } catch { config = {}; }
       }
-      return { id: f.id, label: f.label, targetFormId: config?.targetFormId ||"" };
+      return { id: f.id, label: f.label, targetFormId: config?.targetFormId || "" };
     })
     .filter((f) => f.targetFormId);
 
@@ -83,14 +83,14 @@ async function getFormName(formId: string): Promise<string> {
     .eq("id", formId)
     .single();
 
-  const name = data?.name ||"Unknown";
+  const name = data?.name || "Unknown";
   formNameCache[formId] = name;
   return name;
 }
 
 function parseSubmissionData(data: any): Record<string, any> {
   if (!data) return {};
-  if (typeof data ==="string") {
+  if (typeof data === "string") {
     try {
       return JSON.parse(data);
     } catch {
@@ -134,10 +134,10 @@ async function buildTreeNode(
     if (Array.isArray(value)) {
       refIds = value
         .map((item: any) =>
-          item?.submission_ref_id || (typeof item ==="string" ? item : null)
+          item?.submission_ref_id || (typeof item === "string" ? item : null)
         )
         .filter(Boolean);
-    } else if (typeof value ==="string") {
+    } else if (typeof value === "string") {
       refIds = value.split(",").map((s: string) => s.trim()).filter(Boolean);
     }
 
@@ -325,7 +325,7 @@ export function RecordLinkageMap({
                   <DropdownMenuItem onClick={async () => {
                     if (!treeContainerRef.current) return;
                     await exportAsPng(treeContainerRef.current, `${formName}-relationship-map`);
-                    toast({ title:"Exported", description:"Map downloaded as PNG" });
+                    toast({ title: "Exported", description: "Map downloaded as PNG" });
                   }}>
                     <Image className="icon-md mr-2" />
                     Download as PNG
@@ -333,7 +333,7 @@ export function RecordLinkageMap({
                   <DropdownMenuItem onClick={async () => {
                     if (!treeContainerRef.current) return;
                     await exportAsSvg(treeContainerRef.current, `${formName}-relationship-map`);
-                    toast({ title:"Exported", description:"Map downloaded as SVG (Visio)" });
+                    toast({ title: "Exported", description: "Map downloaded as SVG (Visio)" });
                   }}>
                     <FileImage className="icon-md mr-2" />
                     Download as SVG (Visio)

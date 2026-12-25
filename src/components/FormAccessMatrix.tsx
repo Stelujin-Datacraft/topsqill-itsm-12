@@ -175,7 +175,7 @@ export function FormAccessMatrix({ form }: FormAccessMatrixProps) {
             Permission Matrix
           </h2>
           <p className="text-muted-foreground">
-            Manage granular permissions for"{form.name}"
+            Manage granular permissions for "{form.name}"
           </p>
         </div>
         

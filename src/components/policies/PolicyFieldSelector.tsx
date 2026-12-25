@@ -62,7 +62,7 @@ export function PolicyFieldSelector({ formId, selectedFieldIds, onSelectedFields
             <Tag className="h-3.5 w-3.5" />
             <Label className="text-xs font-medium">Record Name Field</Label>
           </div>
-          <p className="text-[11px] text-muted-foreground">Select a field whose value will be used as the record title instead of"Record 1, Record 2..."</p>
+          <p className="text-[11px] text-muted-foreground">Select a field whose value will be used as the record title instead of "Record 1, Record 2..."</p>
           <Select value={recordNameFieldId || '__none__'} onValueChange={v => onRecordNameFieldChange(v === '__none__' ? '' : v)}>
             <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Default (Record 1, 2...)" /></SelectTrigger>
             <SelectContent>

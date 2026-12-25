@@ -85,7 +85,7 @@ const FormView = () => {
               </h2>
               <p className="text-muted-foreground mb-6">
                 {isAccessDenied 
-                  ?"You don't have permission to access this form. Please contact the form owner or your administrator to request access."
+                  ? "You don't have permission to access this form. Please contact the form owner or your administrator to request access."
                   : formError
                 }
               </p>

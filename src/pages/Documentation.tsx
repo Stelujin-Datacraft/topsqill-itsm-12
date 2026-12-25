@@ -100,7 +100,7 @@ const endpoints: ApiEndpointProps[] = [
 const data = await response.json();
 console.log(data);`,
     responseExample: `{"success": true,"data": [
-    {"id":"550e8400-e29b-41d4-a716-446655440000","name":"Customer Feedback Form","reference_id":"customer-feedback-form","status":"active","created_at":"2025-01-15T10:00:00Z"
+    {"id":"550e8400-e29b-41d4-a716-446655440000","name":"Customer Feedback Form","reference_id":"customer-feedback-form", "status":"active","created_at":"2025-01-15T10:00:00Z"
     }
   ],"meta": {"page": 1,"limit": 10,"total": 25,"totalPages": 3
   }
@@ -121,7 +121,7 @@ console.log(data);`,
     description: 'Retrieve detailed information about a specific form by its UUID or reference_id.',
     authenticated: false,
     pathParams: [
-      { name: 'formId', type: 'string', required: true, description: 'Form UUID or reference_id (e.g.,"customer-feedback-form")' },
+      { name: 'formId', type: 'string', required: true, description: 'Form UUID or reference_id (e.g., "customer-feedback-form")' },
     ],
     curlExample: `curl -X GET '${BASE_URL}/forms/customer-feedback-form'`,
     jsExample: `const response = await fetch('${BASE_URL}/forms/customer-feedback-form');
@@ -153,7 +153,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
     responseExample: `{"success": true,"data": [
-    {"id":"field-uuid-1","label":"Full Name","field_type":"text","required": true,"field_order": 1,"placeholder":"Enter your name","validation": {"minLength": 2,"maxLength": 100 }
+    { "id":"field-uuid-1","label":"Full Name","field_type":"text","required": true,"field_order": 1,"placeholder":"Enter your name","validation": {"minLength": 2,"maxLength": 100 }
     },
     {"id":"field-uuid-2","label":"Rating","field_type":"select","required": true,"field_order": 2,"options": ["Excellent","Good","Average","Poor"]
     }
@@ -182,8 +182,8 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
     responseExample: `{"success": true,"data": {"form": {"id":"550e8400-e29b-41d4-a716-446655440000","name":"Customer Feedback Form","reference_id":"customer-feedback-form","description":"Collect customer feedback"
-    },"fields": [
-      {"id":"field-uuid-1","label":"Full Name","field_type":"text","required": true
+    }, "fields": [
+      { "id":"field-uuid-1","label":"Full Name","field_type":"text","required": true
       }
     ]
   }
@@ -223,8 +223,8 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
     responseExample: `{"success": true,"data": [
-    {"id":"record-uuid-1","submission_ref_id":"SUB-0001","submission_data": {"field-uuid-1":"John Doe","field-uuid-2":"Excellent"
-      },"submitted_at":"2025-01-15T10:30:00Z","approval_status":"approved"
+    {"id":"record-uuid-1", "submission_ref_id":"SUB-0001","submission_data": {"field-uuid-1":"John Doe","field-uuid-2":"Excellent"
+      }, "submitted_at": "2025-01-15T10:30:00Z","approval_status":"approved"
     }
   ],"meta": {"page": 1,"limit": 20,"total": 150,"totalPages": 8
   }
@@ -235,7 +235,7 @@ console.log(data);`,
     ],
     notes: [
       'Use the filter parameter for advanced filtering on submission data fields',
-      'Filter format: {"fieldId":"value"} or {"fieldLabel":"value"} if using labels',
+      'Filter format: {"fieldId": "value"} or {"fieldLabel": "value"} if using labels',
     ],
   },
   {
@@ -260,7 +260,7 @@ console.log(data);`,
 }`,
     curlExample: `curl -X POST '${BASE_URL}/forms/customer-feedback-form/records' \\
   -H 'Content-Type: application/json' \\
-  -d '{"useLabels": true,"data": {"Full Name":"John Doe","Rating":"Excellent"
+  -d '{"useLabels": true,"data": { "Full Name": "John Doe", "Rating": "Excellent"
     }
   }'`,
     jsExample: `const response = await fetch('${BASE_URL}/forms/customer-feedback-form/records', {
@@ -277,7 +277,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
     responseExample: `{"success": true,"data": {"id":"new-record-uuid","form_id":"form-uuid","submission_ref_id":"SUB-0001","submission_data": {"field-uuid-1":"John Doe","field-uuid-2":"Excellent"
-    },"submitted_at":"2025-01-15T10:30:00Z","approval_status":"pending"
+    }, "submitted_at": "2025-01-15T10:30:00Z","approval_status":"pending"
   }
 }`,
     errors: [
@@ -286,7 +286,7 @@ console.log(data);`,
       { code: 'CREATE_ERROR', status: 500, description: 'Failed to create record' },
     ],
     notes: [
-      'Set useLabels: true to use field labels (e.g.,"Full Name") instead of field UUIDs',
+      'Set useLabels: true to use field labels (e.g., "Full Name") instead of field UUIDs',
       'The submission_ref_id is auto-generated based on the form reference_id',
       'Validation checks required fields by default; set validate: false to skip',
     ],
@@ -300,7 +300,7 @@ console.log(data);`,
     authenticated: false,
     pathParams: [
       { name: 'formId', type: 'string', required: true, description: 'Form UUID or reference_id' },
-      { name: 'recordId', type: 'string', required: true, description: 'Record UUID or submission_ref_id (e.g.,"SUB-0001")' },
+      { name: 'recordId', type: 'string', required: true, description: 'Record UUID or submission_ref_id (e.g., "SUB-0001")' },
     ],
     curlExample: `curl -X GET '${BASE_URL}/forms/customer-feedback-form/records/SUB-0001'`,
     jsExample: `const response = await fetch(
@@ -309,7 +309,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
     responseExample: `{"success": true,"data": {"id":"record-uuid","submission_ref_id":"SUB-0001","submission_data": {"field-uuid-1":"John Doe","field-uuid-2":"Excellent"
-    },"submitted_at":"2025-01-15T10:30:00Z","approval_status":"approved"
+    }, "submitted_at": "2025-01-15T10:30:00Z","approval_status":"approved"
   }
 }`,
     errors: [
@@ -338,7 +338,7 @@ console.log(data);`,
       { name: 'approval_notes', type: 'string', required: false, description: 'Add approval notes' },
     ],
     requestExample: `{"useLabels": true,"data": {"Full Name":"Jane Doe","Email":"jane@example.com","Rating":"Good"
-  },"approval_status":"approved"
+  }, "approval_status": "approved"
 }`,
     curlExample: `curl -X PUT '${BASE_URL}/forms/customer-feedback-form/records/SUB-0001' \\
   -H 'Content-Type: application/json' \\
@@ -360,7 +360,7 @@ console.log(data);`,
   }
 );`,
     responseExample: `{"success": true,"data": {"id":"record-uuid","submission_data": {"field-uuid-1":"Jane Doe","field-uuid-2":"Good"
-    },"approval_status":"approved"
+    }, "approval_status": "approved"
   }
 }`,
     errors: [
@@ -394,7 +394,7 @@ console.log(data);`,
 }`,
     curlExample: `curl -X PATCH '${BASE_URL}/forms/customer-feedback-form/records/SUB-0001' \\
   -H 'Content-Type: application/json' \\
-  -d '{"useLabels": true,"data": {"Rating":"Excellent" }
+  -d '{"useLabels": true, "data": { "Rating": "Excellent" }
   }'`,
     jsExample: `const response = await fetch(
   '${BASE_URL}/forms/customer-feedback-form/records/SUB-0001',
@@ -467,16 +467,16 @@ console.log(data);`,
       { name: 'validate', type: 'boolean', required: false, description: 'Validate all records before insert', default: 'true' },
     ],
     requestExample: `{"useLabels": true,"records": [
-    {"Full Name":"John Doe","Rating":"Excellent" },
-    {"Full Name":"Jane Smith","Rating":"Good" },
-    {"Full Name":"Bob Wilson","Rating":"Average" }
+    { "Full Name": "John Doe", "Rating": "Excellent" },
+    { "Full Name": "Jane Smith", "Rating": "Good" },
+    { "Full Name": "Bob Wilson", "Rating": "Average" }
   ]
 }`,
     curlExample: `curl -X POST '${BASE_URL}/forms/customer-feedback-form/records/bulk' \\
   -H 'Content-Type: application/json' \\
-  -d '{"useLabels": true,"records": [
-      {"Full Name":"John Doe","Rating":"Excellent" },
-      {"Full Name":"Jane Smith","Rating":"Good" }
+  -d '{ "useLabels": true,"records": [
+      { "Full Name": "John Doe", "Rating": "Excellent" },
+      { "Full Name": "Jane Smith", "Rating": "Good" }
     ]
   }'`,
     jsExample: `const response = await fetch(
@@ -494,8 +494,8 @@ console.log(data);`,
   }
 );`,
     responseExample: `{"success": true,"data": {"created": 2,"records": [
-      {"id":"uuid-1","submission_ref_id":"SUB-0001" },
-      {"id":"uuid-2","submission_ref_id":"SUB-0002" }
+      { "id": "uuid-1", "submission_ref_id": "SUB-0001" },
+      { "id": "uuid-2", "submission_ref_id": "SUB-0002" }
     ]
   }
 }`,
@@ -524,11 +524,11 @@ console.log(data);`,
     bodyParams: [
       { name: 'ids', type: 'array', required: true, description: 'Array of record UUIDs or submission_ref_ids to delete' },
     ],
-    requestExample: `{"ids": ["SUB-0001","SUB-0002","SUB-0003"]
+    requestExample: `{ "ids": ["SUB-0001", "SUB-0002", "SUB-0003"]
 }`,
     curlExample: `curl -X DELETE '${BASE_URL}/forms/customer-feedback-form/records/bulk' \\
   -H 'Content-Type: application/json' \\
-  -d '{"ids": ["SUB-0001","SUB-0002"] }'`,
+  -d '{ "ids": ["SUB-0001", "SUB-0002"] }'`,
     jsExample: `const response = await fetch(
   '${BASE_URL}/forms/customer-feedback-form/records/bulk',
   {
@@ -605,7 +605,7 @@ console.log(data.data.count); // e.g., 150`,
 }`,
     curlExample: `curl -X POST '${BASE_URL}/forms/customer-feedback-form/validate' \\
   -H 'Content-Type: application/json' \\
-  -d '{"useLabels": true,"data": {"Full Name":"John Doe" }
+  -d '{"useLabels": true, "data": { "Full Name": "John Doe" }
   }'`,
     jsExample: `const response = await fetch(
   '${BASE_URL}/forms/customer-feedback-form/validate',
@@ -619,7 +619,7 @@ console.log(data.data.count); // e.g., 150`,
   }
 );`,
     responseExample: `{"success": true,"data": {"valid": false,"errors": [
-      {"field":"Rating","fieldId":"field-uuid-2","message":"This field is required"
+      { "field":"Rating","fieldId":"field-uuid-2","message":"This field is required"
       }
     ]
   }

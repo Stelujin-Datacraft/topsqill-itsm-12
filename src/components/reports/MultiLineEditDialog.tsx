@@ -197,7 +197,7 @@ export function MultiLineEditDialog({
       }
 
       toast({
-        title:"Success",
+        title: "Success",
         description: `Updated ${submissions.length} records successfully.`
       });
 
@@ -206,9 +206,9 @@ export function MultiLineEditDialog({
     } catch (error) {
       console.error('Error updating submissions:', error);
       toast({
-        title:"Error",
-        description:"Failed to update submissions. Please try again.",
-        variant:"destructive"
+        title: "Error",
+        description: "Failed to update submissions. Please try again.",
+        variant: "destructive"
       });
     } finally {
       setSaving(false);
@@ -891,7 +891,7 @@ return (
             ];
 
             if (excludedFieldTypes.includes(field.field_type)) return false;
-            if (field.label && field.label.startsWith("Reference from"))
+            if (field.label && field.label.startsWith("Reference from "))
               return false;
 
             return true;
@@ -931,7 +931,7 @@ return (
                 ];
 
                 if (excludedFieldTypes.includes(field.field_type)) return false;
-                if (field.label && field.label.startsWith("Reference from"))
+                if (field.label && field.label.startsWith("Reference from "))
                   return false;
 
                 return true;
@@ -943,9 +943,9 @@ return (
                     key={field.id}
                     className="table-cell px-3 py-2 align-top min-w-[180px]"
                     title={
-                      typeof currentValue ==="string"
+                      typeof currentValue === "string"
                         ? currentValue
-                        : currentValue ??""
+                        : currentValue ?? ""
                     }
                   >
                     {renderFieldInput(field, currentValue, submission.id)}
@@ -966,12 +966,12 @@ return (
         <div className="text-sm text-muted-foreground">
           Editing {Array.isArray(submissions) ? submissions.length : 0} record
           {(Array.isArray(submissions) ? submissions.length : 0) !== 1
-            ?"s"
-            :""}{""}
+            ? "s"
+            : ""}{" "}
           with {Array.isArray(formFields) ? formFields.length : 0} field
           {(Array.isArray(formFields) ? formFields.length : 0) !== 1
-            ?"s"
-            :""}
+            ? "s"
+            : ""}
         </div>
 
         <div className="flex gap-2">
@@ -985,7 +985,7 @@ return (
           <Button onClick={handleSave} disabled={saving} className="gap-2">
             <Save className="icon-md" />
             {saving
-              ?"Saving..."
+              ? "Saving..."
               : `Update ${Array.isArray(submissions) ? submissions.length : 0} Records`}
           </Button>
         </div>

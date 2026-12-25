@@ -186,7 +186,7 @@ export default function VisConnections() {
         targetConnectionId: target.id,
       });
       if (isCrowd) {
-        // Mockoon CrowdStrike sample uses"id" (CS-1001), not Falcon device_id
+        // Mockoon CrowdStrike sample uses "id" (CS-1001), not Falcon device_id
         await visApi.setMatchingStrategy(integrationId, {
           mode: 'SINGLE',
           sourceFields: ['id'],

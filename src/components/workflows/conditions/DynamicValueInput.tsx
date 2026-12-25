@@ -82,7 +82,7 @@ interface DynamicValueInputProps {
   field: FormFieldOption;
   value: any;
   onChange: (value: any) => void;
-  /** When true, skip the"Value for {label}" caption (parent already labels the control). */
+  /** When true, skip the "Value for {label}" caption (parent already labels the control). */
   hideFieldCaption?: boolean;
 }
 
@@ -327,8 +327,8 @@ export function DynamicValueInput({ field, value, onChange, hideFieldCaption = f
               className="focus:outline-none"
             >
               <Star
-                className={cn("h-5 w-5 transition-colors",
-                  i < numValue ?"fill-yellow-400 text-yellow-400" :"text-muted-foreground"
+                className={cn( "h-5 w-5 transition-colors",
+                  i < numValue ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground"
                 )}
               />
             </button>
@@ -369,7 +369,7 @@ export function DynamicValueInput({ field, value, onChange, hideFieldCaption = f
       return (
         <Select value={value} onValueChange={onChange} disabled={countriesLoading}>
           <SelectTrigger>
-            <SelectValue placeholder={countriesLoading ?"Loading..." :"Select country"} />
+            <SelectValue placeholder={countriesLoading ? "Loading..." : "Select country"} />
           </SelectTrigger>
           <SelectContent className="max-h-60 bg-background z-50">
             {countries.map((country) => (

@@ -261,8 +261,8 @@
                  </label>
                  <Textarea
                    placeholder={activeTab === 'field' 
-                     ?"E.g., Show additional fields when category is 'Other', make phone required when preferred contact is phone..."
-                     :"E.g., Auto-approve low value requests, send notifications on approval, lock form after completion..."
+                     ? "E.g., Show additional fields when category is 'Other', make phone required when preferred contact is phone..."
+                     : "E.g., Auto-approve low value requests, send notifications on approval, lock form after completion..."
                    }
                    value={prompt}
                    onChange={(e) => setPrompt(e.target.value)}

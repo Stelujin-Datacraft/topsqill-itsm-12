@@ -36,7 +36,7 @@ export function SortingControls({
   const availableSortFields = availableFields.filter(field => !usedFields.includes(field.id));
 
   return (
-    <div className={compact ?"flex items-center gap-1 shrink-0" :"flex items-center gap-2 flex-wrap"}>
+    <div className={compact ? "flex items-center gap-1 shrink-0" : "flex items-center gap-2 flex-wrap"}>
       {!compact && <span className="text-sm font-bold text-foreground">Sort by:</span>}
       
       {sortConfigs.map((config, index) => (
@@ -61,7 +61,7 @@ export function SortingControls({
       {availableSortFields.length > 0 && (compact || sortConfigs.length === 0) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant={compact ?"ghost" :"outline"} size="sm" className={compact ?"h-7 px-2" : undefined}>
+            <Button variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "h-7 px-2" : undefined}>
               {compact ? <ArrowUpDown className="h-3.5 w-3.5 mr-1" /> : <Plus className="icon-xs mr-1" />}
               {compact ? (sortConfigs.length ? `Sort (${sortConfigs.length})` : 'Sort') : 'Add Sort'}
             </Button>

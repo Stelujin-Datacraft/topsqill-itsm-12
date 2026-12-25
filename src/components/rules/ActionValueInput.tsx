@@ -539,7 +539,7 @@ return (
                 <span className="flex items-center gap-2">
                   <Users className="h-4 w-4" />
                   {selectedUserIds.length === 0 
-                    ?"Select users..." 
+                    ? "Select users..." 
                     : `${selectedUserIds.length} user${selectedUserIds.length > 1 ? 's' : ''} selected`
                   }
                 </span>
@@ -555,7 +555,7 @@ return (
                 />
                 <CommandList>
                   <CommandEmpty>
-                    {loading ?"Loading users..." :"No users found."}
+                    {loading ? "Loading users..." : "No users found."}
                   </CommandEmpty>
                   <CommandGroup>
                     {filteredUsers.map((user) => (
@@ -566,8 +566,8 @@ return (
                         className="flex items-center gap-2"
                       >
                         <Check
-                          className={cn("mr-2 h-4 w-4",
-                            selectedUserIds.includes(user.user_id) ?"opacity-100" :"opacity-0"
+                          className={cn( "mr-2 h-4 w-4",
+                            selectedUserIds.includes(user.user_id) ? "opacity-100" : "opacity-0"
                           )}
                         />
                         <Avatar className="h-6 w-6">
@@ -625,7 +625,7 @@ return (
               <CommandInput placeholder="Search countries..." />
               <CommandList>
                 <CommandEmpty>
-                  {countriesLoading ?"Loading countries..." :"No countries found."}
+                  {countriesLoading ? "Loading countries..." : "No countries found."}
                 </CommandEmpty>
                 <CommandGroup>
                   {Array.isArray(countries) && countries.length > 0 ? countries.map((country) => (
@@ -639,8 +639,8 @@ return (
                       className="flex items-center gap-2"
                     >
                       <Check
-                        className={cn("mr-2 h-4 w-4",
-                          value === country.code || value === country.name ?"opacity-100" :"opacity-0"
+                        className={cn( "mr-2 h-4 w-4",
+                          value === country.code || value === country.name ? "opacity-100" : "opacity-0"
                         )}
                       />
                       <span className="text-base">{country.flag}</span>
@@ -968,7 +968,7 @@ if (targetField.type === 'address') {
               aria-expanded={isCountryOpen}
               className="justify-between"
             >
-              {selectedCountry ? selectedCountry.name :"Select country..."}
+              {selectedCountry ? selectedCountry.name : "Select country..."}
               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
           </PopoverTrigger>
@@ -980,7 +980,7 @@ if (targetField.type === 'address') {
                   <button
                     key={country.code}
                     type="button"
-                    className={`w-full px-3 py-2 text-left hover:bg-accent/40 ${ selectedCountry?.code === country.code ?"bg-accent/20" :"" }`}
+                    className={`w-full px-3 py-2 text-left hover:bg-accent/40 ${ selectedCountry?.code === country.code ? "bg-accent/20" : "" }`}
                     onClick={() => {
                       onChange({ ...addressValue, country: country.code });
                       setIsCountryOpen(false);
@@ -991,7 +991,7 @@ if (targetField.type === 'address') {
                 ))
               ) : (
                 <div className="p-2 text-sm text-muted-foreground">
-                  {countriesLoading ?"Loading countries..." :"No countries available"}
+                  {countriesLoading ? "Loading countries..." : "No countries available"}
                 </div>
               )}
             </div>

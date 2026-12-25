@@ -1004,8 +1004,8 @@ const FieldValueInput = React.memo(({ fieldType, value, onChange, valueOptions, 
               className="focus:outline-none"
             >
               <Star
-                className={cn("h-4 w-4 transition-colors",
-                  i < numValue ?"fill-yellow-400 text-yellow-400" :"text-muted-foreground"
+                className={cn( "h-4 w-4 transition-colors",
+                  i < numValue ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground"
                 )}
               />
             </button>
@@ -1050,7 +1050,7 @@ const FieldValueInput = React.memo(({ fieldType, value, onChange, valueOptions, 
       return (
         <Select value={value} onValueChange={onChange} disabled={countriesLoading}>
           <SelectTrigger className="h-8 text-xs">
-            <SelectValue placeholder={countriesLoading ?"Loading..." :"Select country"} />
+            <SelectValue placeholder={countriesLoading ? "Loading..." : "Select country"} />
           </SelectTrigger>
           <SelectContent className="max-h-60">
             {countries.map((country) => (
@@ -1523,7 +1523,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
   React.useEffect(() => {
     if (selectedFieldData) {
       const validOperators = getOperatorsForFieldType(selectedFieldData.type || 'text');
-      // Fix AI leftovers like Equals +"today" /">" on dates once the real field type is known
+      // Fix AI leftovers like Equals + "today" / ">" on dates once the real field type is known
       const dateNorm = normalizeRelativeDateCondition(selectedFieldData.type, operator, value);
       if (dateNorm.operator !== operator || String(dateNorm.value ?? '') !== String(value ?? '')) {
         setOperator(dateNorm.operator);
@@ -1765,7 +1765,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
           disabled={(source === 'linkedRecords' ? !linkedFormId : !selectedForm) || loading}
         >
           <SelectTrigger className="h-8 text-xs">
-            <SelectValue placeholder={loading ?"Loading..." :"Select field"} />
+            <SelectValue placeholder={loading ? "Loading..." : "Select field"} />
           </SelectTrigger>
           <SelectContent>
             {fields.map((field) => (

@@ -45,9 +45,9 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
 
     if (config.requireComments && !comments.trim()) {
       toast({
-        title:"Comments required",
-        description:"Please provide comments for this approval.",
-        variant:"destructive",
+        title: "Comments required",
+        description: "Please provide comments for this approval.",
+        variant: "destructive",
       });
       return;
     }
@@ -68,16 +68,16 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
         onChange(approvalData);
         
         toast({
-          title: approved ?"Approved" :"Rejected",
+          title: approved ? "Approved" : "Rejected",
           description: `Current submission has been ${approved ? 'approved' : 'rejected'}.`,
         });
       } else {
         // If approving cross-reference selections
         if (crossReferenceSelections.length === 0) {
           toast({
-            title:"No selections",
-            description:"No submissions selected in the cross-reference field to approve.",
-            variant:"destructive",
+            title: "No selections",
+            description: "No submissions selected in the cross-reference field to approve.",
+            variant: "destructive",
           });
           setIsProcessing(false);
           return;
@@ -109,7 +109,7 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
         onChange(approvalData);
 
         toast({
-          title: approved ?"Approved" :"Rejected",
+          title: approved ? "Approved" : "Rejected",
           description: `${crossReferenceSelections.length} submission(s) have been ${approved ? 'approved' : 'rejected'}.`,
         });
       }
@@ -117,9 +117,9 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
       setComments('');
     } catch (error) {
       toast({
-        title:"Error",
-        description:"Failed to process approval. Please try again.",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to process approval. Please try again.",
+        variant: "destructive",
       });
     } finally {
       setIsProcessing(false);

@@ -110,7 +110,7 @@ export function AIEmailTemplateGenerator({ onTemplateCreated }: AIEmailTemplateG
       let formContext = '';
       if (selectedForm) {
         const fieldList = selectedForm.fields.map(f => `{{${f.label}}} (${f.type})`).join(', ');
-        formContext = `\n\nATTACHED FORM:"${selectedForm.name}" with these available dynamic fields: ${fieldList}. IMPORTANT: Use these EXACT field placeholder names (including spaces and capitalization) in the template content where appropriate. For example, use {{First Name}} not {{first_name}}.`;
+        formContext = `\n\nATTACHED FORM: "${selectedForm.name}" with these available dynamic fields: ${fieldList}. IMPORTANT: Use these EXACT field placeholder names (including spaces and capitalization) in the template content where appropriate. For example, use {{First Name}} not {{first_name}}.`;
       }
 
       const { data, error } = await supabase.functions.invoke('ai-assistant', {
@@ -220,7 +220,7 @@ export function AIEmailTemplateGenerator({ onTemplateCreated }: AIEmailTemplateG
       let formContext = '';
       if (selectedForm) {
         const fieldList = selectedForm.fields.map(f => `{{${f.label}}} (${f.type})`).join(', ');
-        formContext = `\n\nATTACHED FORM:"${selectedForm.name}" with these available dynamic fields: ${fieldList}. IMPORTANT: Use these EXACT field placeholder names (including spaces and capitalization) in the template content where appropriate. For example, use {{First Name}} not {{first_name}}.`;
+        formContext = `\n\nATTACHED FORM: "${selectedForm.name}" with these available dynamic fields: ${fieldList}. IMPORTANT: Use these EXACT field placeholder names (including spaces and capitalization) in the template content where appropriate. For example, use {{First Name}} not {{first_name}}.`;
       }
 
       const { data, error } = await supabase.functions.invoke('ai-assistant', {
@@ -335,9 +335,9 @@ export function AIEmailTemplateGenerator({ onTemplateCreated }: AIEmailTemplateG
                   <FileText className="h-4 w-4" />
                   Attach Form (Optional)
                 </Label>
-              <Select value={selectedFormId ||"_none"} onValueChange={(v) => setSelectedFormId(v ==="_none" ?"" : v)} disabled={loadingForms}>
+              <Select value={selectedFormId || "_none"} onValueChange={(v) => setSelectedFormId(v === "_none" ? "" : v)} disabled={loadingForms}>
                   <SelectTrigger>
-                    <SelectValue placeholder={loadingForms ?"Loading forms..." :"Select a form to use its fields"} />
+                    <SelectValue placeholder={loadingForms ? "Loading forms..." : "Select a form to use its fields"} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="_none">No form attached</SelectItem>
@@ -504,7 +504,7 @@ export function AIEmailTemplateGenerator({ onTemplateCreated }: AIEmailTemplateG
                   <div className="text-center text-muted-foreground">
                     <Mail className="h-10 w-10 mx-auto mb-3 opacity-50" />
                     <p className="font-medium">Preview will appear here</p>
-                    <p className="text-sm mt-1">Or use"Create Directly" to skip preview</p>
+                    <p className="text-sm mt-1">Or use "Create Directly" to skip preview</p>
                   </div>
                 </div>
               )}

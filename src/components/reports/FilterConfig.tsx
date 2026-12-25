@@ -286,7 +286,7 @@ export function FilterConfig({
     
     // Debug log to help troubleshoot
     if (rawFieldType === 'multi-select' || rawFieldType === 'dropdown' || rawFieldType === 'radio' || rawFieldType === 'select') {
-      console.log(`Filter field"${field?.label}" (${rawFieldType}):`, {
+      console.log(`Filter field "${field?.label}" (${rawFieldType}):`, {
         options: field?.options,
         customConfig: (field as any)?.custom_config || (field as any)?.customConfig,
         parsedOptions: fieldOptions
@@ -299,7 +299,7 @@ export function FilterConfig({
       const maxRating = customConfig?.maxRating || (field as any)?.validation?.max || 5;
       const ratingOptions = Array.from({ length: maxRating }, (_, i) => i + 1);
       
-      // Handle"between" operator with two inputs
+      // Handle "between" operator with two inputs
       if (filter.operator === 'between') {
         const [startVal, endVal] = (filter.value || '').split(',').map(v => v.trim());
         return (
@@ -377,7 +377,7 @@ export function FilterConfig({
       const max = (field as any)?.validation?.max || customConfig?.max || 100;
       const step = (field as any)?.validation?.step || customConfig?.step || 1;
       
-      // Handle"between" operator with two inputs
+      // Handle "between" operator with two inputs
       if (filter.operator === 'between') {
         const [startVal, endVal] = (filter.value || '').split(',').map(v => v.trim());
         return (
@@ -522,7 +522,7 @@ export function FilterConfig({
 
     // Handle time field type
     if (rawFieldType === 'time') {
-      // Handle"between" operator with two time inputs
+      // Handle "between" operator with two time inputs
       if (filter.operator === 'between') {
         const [startTime, endTime] = (filter.value || '').split(',').map(v => v.trim());
         return (
@@ -635,7 +635,7 @@ export function FilterConfig({
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 onBlur={addTag}
-                placeholder={currentTags.length === 0 ?"Type tag and press Enter..." :""}
+                placeholder={currentTags.length === 0 ? "Type tag and press Enter..." : ""}
                 className="border-none shadow-none p-0 h-auto flex-1 min-w-[120px] focus-visible:ring-0"
               />
             </div>
@@ -784,7 +784,7 @@ export function FilterConfig({
         { code: 'KWD', name: 'Kuwaiti Dinar', symbol: 'د.ك' }
       ];
       
-      // Parse existing value (format:"CODE:amount" or just"CODE" or just amount)
+      // Parse existing value (format: "CODE:amount" or just "CODE" or just amount)
       const parseValue = () => {
         if (!filter.value) return { code: '', amount: '' };
         if (filter.value.includes(':')) {
@@ -898,7 +898,7 @@ export function FilterConfig({
         { code: '+64', country: 'New Zealand' }
       ];
       
-      // Parse existing value (format:"code number" or just code or just number)
+      // Parse existing value (format: "code number" or just code or just number)
       const parsePhoneValue = () => {
         if (!filter.value) return { code: '', number: '' };
         // Check if starts with + (country code)
@@ -1259,7 +1259,7 @@ export function FilterConfig({
 
     // Handle date field type
     if (rawFieldType === 'date') {
-      // Handle"between" operator with two date inputs
+      // Handle "between" operator with two date inputs
       if (filter.operator === 'between') {
         const [startDate, endDate] = (filter.value || '').split(',').map(v => v.trim());
         return (
@@ -1291,7 +1291,7 @@ export function FilterConfig({
         );
       }
       
-      // Handle"last_days" operator
+      // Handle "last_days" operator
       if (filter.operator === 'last_days') {
         return (
           <div className="space-y-2">
@@ -1312,7 +1312,7 @@ export function FilterConfig({
         );
       }
       
-      // Handle"next_days" operator
+      // Handle "next_days" operator
       if (filter.operator === 'next_days') {
         return (
           <div className="space-y-2">
@@ -1374,7 +1374,7 @@ export function FilterConfig({
 
     // Handle number/currency field types
     if (rawFieldType === 'number' || rawFieldType === 'currency') {
-      // Handle"between" operator with two number inputs
+      // Handle "between" operator with two number inputs
       if (filter.operator === 'between') {
         const [startNum, endNum] = (filter.value || '').split(',').map(v => v.trim());
         return (
@@ -1462,7 +1462,7 @@ export function FilterConfig({
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent className="max-w-xs">
-                        <p>Write custom expressions like"(1 AND 2) OR 3" to combine filters. Use filter numbers shown on each card.</p>
+                        <p>Write custom expressions like "(1 AND 2) OR 3" to combine filters. Use filter numbers shown on each card.</p>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -1494,7 +1494,7 @@ export function FilterConfig({
                 <Input
                   value={localExpression}
                   onChange={(e) => handleExpressionChange(e.target.value)}
-                  placeholder={filters.length === 1 ?"Add more filters to use expressions" :"e.g., (1 AND 2) OR 3"}
+                  placeholder={filters.length === 1 ? "Add more filters to use expressions" : "e.g., (1 AND 2) OR 3"}
                   className={expressionError ? 'border-destructive' : ''}
                   disabled={filters.length < 2}
                 />

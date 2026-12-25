@@ -80,11 +80,11 @@ assert.deepEqual(acme.modules.map((m) => [m.key, m.level]), [['ai-builder', 'non
 assert.deepEqual(acme.modules[1].usage, { discovery_jobs: 3 });
 
 const audit: AuditRow[] = [
-  { id: 1, occurred_at: '2026-11-02T08:00:00Z', organization_id: 'org-1', actor_id: 'u1', actor_source: 'console', action: 'org_entitlements.insert', module_key: 'asset-discovery', reason: 'Invoice,"Q4"', before_state: null, after_state: { status: 'active' } },
+  { id: 1, occurred_at: '2026-11-02T08:00:00Z', organization_id: 'org-1', actor_id: 'u1', actor_source: 'console', action: 'org_entitlements.insert', module_key: 'asset-discovery', reason: 'Invoice, "Q4"', before_state: null, after_state: { status: 'active' } },
 ];
 const csv = auditToCsv(audit, { 'org-1': 'Acme' }).split('\n');
 assert.equal(csv[0], 'time,organisation,action,module,actor,source,reason,before,after');
-assert.ok(csv[1].includes('"Invoice,""Q4"""'), 'commas and quotes are escaped');
+assert.ok(csv[1].includes('"Invoice, ""Q4"""'), 'commas and quotes are escaped');
 assert.ok(csv[1].includes('Acme'));
 assert.equal(describeAudit(audit[0]), 'Asset Discovery added');
 assert.equal(describeAudit({ ...audit[0], action: 'access_denied' }), 'Access denied to Asset Discovery');

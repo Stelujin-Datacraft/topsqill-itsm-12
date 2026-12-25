@@ -1,31 +1,31 @@
 
 import React, { Suspense, lazy } from 'react';
-import { Toaster } from"@/components/ui/toaster";
-import { Toaster as Sonner } from"@/components/ui/sonner";
-import { TooltipProvider } from"@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from"@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from"react-router-dom";
-import { HelmetProvider } from"react-helmet-async";
-import { AuthProvider } from"@/contexts/AuthContext";
-import { RouteSeo } from"@/components/RouteSeo";
-import { OrganizationProvider } from"@/contexts/OrganizationContext";
-import { ProjectProvider } from"@/contexts/ProjectContext";
-import { FormProvider } from"@/contexts/FormContext";
-import { WorkflowProvider } from"@/contexts/WorkflowContext";
-import { ImpersonationProvider } from"@/contexts/ImpersonationContext";
-import { DelegationProvider } from"@/contexts/DelegationContext";
-import { ThemeProvider } from"@/contexts/ThemeContext";
-import { SessionTimeoutWarning } from"@/components/SessionTimeoutWarning";
-import { ImpersonationBanner } from"@/components/ImpersonationBanner";
-import { DelegationBanner } from"@/components/DelegationBanner";
-import ProtectedLayout from"@/components/ProtectedLayout";
-import PasswordExpiryWarning from"./components/PasswordExpiryWarning";
-import { AIChatbot } from"./components/ai/AIChatbot";
-import { useEntitlements } from"@/hooks/useEntitlements";
-import { canUse as canUseModule } from"@/lib/entitlements/modules";
-import { RouteLoader } from"./components/RouteLoader";
-import { PromotionalTransferGate } from"./components/PromotionalTransferGate";
-import { ReLeadgenGate } from"./components/re/ReLeadgenGate";
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { RouteSeo } from "@/components/RouteSeo";
+import { OrganizationProvider } from "@/contexts/OrganizationContext";
+import { ProjectProvider } from "@/contexts/ProjectContext";
+import { FormProvider } from "@/contexts/FormContext";
+import { WorkflowProvider } from "@/contexts/WorkflowContext";
+import { ImpersonationProvider } from "@/contexts/ImpersonationContext";
+import { DelegationProvider } from "@/contexts/DelegationContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { SessionTimeoutWarning } from "@/components/SessionTimeoutWarning";
+import { ImpersonationBanner } from "@/components/ImpersonationBanner";
+import { DelegationBanner } from "@/components/DelegationBanner";
+import ProtectedLayout from "@/components/ProtectedLayout";
+import PasswordExpiryWarning from "./components/PasswordExpiryWarning";
+import { AIChatbot } from "./components/ai/AIChatbot";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import { canUse as canUseModule } from "@/lib/entitlements/modules";
+import { RouteLoader } from "./components/RouteLoader";
+import { PromotionalTransferGate } from "./components/PromotionalTransferGate";
+import { ReLeadgenGate } from "./components/re/ReLeadgenGate";
 
 // Wrap React.lazy with retry + reload-on-failure to handle stale chunk hashes after redeploys
 const lazyWithRetry = <T extends React.ComponentType<any>>(
@@ -57,16 +57,16 @@ const lazyWithRetry = <T extends React.ComponentType<any>>(
   });
 
 // Eagerly loaded routes (critical path - should load immediately)
-import Index from"./pages/Index";
-import Auth from"./pages/Auth";
-import NotFound from"./pages/NotFound";
-import DashboardLanding from"./pages/DashboardLanding";
+import Index from "./pages/Index";
+import Auth from "./pages/Auth";
+import NotFound from "./pages/NotFound";
+import DashboardLanding from "./pages/DashboardLanding";
 const AIStudio = lazyWithRetry(() => import("./pages/AIStudio"));
-import QueryPage from"./pages/QueryPage";
-import Forms from"./pages/Forms";
-import Workflows from"./pages/Workflows";
-import Reports from"./pages/Reports";
-import KnowledgeBase from"./pages/KnowledgeBase";
+import QueryPage from "./pages/QueryPage";
+import Forms from "./pages/Forms";
+import Workflows from "./pages/Workflows";
+import Reports from "./pages/Reports";
+import KnowledgeBase from "./pages/KnowledgeBase";
 
 // Lazy loaded routes - keep deep/secondary pages split, but eager-load the
 // main module entry pages to avoid a dev-only double loading sequence
@@ -102,8 +102,8 @@ const ReMessagesPage = lazyWithRetry(() => import("./pages/re/ReMessagesPage"));
 const ReNotificationsPage = lazyWithRetry(() => import("./pages/re/ReNotificationsPage"));
 const RePublicProfilePage = lazyWithRetry(() => import("./pages/re/RePublicProfilePage"));
 const MarketHome = lazyWithRetry(() => import("./pages/MarketHome"));
-import { SiteAnalytics } from"@/components/SiteAnalytics";
-import { MARKET_CODES } from"@/content/markets";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
+import { MARKET_CODES } from "@/content/markets";
 
 // Forms feature
 const FormBuilder = lazyWithRetry(() => import("./pages/FormBuilder"));

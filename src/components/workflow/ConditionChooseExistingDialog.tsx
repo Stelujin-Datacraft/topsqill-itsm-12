@@ -1,4 +1,4 @@
-import { useMemo, useState } from"react";
+import { useMemo, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -6,20 +6,20 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from"@/components/ui/dialog";
-import { Button } from"@/components/ui/button";
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from"@/components/ui/select";
-import type { ConditionFormFieldMeta } from"@/lib/ai/resolveWorkflowConditions";
+} from "@/components/ui/select";
+import type { ConditionFormFieldMeta } from "@/lib/ai/resolveWorkflowConditions";
 
 export interface ConditionChooseExistingDialogProps {
   open: boolean;
-  mode:"field" |"value";
+  mode: "field" | "value";
   title: string;
   description: string;
   fields?: ConditionFormFieldMeta[];
@@ -44,7 +44,7 @@ export function ConditionChooseExistingDialog({
   const [selected, setSelected] = useState("");
 
   const items = useMemo(() => {
-    if (mode ==="field") {
+    if (mode === "field") {
       return fields.map((f) => ({
         id: f.id,
         label: `${f.label} (${f.type})`,
@@ -72,7 +72,7 @@ export function ConditionChooseExistingDialog({
           <Select value={selected} onValueChange={setSelected}>
             <SelectTrigger>
               <SelectValue
-                placeholder={mode ==="field" ?"Select a field…" :"Select a value…"}
+                placeholder={mode === "field" ? "Select a field…" : "Select a value…"}
               />
             </SelectTrigger>
             <SelectContent>
@@ -96,7 +96,7 @@ export function ConditionChooseExistingDialog({
           </Button>
           <Button
             type="button"
-            disabled={!selected || selected ==="__none__"}
+            disabled={!selected || selected === "__none__"}
             onClick={() => onConfirm(selected)}
           >
             Use Selected

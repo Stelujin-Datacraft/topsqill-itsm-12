@@ -53,7 +53,7 @@ export function findConditionOptionValue(
   field: ConditionBindFieldMeta | undefined,
   requested: unknown,
 ): string {
-  // Sanitize + prefer existing Closed over"Closed, Set Priority To High"
+  // Sanitize + prefer existing Closed over "Closed, Set Priority To High"
   return resolvePreferredOptionValue(field, requested);
 }
 

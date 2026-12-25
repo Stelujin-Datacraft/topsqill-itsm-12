@@ -34,7 +34,7 @@ export function FormFieldSelector({
   formId, 
   value, 
   onValueChange, 
-  placeholder ="Select field", 
+  placeholder = "Select field", 
   filterTypes,
   excludeStaticFields = true,
   targetFieldType,

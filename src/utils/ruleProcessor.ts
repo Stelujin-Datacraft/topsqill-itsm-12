@@ -190,9 +190,9 @@ export class RuleProcessor {
         );
 
         if (conditionMet) {
-          console.log(`Rule"${rule.name}" condition met, applying action"${rule.action}" to field"${rule.targetFieldId}"`);
+          console.log(`Rule "${rule.name}" condition met, applying action "${rule.action}" to field "${rule.targetFieldId}"`);
         } else {
-          console.log(`Rule"${rule.name}" condition NOT met for field"${rule.condition.fieldId}" with value:`, currentValue, 'expected:', rule.condition.value);
+          console.log(`Rule "${rule.name}" condition NOT met for field "${rule.condition.fieldId}" with value:`, currentValue, 'expected:', rule.condition.value);
         }
       }
 
@@ -246,11 +246,11 @@ export class RuleProcessor {
       // Evaluate the logical expression
       const result = ExpressionEvaluator.evaluate(rule.logicExpression, evalContext);
       
-      console.log(`Field Rule"${rule.name}" expression"${rule.logicExpression}" evaluated to:`, result);
+      console.log(`Field Rule "${rule.name}" expression "${rule.logicExpression}" evaluated to:`, result);
       
       return result;
     } catch (error) {
-      console.error(`Error evaluating field rule expression for"${rule.name}":`, error);
+      console.error(`Error evaluating field rule expression for "${rule.name}":`, error);
       return false;
     }
   }
@@ -263,10 +263,10 @@ export class RuleProcessor {
     const { setFormData } = context;
     const targetId = rule.targetFieldId;
 
-    console.log(`[APPLY ACTION] Rule"${rule.name}" - Action: ${rule.action}, Target: ${targetId}, ActionValue:`, rule.actionValue);
+    console.log(`[APPLY ACTION] Rule "${rule.name}" - Action: ${rule.action}, Target: ${targetId}, ActionValue:`, rule.actionValue);
 
     if (!fieldStates[targetId]) {
-      console.log(`[APPLY ACTION] Target field"${targetId}" not found in fieldStates`);
+      console.log(`[APPLY ACTION] Target field "${targetId}" not found in fieldStates`);
       return;
     }
 
@@ -310,7 +310,7 @@ export class RuleProcessor {
         break;
       
       case 'filterOptions':
-        console.log(`[FILTER OPTIONS] Starting filterOptions for rule"${rule.name}"`);
+        console.log(`[FILTER OPTIONS] Starting filterOptions for rule "${rule.name}"`);
         console.log(`[FILTER OPTIONS] ActionValue:`, rule.actionValue);
         console.log(`[FILTER OPTIONS] Is array?`, Array.isArray(rule.actionValue));
         
@@ -331,7 +331,7 @@ export class RuleProcessor {
           if (isOptionObjects) {
             // Use the stored option objects directly - they already have all properties
             fieldStates[targetId].options = selectedOptions;
-            console.log(`[FILTER OPTIONS] Rule"${rule.name}" applied - using ${selectedOptions.length} stored option objects`);
+            console.log(`[FILTER OPTIONS] Rule "${rule.name}" applied - using ${selectedOptions.length} stored option objects`);
           } else {
             // Backward compatibility: if only values are stored, filter original options
             const originalOptions = fieldStates[targetId].options || [];
@@ -340,7 +340,7 @@ export class RuleProcessor {
               (option: any) => selectedValues.includes(option.value)
             );
             fieldStates[targetId].options = filteredOptions;
-            console.log(`[FILTER OPTIONS] Rule"${rule.name}" applied - filtered from ${originalOptions.length} to ${filteredOptions.length} options (legacy mode)`);
+            console.log(`[FILTER OPTIONS] Rule "${rule.name}" applied - filtered from ${originalOptions.length} to ${filteredOptions.length} options (legacy mode)`);
           }
         } else {
           console.log(`[FILTER OPTIONS] Skipped - actionValue is not a valid array or is empty`);
@@ -424,7 +424,7 @@ export class RuleProcessor {
         if (rule.actionValue) {
           context.onFormAction?.('redirect', rule.actionValue);
           toast({
-            title:"Redirecting",
+            title: "Redirecting",
             description: `Redirecting to: ${rule.actionValue.toString()}`,
           });
         }
@@ -433,24 +433,24 @@ export class RuleProcessor {
       case 'lockForm':
         context.onFormAction?.('lockForm', true);
         toast({
-          title:"Form Locked",
-          description:"Form has been locked for editing.",
-          variant:"destructive"
+          title: "Form Locked",
+          description: "Form has been locked for editing.",
+          variant: "destructive"
         });
         break;
       
       case 'unlockForm':
         context.onFormAction?.('unlockForm', true);
         toast({
-          title:"Form Unlocked",
-          description:"Form is now available for editing.",
+          title: "Form Unlocked",
+          description: "Form is now available for editing.",
         });
         break;
       
       case 'showSuccessModal':
         toast({
-          title:"Success!",
-          description: rule.actionValue?.toString() ||"Operation completed successfully.",
+          title: "Success!",
+          description: rule.actionValue?.toString() || "Operation completed successfully.",
         });
         break;
       
@@ -461,25 +461,25 @@ export class RuleProcessor {
       case 'preventSubmit':
         context.onFormAction?.('preventSubmit', true);
         toast({
-          title:"Form Submission Blocked",
-          description: rule.actionValue?.toString() ||"Form cannot be submitted due to rule condition.",
-          variant:"destructive"
+          title: "Form Submission Blocked",
+          description: rule.actionValue?.toString() || "Form cannot be submitted due to rule condition.",
+          variant: "destructive"
         });
         break;
       
       // Instant notification/email actions (moved from form rules)
       case 'notify':
         toast({
-          title:"Notification",
-          description: rule.actionValue?.toString() ||"Rule condition triggered.",
+          title: "Notification",
+          description: rule.actionValue?.toString() || "Rule condition triggered.",
         });
         break;
       
       case 'sendEmail':
         context.onFormAction?.('sendEmail', rule.actionValue);
         toast({
-          title:"Email Triggered",
-          description:"Email notification will be sent.",
+          title: "Email Triggered",
+          description: "Email notification will be sent.",
         });
         break;
     }
@@ -591,11 +591,11 @@ export class RuleProcessor {
       // Evaluate the logical expression
       const result = ExpressionEvaluator.evaluate(rule.logicExpression, evalContext);
       
-      console.log(`Form Rule"${rule.name}" expression"${rule.logicExpression}" evaluated to:`, result);
+      console.log(`Form Rule "${rule.name}" expression "${rule.logicExpression}" evaluated to:`, result);
       
       return result;
     } catch (error) {
-      console.error(`Error evaluating form rule expression for"${rule.name}":`, error);
+      console.error(`Error evaluating form rule expression for "${rule.name}":`, error);
       return false;
     }
   }
@@ -614,17 +614,17 @@ export class RuleProcessor {
       case 'preventSubmit':
         onFormAction?.('preventSubmit', true);
         toast({
-          title:"Form Submission Blocked",
-          description: rule.actionValue?.toString() ||"Form cannot be submitted due to rule condition.",
-          variant:"destructive"
+          title: "Form Submission Blocked",
+          description: rule.actionValue?.toString() || "Form cannot be submitted due to rule condition.",
+          variant: "destructive"
         });
         break;
       
       case 'approve':
         onFormAction?.('approve', rule.actionValue);
         toast({
-          title:"Form Approved",
-          description: rule.actionValue?.toString() ||"Form has been approved.",
+          title: "Form Approved",
+          description: rule.actionValue?.toString() || "Form has been approved.",
         });
         break;
       
@@ -632,47 +632,47 @@ export class RuleProcessor {
       case 'reject':
         onFormAction?.('reject', rule.actionValue);
         toast({
-          title:"Form Rejected",
-          description: rule.actionValue?.toString() ||"Form has been rejected.",
-          variant:"destructive"
+          title: "Form Rejected",
+          description: rule.actionValue?.toString() || "Form has been rejected.",
+          variant: "destructive"
         });
         break;
       
       case 'notify':
         toast({
-          title:"Notification",
-          description: rule.actionValue?.toString() ||"Rule condition triggered.",
+          title: "Notification",
+          description: rule.actionValue?.toString() || "Rule condition triggered.",
         });
         break;
       
       case 'sendEmail':
         onFormAction?.('sendEmail', rule.actionValue);
         toast({
-          title:"Email Triggered",
-          description:"Email notification will be sent.",
+          title: "Email Triggered",
+          description: "Email notification will be sent.",
         });
         break;
       
       case 'triggerWebhook':
         onFormAction?.('triggerWebhook', rule.actionValue);
         toast({
-          title:"Webhook Triggered",
-          description:"External API call initiated.",
+          title: "Webhook Triggered",
+          description: "External API call initiated.",
         });
         break;
       
       case 'startWorkflow':
         onFormAction?.('startWorkflow', rule.actionValue);
         toast({
-          title:"Workflow Started",
-          description: rule.actionValue?.toString() ||"Workflow has been initiated.",
+          title: "Workflow Started",
+          description: rule.actionValue?.toString() || "Workflow has been initiated.",
         });
         break;
       
       case 'assignForm':
         onFormAction?.('assignForm', rule.actionValue);
         toast({
-          title:"Form Assigned",
+          title: "Form Assigned",
           description: `Form assigned to: ${rule.actionValue?.toString()}`,
         });
         break;
@@ -681,7 +681,7 @@ export class RuleProcessor {
         if (rule.actionValue) {
           onFormAction?.('redirect', rule.actionValue);
           toast({
-            title:"Redirecting",
+            title: "Redirecting",
             description: `Redirecting to: ${rule.actionValue.toString()}`,
           });
         }
@@ -690,17 +690,17 @@ export class RuleProcessor {
       case 'lockForm':
         onFormAction?.('lockForm', true);
         toast({
-          title:"Form Locked",
-          description:"Form has been locked for editing.",
-          variant:"destructive"
+          title: "Form Locked",
+          description: "Form has been locked for editing.",
+          variant: "destructive"
         });
         break;
       
       case 'unlockForm':
         onFormAction?.('unlockForm', true);
         toast({
-          title:"Form Unlocked",
-          description:"Form is now available for editing.",
+          title: "Form Unlocked",
+          description: "Form is now available for editing.",
         });
         break;
       
@@ -711,8 +711,8 @@ export class RuleProcessor {
             ...rule.actionValue
           }));
           toast({
-            title:"Fields Auto-filled",
-            description:"Form fields have been automatically populated.",
+            title: "Fields Auto-filled",
+            description: "Form fields have been automatically populated.",
           });
         }
         break;
@@ -724,22 +724,22 @@ export class RuleProcessor {
       case 'saveDraft':
         onFormAction?.('saveDraft', true);
         toast({
-          title:"Draft Saved",
-          description:"Form has been saved as draft.",
+          title: "Draft Saved",
+          description: "Form has been saved as draft.",
         });
         break;
       
       case 'showSuccessModal':
         toast({
-          title:"Success!",
-          description: rule.actionValue?.toString() ||"Operation completed successfully.",
+          title: "Success!",
+          description: rule.actionValue?.toString() || "Operation completed successfully.",
         });
         break;
       
       case 'showMessage':
         toast({
-          title:"Message",
-          description: rule.actionValue?.toString() ||"Rule triggered.",
+          title: "Message",
+          description: rule.actionValue?.toString() || "Rule triggered.",
         });
         break;
       

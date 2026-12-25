@@ -101,7 +101,7 @@ export function EnhancedReportAccessManager({ reportId, reportName }: EnhancedRe
             Report Access Management
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Manage access to"{reportName}" - permissions are determined by user roles
+            Manage access to "{reportName}" - permissions are determined by user roles
           </p>
         </CardHeader>
         <CardContent className="space-y-6">

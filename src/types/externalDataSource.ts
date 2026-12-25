@@ -79,7 +79,7 @@ export interface WebhookConfig {
 export interface GoogleSheetsConfig {
   spreadsheetId: string;
   sheetName?: string;
-  range?: string; // e.g.,"A1:Z1000"
+  range?: string; // e.g., "A1:Z1000"
   // OAuth or API Key auth
   authType: 'api_key' | 'service_account';
   apiKey?: string;

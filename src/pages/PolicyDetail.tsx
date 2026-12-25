@@ -359,7 +359,7 @@ const PolicyDetail = () => {
         user_id: approverId,
         type: 'policy_approval_request',
         title: 'Doc Approval Required',
-        message: `You have been requested to approve document"${policy.name}" (${policy.policy_number || 'Draft'}) v${policy.current_version}.`,
+        message: `You have been requested to approve document "${policy.name}" (${policy.policy_number || 'Draft'}) v${policy.current_version}.`,
         data: {
           policy_id: policy.id,
           policy_name: policy.name,
@@ -495,7 +495,7 @@ const PolicyDetail = () => {
         id: policy.id,
         attachments: updatedAttachments as any,
       });
-      toast.success(`Attachment"${file.name}" uploaded`);
+      toast.success(`Attachment "${file.name}" uploaded`);
     } catch (err: any) {
       console.error('Attachment upload error:', err);
       toast.error('Failed to upload: ' + (err.message || 'Unknown error'));
@@ -578,7 +578,7 @@ const PolicyDetail = () => {
       Object.assign(renderDiv.style, {
         position: 'absolute', left: '-9999px', top: '0', width: '720px',
         padding: '24px 32px', background: 'white',
-        fontFamily:"'Segoe UI', Arial, Helvetica, sans-serif",
+        fontFamily: "'Segoe UI', Arial, Helvetica, sans-serif",
         fontSize: '12px', lineHeight: '1.7', color: '#000',
       });
       document.body.appendChild(renderDiv);
@@ -935,7 +935,7 @@ const PolicyDetail = () => {
       Object.assign(renderDiv.style, {
         position: 'absolute', left: '-9999px', top: '0', width: '720px',
         padding: '24px 32px', background: 'white',
-        fontFamily:"'Segoe UI', Arial, Helvetica, sans-serif",
+        fontFamily: "'Segoe UI', Arial, Helvetica, sans-serif",
         fontSize: '12px', lineHeight: '1.7', color: '#000',
       });
       document.body.appendChild(renderDiv);
@@ -1729,7 +1729,7 @@ const PolicyDetail = () => {
     );
   }
 
-  // Preview mode - clean document view for the"View" button
+  // Preview mode - clean document view for the "View" button
   if (isPreviewMode) {
     const contentHtml = policy.content?.html || '';
     const customFieldsArr = (policy.content?.custom_fields as any[]) || [];
@@ -2153,7 +2153,7 @@ const PolicyDetail = () => {
                   <AlertDialogDescription>
                     This will create a new version (v{(policy.current_version || 0) + 1}) of this document. The current version will be saved to version history.
                     {changeSummary && (
-                      <span className="block mt-2 text-foreground font-medium">Change summary:"{changeSummary}"</span>
+                      <span className="block mt-2 text-foreground font-medium">Change summary: "{changeSummary}"</span>
                     )}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
@@ -2457,7 +2457,7 @@ const PolicyDetail = () => {
                               </CardHeader>
                               <CardContent className="px-4 pb-4 pt-0">
                                 {(!policy.attachments || policy.attachments.length === 0) ? (
-                                  <p className="text-sm text-muted-foreground">No attachments.{canEdit ? ' Click"Upload" to add files.' : ''}</p>
+                                  <p className="text-sm text-muted-foreground">No attachments.{canEdit ? ' Click "Upload" to add files.' : ''}</p>
                                 ) : (
                                   <div className="space-y-2">
                                     {policy.attachments.map((att: any, i: number) => (
@@ -2591,7 +2591,7 @@ const PolicyDetail = () => {
                                 </div>
                               )}
                               {r.comment && (
-                                <div className="text-xs text-muted-foreground italic">Assignment note:"{r.comment}"</div>
+                                <div className="text-xs text-muted-foreground italic">Assignment note: "{r.comment}"</div>
                               )}
                               {r.status !== 'reviewed' && r.type === 'user' && r.id === user?.id && (
                                 <div className="space-y-2 pt-1" onClick={e => e.stopPropagation()}>
@@ -2716,7 +2716,7 @@ const PolicyDetail = () => {
                                 </div>
                               )}
                               {r.comment && (
-                                <div className="text-xs text-muted-foreground italic">Assignment note:"{r.comment}"</div>
+                                <div className="text-xs text-muted-foreground italic">Assignment note: "{r.comment}"</div>
                               )}
                               {r.status !== 'reviewed' && r.type === 'user' && r.id === user?.id && (
                                 <div className="space-y-2 pt-1" onClick={e => e.stopPropagation()}>
@@ -3093,7 +3093,7 @@ const PolicyDetail = () => {
                     user_id: r.id,
                     type: 'policy_review_request',
                     title: 'Pre-Review Requested',
-                    message: `You have been assigned as a pre-reviewer for policy"${policy.name}" (${policy.policy_number || 'Draft'}).`,
+                    message: `You have been assigned as a pre-reviewer for policy "${policy.name}" (${policy.policy_number || 'Draft'}).`,
                     data: { policy_id: policy.id, review_type: 'pre', link: `/policy/${policy.id}` },
                   });
                   sendKBNotificationEmail({
@@ -3116,7 +3116,7 @@ const PolicyDetail = () => {
                         user_id: m.member_id,
                         type: 'policy_review_request',
                         title: 'Pre-Review Requested',
-                        message: `Your group has been assigned as a pre-reviewer for policy"${policy.name}".`,
+                        message: `Your group has been assigned as a pre-reviewer for policy "${policy.name}".`,
                         data: { policy_id: policy.id, review_type: 'pre', link: `/policy/${policy.id}` },
                       });
                       sendKBNotificationEmail({
@@ -3221,7 +3221,7 @@ const PolicyDetail = () => {
                     user_id: r.id,
                     type: 'policy_review_request',
                     title: 'Post-Review Requested',
-                    message: `You have been assigned as a post-reviewer for policy"${policy.name}" (${policy.policy_number || 'Draft'}).`,
+                    message: `You have been assigned as a post-reviewer for policy "${policy.name}" (${policy.policy_number || 'Draft'}).`,
                     data: { policy_id: policy.id, review_type: 'post', link: `/policy/${policy.id}` },
                   });
                   sendKBNotificationEmail({
@@ -3243,7 +3243,7 @@ const PolicyDetail = () => {
                         user_id: m.member_id,
                         type: 'policy_review_request',
                         title: 'Post-Review Requested',
-                        message: `Your group has been assigned as a post-reviewer for policy"${policy.name}".`,
+                        message: `Your group has been assigned as a post-reviewer for policy "${policy.name}".`,
                         data: { policy_id: policy.id, review_type: 'post', link: `/policy/${policy.id}` },
                       });
                       sendKBNotificationEmail({

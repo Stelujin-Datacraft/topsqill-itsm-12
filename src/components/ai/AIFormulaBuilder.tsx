@@ -87,7 +87,7 @@ export function AIFormulaBuilder({
       title: 'AI Calculated Field',
       description: 'Describe the calculation you want in plain English.',
       buttonLabel: buttonLabel || 'AI Formula',
-      placeholder: 'e.g.,"Calculate the total price by multiplying quantity and unit price"',
+      placeholder: 'e.g., "Calculate the total price by multiplying quantity and unit price"',
       generateLabel: 'Generate Formula',
       resultLabel: 'Generated Formula'
     },
@@ -96,7 +96,7 @@ export function AIFormulaBuilder({
       title: 'AI Query Builder',
       description: 'Describe what data you want to retrieve or aggregate.',
       buttonLabel: buttonLabel || 'AI Query',
-      placeholder: 'e.g.,"Show all records where status is pending, ordered by date"',
+      placeholder: 'e.g., "Show all records where status is pending, ordered by date"',
       generateLabel: 'Generate Query',
       resultLabel: 'Generated Query'
     }

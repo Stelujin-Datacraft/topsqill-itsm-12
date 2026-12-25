@@ -43,7 +43,7 @@ function pointsCase(key: string, points: ReadonlyArray<readonly [string, number]
 
 function updateCurrentRecord(outputKey: string, value: string): string {
   return [
-    'UPDATE FORM"{{form}}"',
+    'UPDATE FORM "{{form}}"',
     `SET FIELD("{{field:${outputKey}}}") = ${value}`,
     'WHERE submission_id = @submission_id',
   ].join('\n');
@@ -74,7 +74,7 @@ function recoveryExpression(column: 'rto' | 'rpo'): string {
 }
 
 function copyFromLatestApprovedAssessment(assessmentKey: string): string {
-  return `(SELECT FIELD("{{field:${ASSET_ASSESSMENT_REFERENCE_ID}:${assessmentKey}}}") FROM"{{form:${ASSET_ASSESSMENT_REFERENCE_ID}}}" WHERE submission_ref_id = JSON_UNQUOTE(JSON_EXTRACT(${field('latest_approved_assessment')}, '$[0].submission_ref_id')))`;
+  return `(SELECT FIELD("{{field:${ASSET_ASSESSMENT_REFERENCE_ID}:${assessmentKey}}}") FROM "{{form:${ASSET_ASSESSMENT_REFERENCE_ID}}}" WHERE submission_ref_id = JSON_UNQUOTE(JSON_EXTRACT(${field('latest_approved_assessment')}, '$[0].submission_ref_id')))`;
 }
 
 const assessmentCalculations: FoundationCalculation[] = [

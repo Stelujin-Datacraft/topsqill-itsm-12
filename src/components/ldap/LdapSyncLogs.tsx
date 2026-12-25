@@ -1,23 +1,23 @@
-import { useState } from"react";
-import { LdapSyncLog, LdapConfiguration } from"@/hooks/useLdapConfiguration";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from"@/components/ui/card";
-import { Button } from"@/components/ui/button";
-import { Badge } from"@/components/ui/badge";
-import { ScrollArea } from"@/components/ui/scroll-area";
+import { useState } from "react";
+import { LdapSyncLog, LdapConfiguration } from "@/hooks/useLdapConfiguration";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from"@/components/ui/dialog";
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from"@/components/ui/select";
+} from "@/components/ui/select";
 import { 
   History, 
   RefreshCw,
@@ -30,8 +30,8 @@ import {
   UserPlus,
   UserMinus,
   XCircle
-} from"lucide-react";
-import { format, formatDistanceToNow } from"date-fns";
+} from "lucide-react";
+import { format, formatDistanceToNow } from "date-fns";
 
 interface LdapSyncLogsProps {
   syncLogs: LdapSyncLog[];

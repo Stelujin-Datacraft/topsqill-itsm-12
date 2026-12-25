@@ -44,9 +44,9 @@ export function useUserInvitations() {
       if (error) {
         console.error('Error loading user invitations:', error);
         toast({
-          title:"Error",
-          description:"Failed to load invitations",
-          variant:"destructive",
+          title: "Error",
+          description: "Failed to load invitations",
+          variant: "destructive",
         });
         return;
       }
@@ -68,9 +68,9 @@ export function useUserInvitations() {
     } catch (error) {
       console.error('Error loading invitations:', error);
       toast({
-        title:"Error",
-        description:"Failed to load invitations",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to load invitations",
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -102,8 +102,8 @@ export function useUserInvitations() {
       await loadInvitations();
       
       toast({
-        title:"Invitation accepted",
-        description:"You have successfully joined the project",
+        title: "Invitation accepted",
+        description: "You have successfully joined the project",
       });
 
       return {
@@ -114,9 +114,9 @@ export function useUserInvitations() {
     } catch (error: any) {
       console.error('Error accepting invitation:', error);
       toast({
-        title:"Error",
-        description: error.message ||"Failed to accept invitation",
-        variant:"destructive",
+        title: "Error",
+        description: error.message || "Failed to accept invitation",
+        variant: "destructive",
       });
       return { success: false, error: error.message };
     } finally {
@@ -149,17 +149,17 @@ export function useUserInvitations() {
       await loadInvitations();
       
       toast({
-        title:"Invitation declined",
-        description:"You have declined the project invitation",
+        title: "Invitation declined",
+        description: "You have declined the project invitation",
       });
 
       return true;
     } catch (error: any) {
       console.error('Error rejecting invitation:', error);
       toast({
-        title:"Error",
-        description: error.message ||"Failed to reject invitation",
-        variant:"destructive",
+        title: "Error",
+        description: error.message || "Failed to reject invitation",
+        variant: "destructive",
       });
       return false;
     } finally {

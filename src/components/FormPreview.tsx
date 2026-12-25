@@ -417,7 +417,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
     return (
       <div className={`grid gap-6 h-full ${ navigationVisible ? 'grid-cols-1 lg:grid-cols-4' : 'grid-cols-1' }`}>
         {/* Navigation Panel - independent scroll */}
-        <div className={`${navigationVisible ?"lg:col-span-1" :""} h-full overflow-hidden`}>
+        <div className={`${navigationVisible ? "lg:col-span-1" : ""} h-full overflow-hidden`}>
           <FormNavigationPanel
             pages={Array.isArray(pages) ? pages : []}
             fields={Array.isArray(form.fields) ? form.fields : []}
@@ -432,7 +432,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
         </div>
         
         {/* Professional Preview Content - independent scroll */}
-        <div className={`${navigationVisible ?"lg:col-span-3" :"lg:col-span-4"} h-full overflow-hidden flex flex-col`}>
+        <div className={`${navigationVisible ? "lg:col-span-3" : "lg:col-span-4"} h-full overflow-hidden flex flex-col`}>
           <Card className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-gray-950">
             <CardHeader className="pb-4 border-b bg-slate-50/80 dark:bg-gray-900/80">
               <CardTitle className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">

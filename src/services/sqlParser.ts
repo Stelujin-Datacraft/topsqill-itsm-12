@@ -106,7 +106,7 @@ export function parseUserQuery(input: string): ParseResult {
   if (/^WITH\s+/i.test(cleaned)) {
     // Parse CTEs using iterative balanced parenthesis counting (avoids catastrophic regex backtracking)
     const ctes: Array<{name: string, query: string}> = [];
-    let currentPos = 4; // Skip"WITH"
+    let currentPos = 4; // Skip "WITH"
     let loopCount = 0;
     const maxIterations = 50; // Safety limit
     
@@ -176,7 +176,7 @@ export function parseUserQuery(input: string): ParseResult {
     }
   }
 
-  // 2. Extract main parts: SELECT … FROM"formUuid" [JOIN ...] [WHERE …] [GROUP BY …] [HAVING …] [ORDER BY …] [LIMIT …] [OFFSET …]
+  // 2. Extract main parts: SELECT … FROM "formUuid" [JOIN ...] [WHERE …] [GROUP BY …] [HAVING …] [ORDER BY …] [LIMIT …] [OFFSET …]
   // Normalize whitespace and newlines for multi-line queries - preserve structure but collapse whitespace
   const normalized = cleaned.replace(/\s+/g, ' ').trim();
   
@@ -184,18 +184,18 @@ export function parseUserQuery(input: string): ParseResult {
   // This prevents catastrophic backtracking when typing incomplete queries
   const fromIndex = normalized.toUpperCase().indexOf(' FROM ');
   if (fromIndex === -1) {
-    errors.push('Invalid syntax. Expected: SELECT [DISTINCT] … FROM"form_uuid" [JOIN ...] [WHERE …] [GROUP BY …] [ORDER BY …] [LIMIT …]')
+    errors.push('Invalid syntax. Expected: SELECT [DISTINCT] … FROM "form_uuid" [JOIN ...] [WHERE …] [GROUP BY …] [ORDER BY …] [LIMIT …]')
     return { errors }
   }
   
   // Extract SELECT clause and rest of query using simple substring (avoids regex backtracking)
   const selectPart = normalized.substring(0, fromIndex).trim();
-  const afterFrom = normalized.substring(fromIndex + 6).trim(); // Skip" FROM"
+  const afterFrom = normalized.substring(fromIndex + 6).trim(); // Skip " FROM "
   
   // Parse DISTINCT from select part
   const distinctMatch = selectPart.match(/^SELECT\s+(DISTINCT\s+)?(.+)$/i);
   if (!distinctMatch) {
-    errors.push('Invalid syntax. Expected: SELECT [DISTINCT] … FROM"form_uuid" [JOIN ...] [WHERE …] [GROUP BY …] [ORDER BY …] [LIMIT …]')
+    errors.push('Invalid syntax. Expected: SELECT [DISTINCT] … FROM "form_uuid" [JOIN ...] [WHERE …] [GROUP BY …] [ORDER BY …] [LIMIT …]')
     return { errors }
   }
   
@@ -205,7 +205,7 @@ export function parseUserQuery(input: string): ParseResult {
   // Extract form UUID from afterFrom using simple pattern (non-greedy is safe here since it's anchored)
   const formUuidMatch = afterFrom.match(/^['""]?([0-9a-fA-F\-]{36})['""]?(?:\s+(?:AS\s+)?(\w+))?(.*)$/is);
   if (!formUuidMatch) {
-    errors.push('Invalid syntax. Expected: SELECT [DISTINCT] … FROM"form_uuid" [JOIN ...] [WHERE …] [GROUP BY …] [ORDER BY …] [LIMIT …]')
+    errors.push('Invalid syntax. Expected: SELECT [DISTINCT] … FROM "form_uuid" [JOIN ...] [WHERE …] [GROUP BY …] [ORDER BY …] [LIMIT …]')
     return { errors }
   }
   
@@ -309,7 +309,7 @@ export function parseUserQuery(input: string): ParseResult {
     const nextClausePos = clausePositions[i + 1]?.index ?? restOfQuery.length;
     const joinClauseText = restOfQuery.substring(pos.index + pos.keyword.length, nextClausePos).trim();
     
-    // Parse:"form-uuid" [AS alias] ON condition
+    // Parse: "form-uuid" [AS alias] ON condition
     const joinDetailMatch = joinClauseText.match(/^['""]?([0-9a-fA-F\-]{36})['""]?(?:\s+(?:AS\s+)?(\w+))?\s+ON\s+(.+)$/is);
     if (joinDetailMatch) {
       joins.push({
@@ -401,7 +401,7 @@ export function parseUserQuery(input: string): ParseResult {
  * 1. INSERT INTO form_id (columns) VALUES (values)
  * 2. INSERT INTO form_id SELECT ...
  * 3. INSERT form_id (columns) VALUES (values) - without INTO
- * 4. INSERT INTO"form_id" (columns) VALUES (values) - with quotes
+ * 4. INSERT INTO "form_id" (columns) VALUES (values) - with quotes
  * 5. Columns can be field names, field IDs (UUIDs), or FIELD("field-id") syntax
  */
 export function parseInsertQuery(input: string): ParseResult {
@@ -1721,7 +1721,7 @@ async function executeSubquery(subqueryStr: string, loopContext?: LoopContext): 
   
   // Transform to rows with helpful aliases
   let rows = submissions.map(sub => ({
-    // Keep a stable"submission_id" alias used by the query engine
+    // Keep a stable "submission_id" alias used by the query engine
     submission_id: sub.submission_ref_id || sub.id,
     // Also expose both raw identifiers for WHERE clauses
     submission_ref_id: sub.submission_ref_id,
@@ -2032,7 +2032,7 @@ function splitTopLevelCommas(expr: string): string[] {
   for (let i = 0; i < expr.length; i++) {
     const char = expr[i];
     
-    if ((char ==="'" || char === '"') && (i === 0 || expr[i - 1] !== '\\')) {
+    if ((char === "'" || char === '"') && (i === 0 || expr[i - 1] !== '\\')) {
       if (!inQuotes) {
         inQuotes = true;
         quoteChar = char;
@@ -2509,7 +2509,7 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
           const subqueryExpr = valueExpression.substring(10).trim();
           console.log('🔍 Subquery expression:', subqueryExpr);
           
-          // Parse the subquery: (SELECT FIELD("field-id") FROM"form-id" WHERE condition)
+          // Parse the subquery: (SELECT FIELD("field-id") FROM "form-id" WHERE condition)
           // Use a helper function to properly extract the WHERE clause handling nested parentheses
           const extractWhereClause = (query: string): { selectFieldId: string; sourceFormId: string; whereClause: string } | null => {
             const selectMatch = query.match(/^\s*\(\s*SELECT\s+FIELD\s*\(\s*['""]([0-9a-fA-F\-]{36})['"\"]\s*\)\s+FROM\s+['""]([0-9a-fA-F\-]{36})['"\"]\s+WHERE\s+/i);
@@ -2555,7 +2555,7 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
               /submission_ref_id\s*=\s*JSON_UNQUOTE\s*\(\s*JSON_EXTRACT\s*\(\s*FIELD\s*\(\s*['""]([0-9a-fA-F\-]{36})['"\"]\s*\)\s*,\s*['"](\$\[0\]\.submission_ref_id)['"]\s*\)\s*\)/i
             );
             
-            // Pattern 2: submission_id = (SELECT (FIELD("field")::jsonb -> 0 ->> 'submission_ref_id') FROM"form" WHERE ...)
+            // Pattern 2: submission_id = (SELECT (FIELD("field")::jsonb -> 0 ->> 'submission_ref_id') FROM "form" WHERE ...)
             const nestedSubqueryMatch = subWhereClause.match(
               /submission_(?:ref_)?id\s*=\s*\(\s*SELECT\s+\(\s*FIELD\s*\(\s*['""]([0-9a-fA-F\-]{36})['"\"]\s*\)::jsonb\s*->\s*0\s*->>\s*['"]submission_ref_id['"]\s*\)\s+FROM\s+['""]([0-9a-fA-F\-]{36})['"\"]\s+WHERE\s+(.+?)\s*\)/i
             );
@@ -2709,7 +2709,7 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
           console.log('📝 Function result:', newValue);
         } else if (valueExpression.startsWith('FIELD_REF::')) {
           console.log('📋 UPDATE Executor - COPYING VALUE FROM FIELD');
-          const sourceFieldId = valueExpression.substring(11); // Remove"FIELD_REF::" prefix
+          const sourceFieldId = valueExpression.substring(11); // Remove "FIELD_REF::" prefix
           console.log('📋 Source field ID:', sourceFieldId);
           console.log('📋 Current submission data:', JSON.stringify(submission.submission_data, null, 2));
           console.log('📋 Source field value:', submission.submission_data[sourceFieldId]);

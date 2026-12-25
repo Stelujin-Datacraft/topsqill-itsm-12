@@ -114,7 +114,7 @@ export function normalizeConditionOperator(raw: unknown): ComparisonOperator {
     ne: '!=',
     '!==': '!=',
     greater_than: '>',
-    // Common AI typo from"greate than"
+    // Common AI typo from "greate than"
     greate_than: '>',
     gt: '>',
     less_than: '<',
@@ -168,7 +168,7 @@ export function normalizeConditionOperator(raw: unknown): ComparisonOperator {
 
 /**
  * Date/datetime fields use after/before — not numeric >/<.
- * Map AI"greater than" /">" onto After so the Operator Select stays selected.
+ * Map AI "greater than" / ">" onto After so the Operator Select stays selected.
  */
 export function coerceOperatorForFieldType(
   fieldType: string | undefined,
@@ -262,7 +262,7 @@ function todayIsoDate(): string {
 
 /**
  * Map AI/natural-language date conditions onto operators the Condition Builder understands.
- * e.g. Equals +"today" → is_today (no value), so the date picker is not left blank.
+ * e.g. Equals + "today" → is_today (no value), so the date picker is not left blank.
  */
 export function normalizeRelativeDateCondition(
   fieldType: string | undefined,
@@ -318,7 +318,7 @@ export function normalizeRelativeDateCondition(
       }
     }
 
-    // after/before/on_or_*"today" → keep operator, use concrete ISO date
+    // after/before/on_or_* "today" → keep operator, use concrete ISO date
     if (['after', 'before', 'on_or_after', 'on_or_before'].includes(nextOperator)) {
       if (entry.operator === 'is_today') return { operator: nextOperator, value: todayIsoDate() };
       if (entry.operator === 'is_yesterday') {

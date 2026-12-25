@@ -171,7 +171,7 @@ const SolutionSecurity: React.FC = () => {
               <div>
                 <h2 className="text-xl md:text-2xl font-semibold mb-2">The scenario: Suspected phishing in finance</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  Rahul forwards a suspicious invoice email using the"Report Phishing" link. TopSqill opens a P2 incident, attaches his laptop from ITAM, and starts a 1-hour SLA. The workflow forks: SOC analyses the header, IT disables the linked URL, and Comms drafts an all-staff warning. The phishing runbook auto-attaches. 47 minutes later it's contained, evidence captured, and the CISO dashboard updates live.
+                  Rahul forwards a suspicious invoice email using the "Report Phishing" link. TopSqill opens a P2 incident, attaches his laptop from ITAM, and starts a 1-hour SLA. The workflow forks: SOC analyses the header, IT disables the linked URL, and Comms drafts an all-staff warning. The phishing runbook auto-attaches. 47 minutes later it's contained, evidence captured, and the CISO dashboard updates live.
                 </p>
               </div>
             </div>

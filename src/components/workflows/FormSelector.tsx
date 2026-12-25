@@ -16,7 +16,7 @@ interface FormSelectorProps {
   projectId?: string; // Optional - if provided, fetch forms from this project
 }
 
-export function FormSelector({ value, onValueChange, placeholder ="Select a form", projectId }: FormSelectorProps) {
+export function FormSelector({ value, onValueChange, placeholder = "Select a form", projectId }: FormSelectorProps) {
   const { forms: contextForms } = useForm();
   const [selectedForm, setSelectedForm] = useState(value);
   const [projectForms, setProjectForms] = useState<FormOption[]>([]);
@@ -77,12 +77,12 @@ export function FormSelector({ value, onValueChange, placeholder ="Select a form
   return (
     <Select value={selectedForm} onValueChange={handleValueChange}>
       <SelectTrigger>
-        <SelectValue placeholder={loading ?"Loading forms..." : placeholder} />
+        <SelectValue placeholder={loading ? "Loading forms..." : placeholder} />
       </SelectTrigger>
       <SelectContent>
         {forms.length === 0 ? (
           <div className="p-2 text-sm text-muted-foreground">
-            {loading ?"Loading..." :"No forms available"}
+            {loading ? "Loading..." : "No forms available"}
           </div>
         ) : (
           forms.map((form) => (

@@ -271,8 +271,8 @@ export function NestedCrossRefMappings({
         <p className="text-sm font-medium">No Cross-Reference Fields Found</p>
         <p className="text-xs mt-1">
           {depth === 0 
-            ?"The target form doesn't have any cross-reference fields. Add a cross-reference field to the target form to enable nested mappings."
-            :"This linked form doesn't have any cross-reference fields to chain further."
+            ? "The target form doesn't have any cross-reference fields. Add a cross-reference field to the target form to enable nested mappings."
+            : "This linked form doesn't have any cross-reference fields to chain further."
           }
         </p>
       </div>
@@ -329,8 +329,8 @@ export function NestedCrossRefMappings({
           </p>
           <p className="text-sm text-muted-foreground mt-1">
             {depth === 0 
-              ? 'Click"Add Nested Mapping" to configure how data feeds to forms linked via cross-references'
-              : 'Click"Add Chain Level" to continue mapping through deeper cross-reference links'
+              ? 'Click "Add Nested Mapping" to configure how data feeds to forms linked via cross-references'
+              : 'Click "Add Chain Level" to continue mapping through deeper cross-reference links'
             }
           </p>
           {depth === 0 && (
@@ -567,7 +567,7 @@ export function NestedCrossRefMappings({
                               }
                             >
                               <SelectTrigger className="flex-1">
-                                <SelectValue placeholder={hasLinkedFields ?"Target field" :"Loading..."} />
+                                <SelectValue placeholder={hasLinkedFields ? "Target field" : "Loading..."} />
                               </SelectTrigger>
                               <SelectContent>
                                 {!hasLinkedFields ? (

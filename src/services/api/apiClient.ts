@@ -90,7 +90,7 @@ async function request<T = unknown>(
     const token = await getAuthToken();
     if (!token) {
       // Never call Nest protected routes without a bearer — matches SupabaseAuthGuard
-      // and avoids the Dev"No authorization header" 401 loop.
+      // and avoids the Dev "No authorization header" 401 loop.
       return { data: null, error: { message: 'No authorization header' } };
     }
     headers['Authorization'] = `Bearer ${token}`;

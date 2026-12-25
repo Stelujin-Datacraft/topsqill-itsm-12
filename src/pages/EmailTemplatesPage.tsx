@@ -143,9 +143,9 @@ export default function EmailTemplatesPage() {
     } catch (error) {
       console.error('Error loading email templates:', error);
       toast({
-        title:"Error",
-        description:"Failed to load email templates",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to load email templates",
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -270,7 +270,7 @@ export default function EmailTemplatesPage() {
       }
 
       toast({
-        title:"Success",
+        title: "Success",
         description: `Email template ${template.id ? 'updated' : 'created'} successfully`,
       });
 
@@ -280,9 +280,9 @@ export default function EmailTemplatesPage() {
     } catch (error: any) {
       console.error('Error saving email template:', error);
       toast({
-        title:"Error",
+        title: "Error",
         description: `Failed to save email template: ${error.message}`,
-        variant:"destructive",
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -299,17 +299,17 @@ export default function EmailTemplatesPage() {
       if (error) throw error;
 
       toast({
-        title:"Success",
-        description:"Email template deleted successfully",
+        title: "Success",
+        description: "Email template deleted successfully",
       });
 
       await loadTemplates();
     } catch (error: any) {
       console.error('Error deleting email template:', error);
       toast({
-        title:"Error",
+        title: "Error",
         description: `Failed to delete email template: ${error.message}`,
-        variant:"destructive",
+        variant: "destructive",
       });
     }
   };
@@ -826,7 +826,7 @@ function EmailTemplateForm({
                         disabled={!recipient.formId}
                       >
                         <SelectTrigger className="flex-1">
-                          <SelectValue placeholder={recipient.formId ?"Select field..." :"Select form first"} />
+                          <SelectValue placeholder={recipient.formId ? "Select field..." : "Select form first"} />
                         </SelectTrigger>
                         <SelectContent>
                           {recipient.formId && formFields[recipient.formId]?.length > 0 ? (
@@ -1127,7 +1127,7 @@ function EmailTemplateForm({
                   disabled={!selectedFormForVariables || !allFormFields[selectedFormForVariables]?.length}
                 >
                   <SelectTrigger className="flex-1">
-                    <SelectValue placeholder={selectedFormForVariables ?"Select field to insert..." :"Select form first"} />
+                    <SelectValue placeholder={selectedFormForVariables ? "Select field to insert..." : "Select form first"} />
                   </SelectTrigger>
                   <SelectContent>
                     {selectedFormForVariables && allFormFields[selectedFormForVariables]?.map((field) => (

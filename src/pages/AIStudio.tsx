@@ -54,7 +54,7 @@ function extractCreatedForm(message: {
   return { formId, formName: message.action.result?.result?.formName };
 }
 
-/**"View Form" / See Form should open the forms list, not a single form backend/builder page. */
+/** "View Form" / See Form should open the forms list, not a single form backend/builder page. */
 function isViewFormsLink(href: string): boolean {
   if (href === '/forms' || href.startsWith('/forms?')) return true;
   if (href.startsWith('/form-builder/')) return true;

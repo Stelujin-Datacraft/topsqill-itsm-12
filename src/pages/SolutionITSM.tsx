@@ -27,7 +27,7 @@ const steps: Step[] = [
   {
     num: '01', module: 'Forms + Cross-Reference',
     title: 'A user files an incident in seconds',
-    description: 'The Incident form captures the issue with smart defaults — category, urgency, impacted asset (cross-referenced from ITAM), and attachments. No more"please describe your laptop" emails.',
+    description: 'The Incident form captures the issue with smart defaults — category, urgency, impacted asset (cross-referenced from ITAM), and attachments. No more "please describe your laptop" emails.',
     bullets: ['Drag-and-drop intake form for incidents & service requests', 'Cross-ref to Asset, Requester, and Site records', 'File uploads, conditional fields, and required validation'],
     image: intakeImg, alt: 'Incident intake form with category, priority, and asset cross-reference', icon: FileText,
   },
@@ -49,13 +49,13 @@ const steps: Step[] = [
     num: '04', module: 'IT Asset Management',
     title: 'Every ticket linked to the affected asset',
     description: 'The agent sees the laptop, monitor, and licenses tied to the requester. One click opens the asset history — warranty, prior incidents, installed software — so you fix it right the first time.',
-    bullets: ['Tickets bound to hardware, software, and contracts', 'Full asset history visible from the ticket', 'Asset-aware reports:"MTTR by laptop model"'],
+    bullets: ['Tickets bound to hardware, software, and contracts', 'Full asset history visible from the ticket', 'Asset-aware reports: "MTTR by laptop model"'],
     image: assetImg, alt: 'IT asset detail view linked to an open incident', icon: Monitor,
   },
   {
     num: '05', module: 'Knowledge Base',
     title: 'Deflect tickets before they cost anyone time',
-    description: 'Relevant KB articles surface inside the ticket and on the self-service portal. Users self-resolve common issues, and agents close repeat problems with one-click"resolved by KB".',
+    description: 'Relevant KB articles surface inside the ticket and on the self-service portal. Users self-resolve common issues, and agents close repeat problems with one-click "resolved by KB".',
     bullets: ['Suggested articles per category and keyword', 'Self-service portal with search and folders', 'Version-controlled with acknowledgements'],
     image: kbImg, alt: 'Knowledge base article suggestions inside a ticket', icon: BookOpen,
   },
@@ -171,7 +171,7 @@ const SolutionITSM: React.FC = () => {
               <div>
                 <h2 className="text-xl md:text-2xl font-semibold mb-2">The scenario: Priya can't connect to VPN</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  Priya submits"VPN won't connect" from the portal. TopSqill suggests two KB articles instantly. She tries one — no luck — and submits. A workflow categorises it as Network/High, attaches her MacBook from ITAM, pages L1, and starts a 4-hour SLA. L1 resolves it in 22 minutes using the KB article. CSAT goes out automatically. The manager's dashboard updates live.
+                  Priya submits "VPN won't connect" from the portal. TopSqill suggests two KB articles instantly. She tries one — no luck — and submits. A workflow categorises it as Network/High, attaches her MacBook from ITAM, pages L1, and starts a 4-hour SLA. L1 resolves it in 22 minutes using the KB article. CSAT goes out automatically. The manager's dashboard updates live.
                 </p>
               </div>
             </div>

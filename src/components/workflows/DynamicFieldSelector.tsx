@@ -30,7 +30,7 @@ export function DynamicFieldSelector({
   targetFieldType,
   value, 
   onValueChange, 
-  placeholder ="Select source field" 
+  placeholder = "Select source field" 
 }: DynamicFieldSelectorProps) {
   const [triggerFields, setTriggerFields] = useState<FormField[]>([]);
   const [targetFields, setTargetFields] = useState<FormField[]>([]);
@@ -218,7 +218,7 @@ export function DynamicFieldSelector({
         <SelectContent className="bg-background z-50 max-h-[300px]">
           {hasNoFields ? (
             <div className="p-2 text-sm text-muted-foreground">
-              No compatible fields found for type"{targetFieldType}"
+              No compatible fields found for type "{targetFieldType}"
             </div>
           ) : (
             <>

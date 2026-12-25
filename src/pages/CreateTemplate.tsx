@@ -46,7 +46,7 @@ const CreateTemplate = () => {
       if (result.value) {
         setContentHtml(result.value);
         if (!name) setName(file.name.replace(/\.docx$/i, ''));
-        toast.success(`Content imported from"${file.name}"`);
+        toast.success(`Content imported from "${file.name}"`);
       }
     } catch (err: any) {
       toast.error('Failed to parse document');

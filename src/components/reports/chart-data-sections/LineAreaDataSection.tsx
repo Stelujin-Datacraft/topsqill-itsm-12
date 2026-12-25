@@ -286,7 +286,7 @@ export function LineAreaDataSection({ config, formFields, onConfigChange, chartT
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {selectedDimension && selectedMetrics.length > 0
-                  ? `${chartLabel} chart with ${selectedMetrics.length} line(s) over"${getFieldLabel(selectedDimension)}"`
+                  ? `${chartLabel} chart with ${selectedMetrics.length} line(s) over "${getFieldLabel(selectedDimension)}"`
                   : !selectedDimension
                     ? 'Select an X-axis field'
                     : 'Select at least one value field for Y-axis'

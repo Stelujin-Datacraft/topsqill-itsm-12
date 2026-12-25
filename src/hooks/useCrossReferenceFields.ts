@@ -11,7 +11,7 @@ export interface CrossRefFieldOption {
 /**
  * Fetches cross-reference fields on a given form, including each field's
  * configured targetFormId (the linked form). Used by the workflow condition
- * builder to support"evaluate against linked records" predicates.
+ * builder to support "evaluate against linked records" predicates.
  */
 export function useCrossReferenceFields(formId: string | undefined) {
   const [fields, setFields] = useState<CrossRefFieldOption[]>([]);

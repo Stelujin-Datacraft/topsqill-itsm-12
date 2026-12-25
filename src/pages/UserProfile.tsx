@@ -276,7 +276,7 @@ const UserProfile = () => {
 
   const initials = `${formData.first_name?.[0] || ''}${formData.last_name?.[0] || ''}`.toUpperCase() || 'U';
 
-  const InfoCard = ({ icon: Icon, label, value, className ="" }: { icon: React.ElementType; label: string; value: string; className?: string }) => (
+  const InfoCard = ({ icon: Icon, label, value, className = "" }: { icon: React.ElementType; label: string; value: string; className?: string }) => (
     <div className={`flex items-start gap-3 p-4 rounded-lg bg-muted/50 ${className}`}>
       <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
         <Icon className="icon-lg" />
@@ -307,7 +307,7 @@ const UserProfile = () => {
                     <Shield className="icon-xs mr-1" />
                     {userProfile.role}
                   </Badge>
-                  <Badge className={`w-fit capitalize ${userProfile.status === 'active' ? activeInactiveBadgeClass('active') : ''}`} variant="outline">
+                  <Badge className={`w-fit capitalize ${String(userProfile.status) === 'active' || String(userProfile.status) === 'inactive' ? activeInactiveBadgeClass(String(userProfile.status)) : ''}`} variant="outline">
                     {userProfile.status}
                   </Badge>
                 </div>

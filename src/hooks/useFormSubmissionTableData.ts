@@ -212,7 +212,7 @@ export function useFormSubmissionTableData({
           const submissionData = submission.submission_data || {};
           rowData[fieldId] = getSubmissionData(fieldId, submissionData);
           
-          console.log(`useFormSubmissionTableData: Mapped field ${fieldId} (${field.label}) ="${rowData[fieldId]}" for submission ${submission.id}`);
+          console.log(`useFormSubmissionTableData: Mapped field ${fieldId} (${field.label}) = "${rowData[fieldId]}" for submission ${submission.id}`);
         } else {
           rowData[fieldId] = '-';
           console.log(`useFormSubmissionTableData: No field found for ${fieldId}, setting empty value`);

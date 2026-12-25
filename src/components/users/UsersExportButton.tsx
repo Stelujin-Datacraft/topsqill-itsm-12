@@ -141,7 +141,7 @@ export function UsersExportButton(props: Props) {
         <Button variant="outline">
           <Download className="h-4 w-4 mr-2" />
           Export
-          <ChevronDown className="h-4 w-4 ml-2" />
+          <ChevronDown className="h-4 w-4 ml-2 " />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

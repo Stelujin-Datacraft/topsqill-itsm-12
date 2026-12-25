@@ -117,50 +117,50 @@ const Index = () => {
                 {[
                   {
                     icon: Building2,
-                    title:"Organization Management",
-                    description:"Multi-tenant architecture with organization-based user management, roles, and permissions that scale with your business."
+                    title: "Organization Management",
+                    description: "Multi-tenant architecture with organization-based user management, roles, and permissions that scale with your business."
                   },
                   {
                     icon: Users,
-                    title:"Advanced User Controls",
-                    description:"Admin approval workflows, role-based access control, user request management, and enterprise SSO integration."
+                    title: "Advanced User Controls",
+                    description: "Admin approval workflows, role-based access control, user request management, and enterprise SSO integration."
                   },
                   {
                     icon: Shield,
-                    title:"Enterprise Security",
-                    description:"Row-level security, organization isolation, SOC 2 compliance, GDPR compliance, and comprehensive audit logs."
+                    title: "Enterprise Security",
+                    description: "Row-level security, organization isolation, SOC 2 compliance, GDPR compliance, and comprehensive audit logs."
                   },
                   {
                     icon: Zap,
-                    title:"Smart Form Builder",
-                    description:"Drag-and-drop builder with conditional logic, validation rules, custom fields, and real-time collaboration."
+                    title: "Smart Form Builder",
+                    description: "Drag-and-drop builder with conditional logic, validation rules, custom fields, and real-time collaboration."
                   },
                   {
                     icon: Database,
-                    title:"SQL Query Engine",
-                    description:"Query your form data directly with SQL. Create complex reports, join data, and export results instantly."
+                    title: "SQL Query Engine",
+                    description: "Query your form data directly with SQL. Create complex reports, join data, and export results instantly."
                   },
                   {
                     icon: Workflow,
-                    title:"Visual Workflows",
-                    description:"Automate approvals, notifications, integrations, and business processes with our visual workflow designer.",
-                    gradient:"hover:bg-gradient-to-r hover:from-accent/5 hover:to-secondary/5 hover:border-accent/20"
+                    title: "Visual Workflows",
+                    description: "Automate approvals, notifications, integrations, and business processes with our visual workflow designer.",
+                    gradient: "hover:bg-gradient-to-r hover:from-accent/5 hover:to-secondary/5 hover:border-accent/20"
                   },
                   {
                     icon: BarChart3,
-                    title:"Advanced Analytics",
-                    description:"Real-time dashboards, custom reports, submission tracking, and powerful data visualization tools.",
-                    gradient:"hover:bg-gradient-to-r hover:from-info/5 hover:to-accent/5 hover:border-info/20"
+                    title: "Advanced Analytics",
+                    description: "Real-time dashboards, custom reports, submission tracking, and powerful data visualization tools.",
+                    gradient: "hover:bg-gradient-to-r hover:from-info/5 hover:to-accent/5 hover:border-info/20"
                   },
                   {
                     icon: Brain,
-                    title:"AI Integration Ready",
-                    description:"Platform designed for AI features including form optimization, predictive analytics, and intelligent automation."
+                    title: "AI Integration Ready",
+                    description: "Platform designed for AI features including form optimization, predictive analytics, and intelligent automation."
                   },
                   {
                     icon: Code,
-                    title:"Developer Tools",
-                    description:"REST APIs, webhooks, custom integrations, and white-label options for seamless system integration."
+                    title: "Developer Tools",
+                    description: "REST APIs, webhooks, custom integrations, and white-label options for seamless system integration."
                   }
                 ].map((feature, index) => (
                   <Card 
@@ -173,11 +173,11 @@ const Index = () => {
                         size="2xl"
                         boxed="lg"
                         className={
-                          feature.title ==="Advanced Analytics"
-                            ?"text-info"
-                            : feature.title ==="Visual Workflows"
-                            ?"text-accent"
-                            :"text-success"
+                          feature.title === "Advanced Analytics"
+                            ? "text-info"
+                            : feature.title === "Visual Workflows"
+                            ? "text-accent"
+                            : "text-success"
                         }
                       />
                       <CardTitle className="text-xl mt-4 group-hover/card:text-primary transition-colors duration-300">{feature.title}</CardTitle>

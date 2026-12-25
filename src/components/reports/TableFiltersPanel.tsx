@@ -255,15 +255,15 @@ export function TableFiltersPanel({
       const result = await saveFilter(name, filters);
       if (result) {
         toast({
-          title:"Filter Saved",
-          description: `Filter"${name}" has been saved successfully.`,
+          title: "Filter Saved",
+          description: `Filter "${name}" has been saved successfully.`,
         });
       }
     } catch (error) {
       toast({
-        title:"Error",
-        description:"Failed to save filter. Please try again.",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to save filter. Please try again.",
+        variant: "destructive",
       });
     }
   };
@@ -498,7 +498,7 @@ export function TableFiltersPanel({
       const maxRating = customConfig?.maxRating || 5;
       const ratingOptions = Array.from({ length: maxRating }, (_, i) => i + 1);
       
-      // Handle"between" operator with two inputs
+      // Handle "between" operator with two inputs
       if (condition.operator === 'between') {
         const [startVal, endVal] = (condition.value || '').split(',').map(v => v.trim());
         return (
@@ -564,7 +564,7 @@ export function TableFiltersPanel({
 
     // Handle date/datetime fields
     if (fieldType === 'date') {
-      // Handle"between" operator with two date inputs
+      // Handle "between" operator with two date inputs
       if (condition.operator === 'between') {
         const [startDate, endDate] = (condition.value || '').split(',').map(v => v.trim());
         return (
@@ -593,7 +593,7 @@ export function TableFiltersPanel({
         );
       }
       
-      // Handle"last_days" operator
+      // Handle "last_days" operator
       if (condition.operator === 'last_days') {
         return (
           <div className="flex gap-2 items-center flex-1">
@@ -611,7 +611,7 @@ export function TableFiltersPanel({
         );
       }
       
-      // Handle"next_days" operator
+      // Handle "next_days" operator
       if (condition.operator === 'next_days') {
         return (
           <div className="flex gap-2 items-center flex-1">
@@ -663,7 +663,7 @@ export function TableFiltersPanel({
     }
 
     if (fieldType === 'datetime' || fieldType === 'date-time') {
-      // Handle"between" operator with two datetime inputs
+      // Handle "between" operator with two datetime inputs
       if (condition.operator === 'between') {
         const [startDate, endDate] = (condition.value || '').split(',').map(v => v.trim());
         return (
@@ -690,7 +690,7 @@ export function TableFiltersPanel({
         );
       }
       
-      // Handle"last_days" operator
+      // Handle "last_days" operator
       if (condition.operator === 'last_days') {
         return (
           <div className="flex gap-2 items-center flex-1">
@@ -708,7 +708,7 @@ export function TableFiltersPanel({
         );
       }
       
-      // Handle"next_days" operator
+      // Handle "next_days" operator
       if (condition.operator === 'next_days') {
         return (
           <div className="flex gap-2 items-center flex-1">
@@ -737,7 +737,7 @@ export function TableFiltersPanel({
     }
 
     if (fieldType === 'time') {
-      // Handle"between" operator with two time inputs
+      // Handle "between" operator with two time inputs
       if (condition.operator === 'between') {
         const [startTime, endTime] = (condition.value || '').split(',').map(v => v.trim());
         return (
@@ -776,7 +776,7 @@ export function TableFiltersPanel({
 
     // Handle number/currency/slider fields
     if (['number', 'currency', 'slider', 'range'].includes(fieldType)) {
-      // Handle"between" operator with two number inputs
+      // Handle "between" operator with two number inputs
       if (condition.operator === 'between') {
         const [startNum, endNum] = (condition.value || '').split(',').map(v => v.trim());
         return (
@@ -854,16 +854,16 @@ export function TableFiltersPanel({
                   <Button 
                     onClick={() => setShowSaveDialog(true)} 
                     size="sm" 
-                    variant={canSaveFilter ?"outline" :"outline"}
+                    variant={canSaveFilter ? "outline" : "outline"}
                     disabled={!canSaveFilter}
-                    className={canSaveFilter ?"" :"opacity-50"}
+                    className={canSaveFilter ? "" : "opacity-50"}
                   >
                     <Save className="icon-md mr-2" />
                     Save Filter
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {!canSaveFilter ?"Add at least one filter condition to enable saving" :"Save current filter configuration"}
+                  {!canSaveFilter ? "Add at least one filter condition to enable saving" : "Save current filter configuration"}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>

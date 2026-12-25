@@ -33,18 +33,18 @@ export function CreateReportDialog({ children, dashboardId, onCreated }: CreateR
   const handleCreate = async () => {
     if (!reportName.trim()) {
       toast({
-        title:"Error",
-        description:"Report name is required",
-        variant:"destructive",
+        title: "Error",
+        description: "Report name is required",
+        variant: "destructive",
       });
       return;
     }
 
     if (!dashboardId) {
       toast({
-        title:"Error",
-        description:"Dashboard is required to create a report",
-        variant:"destructive",
+        title: "Error",
+        description: "Dashboard is required to create a report",
+        variant: "destructive",
       });
       return;
     }
@@ -59,8 +59,8 @@ export function CreateReportDialog({ children, dashboardId, onCreated }: CreateR
 
       if (newReport) {
         toast({
-          title:"Success",
-          description:"Report created successfully",
+          title: "Success",
+          description: "Report created successfully",
         });
 
         // Reset form
@@ -77,9 +77,9 @@ export function CreateReportDialog({ children, dashboardId, onCreated }: CreateR
     } catch (error: any) {
       console.error('Error creating report:', error);
       toast({
-        title:"Error",
-        description: error?.message ||"Failed to create report. Please try again.",
-        variant:"destructive",
+        title: "Error",
+        description: error?.message || "Failed to create report. Please try again.",
+        variant: "destructive",
       });
     } finally {
       setCreating(false);

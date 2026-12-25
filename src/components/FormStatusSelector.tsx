@@ -23,7 +23,7 @@ const FORM_STATUSES = [
   { value: 'archived', label: 'Archived', description: 'Form is no longer active but preserved', color: 'bg-gray-100 text-gray-600' }
 ];
 
-export function FormStatusSelector({ value, onValueChange, label ="Form Status", disabled = false }: FormStatusSelectorProps) {
+export function FormStatusSelector({ value, onValueChange, label = "Form Status", disabled = false }: FormStatusSelectorProps) {
   const currentStatus = FORM_STATUSES.find(status => status.value === value);
 
   return (

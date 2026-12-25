@@ -10,8 +10,8 @@ interface ImprovedLoadingScreenProps {
 }
 
 export function ImprovedLoadingScreen({ 
-  title ="Loading...", 
-  description ="Please wait while we prepare your content",
+  title = "Loading...", 
+  description = "Please wait while we prepare your content",
   showHeader = false 
 }: ImprovedLoadingScreenProps) {
   return (

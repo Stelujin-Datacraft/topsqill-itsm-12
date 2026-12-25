@@ -61,15 +61,15 @@ export function useAssetPermissions(projectId: string) {
 
       await loadAssetPermissions();
       toast({
-        title:"Permission granted",
+        title: "Permission granted",
         description: `${permissionType} access granted for ${assetType}`,
       });
     } catch (error) {
       console.error('Error granting asset permission:', error);
       toast({
-        title:"Error",
-        description:"Failed to grant asset permission",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to grant asset permission",
+        variant: "destructive",
       });
     }
   };
@@ -97,15 +97,15 @@ export function useAssetPermissions(projectId: string) {
 
       await loadAssetPermissions();
       toast({
-        title:"Permission revoked",
+        title: "Permission revoked",
         description: `${permissionType} access revoked for ${assetType}`,
       });
     } catch (error) {
       console.error('Error revoking asset permission:', error);
       toast({
-        title:"Error",
-        description:"Failed to revoke asset permission",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to revoke asset permission",
+        variant: "destructive",
       });
     }
   };

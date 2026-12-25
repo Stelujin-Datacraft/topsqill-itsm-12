@@ -28,15 +28,15 @@ export function DeleteSubmissionButton({ submissionId, onDelete }: DeleteSubmiss
       setIsDeleting(true);
       await onDelete();
       toast({
-        title:"Success",
-        description:"Submission deleted successfully",
+        title: "Success",
+        description: "Submission deleted successfully",
       });
     } catch (error) {
       console.error('Error deleting submission:', error);
       toast({
-        title:"Error",
-        description:"Failed to delete submission",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to delete submission",
+        variant: "destructive",
       });
     } finally {
       setIsDeleting(false);

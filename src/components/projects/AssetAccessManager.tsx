@@ -171,8 +171,8 @@ export function AssetAccessManager({ project, open, onOpenChange, selectedUser }
               </Badge>
               <p className="text-sm text-muted-foreground mt-2">
                 {selectedUser.role === 'editor' 
-                  ?"Can create new assets and gets full permissions on created assets. Needs explicit permissions for existing assets."
-                  :"Cannot create assets. Only sees assets with explicit permissions granted."
+                  ? "Can create new assets and gets full permissions on created assets. Needs explicit permissions for existing assets."
+                  : "Cannot create assets. Only sees assets with explicit permissions granted."
                 }
               </p>
             </CardContent>

@@ -149,7 +149,7 @@ export function LifecycleStatusBar({
           user_id: submission.submitted_by,
           type: 'lifecycle_stage_change',
           title: 'Record Stage Updated',
-          message: `Record ${recordRef} has moved from"${fromStage || 'Initial'}" to"${toStage}" for field"${field.label}".`,
+          message: `Record ${recordRef} has moved from "${fromStage || 'Initial'}" to "${toStage}" for field "${field.label}".`,
           data: { submissionId, submissionRefId: submission.submission_ref_id, fieldId: field.id, fieldLabel: field.label, fromStage, toStage, changedAt: new Date().toISOString() }
         });
       }
@@ -200,7 +200,7 @@ export function LifecycleStatusBar({
     if (onChange) {
       const previousStage = value;
       onChange(newStage);
-      toast({ title:"Stage Updated", description: `Changed to"${newStage}"` });
+      toast({ title: "Stage Updated", description: `Changed to "${newStage}"` });
       if (submissionId) {
         const operations: Promise<any>[] = [
           addHistoryEntry(previousStage, newStage, comment || undefined),
@@ -326,7 +326,7 @@ export function LifecycleStatusBar({
         toStage={pendingStageLabel}
         requireComment={requireCommentOnChange}
         transitionBlocked={pendingStage ? !isTransitionAllowed(value, pendingStage) : false}
-        blockReason={`Transition from"${currentStageLabel}" to"${pendingStageLabel}" is not allowed.`}
+        blockReason={`Transition from "${currentStageLabel}" to "${pendingStageLabel}" is not allowed.`}
       />
 
       <LifecycleHistoryDialog

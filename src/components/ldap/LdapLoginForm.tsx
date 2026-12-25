@@ -1,13 +1,13 @@
-import { useState } from"react";
+import { useState } from "react";
 import { backend as supabase } from '@/services/api';
-import { Button } from"@/components/ui/button";
-import { Input } from"@/components/ui/input";
-import { Label } from"@/components/ui/label";
-import { Separator } from"@/components/ui/separator";
-import { toast } from"@/hooks/use-toast";
-import { Server, Loader2 } from"lucide-react";
-import { isOidcProvider, getProviderLabel } from"@/lib/idp/providerDefaults";
-import { useEffect } from"react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { toast } from "@/hooks/use-toast";
+import { Server, Loader2 } from "lucide-react";
+import { isOidcProvider, getProviderLabel } from "@/lib/idp/providerDefaults";
+import { useEffect } from "react";
 
 interface LdapLoginFormProps {
   organizationDomain: string;

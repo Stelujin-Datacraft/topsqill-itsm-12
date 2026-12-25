@@ -13,7 +13,7 @@ interface DesktopOnlyNoticeProps {
 
 /**
  * Wraps heavy admin tools (builders, designers) with a mobile-friendly notice.
- * On phones (<768px), shows a"best on desktop" message instead of the broken UI.
+ * On phones (<768px), shows a "best on desktop" message instead of the broken UI.
  * On tablet/desktop, renders children normally.
  */
 export const DesktopOnlyNotice: React.FC<DesktopOnlyNoticeProps> = ({

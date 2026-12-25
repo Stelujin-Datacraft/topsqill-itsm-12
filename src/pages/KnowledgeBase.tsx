@@ -215,7 +215,7 @@ const KnowledgeBase = () => {
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-primary/10">
+                      <div className="p-2 rounded-lg bg-muted">
                         <FolderOpen className="icon-lg" />
                       </div>
                       <div>

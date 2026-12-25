@@ -84,7 +84,7 @@ export function CreateProjectDialog({ onProjectCreated, trigger }: CreateProject
       if (project) {
         toast({
           title: 'Success',
-          description: `Project"${project.name}" created successfully`,
+          description: `Project "${project.name}" created successfully`,
         });
 
         setName('');

@@ -103,7 +103,7 @@ export function columnsVisibleToViewer<F>(columns: SolutionColumn<F>[], canManag
   return canManage ? columns : columns.filter((column) => column.forms.length > 0);
 }
 
-/** Header checkbox state for"select every form in this group". */
+/** Header checkbox state for "select every form in this group". */
 export function groupSelectionState(ids: string[], isSelected: (id: string) => boolean): boolean | 'indeterminate' {
   const selected = ids.filter(isSelected).length;
   if (selected === 0) return false;
@@ -143,5 +143,5 @@ export function solutionNameError(name: string, solutions: Solution[], editingId
   const clash = solutions.find(
     (solution) => solution.id !== editingId && solution.name.trim().toLowerCase() === trimmed.toLowerCase(),
   );
-  return clash ? `A solution named"${clash.name}" already exists in this project.` : null;
+  return clash ? `A solution named "${clash.name}" already exists in this project.` : null;
 }

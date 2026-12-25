@@ -108,16 +108,16 @@ export function FieldConfigurationDialog({ field, open, onClose, onSave }: Field
                 await updateForm(targetForm.id, { pages: updatedPages });
                 
                 toast({
-                  title:"Cross-reference created",
+                  title: "Cross-reference created",
                   description: `Added reverse cross-reference field to ${targetForm.name}`,
                 });
               }
             } catch (error) {
               console.error('Error creating reverse cross-reference field:', error);
               toast({
-                title:"Warning",
-                description:"Cross-reference configured but couldn't create reverse link",
-                variant:"destructive",
+                title: "Warning",
+                description: "Cross-reference configured but couldn't create reverse link",
+                variant: "destructive",
               });
             }
           } else {
@@ -131,9 +131,9 @@ export function FieldConfigurationDialog({ field, open, onClose, onSave }: Field
     } catch (error) {
       console.error('Error saving cross-reference configuration:', error);
       toast({
-        title:"Error",
-        description:"Failed to save cross-reference configuration",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to save cross-reference configuration",
+        variant: "destructive",
       });
     }
   };

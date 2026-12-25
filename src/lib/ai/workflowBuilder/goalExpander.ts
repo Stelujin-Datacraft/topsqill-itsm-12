@@ -43,7 +43,7 @@ function buildApprovalBrief(
   const levelLines = levels.map((l) => {
     const hint = l.approver?.rawHint || l.approver?.entityLabel || l.approver?.fieldLabel;
     return hint
-      ? `- Level ${l.level}: set Submission Access Control to user"${hint}", notify (dynamic SAC), wait, condition on Status == Approved`
+      ? `- Level ${l.level}: set Submission Access Control to user "${hint}", notify (dynamic SAC), wait, condition on Status == Approved`
       : `- Level ${l.level}: set Submission Access Control to Level ${l.level} approver user, notify (dynamic SAC), wait, condition on Status == Approved`;
   });
 

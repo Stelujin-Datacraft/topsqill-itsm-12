@@ -22,9 +22,9 @@ const ForgotPassword = () => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(email)) {
         toast({
-          title:"Invalid Email",
-          description:"Please enter a valid email address.",
-          variant:"destructive",
+          title: "Invalid Email",
+          description: "Please enter a valid email address.",
+          variant: "destructive",
         });
         setIsLoading(false);
         return;
@@ -44,23 +44,23 @@ const ForgotPassword = () => {
       if (error) {
         console.error('Password reset error:', error);
         toast({
-          title:"Error",
-          description:"Failed to send reset link. Please try again.",
-          variant:"destructive",
+          title: "Error",
+          description: "Failed to send reset link. Please try again.",
+          variant: "destructive",
         });
       } else {
         setEmailSent(true);
         toast({
-          title:"Email Sent",
-          description:"Check your email for the password reset link.",
+          title: "Email Sent",
+          description: "Check your email for the password reset link.",
         });
       }
     } catch (error) {
       console.error('Password reset error:', error);
       toast({
-        title:"Error",
-        description:"An unexpected error occurred. Please try again.",
-        variant:"destructive",
+        title: "Error",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
       });
     } finally {
       setIsLoading(false);

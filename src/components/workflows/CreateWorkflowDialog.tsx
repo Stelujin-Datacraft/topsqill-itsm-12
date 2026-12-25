@@ -46,9 +46,9 @@ export function CreateWorkflowDialog({ onWorkflowCreated }: CreateWorkflowDialog
 
     if (!name.trim()) {
       toast({
-        title:"Error",
-        description:"Workflow name is required",
-        variant:"destructive",
+        title: "Error",
+        description: "Workflow name is required",
+        variant: "destructive",
       });
       return;
     }
@@ -66,8 +66,8 @@ export function CreateWorkflowDialog({ onWorkflowCreated }: CreateWorkflowDialog
       console.log('✅ Workflow created successfully:', newWorkflow);
       
       toast({
-        title:"Success",
-        description:"Workflow created successfully",
+        title: "Success",
+        description: "Workflow created successfully",
       });
       
       // Reset form
@@ -83,9 +83,9 @@ export function CreateWorkflowDialog({ onWorkflowCreated }: CreateWorkflowDialog
     } catch (error) {
       console.error('❌ Error creating workflow:', error);
       toast({
-        title:"Error",
-        description:"Failed to create workflow. Please try again.",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to create workflow. Please try again.",
+        variant: "destructive",
       });
     } finally {
       setIsCreating(false);

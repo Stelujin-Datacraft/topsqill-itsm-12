@@ -663,14 +663,14 @@ export function CreateCombinationRecordsConfig({
             <strong>Summary:</strong>{' '}
             {combinationMode === 'dual' ? (
               <>
-                For each combination of"{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}) 
-                ×"{config.secondSourceCrossRefFieldName}" ({config.secondSourceLinkedFormName}), 
-                create a record in"{config.targetFormName}".
+                For each combination of "{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}) 
+                × "{config.secondSourceCrossRefFieldName}" ({config.secondSourceLinkedFormName}), 
+                create a record in "{config.targetFormName}".
               </>
             ) : (
               <>
-                For each record in"{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}), 
-                create a record in"{config.targetFormName}".
+                For each record in "{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}), 
+                create a record in "{config.targetFormName}".
               </>
             )}
             {(config.targetLinkFields?.length || 0) > 0 && ` Auto-link ${config.targetLinkFields?.length} field(s).`}

@@ -195,7 +195,7 @@ export function ScatterDataSection({ config, formFields, onConfigChange }: Scatt
               disabled={!xAxisField}
             >
               <SelectTrigger className={`border-dashed border-2 ${!xAxisField ? 'opacity-50' : ''}`}>
-                <SelectValue placeholder={xAxisField ?"Select Y-axis field..." :"Select X-axis first"} />
+                <SelectValue placeholder={xAxisField ? "Select Y-axis field..." : "Select X-axis first"} />
               </SelectTrigger>
               <SelectContent>
                 {axisFields.filter(f => f.id !== xAxisField).map((field) => (
@@ -285,7 +285,7 @@ export function ScatterDataSection({ config, formFields, onConfigChange }: Scatt
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {xAxisField && yAxisField
-                  ? `Scatter plot:"${getFieldLabel(xAxisField)}" vs"${getFieldLabel(yAxisField)}"${colorByField ? `, colored by"${getFieldLabel(colorByField)}"` : ''}`
+                  ? `Scatter plot: "${getFieldLabel(xAxisField)}" vs "${getFieldLabel(yAxisField)}"${colorByField ? `, colored by "${getFieldLabel(colorByField)}"` : ''}`
                   : 'Select both X and Y axis fields to create a scatter plot'
                 }
               </p>

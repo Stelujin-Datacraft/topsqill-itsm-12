@@ -469,7 +469,7 @@ export function CrossReferenceDataSection({
                   <Info className="icon-md" />
                   <AlertDescription className="text-xs">
                     <span className="font-medium">{targetFormName}</span> has no numeric fields. 
-                    Use"Count Linked Records" instead, or add numeric fields to that form.
+                    Use "Count Linked Records" instead, or add numeric fields to that form.
                   </AlertDescription>
                 </Alert>
               ) : (
@@ -526,7 +526,7 @@ export function CrossReferenceDataSection({
                   
                   {selectedMetricField && (
                     <p className="text-xs text-muted-foreground">
-                      Will calculate the <span className="font-medium">{crossRefConfig.targetAggregation || 'sum'}</span> of"
+                      Will calculate the <span className="font-medium">{crossRefConfig.targetAggregation || 'sum'}</span> of "
                       <span className="font-medium">{selectedMetricField.label}</span>" from all linked {targetFormName} records.
                     </p>
                   )}
@@ -612,8 +612,8 @@ export function CrossReferenceDataSection({
                   
                   {selectedCompareXField && selectedCompareYField && (
                     <p className="text-xs text-muted-foreground">
-                      X-Axis:"<span className="font-medium">{selectedCompareXField.label}</span>" | 
-                      Y-Axis:"<span className="font-medium">{selectedCompareYField.label}</span>" 
+                      X-Axis: "<span className="font-medium">{selectedCompareXField.label}</span>" | 
+                      Y-Axis: "<span className="font-medium">{selectedCompareYField.label}</span>" 
                       {!METRIC_FIELD_TYPES.includes(getFieldType(selectedCompareYField)) && (
                         <span className="text-info dark:text-blue-400 ml-1">(with legend for text values)</span>
                       )}
@@ -915,7 +915,7 @@ export function CrossReferenceDataSection({
                   <div className="flex-1">
                     One record from <span className="font-medium text-info dark:text-blue-400">{currentFormName}</span>
                     {selectedSourceLabelField && (
-                      <span className="text-muted-foreground"> (labeled by"{selectedSourceLabelField.label}")</span>
+                      <span className="text-muted-foreground"> (labeled by "{selectedSourceLabelField.label}")</span>
                     )}
                   </div>
                 </div>
@@ -927,13 +927,13 @@ export function CrossReferenceDataSection({
                       <>Number of linked <span className="font-medium text-green-600 dark:text-green-400">{targetFormName}</span> records</>
                     ) : crossRefConfig.mode === 'compare' ? (
                       <>
-                        X-Axis:"<span className="font-medium">{selectedCompareXField?.label || 'X field'}</span>" | 
-                        Y-Axis:"<span className="font-medium">{selectedCompareYField?.label || 'Y field'}</span>" 
+                        X-Axis: "<span className="font-medium">{selectedCompareXField?.label || 'X field'}</span>" | 
+                        Y-Axis: "<span className="font-medium">{selectedCompareYField?.label || 'Y field'}</span>" 
                         from linked <span className="font-medium text-green-600 dark:text-green-400">{targetFormName}</span> records
                       </>
                     ) : (
                       <>
-                        {crossRefConfig.targetAggregation?.toUpperCase() || 'SUM'} of"
+                        {crossRefConfig.targetAggregation?.toUpperCase() || 'SUM'} of "
                         <span className="font-medium">{selectedMetricField?.label || 'field'}</span>" 
                         from linked <span className="font-medium text-green-600 dark:text-green-400">{targetFormName}</span> records
                       </>

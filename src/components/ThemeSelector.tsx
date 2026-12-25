@@ -43,8 +43,8 @@ export function ThemeSelector() {
             <button
               key={theme.id}
               onClick={() => setTheme(theme.id)}
-              className={cn("flex items-center gap-2 rounded-md px-2 py-2 text-left text-sm transition-colors hover:bg-muted",
-                currentTheme.id === theme.id &&"bg-muted ring-1 ring-primary/30"
+              className={cn( "flex items-center gap-2 rounded-md px-2 py-2 text-left text-sm transition-colors hover:bg-muted",
+                currentTheme.id === theme.id && "bg-muted ring-1 ring-primary/30"
               )}
             >
               <div className="flex gap-1 shrink-0">

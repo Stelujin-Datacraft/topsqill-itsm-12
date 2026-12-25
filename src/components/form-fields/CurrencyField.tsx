@@ -136,7 +136,7 @@ export function CurrencyField({ field, value, onChange, error, disabled }: Curre
             placeholder={field.placeholder || '0.00'}
             disabled={disabled}
             step={1 / Math.pow(10, config.precision || 2)}
-            className={config.showSymbol !== false ?"pl-8" :""}
+            className={config.showSymbol !== false ? "pl-8" : ""}
           />
         </div>
       </div>

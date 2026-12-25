@@ -185,7 +185,7 @@ export function HeatmapDataSection({ config, formFields, onConfigChange }: Heatm
               disabled={!rowField}
             >
               <SelectTrigger className={`border-dashed border-2 ${!rowField ? 'opacity-50' : ''}`}>
-                <SelectValue placeholder={rowField ?"Select column category..." :"Select rows first"} />
+                <SelectValue placeholder={rowField ? "Select column category..." : "Select rows first"} />
               </SelectTrigger>
               <SelectContent>
                 {categoryFields.filter(f => f.id !== rowField).map((field) => (
@@ -251,7 +251,7 @@ export function HeatmapDataSection({ config, formFields, onConfigChange }: Heatm
               disabled={!rowField || !columnField}
             >
               <SelectTrigger className={`border-dashed border-2 ${!rowField || !columnField ? 'opacity-50' : ''}`}>
-                <SelectValue placeholder={rowField && columnField ?"Select intensity value..." :"Select rows and columns first"} />
+                <SelectValue placeholder={rowField && columnField ? "Select intensity value..." : "Select rows and columns first"} />
               </SelectTrigger>
               <SelectContent>
                 {numericFields.map((field) => (
@@ -297,7 +297,7 @@ export function HeatmapDataSection({ config, formFields, onConfigChange }: Heatm
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {rowField && columnField
-                  ? `Heatmap:"${getFieldLabel(rowField)}" (rows) ×"${getFieldLabel(columnField)}" (columns)${intensityField ? `, intensity by"${getFieldLabel(intensityField)}"` : ', intensity by count'}`
+                  ? `Heatmap: "${getFieldLabel(rowField)}" (rows) × "${getFieldLabel(columnField)}" (columns)${intensityField ? `, intensity by "${getFieldLabel(intensityField)}"` : ', intensity by count'}`
                   : 'Select row and column categories to create a heatmap'
                 }
               </p>

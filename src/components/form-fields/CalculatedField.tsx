@@ -332,7 +332,7 @@ export function CalculatedField({
           value={calculatedValue}
           disabled={true}
           className="bg-gray-50 border-gray-200"
-          placeholder={isCalculating ?"Calculating..." :"Calculated value will appear here"}
+          placeholder={isCalculating ? "Calculating..." : "Calculated value will appear here"}
         />
         
         {isCalculating && (

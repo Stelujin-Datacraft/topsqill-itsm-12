@@ -140,7 +140,7 @@ export default function ProjectOverview() {
       return;
     }
 
-    const confirmMessage = `Are you sure you want to delete"${project.name}"? This action cannot be undone and will delete the solutions and forms in this project.`;
+    const confirmMessage = `Are you sure you want to delete "${project.name}"? This action cannot be undone and will delete the solutions and forms in this project.`;
     
     if (!window.confirm(confirmMessage)) {
       return;

@@ -207,7 +207,7 @@ export function DataFeedList({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Data Feed</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete"{deleteTarget?.name}"? This action cannot be undone.
+              Are you sure you want to delete "{deleteTarget?.name}"? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

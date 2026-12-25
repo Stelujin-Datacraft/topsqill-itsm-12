@@ -58,16 +58,16 @@ export function useEmailTemplates(projectId?: string) {
       }
 
       toast({
-        title:"Success",
+        title: "Success",
         description: `Email sent to ${data.sentCount} recipient(s)${data.failedCount > 0 ? `, ${data.failedCount} failed` : ''}`,
       });
 
       return data;
     } catch (error: any) {
       toast({
-        title:"Error",
+        title: "Error",
         description: `Failed to send email: ${error.message}`,
-        variant:"destructive",
+        variant: "destructive",
       });
       throw error;
     } finally {

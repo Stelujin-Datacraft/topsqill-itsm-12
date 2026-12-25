@@ -148,7 +148,7 @@ export function SessionTimeoutWarning() {
               <span className="font-bold text-foreground">{countdown} seconds</span> due to inactivity.
             </p>
             <p className="text-sm">
-              Click"Stay Logged In" to continue your session, or you will be automatically logged out.
+              Click "Stay Logged In" to continue your session, or you will be automatically logged out.
             </p>
           </AlertDialogDescription>
         </AlertDialogHeader>

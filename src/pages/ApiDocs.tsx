@@ -52,9 +52,9 @@ const endpoints: Record<string, Endpoint[]> = {
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": [
-    {"id":"uuid","name":"Customer Feedback","description":"Collect customer feedback","reference_id":"CF00001234","status":"active","created_at":"2025-01-15T10:00:00Z","updated_at":"2025-01-15T10:00:00Z"
+    { "id":"uuid","name":"Customer Feedback","description":"Collect customer feedback","reference_id":"CF00001234","status":"active","created_at":"2025-01-15T10:00:00Z","updated_at":"2025-01-15T10:00:00Z"
     }
-  ],"count": 1
+  ], "count": 1
 }`,
     },
     {
@@ -100,11 +100,11 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": [
-    {"id":"field-uuid","label":"Full Name","field_type":"text","required": true,"placeholder":"Enter your name","options": null,"field_order": 1
+    { "id":"field-uuid","label":"Full Name","field_type":"text","required": true,"placeholder":"Enter your name","options": null,"field_order": 1
     },
     {"id":"field-uuid-2","label":"Rating","field_type":"select","required": true,"options": ["Excellent","Good","Average","Poor"],"field_order": 2
     }
-  ],"count": 2
+  ], "count": 2
 }`,
       notes: ['Use these field IDs when submitting data, or set use_labels: true to use labels instead'],
     },
@@ -143,7 +143,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"id":"new-uuid","name":"New Feedback Form","reference_id":"NF00001234","status":"draft","created_at":"2025-01-15T10:00:00Z"
-  },"message":"Form created successfully"
+  }, "message": "Form created successfully"
 }`,
     },
     {
@@ -165,7 +165,7 @@ console.log(data);`,
       curlExample: `curl -X PUT '${BASE_URL}/forms/NF00001234' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{"name":"Updated Form Name","status":"active"
+  -d '{ "name": "Updated Form Name","status":"active"
   }'`,
       jsExample: `const response = await fetch(
   '${BASE_URL}/forms/NF00001234',
@@ -184,7 +184,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"id":"uuid","name":"Updated Form Name","reference_id":"NF00001234","status":"active","updated_at":"2025-01-15T11:00:00Z"
-  },"message":"Form updated successfully"
+  }, "message": "Form updated successfully"
 }`,
     },
     {
@@ -207,7 +207,7 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{"message":"Form deleted successfully"
+      responseExample: `{ "message": "Form deleted successfully"
 }`,
       notes: ['This action is irreversible', 'All submissions associated with this form will also be deleted'],
     },
@@ -235,9 +235,9 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"form": {"id":"form-uuid","name":"Customer Feedback","reference_id":"CF00001234"
-  },"data": [
-    {"id":"record-uuid","submission_ref_id":"CF01150001","submission_data": {"field-id-1":"John Doe","field-id-2":"Excellent"
-      },"submitted_at":"2025-01-15T10:30:00Z","submitted_by": null,"approval_status":"pending"
+  }, "data": [
+    { "id": "record-uuid","submission_ref_id":"CF01150001","submission_data": {"field-id-1":"John Doe","field-id-2":"Excellent"
+      }, "submitted_at": "2025-01-15T10:30:00Z","submitted_by": null,"approval_status":"pending"
     }
   ],"count": 1,"total": 150,"limit": 50,"offset": 0
 }`,
@@ -264,8 +264,8 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"form": {"id":"form-uuid","name":"Customer Feedback","reference_id":"CF00001234"
-  },"data": {"id":"record-uuid","submission_ref_id":"CF01150001","submission_data": {"field-id-1":"John Doe","field-id-2":"Excellent"
-    },"submitted_at":"2025-01-15T10:30:00Z","submitted_by": null,"approval_status":"approved","approval_notes":"Approved by manager"
+  }, "data": {"id":"record-uuid","submission_ref_id":"CF01150001","submission_data": {"field-id-1":"John Doe","field-id-2":"Excellent"
+    }, "submitted_at": "2025-01-15T10:30:00Z","submitted_by": null,"approval_status":"approved","approval_notes":"Approved by manager"
   }
 }`,
       notes: ['Use form UUID or reference_id in the path', 'Use record UUID or submission_ref_id to identify the record'],
@@ -309,7 +309,7 @@ const response2 = await fetch(
   }
 );`,
       responseExample: `{"data": [
-    {"id":"uuid","form_id":"form-uuid","form_name":"Customer Feedback","form_reference_id":"CF00001234","submission_ref_id":"CF01150001","submission_data": {"field-id-1":"John Doe","field-id-2":"Excellent"
+    { "id":"uuid","form_id":"form-uuid","form_name":"Customer Feedback","form_reference_id":"CF00001234","submission_ref_id":"CF01150001","submission_data": {"field-id-1":"John Doe","field-id-2":"Excellent"
       },"submitted_at":"2025-01-15T10:30:00Z","submitted_by": null,"approval_status":"pending"
     }
   ],"count": 1,"limit": 100,"offset": 0,"form_id":"form-uuid"
@@ -340,7 +340,7 @@ const response2 = await fetch(
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"id":"uuid","form_id":"form-uuid","form_name":"Customer Feedback","form_reference_id":"CF00001234","submission_ref_id":"CF01150001","submission_data": {"field-id-1":"John Doe","field-id-2":"Excellent"
-    },"submitted_at":"2025-01-15T10:30:00Z","submitted_by": null,"approval_status":"approved","approval_notes":"Approved by manager"
+    }, "submitted_at":"2025-01-15T10:30:00Z","submitted_by": null,"approval_status":"approved","approval_notes":"Approved by manager"
   }
 }`,
     },
@@ -383,7 +383,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"id":"new-uuid","submission_ref_id":"CF01150002","submitted_at":"2025-01-15T10:35:00Z"
-  },"message":"Submission created successfully"
+  }, "message": "Submission created successfully"
 }`,
     },
     {
@@ -401,7 +401,7 @@ console.log(data);`,
         { name: 'merge', type: 'boolean', description: 'Merge with existing data (default: true). Set false to replace.' },
       ],
       requestExample: `{"use_labels": true,"submission_data": {"Rating":"Good"
-  },"merge": true
+  }, "merge": true
 }`,
       curlExample: `curl -X PUT '${BASE_URL}/submissions/CF01150001' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
@@ -426,7 +426,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"id":"uuid","submission_ref_id":"CF01150001","submitted_at":"2025-01-15T10:30:00Z"
-  },"message":"Submission updated successfully"
+  }, "message": "Submission updated successfully"
 }`,
     },
     {
@@ -449,7 +449,7 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{"message":"Submission deleted successfully"
+      responseExample: `{ "message": "Submission deleted successfully"
 }`,
       notes: ['This action is irreversible'],
     },
@@ -468,17 +468,17 @@ console.log(data);`,
         { name: 'use_labels', type: 'boolean', description: 'Use field labels instead of field IDs' },
       ],
       requestExample: `{"form_ref_id":"CF00001234","use_labels": true,"submissions": [
-    {"Full Name":"John Doe","Rating":"Excellent" },
-    {"Full Name":"Jane Smith","Rating":"Good" },
-    {"Full Name":"Bob Wilson","Rating":"Average" }
+    { "Full Name": "John Doe", "Rating": "Excellent" },
+    { "Full Name": "Jane Smith", "Rating": "Good" },
+    { "Full Name": "Bob Wilson", "Rating": "Average" }
   ]
 }`,
       curlExample: `curl -X POST '${BASE_URL}/submissions/bulk' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
   -d '{"form_ref_id":"CF00001234","use_labels": true,"submissions": [
-      {"Full Name":"John Doe","Rating":"Excellent" },
-      {"Full Name":"Jane Smith","Rating":"Good" }
+      { "Full Name": "John Doe", "Rating": "Excellent" },
+      { "Full Name": "Jane Smith", "Rating": "Good" }
     ]
   }'`,
       jsExample: `const response = await fetch('${BASE_URL}/submissions/bulk', {
@@ -499,10 +499,10 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"created": 2,"submissions": [
-      {"id":"uuid-1","submission_ref_id":"CF01150001" },
-      {"id":"uuid-2","submission_ref_id":"CF01150002" }
+      { "id": "uuid-1", "submission_ref_id": "CF01150001" },
+      { "id": "uuid-2", "submission_ref_id": "CF01150002" }
     ]
-  },"message":"2 submissions created successfully"
+  }, "message": "2 submissions created successfully"
 }`,
       notes: [
         'Maximum 100 records per request',
@@ -522,16 +522,16 @@ console.log(data);`,
         { name: 'merge', type: 'boolean', description: 'Merge with existing data (default: true)' },
       ],
       requestExample: `{"use_labels": true,"merge": true,"submissions": [
-    {"id":"CF01150001","submission_data": {"Rating":"Excellent" } },
-    {"id":"CF01150002","submission_data": {"Rating":"Good" } }
+    { "id": "CF01150001", "submission_data": { "Rating": "Excellent" } },
+    { "id": "CF01150002", "submission_data": { "Rating": "Good" } }
   ]
 }`,
       curlExample: `curl -X PUT '${BASE_URL}/submissions/bulk' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
   -d '{"use_labels": true,"merge": true,"submissions": [
-      {"id":"CF01150001","submission_data": {"Rating":"Excellent" } },
-      {"id":"CF01150002","submission_data": {"Rating":"Good" } }
+      { "id": "CF01150001", "submission_data": { "Rating": "Excellent" } },
+      { "id": "CF01150002", "submission_data": { "Rating": "Good" } }
     ]
   }'`,
       jsExample: `const response = await fetch('${BASE_URL}/submissions/bulk', {
@@ -552,7 +552,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"updated": 2
-  },"message":"2 submissions updated successfully"
+  }, "message": "2 submissions updated successfully"
 }`,
       notes: [
         'Maximum 100 records per request',
@@ -569,12 +569,12 @@ console.log(data);`,
       bodyParams: [
         { name: 'ids', type: 'array', description: 'Array of submission UUIDs or submission_ref_ids to delete', required: true },
       ],
-      requestExample: `{"ids": ["CF01150001","CF01150002","CF01150003"]
+      requestExample: `{ "ids": ["CF01150001", "CF01150002", "CF01150003"]
 }`,
       curlExample: `curl -X DELETE '${BASE_URL}/submissions/bulk' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{"ids": ["CF01150001","CF01150002"] }'`,
+  -d '{ "ids": ["CF01150001", "CF01150002"] }'`,
       jsExample: `const response = await fetch('${BASE_URL}/submissions/bulk', {
   method: 'DELETE',
   headers: {
@@ -588,7 +588,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"deleted": 2
-  },"message":"2 submissions deleted successfully"
+  }, "message": "2 submissions deleted successfully"
 }`,
       notes: [
         'Maximum 100 records per request',
@@ -615,9 +615,9 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": [
-    {"id":"uuid","name":"Approval Workflow","description":"Automated approval process","reference_id":"AW00001234","status":"active","trigger_type":"form_submission","created_at":"2025-01-10T08:00:00Z"
+    {"id":"uuid","name":"Approval Workflow", "description":"Automated approval process","reference_id":"AW00001234","status":"active","trigger_type":"form_submission","created_at":"2025-01-10T08:00:00Z"
     }
-  ],"count": 1
+  ], "count": 1
 }`,
     },
     {
@@ -680,7 +680,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"id":"new-uuid","name":"New Approval Workflow","reference_id":"NA00001234","status":"draft","created_at":"2025-01-15T10:00:00Z"
-  },"message":"Workflow created successfully"
+  }, "message": "Workflow created successfully"
 }`,
     },
     {
@@ -696,12 +696,12 @@ console.log(data);`,
         { name: 'submission_id', type: 'string', description: 'Submission UUID (required if submission_ref_id not provided)' },
         { name: 'submission_ref_id', type: 'string', description: 'Submission reference_id (required if submission_id not provided)' },
       ],
-      requestExample: `{"submission_ref_id":"CF01150001"
+      requestExample: `{ "submission_ref_id": "CF01150001"
 }`,
       curlExample: `curl -X POST '${BASE_URL}/workflows/AW00001234/trigger' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{"submission_ref_id":"CF01150001"
+  -d '{ "submission_ref_id": "CF01150001"
   }'`,
       jsExample: `const response = await fetch(
   '${BASE_URL}/workflows/AW00001234/trigger',
@@ -719,9 +719,9 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"id":"execution-uuid","status":"pending","created_at":"2025-01-15T12:00:00Z"
-  },"message":"Workflow \\"Approval Workflow\\" triggered successfully"
+  }, "message": "Workflow \\"Approval Workflow\\" triggered successfully"
 }`,
-      notes: ['Workflow must be in"active" status to be triggered', 'Returns HTTP 202 Accepted'],
+      notes: ['Workflow must be in "active" status to be triggered', 'Returns HTTP 202 Accepted'],
     },
     {
       method: 'PUT',
@@ -743,7 +743,7 @@ console.log(data);`,
       curlExample: `curl -X PUT '${BASE_URL}/workflows/AW00001234' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{"name":"Updated Workflow Name","status":"active"
+  -d '{ "name": "Updated Workflow Name","status":"active"
   }'`,
       jsExample: `const response = await fetch(
   '${BASE_URL}/workflows/AW00001234',
@@ -762,7 +762,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"id":"uuid","name":"Updated Workflow Name","reference_id":"NA00001234","status":"active","updated_at":"2025-01-15T11:00:00Z"
-  },"message":"Workflow updated successfully"
+  }, "message": "Workflow updated successfully"
 }`,
     },
     {
@@ -785,7 +785,7 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{"message":"Workflow deleted successfully"
+      responseExample: `{ "message": "Workflow deleted successfully"
 }`,
       notes: ['This action is irreversible', 'All execution history associated with this workflow will also be deleted'],
     },
@@ -808,9 +808,9 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": [
-    {"id":"uuid","name":"Monthly Summary","description":"Monthly submission summary report","reference_id":"MS00001234","created_at":"2025-01-01T00:00:00Z"
+    {"id":"uuid","name":"Monthly Summary", "description":"Monthly submission summary report","reference_id":"MS00001234","created_at":"2025-01-01T00:00:00Z"
     }
-  ],"count": 1
+  ], "count": 1
 }`,
     },
     {
@@ -872,7 +872,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"id":"new-uuid","name":"New Monthly Report","reference_id":"NM00001234","created_at":"2025-01-15T10:00:00Z"
-  },"message":"Report created successfully"
+  }, "message": "Report created successfully"
 }`,
     },
     {
@@ -894,7 +894,7 @@ console.log(data);`,
       curlExample: `curl -X PUT '${BASE_URL}/reports/MS00001234' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{"name":"Updated Report Name","is_public": true
+  -d '{ "name": "Updated Report Name","is_public": true
   }'`,
       jsExample: `const response = await fetch(
   '${BASE_URL}/reports/MS00001234',
@@ -913,7 +913,7 @@ console.log(data);`,
 const data = await response.json();
 console.log(data);`,
       responseExample: `{"data": {"id":"uuid","name":"Updated Report Name","reference_id":"NM00001234","updated_at":"2025-01-15T11:00:00Z"
-  },"message":"Report updated successfully"
+  }, "message": "Report updated successfully"
 }`,
     },
     {
@@ -936,7 +936,7 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{"message":"Report deleted successfully"
+      responseExample: `{ "message": "Report deleted successfully"
 }`,
       notes: ['This action is irreversible'],
     },

@@ -68,7 +68,7 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
           <p className="text-sm text-gray-600">Configure how this condition node should evaluate data</p>
         </div>
         <Button
-          variant={useEnhancedBuilder ?"default" :"outline"}
+          variant={useEnhancedBuilder ? "default" : "outline"}
           size="sm"
           onClick={() => setUseEnhancedBuilder(!useEnhancedBuilder)}
         >

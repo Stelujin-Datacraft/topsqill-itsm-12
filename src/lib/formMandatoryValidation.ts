@@ -6,7 +6,7 @@ export interface MandatoryFieldIssue {
   pageId: string;
   pageName: string;
   sectionName: string;
-  /** Display as"Field Name — Page/Section Name" */
+  /** Display as "Field Name — Page/Section Name" */
   locationLabel: string;
 }
 

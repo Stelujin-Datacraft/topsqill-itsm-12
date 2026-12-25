@@ -552,7 +552,7 @@ export function AIReportBuilder({ open, onOpenChange, reportId, onComponentGener
                           </button>
                         </TooltipTrigger>
                         <TooltipContent side="bottom" className="text-xs">
-                          <p>Click to add"<strong>{field.label}</strong>" to your prompt</p>
+                          <p>Click to add "<strong>{field.label}</strong>" to your prompt</p>
                           <p className="text-muted-foreground">Or skip names — confirm fields after generate</p>
                         </TooltipContent>
                       </Tooltip>
@@ -575,7 +575,7 @@ export function AIReportBuilder({ open, onOpenChange, reportId, onComponentGener
             <label className="text-sm font-medium">Describe your chart</label>
             <Textarea
               placeholder={selectedFormId
-                ? 'e.g.,"Count by priority","Compare amount vs age", or"Grouping by Priority then Age then Severity"'
+                ? 'e.g., "Count by priority", "Compare amount vs age", or "Grouping by Priority then Age then Severity"'
                 : 'Select a form first to see available fields...'
               }
               value={prompt}

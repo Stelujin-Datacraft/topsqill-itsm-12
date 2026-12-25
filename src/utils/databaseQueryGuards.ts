@@ -54,8 +54,8 @@ export function unwrapNestQueryPayload(
 
 /**
  * JSON.stringify drops keys whose value is `undefined`, which produced observed
- * payloads like: filters: [{ kind, column:"id", operator:"eq" }] (no value)
- * → Postgres: invalid input syntax for type uuid:"undefined"
+ * payloads like: filters: [{ kind, column: "id", operator: "eq" }] (no value)
+ * → Postgres: invalid input syntax for type uuid: "undefined"
  */
 export function assertFiltersHaveValues(filters: GuardFilterClause[]): void {
   for (const filter of filters) {
@@ -63,7 +63,7 @@ export function assertFiltersHaveValues(filters: GuardFilterClause[]): void {
     const value = filter.value;
     if (value === undefined || value === null || value === 'undefined') {
       throw new Error(
-        `Database filter value is required for column"${filter.column}" `
+        `Database filter value is required for column "${filter.column}" `
           + `(refusing to send undefined to UUID/text filters)`,
       );
     }

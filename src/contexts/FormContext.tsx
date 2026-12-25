@@ -192,7 +192,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
         });
       }
 
-      // Is this user a"pure role-based" user (no explicit asset/form_user_access entries)?
+      // Is this user a "pure role-based" user (no explicit asset/form_user_access entries)?
       // For such users we restrict visibility strictly to forms granted via role permissions.
       const isProjectMember = !!projectUserResult.data;
       const hasAnyExplicitAccess = accessibleIds.size > 0;
@@ -287,7 +287,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
         eventType: 'form_created',
         formId: createdForm.id,
         formName: createdForm.name,
-        description: `Created form"${createdForm.name}"`,
+        description: `Created form "${createdForm.name}"`,
       });
       
       setForms([...forms, createdForm]);

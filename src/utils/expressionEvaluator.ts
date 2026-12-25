@@ -1,7 +1,7 @@
 /**
  * Expression Evaluator for Logical Rules
  * Supports AND, OR, NOT operators with parentheses for precedence
- * Examples:"1 AND 2","1 OR (2 AND 3)","NOT 1 AND (2 OR 3)"
+ * Examples: "1 AND 2", "1 OR (2 AND 3)", "NOT 1 AND (2 OR 3)"
  */
 
 export interface EvaluationContext {
@@ -11,7 +11,7 @@ export interface EvaluationContext {
 export class ExpressionEvaluator {
   /**
    * Evaluates a logical expression string with condition results
-   * @param expression - The logical expression (e.g.,"1 AND (2 OR 3) AND NOT 4")
+   * @param expression - The logical expression (e.g., "1 AND (2 OR 3) AND NOT 4")
    * @param context - Map of condition IDs/numbers to their boolean results
    * @returns The evaluated result
    */

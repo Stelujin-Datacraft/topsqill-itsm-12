@@ -21,9 +21,9 @@ export function ExportMenu({ data, disabled }: ExportMenuProps) {
   const handleExport = (format: ExportFormat) => {
     if (!data || data.length === 0) {
       toast({
-        title:"No data to export",
-        description:"Execute a query first to export results",
-        variant:"destructive"
+        title: "No data to export",
+        description: "Execute a query first to export results",
+        variant: "destructive"
       });
       return;
     }
@@ -34,14 +34,14 @@ export function ExportMenu({ data, disabled }: ExportMenuProps) {
       exportData(data, format, filename);
       
       toast({
-        title:"Export successful",
+        title: "Export successful",
         description: `Exported ${data.length} rows as ${format.toUpperCase()}`
       });
     } catch (error) {
       toast({
-        title:"Export failed",
-        description: error instanceof Error ? error.message :"Failed to export data",
-        variant:"destructive"
+        title: "Export failed",
+        description: error instanceof Error ? error.message : "Failed to export data",
+        variant: "destructive"
       });
     }
   };

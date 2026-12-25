@@ -104,9 +104,9 @@ const AnalyticsDashboard = () => {
     } catch (error) {
       console.error('Error loading analytics:', error);
       toast({
-        title:"Error",
-        description:"Failed to load analytics data",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to load analytics data",
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -318,7 +318,7 @@ const AnalyticsDashboard = () => {
                       <p className="text-sm font-medium text-muted-foreground">Total Submissions</p>
                       <p className="text-3xl font-bold">{analytics.totalSubmissions}</p>
                     </div>
-                    <div className="p-3 rounded-full bg-blue-50">
+                    <div className="p-3 rounded-full bg-muted">
                       <FileText className="icon-xl" />
                     </div>
                   </div>
@@ -332,7 +332,7 @@ const AnalyticsDashboard = () => {
                       <p className="text-sm font-medium text-muted-foreground">Average/Day</p>
                       <p className="text-3xl font-bold">{analytics.averageSubmissionsPerDay}</p>
                     </div>
-                    <div className="p-3 rounded-full bg-green-50">
+                    <div className="p-3 rounded-full bg-muted">
                       <TrendingUp className="icon-xl" />
                     </div>
                   </div>
@@ -346,7 +346,7 @@ const AnalyticsDashboard = () => {
                       <p className="text-sm font-medium text-muted-foreground">Form Fields</p>
                       <p className="text-3xl font-bold">{formFields.length}</p>
                     </div>
-                    <div className="p-3 rounded-full bg-purple-50">
+                    <div className="p-3 rounded-full bg-muted">
                       <BarChart3 className="icon-xl" />
                     </div>
                   </div>
@@ -362,7 +362,7 @@ const AnalyticsDashboard = () => {
                         {analytics.totalSubmissions > 0 ? '100%' : '0%'}
                       </p>
                     </div>
-                    <div className="p-3 rounded-full bg-orange-50">
+                    <div className="p-3 rounded-full bg-muted">
                       <Activity className="icon-xl" />
                     </div>
                   </div>

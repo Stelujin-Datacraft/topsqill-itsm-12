@@ -120,7 +120,7 @@ export function RadioFieldWithSearch({
       
       {filteredOptions.length === 0 && searchTerm && (
         <p className="text-sm text-muted-foreground text-center py-2">
-          No options found for"{searchTerm}"
+          No options found for "{searchTerm}"
         </p>
       )}
       

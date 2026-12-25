@@ -72,7 +72,7 @@ console.log('authProjectLoadGate');
 }
 
 {
-  // Current Nest"No authorization header" 401 response
+  // Current Nest "No authorization header" 401 response
   assert.equal(isNestAuthRejectionMessage('No authorization header'), true);
   assert.equal(
     shouldUseSupabaseAuthFallback({

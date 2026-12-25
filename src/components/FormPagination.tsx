@@ -211,7 +211,7 @@ export function FormPagination({
                                   Delete Page
                                 </AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  Are you sure you want to delete"
+                                  Are you sure you want to delete "
                                   {page.name}"?
                                 </AlertDialogDescription>
                               </AlertDialogHeader>

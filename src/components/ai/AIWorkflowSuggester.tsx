@@ -292,7 +292,7 @@ export function AIWorkflowSuggester({
     }
     if (linkedForms.length > 0) {
       toast.success(
-        `Added"${form.name}" + ${linkedForms.length} linked form${linkedForms.length > 1 ? 's' : ''} (${linkedForms.map(l => l.name).join(', ')})`
+        `Added "${form.name}" + ${linkedForms.length} linked form${linkedForms.length > 1 ? 's' : ''} (${linkedForms.map(l => l.name).join(', ')})`
       );
     }
   };
@@ -726,7 +726,7 @@ export function AIWorkflowSuggester({
                   <SelectTrigger>
                     <SelectValue placeholder={
                       unselectedForms.length === 0 
-                        ?"All forms selected" 
+                        ? "All forms selected" 
                         : `Add form (${availableForms.length} available)`
                     } />
                   </SelectTrigger>
@@ -817,8 +817,8 @@ export function AIWorkflowSuggester({
               <Label>What do you want to automate?</Label>
               <Textarea
                 placeholder={selectedForms.length > 0
-                  ? `Short is fine — e.g."2-level approval: Manager then Director" or"When Status is Closed, set Priority to High"`
-                  : 'Short is fine — e.g."2-level approval" or"When Status is Closed, set Priority to High"'
+                  ? `Short is fine — e.g. "2-level approval: Manager then Director" or "When Status is Closed, set Priority to High"`
+                  : 'Short is fine — e.g. "2-level approval" or "When Status is Closed, set Priority to High"'
                 }
                 value={goal}
                 onChange={(e) => setGoal(e.target.value)}

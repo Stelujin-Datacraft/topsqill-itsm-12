@@ -82,18 +82,18 @@ const DataTableBuilder = () => {
   const handleSave = async () => {
     if (!selectedFormId || !title) {
       toast({
-        title:"Validation Error",
-        description:"Please select a primary form and provide a report title",
-        variant:"destructive",
+        title: "Validation Error",
+        description: "Please select a primary form and provide a report title",
+        variant: "destructive",
       });
       return;
     }
 
     if (selectedColumns.length === 0) {
       toast({
-        title:"Validation Error",
-        description:"Please select at least one column to display",
-        variant:"destructive",
+        title: "Validation Error",
+        description: "Please select at least one column to display",
+        variant: "destructive",
       });
       return;
     }
@@ -102,9 +102,9 @@ const DataTableBuilder = () => {
     if (joinEnabled) {
       if (!joinConfig.secondaryFormId || !joinConfig.primaryFieldId || !joinConfig.secondaryFieldId) {
         toast({
-          title:"Validation Error",
-          description:"Please complete the join configuration or disable it",
-          variant:"destructive",
+          title: "Validation Error",
+          description: "Please complete the join configuration or disable it",
+          variant: "destructive",
         });
         return;
       }
@@ -150,17 +150,17 @@ const DataTableBuilder = () => {
         });
 
         toast({
-          title:"Success",
-          description:"Data table report created successfully",
+          title: "Success",
+          description: "Data table report created successfully",
         });
         navigate(`/report-editor/${newReport.id}`);
       }
     } catch (error) {
       console.error('Error creating report:', error);
       toast({
-        title:"Error",
-        description:"Failed to create data table report",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to create data table report",
+        variant: "destructive",
       });
     } finally {
       setLoading(false);

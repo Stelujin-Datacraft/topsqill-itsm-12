@@ -195,8 +195,8 @@ export function DynamicDropdownField({
       >
         <SelectTrigger>
           <SelectValue placeholder={
-            loading ?"Loading options..." : 
-            field.placeholder ||"Select an option"
+            loading ? "Loading options..." : 
+            field.placeholder || "Select an option"
           }>
             {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
           </SelectValue>

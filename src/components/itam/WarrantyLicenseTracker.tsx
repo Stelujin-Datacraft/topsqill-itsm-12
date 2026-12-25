@@ -222,7 +222,7 @@ export function WarrantyLicenseTracker() {
         <Card>
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-primary/10"><ShieldCheck className="icon-lg" /></div>
+              <div className="p-2 rounded-lg bg-muted"><ShieldCheck className="icon-lg" /></div>
               <div>
                 <p className="text-2xl font-bold">{warrantyActive.length}</p>
                 <p className="text-xs text-muted-foreground">Warranty Active</p>
@@ -233,7 +233,7 @@ export function WarrantyLicenseTracker() {
         <Card>
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-amber-500/10"><AlertTriangle className="icon-lg" /></div>
+              <div className="p-2 rounded-lg bg-muted"><AlertTriangle className="icon-lg" /></div>
               <div>
                 <p className="text-2xl font-bold">{warrantyExpiringSoon.length}</p>
                 <p className="text-xs text-muted-foreground">Warranty Expiring</p>
@@ -244,7 +244,7 @@ export function WarrantyLicenseTracker() {
         <Card>
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-destructive/10"><Clock className="icon-lg" /></div>
+              <div className="p-2 rounded-lg bg-muted"><Clock className="icon-lg" /></div>
               <div>
                 <p className="text-2xl font-bold">{warrantyExpired.length}</p>
                 <p className="text-xs text-muted-foreground">Warranty Expired</p>
@@ -255,7 +255,7 @@ export function WarrantyLicenseTracker() {
         <Card>
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-primary/10"><Key className="icon-lg" /></div>
+              <div className="p-2 rounded-lg bg-muted"><Key className="icon-lg" /></div>
               <div>
                 <p className="text-2xl font-bold">{activeLicenses.length}</p>
                 <p className="text-xs text-muted-foreground">Active Licenses</p>
@@ -266,7 +266,7 @@ export function WarrantyLicenseTracker() {
         <Card>
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-amber-500/10"><AlertTriangle className="icon-lg" /></div>
+              <div className="p-2 rounded-lg bg-muted"><AlertTriangle className="icon-lg" /></div>
               <div>
                 <p className="text-2xl font-bold">{expiringLicenses.length}</p>
                 <p className="text-xs text-muted-foreground">Licenses Expiring</p>
@@ -277,7 +277,7 @@ export function WarrantyLicenseTracker() {
         <Card>
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-destructive/10"><Clock className="icon-lg" /></div>
+              <div className="p-2 rounded-lg bg-muted"><Clock className="icon-lg" /></div>
               <div>
                 <p className="text-2xl font-bold">{expiredLicenses.length}</p>
                 <p className="text-xs text-muted-foreground">Licenses Expired</p>
@@ -361,7 +361,7 @@ export function WarrantyLicenseTracker() {
               {loading ? (
                 <p className="text-center py-8 text-muted-foreground">Loading licenses...</p>
               ) : filteredLicenses.length === 0 ? (
-                <p className="text-center py-8 text-muted-foreground">No licenses found. Click"Add License" to start tracking software licenses.</p>
+                <p className="text-center py-8 text-muted-foreground">No licenses found. Click "Add License" to start tracking software licenses.</p>
               ) : (
                 <div className="rounded-md border">
                   <Table>

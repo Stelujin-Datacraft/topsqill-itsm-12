@@ -22,7 +22,7 @@ async function getWorkflowCreatorId(workflowId: string): Promise<string | null> 
   }
 }
 
-// Format workflow changed_by identifier:"workflow:<creatorUserId>"
+// Format workflow changed_by identifier: "workflow:<creatorUserId>"
 function formatWorkflowChangedBy(creatorId: string | null): string {
   return creatorId ? `workflow:${creatorId}` : 'workflow:system';
 }
@@ -754,7 +754,7 @@ export class RecordActionExecutors {
         sourceUsers = parsedValue.users || [];
         sourceGroups = parsedValue.groups || [];
       }
-      // Handle legacy array format: ["user:uuid","group:uuid"] or ["user:email","group:name"]
+      // Handle legacy array format: ["user:uuid", "group:uuid"] or ["user:email", "group:name"]
       else if (Array.isArray(parsedValue)) {
         console.log('🔄 Converting legacy array format to { users, groups }');
         parsedValue.forEach((item: string) => {

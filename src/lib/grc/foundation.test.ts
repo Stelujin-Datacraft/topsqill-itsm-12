@@ -213,20 +213,20 @@ for (const [form, count] of [[assessmentForm, 6], [assetForm, 7]] as const) {
     assert.equal(config.executeOn, calc.executeOn);
     assert.equal(config.targetFieldId, calc.watchKey ? fieldByKey(form.id, calc.watchKey).id : '');
     assert.equal(config.query.includes('{{'), false);
-    assert.ok(config.query.includes(`UPDATE FORM"${form.id}"`));
+    assert.ok(config.query.includes(`UPDATE FORM "${form.id}"`));
     assert.ok(config.query.includes(`FIELD("${fieldByKey(form.id, calc.outputKey).id}")`));
     const outputIndex = pageFieldIds.indexOf(fieldByKey(form.id, calc.outputKey).id);
     assert.ok(outputIndex >= 0 && pageFieldIds.indexOf(row.id) > outputIndex, `${calc.key} placed after its output`);
   }
 }
 const assetCopy = configOf(fieldByKey(assetForm.id, 'calc_asset_value_score')).query;
-assert.ok(assetCopy.includes(`FROM"${assessmentForm.id}"`));
+assert.ok(assetCopy.includes(`FROM "${assessmentForm.id}"`));
 assert.ok(assetCopy.includes(`FIELD("${fieldByKey(assetForm.id, 'latest_approved_assessment').id}")`));
 assert.equal(fieldByKey(assessmentForm.id, 'asset_value_score').tooltip, ASSESSMENT_OUTPUT_TOOLTIPS.asset_value_score);
 assert.equal(queryFields(assessmentForm.id).length + queryFields(assetForm.id).length, 13);
 
 const editedScore = fieldByKey(assessmentForm.id, 'calc_asset_value_score');
-editedScore.custom_config = JSON.stringify({ ...configOf(editedScore), query: 'UPDATE FORM"x" SET FIELD("y") = 1 WHERE submission_id = @submission_id' });
+editedScore.custom_config = JSON.stringify({ ...configOf(editedScore), query: 'UPDATE FORM "x" SET FIELD("y") = 1 WHERE submission_id = @submission_id' });
 const customTooltip = fieldByKey(assessmentForm.id, 'asset_criticality');
 customTooltip.tooltip = 'Set by our risk team';
 await provisionGrcFoundationIfMissing(db, input);

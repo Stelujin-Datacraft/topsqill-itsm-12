@@ -62,8 +62,8 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
   const handleCopyLink = (url: string) => {
     navigator.clipboard.writeText(url);
     toast({
-      title:"Link copied",
-      description:"The form link has been copied to your clipboard.",
+      title: "Link copied",
+      description: "The form link has been copied to your clipboard.",
     });
   };
 
@@ -76,10 +76,10 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
     };
     onUpdateForm({ permissions: newPermissions });
     toast({
-      title: checked ?"Form made public" :"Form made private",
+      title: checked ? "Form made public" : "Form made private",
       description: checked 
-        ?"Anyone with the link can now access this form."
-        :"Only invited users can access this form.",
+        ? "Anyone with the link can now access this form."
+        : "Only invited users can access this form.",
     });
   };
 
@@ -275,7 +275,7 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
                           <Badge variant="secondary" className="text-xs">
                             {userAccess.role}
                           </Badge>
-                          <Badge className={`text-xs capitalize ${userAccess.status === 'active' ? activeInactiveBadgeClass('active') : ''}`} variant={userAccess.status === 'active' ? 'outline' : 'secondary'}>
+                          <Badge className={`text-xs capitalize ${String(userAccess.status) === 'active' || String(userAccess.status) === 'inactive' ? activeInactiveBadgeClass(String(userAccess.status)) : ''}`} variant={String(userAccess.status) === 'active' || String(userAccess.status) === 'inactive' ? 'outline' : 'secondary'}>
                             {userAccess.status}
                           </Badge>
                         </div>

@@ -308,7 +308,7 @@ const UserInviteDialog = ({ isOpen, onOpenChange, onInvite, organizationName, is
                     disabled={templatesLoading}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder={templatesLoading ?"Loading..." :"Select template"} />
+                      <SelectValue placeholder={templatesLoading ? "Loading..." : "Select template"} />
                     </SelectTrigger>
                     <SelectContent>
                       {templates.map(template => (

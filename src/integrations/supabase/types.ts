@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion:"12.2.3"
+    PostgrestVersion: "12.2.3"
   }
   public: {
     Tables: {
@@ -71,17 +71,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"api_keys_organization_id_fkey"
+            foreignKeyName: "api_keys_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"api_keys_project_id_fkey"
+            foreignKeyName: "api_keys_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -131,10 +131,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"api_request_logs_api_key_id_fkey"
+            foreignKeyName: "api_request_logs_api_key_id_fkey"
             columns: ["api_key_id"]
             isOneToOne: false
-            referencedRelation:"api_keys"
+            referencedRelation: "api_keys"
             referencedColumns: ["id"]
           },
         ]
@@ -193,17 +193,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"asset_agents_asset_id_fkey"
+            foreignKeyName: "asset_agents_asset_id_fkey"
             columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation:"it_assets"
+            referencedRelation: "it_assets"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"asset_agents_organization_id_fkey"
+            foreignKeyName: "asset_agents_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -238,17 +238,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"asset_categories_organization_id_fkey"
+            foreignKeyName: "asset_categories_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"asset_categories_parent_id_fkey"
+            foreignKeyName: "asset_categories_parent_id_fkey"
             columns: ["parent_id"]
             isOneToOne: false
-            referencedRelation:"asset_categories"
+            referencedRelation: "asset_categories"
             referencedColumns: ["id"]
           },
         ]
@@ -322,10 +322,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"asset_hardware_info_asset_id_fkey"
+            foreignKeyName: "asset_hardware_info_asset_id_fkey"
             columns: ["asset_id"]
             isOneToOne: true
-            referencedRelation:"it_assets"
+            referencedRelation: "it_assets"
             referencedColumns: ["id"]
           },
         ]
@@ -363,10 +363,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"asset_history_asset_id_fkey"
+            foreignKeyName: "asset_history_asset_id_fkey"
             columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation:"it_assets"
+            referencedRelation: "it_assets"
             referencedColumns: ["id"]
           },
         ]
@@ -437,17 +437,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"asset_licenses_asset_id_fkey"
+            foreignKeyName: "asset_licenses_asset_id_fkey"
             columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation:"it_assets"
+            referencedRelation: "it_assets"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"asset_licenses_organization_id_fkey"
+            foreignKeyName: "asset_licenses_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -485,10 +485,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"asset_permissions_project_id_fkey"
+            foreignKeyName: "asset_permissions_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -559,10 +559,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"asset_software_asset_id_fkey"
+            foreignKeyName: "asset_software_asset_id_fkey"
             columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation:"it_assets"
+            referencedRelation: "it_assets"
             referencedColumns: ["id"]
           },
         ]
@@ -639,24 +639,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"audit_findings_audit_id_fkey"
+            foreignKeyName: "audit_findings_audit_id_fkey"
             columns: ["audit_id"]
             isOneToOne: false
-            referencedRelation:"audit_programs"
+            referencedRelation: "audit_programs"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"audit_findings_control_id_fkey"
+            foreignKeyName: "audit_findings_control_id_fkey"
             columns: ["control_id"]
             isOneToOne: false
-            referencedRelation:"compliance_controls"
+            referencedRelation: "compliance_controls"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"audit_findings_policy_id_fkey"
+            foreignKeyName: "audit_findings_policy_id_fkey"
             columns: ["policy_id"]
             isOneToOne: false
-            referencedRelation:"policies"
+            referencedRelation: "policies"
             referencedColumns: ["id"]
           },
         ]
@@ -757,31 +757,31 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"audit_programs_folder_id_fkey"
+            foreignKeyName: "audit_programs_folder_id_fkey"
             columns: ["folder_id"]
             isOneToOne: false
-            referencedRelation:"knowledge_base_folders"
+            referencedRelation: "knowledge_base_folders"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"audit_programs_framework_id_fkey"
+            foreignKeyName: "audit_programs_framework_id_fkey"
             columns: ["framework_id"]
             isOneToOne: false
-            referencedRelation:"compliance_frameworks"
+            referencedRelation: "compliance_frameworks"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"audit_programs_organization_id_fkey"
+            foreignKeyName: "audit_programs_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"audit_programs_project_id_fkey"
+            foreignKeyName: "audit_programs_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -816,10 +816,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"business_holidays_organization_id_fkey"
+            foreignKeyName: "business_holidays_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -875,17 +875,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"compliance_controls_framework_id_fkey"
+            foreignKeyName: "compliance_controls_framework_id_fkey"
             columns: ["framework_id"]
             isOneToOne: false
-            referencedRelation:"compliance_frameworks"
+            referencedRelation: "compliance_frameworks"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"compliance_controls_parent_control_id_fkey"
+            foreignKeyName: "compliance_controls_parent_control_id_fkey"
             columns: ["parent_control_id"]
             isOneToOne: false
-            referencedRelation:"compliance_controls"
+            referencedRelation: "compliance_controls"
             referencedColumns: ["id"]
           },
         ]
@@ -932,17 +932,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"compliance_frameworks_organization_id_fkey"
+            foreignKeyName: "compliance_frameworks_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"compliance_frameworks_project_id_fkey"
+            foreignKeyName: "compliance_frameworks_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -1007,17 +1007,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"control_tests_control_id_fkey"
+            foreignKeyName: "control_tests_control_id_fkey"
             columns: ["control_id"]
             isOneToOne: false
-            referencedRelation:"compliance_controls"
+            referencedRelation: "compliance_controls"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"control_tests_project_id_fkey"
+            foreignKeyName: "control_tests_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -1070,17 +1070,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"dashboards_organization_id_fkey"
+            foreignKeyName: "dashboards_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"dashboards_project_id_fkey"
+            foreignKeyName: "dashboards_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -1136,10 +1136,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"data_feed_runs_data_feed_id_fkey"
+            foreignKeyName: "data_feed_runs_data_feed_id_fkey"
             columns: ["data_feed_id"]
             isOneToOne: false
-            referencedRelation:"data_feeds"
+            referencedRelation: "data_feeds"
             referencedColumns: ["id"]
           },
         ]
@@ -1264,45 +1264,45 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"data_feeds_cross_reference_field_id_fkey"
+            foreignKeyName: "data_feeds_cross_reference_field_id_fkey"
             columns: ["cross_reference_field_id"]
             isOneToOne: false
-            referencedRelation:"form_fields"
+            referencedRelation: "form_fields"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"data_feeds_data_source_connection_id_fkey"
+            foreignKeyName: "data_feeds_data_source_connection_id_fkey"
             columns: ["data_source_connection_id"]
             isOneToOne: false
-            referencedRelation:"data_source_connections"
+            referencedRelation: "data_source_connections"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"data_feeds_organization_id_fkey"
+            foreignKeyName: "data_feeds_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"data_feeds_project_id_fkey"
+            foreignKeyName: "data_feeds_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"data_feeds_source_form_id_fkey"
+            foreignKeyName: "data_feeds_source_form_id_fkey"
             columns: ["source_form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"data_feeds_target_form_id_fkey"
+            foreignKeyName: "data_feeds_target_form_id_fkey"
             columns: ["target_form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
         ]
@@ -1388,17 +1388,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"data_source_connections_organization_id_fkey"
+            foreignKeyName: "data_source_connections_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"data_source_connections_project_id_fkey"
+            foreignKeyName: "data_source_connections_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -1427,17 +1427,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"default_dashboard_users_dashboard_id_fkey"
+            foreignKeyName: "default_dashboard_users_dashboard_id_fkey"
             columns: ["dashboard_id"]
             isOneToOne: false
-            referencedRelation:"dashboards"
+            referencedRelation: "dashboards"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"default_dashboard_users_project_id_fkey"
+            foreignKeyName: "default_dashboard_users_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -1496,17 +1496,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"document_history_form_id_fkey"
+            foreignKeyName: "document_history_form_id_fkey"
             columns: ["form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"document_history_organization_id_fkey"
+            foreignKeyName: "document_history_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -1652,17 +1652,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"escalation_chains_organization_id_fkey"
+            foreignKeyName: "escalation_chains_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"escalation_chains_project_id_fkey"
+            foreignKeyName: "escalation_chains_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -1706,10 +1706,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"escalation_events_sla_instance_id_fkey"
+            foreignKeyName: "escalation_events_sla_instance_id_fkey"
             columns: ["sla_instance_id"]
             isOneToOne: false
-            referencedRelation:"sla_instances"
+            referencedRelation: "sla_instances"
             referencedColumns: ["id"]
           },
         ]
@@ -1771,17 +1771,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"escalation_levels_chain_id_fkey"
+            foreignKeyName: "escalation_levels_chain_id_fkey"
             columns: ["chain_id"]
             isOneToOne: false
-            referencedRelation:"escalation_chains"
+            referencedRelation: "escalation_chains"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"escalation_levels_escalate_to_group_id_fkey"
+            foreignKeyName: "escalation_levels_escalate_to_group_id_fkey"
             columns: ["escalate_to_group_id"]
             isOneToOne: false
-            referencedRelation:"groups"
+            referencedRelation: "groups"
             referencedColumns: ["id"]
           },
         ]
@@ -1855,45 +1855,45 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"evidence_items_audit_id_fkey"
+            foreignKeyName: "evidence_items_audit_id_fkey"
             columns: ["audit_id"]
             isOneToOne: false
-            referencedRelation:"audit_programs"
+            referencedRelation: "audit_programs"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"evidence_items_control_id_fkey"
+            foreignKeyName: "evidence_items_control_id_fkey"
             columns: ["control_id"]
             isOneToOne: false
-            referencedRelation:"compliance_controls"
+            referencedRelation: "compliance_controls"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"evidence_items_finding_id_fkey"
+            foreignKeyName: "evidence_items_finding_id_fkey"
             columns: ["finding_id"]
             isOneToOne: false
-            referencedRelation:"audit_findings"
+            referencedRelation: "audit_findings"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"evidence_items_organization_id_fkey"
+            foreignKeyName: "evidence_items_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"evidence_items_policy_id_fkey"
+            foreignKeyName: "evidence_items_policy_id_fkey"
             columns: ["policy_id"]
             isOneToOne: false
-            referencedRelation:"policies"
+            referencedRelation: "policies"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"evidence_items_project_id_fkey"
+            foreignKeyName: "evidence_items_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -1973,10 +1973,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"form_access_requests_form_id_fkey"
+            foreignKeyName: "form_access_requests_form_id_fkey"
             columns: ["form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
         ]
@@ -2029,24 +2029,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"form_assignments_assigned_by_user_id_fkey"
+            foreignKeyName: "form_assignments_assigned_by_user_id_fkey"
             columns: ["assigned_by_user_id"]
             isOneToOne: false
-            referencedRelation:"user_profiles"
+            referencedRelation: "user_profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"form_assignments_assigned_to_user_id_fkey"
+            foreignKeyName: "form_assignments_assigned_to_user_id_fkey"
             columns: ["assigned_to_user_id"]
             isOneToOne: false
-            referencedRelation:"user_profiles"
+            referencedRelation: "user_profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"form_assignments_form_id_fkey"
+            foreignKeyName: "form_assignments_form_id_fkey"
             columns: ["form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
         ]
@@ -2096,10 +2096,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"form_audit_logs_form_id_fkey"
+            foreignKeyName: "form_audit_logs_form_id_fkey"
             columns: ["form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
         ]
@@ -2140,24 +2140,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"form_field_sla_config_chain_id_fkey"
+            foreignKeyName: "form_field_sla_config_chain_id_fkey"
             columns: ["chain_id"]
             isOneToOne: false
-            referencedRelation:"escalation_chains"
+            referencedRelation: "escalation_chains"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"form_field_sla_config_form_id_fkey"
+            foreignKeyName: "form_field_sla_config_form_id_fkey"
             columns: ["form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"form_field_sla_config_template_id_fkey"
+            foreignKeyName: "form_field_sla_config_template_id_fkey"
             columns: ["template_id"]
             isOneToOne: false
-            referencedRelation:"sla_templates"
+            referencedRelation: "sla_templates"
             referencedColumns: ["id"]
           },
         ]
@@ -2231,10 +2231,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"form_fields_form_id_fkey"
+            foreignKeyName: "form_fields_form_id_fkey"
             columns: ["form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
         ]
@@ -2284,17 +2284,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"form_submissions_approved_by_fkey"
+            foreignKeyName: "form_submissions_approved_by_fkey"
             columns: ["approved_by"]
             isOneToOne: false
-            referencedRelation:"user_profiles"
+            referencedRelation: "user_profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"form_submissions_form_id_fkey"
+            foreignKeyName: "form_submissions_form_id_fkey"
             columns: ["form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
         ]
@@ -2335,10 +2335,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"form_user_access_form_id_fkey"
+            foreignKeyName: "form_user_access_form_id_fkey"
             columns: ["form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
         ]
@@ -2403,17 +2403,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"forms_organization_id_fkey"
+            foreignKeyName: "forms_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"forms_project_id_fkey"
+            foreignKeyName: "forms_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -2445,10 +2445,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"group_memberships_group_id_fkey"
+            foreignKeyName: "group_memberships_group_id_fkey"
             columns: ["group_id"]
             isOneToOne: false
-            referencedRelation:"groups"
+            referencedRelation: "groups"
             referencedColumns: ["id"]
           },
         ]
@@ -2477,17 +2477,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"group_role_assignments_group_id_fkey"
+            foreignKeyName: "group_role_assignments_group_id_fkey"
             columns: ["group_id"]
             isOneToOne: false
-            referencedRelation:"groups"
+            referencedRelation: "groups"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"group_role_assignments_role_id_fkey"
+            foreignKeyName: "group_role_assignments_role_id_fkey"
             columns: ["role_id"]
             isOneToOne: false
-            referencedRelation:"roles"
+            referencedRelation: "roles"
             referencedColumns: ["id"]
           },
         ]
@@ -2552,10 +2552,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"groups_role_id_fkey"
+            foreignKeyName: "groups_role_id_fkey"
             columns: ["role_id"]
             isOneToOne: false
-            referencedRelation:"roles"
+            referencedRelation: "roles"
             referencedColumns: ["id"]
           },
         ]
@@ -2674,24 +2674,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"it_assets_assigned_to_fkey"
+            foreignKeyName: "it_assets_assigned_to_fkey"
             columns: ["assigned_to"]
             isOneToOne: false
-            referencedRelation:"user_profiles"
+            referencedRelation: "user_profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"it_assets_organization_id_fkey"
+            foreignKeyName: "it_assets_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"it_assets_project_id_fkey"
+            foreignKeyName: "it_assets_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -2732,17 +2732,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"itam_asset_identities_asset_id_fkey"
+            foreignKeyName: "itam_asset_identities_asset_id_fkey"
             columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation:"it_assets"
+            referencedRelation: "it_assets"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"itam_asset_identities_organization_id_fkey"
+            foreignKeyName: "itam_asset_identities_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -2786,17 +2786,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"itam_asset_services_asset_id_fkey"
+            foreignKeyName: "itam_asset_services_asset_id_fkey"
             columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation:"it_assets"
+            referencedRelation: "it_assets"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"itam_asset_services_organization_id_fkey"
+            foreignKeyName: "itam_asset_services_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -2900,31 +2900,31 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"itam_discovered_hosts_asset_id_fkey"
+            foreignKeyName: "itam_discovered_hosts_asset_id_fkey"
             columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation:"it_assets"
+            referencedRelation: "it_assets"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"itam_discovered_hosts_job_id_fkey"
+            foreignKeyName: "itam_discovered_hosts_job_id_fkey"
             columns: ["job_id"]
             isOneToOne: false
-            referencedRelation:"itam_discovery_jobs"
+            referencedRelation: "itam_discovery_jobs"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"itam_discovered_hosts_organization_id_fkey"
+            foreignKeyName: "itam_discovered_hosts_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"itam_discovered_hosts_run_id_fkey"
+            foreignKeyName: "itam_discovered_hosts_run_id_fkey"
             columns: ["run_id"]
             isOneToOne: false
-            referencedRelation:"itam_discovery_runs"
+            referencedRelation: "itam_discovery_runs"
             referencedColumns: ["id"]
           },
         ]
@@ -2962,10 +2962,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"itam_discovery_audit_organization_id_fkey"
+            foreignKeyName: "itam_discovery_audit_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3000,24 +3000,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"itam_discovery_diffs_asset_id_fkey"
+            foreignKeyName: "itam_discovery_diffs_asset_id_fkey"
             columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation:"it_assets"
+            referencedRelation: "it_assets"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"itam_discovery_diffs_organization_id_fkey"
+            foreignKeyName: "itam_discovery_diffs_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"itam_discovery_diffs_run_id_fkey"
+            foreignKeyName: "itam_discovery_diffs_run_id_fkey"
             columns: ["run_id"]
             isOneToOne: false
-            referencedRelation:"itam_discovery_runs"
+            referencedRelation: "itam_discovery_runs"
             referencedColumns: ["id"]
           },
         ]
@@ -3124,10 +3124,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"itam_discovery_jobs_organization_id_fkey"
+            foreignKeyName: "itam_discovery_jobs_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3189,17 +3189,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"itam_discovery_runs_job_id_fkey"
+            foreignKeyName: "itam_discovery_runs_job_id_fkey"
             columns: ["job_id"]
             isOneToOne: false
-            referencedRelation:"itam_discovery_jobs"
+            referencedRelation: "itam_discovery_jobs"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"itam_discovery_runs_organization_id_fkey"
+            foreignKeyName: "itam_discovery_runs_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3234,17 +3234,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"itam_field_provenance_asset_id_fkey"
+            foreignKeyName: "itam_field_provenance_asset_id_fkey"
             columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation:"it_assets"
+            referencedRelation: "it_assets"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"itam_field_provenance_organization_id_fkey"
+            foreignKeyName: "itam_field_provenance_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3300,10 +3300,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"itam_network_scopes_organization_id_fkey"
+            foreignKeyName: "itam_network_scopes_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3329,10 +3329,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"itam_software_aliases_product_id_fkey"
+            foreignKeyName: "itam_software_aliases_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
-            referencedRelation:"itam_software_catalog"
+            referencedRelation: "itam_software_catalog"
             referencedColumns: ["id"]
           },
         ]
@@ -3364,10 +3364,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"itam_software_catalog_organization_id_fkey"
+            foreignKeyName: "itam_software_catalog_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3402,10 +3402,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"knowledge_base_folder_access_folder_id_fkey"
+            foreignKeyName: "knowledge_base_folder_access_folder_id_fkey"
             columns: ["folder_id"]
             isOneToOne: false
-            referencedRelation:"knowledge_base_folders"
+            referencedRelation: "knowledge_base_folders"
             referencedColumns: ["id"]
           },
         ]
@@ -3443,17 +3443,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"knowledge_base_folders_organization_id_fkey"
+            foreignKeyName: "knowledge_base_folders_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"knowledge_base_folders_project_id_fkey"
+            foreignKeyName: "knowledge_base_folders_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -3593,10 +3593,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"ldap_configurations_organization_id_fkey"
+            foreignKeyName: "ldap_configurations_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3649,31 +3649,31 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"ldap_group_mappings_ldap_config_id_fkey"
+            foreignKeyName: "ldap_group_mappings_ldap_config_id_fkey"
             columns: ["ldap_config_id"]
             isOneToOne: false
-            referencedRelation:"ldap_configurations"
+            referencedRelation: "ldap_configurations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"ldap_group_mappings_mapped_group_id_fkey"
+            foreignKeyName: "ldap_group_mappings_mapped_group_id_fkey"
             columns: ["mapped_group_id"]
             isOneToOne: false
-            referencedRelation:"groups"
+            referencedRelation: "groups"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"ldap_group_mappings_mapped_security_template_id_fkey"
+            foreignKeyName: "ldap_group_mappings_mapped_security_template_id_fkey"
             columns: ["mapped_security_template_id"]
             isOneToOne: false
-            referencedRelation:"security_templates"
+            referencedRelation: "security_templates"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"ldap_group_mappings_organization_id_fkey"
+            foreignKeyName: "ldap_group_mappings_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3732,17 +3732,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"ldap_sync_logs_ldap_config_id_fkey"
+            foreignKeyName: "ldap_sync_logs_ldap_config_id_fkey"
             columns: ["ldap_config_id"]
             isOneToOne: false
-            referencedRelation:"ldap_configurations"
+            referencedRelation: "ldap_configurations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"ldap_sync_logs_organization_id_fkey"
+            foreignKeyName: "ldap_sync_logs_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3789,17 +3789,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"ldap_user_links_ldap_config_id_fkey"
+            foreignKeyName: "ldap_user_links_ldap_config_id_fkey"
             columns: ["ldap_config_id"]
             isOneToOne: false
-            referencedRelation:"ldap_configurations"
+            referencedRelation: "ldap_configurations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"ldap_user_links_user_id_fkey"
+            foreignKeyName: "ldap_user_links_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
-            referencedRelation:"user_profiles"
+            referencedRelation: "user_profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -3840,17 +3840,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"lifecycle_stage_history_changed_by_fkey"
+            foreignKeyName: "lifecycle_stage_history_changed_by_fkey"
             columns: ["changed_by"]
             isOneToOne: false
-            referencedRelation:"user_profiles"
+            referencedRelation: "user_profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"lifecycle_stage_history_submission_id_fkey"
+            foreignKeyName: "lifecycle_stage_history_submission_id_fkey"
             columns: ["submission_id"]
             isOneToOne: false
-            referencedRelation:"form_submissions"
+            referencedRelation: "form_submissions"
             referencedColumns: ["id"]
           },
         ]
@@ -3993,17 +3993,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"organization_requests_organization_id_fkey"
+            foreignKeyName: "organization_requests_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"organization_requests_security_template_id_fkey"
+            foreignKeyName: "organization_requests_security_template_id_fkey"
             columns: ["security_template_id"]
             isOneToOne: false
-            referencedRelation:"security_templates"
+            referencedRelation: "security_templates"
             referencedColumns: ["id"]
           },
         ]
@@ -4290,31 +4290,31 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"performance_alerts_organization_id_fkey"
+            foreignKeyName: "performance_alerts_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_alerts_performance_project_id_fkey"
+            foreignKeyName: "performance_alerts_performance_project_id_fkey"
             columns: ["performance_project_id"]
             isOneToOne: false
-            referencedRelation:"performance_projects"
+            referencedRelation: "performance_projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_alerts_project_id_fkey"
+            foreignKeyName: "performance_alerts_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_alerts_snapshot_id_fkey"
+            foreignKeyName: "performance_alerts_snapshot_id_fkey"
             columns: ["snapshot_id"]
             isOneToOne: false
-            referencedRelation:"performance_snapshots"
+            referencedRelation: "performance_snapshots"
             referencedColumns: ["id"]
           },
         ]
@@ -4349,17 +4349,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"performance_analysis_results_performance_project_id_fkey"
+            foreignKeyName: "performance_analysis_results_performance_project_id_fkey"
             columns: ["performance_project_id"]
             isOneToOne: false
-            referencedRelation:"performance_projects"
+            referencedRelation: "performance_projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_analysis_results_project_id_fkey"
+            foreignKeyName: "performance_analysis_results_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -4409,24 +4409,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"performance_audit_logs_organization_id_fkey"
+            foreignKeyName: "performance_audit_logs_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_audit_logs_performance_project_id_fkey"
+            foreignKeyName: "performance_audit_logs_performance_project_id_fkey"
             columns: ["performance_project_id"]
             isOneToOne: false
-            referencedRelation:"performance_projects"
+            referencedRelation: "performance_projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_audit_logs_project_id_fkey"
+            foreignKeyName: "performance_audit_logs_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -4482,31 +4482,31 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"performance_data_sources_organization_id_fkey"
+            foreignKeyName: "performance_data_sources_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_data_sources_performance_project_id_fkey"
+            foreignKeyName: "performance_data_sources_performance_project_id_fkey"
             columns: ["performance_project_id"]
             isOneToOne: false
-            referencedRelation:"performance_projects"
+            referencedRelation: "performance_projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_data_sources_project_id_fkey"
+            foreignKeyName: "performance_data_sources_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_data_sources_source_form_id_fkey"
+            foreignKeyName: "performance_data_sources_source_form_id_fkey"
             columns: ["source_form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
         ]
@@ -4571,24 +4571,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"performance_predictions_organization_id_fkey"
+            foreignKeyName: "performance_predictions_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_predictions_performance_project_id_fkey"
+            foreignKeyName: "performance_predictions_performance_project_id_fkey"
             columns: ["performance_project_id"]
             isOneToOne: false
-            referencedRelation:"performance_projects"
+            referencedRelation: "performance_projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_predictions_project_id_fkey"
+            foreignKeyName: "performance_predictions_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -4644,24 +4644,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"performance_projects_form_id_fkey"
+            foreignKeyName: "performance_projects_form_id_fkey"
             columns: ["form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_projects_organization_id_fkey"
+            foreignKeyName: "performance_projects_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_projects_project_id_fkey"
+            foreignKeyName: "performance_projects_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -4714,24 +4714,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"performance_questionnaire_responses_organization_id_fkey"
+            foreignKeyName: "performance_questionnaire_responses_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_questionnaire_responses_performance_project_id_fkey"
+            foreignKeyName: "performance_questionnaire_responses_performance_project_id_fkey"
             columns: ["performance_project_id"]
             isOneToOne: false
-            referencedRelation:"performance_projects"
+            referencedRelation: "performance_projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_questionnaire_responses_project_id_fkey"
+            foreignKeyName: "performance_questionnaire_responses_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -4835,17 +4835,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"performance_snapshots_organization_id_fkey"
+            foreignKeyName: "performance_snapshots_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_snapshots_project_id_fkey"
+            foreignKeyName: "performance_snapshots_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -4913,31 +4913,31 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"performance_thresholds_data_source_id_fkey"
+            foreignKeyName: "performance_thresholds_data_source_id_fkey"
             columns: ["data_source_id"]
             isOneToOne: false
-            referencedRelation:"performance_data_sources"
+            referencedRelation: "performance_data_sources"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_thresholds_organization_id_fkey"
+            foreignKeyName: "performance_thresholds_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_thresholds_performance_project_id_fkey"
+            foreignKeyName: "performance_thresholds_performance_project_id_fkey"
             columns: ["performance_project_id"]
             isOneToOne: false
-            referencedRelation:"performance_projects"
+            referencedRelation: "performance_projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_thresholds_project_id_fkey"
+            foreignKeyName: "performance_thresholds_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -4975,17 +4975,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"performance_user_roles_performance_project_id_fkey"
+            foreignKeyName: "performance_user_roles_performance_project_id_fkey"
             columns: ["performance_project_id"]
             isOneToOne: false
-            referencedRelation:"performance_projects"
+            referencedRelation: "performance_projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"performance_user_roles_project_id_fkey"
+            foreignKeyName: "performance_user_roles_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -5023,10 +5023,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"permission_audit_log_project_id_fkey"
+            foreignKeyName: "permission_audit_log_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -5064,10 +5064,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"permission_templates_project_id_fkey"
+            foreignKeyName: "permission_templates_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -5186,45 +5186,45 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"policies_folder_id_fkey"
+            foreignKeyName: "policies_folder_id_fkey"
             columns: ["folder_id"]
             isOneToOne: false
-            referencedRelation:"knowledge_base_folders"
+            referencedRelation: "knowledge_base_folders"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"policies_form_id_fkey"
+            foreignKeyName: "policies_form_id_fkey"
             columns: ["form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"policies_organization_id_fkey"
+            foreignKeyName: "policies_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"policies_project_id_fkey"
+            foreignKeyName: "policies_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"policies_template_id_fkey"
+            foreignKeyName: "policies_template_id_fkey"
             columns: ["template_id"]
             isOneToOne: false
-            referencedRelation:"policy_templates"
+            referencedRelation: "policy_templates"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"policies_workflow_id_fkey"
+            foreignKeyName: "policies_workflow_id_fkey"
             columns: ["workflow_id"]
             isOneToOne: false
-            referencedRelation:"workflows"
+            referencedRelation: "workflows"
             referencedColumns: ["id"]
           },
         ]
@@ -5259,10 +5259,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"policy_acknowledgments_policy_id_fkey"
+            foreignKeyName: "policy_acknowledgments_policy_id_fkey"
             columns: ["policy_id"]
             isOneToOne: false
-            referencedRelation:"policies"
+            referencedRelation: "policies"
             referencedColumns: ["id"]
           },
         ]
@@ -5300,10 +5300,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"policy_approvals_policy_id_fkey"
+            foreignKeyName: "policy_approvals_policy_id_fkey"
             columns: ["policy_id"]
             isOneToOne: false
-            referencedRelation:"policies"
+            referencedRelation: "policies"
             referencedColumns: ["id"]
           },
         ]
@@ -5338,17 +5338,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"policy_control_mappings_control_id_fkey"
+            foreignKeyName: "policy_control_mappings_control_id_fkey"
             columns: ["control_id"]
             isOneToOne: false
-            referencedRelation:"compliance_controls"
+            referencedRelation: "compliance_controls"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"policy_control_mappings_policy_id_fkey"
+            foreignKeyName: "policy_control_mappings_policy_id_fkey"
             columns: ["policy_id"]
             isOneToOne: false
-            referencedRelation:"policies"
+            referencedRelation: "policies"
             referencedColumns: ["id"]
           },
         ]
@@ -5404,10 +5404,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"policy_exceptions_policy_id_fkey"
+            foreignKeyName: "policy_exceptions_policy_id_fkey"
             columns: ["policy_id"]
             isOneToOne: false
-            referencedRelation:"policies"
+            referencedRelation: "policies"
             referencedColumns: ["id"]
           },
         ]
@@ -5442,10 +5442,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"policy_linkages_policy_id_fkey"
+            foreignKeyName: "policy_linkages_policy_id_fkey"
             columns: ["policy_id"]
             isOneToOne: false
-            referencedRelation:"policies"
+            referencedRelation: "policies"
             referencedColumns: ["id"]
           },
         ]
@@ -5480,10 +5480,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"policy_ratings_policy_id_fkey"
+            foreignKeyName: "policy_ratings_policy_id_fkey"
             columns: ["policy_id"]
             isOneToOne: false
-            referencedRelation:"policies"
+            referencedRelation: "policies"
             referencedColumns: ["id"]
           },
         ]
@@ -5524,10 +5524,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"policy_review_cycles_policy_id_fkey"
+            foreignKeyName: "policy_review_cycles_policy_id_fkey"
             columns: ["policy_id"]
             isOneToOne: false
-            referencedRelation:"policies"
+            referencedRelation: "policies"
             referencedColumns: ["id"]
           },
         ]
@@ -5577,17 +5577,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"policy_templates_organization_id_fkey"
+            foreignKeyName: "policy_templates_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"policy_templates_project_id_fkey"
+            foreignKeyName: "policy_templates_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -5637,10 +5637,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"policy_versions_policy_id_fkey"
+            foreignKeyName: "policy_versions_policy_id_fkey"
             columns: ["policy_id"]
             isOneToOne: false
-            referencedRelation:"policies"
+            referencedRelation: "policies"
             referencedColumns: ["id"]
           },
         ]
@@ -5684,10 +5684,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"project_invitations_project_id_fkey"
+            foreignKeyName: "project_invitations_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -5722,10 +5722,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"project_permissions_project_id_fkey"
+            foreignKeyName: "project_permissions_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -5772,10 +5772,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"project_top_level_permissions_project_id_fkey"
+            foreignKeyName: "project_top_level_permissions_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -5807,10 +5807,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"project_users_project_id_fkey"
+            foreignKeyName: "project_users_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -5908,24 +5908,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"record_delegations_scope_form_id_fkey"
+            foreignKeyName: "record_delegations_scope_form_id_fkey"
             columns: ["scope_form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"record_delegations_scope_project_id_fkey"
+            foreignKeyName: "record_delegations_scope_project_id_fkey"
             columns: ["scope_project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"record_delegations_scope_submission_id_fkey"
+            foreignKeyName: "record_delegations_scope_submission_id_fkey"
             columns: ["scope_submission_id"]
             isOneToOne: false
-            referencedRelation:"form_submissions"
+            referencedRelation: "form_submissions"
             referencedColumns: ["id"]
           },
         ]
@@ -5966,17 +5966,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"record_field_history_field_id_fkey"
+            foreignKeyName: "record_field_history_field_id_fkey"
             columns: ["field_id"]
             isOneToOne: false
-            referencedRelation:"form_fields"
+            referencedRelation: "form_fields"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"record_field_history_submission_id_fkey"
+            foreignKeyName: "record_field_history_submission_id_fkey"
             columns: ["submission_id"]
             isOneToOne: false
-            referencedRelation:"form_submissions"
+            referencedRelation: "form_submissions"
             referencedColumns: ["id"]
           },
         ]
@@ -6038,10 +6038,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"remediation_tasks_finding_id_fkey"
+            foreignKeyName: "remediation_tasks_finding_id_fkey"
             columns: ["finding_id"]
             isOneToOne: false
-            referencedRelation:"audit_findings"
+            referencedRelation: "audit_findings"
             referencedColumns: ["id"]
           },
         ]
@@ -6076,10 +6076,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"report_components_report_id_fkey"
+            foreignKeyName: "report_components_report_id_fkey"
             columns: ["report_id"]
             isOneToOne: false
-            referencedRelation:"reports"
+            referencedRelation: "reports"
             referencedColumns: ["id"]
           },
         ]
@@ -6135,10 +6135,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"report_media_report_id_fkey"
+            foreignKeyName: "report_media_report_id_fkey"
             columns: ["report_id"]
             isOneToOne: false
-            referencedRelation:"reports"
+            referencedRelation: "reports"
             referencedColumns: ["id"]
           },
         ]
@@ -6188,17 +6188,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"reports_dashboard_id_fkey"
+            foreignKeyName: "reports_dashboard_id_fkey"
             columns: ["dashboard_id"]
             isOneToOne: false
-            referencedRelation:"dashboards"
+            referencedRelation: "dashboards"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"reports_organization_id_fkey"
+            foreignKeyName: "reports_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -6230,10 +6230,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"role_permissions_role_id_fkey"
+            foreignKeyName: "role_permissions_role_id_fkey"
             columns: ["role_id"]
             isOneToOne: false
-            referencedRelation:"roles"
+            referencedRelation: "roles"
             referencedColumns: ["id"]
           },
         ]
@@ -6508,31 +6508,31 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"sla_instances_chain_id_fkey"
+            foreignKeyName: "sla_instances_chain_id_fkey"
             columns: ["chain_id"]
             isOneToOne: false
-            referencedRelation:"escalation_chains"
+            referencedRelation: "escalation_chains"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"sla_instances_form_id_fkey"
+            foreignKeyName: "sla_instances_form_id_fkey"
             columns: ["form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"sla_instances_submission_id_fkey"
+            foreignKeyName: "sla_instances_submission_id_fkey"
             columns: ["submission_id"]
             isOneToOne: false
-            referencedRelation:"form_submissions"
+            referencedRelation: "form_submissions"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"sla_instances_template_id_fkey"
+            foreignKeyName: "sla_instances_template_id_fkey"
             columns: ["template_id"]
             isOneToOne: false
-            referencedRelation:"sla_templates"
+            referencedRelation: "sla_templates"
             referencedColumns: ["id"]
           },
         ]
@@ -6597,17 +6597,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"sla_templates_organization_id_fkey"
+            foreignKeyName: "sla_templates_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"sla_templates_project_id_fkey"
+            foreignKeyName: "sla_templates_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -6693,10 +6693,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"user_organizations_organization_id_fkey"
+            foreignKeyName: "user_organizations_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -6749,10 +6749,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"user_profiles_organization_id_fkey"
+            foreignKeyName: "user_profiles_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -6781,10 +6781,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"user_role_assignments_role_id_fkey"
+            foreignKeyName: "user_role_assignments_role_id_fkey"
             columns: ["role_id"]
             isOneToOne: false
-            referencedRelation:"roles"
+            referencedRelation: "roles"
             referencedColumns: ["id"]
           },
         ]
@@ -6915,10 +6915,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"user_security_parameters_security_template_id_fkey"
+            foreignKeyName: "user_security_parameters_security_template_id_fkey"
             columns: ["security_template_id"]
             isOneToOne: false
-            referencedRelation:"security_templates"
+            referencedRelation: "security_templates"
             referencedColumns: ["id"]
           },
         ]
@@ -7052,24 +7052,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"workflow_connections_source_node_id_fkey"
+            foreignKeyName: "workflow_connections_source_node_id_fkey"
             columns: ["source_node_id"]
             isOneToOne: false
-            referencedRelation:"workflow_nodes"
+            referencedRelation: "workflow_nodes"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_connections_target_node_id_fkey"
+            foreignKeyName: "workflow_connections_target_node_id_fkey"
             columns: ["target_node_id"]
             isOneToOne: false
-            referencedRelation:"workflow_nodes"
+            referencedRelation: "workflow_nodes"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_connections_workflow_id_fkey"
+            foreignKeyName: "workflow_connections_workflow_id_fkey"
             columns: ["workflow_id"]
             isOneToOne: false
-            referencedRelation:"workflows"
+            referencedRelation: "workflows"
             referencedColumns: ["id"]
           },
         ]
@@ -7134,45 +7134,45 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"fk_workflow_executions_form_submission"
+            foreignKeyName: "fk_workflow_executions_form_submission"
             columns: ["form_submission_id"]
             isOneToOne: false
-            referencedRelation:"form_submissions"
+            referencedRelation: "form_submissions"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_executions_current_node_id_fkey"
+            foreignKeyName: "workflow_executions_current_node_id_fkey"
             columns: ["current_node_id"]
             isOneToOne: false
-            referencedRelation:"workflow_nodes"
+            referencedRelation: "workflow_nodes"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_executions_trigger_form_id_fkey"
+            foreignKeyName: "workflow_executions_trigger_form_id_fkey"
             columns: ["trigger_form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_executions_trigger_submission_id_fkey"
+            foreignKeyName: "workflow_executions_trigger_submission_id_fkey"
             columns: ["trigger_submission_id"]
             isOneToOne: false
-            referencedRelation:"form_submissions"
+            referencedRelation: "form_submissions"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_executions_wait_node_id_fkey"
+            foreignKeyName: "workflow_executions_wait_node_id_fkey"
             columns: ["wait_node_id"]
             isOneToOne: false
-            referencedRelation:"workflow_nodes"
+            referencedRelation: "workflow_nodes"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_executions_workflow_id_fkey"
+            foreignKeyName: "workflow_executions_workflow_id_fkey"
             columns: ["workflow_id"]
             isOneToOne: false
-            referencedRelation:"workflows"
+            referencedRelation: "workflows"
             referencedColumns: ["id"]
           },
         ]
@@ -7240,10 +7240,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"workflow_instance_logs_execution_id_fkey"
+            foreignKeyName: "workflow_instance_logs_execution_id_fkey"
             columns: ["execution_id"]
             isOneToOne: false
-            referencedRelation:"workflow_executions"
+            referencedRelation: "workflow_executions"
             referencedColumns: ["id"]
           },
         ]
@@ -7290,17 +7290,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"workflow_node_executions_execution_id_fkey"
+            foreignKeyName: "workflow_node_executions_execution_id_fkey"
             columns: ["execution_id"]
             isOneToOne: false
-            referencedRelation:"workflow_executions"
+            referencedRelation: "workflow_executions"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_node_executions_node_id_fkey"
+            foreignKeyName: "workflow_node_executions_node_id_fkey"
             columns: ["node_id"]
             isOneToOne: false
-            referencedRelation:"workflow_nodes"
+            referencedRelation: "workflow_nodes"
             referencedColumns: ["id"]
           },
         ]
@@ -7341,10 +7341,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"workflow_nodes_workflow_id_fkey"
+            foreignKeyName: "workflow_nodes_workflow_id_fkey"
             columns: ["workflow_id"]
             isOneToOne: false
-            referencedRelation:"workflows"
+            referencedRelation: "workflows"
             referencedColumns: ["id"]
           },
         ]
@@ -7412,38 +7412,38 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"workflow_queue_execution_id_fkey"
+            foreignKeyName: "workflow_queue_execution_id_fkey"
             columns: ["execution_id"]
             isOneToOne: false
-            referencedRelation:"workflow_executions"
+            referencedRelation: "workflow_executions"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_queue_organization_id_fkey"
+            foreignKeyName: "workflow_queue_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_queue_project_id_fkey"
+            foreignKeyName: "workflow_queue_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_queue_submission_id_fkey"
+            foreignKeyName: "workflow_queue_submission_id_fkey"
             columns: ["submission_id"]
             isOneToOne: false
-            referencedRelation:"form_submissions"
+            referencedRelation: "form_submissions"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_queue_workflow_id_fkey"
+            foreignKeyName: "workflow_queue_workflow_id_fkey"
             columns: ["workflow_id"]
             isOneToOne: false
-            referencedRelation:"workflows"
+            referencedRelation: "workflows"
             referencedColumns: ["id"]
           },
         ]
@@ -7493,24 +7493,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"workflow_triggers_created_by_fkey"
+            foreignKeyName: "workflow_triggers_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
-            referencedRelation:"user_profiles"
+            referencedRelation: "user_profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_triggers_source_form_id_fkey"
+            foreignKeyName: "workflow_triggers_source_form_id_fkey"
             columns: ["source_form_id"]
             isOneToOne: false
-            referencedRelation:"forms"
+            referencedRelation: "forms"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflow_triggers_target_workflow_id_fkey"
+            foreignKeyName: "workflow_triggers_target_workflow_id_fkey"
             columns: ["target_workflow_id"]
             isOneToOne: false
-            referencedRelation:"workflows"
+            referencedRelation: "workflows"
             referencedColumns: ["id"]
           },
         ]
@@ -7563,17 +7563,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName:"workflows_organization_id_fkey"
+            foreignKeyName: "workflows_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation:"organizations"
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName:"workflows_project_id_fkey"
+            foreignKeyName: "workflows_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
-            referencedRelation:"projects"
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -7795,8 +7795,8 @@ export type Database = {
           username_attribute: string | null
         }
         SetofOptions: {
-          from:"*"
-          to:"ldap_configurations"
+          from: "*"
+          to: "ldap_configurations"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -8052,50 +8052,50 @@ export type Database = {
       }
     }
     Enums: {
-      agent_status:"online" |"offline" |"error" |"unregistered"
-      asset_condition:"new" |"good" |"fair" |"poor" |"broken"
+      agent_status: "online" | "offline" | "error" | "unregistered"
+      asset_condition: "new" | "good" | "fair" | "poor" | "broken"
       asset_status:
-        |"active"
-        |"inactive"
-        |"maintenance"
-        |"retired"
-        |"disposed"
-        |"lost"
-        |"stolen"
-      delegation_scope:"all" |"form" |"project" |"submission"
+        | "active"
+        | "inactive"
+        | "maintenance"
+        | "retired"
+        | "disposed"
+        | "lost"
+        | "stolen"
+      delegation_scope: "all" | "form" | "project" | "submission"
       discovered_asset_status:
-        |"DISCOVERED"
-        |"UNVERIFIED"
-        |"VERIFIED"
-        |"MANAGED"
-        |"IGNORED"
-        |"RETIRED"
-      discovery_confidence:"HIGH" |"MEDIUM" |"LOW"
+        | "DISCOVERED"
+        | "UNVERIFIED"
+        | "VERIFIED"
+        | "MANAGED"
+        | "IGNORED"
+        | "RETIRED"
+      discovery_confidence: "HIGH" | "MEDIUM" | "LOW"
       discovery_job_status:
-        |"DRAFT"
-        |"VALIDATING"
-        |"READY"
-        |"RUNNING"
-        |"PAUSING"
-        |"PAUSED"
-        |"COMPLETED"
-        |"PARTIAL"
-        |"FAILED"
-        |"CANCELLED"
-      discovery_mode:"PASSIVE" |"ACTIVE" |"CREDENTIALED" |"AGENT" |"HYBRID"
-      escalation_level:"L1" |"L2" |"L3" |"L4"
+        | "DRAFT"
+        | "VALIDATING"
+        | "READY"
+        | "RUNNING"
+        | "PAUSING"
+        | "PAUSED"
+        | "COMPLETED"
+        | "PARTIAL"
+        | "FAILED"
+        | "CANCELLED"
+      discovery_mode: "PASSIVE" | "ACTIVE" | "CREDENTIALED" | "AGENT" | "HYBRID"
+      escalation_level: "L1" | "L2" | "L3" | "L4"
       inventory_source:
-        |"AGENT"
-        |"NETWORK_DISCOVERY"
-        |"CREDENTIALED"
-        |"MANAGEMENT_API"
-        |"SNMP"
-        |"MANUAL"
-        |"DNS"
-        |"DHCP"
-        |"ARP"
-      network_scope_auth_status:"PENDING" |"APPROVED" |"REVOKED" |"EXPIRED"
-      sla_status:"on_track" |"warning" |"breached" |"completed" |"paused"
+        | "AGENT"
+        | "NETWORK_DISCOVERY"
+        | "CREDENTIALED"
+        | "MANAGEMENT_API"
+        | "SNMP"
+        | "MANUAL"
+        | "DNS"
+        | "DHCP"
+        | "ARP"
+      network_scope_auth_status: "PENDING" | "APPROVED" | "REVOKED" | "EXPIRED"
+      sla_status: "on_track" | "warning" | "breached" | "completed" | "paused"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -8103,9 +8103,9 @@ export type Database = {
   }
 }
 
-type DatabaseWithoutInternals = Omit<Database,"__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database,"public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
@@ -8223,22 +8223,22 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      agent_status: ["online","offline","error","unregistered"],
-      asset_condition: ["new","good","fair","poor","broken"],
+      agent_status: ["online", "offline", "error", "unregistered"],
+      asset_condition: ["new", "good", "fair", "poor", "broken"],
       asset_status: ["active","inactive","maintenance","retired","disposed","lost","stolen",
       ],
-      delegation_scope: ["all","form","project","submission"],
+      delegation_scope: ["all", "form", "project", "submission"],
       discovered_asset_status: ["DISCOVERED","UNVERIFIED","VERIFIED","MANAGED","IGNORED","RETIRED",
       ],
-      discovery_confidence: ["HIGH","MEDIUM","LOW"],
+      discovery_confidence: ["HIGH", "MEDIUM", "LOW"],
       discovery_job_status: ["DRAFT","VALIDATING","READY","RUNNING","PAUSING","PAUSED","COMPLETED","PARTIAL","FAILED","CANCELLED",
       ],
-      discovery_mode: ["PASSIVE","ACTIVE","CREDENTIALED","AGENT","HYBRID"],
-      escalation_level: ["L1","L2","L3","L4"],
+      discovery_mode: ["PASSIVE", "ACTIVE", "CREDENTIALED", "AGENT", "HYBRID"],
+      escalation_level: ["L1", "L2", "L3", "L4"],
       inventory_source: ["AGENT","NETWORK_DISCOVERY","CREDENTIALED","MANAGEMENT_API","SNMP","MANUAL","DNS","DHCP","ARP",
       ],
-      network_scope_auth_status: ["PENDING","APPROVED","REVOKED","EXPIRED"],
-      sla_status: ["on_track","warning","breached","completed","paused"],
+      network_scope_auth_status: ["PENDING", "APPROVED", "REVOKED", "EXPIRED"],
+      sla_status: ["on_track", "warning", "breached", "completed", "paused"],
     },
   },
 } as const

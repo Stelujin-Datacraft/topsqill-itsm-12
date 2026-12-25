@@ -5,9 +5,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from"@/components/ui/dialog";
-import { Button } from"@/components/ui/button";
-import { AlertTriangle } from"lucide-react";
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { AlertTriangle } from "lucide-react";
 
 export interface ConditionFieldNotAvailableDialogProps {
   open: boolean;
@@ -40,7 +40,7 @@ export function ConditionFieldNotAvailableDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/40">
-            <AlertTriangle className="h-6 w-6 dark:" />
+            <AlertTriangle className="h-6 w-6" />
           </div>
           <DialogTitle className="text-center text-xl">Field Not Available</DialogTitle>
           <DialogDescription className="text-center text-base pt-1 space-y-2">
@@ -59,7 +59,7 @@ export function ConditionFieldNotAvailableDialog({
             onClick={onCreateField}
             disabled={isCreating}
           >
-            {isCreating ?"Creating…" :"Create Field"}
+            {isCreating ? "Creating…" : "Create Field"}
           </Button>
           <Button
             type="button"

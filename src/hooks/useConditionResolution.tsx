@@ -87,8 +87,8 @@ export interface ResolveWorkflowConditionsInteractiveOptions {
 
 /**
  * Resolve AI workflow conditions against form metadata.
- * - mode"auto": confirm missing field/option creates, then finish the workflow
- * - mode"interactive": Field/Value Not Available confirmation queue
+ * - mode "auto": confirm missing field/option creates, then finish the workflow
+ * - mode "interactive": Field/Value Not Available confirmation queue
  */
 export function useConditionResolution() {
   const [session, setSession] = useState<ResolutionSession | null>(null);
@@ -450,7 +450,7 @@ export function useConditionResolution() {
         /* non-fatal */
       }
 
-      toast.success(`Created field"${created.label}"`);
+      toast.success(`Created field "${created.label}"`);
       advanceQueue(
         nodes,
         session.queue.slice(1),
@@ -497,7 +497,7 @@ export function useConditionResolution() {
         /* non-fatal */
       }
 
-      toast.success(`Created value"${created.label}"`);
+      toast.success(`Created value "${created.label}"`);
       advanceQueue(
         nodes,
         session.queue.slice(1),
@@ -551,7 +551,7 @@ export function useConditionResolution() {
           open
           mode="field"
           title="Choose Existing Field"
-          description={`Select an existing form field to use instead of"${chooseMode.issue.requestedLabel}".`}
+          description={`Select an existing form field to use instead of "${chooseMode.issue.requestedLabel}".`}
           fields={chooseMode.issue.availableFields}
           onConfirm={handleChooseExistingConfirm}
           onCancel={() => setChooseMode(null)}
@@ -562,7 +562,7 @@ export function useConditionResolution() {
           open
           mode="value"
           title="Choose Existing Value"
-          description={`Select an existing option for"${chooseMode.issue.fieldLabel}" instead of"${chooseMode.issue.requestedValue}".`}
+          description={`Select an existing option for "${chooseMode.issue.fieldLabel}" instead of "${chooseMode.issue.requestedValue}".`}
           options={chooseMode.issue.availableOptions.map((o) => ({
             label: o.label || o.value,
             value: o.value,

@@ -73,7 +73,7 @@ export function PolicyContentSource({
         onOriginalFileChange?.(file);
         setUploadedFile(file);
         setUploadViewMode('edit');
-        toast.success(`Imported content from"${file.name}"`);
+        toast.success(`Imported content from "${file.name}"`);
         if (result.messages.length > 0) {
           console.warn('Mammoth warnings:', result.messages);
           toast.info('Note: Some formatting may need manual adjustment after import.', { duration: 5000 });

@@ -93,7 +93,7 @@ export function DeleteLogsDialog({ tableName, title, onDeleted }: DeleteLogsDial
         const cutoffDate = new Date(Date.now() - (selectedOption.hours * 60 * 60 * 1000));
         query = query.gte('created_at', cutoffDate.toISOString());
       } else {
-        // For"all time", delete all records using a condition that matches everything
+        // For "all time", delete all records using a condition that matches everything
         // Use 'not is null' on id which is always true for existing records
         query = query.not('id', 'is', null);
       }
@@ -176,12 +176,12 @@ export function DeleteLogsDialog({ tableName, title, onDeleted }: DeleteLogsDial
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className={cn("w-full justify-start text-left font-normal",
-                          !startDate &&"text-muted-foreground"
+                        className={cn( "w-full justify-start text-left font-normal",
+                          !startDate && "text-muted-foreground"
                         )}
                       >
                         <Calendar className="mr-2 h-4 w-4" />
-                        {startDate ? format(startDate,"MMM d, yyyy") :"Pick date"}
+                        {startDate ? format(startDate, "MMM d, yyyy") : "Pick date"}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0 z-50" align="start">
@@ -202,12 +202,12 @@ export function DeleteLogsDialog({ tableName, title, onDeleted }: DeleteLogsDial
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className={cn("w-full justify-start text-left font-normal",
-                          !endDate &&"text-muted-foreground"
+                        className={cn( "w-full justify-start text-left font-normal",
+                          !endDate && "text-muted-foreground"
                         )}
                       >
                         <Calendar className="mr-2 h-4 w-4" />
-                        {endDate ? format(endDate,"MMM d, yyyy") :"Pick date"}
+                        {endDate ? format(endDate, "MMM d, yyyy") : "Pick date"}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0 z-50" align="start">

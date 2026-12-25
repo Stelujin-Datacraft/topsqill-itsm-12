@@ -97,7 +97,7 @@ const outcomes = [
 ];
 
 const why = [
-  { icon: Link2, title: 'Vendors, contracts, assets — connected', desc: 'No more"which spreadsheet has the latest MSA?" Everything links to the vendor record.' },
+  { icon: Link2, title: 'Vendors, contracts, assets — connected', desc: 'No more "which spreadsheet has the latest MSA?" Everything links to the vendor record.' },
   { icon: Clock, title: 'Renewals never surprise you', desc: 'Scheduled reminders 90/60/30 days out — for owner and vendor — with the renewal link built in.' },
   { icon: ShieldAlert, title: 'Risk you can act on', desc: 'Quantitative scoring, heatmaps, and scheduled re-assessments turn risk from a PDF into a workflow.' },
   { icon: Database, title: 'ERP-synced, not retyped', desc: 'Nightly data feeds keep vendor master, spend, and payment status in sync — no manual reconciliation.' },
@@ -171,7 +171,7 @@ const SolutionVendor: React.FC = () => {
               <div>
                 <h2 className="text-xl md:text-2xl font-semibold mb-2">The scenario: Onboarding a new SaaS vendor</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  Procurement submits"Acme Analytics" with a draft MSA and SOC 2 report. A workflow opens Legal review, Security questionnaire, and Finance approval in parallel. Risk scoring tags Acme as Tier-2. Once approved, the vendor activates, the MSA is filed with a 90/60/30-day renewal reminder, the ERP sync brings spend in nightly, and the CFO dashboard reflects the new commitment — all without a single email thread.
+                  Procurement submits "Acme Analytics" with a draft MSA and SOC 2 report. A workflow opens Legal review, Security questionnaire, and Finance approval in parallel. Risk scoring tags Acme as Tier-2. Once approved, the vendor activates, the MSA is filed with a 90/60/30-day renewal reminder, the ERP sync brings spend in nightly, and the CFO dashboard reflects the new commitment — all without a single email thread.
                 </p>
               </div>
             </div>

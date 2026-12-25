@@ -238,7 +238,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
     }
   }, [savedAnalysis]);
 
-  // Auto AI analysis removed — use the"Run AI Analysis" button instead
+  // Auto AI analysis removed — use the "Run AI Analysis" button instead
 
   const runAIAnalysis = async (submissionId: string) => {
     if (!submissionId || !projectId || !perfProjectId) return;

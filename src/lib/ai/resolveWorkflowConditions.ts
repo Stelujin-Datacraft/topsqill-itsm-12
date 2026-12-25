@@ -81,7 +81,7 @@ function findOptionMatch(
   requested: unknown,
 ): { id?: string; value: string; label: string } | undefined {
   if (requested === undefined || requested === null || requested === '') return undefined;
-  // Prefer sanitized Closed over existing polluted"Closed, Set Priority To High"
+  // Prefer sanitized Closed over existing polluted "Closed, Set Priority To High"
   const preferred = resolvePreferredOptionValue(
     { type: 'select', options },
     requested,
@@ -284,7 +284,7 @@ export function resolveWorkflowConditions(
       let operator = coerceOperatorForFieldType(matched.type, flc.operator);
       let value = flc.value;
 
-      // Date fields: map Equals+"today" → is_today;">" → after; DD/MM/YYYY → ISO
+      // Date fields: map Equals+"today" → is_today; ">" → after; DD/MM/YYYY → ISO
       const dateNormalized = normalizeRelativeDateCondition(matched.type, operator, value);
       operator = dateNormalized.operator;
       value = dateNormalized.value;

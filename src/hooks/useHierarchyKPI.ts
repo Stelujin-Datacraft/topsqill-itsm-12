@@ -327,7 +327,7 @@ export function calcProjectManagerKPIs(projectData: any, tasks: any[]): Hierarch
     if (actualEnd && plannedEnd && dateDiffDays(actualEnd, plannedEnd) > 0) delayedTasks++;
   }
 
-  // Project_Progress (%) = (COUNT(Tasks.Task_Status ="Completed") / COUNT(Tasks.Task_ID)) * 100
+  // Project_Progress (%) = (COUNT(Tasks.Task_Status = "Completed") / COUNT(Tasks.Task_ID)) * 100
   const projectProgress = totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0;
 
   // Schedule_Variance (%) = ((EV - PV) / PV) * 100

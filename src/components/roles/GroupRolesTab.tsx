@@ -53,9 +53,9 @@ export function GroupRolesTab() {
           }));
         } catch (error) {
           toast({
-            title:"Error",
-            description:"Failed to load group members",
-            variant:"destructive",
+            title: "Error",
+            description: "Failed to load group members",
+            variant: "destructive",
           });
           return;
         }
@@ -88,9 +88,9 @@ export function GroupRolesTab() {
       });
     } catch (error) {
       toast({
-        title:"Error",
-        description:"Failed to load existing group members",
-        variant:"destructive",
+        title: "Error",
+        description: "Failed to load existing group members",
+        variant: "destructive",
       });
       setFormData({
         name: group.name,
@@ -104,12 +104,12 @@ export function GroupRolesTab() {
   };
 
   const handleDeleteGroup = async (group: Group) => {
-    if (window.confirm(`Are you sure you want to delete the group"${group.name}"? This action cannot be undone.`)) {
+    if (window.confirm(`Are you sure you want to delete the group "${group.name}"? This action cannot be undone.`)) {
       try {
         await deleteGroup(group.id);
         toast({
-          title:"Success",
-          description:"Group deleted successfully",
+          title: "Success",
+          description: "Group deleted successfully",
         });
         // Clear any cached member data for this group
         setGroupMembers(prev => {
@@ -124,9 +124,9 @@ export function GroupRolesTab() {
         });
       } catch (error) {
         toast({
-          title:"Error",
-          description:"Failed to delete group",
-          variant:"destructive",
+          title: "Error",
+          description: "Failed to delete group",
+          variant: "destructive",
         });
       }
     }
@@ -159,9 +159,9 @@ export function GroupRolesTab() {
     
     if (!formData.name.trim()) {
       toast({
-        title:"Error",
-        description:"Group name is required",
-        variant:"destructive",
+        title: "Error",
+        description: "Group name is required",
+        variant: "destructive",
       });
       return;
     }
@@ -179,14 +179,14 @@ export function GroupRolesTab() {
       if (editingGroup) {
         await updateGroup(editingGroup.id, groupData);
         toast({
-          title:"Success",
-          description:"Group updated successfully",
+          title: "Success",
+          description: "Group updated successfully",
         });
       } else {
         await createGroup(groupData);
         toast({
-          title:"Success",
-          description:"Group created successfully",
+          title: "Success",
+          description: "Group created successfully",
         });
       }
 
@@ -195,9 +195,9 @@ export function GroupRolesTab() {
       setExpandedGroups(new Set());
     } catch (error) {
       toast({
-        title:"Error",
+        title: "Error",
         description: `Failed to ${editingGroup ? 'update' : 'create'} group`,
-        variant:"destructive",
+        variant: "destructive",
       });
     }
   };

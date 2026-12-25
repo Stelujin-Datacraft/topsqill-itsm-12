@@ -465,7 +465,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
             <Brain className="h-12 w-12 text-muted-foreground mb-4" />
             <p className="font-medium text-foreground">No analysis data yet</p>
             <p className="text-sm text-muted-foreground mt-1">
-              Configure your data source, select a record above, then click"Run AI Analysis" to get insights.
+              Configure your data source, select a record above, then click "Run AI Analysis" to get insights.
             </p>
           </CardContent>
         </Card>

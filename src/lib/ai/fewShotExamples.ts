@@ -9,111 +9,111 @@
 
 export const FORM_EXAMPLES = {
   leaveRequest: {
-    name:"Leave Request Form",
-    description:"Submit leave requests for approval by your manager",
+    name: "Leave Request Form",
+    description: "Submit leave requests for approval by your manager",
     fields: [
       {
-        type:"text",
-        label:"Employee Name",
+        type: "text",
+        label: "Employee Name",
         required: true,
-        placeholder:"Enter your full name"
+        placeholder: "Enter your full name"
       },
       {
-        type:"email",
-        label:"Employee Email",
+        type: "email",
+        label: "Employee Email",
         required: true,
-        placeholder:"your.email@company.com"
+        placeholder: "your.email@company.com"
       },
       {
-        type:"select",
-        label:"Leave Type",
+        type: "select",
+        label: "Leave Type",
         required: true,
         options: [
-          { value:"annual", label:"Annual Leave" },
-          { value:"sick", label:"Sick Leave" },
-          { value:"personal", label:"Personal Leave" },
-          { value:"bereavement", label:"Bereavement Leave" },
-          { value:"unpaid", label:"Unpaid Leave" }
+          { value: "annual", label: "Annual Leave" },
+          { value: "sick", label: "Sick Leave" },
+          { value: "personal", label: "Personal Leave" },
+          { value: "bereavement", label: "Bereavement Leave" },
+          { value: "unpaid", label: "Unpaid Leave" }
         ]
       },
       {
-        type:"date",
-        label:"Start Date",
+        type: "date",
+        label: "Start Date",
         required: true
       },
       {
-        type:"date",
-        label:"End Date",
+        type: "date",
+        label: "End Date",
         required: true
       },
       {
-        type:"textarea",
-        label:"Reason for Leave",
+        type: "textarea",
+        label: "Reason for Leave",
         required: true,
-        placeholder:"Please provide details about your leave request"
+        placeholder: "Please provide details about your leave request"
       },
       {
-        type:"file",
-        label:"Supporting Documents",
+        type: "file",
+        label: "Supporting Documents",
         required: false,
-        tooltip:"Upload any supporting documents (medical certificate, etc.)"
+        tooltip: "Upload any supporting documents (medical certificate, etc.)"
       }
     ],
     suggestedLayout: 2,
-    estimatedCompletionTime:"3-5 minutes"
+    estimatedCompletionTime: "3-5 minutes"
   },
   
   itServiceRequest: {
-    name:"IT Service Request",
-    description:"Request IT support or new equipment",
+    name: "IT Service Request",
+    description: "Request IT support or new equipment",
     fields: [
       {
-        type:"text",
-        label:"Requester Name",
+        type: "text",
+        label: "Requester Name",
         required: true
       },
       {
-        type:"text",
-        label:"Department",
+        type: "text",
+        label: "Department",
         required: true
       },
       {
-        type:"select",
-        label:"Request Category",
+        type: "select",
+        label: "Request Category",
         required: true,
         options: [
-          { value:"hardware", label:"Hardware Issue" },
-          { value:"software", label:"Software Issue" },
-          { value:"network", label:"Network Problem" },
-          { value:"access", label:"Access Request" },
-          { value:"new_equipment", label:"New Equipment" }
+          { value: "hardware", label: "Hardware Issue" },
+          { value: "software", label: "Software Issue" },
+          { value: "network", label: "Network Problem" },
+          { value: "access", label: "Access Request" },
+          { value: "new_equipment", label: "New Equipment" }
         ]
       },
       {
-        type:"radio",
-        label:"Priority",
+        type: "radio",
+        label: "Priority",
         required: true,
         options: [
-          { value:"low", label:"Low - Can wait a few days" },
-          { value:"medium", label:"Medium - Need within 24 hours" },
-          { value:"high", label:"High - Blocking my work" },
-          { value:"critical", label:"Critical - System down" }
+          { value: "low", label: "Low - Can wait a few days" },
+          { value: "medium", label: "Medium - Need within 24 hours" },
+          { value: "high", label: "High - Blocking my work" },
+          { value: "critical", label: "Critical - System down" }
         ]
       },
       {
-        type:"textarea",
-        label:"Issue Description",
+        type: "textarea",
+        label: "Issue Description",
         required: true,
-        placeholder:"Describe the issue or request in detail"
+        placeholder: "Describe the issue or request in detail"
       },
       {
-        type:"file",
-        label:"Screenshot or Attachment",
+        type: "file",
+        label: "Screenshot or Attachment",
         required: false
       }
     ],
     suggestedLayout: 1,
-    estimatedCompletionTime:"2-4 minutes"
+    estimatedCompletionTime: "2-4 minutes"
   }
 };
 
@@ -121,111 +121,111 @@ export const FORM_EXAMPLES = {
 
 export const WORKFLOW_EXAMPLES = {
   approvalWorkflow: {
-    name:"Leave Approval Workflow",
-    description:"Automated leave request approval process with manager notification and status updates",
+    name: "Leave Approval Workflow",
+    description: "Automated leave request approval process with manager notification and status updates",
     nodes: [
       {
-        type:"start",
-        label:"Leave Request Submitted",
-        description:"Triggered when employee submits leave request",
+        type: "start",
+        label: "Leave Request Submitted",
+        description: "Triggered when employee submits leave request",
         config: {
-          triggerType:"form_submission",
-          triggerFormName:"Leave Request Form"
+          triggerType: "form_submission",
+          triggerFormName: "Leave Request Form"
         },
-        connections: [{ to:"Notify Manager" }]
+        connections: [{ to: "Notify Manager" }]
       },
       {
-        type:"action",
-        label:"Notify Manager",
-        description:"Send email notification to the employee's manager",
+        type: "action",
+        label: "Notify Manager",
+        description: "Send email notification to the employee's manager",
         config: {
-          actionType:"send_notification",
+          actionType: "send_notification",
           notificationConfig: {
-            type:"email",
-            subject:"New Leave Request: {{Employee Name}} - {{Leave Type}}",
-            message:"<h2>Leave Request Pending Approval</h2><p>{{Employee Name}} has submitted a leave request.</p><ul><li>Leave Type: {{Leave Type}}</li><li>Start Date: {{Start Date}}</li><li>End Date: {{End Date}}</li><li>Reason: {{Reason for Leave}}</li></ul><p>Please review and approve/reject this request.</p>",
+            type: "email",
+            subject: "New Leave Request: {{Employee Name}} - {{Leave Type}}",
+            message: "<h2>Leave Request Pending Approval</h2><p>{{Employee Name}} has submitted a leave request.</p><ul><li>Leave Type: {{Leave Type}}</li><li>Start Date: {{Start Date}}</li><li>End Date: {{End Date}}</li><li>Reason: {{Reason for Leave}}</li></ul><p>Please review and approve/reject this request.</p>",
             recipientConfig: {
-              type:"form_owner"
+              type: "form_owner"
             }
           }
         },
-        connections: [{ to:"Check Auto-Approve" }]
+        connections: [{ to: "Check Auto-Approve" }]
       },
       {
-        type:"condition",
-        label:"Check Auto-Approve",
-        description:"Auto-approve if leave is 2 days or less",
+        type: "condition",
+        label: "Check Auto-Approve",
+        description: "Auto-approve if leave is 2 days or less",
         config: {
           enhancedCondition: {
-            systemType:"field_level",
+            systemType: "field_level",
             conditions: [
               {
-                id:"cond_1",
-                systemType:"field_level",
+                id: "cond_1",
+                systemType: "field_level",
                 fieldLevelCondition: {
-                  fieldLabel:"Leave Type",
-                  operator:"==",
-                  value:"annual"
+                  fieldLabel: "Leave Type",
+                  operator: "==",
+                  value: "annual"
                 }
               }
             ]
           }
         },
         connections: [
-          { to:"Auto-Approve", condition:"true" },
-          { to:"Wait for Approval", condition:"false" }
+          { to: "Auto-Approve", condition: "true" },
+          { to: "Wait for Approval", condition: "false" }
         ]
       },
       {
-        type:"wait",
-        label:"Wait for Approval",
-        description:"Wait for manual manager approval",
+        type: "wait",
+        label: "Wait for Approval",
+        description: "Wait for manual manager approval",
         config: {
-          waitType:"duration",
+          waitType: "duration",
           durationValue: 48,
-          durationUnit:"hours"
+          durationUnit: "hours"
         },
-        connections: [{ to:"Notify Employee" }]
+        connections: [{ to: "Notify Employee" }]
       },
       {
-        type:"action",
-        label:"Auto-Approve",
-        description:"Automatically approve the leave request",
+        type: "action",
+        label: "Auto-Approve",
+        description: "Automatically approve the leave request",
         config: {
-          actionType:"approve_form"
+          actionType: "approve_form"
         },
-        connections: [{ to:"Notify Employee" }]
+        connections: [{ to: "Notify Employee" }]
       },
       {
-        type:"action",
-        label:"Notify Employee",
-        description:"Send decision notification to employee",
+        type: "action",
+        label: "Notify Employee",
+        description: "Send decision notification to employee",
         config: {
-          actionType:"send_notification",
+          actionType: "send_notification",
           notificationConfig: {
-            type:"email",
-            subject:"Leave Request Update",
-            message:"<p>Your leave request has been processed.</p>",
+            type: "email",
+            subject: "Leave Request Update",
+            message: "<p>Your leave request has been processed.</p>",
             recipientConfig: {
-              type:"submitter"
+              type: "submitter"
             }
           }
         },
-        connections: [{ to:"Complete" }]
+        connections: [{ to: "Complete" }]
       },
       {
-        type:"end",
-        label:"Complete",
-        description:"Workflow completed",
+        type: "end",
+        label: "Complete",
+        description: "Workflow completed",
         config: {
-          endStatus:"completed"
+          endStatus: "completed"
         },
         connections: []
       }
     ],
     suggestions: ["Consider adding escalation if manager doesn't respond within 48 hours","Add calendar integration to block the dates automatically"
     ],
-    estimatedDuration:"1-3 business days"
+    estimatedDuration: "1-3 business days"
   }
 };
 
@@ -233,60 +233,60 @@ export const WORKFLOW_EXAMPLES = {
 
 export const FIELD_RULE_EXAMPLES = {
   conditionalVisibility: {
-    name:"Show Supporting Documents for Sick Leave",
-    targetFieldId:"supporting_docs",
-    targetFieldLabel:"Supporting Documents",
+    name: "Show Supporting Documents for Sick Leave",
+    targetFieldId: "supporting_docs",
+    targetFieldLabel: "Supporting Documents",
     conditions: [
       {
-        fieldId:"leave_type",
-        fieldLabel:"Leave Type",
-        operator:"==",
-        value:"sick"
+        fieldId: "leave_type",
+        fieldLabel: "Leave Type",
+        operator: "==",
+        value: "sick"
       }
     ],
-    logicExpression:"1",
-    action:"show",
-    explanation:"Display the supporting documents upload field when sick leave is selected, as medical certificates may be required"
+    logicExpression: "1",
+    action: "show",
+    explanation: "Display the supporting documents upload field when sick leave is selected, as medical certificates may be required"
   },
   
   conditionalRequired: {
-    name:"Require Reason for Emergency Leave",
-    targetFieldId:"reason",
-    targetFieldLabel:"Reason for Leave",
+    name: "Require Reason for Emergency Leave",
+    targetFieldId: "reason",
+    targetFieldLabel: "Reason for Leave",
     conditions: [
       {
-        fieldId:"priority",
-        fieldLabel:"Priority",
-        operator:"==",
-        value:"critical"
+        fieldId: "priority",
+        fieldLabel: "Priority",
+        operator: "==",
+        value: "critical"
       }
     ],
-    logicExpression:"1",
-    action:"require",
-    explanation:"Make the reason field required when the request is marked as critical/emergency"
+    logicExpression: "1",
+    action: "require",
+    explanation: "Make the reason field required when the request is marked as critical/emergency"
   },
   
   complexCondition: {
-    name:"Enable Approval Bypass for Short Leaves",
-    targetFieldId:"auto_approve_checkbox",
-    targetFieldLabel:"Request Auto-Approval",
+    name: "Enable Approval Bypass for Short Leaves",
+    targetFieldId: "auto_approve_checkbox",
+    targetFieldLabel: "Request Auto-Approval",
     conditions: [
       {
-        fieldId:"leave_type",
-        fieldLabel:"Leave Type",
-        operator:"==",
-        value:"annual"
+        fieldId: "leave_type",
+        fieldLabel: "Leave Type",
+        operator: "==",
+        value: "annual"
       },
       {
-        fieldId:"duration_days",
-        fieldLabel:"Duration (Days)",
-        operator:"<=",
+        fieldId: "duration_days",
+        fieldLabel: "Duration (Days)",
+        operator: "<=",
         value: 2
       }
     ],
-    logicExpression:"1 AND 2",
-    action:"enable",
-    explanation:"Allow employees to request auto-approval for short annual leaves (2 days or less)"
+    logicExpression: "1 AND 2",
+    action: "enable",
+    explanation: "Allow employees to request auto-approval for short annual leaves (2 days or less)"
   }
 };
 
@@ -294,9 +294,9 @@ export const FIELD_RULE_EXAMPLES = {
 
 export const EMAIL_TEMPLATE_EXAMPLES = {
   leaveConfirmation: {
-    name:"Leave Request Confirmation",
-    description:"Sent to employee when leave request is submitted",
-    subject:"Leave Request Submitted - {{Leave Type}} from {{Start Date}} to {{End Date}}",
+    name: "Leave Request Confirmation",
+    description: "Sent to employee when leave request is submitted",
+    subject: "Leave Request Submitted - {{Leave Type}} from {{Start Date}} to {{End Date}}",
     htmlContent: `
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
   <div style="background-color: #4F46E5; color: white; padding: 20px; text-align: center;">
@@ -324,7 +324,7 @@ export const EMAIL_TEMPLATE_EXAMPLES = {
     <p style="margin: 0;">This is an automated message from the HR Management System.</p>
   </div>
 </div>`,
-    templateVariables: ["Employee Name","Leave Type","Start Date","End Date","Reason for Leave"]
+    templateVariables: ["Employee Name", "Leave Type", "Start Date", "End Date", "Reason for Leave"]
   }
 };
 
@@ -332,39 +332,39 @@ export const EMAIL_TEMPLATE_EXAMPLES = {
 
 export const CHART_EXAMPLES = {
   submissionsByStatus: {
-    chartType:"pie",
-    title:"Requests by Status",
-    description:"Distribution of requests across different statuses",
+    chartType: "pie",
+    title: "Requests by Status",
+    description: "Distribution of requests across different statuses",
     dimensions: ["status"],
     metrics: [],
-    aggregation:"count",
-    reasoning:"Pie chart is ideal for showing the proportion of requests in each status category",
+    aggregation: "count",
+    reasoning: "Pie chart is ideal for showing the proportion of requests in each status category",
     priority: 1
   },
   
   submissionsOverTime: {
-    chartType:"line",
-    title:"Submissions Over Time",
-    description:"Trend of submissions over the past month",
-    dimensions: ["submitted_at"],
+    chartType: "line",
+    title: "Submissions Over Time",
+    description: "Trend of submissions over the past month",
+    dimensions: [ "submitted_at"],
     metrics: [],
-    aggregation:"count",
-    sortBy:"submitted_at",
-    sortOrder:"asc" as const,
-    reasoning:"Line chart effectively shows trends and patterns over time",
+    aggregation: "count",
+    sortBy: "submitted_at",
+    sortOrder: "asc" as const,
+    reasoning: "Line chart effectively shows trends and patterns over time",
     priority: 2
   },
   
   categoryBreakdown: {
-    chartType:"bar",
-    title:"Requests by Category",
-    description:"Number of requests in each category",
+    chartType: "bar",
+    title: "Requests by Category",
+    description: "Number of requests in each category",
     dimensions: ["category"],
     metrics: [],
-    aggregation:"count",
-    sortBy:"count",
-    sortOrder:"desc" as const,
-    reasoning:"Bar chart is best for comparing quantities across categories",
+    aggregation: "count",
+    sortBy: "count",
+    sortOrder: "desc" as const,
+    reasoning: "Bar chart is best for comparing quantities across categories",
     priority: 3
   }
 };
