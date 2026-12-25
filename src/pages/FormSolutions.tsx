@@ -11,7 +11,6 @@ import { PagePanel } from '@/components/shared/PagePanel';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
-import { formOpenPath } from '@/lib/formOpenPath';
 import { copyText } from '@/lib/copyText';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
@@ -43,7 +42,6 @@ import {
 
 type ViewMode = 'grid' | 'list';
 const VIEW_STORAGE_KEY = 'solutions-view-mode';
-const PREVIEW_FORMS = 4;
 
 function initialViewMode(): ViewMode {
   const saved = typeof window !== 'undefined' ? window.localStorage.getItem(VIEW_STORAGE_KEY) : null;
@@ -177,22 +175,6 @@ const Solutions = () => {
     </Button>
   ) : null;
 
-  const formChips = (formsInSolution: { id: string; name: string }[]) => (
-    <div className="flex flex-wrap gap-1.5">
-      {formsInSolution.slice(0, PREVIEW_FORMS).map((form) => (
-        <Badge key={form.id} variant="secondary" className="max-w-[12rem] truncate font-normal">
-          <OpenLink to={formOpenPath(form.id)} className="font-normal">{form.name}</OpenLink>
-        </Badge>
-      ))}
-      {formsInSolution.length > PREVIEW_FORMS && (
-        <Badge variant="outline" className="font-normal">
-          {t('solutions.more', '+{{count}} more', { count: formsInSolution.length - PREVIEW_FORMS })}
-        </Badge>
-      )}
-    </div>
-  );
-
-  const formCount = (count: number) => t('solutions.formCount', '{{count}} form(s)', { count });
   const formatSolutionDate = (value?: string) => {
     const date = value ? new Date(value) : null;
     return date && !Number.isNaN(date.getTime()) ? format(date, 'MMM d, yyyy') : '';
@@ -200,7 +182,7 @@ const Solutions = () => {
 
   const renderGrid = () => (
     <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-      {solutionColumns.map(({ solution, forms: inSolution }) => (
+      {solutionColumns.map(({ solution }) => (
         <Card
           key={solution!.id}
           className="min-w-0 cursor-pointer overflow-hidden transition-shadow hover:shadow-md"
@@ -219,14 +201,8 @@ const Solutions = () => {
                 <Calendar className="h-3 w-3" />
                 {formatSolutionDate(solution!.created_at)}
               </span>
-              <div className="flex items-center gap-2">
-                <Badge variant={solutionStatus(solution!) === 'active' ? 'default' : 'secondary'}>{solutionStatus(solution!)}</Badge>
-                <Badge variant="secondary">{formCount(inSolution.length)}</Badge>
-              </div>
+              <Badge variant={solutionStatus(solution!) === 'Active' ? 'default' : 'secondary'}>{solutionStatus(solution!)}</Badge>
             </div>
-            {inSolution.length > 0 ? formChips(inSolution) : (
-              <p className="text-sm italic text-muted-foreground">{t('solutions.empty', 'No forms yet')}</p>
-            )}
             <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{actionsFor(solution!)}</div>
           </CardContent>
         </Card>
@@ -237,7 +213,7 @@ const Solutions = () => {
   const renderList = () => (
     <div>
       <div className="space-y-3 sm:hidden">
-        {solutionColumns.map(({ solution, forms: inSolution }) => (
+        {solutionColumns.map(({ solution }) => (
           <Card
             key={solution!.id}
             className="cursor-pointer transition-colors hover:bg-muted/30"
@@ -251,8 +227,7 @@ const Solutions = () => {
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <Badge variant={solutionStatus(solution!) === 'active' ? 'default' : 'secondary'} className="text-xs">{solutionStatus(solution!)}</Badge>
-                <Badge variant="secondary" className="text-xs">{formCount(inSolution.length)}</Badge>
+                <Badge variant={solutionStatus(solution!) === 'Active' ? 'default' : 'secondary'} className="text-xs">{solutionStatus(solution!)}</Badge>
                 {formatSolutionDate(solution!.created_at) && (
                   <span className="flex items-center gap-1">
                     <Calendar className="icon-xs" />
@@ -260,7 +235,6 @@ const Solutions = () => {
                   </span>
                 )}
               </div>
-              {inSolution.length > 0 && formChips(inSolution)}
               <div className="flex items-center gap-1 border-t pt-1" onClick={(event) => event.stopPropagation()}>
                 {actionsFor(solution!, true)}
               </div>
@@ -275,13 +249,12 @@ const Solutions = () => {
             <TableRow>
               <TableHead>Solution Name</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Forms</TableHead>
               <TableHead className="whitespace-nowrap">Created Date</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {solutionColumns.map(({ solution, forms: inSolution }) => (
+            {solutionColumns.map(({ solution }) => (
               <TableRow
                 key={solution!.id}
                 className="cursor-pointer hover:bg-muted/50"
@@ -295,15 +268,11 @@ const Solutions = () => {
                       {solution!.description && (
                         <div className="text-sm text-muted-foreground">{solution!.description}</div>
                       )}
-                      {inSolution.length > 0 && <div className="mt-2">{formChips(inSolution)}</div>}
                     </div>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={solutionStatus(solution!) === 'active' ? 'default' : 'secondary'}>{solutionStatus(solution!)}</Badge>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="secondary">{formCount(inSolution.length)}</Badge>
+                  <Badge variant={solutionStatus(solution!) === 'Active' ? 'default' : 'secondary'}>{solutionStatus(solution!)}</Badge>
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
