@@ -238,7 +238,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             onChange={(event) => setIndexQuery(event.target.value)}
             placeholder="Search index"
             aria-label="Search index"
-            className="h-8 w-full rounded-md border border-sidebar-border bg-background px-2 text-sm text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            className="h-8 w-full rounded-md border border-sidebar-border bg-background px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           />
         </div>
         {/* Project Switcher Section */}
