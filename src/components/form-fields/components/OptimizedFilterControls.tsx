@@ -127,7 +127,7 @@ export function OptimizedFilterControls({
   };
 
   return (
-    <div className="w-full space-y-3">
+    <div className={filterOpen ? "w-full space-y-2" : "w-auto space-y-2"}>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" size="sm" onClick={toggleFilters}>
           <Filter className="h-4 w-4 mr-2 text-primary" />
