@@ -13,6 +13,7 @@ interface SubmissionFormRendererProps {
   currentSubmissionId?: string;
   highlightedFieldId?: string | null;
   errors?: Record<string, string>;
+  onRequestEdit?: () => void;
 }
 
 export function SubmissionFormRenderer({
@@ -26,6 +27,7 @@ export function SubmissionFormRenderer({
   currentSubmissionId,
   highlightedFieldId,
   errors = {},
+  onRequestEdit,
 }: SubmissionFormRendererProps) {
   // Get fields for current page, maintaining their original order
   const pages = form.pages && form.pages.length > 0 
@@ -88,6 +90,7 @@ export function SubmissionFormRenderer({
                   formId={formId}
                   currentSubmissionId={currentSubmissionId}
                   showAIAutoFill={false}
+                  onRequestEdit={onRequestEdit}
                 />
               </div>
             ))}
@@ -123,6 +126,7 @@ export function SubmissionFormRenderer({
               formId={formId}
               currentSubmissionId={currentSubmissionId}
               showAIAutoFill={false}
+              onRequestEdit={onRequestEdit}
             />
           </div>
         );

@@ -935,6 +935,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
                     currentSubmissionId={submissionId}
                     highlightedFieldId={highlightedFieldId}
                     errors={errors}
+                    onRequestEdit={() => setIsEditing(true)}
                   />
                 </div>
               </div>

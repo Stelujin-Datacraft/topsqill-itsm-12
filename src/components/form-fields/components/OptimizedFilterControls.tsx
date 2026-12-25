@@ -112,7 +112,7 @@ export function OptimizedFilterControls({
           Filters {activeFilters.length > 0 && `(${activeFilters.length})`}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[28rem] max-h-[22rem] overflow-y-auto" align="end" side="top" sideOffset={8} avoidCollisions={false}>
+      <PopoverContent className="z-[90] w-[28rem] max-h-[22rem] overflow-y-auto" align="end" side="top" sideOffset={8} avoidCollisions={false}>
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>

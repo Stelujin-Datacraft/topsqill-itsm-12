@@ -142,6 +142,7 @@ interface FormFieldsRendererProps {
   formName?: string;
   formDescription?: string;
   showAIAutoFill?: boolean;
+  onRequestEdit?: () => void;
 }
 
 export function FormFieldsRenderer({
@@ -161,6 +162,7 @@ export function FormFieldsRenderer({
   formName,
   formDescription,
   showAIAutoFill = true,
+  onRequestEdit,
 }: FormFieldsRendererProps) {
   // Defensive: ensure fields is always an array
   const safeFields = Array.isArray(fields) ? fields : [];
@@ -1047,7 +1049,7 @@ case 'cross-reference':
   return (
     <div className="space-y-2">
       <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
-      <CrossReferenceField {...commonProps} formData={formData} isEditing={!!currentSubmissionId} />
+      <CrossReferenceField {...commonProps} formData={formData} isEditing={!!currentSubmissionId} onRequestEdit={onRequestEdit} />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>
       )}
@@ -1133,6 +1135,7 @@ case 'child-cross-reference':
         {...commonProps}
         currentFormId={formId}
         currentSubmissionId={currentSubmissionId}
+        onRequestEdit={onRequestEdit}
       />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>
@@ -1196,15 +1199,19 @@ case 'query-field':
       )}
       
       <div className={`grid gap-6 ${ columns === 1 ? 'grid-cols-1' : columns === 2 ? 'grid-cols-2' : 'grid-cols-3' }`}>
-        {safeFields.map((field) => (
+        {safeFields.map((field) => {
+          const fullWidthTypes = ['header', 'description', 'section-break', 'horizontal-line', 'rich-text', 'record-table', 'cross-reference', 'matrix-grid', 'child-cross-reference', 'approval', 'geo-location', 'query-field', 'workflow-trigger', 'full-width-container'];
+          const spanFull = columns > 1 && (fullWidthTypes.includes(field.type) || field.isFullWidth || field.fieldCategory === 'full-width');
+          return (
           <div 
             key={field.id} 
             id={`field-${field.id}`}
-            className={`space-y-2 transition-all duration-300 ${ highlightedFieldId === field.id ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20 dark:ring-blue-400 rounded-lg p-3 animate-pulse' : '' }`}
+            className={`space-y-2 transition-all duration-300 ${spanFull ? 'col-span-full' : ''} ${ highlightedFieldId === field.id ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20 dark:ring-blue-400 rounded-lg p-3 animate-pulse' : '' }`}
           >
             {renderField(field)}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {showButtons && (

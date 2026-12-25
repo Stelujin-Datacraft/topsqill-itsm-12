@@ -23,6 +23,7 @@ interface ChildCrossReferenceFieldProps {
   disabled?: boolean;
   currentFormId?: string;
   currentSubmissionId?: string;
+  onRequestEdit?: () => void;
 }
 export function ChildCrossReferenceField({
   field,
@@ -33,7 +34,8 @@ export function ChildCrossReferenceField({
   error,
   disabled,
   currentFormId,
-  currentSubmissionId
+  currentSubmissionId,
+  onRequestEdit,
 }: ChildCrossReferenceFieldProps) {
   const navigate = useNavigate();
   const { forms } = useForm();
@@ -43,6 +45,7 @@ export function ChildCrossReferenceField({
   const [configOpen, setConfigOpen] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'select' | 'create' | null>(null);
   
   // Use accessible forms for finding target form
   const formsToUse = accessibleForms.length > 0 ? accessibleForms : forms;
@@ -163,7 +166,7 @@ export function ChildCrossReferenceField({
 
   // Show the optimized data table with auto-generated configuration
   return <div className="w-full space-y-2">
-      <OptimizedFormDataTable config={tableConfig} fieldType="child-cross-reference" value={value} onChange={handleSelectionChange} autoSelectedRecords={autoSelectedRecords} isAutoSelectionLoading={autoSelectionLoading} key={refreshTrigger} canCreateRecord={canCreateRecord} onCreateRecord={handleCreateRecord} createRecordLabel="Create & Link" createRecordDisabled={disabled} disabled={disabled} />
+      <OptimizedFormDataTable config={tableConfig} fieldType="child-cross-reference" value={value} onChange={handleSelectionChange} autoSelectedRecords={autoSelectedRecords} isAutoSelectionLoading={autoSelectionLoading} key={refreshTrigger} canCreateRecord={canCreateRecord} onCreateRecord={handleCreateRecord} createRecordLabel="Create & Link" createRecordDisabled={disabled} disabled={disabled} onRequestEdit={onRequestEdit ? (action) => { setPendingAction(action); onRequestEdit(); } : undefined} pendingAction={pendingAction} onPendingActionHandled={() => setPendingAction(null)} />
       
       {error && <p className="text-sm text-red-500">{error}</p>}
 

@@ -73,6 +73,10 @@ interface OptimizedFormDataTableProps {
   isEditing?: boolean;
   // Whether the entire field is in read-only mode
   disabled?: boolean;
+  // Saved-record view: show Select Records / Create & Link, then start editing
+  onRequestEdit?: (action: 'select' | 'create') => void;
+  pendingAction?: 'select' | 'create' | null;
+  onPendingActionHandled?: () => void;
 }
 interface SelectedRecord {
   id: string;
@@ -93,8 +97,12 @@ export function OptimizedFormDataTable({
   createRecordDisabled = false,
   currentFormData = {},
   isEditing = false,
-  disabled = false
+  disabled = false,
+  onRequestEdit,
+  pendingAction = null,
+  onPendingActionHandled,
 }: OptimizedFormDataTableProps) {
+  const actionsAvailable = !disabled || Boolean(onRequestEdit);
   const { getUserDisplayName, getGroupDisplayName } = useUsersAndGroups();
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -459,6 +467,17 @@ export function OptimizedFormDataTable({
     setModalSelectedRecordIds(new Set(currentSelectedIds));
     setIsSelectionModalOpen(true);
   };
+
+  useEffect(() => {
+    if (disabled || !pendingAction) return;
+    if (pendingAction === 'select') {
+      handleModalOpen();
+    } else if (pendingAction === 'create') {
+      onCreateRecord?.();
+    }
+    onPendingActionHandled?.();
+  }, [disabled, pendingAction]);
+
   const totalPages = Math.ceil(totalRecords / pageSize);
   const getFieldLabel = (fieldId: string) => {
     const field = formFields.find(f => f.id === fieldId);
@@ -793,34 +812,40 @@ export function OptimizedFormDataTable({
     {fieldExpanded && <div className="fixed inset-0 z-[60] bg-slate-900/40" onClick={() => setFieldExpanded(false)} />}
     <Card className={fieldExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-teal-200 shadow-2xl" : isCrossReference ? "w-full overflow-x-auto border-teal-200 shadow-sm" : "w-full"}>
       <CardHeader className={isCrossReference ? "bg-gradient-to-r from-teal-50 via-white to-cyan-50 pb-4" : "pb-4"}>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') ? <LinkIcon className="h-5 w-5 text-teal-600" /> : <Database className="h-5 w-5 text-module-query" />}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <div className="flex shrink-0 items-center gap-2">
+            {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') ? <LinkIcon className="h-5 w-5 shrink-0 text-teal-600" /> : <Database className="h-5 w-5 text-module-query" />}
             <div className="flex flex-col">
-              <CardTitle className={isCrossReference ? "text-lg text-teal-950" : "text-lg"}>
+              <CardTitle className={isCrossReference ? "whitespace-nowrap text-lg text-teal-950" : "text-lg"}>
                 {targetForm?.name || config.targetFormName || 'Form Submissions'}
                 {config.isParentReference && <Badge variant="secondary" className="ml-2">Parent</Badge>}
               </CardTitle>
-              {targetForm?.reference_id && <FormReferenceTag referenceId={targetForm.reference_id} className="mt-1" />}
+              {targetForm?.reference_id && <FormReferenceTag referenceId={targetForm.reference_id} className="mt-1 w-fit shrink-0 whitespace-nowrap" />}
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             <Badge variant="outline">
               {isCrossReference ? selectedRecords.length : totalRecords} record{(isCrossReference ? selectedRecords.length : totalRecords) !== 1 ? 's' : ''}
             </Badge>
-            {canCreateRecord && onCreateRecord && !disabled && (
+            {canCreateRecord && onCreateRecord && actionsAvailable && (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={onCreateRecord}
-                disabled={createRecordDisabled}
+                onClick={() => {
+                  if (disabled) {
+                    onRequestEdit?.('create');
+                    return;
+                  }
+                  onCreateRecord();
+                }}
+                disabled={!disabled && createRecordDisabled}
               >
                 <Plus className="h-4 w-4 mr-2 text-module-forms" />
                 {createRecordLabel}
               </Button>
             )}
-            {isCrossReference && !disabled && <Dialog open={isSelectionModalOpen} onOpenChange={(open) => {
+            {isCrossReference && actionsAvailable && <Dialog open={isSelectionModalOpen} onOpenChange={(open) => {
                   setIsSelectionModalOpen(open);
                   if (open) handleModalOpen();
                   if (!open) {
@@ -829,7 +854,19 @@ export function OptimizedFormDataTable({
                   }
                 }}>
                 <DialogTrigger asChild>
-                  <Button variant="default" size="sm" className="bg-teal-600 text-white hover:bg-teal-700" onClick={handleModalOpen}>
+                  <Button
+                    variant="default"
+                    size="sm"
+                    className="bg-teal-600 text-white hover:bg-teal-700"
+                    onClick={(event) => {
+                      if (disabled) {
+                        event.preventDefault();
+                        onRequestEdit?.('select');
+                        return;
+                      }
+                      handleModalOpen();
+                    }}
+                  >
                     <Plus className="h-4 w-4 mr-2" />
                     Select Records
                   </Button>
@@ -1019,9 +1056,20 @@ export function OptimizedFormDataTable({
             </div>
           </div>}
 
-        {isCrossReference && !disabled && (
+        {isCrossReference && actionsAvailable && (
           <div className="mb-3 flex items-center justify-between gap-3">
-            <Button type="button" size="sm" className="bg-cyan-600 text-white hover:bg-cyan-700" onClick={openSelectionDialog}>
+            <Button
+              type="button"
+              size="sm"
+              className="bg-cyan-600 text-white hover:bg-cyan-700"
+              onClick={() => {
+                if (disabled) {
+                  onRequestEdit?.('select');
+                  return;
+                }
+                openSelectionDialog();
+              }}
+            >
               <Plus className="mr-2 h-4 w-4" />
               Select Records
             </Button>
