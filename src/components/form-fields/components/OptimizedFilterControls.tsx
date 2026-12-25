@@ -107,8 +107,8 @@ export function OptimizedFilterControls({
   return (
     <Popover open={filterOpen} onOpenChange={setFilterOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="border-teal-200 bg-white">
-          <Filter className="h-4 w-4 mr-2 text-teal-700" />
+        <Button variant="outline" size="sm">
+          <Filter className="h-4 w-4 mr-2 text-primary" />
           Filters {activeFilters.length > 0 && `(${activeFilters.length})`}
         </Button>
       </PopoverTrigger>
@@ -132,9 +132,9 @@ export function OptimizedFilterControls({
               {activeFilters.map((filter, index) => {
                 const field = availableFields.find(f => f.id === filter.field);
                 return (
-                  <div key={filter.id} className="space-y-2 rounded-lg border border-teal-100 bg-teal-50/40 p-3">
+                  <div key={filter.id} className="space-y-2 rounded-lg border border-primary/15 bg-primary/5 p-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono text-teal-800">Condition {index + 1}</span>
+                      <span className="text-xs font-mono text-primary">Condition {index + 1}</span>
                       {index > 0 && !filterLogic.trim() && (
                         <Select
                           value={filter.logic || 'AND'}
