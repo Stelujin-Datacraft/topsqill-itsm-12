@@ -32,6 +32,7 @@ const crFieldsCache: Record<string, Array<{ id: string; label: string; targetFor
 const formNameCache: Record<string, string> = {};
 const formFieldLabelsCache: Record<string, Record<string, string>> = {};
 const formPrefixCache: Record<string, string> = {};
+const formSubmissionsCache: Record<string, Array<{ id: string; submission_ref_id: string | null; form_id: string; submission_data: unknown }>> = {};
 
 /* ===================== HELPERS ===================== */
 
@@ -94,6 +95,53 @@ function parseSubmissionData(data: any): Record<string, any> {
   return data as Record<string, any>;
 }
 
+function linkedRefIds(value: unknown): string[] {
+  const ids: string[] = [];
+  const push = (item: unknown) => {
+    if (item == null || item === '') return;
+    if (typeof item === 'string' || typeof item === 'number') {
+      const ref = String(item).trim();
+      if (ref) ids.push(ref);
+      return;
+    }
+    if (typeof item === 'object') {
+      const record = item as { submission_ref_id?: unknown; id?: unknown };
+      const ref = record.submission_ref_id || record.id;
+      if (typeof ref === 'string' || typeof ref === 'number') {
+        const normalized = String(ref).trim();
+        if (normalized) ids.push(normalized);
+      }
+    }
+  };
+
+  if (Array.isArray(value)) value.forEach(push);
+  else if (typeof value === 'string') value.split(',').forEach((part) => push(part.trim()));
+  else push(value);
+  return ids;
+}
+
+async function loadFormSubmissions(formId: string) {
+  if (formSubmissionsCache[formId]) return formSubmissionsCache[formId];
+
+  const pageSize = 500;
+  const rows: Array<{ id: string; submission_ref_id: string | null; form_id: string; submission_data: unknown }> = [];
+  for (let from = 0; from < 10000; from += pageSize) {
+    const { data, error } = await supabase
+      .from('form_submissions')
+      .select('id, submission_ref_id, form_id, submission_data')
+      .eq('form_id', formId)
+      .order('submitted_at', { ascending: false })
+      .range(from, from + pageSize - 1);
+    if (error) throw new Error(error.message || 'Could not load linked records');
+    const batch = data || [];
+    rows.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+
+  formSubmissionsCache[formId] = rows;
+  return rows;
+}
+
 /* ===================== BUILD TREE (DOWNSTREAM) ===================== */
 async function buildDownstreamTree(
   submission: any, formId: string, formName: string,
@@ -121,19 +169,14 @@ async function buildDownstreamTree(
   for (const crField of crFields) {
     const value = node.submissionData?.[crField.id];
     if (!value) continue;
-    let refIds: string[] = [];
-    if (Array.isArray(value)) {
-      refIds = value.map((item: any) => item?.submission_ref_id || (typeof item === 'string' ? item : null)).filter(Boolean);
-    } else if (typeof value === 'string') {
-      refIds = value.split(',').map((s: string) => s.trim()).filter(Boolean);
-    }
+    const refIds = linkedRefIds(value);
     if (refIds.length) linkQueries.push({ crField, refIds });
   }
 
   // Execute all link queries in parallel
   const linkResults = await Promise.all(
     linkQueries.map(async ({ crField, refIds }) => {
-      const [{ data: linkedSubs }, targetName] = await Promise.all([
+      const [byRef, targetName] = await Promise.all([
         supabase
           .from('form_submissions')
           .select('id, submission_ref_id, form_id, submission_data')
@@ -141,7 +184,23 @@ async function buildDownstreamTree(
           .in('submission_ref_id', refIds),
         getFormName(crField.targetFormId),
       ]);
-      return { linkedSubs: linkedSubs || [], targetName, targetFormId: crField.targetFormId };
+      if (byRef.error) throw new Error(byRef.error.message || 'Could not load linked records');
+
+      const linkedSubs = [...(byRef.data || [])];
+      const found = new Set(linkedSubs.flatMap((row) => [row.id, row.submission_ref_id].filter(Boolean)));
+      const missingIds = refIds.filter((ref) => !found.has(ref) && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ref));
+      if (missingIds.length) {
+        const byId = await supabase
+          .from('form_submissions')
+          .select('id, submission_ref_id, form_id, submission_data')
+          .eq('form_id', crField.targetFormId)
+          .in('id', missingIds);
+        if (byId.error) throw new Error(byId.error.message || 'Could not load linked records');
+        for (const row of byId.data || []) {
+          if (!linkedSubs.some((existing) => existing.id === row.id)) linkedSubs.push(row);
+        }
+      }
+      return { linkedSubs, targetName, targetFormId: crField.targetFormId };
     })
   );
 
@@ -184,7 +243,8 @@ async function getAllCrossRefFields(): Promise<Array<{ id: string; form_id: stri
 async function findUpstreamParents(
   submissionRefId: string, formId: string, formName: string,
   depth: number, maxDepth: number, visited: Set<string>,
-  selectedSubmissionId: string
+  selectedSubmissionId: string,
+  submissionId?: string,
 ): Promise<TreeNode[]> {
   if (depth >= maxDepth) return [];
 
@@ -203,28 +263,10 @@ async function findUpstreamParents(
     fieldsByForm.set(pf.form_id, existing);
   }
 
-  // Fetch all parent form submissions in parallel, using textSearch to filter
+  // The database client has no textSearch helper. Load each parent form and match links in memory.
   const formEntries = Array.from(fieldsByForm.entries());
   const results = await Promise.all(
-    formEntries.map(([fId]) =>
-      supabase
-        .from('form_submissions')
-        .select('id, submission_ref_id, form_id, submission_data')
-        .eq('form_id', fId)
-        .textSearch('submission_data', submissionRefId, { type: 'plain' })
-        .limit(50)
-        .then(res => ({ formId: fId, data: res.data }))
-        // Fallback: if textSearch returns nothing, try a broader but still limited query
-        .then(async (res) => {
-          if (res.data && res.data.length > 0) return res;
-          const fallback = await supabase
-            .from('form_submissions')
-            .select('id, submission_ref_id, form_id, submission_data')
-            .eq('form_id', res.formId)
-            .limit(100);
-          return { formId: res.formId, data: fallback.data };
-        })
-    )
+    formEntries.map(async ([fId]) => ({ formId: fId, data: await loadFormSubmissions(fId) }))
   );
 
   for (const { formId: fId, data: parentSubs } of results) {
@@ -239,14 +281,8 @@ async function findUpstreamParents(
         const val = sd[pf.id];
         if (!val) continue;
 
-        let refs: string[] = [];
-        if (Array.isArray(val)) {
-          refs = val.map((v: any) => v?.submission_ref_id || (typeof v === 'string' ? v : null)).filter(Boolean);
-        } else if (typeof val === 'string') {
-          refs = val.split(',').map((s: string) => s.trim()).filter(Boolean);
-        }
-
-        if (refs.includes(submissionRefId)) {
+        const refs = linkedRefIds(val);
+        if (refs.includes(submissionRefId) || (submissionId && refs.includes(submissionId))) {
           matched = true;
           break;
         }
@@ -262,9 +298,10 @@ async function findUpstreamParents(
 
       // Recursively find grandparents (limit depth)
       const grandparents = await findUpstreamParents(
-        ps.submission_ref_id || ps.id.slice(0, 8),
+        ps.submission_ref_id || ps.id,
         fId, parentFormName,
-        depth + 1, maxDepth, visited, selectedSubmissionId
+        depth + 1, maxDepth, visited, selectedSubmissionId,
+        ps.id,
       );
 
       const node: TreeNode = {
@@ -412,47 +449,62 @@ export default function RelationshipMap() {
   const [treeRoot, setTreeRoot] = useState<TreeNode | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingSubmissions, setLoadingSubmissions] = useState(false);
+  const [buildError, setBuildError] = useState<string | null>(null);
 
   const projectForms = forms.filter(f => f.projectId === currentProject?.id);
 
   // Load submissions when form selected
   useEffect(() => {
     if (!selectedFormId) { setSubmissions([]); setSelectedSubmissionRefId(''); return; }
+    let cancelled = false;
     const load = async () => {
       setLoadingSubmissions(true);
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('form_submissions')
         .select('id, submission_ref_id')
         .eq('form_id', selectedFormId)
         .order('submitted_at', { ascending: false })
         .limit(500);
-      setSubmissions(data || []);
+      if (cancelled) return;
+      if (error) {
+        setSubmissions([]);
+        setBuildError(error.message || 'Could not load records');
+      } else {
+        setSubmissions(data || []);
+      }
       setLoadingSubmissions(false);
     };
     load();
+    return () => { cancelled = true; };
   }, [selectedFormId]);
 
   // Build tree when submission selected
   useEffect(() => {
-    if (!selectedSubmissionRefId || !selectedFormId) { setTreeRoot(null); return; }
+    if (!selectedSubmissionRefId || !selectedFormId) { setTreeRoot(null); setBuildError(null); return; }
     let cancelled = false;
 
     const build = async () => {
       setLoading(true);
+      setBuildError(null);
+      setTreeRoot(null);
       // Clear caches for fresh data
       Object.keys(crFieldsCache).forEach(k => delete crFieldsCache[k]);
       Object.keys(formFieldLabelsCache).forEach(k => delete formFieldLabelsCache[k]);
+      Object.keys(formSubmissionsCache).forEach(k => delete formSubmissionsCache[k]);
+      upstreamCrFieldsCache = null;
 
-      const selectedSub = submissions.find(s => s.submission_ref_id === selectedSubmissionRefId);
-      if (!selectedSub) { setLoading(false); return; }
+      try {
+      const selectedSub = submissions.find(s => (s.submission_ref_id || s.id) === selectedSubmissionRefId);
+      if (!selectedSub) return;
 
-      const { data: fullSub } = await supabase
+      const { data: fullSub, error: fullSubError } = await supabase
         .from('form_submissions')
         .select('id, submission_ref_id, form_id, submission_data')
         .eq('id', selectedSub.id)
         .single();
 
-      if (!fullSub || cancelled) { setLoading(false); return; }
+      if (fullSubError) throw new Error(fullSubError.message || 'Could not load the selected record');
+      if (!fullSub || cancelled) return;
 
       const formName = await getFormName(selectedFormId);
       const visited = new Set<string>();
@@ -462,17 +514,18 @@ export default function RelationshipMap() {
         fullSub, selectedFormId, formName, 0, 3, visited, fullSub.id
       );
 
-      if (cancelled) { setLoading(false); return; }
+      if (cancelled) return;
 
       // Find upstream parents (limit depth to 2)
       const upstreamVisited = new Set<string>([fullSub.id]);
       const upstreamParents = await findUpstreamParents(
-        fullSub.submission_ref_id || fullSub.id.slice(0, 8),
+        fullSub.submission_ref_id || fullSub.id,
         selectedFormId, formName,
-        0, 2, upstreamVisited, fullSub.id
+        0, 2, upstreamVisited, fullSub.id,
+        fullSub.id,
       );
 
-      if (cancelled) { setLoading(false); return; }
+      if (cancelled) return;
 
       if (upstreamParents.length > 0) {
         const setDeepestChild = (node: TreeNode): void => {
@@ -504,13 +557,19 @@ export default function RelationshipMap() {
       } else {
         setTreeRoot(downstreamNode);
       }
-
-      setLoading(false);
+      } catch (error) {
+        if (!cancelled) {
+          setTreeRoot(null);
+          setBuildError(error instanceof Error ? error.message : 'Could not build the relationship map');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     };
 
     build();
     return () => { cancelled = true; };
-  }, [selectedSubmissionRefId, selectedFormId]);
+  }, [selectedSubmissionRefId, selectedFormId, submissions]);
 
   const handleNavigate = useCallback((id: string) => navigate(`/submission/${id}`), [navigate]);
 
@@ -553,7 +612,7 @@ export default function RelationshipMap() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="space-y-1 w-full sm:min-w-[250px] sm:w-auto">
             <Label className="text-sm font-medium">Select Form</Label>
-            <Select value={selectedFormId} onValueChange={(v) => { setSelectedFormId(v); setSelectedSubmissionRefId(''); setTreeRoot(null); }}>
+            <Select value={selectedFormId} onValueChange={(v) => { setSelectedFormId(v); setSelectedSubmissionRefId(''); setTreeRoot(null); setBuildError(null); }}>
               <SelectTrigger><SelectValue placeholder="Choose a form" /></SelectTrigger>
               <SelectContent>
                 {projectForms.map(f => (
@@ -585,6 +644,12 @@ export default function RelationshipMap() {
           <div className="flex items-center gap-3 justify-center py-12">
             <Loader2 className="animate-spin h-5 w-5 text-module-relationship" />
             <span className="text-muted-foreground">Building relationship map...</span>
+          </div>
+        ) : buildError ? (
+          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+            <GitBranch className="h-12 w-12 mb-4 opacity-30" />
+            <p className="text-lg font-medium">Could not build the relationship map</p>
+            <p className="text-sm">{buildError}</p>
           </div>
         ) : treeRoot ? (
           <div ref={treeContainerRef} className="inline-block min-w-full p-4">
