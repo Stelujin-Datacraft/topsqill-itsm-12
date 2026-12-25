@@ -22,7 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useReports } from '@/hooks/useReports';
-import { recordMenuAccessFromConfig, withFormRecordsConfig } from '@/lib/formDefaultReport';
+import { recordMenuAccessFromConfig, withFormRecordsConfig, type RecordMenuView } from '@/lib/formDefaultReport';
 import { toast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -32,6 +32,7 @@ interface ReportSaveDialogProps {
   tableConfig: any;
   formId: string;
   formName: string;
+  recordMenuView?: RecordMenuView;
   onSaved?: (report: { id: string; name: string }) => void | Promise<void>;
 }
 
@@ -41,6 +42,7 @@ export function ReportSaveDialog({
   tableConfig,
   formId,
   formName,
+  recordMenuView,
   onSaved,
 }: ReportSaveDialogProps) {
   const [reportName, setReportName] = useState(`${formName} Data Table`);
@@ -67,6 +69,10 @@ export function ReportSaveDialog({
           title: reportName,
           description: reportDescription,
           recordMenuAccess: existingAccess,
+          recordMenuView: {
+            reportIds: recordMenuView?.reportIds || [],
+            chartLayouts: recordMenuView?.chartLayouts || {},
+          },
         },
         formId,
         false,

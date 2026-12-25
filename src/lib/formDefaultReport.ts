@@ -97,6 +97,44 @@ export function isRecordsPageTableConfig(config: unknown, formId: string): boole
 }
 
 /** Record Menu saves stay off dashboards. Do not treat them as orphan reports. */
+export type RecordMenuChartLayout = { x: number; y: number; w: number; h: number };
+
+export type RecordMenuView = {
+  reportIds: string[];
+  chartLayouts: Record<string, RecordMenuChartLayout>;
+};
+
+function asLayout(value: unknown): RecordMenuChartLayout | null {
+  if (!value || typeof value !== 'object') return null;
+  const layout = value as Record<string, unknown>;
+  const x = Number(layout.x);
+  const y = Number(layout.y);
+  const w = Number(layout.w);
+  const h = Number(layout.h);
+  if (![x, y, w, h].every((item) => Number.isFinite(item))) return null;
+  return { x, y, w, h };
+}
+
+/** Report cards and layouts saved with a Record Menu. Null when this menu was saved before views were stored. */
+export function recordMenuViewFromConfig(config: unknown): RecordMenuView | null {
+  const parsed = typeof config === 'string' ? safeParseJson(config) : config;
+  if (!parsed || typeof parsed !== 'object') return null;
+  const view = (parsed as Record<string, unknown>).recordMenuView;
+  if (!view || typeof view !== 'object') return null;
+  const record = view as Record<string, unknown>;
+  const chartLayouts: Record<string, RecordMenuChartLayout> = {};
+  if (record.chartLayouts && typeof record.chartLayouts === 'object') {
+    for (const [id, layout] of Object.entries(record.chartLayouts as Record<string, unknown>)) {
+      const parsedLayout = asLayout(layout);
+      if (parsedLayout) chartLayouts[id] = parsedLayout;
+    }
+  }
+  return {
+    reportIds: asIdList(record.reportIds),
+    chartLayouts,
+  };
+}
+
 export function isRecordMenuComponentConfig(config: unknown): boolean {
   const parsed = typeof config === 'string' ? safeParseJson(config) : config;
   if (!parsed || typeof parsed !== 'object') return false;

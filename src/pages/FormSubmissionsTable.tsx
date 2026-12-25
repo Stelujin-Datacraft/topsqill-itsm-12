@@ -18,6 +18,7 @@ import { ReportSaveDialog } from '@/components/ReportSaveDialog';
 import { FormReportsPicker } from '@/components/submissions/FormReportsPicker';
 import { FormSavedReportsMenu } from '@/components/submissions/FormSavedReportsMenu';
 import { deleteRecordMenuReport, syncRecordMenuDefaultFlags } from '@/lib/recordMenuDefault';
+import { recordMenuReportIds, recordMenuViewFromConfig } from '@/lib/formDefaultReport';
 import { parseShareSettings } from '@/lib/formShareSettings';
 import { readRecordMenuUserDefault, writeRecordMenuUserDefault } from '@/lib/recordMenuUserDefault';
 import { useQueryClient } from '@tanstack/react-query';
@@ -44,6 +45,7 @@ export default function FormSubmissionsTable() {
   const [makingDefaultId, setMakingDefaultId] = useState<string | null>(null);
   const [activeRecordMenuId, setActiveRecordMenuId] = useState<string | null>(null);
   const [userDefaultReportId, setUserDefaultReportId] = useState<string | null>(null);
+  const [liveColumns, setLiveColumns] = useState<string[]>([]);
   const queryClient = useQueryClient();
 
   const { userProfile } = useAuth();
@@ -68,21 +70,22 @@ export default function FormSubmissionsTable() {
   }, [detachRecordMenuReports]);
 
   const savedReportIds = selectedForm?.shareSettings?.submissionsViewReportIds || [];
-
-  useEffect(() => {
-    setSelectedReportIds(selectedForm?.shareSettings?.submissionsViewReportIds || []);
-    const savedLayouts = selectedForm?.shareSettings?.submissionsChartLayouts || {};
-    let localLayouts: InsightLayoutMap = {};
-    if (selectedFormId) {
-      try {
-        const raw = localStorage.getItem(`form-submissions-chart-layouts:${selectedFormId}`);
-        if (raw) localLayouts = JSON.parse(raw) as InsightLayoutMap;
-      } catch {
-        localLayouts = {};
-      }
-    }
-    setChartLayouts({ ...localLayouts, ...savedLayouts });
-  }, [selectedFormId, selectedForm?.shareSettings?.submissionsViewReportIds, selectedForm?.shareSettings?.submissionsChartLayouts]);
+  const menuReportIds = useMemo(
+    () => new Set(recordMenuReportIds(
+      Object.entries(componentsByReport).flatMap(([reportId, components]) =>
+        components.map((component) => ({ report_id: reportId, config: component.config })),
+      ),
+    )),
+    [componentsByReport],
+  );
+  const chartReports = useMemo(
+    () => reports.filter((report) => !menuReportIds.has(report.id)),
+    [reports, menuReportIds],
+  );
+  const chartLinkedReports = useMemo(
+    () => linkedReports.filter((report) => !menuReportIds.has(report.id)),
+    [linkedReports, menuReportIds],
+  );
 
   useEffect(() => {
     if (selectedFormId || accessibleForms.length === 0) return;
@@ -109,13 +112,13 @@ export default function FormSubmissionsTable() {
 
   const extraChartCount = useMemo(
     () => getWorkspaceCharts({
-      reports,
-      linkedReports,
-      selectedIds: selectedReportIds,
+      reports: chartReports,
+      linkedReports: chartLinkedReports,
+      selectedIds: selectedReportIds.filter((id) => !menuReportIds.has(id)),
       defaultReportId: defaultReport?.id,
       componentsByReport,
     }).cards.length,
-    [reports, linkedReports, selectedReportIds, defaultReport?.id, componentsByReport],
+    [chartReports, chartLinkedReports, selectedReportIds, menuReportIds, defaultReport?.id, componentsByReport],
   );
 
   const insightCardCount = Math.min(extraChartCount, INSIGHT_MAX_CARDS);
@@ -158,18 +161,70 @@ export default function FormSubmissionsTable() {
     return (table?.config || null) as { selectedColumns?: string[] } | null;
   }, [appliedRecordMenuId, componentsByReport]);
 
+  const appliedRecordMenuView = useMemo(() => {
+    if (!appliedRecordMenuId) return null;
+    const table = (componentsByReport[appliedRecordMenuId] || []).find(
+      (component) => component.type === 'table' || component.type === 'dynamic-table',
+    );
+    return recordMenuViewFromConfig(table?.config);
+  }, [appliedRecordMenuId, componentsByReport]);
+
+  const recordMenuReportsDirty = useMemo(() => {
+    if (!appliedRecordMenuView) return reportsDirty;
+    const currentIds = [...selectedReportIds].sort().join(',');
+    const savedIds = [...appliedRecordMenuView.reportIds].sort().join(',');
+    return currentIds !== savedIds || JSON.stringify(chartLayouts) !== JSON.stringify(appliedRecordMenuView.chartLayouts);
+  }, [appliedRecordMenuView, reportsDirty, selectedReportIds, chartLayouts]);
+
+  useEffect(() => {
+    setLiveColumns([]);
+  }, [selectedFormId, appliedRecordMenuId]);
+
+  useEffect(() => {
+    if (appliedRecordMenuView) {
+      setSelectedReportIds(appliedRecordMenuView.reportIds.filter((id) => !menuReportIds.has(id)));
+      setChartLayouts(appliedRecordMenuView.chartLayouts);
+      return;
+    }
+    setSelectedReportIds(selectedForm?.shareSettings?.submissionsViewReportIds || []);
+    const savedLayouts = selectedForm?.shareSettings?.submissionsChartLayouts || {};
+    let localLayouts: InsightLayoutMap = {};
+    if (selectedFormId) {
+      try {
+        const raw = localStorage.getItem(`form-submissions-chart-layouts:${selectedFormId}`);
+        if (raw) localLayouts = JSON.parse(raw) as InsightLayoutMap;
+      } catch {
+        localLayouts = {};
+      }
+    }
+    setChartLayouts({ ...localLayouts, ...savedLayouts });
+  }, [
+    appliedRecordMenuView,
+    menuReportIds,
+    selectedFormId,
+    selectedForm?.shareSettings?.submissionsViewReportIds,
+    selectedForm?.shareSettings?.submissionsChartLayouts,
+  ]);
+
   const tableConfig = {
     title: selectedForm ? `${selectedForm.name} Submissions` : 'Form Submissions',
     formId: selectedFormId,
     selectedColumns:
-      savedTableConfig?.selectedColumns && savedTableConfig.selectedColumns.length > 0
-        ? savedTableConfig.selectedColumns
-        : selectedForm?.fields.map(f => f.id) || [],
+      liveColumns.length > 0
+        ? liveColumns
+        : savedTableConfig?.selectedColumns && savedTableConfig.selectedColumns.length > 0
+          ? savedTableConfig.selectedColumns
+          : selectedForm?.fields.map(f => f.id) || [],
     showMetadata: true,
     enableFiltering: true,
     enableSorting: true,
     enableSearch: true,
     highlightSubmissionRef: submissionRef,
+  };
+
+  const recordMenuView = {
+    reportIds: selectedReportIds.filter((id) => !menuReportIds.has(id)),
+    chartLayouts,
   };
 
   const handleBack = () => {
@@ -279,8 +334,9 @@ export default function FormSubmissionsTable() {
     }
   };
 
-  const handleReportSaved = async () => {
+  const handleReportSaved = async (report: { id: string; name: string }) => {
     await queryClient.invalidateQueries({ queryKey: ['form-workspace-reports'] });
+    setActiveRecordMenuId(report.id);
   };
 
   if (!canViewSubmissions && selectedFormId) {
@@ -323,10 +379,9 @@ export default function FormSubmissionsTable() {
       </Select>
       {canSelectReports ? (
         <FormReportsPicker
-          reports={reports}
-          selectedIds={selectedReportIds}
+          reports={chartReports}
+          selectedIds={selectedReportIds.filter((id) => !menuReportIds.has(id))}
           onChange={handleReportsChange}
-          defaultReportId={defaultReport?.id}
           cardCount={insightCardCount}
           maxCards={INSIGHT_MAX_CARDS}
         />
@@ -361,10 +416,10 @@ export default function FormSubmissionsTable() {
           </Button>
           {canSelectReports && (
             <Button
-              variant={reportsDirty ? 'default' : 'outline'}
+              variant={recordMenuReportsDirty ? 'default' : 'outline'}
               size="sm"
               onClick={handleSaveReports}
-              disabled={!reportsDirty || savingReports}
+              disabled={!recordMenuReportsDirty || savingReports}
             >
               <Save className="icon-md mr-1" />
               {savingReports ? 'Saving…' : 'Save'}
@@ -393,9 +448,9 @@ export default function FormSubmissionsTable() {
               <div className="shrink-0 max-h-[42%] min-h-0 overflow-y-auto px-0.5">
                 <FormWorkspaceCharts
                   embed
-                  reports={reports}
-                  linkedReports={linkedReports}
-                  selectedIds={selectedReportIds}
+                  reports={chartReports}
+                  linkedReports={chartLinkedReports}
+                  selectedIds={selectedReportIds.filter((id) => !menuReportIds.has(id))}
                   defaultReportId={defaultReport?.id}
                   componentsByReport={componentsByReport}
                   formName={selectedForm?.name}
@@ -413,6 +468,7 @@ export default function FormSubmissionsTable() {
                 compactChrome
                 fillHeight
                 hideCreateButton
+                onColumnsChange={setLiveColumns}
               />
             </div>
           </div>
@@ -435,6 +491,7 @@ export default function FormSubmissionsTable() {
         tableConfig={tableConfig}
         formId={selectedFormId}
         formName={selectedForm?.name || ''}
+        recordMenuView={recordMenuView}
         onSaved={handleReportSaved}
       />
     </DashboardLayout>

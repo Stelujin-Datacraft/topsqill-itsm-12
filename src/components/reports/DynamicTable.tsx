@@ -81,6 +81,7 @@ interface DynamicTableProps {
   fillHeight?: boolean;
   toolbarStart?: React.ReactNode;
   hideCreateButton?: boolean;
+  onColumnsChange?: (columnIds: string[]) => void;
 }
 
 function DynamicTableScrollFrame({ compact, children }: { compact?: boolean; children: React.ReactNode }) {
@@ -119,6 +120,7 @@ export function DynamicTable({
   fillHeight,
   toolbarStart,
   hideCreateButton,
+  onColumnsChange,
 }: DynamicTableProps) {
   // All state hooks first
   const [data, setData] = useState<any[]>([]);
@@ -252,6 +254,17 @@ export function DynamicTable({
     
     return fields;
   }, [formFields, selectedColumns, config.selectedColumns, hasUserInteractedWithColumns, columnOrder]);
+
+  useEffect(() => {
+    if (!onColumnsChange || selectedColumns.length === 0) return;
+    const ordered = columnOrder.length > 0
+      ? [
+          ...columnOrder.filter((id) => selectedColumns.includes(id)),
+          ...selectedColumns.filter((id) => !columnOrder.includes(id)),
+        ]
+      : selectedColumns;
+    onColumnsChange(ordered);
+  }, [columnOrder, onColumnsChange, selectedColumns]);
 
   const uniqueValuesByColumn = useMemo(() => {
     const map: Record<string, string[]> = {};

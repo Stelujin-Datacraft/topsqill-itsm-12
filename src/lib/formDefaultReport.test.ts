@@ -9,6 +9,7 @@ import {
   listFormSavedReports,
   orphanReportIdsNotOnRecordMenu,
   recordMenuReportIds,
+  recordMenuViewFromConfig,
   pickFormDefaultReport,
   recordMenuAccessFromConfig,
   withFormRecordsConfig,
@@ -120,6 +121,17 @@ assert.deepEqual(
     { report_id: 'menu', config: { isFormDefault: true } },
   ]).sort(),
   ['menu'],
+);
+
+assert.equal(recordMenuViewFromConfig({ fromRecordsPage: true }), null);
+assert.deepEqual(
+  recordMenuViewFromConfig({
+    recordMenuView: {
+      reportIds: ['servers', ''],
+      chartLayouts: { servers: { x: 0, y: 0, w: 4, h: 3 }, bad: { x: 'nope' } },
+    },
+  }),
+  { reportIds: ['servers'], chartLayouts: { servers: { x: 0, y: 0, w: 4, h: 3 } } },
 );
 
 console.log('formDefaultReport tests passed');
