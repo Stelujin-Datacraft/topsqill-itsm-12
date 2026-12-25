@@ -490,7 +490,8 @@
 
   .submissions-chart-band .react-resizable-handle {
     z-index: 20;
-    opacity: 0.45;
+    opacity: 0;
+    pointer-events: none;
   }
 
   .submissions-chart-band .react-resizable-handle-n,
@@ -503,9 +504,18 @@
     width: 12px;
   }
 
-  .submissions-chart-band .react-grid-item:hover .react-resizable-handle,
+  .submissions-chart-band .react-resizable-handle-ne,
+  .submissions-chart-band .react-resizable-handle-nw,
+  .submissions-chart-band .react-resizable-handle-se,
+  .submissions-chart-band .react-resizable-handle-sw {
+    width: 10px;
+    height: 10px;
+  }
+
+  .submissions-chart-band .react-grid-item:has(.insight-card-active) .react-resizable-handle,
   .submissions-chart-band .react-grid-item.resizing .react-resizable-handle {
     opacity: 1;
+    pointer-events: auto;
   }
 
   .submissions-chart-band .react-resizable-handle::after {

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Responsive, WidthProvider, type Layout } from 'react-grid-layout';
 import { ChartPreview } from '@/components/reports/ChartPreview';
 import { MetricCard } from '@/components/reports/MetricCard';
@@ -185,24 +185,43 @@ export function FormWorkspaceCharts({
     selectedIds,
     componentsByReport,
   });
+  const [activeCardId, setActiveCardId] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Grid drag can swallow the click, so selection follows pointer down.
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target?.closest) return;
+      if (target.closest('[role="dialog"]')) return;
+      const item = target.closest('.submissions-chart-band .react-grid-item');
+      if (!item) {
+        setActiveCardId(null);
+        return;
+      }
+      const id = item.querySelector('[data-insight-card]')?.getAttribute('data-insight-card');
+      setActiveCardId(id || null);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, []);
 
   const gridLayout = useMemo<Layout[]>(() => {
     return cards.map(({ report }, index) => {
       const saved = layouts?.[report.id];
-      if (saved) {
-        return {
-          i: report.id,
-          x: saved.x,
-          y: saved.y,
-          w: Math.max(saved.w, MIN_CARD_W),
-          h: Math.max(saved.h, MIN_CARD_H),
-          minW: MIN_CARD_W,
-          minH: MIN_CARD_H,
-        };
-      }
-      return defaultItemLayout(report.id, index, cards.length);
+      const base = saved
+        ? {
+            i: report.id,
+            x: saved.x,
+            y: saved.y,
+            w: Math.max(saved.w, MIN_CARD_W),
+            h: Math.max(saved.h, MIN_CARD_H),
+            minW: MIN_CARD_W,
+            minH: MIN_CARD_H,
+          }
+        : defaultItemLayout(report.id, index, cards.length);
+      return { ...base, isResizable: activeCardId === report.id };
     });
-  }, [cards, layouts]);
+  }, [cards, layouts, activeCardId]);
 
   if (cards.length === 0) return null;
 
@@ -221,12 +240,23 @@ export function FormWorkspaceCharts({
       resizeHandles={RESIZE_HANDLES}
       compactType="vertical"
       draggableCancel="button, input, select, textarea, a, [role='button'], .recharts-wrapper"
-      onResizeStop={(layout) => onLayoutsChange?.(toLayoutMap(layout))}
-      onDragStop={(layout) => onLayoutsChange?.(toLayoutMap(layout))}
+      onResizeStop={(layout, previous, next) => {
+        onLayoutsChange?.(toLayoutMap(layout));
+        if (previous.w !== next.w || previous.h !== next.h) setActiveCardId(null);
+      }}
+      onDragStop={(layout, previous, next) => {
+        onLayoutsChange?.(toLayoutMap(layout));
+        if (previous.x !== next.x || previous.y !== next.y) setActiveCardId(null);
+      }}
     >
       {cards.map(({ report, component }) => (
         <div key={report.id} className="h-full min-h-0">
-          <InsightChartCard title={report.name} description={chartDescription(component, report.name)}>
+          <InsightChartCard
+            cardId={report.id}
+            controlsVisible={activeCardId === report.id}
+            title={report.name}
+            description={chartDescription(component, report.name)}
+          >
             {() => <ChartBody component={component} title={report.name} />}
           </InsightChartCard>
         </div>
