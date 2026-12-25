@@ -160,7 +160,7 @@ const Solutions = () => {
     />
   );
 
-  const solutionStatus = (solution: Solution) => solution.status === 'inactive' ? 'inactive' : 'active';
+  const solutionStatus = (solution: Solution) => solution.status === 'inactive' ? 'Inactive' : 'Active';
 
   if (!currentProject) {
     return (

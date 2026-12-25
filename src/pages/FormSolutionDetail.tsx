@@ -425,7 +425,7 @@ const SolutionDetail = () => {
               <span className="flex items-center gap-2 text-sm text-muted-foreground">
                 <span className={cn('h-3 w-3 rounded-full', color.dot)} />
                 <Badge variant={solution.status === 'inactive' ? 'secondary' : 'default'}>
-                  {solution.status === 'inactive' ? 'inactive' : 'active'}
+                  {solution.status === 'inactive' ? 'Inactive' : 'Active'}
                 </Badge>
                 {t('solutions.formCount', '{{count}} form(s)', { count: solutionForms.length })}
               </span>
