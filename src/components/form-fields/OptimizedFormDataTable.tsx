@@ -782,7 +782,7 @@ export function OptimizedFormDataTable({
   }
   return <>
     {fieldExpanded && <div className="fixed inset-0 z-[60] bg-slate-900/40" onClick={() => setFieldExpanded(false)} />}
-    <Card className={fieldExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-teal-200 shadow-2xl" : isCrossReference ? "w-full overflow-hidden border-teal-200 shadow-sm" : "w-full"}>
+    <Card className={fieldExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-teal-200 shadow-2xl" : isCrossReference ? "w-full overflow-x-auto border-teal-200 shadow-sm" : "w-full"}>
       <CardHeader className={isCrossReference ? "bg-gradient-to-r from-teal-50 via-white to-cyan-50 pb-4" : "pb-4"}>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -1070,7 +1070,7 @@ export function OptimizedFormDataTable({
             </div>
           </div>
         ) : (
-        <div className="border border-teal-100 rounded-lg overflow-hidden mt-4">
+        <div className="border border-teal-100 rounded-lg overflow-x-auto mt-4">
           <Table>
             <TableHeader>
               <TableRow className="bg-teal-50/80">
