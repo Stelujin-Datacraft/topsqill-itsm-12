@@ -44,6 +44,7 @@ export default function FormSubmissionsTable() {
   const [savingReports, setSavingReports] = useState(false);
   const [makingDefaultId, setMakingDefaultId] = useState<string | null>(null);
   const [activeRecordMenuId, setActiveRecordMenuId] = useState<string | null>(null);
+  const [recordMenuApplySeq, setRecordMenuApplySeq] = useState(0);
   const [userDefaultReportId, setUserDefaultReportId] = useState<string | null>(null);
   const [liveColumns, setLiveColumns] = useState<string[]>([]);
   const queryClient = useQueryClient();
@@ -176,11 +177,17 @@ export default function FormSubmissionsTable() {
     return currentIds !== savedIds || JSON.stringify(chartLayouts) !== JSON.stringify(appliedRecordMenuView.chartLayouts);
   }, [appliedRecordMenuView, reportsDirty, selectedReportIds, chartLayouts]);
 
-  useEffect(() => {
-    setLiveColumns([]);
-  }, [selectedFormId, appliedRecordMenuId]);
+  const openRecordMenu = (reportId: string) => {
+    setActiveRecordMenuId(reportId);
+    setRecordMenuApplySeq((seq) => seq + 1);
+  };
 
   useEffect(() => {
+    setLiveColumns([]);
+  }, [selectedFormId, appliedRecordMenuId, recordMenuApplySeq]);
+
+  useEffect(() => {
+    if (appliedRecordMenuId && !savedTableConfig) return;
     if (appliedRecordMenuView) {
       setSelectedReportIds(appliedRecordMenuView.reportIds.filter((id) => !menuReportIds.has(id)));
       setChartLayouts(appliedRecordMenuView.chartLayouts);
@@ -199,7 +206,10 @@ export default function FormSubmissionsTable() {
     }
     setChartLayouts({ ...localLayouts, ...savedLayouts });
   }, [
+    appliedRecordMenuId,
     appliedRecordMenuView,
+    savedTableConfig,
+    recordMenuApplySeq,
     menuReportIds,
     selectedFormId,
     selectedForm?.shareSettings?.submissionsViewReportIds,
@@ -262,7 +272,7 @@ export default function FormSubmissionsTable() {
       });
       await syncRecordMenuDefaultFlags(selectedForm.id, reportId, componentsByReport);
       await queryClient.invalidateQueries({ queryKey: ['form-workspace-reports'] });
-      setActiveRecordMenuId(reportId);
+      openRecordMenu(reportId);
       toast.success('Default Record Menu saved for this form');
     } catch {
       toast.error('Could not set the default Record Menu');
@@ -294,7 +304,7 @@ export default function FormSubmissionsTable() {
     if (!report || report.created_by !== userProfile.id) return;
     writeRecordMenuUserDefault(userProfile.id, selectedFormId, reportId);
     setUserDefaultReportId(reportId);
-    setActiveRecordMenuId(reportId);
+    openRecordMenu(reportId);
     toast.success('Your default Record Menu is saved');
   };
 
@@ -302,7 +312,8 @@ export default function FormSubmissionsTable() {
     if (!userProfile?.id || !selectedFormId) return;
     writeRecordMenuUserDefault(userProfile.id, selectedFormId, null);
     setUserDefaultReportId(null);
-    setActiveRecordMenuId(defaultReport?.id || null);
+    if (defaultReport?.id) openRecordMenu(defaultReport.id);
+    else setActiveRecordMenuId(null);
     toast.success('Your default Record Menu is removed');
   };
 
@@ -336,7 +347,7 @@ export default function FormSubmissionsTable() {
 
   const handleReportSaved = async (report: { id: string; name: string }) => {
     await queryClient.invalidateQueries({ queryKey: ['form-workspace-reports'] });
-    setActiveRecordMenuId(report.id);
+    openRecordMenu(report.id);
   };
 
   if (!canViewSubmissions && selectedFormId) {
@@ -394,7 +405,7 @@ export default function FormSubmissionsTable() {
           currentUserId={userProfile?.id}
           isAdmin={canSelectReports}
           busyId={makingDefaultId}
-          onSelect={(reportId) => setActiveRecordMenuId(reportId)}
+          onSelect={openRecordMenu}
           onMakeFormDefault={canSelectReports ? (reportId) => { void handleMakeDefault(reportId); } : undefined}
           onRemoveFormDefault={canSelectReports ? () => { void handleRemoveDefault(); } : undefined}
           onSetUserDefault={canSelectReports ? undefined : handleSetUserDefault}
@@ -461,7 +472,7 @@ export default function FormSubmissionsTable() {
             ) : null}
             <div className="flex-1 min-h-0 overflow-hidden min-h-[12rem]">
               <DynamicTable
-                key={`${selectedFormId}:${appliedRecordMenuId || 'all'}`}
+                key={`${selectedFormId}:${appliedRecordMenuId || 'all'}:${recordMenuApplySeq}`}
                 config={tableConfig}
                 isExpanded={isExpanded}
                 onExpandChange={setIsExpanded}
