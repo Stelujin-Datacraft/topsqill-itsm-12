@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { FileText, Edit, Trash2, Share, Settings, Calendar, User, Lock, Globe, Database, Table, Plus, Copy, Files } from 'lucide-react';
+import { FileText, Edit, Trash2, Share, Settings, Calendar, User, Lock, Globe, Table, Copy, Files } from 'lucide-react';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
@@ -79,9 +79,6 @@ export function FormsList() {
     if (!term) return true;
     return form.name.toLowerCase().includes(term) || (form.description || '').toLowerCase().includes(term);
   });
-  const handleViewForm = (formId: string) => {
-    navigate(`/form/${formId}`);
-  };
   const handleEditForm = (formId: string) => {
     if (!checkPermissionWithAlert('forms', 'update', formId)) {
       return;
@@ -112,10 +109,6 @@ export function FormsList() {
     }
     navigate(`/form/${formId}/settings`);
   };
-  const handleViewRecords = (formId: string) => {
-    navigate(`/form-submissions?formId=${formId}`);
-  };
-  
   const handleCopyId = (formId: string) => {
     navigator.clipboard.writeText(formId);
     toast.success(t('forms.idCopied'));
@@ -271,12 +264,6 @@ export function FormsList() {
                   <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleCopyForm(form)} disabled={copyingFormId === form.id} title={t('forms.duplicateForm')}>
                     <Files className="h-4 w-4 text-module-knowledge" />
                   </Button>
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleViewForm(form.id)} title={t('forms.addRecord')}>
-                    <Plus className="h-4 w-4 text-module-workflows" />
-                  </Button>
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleViewRecords(form.id)} title={t('forms.viewRecords')}>
-                    <Database className="h-4 w-4 text-module-query" />
-                  </Button>
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -346,12 +333,6 @@ export function FormsList() {
                 <div className="flex items-center flex-wrap sm:flex-nowrap gap-1 -mx-1 sm:mx-0 sm:justify-end shrink-0" onClick={(event) => event.stopPropagation()}>
                   <Button variant="ghost" size="sm" onClick={() => handleCopyForm(form)} disabled={copyingFormId === form.id} title={t('forms.duplicateForm')}>
                     <Files className="h-4 w-4 text-module-knowledge" />
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleViewForm(form.id)} title={t('forms.addRecord')}>
-                    <Plus className="h-4 w-4 text-module-workflows" />
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleViewRecords(form.id)} title={t('forms.viewRecords')}>
-                    <Database className="h-4 w-4 text-module-query" />
                   </Button>
                   <TooltipProvider>
                     <Tooltip>
