@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import { Boxes, Copy, Pencil, Shield, Trash2 } from 'lucide-react';
+import { Boxes, Copy, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Project } from '@/types/project';
 
@@ -9,7 +9,6 @@ interface ProjectRowActionsProps {
   isAdmin: boolean;
   compact?: boolean;
   onCopyId: (event: MouseEvent, projectId: string) => void;
-  onManageAccess: (event: MouseEvent, project: Project) => void;
   onRename: (event: MouseEvent, project: Project) => void;
   onManageSolutions: (event: MouseEvent, project: Project) => void;
   onDelete: (event: MouseEvent, project: Project) => void;
@@ -21,7 +20,6 @@ export function ProjectRowActions({
   isAdmin,
   compact = false,
   onCopyId,
-  onManageAccess,
   onRename,
   onManageSolutions,
   onDelete,
@@ -34,14 +32,9 @@ export function ProjectRowActions({
   return (
     <div className="flex items-center gap-2">
       {canManageAccess && (
-        <>
-          <Button size="sm" variant={variant} className={sizeClass} onClick={(event) => onCopyId(event, project.id)} title="Copy Project ID">
-            <Copy className="icon-md text-module-relationship" />
-          </Button>
-          <Button size="sm" variant={variant} className={sizeClass} onClick={(event) => onManageAccess(event, project)} title="Manage Access">
-            <Shield className="icon-md text-module-forms" />
-          </Button>
-        </>
+        <Button size="sm" variant={variant} className={sizeClass} onClick={(event) => onCopyId(event, project.id)} title="Copy Project ID">
+          <Copy className="icon-md text-module-relationship" />
+        </Button>
       )}
       {isAdmin && (
         <>

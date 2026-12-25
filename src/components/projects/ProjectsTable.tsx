@@ -29,8 +29,6 @@ interface ProjectsTableProps {
   projects: Project[];
   currentProject: Project | null;
   onSelectProject: (project: Project) => void;
-  onManageAccess: (project: Project) => void;
-  onManageSettings: (project: Project) => void;
   onRename: (project: Project) => void;
   onManageSolutions: (project: Project) => void;
 }
@@ -91,11 +89,6 @@ export function ProjectsTable({
     navigate(`/projects/${project.id}/overview`);
   };
 
-  const handleManageAccess = (e: React.MouseEvent, project: Project) => {
-    e.stopPropagation();
-    navigate(`/projects/${project.id}/access`);
-  };
-
   const handleCopyId = (e: React.MouseEvent, projectId: string) => {
     e.stopPropagation();
     navigator.clipboard.writeText(projectId);
@@ -148,7 +141,6 @@ export function ProjectsTable({
       isAdmin={isAdmin}
       compact={compact}
       onCopyId={handleCopyId}
-      onManageAccess={handleManageAccess}
       onRename={handleRename}
       onManageSolutions={handleManageSolutions}
       onDelete={handleDeleteProject}

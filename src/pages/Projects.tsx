@@ -1,7 +1,6 @@
 import { useState, type MouseEvent } from 'react';
 import { useProject } from '@/contexts/ProjectContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,7 +22,6 @@ import { toast } from 'sonner';
 const Projects = () => {
   const { projects, loading, setCurrentProject, currentProject, deleteProject, userProjectPermissions } = useProject();
   const { userProfile } = useAuth();
-  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [renameTarget, setRenameTarget] = useState<Project | null>(null);
@@ -33,14 +31,6 @@ const Projects = () => {
 
   const handleSelectProject = (project: Project) => {
     setCurrentProject(project);
-  };
-
-  const handleManageAccess = (project: Project) => {
-    navigate(`/projects/${project.id}/access`);
-  };
-
-  const handleManageSettings = (_project: Project) => {
-    // Navigate to settings page when implemented
   };
 
   const handleProjectCreated = (_projectId: string) => {};
@@ -57,11 +47,6 @@ const Projects = () => {
     event.stopPropagation();
     navigator.clipboard.writeText(projectId);
     toast.success('Project ID copied to clipboard');
-  };
-
-  const handleAccessClick = (event: MouseEvent, project: Project) => {
-    event.stopPropagation();
-    handleManageAccess(project);
   };
 
   const handleRenameClick = (event: MouseEvent, project: Project) => {
@@ -129,7 +114,6 @@ const Projects = () => {
               canManageAccess={canManageAccess(project)}
               isAdmin={isAdmin}
               onCopyId={handleCopyId}
-              onManageAccess={handleAccessClick}
               onRename={handleRenameClick}
               onManageSolutions={handleSolutionsClick}
               onDelete={handleDeleteClick}
@@ -173,8 +157,6 @@ const Projects = () => {
             projects={filteredProjects}
             currentProject={currentProject}
             onSelectProject={handleSelectProject}
-            onManageAccess={handleManageAccess}
-            onManageSettings={handleManageSettings}
             onRename={setRenameTarget}
             onManageSolutions={setSolutionsTarget}
           />
