@@ -302,7 +302,7 @@ export function FormsList() {
                   )}
                 </div>
               </div>
-              <div onClick={(event) => event.stopPropagation()}>{actionsFor(form)}</div>
+              <div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{actionsFor(form)}</div>
             </CardContent>
           </Card>;
     })}
@@ -339,7 +339,7 @@ export function FormsList() {
             <TableRow>
               <TableHead>Form Name</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Created Date</TableHead>
+              <TableHead className="whitespace-nowrap">Created Date</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -369,11 +369,11 @@ export function FormsList() {
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Calendar className="icon-md text-muted-foreground" />
-                      <span className="text-sm">{formatFormDate(form.createdAt, 'MMM d, yyyy')}</span>
+                      <span className="whitespace-nowrap text-sm">{formatFormDate(form.createdAt, 'MMM d, yyyy')}</span>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div onClick={(event) => event.stopPropagation()}>{actionsFor(form)}</div>
+                    <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>{actionsFor(form)}</div>
                   </TableCell>
                 </TableRow>
               );

@@ -198,7 +198,7 @@ const Solutions = () => {
             {inSolution.length > 0 ? formChips(inSolution) : (
               <p className="text-sm italic text-muted-foreground">{t('solutions.empty', 'No forms yet')}</p>
             )}
-            <div onClick={(event) => event.stopPropagation()}>{actionsFor(solution!)}</div>
+            <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{actionsFor(solution!)}</div>
           </CardContent>
         </Card>
       ))}
@@ -245,7 +245,7 @@ const Solutions = () => {
             <TableRow>
               <TableHead>Solution Name</TableHead>
               <TableHead>Forms</TableHead>
-              <TableHead>Created Date</TableHead>
+              <TableHead className="whitespace-nowrap">Created Date</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -274,11 +274,11 @@ const Solutions = () => {
                 <TableCell>
                   <div className="flex items-center gap-2">
                     <Calendar className="icon-md text-muted-foreground" />
-                    <span className="text-sm">{formatSolutionDate(solution!.created_at)}</span>
+                    <span className="whitespace-nowrap text-sm">{formatSolutionDate(solution!.created_at)}</span>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div onClick={(event) => event.stopPropagation()}>{actionsFor(solution!)}</div>
+                  <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>{actionsFor(solution!)}</div>
                 </TableCell>
               </TableRow>
             ))}

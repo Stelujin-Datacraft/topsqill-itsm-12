@@ -241,7 +241,7 @@ const SolutionDetail = () => {
               </span>
               {statusBadge(form)}
             </div>
-            <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
+            <div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
           </CardContent>
         </Card>
       ))}
@@ -276,7 +276,7 @@ const SolutionDetail = () => {
             <TableRow>
               <TableHead>Form Name</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Created Date</TableHead>
+              <TableHead className="whitespace-nowrap">Created Date</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -293,11 +293,11 @@ const SolutionDetail = () => {
                 <TableCell>
                   <div className="flex items-center gap-2">
                     <Calendar className="icon-md text-muted-foreground" />
-                    <span className="text-sm">{formatDate(form.createdAt)}</span>
+                    <span className="whitespace-nowrap text-sm">{formatDate(form.createdAt)}</span>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
+                  <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
                 </TableCell>
               </TableRow>
             ))}
