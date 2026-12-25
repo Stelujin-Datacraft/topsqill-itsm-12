@@ -232,8 +232,8 @@ export function FormsList() {
         };
       case 'inactive':
         return {
-          variant: 'secondary' as const,
-          className: 'bg-slate-500 hover:bg-slate-600 text-white border-slate-400'
+          variant: 'destructive' as const,
+          className: 'bg-red-500 hover:bg-red-600 text-white border-red-400'
         };
       case 'archived':
         return {

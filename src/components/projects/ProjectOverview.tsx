@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { solutionColor } from '@/lib/solutions/solutionBoard';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { format } from 'date-fns';
 import DashboardLayout from '@/components/DashboardLayout';
 import { PageBackButton } from '@/components/PageBackButton';
@@ -228,7 +229,7 @@ export default function ProjectOverview() {
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Status</label>
                 <div className="flex items-center gap-2 mt-1">
-                  <Badge variant={project.status === 'active' ? 'default' : 'secondary'}>
+                  <Badge className={`capitalize ${activeInactiveBadgeClass(project.status)}`}>
                     {project.status}
                   </Badge>
                 </div>

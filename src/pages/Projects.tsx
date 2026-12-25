@@ -19,6 +19,7 @@ import { Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { copyText } from '@/lib/copyText';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 
 const Projects = () => {
   const { projects, loading, setCurrentProject, deleteProject, duplicateProject, setProjectStatus, userProjectPermissions } = useProject();
@@ -143,7 +144,7 @@ const Projects = () => {
             <Calendar className="h-3 w-3" />
             {format(new Date(project.created_at), 'MMM d, yyyy')}
           </span>
-          <Badge variant={project.status === 'active' ? 'default' : 'secondary'} className="capitalize">{project.status}</Badge>
+          <Badge className={`capitalize ${activeInactiveBadgeClass(project.status)}`}>{project.status}</Badge>
         </div>
         {(canManageAccess(project) || isAdmin) && (
           <div onClick={(event) => event.stopPropagation()}>

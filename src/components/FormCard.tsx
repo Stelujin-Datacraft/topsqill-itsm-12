@@ -108,6 +108,12 @@ export function FormCard({
           icon: Clock, 
           iconColor: 'text-purple-600' 
         };
+      case 'inactive':
+        return {
+          color: 'bg-red-100 text-red-800 border-red-200',
+          icon: XCircle,
+          iconColor: 'text-red-600'
+        };
       case 'archived': 
         return { 
           color: 'bg-gray-100 text-gray-800 border-gray-200', 

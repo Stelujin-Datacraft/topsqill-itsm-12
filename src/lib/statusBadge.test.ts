@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {
   contrastText,
   normalizeStatusKey,
+  activeInactiveBadgeClass,
   semanticStatusClass,
   statusBadgeAppearance,
 } from '@/lib/statusBadge';
@@ -15,6 +16,10 @@ assert.equal(normalizeStatusKey('Pending'), 'pending');
 
 assert.match(semanticStatusClass('Completed'), /emerald/);
 assert.match(semanticStatusClass('Active'), /emerald/);
+assert.match(semanticStatusClass('Inactive'), /red/);
+assert.match(activeInactiveBadgeClass('active'), /emerald/);
+assert.match(activeInactiveBadgeClass('Inactive'), /red/);
+assert.match(activeInactiveBadgeClass('archived'), /secondary/);
 assert.match(semanticStatusClass('Inprogress'), /amber/);
 assert.match(semanticStatusClass('In Progress'), /amber/);
 assert.match(semanticStatusClass('Pending'), /orange/);

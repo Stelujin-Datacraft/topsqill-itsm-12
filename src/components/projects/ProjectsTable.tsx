@@ -23,6 +23,7 @@ import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { copyText } from '@/lib/copyText';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 
 interface ProjectsTableProps {
   projects: Project[];
@@ -60,7 +61,7 @@ export function ProjectsTable({
     return status === 'active' ? (
       <CheckCircle className="icon-md text-success" />
     ) : (
-      <AlertCircle className="icon-md text-warning" />
+      <AlertCircle className="icon-md text-destructive" />
     );
   };
 
@@ -170,7 +171,7 @@ export function ProjectsTable({
                   <div className="flex items-center gap-2 flex-wrap text-xs">
                     <div className="flex items-center gap-1">
                       {getStatusIcon(project.status)}
-                      <Badge variant={project.status === 'active' ? 'default' : 'secondary'} className="text-xs capitalize">{project.status}</Badge>
+                      <Badge className={`text-xs capitalize ${activeInactiveBadgeClass(project.status)}`}>{project.status}</Badge>
                     </div>
                     <span className="text-muted-foreground flex items-center gap-1">
                       <Calendar className="icon-xs" />
@@ -221,7 +222,7 @@ export function ProjectsTable({
                   <TableCell>
                     <div className="flex items-center gap-2">
                       {getStatusIcon(project.status)}
-                      <Badge variant={project.status === 'active' ? 'default' : 'secondary'}>
+                      <Badge className={activeInactiveBadgeClass(project.status)}>
                         <span className="capitalize">{project.status}</span>
                       </Badge>
                     </div>

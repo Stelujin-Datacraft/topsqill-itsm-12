@@ -58,6 +58,14 @@ function expandHex(color: string): string | null {
   return full ? full[1].toLowerCase() : null;
 }
 
+/** Solid Active / Inactive colors used on project, solution, and form lists. */
+export function activeInactiveBadgeClass(status: string): string {
+  const key = normalizeStatusKey(status);
+  if (key === 'inactive') return 'border-transparent bg-red-500 text-white hover:bg-red-600';
+  if (key === 'active') return 'border-transparent bg-emerald-500 text-white hover:bg-emerald-600';
+  return 'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80';
+}
+
 export function semanticStatusClass(label: string): string {
   const key = normalizeStatusKey(label);
   for (const group of SEMANTIC_CLASSES) {

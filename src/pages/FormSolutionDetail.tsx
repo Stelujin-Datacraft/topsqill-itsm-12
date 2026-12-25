@@ -31,6 +31,7 @@ import { ListActionButton } from '@/components/shared/ListActionButton';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 import { formOpenPath } from '@/lib/formOpenPath';
 import { copyText } from '@/lib/copyText';
+import { activeInactiveBadgeClass, semanticStatusClass } from '@/lib/statusBadge';
 import {
   Table,
   TableBody,
@@ -223,7 +224,7 @@ const SolutionDetail = () => {
   );
 
   const statusBadge = (form: Form) => (
-    <Badge variant="outline" className="capitalize">
+    <Badge className={cn('capitalize', form.status === 'active' || form.status === 'inactive' ? activeInactiveBadgeClass(form.status) : semanticStatusClass(form.status))}>
       {statusLabel(form.status)}
     </Badge>
   );
@@ -424,7 +425,7 @@ const SolutionDetail = () => {
             <>
               <span className="flex items-center gap-2 text-sm text-muted-foreground">
                 <span className={cn('h-3 w-3 rounded-full', color.dot)} />
-                <Badge variant={solution.status === 'inactive' ? 'secondary' : 'default'}>
+                <Badge className={activeInactiveBadgeClass(solution.status || 'active')}>
                   {solution.status === 'inactive' ? 'Inactive' : 'Active'}
                 </Badge>
                 {t('solutions.formCount', '{{count}} form(s)', { count: solutionForms.length })}

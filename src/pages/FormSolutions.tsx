@@ -33,6 +33,7 @@ import { useFormsData } from '@/hooks/useFormsData';
 import { useSolutions } from '@/hooks/useSolutions';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { cn } from '@/lib/utils';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import {
   columnsVisibleToViewer,
   groupFormsBySolution,
@@ -201,7 +202,7 @@ const Solutions = () => {
                 <Calendar className="h-3 w-3" />
                 {formatSolutionDate(solution!.created_at)}
               </span>
-              <Badge variant={solutionStatus(solution!) === 'Active' ? 'default' : 'secondary'}>{solutionStatus(solution!)}</Badge>
+              <Badge className={activeInactiveBadgeClass(solutionStatus(solution!))}>{solutionStatus(solution!)}</Badge>
             </div>
             <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{actionsFor(solution!)}</div>
           </CardContent>
@@ -227,7 +228,7 @@ const Solutions = () => {
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <Badge variant={solutionStatus(solution!) === 'Active' ? 'default' : 'secondary'} className="text-xs">{solutionStatus(solution!)}</Badge>
+                <Badge className={cn('text-xs', activeInactiveBadgeClass(solutionStatus(solution!)))}>{solutionStatus(solution!)}</Badge>
                 {formatSolutionDate(solution!.created_at) && (
                   <span className="flex items-center gap-1">
                     <Calendar className="icon-xs" />
@@ -272,7 +273,7 @@ const Solutions = () => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={solutionStatus(solution!) === 'Active' ? 'default' : 'secondary'}>{solutionStatus(solution!)}</Badge>
+                  <Badge className={activeInactiveBadgeClass(solutionStatus(solution!))}>{solutionStatus(solution!)}</Badge>
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">

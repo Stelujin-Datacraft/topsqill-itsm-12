@@ -14,7 +14,7 @@ interface FormStatusSelectorProps {
 const FORM_STATUSES = [
   { value: 'draft', label: 'Draft', description: 'Form is being created or edited', color: 'bg-gray-100 text-gray-800' },
   { value: 'active', label: 'Active', description: 'Form is live and accepting submissions', color: 'bg-green-100 text-green-800' },
-  { value: 'inactive', label: 'Inactive', description: 'Form is disabled but data is preserved', color: 'bg-gray-100 text-gray-600' },
+  { value: 'inactive', label: 'Inactive', description: 'Form is disabled but data is preserved', color: 'bg-red-100 text-red-800' },
   { value: 'completed', label: 'Completed', description: 'Form has reached its completion criteria', color: 'bg-blue-100 text-blue-800' },
   { value: 'approved', label: 'Approved', description: 'Form has been approved by reviewers', color: 'bg-emerald-100 text-emerald-800' },
   { value: 'rejected', label: 'Rejected', description: 'Form has been rejected and needs revision', color: 'bg-red-100 text-red-800' },
