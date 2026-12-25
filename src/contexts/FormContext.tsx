@@ -59,6 +59,7 @@ const transformDatabaseFormToAppForm = (dbForm: any): Form => {
     },
     pages: dbForm.pages || [],
     reference_id: dbForm.reference_id || undefined,
+    submissionPrefix: dbForm.submission_prefix || undefined,
     sortOrder: dbForm.sort_order ?? null,
   };
 };
@@ -85,6 +86,7 @@ const transformAppFormToDatabaseForm = (appForm: Partial<Form>) => {
       : JSON.stringify(parseShareSettings(appForm.shareSettings)),
     layout: JSON.stringify(appForm.layout),
     pages: JSON.stringify(appForm.pages),
+    ...(appForm.submissionPrefix !== undefined ? { submission_prefix: appForm.submissionPrefix } : {}),
   };
 };
 
@@ -264,6 +266,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
           columns: 1,
         }),
         pages: JSON.stringify(formData.pages || []),
+        ...(formData.submissionPrefix ? { submission_prefix: formData.submissionPrefix } : {}),
       };
 
       const { data, error } = await supabase

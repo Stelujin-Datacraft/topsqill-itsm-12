@@ -15,6 +15,7 @@ import { useOptimizedFormSubmissionData } from '@/hooks/useOptimizedFormSubmissi
 import { useUsersAndGroups } from '@/hooks/useUsersAndGroups';
 import { backend as supabase } from '@/services/api';
 import { OpenLink } from '@/components/shared/OpenLink';
+import { formatSubmissionRefId } from '@/lib/submissionRef';
 interface FilterCondition {
   id: string;
   field: string;
@@ -567,7 +568,7 @@ export function OptimizedFormDataTable({
     isHyperlink: boolean = false
   ) => {
     const value = fieldId === 'submission_ref_id' 
-      ? (row.submission_ref_id || `SUB-${row.id?.slice(0, 8)}`)
+      ? (formatRecordRef(row.submission_ref_id) || `SUB-${row.id?.slice(0, 8)}`)
       : row[fieldId];
     const formattedValue = fieldId === 'submission_ref_id' 
       ? value 
@@ -679,10 +680,18 @@ export function OptimizedFormDataTable({
       onChange(updatedRecords);
     }
   };
+  const formatRecordRef = (submissionRefId?: string) => (
+    formatSubmissionRefId(
+      submissionRefId,
+      targetForm?.submission_prefix,
+      targetForm?.name || config.targetFormName,
+      targetForm?.reference_id,
+    ) || submissionRefId || ''
+  );
   const getDisplayValue = (record: SelectedRecord) => {
     // In the cross-reference field preview, ALWAYS show just the submission_ref_id (ID)
     // The tableDisplayFields are for Dynamic Tables/reports only, NOT for the preview badges
-    return record.submission_ref_id;
+    return formatRecordRef(record.submission_ref_id);
   };
 
   const isSingleLayout = isCrossReference && config.selectionLayout === 'single';
@@ -748,7 +757,7 @@ export function OptimizedFormDataTable({
     Object.entries(filters).every(([field, value]) => {
       const query = value.trim().toLowerCase();
       if (!query) return true;
-      const raw = field === 'submission_ref_id' ? row.submission_ref_id : row[field];
+      const raw = field === 'submission_ref_id' ? formatRecordRef(row.submission_ref_id) : row[field];
       return String(raw ?? '').toLowerCase().includes(query);
     })
   );
@@ -906,7 +915,7 @@ export function OptimizedFormDataTable({
                                 </TableCell>
                                 <TableCell className="font-mono text-sm">
                                   <OpenLink to={`/submission/${row.id}`}>
-                                    {row.submission_ref_id || `SUB-${String(index + 1).padStart(3, '0')}`}
+                                    {formatRecordRef(row.submission_ref_id) || `SUB-${String(index + 1).padStart(3, '0')}`}
                                   </OpenLink>
                                 </TableCell>
                                 {(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns).map(fieldId => {

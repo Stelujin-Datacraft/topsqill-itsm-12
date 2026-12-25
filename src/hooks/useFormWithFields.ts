@@ -114,6 +114,7 @@ export function useFormWithFields(formId: string | undefined) {
           layout: safeParseJson(formData.layout, { columns: 1 }),
           pages: updatedPages,
           reference_id: formData.reference_id,
+          submissionPrefix: formData.submission_prefix || undefined,
           fields: (fieldsData || []).map(field => {
             // Find which page this field belongs to after our assignment logic
             let assignedPageId = 'default';

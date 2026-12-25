@@ -124,7 +124,7 @@ export function useOptimizedFormSubmissionData({
   const { currentProject } = useProject();
   const [data, setData] = useState<any[]>([]);
   const [formFields, setFormFields] = useState<FormField[]>([]);
-  const [targetForm, setTargetForm] = useState<{ name: string; reference_id: string } | null>(null);
+  const [targetForm, setTargetForm] = useState<{ name: string; reference_id: string; submission_prefix?: string | null } | null>(null);
   const [loading, setLoading] = useState(false);
   const [totalRecords, setTotalRecords] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -185,7 +185,7 @@ export function useOptimizedFormSubmissionData({
     try {
       const { data: form, error } = await supabase
         .from('forms')
-        .select('name, reference_id')
+        .select('name, reference_id, submission_prefix')
         .eq('id', targetFormId)
         .single();
 

@@ -235,6 +235,7 @@ const FormView = () => {
               formName={form.name}
               formId={form.id}
               formReferenceId={form.reference_id}
+              submissionPrefix={form.submissionPrefix}
               onClose={() => setSubmissionResult(null)}
             />
           </div>

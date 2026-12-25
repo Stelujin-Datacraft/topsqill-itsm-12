@@ -23,6 +23,7 @@ import { schemaCache } from '@/services/schemaCache';
 // Import optimized components
 import { FormBuilderHeader } from './FormBuilder/FormBuilderHeader';
 import { FormDetailsPanel } from './FormBuilder/FormDetailsPanel';
+import { isValidSubmissionPrefix, resolveSubmissionPrefix } from '@/lib/submissionRef';
 import { FieldTypesPanel } from './FormBuilder/FieldTypesPanel';
 import { FieldPropertiesDialog } from './FormBuilder/FieldPropertiesDialog';
 import { FieldLayoutRenderer } from './FormBuilder/FieldLayoutRenderer';
@@ -91,6 +92,13 @@ function FormBuilderContent({
 
   // Use snapshot data or fallback to current form
   const workingForm = snapshot.form || currentForm;
+  const editableSubmissionPrefix = workingForm?.submissionPrefix != null
+    ? workingForm.submissionPrefix
+    : resolveSubmissionPrefix(
+        undefined,
+        workingForm?.name || state.formName,
+        workingForm?.reference_id,
+      );
   const pages: FormPage[] = workingForm?.pages || [{
     id: 'default',
     name: 'Page 1',
@@ -184,6 +192,19 @@ function FormBuilderContent({
       });
       return;
     }
+    const submissionPrefix = resolveSubmissionPrefix(
+      snapshot.form.submissionPrefix,
+      snapshot.form.name,
+      snapshot.form.reference_id,
+    );
+    if (!isValidSubmissionPrefix(submissionPrefix)) {
+      toast({
+        title: "Record ID prefix required",
+        description: "Use 2 to 12 letters or numbers for the record ID prefix.",
+        variant: "destructive"
+      });
+      return;
+    }
     try {
       // Set ref lock immediately (synchronous)
       savingInProgressRef.current = true;
@@ -203,7 +224,8 @@ function FormBuilderContent({
           fieldRules: snapshot.form.fieldRules || [],
           formRules: snapshot.form.formRules || [],
           permissions: { view: [], submit: [], edit: [] },
-          shareSettings: { allowPublicAccess: false, sharedUsers: [] }
+          shareSettings: { allowPublicAccess: false, sharedUsers: [] },
+          submissionPrefix,
         };
         
         const newForm = await handleCreateForm(formData);
@@ -237,7 +259,8 @@ function FormBuilderContent({
         pages: snapshot.form.pages,
         fieldRules: snapshot.form.fieldRules,
         formRules: snapshot.form.formRules,
-        status: shouldPublish ? 'active' as const : snapshot.form.status
+        status: shouldPublish ? 'active' as const : snapshot.form.status,
+        submissionPrefix,
       };
       
       // Run form metadata update and field upsert in parallel (different tables)
@@ -486,6 +509,10 @@ function FormBuilderContent({
               updateFormDetails({
                 description
               });
+            }} submissionPrefix={editableSubmissionPrefix} setSubmissionPrefix={prefix => {
+              updateFormDetails({
+                submissionPrefix: prefix
+              });
             }} columnLayout={state.columnLayout} setColumnLayout={state.setColumnLayout} pages={pages} currentPageId={state.currentPageId} setCurrentPageId={state.setCurrentPageId} currentForm={workingForm} currentPageFieldsCount={currentPageFields.length} onAddPage={handleAddPage} onPageRename={handlePageRename} onPageDelete={handlePageDelete} currentPageFields={currentPageFields} selectedFieldId={state.selectedField?.id} highlightedFieldId={state.highlightedFieldId} onFieldClick={field => {
               state.setSelectedField(field);
               state.setShowFieldProperties(true);
@@ -541,6 +568,10 @@ function FormBuilderContent({
                     state.setFormDescription(description);
                     updateFormDetails({
                       description
+                    });
+                  }} submissionPrefix={editableSubmissionPrefix} setSubmissionPrefix={prefix => {
+                    updateFormDetails({
+                      submissionPrefix: prefix
                     });
                   }} columnLayout={workingForm?.layout?.columns as (1 | 2 | 3) || state.columnLayout} setColumnLayout={layout => {
                     state.setColumnLayout(layout);

@@ -113,6 +113,7 @@ function formFromProvisionedRow(form: LoadedForm, organizationId: string, projec
     layout: { columns: 1 },
     pages: [{ id: 'default', name: 'Page 1', order: 0, fields: [] }],
     reference_id: form.reference_id ? String(form.reference_id) : undefined,
+    submissionPrefix: form.submission_prefix ? String(form.submission_prefix) : undefined,
   };
 }
 
@@ -349,6 +350,7 @@ export function useFormsLoader() {
           layout: safeParseJson(form.layout, { columns: 1 }),
           pages: updatedPages,
           reference_id: form.reference_id || undefined,
+          submissionPrefix: form.submission_prefix || undefined,
           sortOrder: form.sort_order ?? null,
         } as Form;
       });

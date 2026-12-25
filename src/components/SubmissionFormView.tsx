@@ -49,6 +49,7 @@ interface FormSubmission {
   submission_ref_id?: string;
   form_name?: string;
   form_reference_id?: string;
+  form_submission_prefix?: string;
   approval_status?: string;
   approved_by?: string;
   approval_timestamp?: string;
@@ -101,7 +102,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         .from('form_submissions')
         .select(`
           *,
-          forms!inner(name, reference_id)
+          forms!inner(name, reference_id, submission_prefix)
         `)
         .eq('id', submissionId)
         .single();
@@ -121,6 +122,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         submission_ref_id: submissionData.submission_ref_id,
         form_name: submissionData.forms?.name,
         form_reference_id: submissionData.forms?.reference_id,
+        form_submission_prefix: submissionData.forms?.submission_prefix,
         approval_status: submissionData.approval_status,
         approved_by: submissionData.approved_by,
         approval_timestamp: submissionData.approval_timestamp
@@ -677,6 +679,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
                 submissionId={submission.id}
                 formReferenceId={submission.form_reference_id}
                 formName={submission.form_name}
+                submissionPrefix={submission.form_submission_prefix}
                 variant='default'
                 />
                 <div className='flex items-center gap-1'>

@@ -2361,6 +2361,7 @@ export type Database = {
           reference_id: string | null
           share_settings: Json | null
           status: string
+          submission_prefix: string
           updated_at: string
         }
         Insert: {
@@ -2380,6 +2381,7 @@ export type Database = {
           reference_id?: string | null
           share_settings?: Json | null
           status?: string
+          submission_prefix?: string
           updated_at?: string
         }
         Update: {
@@ -2399,6 +2401,7 @@ export type Database = {
           reference_id?: string | null
           share_settings?: Json | null
           status?: string
+          submission_prefix?: string
           updated_at?: string
         }
         Relationships: [

@@ -19,6 +19,8 @@ interface FormDetailsPanelProps {
   setFormName: (name: string) => void;
   formDescription: string;
   setFormDescription: (description: string) => void;
+  submissionPrefix: string;
+  setSubmissionPrefix: (prefix: string) => void;
   columnLayout: 1 | 2 | 3;
   setColumnLayout: (layout: 1 | 2 | 3) => void;
   pages: FormPage[];
@@ -46,12 +48,16 @@ function FormDetailsSection({
   setFormName,
   formDescription,
   setFormDescription,
+  submissionPrefix,
+  setSubmissionPrefix,
   currentForm
 }: {
   formName: string;
   setFormName: (name: string) => void;
   formDescription: string;
   setFormDescription: (description: string) => void;
+  submissionPrefix: string;
+  setSubmissionPrefix: (prefix: string) => void;
   currentForm: Form | null;
 }) {
   return (
@@ -70,6 +76,21 @@ function FormDetailsSection({
           <div>
             <Label htmlFor="form-description" className="text-sm font-medium text-foreground">Description</Label>
             <Textarea id="form-description" value={formDescription} onChange={e => setFormDescription(e.target.value)} placeholder="Enter form description..." className="mt-1.5 min-h-[60px] resize-none" />
+          </div>
+
+          <div>
+            <Label htmlFor="form-submission-prefix" className="text-sm font-medium text-foreground">Record ID prefix</Label>
+            <Input
+              id="form-submission-prefix"
+              value={submissionPrefix}
+              onChange={e => setSubmissionPrefix(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12))}
+              placeholder="ASSRE"
+              className="mt-1.5 font-mono uppercase"
+              maxLength={12}
+            />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Record IDs start with this prefix, for example {submissionPrefix || 'ASSRE'}1102002.
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -137,6 +158,8 @@ export function FormDetailsPanel({
   setFormName,
   formDescription,
   setFormDescription,
+  submissionPrefix,
+  setSubmissionPrefix,
   columnLayout,
   setColumnLayout,
   pages,
@@ -161,7 +184,7 @@ export function FormDetailsPanel({
   // If showing form details, render the details section
   if (showFormDetails) {
     return <div className="h-full px-6 pb-6 bg-white overflow-y-auto">
-        <FormDetailsSection formName={formName} setFormName={setFormName} formDescription={formDescription} setFormDescription={setFormDescription} currentForm={currentForm} />
+        <FormDetailsSection formName={formName} setFormName={setFormName} formDescription={formDescription} setFormDescription={setFormDescription} submissionPrefix={submissionPrefix} setSubmissionPrefix={setSubmissionPrefix} currentForm={currentForm} />
       </div>;
   }
 

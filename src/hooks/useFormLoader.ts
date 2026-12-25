@@ -253,6 +253,8 @@ export function useFormLoader(formId: string | undefined) {
           formRules: safeParseJson(formData.form_rules, []) as FormRule[],
           layout: safeParseJson(formData.layout, { columns: 1 }),
           pages: parsedPages,
+          reference_id: formData.reference_id || undefined,
+          submissionPrefix: formData.submission_prefix || undefined,
         };
 
         setForm(transformedForm);

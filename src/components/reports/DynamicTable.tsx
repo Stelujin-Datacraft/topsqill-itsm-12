@@ -53,6 +53,7 @@ import { SubmissionUpdateDialog } from '@/components/submissions/SubmissionUpdat
 import { RecordHistoryDialog } from '@/components/RecordHistoryDialog';
 import { ManualWorkflowTrigger } from '@/components/ManualWorkflowTrigger';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
+import { formatSubmissionRefId } from '@/lib/submissionRef';
 import { OpenLink } from '@/components/shared/OpenLink';
 import { useBulkWorkflowTrigger } from '@/hooks/useBulkWorkflowTrigger';
 import { BulkWorkflowTriggerDialog } from './BulkWorkflowTriggerDialog';
@@ -102,7 +103,7 @@ function DynamicTableScrollFrame({ compact, children }: { compact?: boolean; chi
 }
 
 function getColumnFilterValue(row: any, fieldId: string): string {
-  if (fieldId === '__ref') return formatFilterCell(row.submission_ref_id || row.id);
+  if (fieldId === '__ref') return formatFilterCell(row.display_submission_ref_id || row.submission_ref_id || row.id);
   if (fieldId === '__user') return formatFilterCell(row.submitted_by_email || row.submitted_by);
   if (fieldId === '__submitted') {
     return row.submitted_at ? new Date(row.submitted_at).toLocaleDateString() : formatFilterCell('');
@@ -301,7 +302,16 @@ export function DynamicTable({
       const term = debouncedSearchTerm.toLowerCase();
       filtered = filtered.filter(row => {
         // Search in submission ID
-        if (row.submission_ref_id && row.submission_ref_id.toLowerCase().includes(term)) {
+        const displayedRef = formatSubmissionRefId(
+          row.submission_ref_id,
+          currentForm?.submissionPrefix,
+          currentForm?.name,
+          currentForm?.reference_id,
+        );
+        if (
+          (row.submission_ref_id && row.submission_ref_id.toLowerCase().includes(term))
+          || (displayedRef && displayedRef.toLowerCase().includes(term))
+        ) {
           return true;
         }
 
@@ -558,7 +568,7 @@ export function DynamicTable({
 
     console.log('✅ Final filtered count:', filtered.length);
     return filtered;
-  }, [data, debouncedSearchTerm, columnFilters, columnValueFilters, appliedFilters, sortConfigs, displayFields, config, evaluateCondition, applyAccessFilter, aiQueryFilters, aiQuerySort]);
+  }, [data, debouncedSearchTerm, columnFilters, columnValueFilters, appliedFilters, sortConfigs, displayFields, config, evaluateCondition, applyAccessFilter, aiQueryFilters, aiQuerySort, currentForm]);
   const paginatedData = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
@@ -572,7 +582,12 @@ export function DynamicTable({
     }
     const rows = filteredAndSortedData.map(row => {
       // Add display Submission ID (e.g., #URF251023002) as first value
-      const displaySubmissionId = row.submission_ref_id || row.id.slice(0, 8);
+      const displaySubmissionId = formatSubmissionRefId(
+        row.submission_ref_id,
+        currentForm?.submissionPrefix,
+        currentForm?.name,
+        currentForm?.reference_id,
+      ) || row.id.slice(0, 8);
       const values = [displaySubmissionId, ...displayFields.map(field => {
         const value = row.submission_data?.[field.id];
         if (value === null || value === undefined) return 'N/A';
@@ -609,7 +624,7 @@ export function DynamicTable({
       filename: `${config.title || 'submission-data'}-${new Date().toISOString().split('T')[0]}`,
       title: config.title || 'Submission Data'
     };
-  }, [filteredAndSortedData, displayFields, config]);
+  }, [filteredAndSortedData, displayFields, config, currentForm]);
   const availableFields = useMemo(() => {
     // Since unwanted fields are already filtered out at the query level,
     // all formFields are available for use
@@ -987,6 +1002,8 @@ export function DynamicTable({
         formRules: safeParseJson(formData.form_rules, []),
         layout: safeParseJson(formData.layout, { columns: 1 }),
         pages: parsedPages,
+        reference_id: formData.reference_id || undefined,
+        submissionPrefix: formData.submission_prefix || undefined,
       };
 
       setCurrentForm(transformedForm);
@@ -1582,6 +1599,7 @@ export function DynamicTable({
                               submissionId={row.id}
                               formReferenceId={currentForm?.reference_id}
                               formName={currentForm?.name}
+                              submissionPrefix={currentForm?.submissionPrefix}
                               variant="compact"
                               className="underline hover:no-underline"
                             />
