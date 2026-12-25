@@ -706,7 +706,7 @@ export function CreateRolesTab() {
                           size="sm"
                           onClick={() => handleStartEdit(role)}
                         >
-                          <Edit className="h-4 w-4 mr-2 text-module-forms" />
+                          <Edit className="h-4 w-4 mr-2" />
                           Edit
                         </Button>
                         <Button
@@ -715,7 +715,7 @@ export function CreateRolesTab() {
                           className="hover:text-destructive hover:bg-destructive/10"
                           onClick={() => setRoleToDelete(role)}
                         >
-                          <Trash2 className="h-4 w-4 mr-2 text-module-access" />
+                          <Trash2 className="h-4 w-4 mr-2" />
                           Delete
                         </Button>
                       </div>

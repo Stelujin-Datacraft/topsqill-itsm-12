@@ -99,11 +99,11 @@ const Workflows = () => {
      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
        <TabsList>
           <TabsTrigger value="workflows" className="flex items-center gap-2">
-            <ListTree className="icon-md text-module-workflows" />
+            <ListTree className="icon-md" />
             {t('workflows.tabWorkflows')}
           </TabsTrigger>
           <TabsTrigger value="queue" className="flex items-center gap-2">
-            <Inbox className="icon-md text-module-workflows" />
+            <Inbox className="icon-md" />
             {t('workflows.tabQueue')}
           </TabsTrigger>
        </TabsList>

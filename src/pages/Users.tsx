@@ -312,7 +312,7 @@ const Users = () => {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
-                <BarChart2 className="icon-md mr-2 text-module-access" />
+                <BarChart2 className="icon-md mr-2" />
                 {t('common.dataAnalytics')}
                 <ChevronDown className="icon-md ml-2" />
               </Button>
@@ -324,28 +324,28 @@ const Users = () => {
               <div className="p-2 space-y-1">
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <UsersIcon className="icon-md text-module-access" />
+                    <UsersIcon className="icon-md" />
                     <span className="text-sm">{t('users.totalMembers')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold">{totalUsers}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <UserCheck className="icon-md text-module-access" />
+                    <UserCheck className="icon-md" />
                     <span className="text-sm">{t('users.active')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-primary/10 text-primary">{activeUsers}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <Clock className="icon-md text-module-access" />
+                    <Clock className="icon-md" />
                     <span className="text-sm">{t('users.pending')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold">{pendingUsers}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <UserMinus className="icon-md text-destructive" />
+                    <UserMinus className="icon-md" />
                     <span className="text-sm">{t('users.inactive')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-destructive/10 text-destructive">{inactiveUsers}</Badge>
@@ -353,7 +353,7 @@ const Users = () => {
                 <DropdownMenuSeparator />
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <User className="icon-md text-module-access" />
+                    <User className="icon-md" />
                     <span className="text-sm">{t('users.tabUsers')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold">{regularUsers}</Badge>
@@ -378,17 +378,17 @@ const Users = () => {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52 bg-background border border-border shadow-lg z-50">
               <DropdownMenuItem onClick={() => navigate('/investigate-access')} className="cursor-pointer">
-                <Eye className="icon-md mr-2 text-module-access" />
+                <Eye className="icon-md mr-2" />
                 {effectiveRole === 'admin' ? t('users.investigateAccess') : t('users.myAccess')}
               </DropdownMenuItem>
               {effectiveRole === 'admin' && (
                 <>
                   <DropdownMenuItem onClick={() => navigate('/manage-sessions')} className="cursor-pointer">
-                    <Monitor className="icon-md mr-2 text-module-access" />
+                    <Monitor className="icon-md mr-2" />
                     {t('users.manageSessions')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => navigate('/audit-logs')} className="cursor-pointer">
-                    <ClipboardList className="icon-md mr-2 text-module-access" />
+                    <ClipboardList className="icon-md mr-2" />
                     {t('users.auditLogs')}
                   </DropdownMenuItem>
                 </>
@@ -628,7 +628,7 @@ const Users = () => {
                               <Popover>
                                 <PopoverTrigger asChild>
                                   <Button variant="outline" size="sm" className="flex items-center gap-2">
-                                    <UsersIcon className="icon-md text-module-access" />
+                                    <UsersIcon className="icon-md" />
                                     {t('users.viewGroups', { count: groupNames.length })}
                                     <ChevronDown className="icon-md" />
                                   </Button>
@@ -640,7 +640,7 @@ const Users = () => {
                                         key={i}
                                         className="flex items-center gap-2 p-2 rounded border bg-background"
                                       >
-                                        <UsersIcon className="icon-md text-module-access shrink-0" />
+                                        <UsersIcon className="icon-md shrink-0" />
                                         <span className="text-sm font-medium truncate">{g}</span>
                                       </div>
                                     ))}

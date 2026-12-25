@@ -235,7 +235,7 @@ export default function EmailConfigPage() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
-                <BarChart2 className="icon-md mr-2 text-module-workflows" />
+                <BarChart2 className="icon-md mr-2" />
                 Data Analytics
                 <ChevronDown className="icon-md ml-2" />
               </Button>
@@ -254,7 +254,7 @@ export default function EmailConfigPage() {
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <CheckCircle className="icon-md text-module-knowledge" />
+                    <CheckCircle className="icon-md" />
                     <span className="text-sm">Active</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-primary/10 text-primary">{activeConfigs}</Badge>
@@ -268,7 +268,7 @@ export default function EmailConfigPage() {
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <Mail className="icon-md text-module-email" />
+                    <Mail className="icon-md" />
                     <span className="text-sm">Default</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-primary/10 text-primary">{defaultConfigs}</Badge>

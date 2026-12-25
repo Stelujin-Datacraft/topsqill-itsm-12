@@ -896,11 +896,9 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                           <Badge variant="outline" className="text-xs">
                             {getProviderLabel(config.provider_type)}
                           </Badge>
-                          {config.is_enabled ? (
-                            <Badge className="bg-green-500 hover:bg-green-600">Enabled</Badge>
-                          ) : (
-                            <Badge variant="secondary">Disabled</Badge>
-                          )}
+                          <Badge className={activeInactiveBadgeClass(config.is_enabled ? 'active' : 'inactive')}>
+                            {config.is_enabled ? 'Enabled' : 'Disabled'}
+                          </Badge>
                         </CardTitle>
                         <CardDescription className="font-mono text-xs mt-1 break-all">
                           {isOidcProvider(config.provider_type)

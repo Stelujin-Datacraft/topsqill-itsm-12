@@ -77,7 +77,7 @@ const Forms = () => {
       {canReadForms && (
         <FormSubmissionsDialog>
           <Button variant="outline">
-            <BarChart3 className="icon-md me-2 text-module-forms" />
+            <BarChart3 className="icon-md me-2" />
             {t('forms.viewDataTables')}
           </Button>
         </FormSubmissionsDialog>
@@ -100,17 +100,17 @@ const Forms = () => {
           {canCreateForm && !permissionLoading && (
             <ExcelFormImporter onImport={handleAIFormApply}>
               <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                <FileSpreadsheet className="icon-md me-2 text-module-reports" />
+                <FileSpreadsheet className="icon-md me-2" />
                 {t('forms.importFromExcel')}
               </DropdownMenuItem>
             </ExcelFormImporter>
           )}
           <DropdownMenuItem onClick={() => navigate('/form-audit-logs')}>
-            <History className="icon-md me-2 text-module-reports" />
+            <History className="icon-md me-2" />
             {t('forms.formHistory')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => navigate('/sla-management')} disabled={!currentProject}>
-            <Timer className="icon-md me-2 text-module-reports" />
+            <Timer className="icon-md me-2" />
             {t('forms.slaManagement')}
           </DropdownMenuItem>
         </DropdownMenuContent>

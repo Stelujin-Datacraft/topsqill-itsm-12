@@ -69,11 +69,11 @@ export default function DataFeeds() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList>
           <TabsTrigger value="feeds" className="flex items-center gap-2">
-            <ArrowRightLeft className="icon-md text-module-feeds" />
+            <ArrowRightLeft className="icon-md" />
             Data Feeds
           </TabsTrigger>
           <TabsTrigger value="status" className="flex items-center gap-2">
-            <Activity className="icon-md text-module-performance" />
+            <Activity className="icon-md" />
             Status Monitor
           </TabsTrigger>
         </TabsList>

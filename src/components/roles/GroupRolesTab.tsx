@@ -547,7 +547,7 @@ export function GroupRolesTab() {
                               size="sm"
                               onClick={() => handleEditGroup(group)}
                             >
-                              <Edit className="h-4 w-4 mr-2 text-module-forms" />
+                              <Edit className="h-4 w-4 mr-2" />
                               Edit
                             </Button>
                             <Button
@@ -556,7 +556,7 @@ export function GroupRolesTab() {
                               onClick={() => handleDeleteGroup(group)}
                               className="hover:text-red-700 hover:bg-red-50"
                             >
-                              <Trash2 className="h-4 w-4 mr-2 text-module-access " />
+                              <Trash2 className="h-4 w-4 mr-2" />
                               Delete
                             </Button>
                           </div>

@@ -123,7 +123,7 @@ export function DashboardsList({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleSetDefault(dashboard)} disabled={editButtonState.disabled || loading}>
-                    <Star className={`h-4 w-4 ${isDefault ? 'fill-primary text-primary' : 'text-primary'}`} />
+                    <Star className={`h-4 w-4 ${isDefault ? 'fill-current' : ''}`} />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>

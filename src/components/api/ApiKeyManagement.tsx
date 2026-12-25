@@ -21,6 +21,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { ApiAnalyticsDashboard } from './ApiAnalyticsDashboard';
 import { ApiRequestLogs } from './ApiRequestLogs';
 import { getPublicApiUrl } from '@/services/api/apiClient';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 
 const PERMISSION_OPTIONS = {
   forms: ['read', 'create', 'update', 'delete'],
@@ -272,7 +273,7 @@ export function ApiKeyManagement({
     if (key.expires_at && new Date(key.expires_at) < new Date()) {
       return <Badge variant="secondary">Expired</Badge>;
     }
-    return <Badge variant="default" className="bg-green-600">Active</Badge>;
+    return <Badge className={activeInactiveBadgeClass('active')}>Active</Badge>;
   };
 
   const apiBaseUrl = getPublicApiUrl();
@@ -648,7 +649,7 @@ export function ApiKeyManagement({
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button variant="ghost" size="icon" title="Delete">
-                              <Trash2 className="h-4 w-4 text-destructive" />
+                              <Trash2 className="h-4 w-4" />
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>

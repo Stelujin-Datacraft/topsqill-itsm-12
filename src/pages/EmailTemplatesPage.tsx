@@ -24,6 +24,7 @@ import { PagePanel } from '@/components/shared/PagePanel';
 import { PageEmptyState } from '@/components/shared/PageEmptyState';
 import { AIContentGenerator } from '@/components/ai/AIContentGenerator';
 import { AIEmailTemplateGenerator } from '@/components/email/AIEmailTemplateGenerator';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 
 interface AttachmentConfig {
   type: 'static' | 'dynamic';
@@ -426,7 +427,7 @@ export default function EmailTemplatesPage() {
                     <CardTitle className="flex items-center gap-2">
                       {template.name}
                       {!template.is_active && (
-                        <Badge variant="secondary">Inactive</Badge>
+                        <Badge className={activeInactiveBadgeClass('inactive')}>Inactive</Badge>
                       )}
                       <Badge variant="outline">
                         {template.template_variables.length} variables
