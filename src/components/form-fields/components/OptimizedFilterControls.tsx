@@ -26,6 +26,7 @@ interface OptimizedFilterControlsProps {
   displayColumns: string[];
   filterLogic?: string;
   onFilterLogicChange?: (logic: string) => void;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function OptimizedFilterControls({
@@ -34,7 +35,8 @@ export function OptimizedFilterControls({
   formFields,
   displayColumns,
   filterLogic = '',
-  onFilterLogicChange
+  onFilterLogicChange,
+  onOpenChange
 }: OptimizedFilterControlsProps) {
   const [filterOpen, setFilterOpen] = useState(false);
 
@@ -61,19 +63,18 @@ export function OptimizedFilterControls({
   };
 
   const toggleFilters = () => {
-    setFilterOpen(open => {
-      const next = !open;
-      if (next && activeFilters.length === 0) {
-        setActiveFilters([{
-          id: `${Date.now()}`,
-          field: '',
-          operator: '==',
-          value: '',
-          logic: 'AND'
-        }]);
-      }
-      return next;
-    });
+    const next = !filterOpen;
+    if (next && activeFilters.length === 0) {
+      setActiveFilters([{
+        id: `${Date.now()}`,
+        field: '',
+        operator: '==',
+        value: '',
+        logic: 'AND'
+      }]);
+    }
+    setFilterOpen(next);
+    onOpenChange?.(next);
   };
 
   const getOperators = (fieldType: string) => {
@@ -127,7 +128,7 @@ export function OptimizedFilterControls({
   };
 
   return (
-    <div className={filterOpen ? "w-full space-y-2" : "w-auto space-y-2"}>
+    <>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" size="sm" onClick={toggleFilters}>
           <Filter className="h-4 w-4 mr-2 text-primary" />
@@ -140,10 +141,10 @@ export function OptimizedFilterControls({
         ))}
       </div>
       {filterOpen && (
-        <div className="min-w-[min(44rem,calc(100vw-4rem))] rounded-lg border bg-background p-4">
+        <div className="w-full basis-full min-w-[min(40rem,calc(100vw-4rem))] rounded-lg border border-primary/20 bg-primary/[0.04] p-3">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
-              <h4 className="font-medium">Filters</h4>
+              <h4 className="font-medium text-primary">Filters</h4>
               <p className="text-xs text-muted-foreground">Choose a field, operator, and value. Matching records update as you type.</p>
             </div>
             <Button type="button" size="sm" onClick={addFilter}>
@@ -249,6 +250,6 @@ export function OptimizedFilterControls({
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }
