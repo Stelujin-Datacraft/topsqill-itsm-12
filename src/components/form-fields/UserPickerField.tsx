@@ -1,17 +1,15 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FormField } from '@/types/form';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Check, ChevronDown, X, Users } from 'lucide-react';
 import { useProject } from '@/contexts/ProjectContext';
 import { useProjectMembership } from '@/hooks/useProjectMembership';
 import { useRoles } from '@/hooks/useRoles';
 import { cn } from '@/lib/utils';
+import { backend as supabase } from '@/services/api';
 
 interface UserPickerFieldProps {
   field: FormField;
@@ -21,197 +19,235 @@ interface UserPickerFieldProps {
   disabled?: boolean;
 }
 
+interface PickerUser {
+  user_id: string;
+  email: string;
+  first_name?: string;
+  last_name?: string;
+  role?: string;
+}
+
 export function UserPickerField({ field, value, onChange, error, disabled }: UserPickerFieldProps) {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [resolvedUsers, setResolvedUsers] = useState<PickerUser[]>([]);
   const { currentProject } = useProject();
   const { projectMembers, loading } = useProjectMembership(currentProject?.id || '');
   const { roles } = useRoles();
-  
+
   const config = field.customConfig || {};
-  const isMultiple = config.allowMultiple || config.maxSelections > 1;
-  const maxSelections = config.maxSelections || 1;
-  
-  // Debug logging
-  useEffect(() => {
-    console.log('🔍 UserPickerField Debug Info:');
-    console.log('Current Project ID:', currentProject?.id);
-    console.log('Project Members:', projectMembers);
-    console.log('Loading:', loading);
-    console.log('Field Config:', config);
-    console.log('Allowed Users:', (config as any)?.allowedUsers);
-    console.log('Is Multiple:', isMultiple);
-    console.log('Field:', field);
-  }, [currentProject?.id, projectMembers, loading, config, isMultiple, field]);
+  const isMultiple = Boolean(config.allowMultiple || (config.maxSelections || 1) > 1);
+  const maxSelections = config.maxSelections || (isMultiple ? 100 : 1);
 
-  // Filter users based on configuration
-  const filteredUsers = useMemo(() => {
-    let users = projectMembers || [];
-    console.log('🔍 Filtering users - Initial users:', users.length);
-    console.log('🔍 Allowed Users Config:', (config as any)?.allowedUsers);
-    
-    // Apply admin pre-selection filter - if allowedUsers exists but is empty, show no users
-    if ((config as any)?.allowedUsers) {
-      if ((config as any).allowedUsers.length > 0) {
-        const beforeFilter = users.length;
-        users = users.filter(user => (config as any).allowedUsers.includes(user.user_id));
-        console.log('🔍 After allowedUsers filter:', beforeFilter, '->', users.length);
-        console.log('🔍 Filtered users:', users.map(u => ({ id: u.user_id, email: u.email })));
-      } else {
-        // If allowedUsers exists but is empty, show no users
-        users = [];
-        console.log('🔍 AllowedUsers exists but empty, showing no users');
-      }
-    } else {
-      console.log('🔍 No allowedUsers config, showing all users');
-    }
-    // If allowedUsers doesn't exist, show all users (backward compatibility)
-    
-    // Apply role filter if specified
-    if (config.roleFilter && users.length > 0) {
-      const beforeRoleFilter = users.length;
-      users = users.filter(user => user.role === config.roleFilter);
-      console.log('🔍 After role filter:', beforeRoleFilter, '->', users.length);
-    }
-    
-    // Apply search filter
-    if (searchTerm && users.length > 0) {
-      const beforeSearchFilter = users.length;
-      users = users.filter(user => 
-        user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        `${user.first_name} ${user.last_name}`.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-      console.log('🔍 After search filter:', beforeSearchFilter, '->', users.length);
-    }
-    
-    console.log('🔍 Final filtered users:', users.length);
-    return users;
-  }, [projectMembers, (config as any)?.allowedUsers, config.roleFilter, searchTerm]);
-
-  // Convert value to array for easier handling
   const selectedUserIds = useMemo(() => {
     if (!value) return [];
-    return Array.isArray(value) ? value : [value];
+    return (Array.isArray(value) ? value : [value]).filter(Boolean);
   }, [value]);
 
-  const selectedUsers = useMemo(() => {
-    return (projectMembers || []).filter(user => selectedUserIds.includes(user.user_id));
+  useEffect(() => {
+    const memberIds = new Set((projectMembers || []).map((user) => user.user_id));
+    const missingIds = selectedUserIds.filter((id) => !memberIds.has(id));
+    if (missingIds.length === 0) {
+      setResolvedUsers([]);
+      return;
+    }
+
+    let cancelled = false;
+    supabase
+      .from('user_profiles')
+      .select('id, email, first_name, last_name')
+      .in('id', missingIds)
+      .then(({ data }) => {
+        if (cancelled) return;
+        setResolvedUsers((data || []).map((profile: { id: string; email?: string; first_name?: string; last_name?: string }) => ({
+          user_id: profile.id,
+          email: profile.email || '',
+          first_name: profile.first_name || '',
+          last_name: profile.last_name || '',
+        })));
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [projectMembers, selectedUserIds]);
+
+  const knownUsers = useMemo(() => {
+    const byId = new Map<string, PickerUser>();
+    for (const user of projectMembers || []) byId.set(user.user_id, user);
+    for (const user of resolvedUsers) {
+      if (!byId.has(user.user_id)) byId.set(user.user_id, user);
+    }
+    return byId;
+  }, [projectMembers, resolvedUsers]);
+
+  const selectedUsers = useMemo(() => {
+    return selectedUserIds.map((id) => knownUsers.get(id) || {
+      user_id: id,
+      email: '',
+      first_name: '',
+      last_name: '',
+    });
+  }, [knownUsers, selectedUserIds]);
+
+  const filteredUsers = useMemo(() => {
+    let users = projectMembers || [];
+
+    if ((config as { allowedUsers?: string[] }).allowedUsers) {
+      const allowedUsers = (config as { allowedUsers?: string[] }).allowedUsers || [];
+      users = allowedUsers.length > 0
+        ? users.filter((user) => allowedUsers.includes(user.user_id))
+        : [];
+    }
+
+    if (config.roleFilter && users.length > 0) {
+      users = users.filter((user) => user.role === config.roleFilter);
+    }
+
+    if (searchTerm && users.length > 0) {
+      const needle = searchTerm.toLowerCase();
+      users = users.filter((user) =>
+        user.email.toLowerCase().includes(needle) ||
+        `${user.first_name} ${user.last_name}`.toLowerCase().includes(needle)
+      );
+    }
+
+    return users;
+  }, [projectMembers, (config as { allowedUsers?: string[] }).allowedUsers, config.roleFilter, searchTerm]);
 
   const handleUserSelect = (userId: string) => {
     if (disabled) return;
 
     if (isMultiple) {
       const currentSelection = Array.isArray(value) ? value : (value ? [value] : []);
-      
       if (currentSelection.includes(userId)) {
-        // Remove user
-        const newSelection = currentSelection.filter(id => id !== userId);
-        onChange(newSelection);
-      } else {
-        // Add user (respect max selections)
-        if (currentSelection.length < maxSelections) {
-          onChange([...currentSelection, userId]);
-        }
+        onChange(currentSelection.filter((id) => id !== userId));
+      } else if (currentSelection.length < maxSelections) {
+        onChange([...currentSelection, userId]);
       }
-    } else {
-      // Single selection
-      onChange(userId === value ? '' : userId);
-      setOpen(false);
+      return;
     }
+
+    onChange(userId === value ? '' : userId);
+    setOpen(false);
   };
 
   const removeUser = (userId: string) => {
     if (disabled) return;
-    
     if (isMultiple) {
       const currentSelection = Array.isArray(value) ? value : [];
-      onChange(currentSelection.filter(id => id !== userId));
-    } else {
-      onChange('');
+      onChange(currentSelection.filter((id) => id !== userId));
+      return;
     }
+    onChange('');
   };
 
-  const getUserDisplayName = (user: any) => {
-    if (user.first_name || user.last_name) {
-      return `${user.first_name || ''} ${user.last_name || ''}`.trim();
-    }
-    return user.email;
+  const getUserDisplayName = (user: PickerUser) => {
+    const name = `${user.first_name || ''} ${user.last_name || ''}`.trim();
+    if (name) return name;
+    if (user.email) return user.email;
+    return 'Selected user';
   };
 
-  const getUserInitials = (user: any) => {
+  const getUserInitials = (user: PickerUser) => {
     if (user.first_name && user.last_name) {
       return `${user.first_name[0]}${user.last_name[0]}`.toUpperCase();
     }
-    return user.email[0].toUpperCase();
+    if (user.email) return user.email[0].toUpperCase();
+    return '?';
   };
 
-  return (
-    <>
-      {/* Selected Users Display */}
-      {selectedUsers.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-2">
-          {selectedUsers.map((user) => (
-            <Badge key={user.user_id} variant="secondary" className="flex items-center gap-2 px-3 py-1">
-              <Avatar className="h-5 w-5">
-                <AvatarFallback className="text-xs">
-                  {getUserInitials(user)}
-                </AvatarFallback>
-              </Avatar>
-              <span className="text-sm">{getUserDisplayName(user)}</span>
-              {!disabled && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-4 w-4 p-0 hover:bg-transparent"
-                  onClick={() => removeUser(user.user_id)}
-                >
-                  <X className="h-3 w-3" />
-                </Button>
-              )}
-            </Badge>
-          ))}
-        </div>
-      )}
+  const triggerLabel = (() => {
+    if (selectedUsers.length === 0) {
+      return field.placeholder || `Select ${isMultiple ? 'users' : 'user'}...`;
+    }
+    if (!isMultiple) return getUserDisplayName(selectedUsers[0]);
+    if (selectedUsers.length <= 2) return selectedUsers.map(getUserDisplayName).join(', ');
+    return `${selectedUsers.length} users selected`;
+  })();
 
-      {/* User Selection Popover */}
+  return (
+    <div className="w-full">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
+            type="button"
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className="w-full justify-between"
-            disabled={disabled || (isMultiple && selectedUserIds.length >= maxSelections)}
+            className="h-10 w-full justify-between rounded-md px-3 font-normal"
+            disabled={disabled}
           >
-            <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-module-access" />
-              {selectedUsers.length === 0 ? (
-                <span className="text-muted-foreground">
-                  {field.placeholder || `Select ${isMultiple ? 'users' : 'user'}...`}
-                </span>
-              ) : (
-                <span>
-                  {isMultiple 
-                    ? `${selectedUsers.length} user${selectedUsers.length !== 1 ? 's' : ''} selected`
-                    : getUserDisplayName(selectedUsers[0])
-                  }
+            <span className="flex min-w-0 items-center gap-2">
+              <Users className="h-4 w-4 shrink-0 text-module-access" />
+              <span className={cn('truncate', selectedUsers.length === 0 && 'text-muted-foreground')}>
+                {triggerLabel}
+              </span>
+            </span>
+            <span className="ml-2 flex shrink-0 items-center gap-1">
+              {!disabled && selectedUsers.length > 0 && !isMultiple && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Clear selected user"
+                  className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    removeUser(selectedUsers[0].user_id);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      removeUser(selectedUsers[0].user_id);
+                    }
+                  }}
+                >
+                  <X className="h-3.5 w-3.5" />
                 </span>
               )}
-            </div>
-            <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+              <ChevronDown className="h-4 w-4 opacity-50" />
+            </span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0" align="start">
-          <Command>
+        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+          <Command shouldFilter={false}>
             <CommandInput
               placeholder="Search users..."
               value={searchTerm}
               onValueChange={setSearchTerm}
             />
-            <CommandList>
+            {isMultiple && selectedUsers.length > 0 && (
+              <div className="border-b px-2 py-2">
+                <p className="px-1 pb-1 text-xs font-medium text-muted-foreground">
+                  Selected ({selectedUsers.length})
+                </p>
+                <div className="max-h-36 space-y-1 overflow-y-auto pr-1">
+                  {selectedUsers.map((user) => (
+                    <div key={user.user_id} className="flex items-center gap-2 rounded-md px-1 py-1">
+                      <Avatar className="h-6 w-6">
+                        <AvatarFallback className="text-[10px]">{getUserInitials(user)}</AvatarFallback>
+                      </Avatar>
+                      <span className="min-w-0 flex-1 truncate text-sm">{getUserDisplayName(user)}</span>
+                      {!disabled && (
+                        <button
+                          type="button"
+                          className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
+                          aria-label={`Remove ${getUserDisplayName(user)}`}
+                          onClick={() => removeUser(user.user_id)}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <CommandList className="max-h-56">
               <CommandEmpty>
-                {loading ? "Loading users..." : "No users found."}
+                {loading ? 'Loading users...' : 'No users found.'}
               </CommandEmpty>
               <CommandGroup>
                 {filteredUsers.map((user) => {
@@ -224,24 +260,13 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
                       className="flex items-center gap-3"
                     >
                       <Avatar className="h-8 w-8">
-                        <AvatarFallback>
-                          {getUserInitials(user)}
-                        </AvatarFallback>
+                        <AvatarFallback>{getUserInitials(user)}</AvatarFallback>
                       </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-medium">{getUserDisplayName(user)}</div>
-                        <div className="text-sm text-muted-foreground truncate">
-                          {user.email}
-                        </div>
-                        <Badge variant="outline" className="text-xs">
-                          {user.role}
-                        </Badge>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-medium">{getUserDisplayName(user)}</div>
+                        <div className="truncate text-sm text-muted-foreground">{user.email}</div>
                       </div>
-                      <Check
-                        className={cn( "h-4 w-4",
-                          isSelected ? "opacity-100" : "opacity-0"
-                        )}
-                      />
+                      <Check className={cn('h-4 w-4', isSelected ? 'opacity-100' : 'opacity-0')} />
                     </CommandItem>
                   );
                 })}
@@ -251,25 +276,23 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
         </PopoverContent>
       </Popover>
 
-      {/* Role Assignment Info */}
       {config.assignRole && (
-        <div className="text-sm text-muted-foreground">
-          Selected users will be assigned the role: <Badge variant="outline">
-            {roles.find(role => role.id === config.assignRole)?.name || config.assignRole}
-          </Badge>
+        <div className="mt-2 text-sm text-muted-foreground">
+          Selected users will be assigned the role:{' '}
+          <span className="font-medium">
+            {roles.find((role) => role.id === config.assignRole)?.name || config.assignRole}
+          </span>
         </div>
       )}
 
-      {/* Selection Limit Info */}
-      {isMultiple && maxSelections > 1 && (
-        <div className="text-sm text-muted-foreground">
-          You can select up to {maxSelections} users. Currently selected: {selectedUserIds.length}
-        </div>
+      {isMultiple && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          {selectedUserIds.length} selected
+          {config.maxSelections ? ` of ${config.maxSelections}` : ''}
+        </p>
       )}
 
-      {error && (
-        <p className="text-sm text-red-500 mt-1">{error}</p>
-      )}
-    </>
+      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+    </div>
   );
 }

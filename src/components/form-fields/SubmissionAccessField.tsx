@@ -205,64 +205,31 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
     );
   }
 
+  const selectedCount = selectedUsers.length + selectedGroups.length;
+  const triggerLabel = selectedCount === 0
+    ? (field.placeholder || 'Select users or groups...')
+    : !allowMultiple
+      ? (selectedUsers[0]?.name || selectedGroups[0]?.name || 'Selected')
+      : selectedCount <= 2
+        ? [...selectedUsers.map((user) => user.name), ...selectedGroups.map((group) => group.name)].join(', ')
+        : `${selectedCount} selected`;
+
   return (
     <>
-      {/* Selected users and groups display */}
-      {(selectedUsers.length > 0 || selectedGroups.length > 0) && (
-        <div className="space-y-2 mb-2">
-          {selectedUsers.map((user) => (
-            <div key={`user-${user.id}`} className="flex items-center justify-between p-1 bg-blue-50 border border-blue-200 rounded">
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-module-access" />
-                <div>
-                  <span className="font-medium">{user.name}</span>
-                  <span className="text-sm ml-2">({user.email})</span>
-                </div>
-              </div>
-              {!disabled && (
-                <Button variant="ghost" size="sm" onClick={() => handleUserRemove(user.id)} className="text-blue-600 hover:text-blue-800 hover:bg-blue-100">
-                  <X className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          ))}
-          {selectedGroups.map((group) => (
-            <div key={`group-${group.id}`} className="flex items-center justify-between p-2 bg-green-50 border border-green-200 rounded">
-              <div className="flex items-center gap-2">
-                <UserCheck className="h-4 w-4 text-green-600" />
-                <div>
-                  <span className="font-medium">{group.name}</span>
-                  <span className="text-sm ml-2">({group.member_count} members)</span>
-                </div>
-              </div>
-              {!disabled && (
-                <Button variant="ghost" size="sm" onClick={() => handleGroupRemove(group.id)} className="text-green-600 hover:text-green-800 hover:bg-green-100">
-                  <X className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
       {/* Inline dropdown selector */}
       <div ref={containerRef} className="relative">
         <Button
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full justify-between mt-2"
+          className="h-10 w-full justify-between rounded-md px-3 font-normal"
           disabled={disabled}
           onClick={() => setOpen(!open)}
           type="button"
         >
-          {(selectedUsers.length > 0 || selectedGroups.length > 0) ? (
-            allowMultiple
-              ? `${selectedUsers.length + selectedGroups.length} item(s) selected`
-              : selectedUsers.length > 0 ? selectedUsers[0].name : selectedGroups[0]?.name
-          ) : (
-            field.placeholder || "Select users or groups..."
-          )}
+          <span className={`truncate ${selectedCount === 0 ? 'text-muted-foreground' : ''}`}>
+            {triggerLabel}
+          </span>
           {open ? (
             <ChevronUp className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           ) : (
@@ -285,7 +252,39 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
               </div>
             </div>
             
-            <div className="max-h-80 overflow-y-auto">
+            {selectedCount > 0 && (
+              <div className="border-t px-2 py-2">
+                <p className="px-1 pb-1 text-xs font-medium text-muted-foreground">
+                  Selected ({selectedCount})
+                </p>
+                <div className="max-h-36 space-y-1 overflow-y-auto pr-1">
+                  {selectedUsers.map((user) => (
+                    <div key={`selected-user-${user.id}`} className="flex items-center gap-2 rounded-md px-1 py-1">
+                      <Users className="h-4 w-4 shrink-0 text-module-access" />
+                      <span className="min-w-0 flex-1 truncate text-sm">{user.name}</span>
+                      {!disabled && (
+                        <button type="button" className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground" aria-label={`Remove ${user.name}`} onClick={() => handleUserRemove(user.id)}>
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  {selectedGroups.map((group) => (
+                    <div key={`selected-group-${group.id}`} className="flex items-center gap-2 rounded-md px-1 py-1">
+                      <UserCheck className="h-4 w-4 shrink-0 text-green-600" />
+                      <span className="min-w-0 flex-1 truncate text-sm">{group.name}</span>
+                      {!disabled && (
+                        <button type="button" className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground" aria-label={`Remove ${group.name}`} onClick={() => handleGroupRemove(group.id)}>
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="max-h-56 overflow-y-auto">
               {(usersLoading || groupsLoading) ? (
                 <div className="p-4 text-center text-sm text-muted-foreground">Loading...</div>
               ) : groupsError ? (

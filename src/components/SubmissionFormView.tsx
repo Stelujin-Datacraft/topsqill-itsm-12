@@ -919,8 +919,8 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
             {/* Professional Form Content */}
             <div className="relative">
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent"></div>
-              <div className="px-16 py-16 bg-card min-h-[500px]">
-                <div className="max-w-5xl mx-auto space-y-8">
+              <div className="px-6 py-6 bg-card min-h-[500px]">
+                <div className="w-full space-y-8">
                   <SubmissionFormRenderer
                     form={form}
                     formData={formData}

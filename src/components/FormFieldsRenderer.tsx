@@ -243,23 +243,41 @@ export function FormFieldsRenderer({
 
       case 'user-picker':
         return (
-          <UserPickerField
-            field={field}
-            value={formData[field.id] || (field.customConfig?.allowMultiple ? [] : '')}
-            onChange={(value) => onFieldChange(field.id, value)}
-            error={errors[field.id]}
-            disabled={!fieldState.isEnabled}
-          />
+          <div className="space-y-2">
+            <div className="flex items-center">
+              <Label htmlFor={field.id}>
+                {fieldState.label}
+                {isRequired && <span className="text-red-500 ml-1">*</span>}
+              </Label>
+              <HelpTooltip content={field.tooltip || fieldState.tooltip} />
+            </div>
+            <UserPickerField
+              field={field}
+              value={formData[field.id] || (field.customConfig?.allowMultiple ? [] : '')}
+              onChange={(value) => onFieldChange(field.id, value)}
+              error={errors[field.id]}
+              disabled={!fieldState.isEnabled}
+            />
+          </div>
         );
 
       case 'group-picker':
         return (
-          <GroupPickerField
-            field={field}
-            value={formData[field.id] || ''}
-            onChange={(value) => onFieldChange(field.id, value)}
-            disabled={!fieldState.isEnabled}
-          />
+          <div className="space-y-2">
+            <div className="flex items-center">
+              <Label htmlFor={field.id}>
+                {fieldState.label}
+                {isRequired && <span className="text-red-500 ml-1">*</span>}
+              </Label>
+              <HelpTooltip content={field.tooltip || fieldState.tooltip} />
+            </div>
+            <GroupPickerField
+              field={field}
+              value={formData[field.id] || ''}
+              onChange={(value) => onFieldChange(field.id, value)}
+              disabled={!fieldState.isEnabled}
+            />
+          </div>
         );
 
       // Enhanced Media Fields
@@ -271,7 +289,7 @@ export function FormFieldsRenderer({
 
 case 'multi-select':
   return (
-    <div className="space-y">
+    <div className="space-y-2">
       <Label htmlFor={field.id}>
         {fieldState.label}
         {isRequired && <span className="text-red-500 ml-1">*</span>}
