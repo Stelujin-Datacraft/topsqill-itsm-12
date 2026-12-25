@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, ChevronLeft, ChevronRight, Database, LinkIcon, RefreshCw, Plus, X } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Database, LinkIcon, RefreshCw, Plus, X, Maximize2, Minimize2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -51,6 +51,9 @@ interface FormDataTableConfig {
   isParentReference?: boolean;
   tableDisplayField?: string;
   hyperlinkField?: string; // Field ID to render as a hyperlink to the record
+  selectionLayout?: 'table' | 'single';
+  singleDisplayField?: string;
+  filterLogic?: string;
 }
 interface OptimizedFormDataTableProps {
   config: FormDataTableConfig;
@@ -95,8 +98,13 @@ export function OptimizedFormDataTable({
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [activeFilters, setActiveFilters] = useState<FilterCondition[]>([]);
+  const [runtimeFilterLogic, setRuntimeFilterLogic] = useState('');
+  const [columnFilters, setColumnFilters] = useState<Record<string, string>>({});
+  const [selectedColumnFilters, setSelectedColumnFilters] = useState<Record<string, string>>({});
   const [sortConditions, setSortConditions] = useState<SortCondition[]>([]);
   const [isSelectionModalOpen, setIsSelectionModalOpen] = useState(false);
+  const [selectionExpanded, setSelectionExpanded] = useState(false);
+  const [fieldExpanded, setFieldExpanded] = useState(false);
 
   // Separate state for modal selection (temporary until confirmed)
   const [modalSelectedRecordIds, setModalSelectedRecordIds] = useState<Set<string>>(new Set());
@@ -124,8 +132,9 @@ export function OptimizedFormDataTable({
   // tableDisplayFields: what gets SAVED for display in Dynamic Tables/reports
   const columnsToFetch = useMemo(() => {
     const uniqueColumns = new Set([...displayColumns, ...tableDisplayFields]);
+    if (config.singleDisplayField) uniqueColumns.add(config.singleDisplayField);
     return Array.from(uniqueColumns);
-  }, [displayColumns, tableDisplayFields]);
+  }, [displayColumns, tableDisplayFields, config.singleDisplayField]);
 
   // Convert config filters to the format expected by the hook
   const configFilters = (config.filters || []).map(filter => ({
@@ -176,8 +185,21 @@ export function OptimizedFormDataTable({
       .filter(filter => filter.value !== ''); // Only apply filters with non-empty parent values
   }, [config.dynamicFieldMappings, currentFormData]);
 
-  // Combine all filters
-  const allConfigFilters = [...configFilters, ...dynamicMappingFilters];
+  // Combine configured filters. Runtime filters and column filters stay in their own group
+  // so a saved filter expression keeps referring to the configured condition numbers.
+  const allConfigFilters = configFilters;
+  const runtimeFilters = activeFilters;
+  const selectionColumnFilters = useMemo(() => {
+    if (!isSelectionModalOpen) return [];
+    return Object.entries(columnFilters)
+      .filter(([, value]) => value.trim())
+      .map(([field, value]) => ({
+        field,
+        operator: 'contains',
+        value: value.trim(),
+        logic: 'AND'
+      }));
+  }, [columnFilters, isSelectionModalOpen]);
   const {
     data,
     formFields,
@@ -189,7 +211,11 @@ export function OptimizedFormDataTable({
   } = useOptimizedFormSubmissionData({
     targetFormId: config.targetFormId,
     displayColumns: columnsToFetch, // Fetch both displayColumns AND tableDisplayFields
-    filters: [...allConfigFilters, ...activeFilters],
+    filters: allConfigFilters,
+    filterLogic: config.filterLogic || '',
+    requiredFilters: [...dynamicMappingFilters, ...selectionColumnFilters],
+    runtimeFilters,
+    runtimeFilterLogic,
     searchTerm,
     sortConditions,
     currentPage,
@@ -380,9 +406,12 @@ export function OptimizedFormDataTable({
 
     // All records that match the dynamic filters should be auto-selected
     const matchingRecords: SelectedRecord[] = data.map(record => {
-      const fieldsToSave = config.tableDisplayFields && config.tableDisplayFields.length > 0 
+      const configuredSaveFields = config.tableDisplayFields && config.tableDisplayFields.length > 0 
         ? config.tableDisplayFields 
         : (config.tableDisplayField ? [config.tableDisplayField] : []);
+      const fieldsToSave = config.singleDisplayField && !configuredSaveFields.includes(config.singleDisplayField)
+        ? [...configuredSaveFields, config.singleDisplayField]
+        : configuredSaveFields;
       
       const displayData: Record<string, any> = {};
       fieldsToSave.forEach(fieldId => {
@@ -610,9 +639,12 @@ export function OptimizedFormDataTable({
       
       // Only include tableDisplayFields if configured (multiple selection)
       // This is what gets saved and returned in SQL queries
-      const fieldsToSave = config.tableDisplayFields && config.tableDisplayFields.length > 0 
+      const configuredSaveFields = config.tableDisplayFields && config.tableDisplayFields.length > 0 
         ? config.tableDisplayFields 
         : (config.tableDisplayField ? [config.tableDisplayField] : []);
+      const fieldsToSave = config.singleDisplayField && !configuredSaveFields.includes(config.singleDisplayField)
+        ? [...configuredSaveFields, config.singleDisplayField]
+        : configuredSaveFields;
       
       fieldsToSave.forEach(fieldId => {
         displayData[fieldId] = record[fieldId];
@@ -631,6 +663,8 @@ export function OptimizedFormDataTable({
     console.log('✅ Final confirmed selection:', allSelectedRecords);
     setSelectedRecords(allSelectedRecords);
     setIsSelectionModalOpen(false);
+    setSelectionExpanded(false);
+    setColumnFilters({});
 
     // Call onChange with all selected records
     if (onChange) {
@@ -651,8 +685,93 @@ export function OptimizedFormDataTable({
     return record.submission_ref_id;
   };
 
+  const isSingleLayout = isCrossReference && config.selectionLayout === 'single';
+  const singleFieldId = config.singleDisplayField || visibleColumns[0] || '';
+
+  const formatPlainValue = (value: unknown, fieldType?: string) => {
+    if (value === null || value === undefined || value === '' || value === '-') return '';
+    if (fieldType === 'user-picker') {
+      const ids = Array.isArray(value) ? value : [value];
+      return ids.map((id) => getUserDisplayName(String(id))).filter(Boolean).join(', ');
+    }
+    if (fieldType === 'group-picker') return getGroupDisplayName(String(value));
+    if (typeof value === 'object') return '';
+    return String(value);
+  };
+
+  const getSingleFieldValue = (record: SelectedRecord) => {
+    const row = data.find((item) => item.id === record.id);
+    const field = formFields.find((item) => item.id === singleFieldId);
+    const raw = row?.[singleFieldId] ?? record.displayData?.[singleFieldId];
+    return formatPlainValue(raw, field?.field_type) || record.submission_ref_id || 'Selected record';
+  };
+
+  const updateColumnFilter = (fieldId: string, value: string) => {
+    setColumnFilters((prev) => ({ ...prev, [fieldId]: value }));
+    setCurrentPage(1);
+  };
+
+  const columnFilterRow = (
+    columns: string[],
+    leadingCells: number,
+    filters: Record<string, string>,
+    onFilterChange: (fieldId: string, value: string) => void
+  ) => (
+    <TableRow className="bg-teal-50/70 hover:bg-teal-50/70">
+      {Array.from({ length: leadingCells }).map((_, index) => (
+        <TableHead key={`lead-${index}`} className="py-2" />
+      ))}
+      <TableHead className="py-2">
+        <Input
+          value={filters.submission_ref_id || ''}
+          onChange={(event) => onFilterChange('submission_ref_id', event.target.value)}
+          placeholder="Filter"
+          className="h-8 bg-white text-xs"
+          onClick={(event) => event.stopPropagation()}
+        />
+      </TableHead>
+      {columns.map((fieldId) => (
+        <TableHead key={`filter-${fieldId}`} className="py-2">
+          <Input
+            value={filters[fieldId] || ''}
+            onChange={(event) => onFilterChange(fieldId, event.target.value)}
+            placeholder="Filter"
+            className="h-8 bg-white text-xs"
+            onClick={(event) => event.stopPropagation()}
+          />
+        </TableHead>
+      ))}
+    </TableRow>
+  );
+
+  const rowMatchesColumnFilters = (row: Record<string, any>, filters: Record<string, string>) => (
+    Object.entries(filters).every(([field, value]) => {
+      const query = value.trim().toLowerCase();
+      if (!query) return true;
+      const raw = field === 'submission_ref_id' ? row.submission_ref_id : row[field];
+      return String(raw ?? '').toLowerCase().includes(query);
+    })
+  );
+
+  const selectedRows = selectedRecords.map((record) => {
+    const loaded = data.find((item) => item.id === record.id);
+    if (loaded) return loaded;
+    return {
+      id: record.id,
+      submission_ref_id: record.submission_ref_id,
+      form_id: record.form_id,
+      ...record.displayData
+    };
+  });
+
   // Filter data to show only selected records in the main table for cross-reference
-  const displayData = isCrossReference ? data.filter(record => selectedRecords.some(selected => selected.id === record.id)) : data;
+  const displayData = isCrossReference
+    ? selectedRows.filter((row) => rowMatchesColumnFilters(row, selectedColumnFilters))
+    : data;
+  const selectedTableColumns = isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns;
+  const openSelectionDialog = () => {
+    handleModalOpen();
+  };
   if (!config.targetFormId) {
     return <Card className="w-full">
         <CardContent className="p-8 text-center">
@@ -661,20 +780,22 @@ export function OptimizedFormDataTable({
         </CardContent>
       </Card>;
   }
-  return <Card className="w-full">
-      <CardHeader className="pb-4">
-        <div className="flex items-center justify-between">
+  return <>
+    {fieldExpanded && <div className="fixed inset-0 z-[60] bg-slate-900/40" onClick={() => setFieldExpanded(false)} />}
+    <Card className={fieldExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-teal-200 shadow-2xl" : isCrossReference ? "w-full overflow-hidden border-teal-200 shadow-sm" : "w-full"}>
+      <CardHeader className={isCrossReference ? "bg-gradient-to-r from-teal-50 via-white to-cyan-50 pb-4" : "pb-4"}>
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') ? <LinkIcon className="h-5 w-5 text-blue-500" /> : <Database className="h-5 w-5 text-module-query" />}
+            {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') ? <LinkIcon className="h-5 w-5 text-teal-600" /> : <Database className="h-5 w-5 text-module-query" />}
             <div className="flex flex-col">
-              <CardTitle className="text-lg">
+              <CardTitle className={isCrossReference ? "text-lg text-teal-950" : "text-lg"}>
                 {targetForm?.name || config.targetFormName || 'Form Submissions'}
                 {config.isParentReference && <Badge variant="secondary" className="ml-2">Parent</Badge>}
               </CardTitle>
               {targetForm?.reference_id && <FormReferenceTag referenceId={targetForm.reference_id} className="mt-1" />}
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <Badge variant="outline">
               {isCrossReference ? selectedRecords.length : totalRecords} record{(isCrossReference ? selectedRecords.length : totalRecords) !== 1 ? 's' : ''}
             </Badge>
@@ -690,16 +811,29 @@ export function OptimizedFormDataTable({
                 {createRecordLabel}
               </Button>
             )}
-            {isCrossReference && !disabled && <Dialog open={isSelectionModalOpen} onOpenChange={setIsSelectionModalOpen}>
+            {isCrossReference && !disabled && <Dialog open={isSelectionModalOpen} onOpenChange={(open) => {
+                  setIsSelectionModalOpen(open);
+                  if (open) handleModalOpen();
+                  if (!open) {
+                    setSelectionExpanded(false);
+                    setColumnFilters({});
+                  }
+                }}>
                 <DialogTrigger asChild>
-                  <Button variant="outline" size="sm" onClick={handleModalOpen}>
-                    <Plus className="h-4 w-4 mr-2 text-module-forms" />
+                  <Button variant="default" size="sm" className="bg-teal-600 text-white hover:bg-teal-700" onClick={handleModalOpen}>
+                    <Plus className="h-4 w-4 mr-2" />
                     Select Records
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col">
+                <DialogContent className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : "z-[80] max-w-4xl max-h-[80vh] overflow-hidden flex flex-col"}>
                   <DialogHeader>
-                    <DialogTitle>Select Records from {targetForm?.name}</DialogTitle>
+                    <div className="flex items-center justify-between gap-3 pr-8">
+                      <DialogTitle>Select Records from {targetForm?.name}</DialogTitle>
+                      <Button type="button" variant="outline" size="sm" onClick={() => setSelectionExpanded((open) => !open)}>
+                        {selectionExpanded ? <Minimize2 className="mr-2 h-4 w-4" /> : <Maximize2 className="mr-2 h-4 w-4" />}
+                        {selectionExpanded ? 'Exit full page' : 'Expand'}
+                      </Button>
+                    </div>
                   </DialogHeader>
                   <div className="flex-1 overflow-hidden flex flex-col">
                     {/* Selection Controls */}
@@ -727,7 +861,7 @@ export function OptimizedFormDataTable({
                           <Input placeholder="Search submissions..." value={searchTerm} onChange={e => handleSearch(e.target.value)} className="pl-9" />
                         </div>}
                       
-                      <OptimizedFilterControls activeFilters={activeFilters} setActiveFilters={setActiveFilters} formFields={formFields} displayColumns={visibleColumns} />
+                      <OptimizedFilterControls activeFilters={activeFilters} setActiveFilters={setActiveFilters} formFields={formFields} displayColumns={isSingleLayout ? selectedTableColumns : visibleColumns} filterLogic={runtimeFilterLogic} onFilterLogicChange={setRuntimeFilterLogic} />
                     </div>
 
                     {/* Selection Table */}
@@ -745,24 +879,25 @@ export function OptimizedFormDataTable({
                           }} />
                             </TableHead>
                             <TableHead className="w-32">Ref ID</TableHead>
-                            {visibleColumns.map(fieldId => <TableHead key={fieldId} className={config.enableSorting ? "cursor-pointer hover:bg-gray-50" : ""} onClick={() => handleSort(fieldId)}>
+                            {(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns).map(fieldId => <TableHead key={fieldId} className={config.enableSorting ? "cursor-pointer hover:bg-gray-50" : ""} onClick={() => handleSort(fieldId)}>
                                 <div className="flex items-center gap-2">
                                   {getFieldLabel(fieldId)}
                                   {config.enableSorting && getSortIcon(fieldId, sortConditions)}
                                 </div>
                               </TableHead>)}
                           </TableRow>
+                          {columnFilterRow(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns, 1, columnFilters, updateColumnFilter)}
                         </TableHeader>
                         <TableBody>
                           {loading ? <TableRow>
-                              <TableCell colSpan={visibleColumns.length + 2} className="text-center py-8">
+                              <TableCell colSpan={(isSingleLayout ? 1 : visibleColumns.length) + 2} className="text-center py-8">
                                 <div className="flex items-center justify-center gap-2">
                                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
                                   Loading...
                                 </div>
                               </TableCell>
                             </TableRow> : data.length === 0 ? <TableRow>
-                              <TableCell colSpan={visibleColumns.length + 2} className="text-center py-8 text-gray-500">
+                              <TableCell colSpan={(isSingleLayout ? 1 : visibleColumns.length) + 2} className="text-center py-8 text-gray-500">
                                 No submissions found
                               </TableCell>
                             </TableRow> : data.map((row, index) => <TableRow key={row.id || index}>
@@ -774,7 +909,7 @@ export function OptimizedFormDataTable({
                                     {row.submission_ref_id || `SUB-${String(index + 1).padStart(3, '0')}`}
                                   </OpenLink>
                                 </TableCell>
-                                {visibleColumns.map(fieldId => {
+                                {(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns).map(fieldId => {
                           const field = formFields.find(f => f.id === fieldId);
                           return <TableCell key={fieldId}>
                                       {formatCellValue(row[fieldId], field?.field_type)}
@@ -818,6 +953,12 @@ export function OptimizedFormDataTable({
                   </div>
                 </DialogContent>
               </Dialog>}
+            {isCrossReference && (
+              <Button type="button" variant="outline" size="sm" className="border-cyan-200 text-cyan-800" onClick={() => setFieldExpanded((open) => !open)}>
+                {fieldExpanded ? <Minimize2 className="mr-2 h-4 w-4" /> : <Maximize2 className="mr-2 h-4 w-4" />}
+                {fieldExpanded ? 'Exit full page' : 'Expand'}
+              </Button>
+            )}
             <Button variant="outline" size="sm" onClick={refetch} disabled={loading} className="h-8 w-8 p-0">
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
             </Button>
@@ -825,7 +966,7 @@ export function OptimizedFormDataTable({
         </div>
       </CardHeader>
       
-      <CardContent>
+      <CardContent className={fieldExpanded ? "flex-1 overflow-auto" : undefined}>
         {/* Error Display */}
         {error && <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded text-red-700">
             <strong>Error:</strong> {error}
@@ -844,9 +985,9 @@ export function OptimizedFormDataTable({
           </div>}
 
         {/* Selected Records Display for Cross Reference */}
-        {isCrossReference && selectedRecords.length > 0 && <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded">
+        {isCrossReference && selectedRecords.length > 0 && <div className="mb-4 rounded-lg border border-emerald-200 bg-gradient-to-r from-emerald-50 to-cyan-50 p-3">
             <div className="flex items-center gap-2 mb-2">
-              <Badge variant="secondary">Selected Records ({selectedRecords.length})</Badge>
+              <Badge variant="secondary" className="bg-emerald-100 text-emerald-800">Selected Records ({selectedRecords.length})</Badge>
               {autoSelectedRecords.length > 0 && <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">
                   {autoSelectedRecords.length} Auto-selected
                 </Badge>}
@@ -858,9 +999,9 @@ export function OptimizedFormDataTable({
             <div className="flex flex-wrap gap-2">
               {selectedRecords.map(record => {
             const isAutoSelected = autoSelectedRecords.some(autoRecord => autoRecord.id === record.id);
-            return <Badge key={record.id} variant="outline" className={`flex items-center gap-1 ${isAutoSelected ? 'bg-blue-50 border-blue-300 text-blue-700' : ''}`} title={isAutoSelected ? 'Auto-selected from parent form' : 'Manually selected'}>
+            return <Badge key={record.id} variant="outline" className={`flex items-center gap-1 ${isAutoSelected ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-teal-200 bg-white text-teal-900'}`} title={isAutoSelected ? 'Auto-selected from parent form' : 'Manually selected'}>
                     {isAutoSelected && <span className="text-xs mr-1">🔗</span>}
-                    {getDisplayValue(record)}
+                    {isSingleLayout ? getSingleFieldValue(record) : getDisplayValue(record)}
                     {!disabled && <Button variant="ghost" size="sm" className="h-4 w-4 p-0 ml-1 hover:bg-red-100" onClick={() => handleRemoveSelectedRecord(record.id)} title={isAutoSelected ? 'Remove auto-selected record' : 'Remove selected record'}>
                       <X className="h-3 w-3" />
                     </Button>}
@@ -869,6 +1010,18 @@ export function OptimizedFormDataTable({
             </div>
           </div>}
 
+        {isCrossReference && !disabled && (
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <Button type="button" size="sm" className="bg-cyan-600 text-white hover:bg-cyan-700" onClick={openSelectionDialog}>
+              <Plus className="mr-2 h-4 w-4" />
+              Select Records
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              {isSingleLayout ? `Showing ${getFieldLabel(singleFieldId) || 'one field'}` : 'Selected records'}
+            </span>
+          </div>
+        )}
+
         {/* Search and Controls - Only for non-cross-reference */}
         {!isCrossReference && <div className="flex items-center gap-4 mb-4">
             {config.enableSearch && <div className="relative flex-1 max-w-sm">
@@ -876,17 +1029,51 @@ export function OptimizedFormDataTable({
                 <Input placeholder="Search submissions..." value={searchTerm} onChange={e => handleSearch(e.target.value)} className="pl-9" />
               </div>}
             
-            <OptimizedFilterControls activeFilters={activeFilters} setActiveFilters={setActiveFilters} formFields={formFields} displayColumns={displayColumns} />
+            <OptimizedFilterControls activeFilters={activeFilters} setActiveFilters={setActiveFilters} formFields={formFields} displayColumns={displayColumns} filterLogic={runtimeFilterLogic} onFilterLogicChange={setRuntimeFilterLogic} />
           </div>}
 
         {/* Sort Display - Only for non-cross-reference */}
         {!isCrossReference && <SortControls sortConditions={sortConditions} setSortConditions={setSortConditions} formFields={formFields} displayColumns={displayColumns} />}
 
         {/* Data Table */}
-        <div className="border rounded-lg overflow-hidden mt-4">
+        {isSingleLayout ? (
+          <div className="mt-2 overflow-hidden rounded-lg border border-teal-200">
+            <div className="flex items-center justify-between bg-teal-50 px-3 py-2">
+              <span className="text-sm font-medium text-teal-900">{getFieldLabel(singleFieldId) || 'Selected record'}</span>
+              <Input
+                value={selectedColumnFilters[singleFieldId] || ''}
+                onChange={(event) => setSelectedColumnFilters((prev) => ({ ...prev, [singleFieldId]: event.target.value }))}
+                placeholder="Filter"
+                className="h-8 w-40 bg-white text-xs"
+              />
+            </div>
+            <div className="divide-y">
+              {selectedRecords.length === 0 ? (
+                <div className="px-3 py-8 text-center text-sm text-gray-500">No records selected</div>
+              ) : displayData.length === 0 ? (
+                <div className="px-3 py-8 text-center text-sm text-gray-500">No records match this filter</div>
+              ) : displayData.map((row) => {
+                const record = selectedRecords.find((item) => item.id === row.id);
+                return (
+                  <div key={row.id} className="flex items-center justify-between gap-3 bg-white px-3 py-2">
+                    <OpenLink to={`/submission/${row.id}`} className="text-sm font-medium text-teal-900">
+                      {record ? getSingleFieldValue(record) : formatCellValue(row[singleFieldId], formFields.find((field) => field.id === singleFieldId)?.field_type)}
+                    </OpenLink>
+                    {!disabled && (
+                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => handleRemoveSelectedRecord(row.id)}>
+                        <X className="h-3 w-3" />
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+        <div className="border border-teal-100 rounded-lg overflow-hidden mt-4">
           <Table>
             <TableHeader>
-              <TableRow>
+              <TableRow className="bg-teal-50/80">
                 <TableHead className="w-32">Ref ID</TableHead>
                 {visibleColumns.map(fieldId => <TableHead key={fieldId} className={config.enableSorting && !isCrossReference ? "cursor-pointer hover:bg-gray-50" : ""} onClick={() => !isCrossReference && handleSort(fieldId)}>
                     <div className="flex items-center gap-2">
@@ -897,9 +1084,10 @@ export function OptimizedFormDataTable({
                 {!isCrossReference && <TableHead>Status</TableHead>}
                 {!isCrossReference && <TableHead>Submitted</TableHead>}
               </TableRow>
+              {isCrossReference && columnFilterRow(visibleColumns, 0, selectedColumnFilters, (fieldId, value) => setSelectedColumnFilters((prev) => ({ ...prev, [fieldId]: value })))}
             </TableHeader>
             <TableBody>
-              {loading ? <TableRow>
+              {loading && !(isCrossReference && selectedRecords.length > 0) ? <TableRow>
                   <TableCell colSpan={visibleColumns.length + (isCrossReference ? 1 : 3)} className="text-center py-8">
                     <div className="flex items-center justify-center gap-2">
                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
@@ -908,7 +1096,7 @@ export function OptimizedFormDataTable({
                   </TableCell>
                 </TableRow> : displayData.length === 0 ? <TableRow>
                   <TableCell colSpan={visibleColumns.length + (isCrossReference ? 1 : 3)} className="text-center py-8 text-gray-500">
-                    {error ? 'Error loading data' : isCrossReference ? 'No records selected' : 'No submissions have been made yet!'}
+                    {error ? 'Error loading data' : isCrossReference ? (selectedRecords.length > 0 ? 'No records match this filter' : 'No records selected') : 'No submissions have been made yet!'}
                     {config.isParentReference && !error && !isCrossReference && <div className="text-sm mt-1">
                         Parent form records will appear here when available
                       </div>}
@@ -939,6 +1127,7 @@ export function OptimizedFormDataTable({
             </TableBody>
           </Table>
         </div>
+        )}
 
         {/* Pagination for non-cross-reference only */}
         {!isCrossReference && totalPages > 1 && <div className="flex items-center justify-between mt-4">
@@ -971,5 +1160,6 @@ export function OptimizedFormDataTable({
             </div>
           </div>}
       </CardContent>
-    </Card>;
+    </Card>
+  </>;
 }

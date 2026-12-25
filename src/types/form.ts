@@ -284,6 +284,9 @@ export interface FormField {
     joinField?: string;
     displayColumns?: string[];
     tableDisplayFields?: string[]; // Multiple fields to display in cross-reference tables
+    selectionLayout?: 'table' | 'single'; // Table columns, or one field like a selected user/entity
+    singleDisplayField?: string;
+    filterLogic?: string;
     enableSorting?: boolean;
     enableSearch?: boolean;
     pageSize?: number;

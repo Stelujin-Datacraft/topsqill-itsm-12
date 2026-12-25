@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { backend as supabase } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProject } from '@/contexts/ProjectContext';
+import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
 
 interface FormSubmission {
   id: string;
@@ -36,16 +37,84 @@ interface UseOptimizedFormSubmissionDataProps {
   targetFormId: string;
   displayColumns: string[];
   filters?: FilterCondition[];
+  filterLogic?: string;
+  runtimeFilters?: FilterCondition[];
+  runtimeFilterLogic?: string;
+  requiredFilters?: FilterCondition[];
   searchTerm?: string;
   sortConditions?: SortCondition[];
   currentPage?: number;
   pageSize?: number;
 }
 
+function cellText(value: unknown): string {
+  if (value === null || value === undefined || value === '-') return '';
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
+function matchesFilter(row: Record<string, unknown>, filter: FilterCondition): boolean {
+  if (!filter.field) return true;
+  const operator = filter.operator;
+  const needsValue = operator !== 'exists' && operator !== 'not_exists';
+  if (needsValue && !filter.value) return true;
+
+  const raw = cellText(row[filter.field]);
+  const value = raw.toLowerCase();
+  const filterValue = (filter.value || '').toLowerCase();
+  const numericValue = Number(raw);
+  const numericFilter = Number(filter.value);
+  const bothNumeric = raw !== '' && filter.value !== '' && !Number.isNaN(numericValue) && !Number.isNaN(numericFilter);
+
+  switch (operator) {
+    case '==': return value === filterValue;
+    case '!=': return value !== filterValue;
+    case 'contains': return value.includes(filterValue);
+    case 'not_contains': return !value.includes(filterValue);
+    case 'startsWith':
+    case 'starts_with': return value.startsWith(filterValue);
+    case 'endsWith':
+    case 'ends_with': return value.endsWith(filterValue);
+    case '>': return bothNumeric ? numericValue > numericFilter : value > filterValue;
+    case '<': return bothNumeric ? numericValue < numericFilter : value < filterValue;
+    case '>=': return bothNumeric ? numericValue >= numericFilter : value >= filterValue;
+    case '<=': return bothNumeric ? numericValue <= numericFilter : value <= filterValue;
+    case 'exists': return raw.trim() !== '';
+    case 'not_exists': return raw.trim() === '';
+    default: return true;
+  }
+}
+
+function matchesFilterGroup(row: Record<string, unknown>, filters: FilterCondition[], expression?: string): boolean {
+  if (filters.length === 0) return true;
+  const logic = (expression || '').trim();
+  if (logic) {
+    const context: Record<string, boolean> = {};
+    filters.forEach((filter, index) => {
+      context[String(index + 1)] = matchesFilter(row, filter);
+    });
+    try {
+      return ExpressionEvaluator.evaluate(logic, context);
+    } catch {
+      // Invalid expressions fall back to AND so a bad expression does not hide every record.
+    }
+  }
+
+  return filters.reduce((result, filter, index) => {
+    const matched = matchesFilter(row, filter);
+    if (index === 0) return matched;
+    return (filter.logic || 'AND').toUpperCase() === 'OR' ? result || matched : result && matched;
+  }, true);
+}
+
 export function useOptimizedFormSubmissionData({
   targetFormId,
   displayColumns,
   filters = [],
+  filterLogic = '',
+  runtimeFilters = [],
+  runtimeFilterLogic = '',
+  requiredFilters = [],
   searchTerm = '',
   sortConditions = [],
   currentPage = 1,
@@ -177,25 +246,14 @@ export function useOptimizedFormSubmissionData({
         return rowData;
       });
 
-      // Apply frontend filters if any
+      // Apply configured filters, then the filters chosen while selecting records.
       let filteredData = processedData;
-      if (filters.length > 0) {
-        filteredData = processedData.filter(row => {
-          return filters.every(filter => {
-            if (!filter.field || !filter.value) return true;
-            const value = String(row[filter.field] || '').toLowerCase();
-            const filterValue = filter.value.toLowerCase();
-            
-            switch (filter.operator) {
-              case '==': return value === filterValue;
-              case '!=': return value !== filterValue;
-              case 'contains': return value.includes(filterValue);
-              case 'startsWith': return value.startsWith(filterValue);
-              case 'endsWith': return value.endsWith(filterValue);
-              default: return true;
-            }
-          });
-        });
+      if (filters.length > 0 || runtimeFilters.length > 0 || requiredFilters.length > 0) {
+        filteredData = processedData.filter(row => (
+          matchesFilterGroup(row, filters, filterLogic) &&
+          matchesFilterGroup(row, requiredFilters) &&
+          matchesFilterGroup(row, runtimeFilters, runtimeFilterLogic)
+        ));
       }
 
       // Apply search filter
@@ -220,7 +278,7 @@ export function useOptimizedFormSubmissionData({
   };
 
   // Stable hash keys to avoid JSON.stringify on every render
-  const filtersKey = useMemo(() => JSON.stringify(filters), [filters]);
+  const filtersKey = useMemo(() => JSON.stringify({ filters, filterLogic, runtimeFilters, runtimeFilterLogic, requiredFilters }), [filters, filterLogic, runtimeFilters, runtimeFilterLogic, requiredFilters]);
   const sortKey = useMemo(() => JSON.stringify(sortConditions), [sortConditions]);
   const columnsKey = useMemo(() => JSON.stringify(displayColumns), [displayColumns]);
 

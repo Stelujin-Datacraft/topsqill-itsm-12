@@ -156,7 +156,10 @@ export function CrossReferenceField({ field, value, onChange, onFieldUpdate, isP
     enableSorting: field.customConfig.enableSorting ?? true,
     enableSearch: field.customConfig.enableSearch ?? true,
     pageSize: field.customConfig.pageSize || 10,
-    isParentReference: field.customConfig.isParentReference || false
+    isParentReference: field.customConfig.isParentReference || false,
+    selectionLayout: field.customConfig.selectionLayout || 'table',
+    singleDisplayField: field.customConfig.singleDisplayField || '',
+    filterLogic: field.customConfig.filterLogic || ''
   } : null;
 
   // If no configuration exists, show configuration prompt

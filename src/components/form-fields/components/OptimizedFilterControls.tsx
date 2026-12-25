@@ -1,10 +1,10 @@
-
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Filter, Plus, X } from 'lucide-react';
+import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
 
 interface FilterCondition {
   id: string;
@@ -25,17 +25,20 @@ interface OptimizedFilterControlsProps {
   setActiveFilters: (filters: FilterCondition[]) => void;
   formFields: FormField[];
   displayColumns: string[];
+  filterLogic?: string;
+  onFilterLogicChange?: (logic: string) => void;
 }
 
 export function OptimizedFilterControls({
   activeFilters,
   setActiveFilters,
   formFields,
-  displayColumns
+  displayColumns,
+  filterLogic = '',
+  onFilterLogicChange
 }: OptimizedFilterControlsProps) {
   const [filterOpen, setFilterOpen] = useState(false);
 
-  // Get available fields for filtering (only display columns)
   const availableFields = formFields.filter(field => displayColumns.includes(field.id));
 
   const addFilter = () => {
@@ -63,7 +66,7 @@ export function OptimizedFilterControls({
       { value: '!=', label: 'Not Equal' }
     ];
 
-    if (fieldType === 'text' || fieldType === 'textarea') {
+    if (fieldType === 'text' || fieldType === 'textarea' || fieldType === 'email') {
       return [
         ...baseOperators,
         { value: 'contains', label: 'Contains' },
@@ -72,7 +75,7 @@ export function OptimizedFilterControls({
       ];
     }
 
-    if (fieldType === 'number') {
+    if (fieldType === 'number' || fieldType === 'currency') {
       return [
         ...baseOperators,
         { value: '>', label: 'Greater Than' },
@@ -80,27 +83,48 @@ export function OptimizedFilterControls({
       ];
     }
 
-    return baseOperators;
+    return [
+      ...baseOperators,
+      { value: 'contains', label: 'Contains' }
+    ];
   };
+
+  const logicStatus = useMemo(() => {
+    const expression = filterLogic.trim();
+    if (!expression) return { valid: true, error: '' };
+    const result = ExpressionEvaluator.validate(expression);
+    if (!result.valid) return result;
+    const invalid = ExpressionEvaluator.extractConditionIds(expression).filter((id) => {
+      const num = parseInt(id, 10);
+      return Number.isNaN(num) || num < 1 || num > activeFilters.length;
+    });
+    if (invalid.length > 0) {
+      return { valid: false, error: `Use condition numbers 1-${activeFilters.length}` };
+    }
+    return { valid: true, error: '' };
+  }, [filterLogic, activeFilters.length]);
 
   return (
     <Popover open={filterOpen} onOpenChange={setFilterOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Filter className="h-4 w-4 mr-2 text-module-reports" />
+        <Button variant="outline" size="sm" className="border-teal-200 bg-white">
+          <Filter className="h-4 w-4 mr-2 text-teal-700" />
           Filters {activeFilters.length > 0 && `(${activeFilters.length})`}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-96" align="end">
+      <PopoverContent className="w-[28rem] max-h-[70vh] overflow-y-auto" align="end" side="top" sideOffset={8}>
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className="font-medium">Filters</h4>
+            <div>
+              <h4 className="font-medium">Filters</h4>
+              <p className="text-xs text-muted-foreground">Combine conditions with a logic expression.</p>
+            </div>
             <Button size="sm" onClick={addFilter}>
               <Plus className="h-4 w-4 mr-1" />
               Add
             </Button>
           </div>
-          
+
           {activeFilters.length === 0 ? (
             <p className="text-sm text-gray-500">No filters applied</p>
           ) : (
@@ -108,14 +132,15 @@ export function OptimizedFilterControls({
               {activeFilters.map((filter, index) => {
                 const field = availableFields.find(f => f.id === filter.field);
                 return (
-                  <div key={filter.id} className="space-y-2">
-                    {index > 0 && (
-                      <div className="flex justify-center">
+                  <div key={filter.id} className="space-y-2 rounded-lg border border-teal-100 bg-teal-50/40 p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-mono text-teal-800">Condition {index + 1}</span>
+                      {index > 0 && !filterLogic.trim() && (
                         <Select
-                          value={filter.logic}
+                          value={filter.logic || 'AND'}
                           onValueChange={(value) => updateFilter(filter.id, { logic: value })}
                         >
-                          <SelectTrigger className="w-20">
+                          <SelectTrigger className="h-8 w-20">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -123,9 +148,9 @@ export function OptimizedFilterControls({
                             <SelectItem value="OR">OR</SelectItem>
                           </SelectContent>
                         </Select>
-                      </div>
-                    )}
-                    
+                      )}
+                    </div>
+
                     <div className="flex items-center space-x-2">
                       <Select
                         value={filter.field}
@@ -135,9 +160,9 @@ export function OptimizedFilterControls({
                           <SelectValue placeholder="Field" />
                         </SelectTrigger>
                         <SelectContent>
-                          {availableFields.map((field) => (
-                            <SelectItem key={field.id} value={field.id}>
-                              {field.label}
+                          {availableFields.map((fieldOption) => (
+                            <SelectItem key={fieldOption.id} value={fieldOption.id}>
+                              {fieldOption.label}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -178,6 +203,23 @@ export function OptimizedFilterControls({
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {activeFilters.length > 1 && onFilterLogicChange && (
+            <div className="space-y-2 rounded-lg border border-violet-200 bg-violet-50 p-3">
+              <label className="text-xs font-medium text-violet-800">Logic expression</label>
+              <Input
+                value={filterLogic}
+                onChange={(e) => onFilterLogicChange(e.target.value.toUpperCase())}
+                placeholder={activeFilters.length === 2 ? '1 AND 2' : '(1 AND 2) OR 3'}
+                className="font-mono text-sm"
+              />
+              <p className={`text-xs ${logicStatus.valid ? 'text-muted-foreground' : 'text-red-600'}`}>
+                {logicStatus.valid
+                  ? 'Leave blank to use AND/OR between conditions. Example: (1 OR 2) AND 3'
+                  : logicStatus.error}
+              </p>
             </div>
           )}
         </div>

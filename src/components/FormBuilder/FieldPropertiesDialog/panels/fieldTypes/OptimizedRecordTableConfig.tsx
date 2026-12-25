@@ -30,7 +30,7 @@ interface OptimizedRecordTableConfigProps {
   config: FieldConfiguration;
   onUpdate: (updates: Partial<FieldConfiguration>) => void;
   errors: Record<string, string>;
-  fieldType: 'record-table' | 'matrix-grid' | 'cross-reference';
+  fieldType: 'record-table' | 'matrix-grid' | 'cross-reference' | 'child-cross-reference';
 }
 
 interface FormField {
@@ -641,6 +641,45 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
                     </div>
                   )}
                 </div>
+
+                {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') && (
+                  <div className="space-y-3 rounded-lg border border-teal-200 bg-teal-50/70 p-4">
+                    <Label className="text-sm font-medium">Field layout</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Table shows the selected columns. One column shows a single field, like a selected user or entity.
+                    </p>
+                    <Select
+                      value={config.customConfig?.selectionLayout || 'table'}
+                      onValueChange={(value) => updateCustomConfig('selectionLayout', value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="table">Table columns</SelectItem>
+                        <SelectItem value="single">One column</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {(config.customConfig?.selectionLayout || 'table') === 'single' && (
+                      <div className="space-y-2">
+                        <Label className="text-sm">Field shown for each selected record</Label>
+                        <Select
+                          value={config.customConfig?.singleDisplayField || ''}
+                          onValueChange={(value) => updateCustomConfig('singleDisplayField', value)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Choose the field to show" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {selectedFormFields.map((field) => (
+                              <SelectItem key={field.id} value={field.id}>{field.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Selected Columns Summary */}
                 {displayColumns.length > 0 && (

@@ -139,7 +139,10 @@ export function ChildCrossReferenceField({
     enableSearch: field.customConfig.enableSearch ?? true,
     pageSize: field.customConfig.pageSize || 10,
     isParentReference: false,
-    isChildField: true
+    isChildField: true,
+    selectionLayout: field.customConfig.selectionLayout || 'table',
+    singleDisplayField: field.customConfig.singleDisplayField || '',
+    filterLogic: field.customConfig.filterLogic || ''
   } : null;
 
   // Show configuration prompt only if no auto-configuration exists
