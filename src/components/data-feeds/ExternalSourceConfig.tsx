@@ -259,11 +259,7 @@ export function ExternalSourceConfig({
           {SOURCE_TYPE_OPTIONS.map((option) => (
             <Card 
               key={option.value}
-              className={`cursor-pointer transition-all ${
-                sourceType === option.value 
-                  ? 'border-primary ring-1 ring-primary' 
-                  : 'hover:border-muted-foreground/50'
-              }`}
+              className={`cursor-pointer transition-all ${ sourceType === option.value ? 'border-primary ring-1 ring-primary' : 'hover:border-muted-foreground/50' }`}
               onClick={() => onSourceTypeChange(option.value)}
             >
               <CardContent className="p-3 flex items-center gap-2">
@@ -678,7 +674,7 @@ WHERE TABLE_NAME = 'your_table';`}</pre>
                       <Textarea 
                         value={config.googleSheets?.serviceAccountJson || ''} 
                         onChange={(e) => handleGoogleSheetsConfigChange({ serviceAccountJson: e.target.value })}
-                        placeholder='{"type": "service_account", ...}'
+                        placeholder='{"type":"service_account", ...}'
                         rows={4}
                       />
                     </div>
@@ -1066,7 +1062,7 @@ WHERE TABLE_NAME = 'your_table';`}</pre>
             ) : (
               <div className="text-center p-4 border-2 border-dashed rounded-md text-muted-foreground">
                 <p className="text-sm">No fields discovered yet</p>
-                <p className="text-xs">Configure the source and click "Discover Fields"</p>
+                <p className="text-xs">Configure the source and click"Discover Fields"</p>
               </div>
             )}
           </div>

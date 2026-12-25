@@ -33,7 +33,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+} from"@/components/ui/alert-dialog";
 
 interface FormCardProps {
   form: Form;
@@ -68,9 +68,9 @@ export function FormCard({
     switch (status) {
       case 'active': 
         return { 
-          color: 'bg-green-100 text-green-800 border-green-200', 
+          color: 'border-transparent bg-emerald-500 text-white', 
           icon: CheckCircle, 
-          iconColor: 'text-green-600' 
+          iconColor: '' 
         };
       case 'draft': 
         return { 
@@ -110,9 +110,9 @@ export function FormCard({
         };
       case 'inactive':
         return {
-          color: 'bg-red-100 text-red-800 border-red-200',
+          color: 'border-transparent bg-red-500 text-white',
           icon: XCircle,
-          iconColor: 'text-red-600'
+          iconColor: ''
         };
       case 'archived': 
         return { 
@@ -150,8 +150,10 @@ export function FormCard({
                     </p>
                   )}
                 </div>
-                <Badge className={`${statusConfig.color} border shrink-0`}>
-                  <StatusIcon className={`h-3 w-3 mr-1 ${statusConfig.iconColor}`} />
+                <Badge className={`${statusConfig.color} shrink-0 ${form.status === 'active' || form.status === 'inactive' ? '' : 'border'}`}>
+                  {form.status !== 'active' && form.status !== 'inactive' && (
+                    <StatusIcon className={`h-3 w-3 mr-1 ${statusConfig.iconColor}`} />
+                  )}
                   <span className="text-xs font-medium capitalize">{form.status.replace('_', ' ')}</span>
                 </Badge>
               </div>
@@ -235,7 +237,7 @@ export function FormCard({
                     <AlertDialogHeader>
                       <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete the form "{form.name}" and all its associated data.
+                        This action cannot be undone. This will permanently delete the form"{form.name}" and all its associated data.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -265,8 +267,10 @@ export function FormCard({
           <CardTitle className="text-lg font-semibold leading-tight flex-1">
             {form.name}
           </CardTitle>
-          <Badge className={`${statusConfig.color} border shrink-0`}>
-            <StatusIcon className={`h-3 w-3 mr-1 ${statusConfig.iconColor}`} />
+          <Badge className={`${statusConfig.color} shrink-0 ${form.status === 'active' || form.status === 'inactive' ? '' : 'border'}`}>
+            {form.status !== 'active' && form.status !== 'inactive' && (
+              <StatusIcon className={`h-3 w-3 mr-1 ${statusConfig.iconColor}`} />
+            )}
             <span className="text-xs font-medium capitalize">{form.status.replace('_', ' ')}</span>
           </Badge>
         </div>
@@ -364,7 +368,7 @@ export function FormCard({
                   <AlertDialogHeader>
                     <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This action cannot be undone. This will permanently delete the form "{form.name}" and all its associated data.
+                      This action cannot be undone. This will permanently delete the form"{form.name}" and all its associated data.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>

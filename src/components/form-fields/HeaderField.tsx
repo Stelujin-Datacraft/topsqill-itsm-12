@@ -18,7 +18,7 @@ export function HeaderField({ field, isPreview = false }: HeaderFieldProps) {
     textAlign: alignment as 'left' | 'center' | 'right',
     color: color,
     margin: 0,
-    fontFamily: "'Inter', system-ui, sans-serif",
+    fontFamily:"'Inter', system-ui, sans-serif",
   };
 
   const sizeClasses = {

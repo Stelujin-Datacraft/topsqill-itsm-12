@@ -96,7 +96,7 @@ function stripMarketPrefix(pathname: string): string {
   const m = pathname.match(/^\/(in|ae|sa|sg|ar)(\/|$)/);
   if (!m) return pathname || '/';
   const rest = pathname.slice(m[0].length - (m[2] === '/' ? 1 : 0));
-  // m[0] is like "/in/" or "/in"
+  // m[0] is like"/in/" or"/in"
   if (m[2] === '') return '/';
   const stripped = pathname.replace(/^\/(in|ae|sa|sg|ar)/, '') || '/';
   return stripped.startsWith('/') ? stripped : `/${stripped}`;

@@ -146,7 +146,7 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
     
     return (
       <div className="flex items-center gap-1">
-        <ArrowUpDown className={`h-4 w-4 ${sort.direction === 'asc' ? 'text-blue-500' : 'text-blue-500 rotate-180'}`} />
+        <ArrowUpDown className={`h-4 w-4 ${sort.direction ==='asc' ? '' :' rotate-180'}`} />
         <span className="text-xs bg-blue-500 text-white rounded-full w-4 h-4 flex items-center justify-center">
           {sortConditions.findIndex(s => s.field === fieldId) + 1}
         </span>
@@ -171,9 +171,9 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') ? (
-              <LinkIcon className="h-5 w-5 text-blue-500" />
+              <LinkIcon className="h-5 w-5" />
             ) : (
-              <Database className="h-5 w-5 text-purple-500" />
+              <Database className="h-5 w-5" />
             )}
             <CardTitle className="text-lg">
               {config.targetFormName}
@@ -275,7 +275,7 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
                 {displayColumns.map(fieldId => (
                   <TableHead 
                     key={fieldId}
-                    className={config.enableSorting ? "cursor-pointer hover:bg-gray-50" : ""}
+                    className={config.enableSorting ?"cursor-pointer hover:bg-gray-50" :""}
                     onClick={() => handleSort(fieldId)}
                   >
                     <div className="flex items-center gap-2">

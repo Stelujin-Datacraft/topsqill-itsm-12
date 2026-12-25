@@ -337,7 +337,7 @@ const SolutionDetail = () => {
             setBusy(true);
             void duplicateSolution(solution.id)
               .then((created) => {
-                toast.success(`Solution "${created.name}" duplicated`);
+                toast.success(`Solution"${created.name}" duplicated`);
                 navigate(`/form-solutions/${created.id}`);
               })
               .catch((err) => toast.error(err instanceof Error ? err.message : 'Could not duplicate the solution'))

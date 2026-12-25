@@ -107,9 +107,9 @@ export function calculateSeniorManagementKPIs(submissions: any[], mappings: Fiel
     const predCostOverrun = num(resolveField(d, mappings, 'Predicted Cost Overrun (%)'));
     const projectName = str(resolveField(d, mappings, 'Project Name'));
 
-    // COUNT(Project_Status = "In Progress")
+    // COUNT(Project_Status ="In Progress")
     if (status.toLowerCase().includes('in progress')) active++;
-    // COUNT(Project_Status = "Completed")
+    // COUNT(Project_Status ="Completed")
     if (status.toLowerCase().includes('completed')) completed++;
     // COUNT(End_Date(Actual) > End_Date(Planned))
     if (actualEnd && plannedEnd && dateDiffDays(actualEnd, plannedEnd) > 0) delayed++;
@@ -317,7 +317,7 @@ export function calculateDisciplineEngineerKPIs(submissions: any[], mappings: Fi
       assigned++;
     }
 
-    // Completed_Tasks = COUNT(Task_Status = "Completed")
+    // Completed_Tasks = COUNT(Task_Status ="Completed")
     if (taskStatus.includes('completed')) completed++;
 
     // Task_Delay_Days = Actual_End_Date - Planned_End_Date (using field directly)
@@ -473,7 +473,7 @@ export function calculateRiskGovernanceKPIs(submissions: any[], mappings: FieldM
     // Total_Risks = COUNT(Risk_ID)
     if (riskId) {
       totalRisks++;
-      // Open_Risks = COUNT(Risk_Status = "Open")
+      // Open_Risks = COUNT(Risk_Status ="Open")
       if (riskStatus.includes('open')) openRisks++;
       // High_Risks = COUNT(Risk_Score > 70)
       if (riskScore > 70) highRisks++;

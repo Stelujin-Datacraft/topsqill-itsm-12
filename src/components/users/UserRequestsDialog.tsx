@@ -71,7 +71,7 @@ const UserRequestsDialog = ({
       <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5 text-module-email" />
+            <Mail className="h-5 w-5" />
             Pending Invitations ({pendingInvitations.length})
           </DialogTitle>
           <DialogDescription>
@@ -87,9 +87,7 @@ const UserRequestsDialog = ({
               return (
                 <div 
                   key={request.id} 
-                  className={`flex items-center justify-between p-4 border rounded-lg ${
-                    expired ? 'bg-muted/50 opacity-75' : 'bg-background'
-                  }`}
+                  className={`flex items-center justify-between p-4 border rounded-lg ${ expired ? 'bg-muted/50 opacity-75' : 'bg-background' }`}
                 >
                   <div className="flex items-center gap-3 flex-1">
                     <Avatar className="h-10 w-10">

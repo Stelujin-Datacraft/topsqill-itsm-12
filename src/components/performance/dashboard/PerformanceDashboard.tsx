@@ -212,7 +212,7 @@ export function PerformanceDashboard({ perfProjectId, alerts, predictions, thres
 
   const runAIAnalysis = async (submissionId: string) => {
     if (!submissionId || !projectId || !perfProjectId) return;
-    // For "all records", send a special flag to the edge function
+    // For"all records", send a special flag to the edge function
     const isAll = submissionId === '__all__';
     analysisRanForRef.current = submissionId;
     setAiRunning(true);
@@ -317,7 +317,7 @@ export function PerformanceDashboard({ perfProjectId, alerts, predictions, thres
   if (loading || kpiLoading) {
     return (
       <div className="flex items-center justify-center min-h-[300px]">
-        <Loader2 className="size-8 animate-spin text-primary" />
+        <Loader2 className="size-8 animate-spin" />
       </div>
     );
   }
@@ -354,7 +354,7 @@ export function PerformanceDashboard({ perfProjectId, alerts, predictions, thres
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <BarChart3 className="icon-lg text-module-reports" />
+                <BarChart3 className="icon-lg" />
               </div>
               <div>
                 <CardTitle className="text-lg">Performance Dashboard</CardTitle>
@@ -439,7 +439,7 @@ export function PerformanceDashboard({ perfProjectId, alerts, predictions, thres
         <Card className="border-dashed border-2">
           <CardContent className="flex flex-col items-center justify-center py-16">
             <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-              <FileText className="size-8 text-module-forms" />
+              <FileText className="size-8" />
             </div>
             <p className="font-semibold text-lg text-foreground">Select a Record to Begin</p>
             <p className="text-sm text-muted-foreground mt-1 max-w-md text-center">
@@ -472,7 +472,7 @@ export function PerformanceDashboard({ perfProjectId, alerts, predictions, thres
                   )}
                 </div>
                 <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Brain className="icon-xl text-module-workflows" />
+                  <Brain className="icon-xl" />
                 </div>
               </div>
             </CardContent>
@@ -546,7 +546,7 @@ export function PerformanceDashboard({ perfProjectId, alerts, predictions, thres
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2 text-base">
                   <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <Brain className="icon-md text-module-workflows" />
+                    <Brain className="icon-md" />
                   </div>
                   AI Analysis Summary
                 </CardTitle>
@@ -565,7 +565,7 @@ export function PerformanceDashboard({ perfProjectId, alerts, predictions, thres
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <TrendingUp className="icon-md text-primary" />
+                  <TrendingUp className="icon-md" />
                   Predictions
                   <Badge variant="secondary" className="text-[10px] ml-1">{visiblePredictions.length}</Badge>
                 </CardTitle>
@@ -608,7 +608,7 @@ export function PerformanceDashboard({ perfProjectId, alerts, predictions, thres
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Lightbulb className="icon-md text-yellow-500" />
+                  <Lightbulb className="icon-md" />
                   Recommendations
                   <Badge variant="secondary" className="text-[10px] ml-1">{aiResult.recommendations.length}</Badge>
                 </CardTitle>

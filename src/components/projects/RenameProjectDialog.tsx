@@ -66,7 +66,7 @@ export function RenameProjectDialog({ project, open, onOpenChange }: RenameProje
         name: trimmedName,
         description: description.trim(),
       });
-      toast.success(`Project renamed to "${trimmedName}"`);
+      toast.success(`Project renamed to"${trimmedName}"`);
       onOpenChange(false);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to rename project');

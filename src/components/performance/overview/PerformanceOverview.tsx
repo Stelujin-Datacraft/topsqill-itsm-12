@@ -254,7 +254,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
   const visiblePredictions = aiResult?.predictions?.filter((_, i) => !dismissedPredictions.has(i)) ?? [];
 
   if (loading) {
-    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin text-primary" /></div>;
+    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin" /></div>;
   }
 
   return (
@@ -263,7 +263,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
       <Card className="border-primary/20 bg-primary/5">
         <CardContent className="py-4 space-y-4">
           <div className="flex items-center gap-3">
-            <Brain className="icon-xl text-module-workflows" />
+            <Brain className="icon-xl" />
             <div>
               <p className="font-semibold text-foreground">AI Performance Analysis</p>
               <p className="text-sm text-muted-foreground">
@@ -322,7 +322,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
                   </Badge>
                 )}
               </div>
-              <Brain className="size-8 text-module-workflows" />
+              <Brain className="size-8" />
             </div>
           </CardContent>
         </Card>
@@ -384,7 +384,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
           <Card className="border-primary/30">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Brain className="icon-lg text-module-workflows" />
+                <Brain className="icon-lg" />
                 AI Analysis Results
               </CardTitle>
               <CardDescription>{aiResult.summary}</CardDescription>
@@ -403,7 +403,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <TrendingUp className="icon-md text-primary" />
+                  <TrendingUp className="icon-md" />
                   Predictions ({visiblePredictions.length})
                 </CardTitle>
               </CardHeader>
@@ -439,7 +439,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Lightbulb className="icon-md text-yellow-500" />
+                  <Lightbulb className="icon-md" />
                   Recommendations ({aiResult.recommendations.length})
                 </CardTitle>
               </CardHeader>
@@ -465,7 +465,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
             <Brain className="h-12 w-12 text-muted-foreground mb-4" />
             <p className="font-medium text-foreground">No analysis data yet</p>
             <p className="text-sm text-muted-foreground mt-1">
-              Configure your data source, select a record above, then click "Run AI Analysis" to get insights.
+              Configure your data source, select a record above, then click"Run AI Analysis" to get insights.
             </p>
           </CardContent>
         </Card>

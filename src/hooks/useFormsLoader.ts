@@ -364,9 +364,9 @@ export function useFormsLoader() {
       }
     } catch (error) {
       toast({
-        title: "Error loading forms",
-        description: "Failed to load your forms from the database.",
-        variant: "destructive",
+        title:"Error loading forms",
+        description:"Failed to load your forms from the database.",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);

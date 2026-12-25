@@ -33,7 +33,7 @@ export function SetDefaultReportDialog({ report, dashboardId, isOpen, onClose }:
 
       toast({
         title: 'Default Report Set',
-        description: `Users redirected to this dashboard will automatically open "${report.name}".`,
+        description: `Users redirected to this dashboard will automatically open"${report.name}".`,
       });
 
       await queryClient.invalidateQueries({ queryKey: ['dashboard', dashboardId] });
@@ -73,13 +73,13 @@ export function SetDefaultReportDialog({ report, dashboardId, isOpen, onClose }:
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Star className="h-5 w-5 text-module-performance" />
+            <Star className="h-5 w-5" />
             {isCurrentlyDefault ? 'Remove Default Report' : 'Set Default Report'}
           </DialogTitle>
           <DialogDescription>
             {isCurrentlyDefault
               ? `"${report?.name}" is currently the default report. Users will no longer be auto-redirected to this report.`
-              : `Set "${report?.name}" as the default report for this dashboard. When users are redirected to this dashboard, they will automatically open this report.`
+              : `Set"${report?.name}" as the default report for this dashboard. When users are redirected to this dashboard, they will automatically open this report.`
             }
           </DialogDescription>
         </DialogHeader>

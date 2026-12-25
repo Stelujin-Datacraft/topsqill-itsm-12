@@ -1,23 +1,23 @@
-import { useState } from "react";
-import { LdapSyncLog, LdapConfiguration } from "@/hooks/useLdapConfiguration";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { useState } from"react";
+import { LdapSyncLog, LdapConfiguration } from"@/hooks/useLdapConfiguration";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from"@/components/ui/card";
+import { Button } from"@/components/ui/button";
+import { Badge } from"@/components/ui/badge";
+import { ScrollArea } from"@/components/ui/scroll-area";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from"@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from"@/components/ui/select";
 import { 
   History, 
   RefreshCw,
@@ -30,8 +30,8 @@ import {
   UserPlus,
   UserMinus,
   XCircle
-} from "lucide-react";
-import { format, formatDistanceToNow } from "date-fns";
+} from"lucide-react";
+import { format, formatDistanceToNow } from"date-fns";
 
 interface LdapSyncLogsProps {
   syncLogs: LdapSyncLog[];
@@ -54,13 +54,13 @@ export function LdapSyncLogs({
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'success':
-        return <CheckCircle2 className="h-4 w-4 text-green-500" />;
+        return <CheckCircle2 className="h-4 w-4" />;
       case 'failed':
-        return <XCircle className="h-4 w-4 text-destructive" />;
+        return <XCircle className="h-4 w-4" />;
       case 'running':
-        return <RefreshCw className="h-4 w-4 text-blue-500 animate-spin" />;
+        return <RefreshCw className="h-4 w-4 animate-spin" />;
       case 'completed_with_errors':
-        return <AlertCircle className="h-4 w-4 text-yellow-500" />;
+        return <AlertCircle className="h-4 w-4" />;
       default:
         return <Clock className="h-4 w-4 text-muted-foreground" />;
     }

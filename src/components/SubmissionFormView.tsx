@@ -236,9 +236,9 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
     } catch (error) {
       console.error('Error loading submission and form:', error);
       toast({
-        title: "Error",
-        description: "Failed to load submission details",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to load submission details",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);
@@ -328,7 +328,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
       console.log('Approval status updated successfully');
       
       toast({
-        title: "Success",
+        title:"Success",
         description: `Submission ${newStatus === 'approved' ? 'approved' : newStatus === 'rejected' ? 'rejected' : 'status updated'} successfully`,
       });
 
@@ -343,9 +343,9 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
     } catch (error) {
       console.error('Error updating approval status:', error);
       toast({
-        title: "Error",
-        description: "Failed to update approval status. Please try again.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to update approval status. Please try again.",
+        variant:"destructive",
       });
     } finally {
       setSaving(false);
@@ -554,8 +554,8 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
       }
 
       toast({
-        title: "Submitted",
-        description: "Record updated and workflows re-triggered.",
+        title:"Submitted",
+        description:"Record updated and workflows re-triggered.",
       });
 
       // Update local state
@@ -569,9 +569,9 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
     } catch (error) {
       console.error('Error updating submission:', error);
       toast({
-        title: "Error",
-        description: "Failed to update submission. Please try again.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to update submission. Please try again.",
+        variant:"destructive",
       });
     } finally {
       setSaving(false);
@@ -871,13 +871,9 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
 
 
       {/* Main Content Area with Navigation */}
-      <div className={`grid gap-4 flex-1 min-h-0 ${
-        navigationVisible 
-          ? 'grid-cols-1 lg:grid-cols-4' 
-          : 'grid-cols-1'
-      }`}>
+      <div className={`grid gap-4 flex-1 min-h-0 ${ navigationVisible ? 'grid-cols-1 lg:grid-cols-4' : 'grid-cols-1' }`}>
         {/* Navigation Panel */}
-        <div className={`${navigationVisible ? "lg:col-span-1" : ""} overflow-hidden min-h-0`}>
+        <div className={`${navigationVisible ?"lg:col-span-1" :""} overflow-hidden min-h-0`}>
           <FormNavigationPanel
             pages={pages}
             fields={form?.fields || []}
@@ -892,7 +888,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         </div>
 
         {/* Form Fields - Professional Content */}
-        <Card className={`flex flex-col overflow-hidden bg-card ${navigationVisible ? "lg:col-span-3" : "lg:col-span-4"}`}>
+        <Card className={`flex flex-col overflow-hidden bg-card ${navigationVisible ?"lg:col-span-3" :"lg:col-span-4"}`}>
           <CardHeader className="pb-0 pt-0 px-0 border-b bg-muted/50 shrink-0">
             {pages.length > 1 ? (
               <div className="flex items-center overflow-x-auto">
@@ -900,20 +896,10 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
                   <button
                     key={page.id}
                     onClick={() => handlePageChange(page.id)}
-                    className={`
-                      relative flex-1 px-5 py-3 text-sm font-medium transition-all border-b-2
-                      ${currentPageId === page.id
-                        ? 'border-primary text-primary bg-background'
-                        : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'}
-                    `}
+                    className={`relative flex-1 px-5 py-3 text-sm font-medium transition-all border-b-2 ${currentPageId === page.id ? 'border-primary text-primary bg-background' : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
                   >
                     <span className="flex items-center justify-center gap-2">
-                      <span className={`
-                        flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold
-                        ${currentPageId === page.id
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted text-muted-foreground'}
-                      `}>
+                      <span className={`flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold ${currentPageId === page.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
                         {idx + 1}
                       </span>
                       <span className="truncate">{page.name}</span>

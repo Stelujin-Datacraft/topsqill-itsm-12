@@ -54,7 +54,7 @@ export function SortControls({
     
     return (
       <div className="flex items-center gap-1">
-        <ArrowUpDown className={`h-4 w-4 ${sort.direction === 'asc' ? 'text-blue-500' : 'text-blue-500 rotate-180'}`} />
+        <ArrowUpDown className={`h-4 w-4 ${sort.direction ==='asc' ? '' :' rotate-180'}`} />
         <span className="text-xs bg-blue-500 text-white rounded-full w-4 h-4 flex items-center justify-center">
           {sortConditions.findIndex(s => s.field === fieldId) + 1}
         </span>

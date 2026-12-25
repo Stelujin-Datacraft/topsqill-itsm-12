@@ -54,11 +54,11 @@ export function useSavedQueries() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['saved-queries'] });
-      toast({ title: "Query Saved", description: `Query "${data.name}" has been saved` });
+      toast({ title:"Query Saved", description: `Query"${data.name}" has been saved` });
     },
     onError: (error) => {
       console.error('Error saving query:', error);
-      toast({ title: "Error", description: "Failed to save query", variant: "destructive" });
+      toast({ title:"Error", description:"Failed to save query", variant:"destructive" });
     },
   });
 
@@ -81,11 +81,11 @@ export function useSavedQueries() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['saved-queries'] });
-      toast({ title: "Query Deleted", description: "Query has been deleted" });
+      toast({ title:"Query Deleted", description:"Query has been deleted" });
     },
     onError: (error) => {
       console.error('Error deleting query:', error);
-      toast({ title: "Error", description: "Failed to delete query", variant: "destructive" });
+      toast({ title:"Error", description:"Failed to delete query", variant:"destructive" });
     },
   });
 
@@ -110,11 +110,11 @@ export function useSavedQueries() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['saved-queries'] });
-      toast({ title: "Query Updated", description: `Query "${data.name}" has been updated` });
+      toast({ title:"Query Updated", description: `Query"${data.name}" has been updated` });
     },
     onError: (error) => {
       console.error('Error updating query:', error);
-      toast({ title: "Error", description: "Failed to update query", variant: "destructive" });
+      toast({ title:"Error", description:"Failed to update query", variant:"destructive" });
     },
   });
 

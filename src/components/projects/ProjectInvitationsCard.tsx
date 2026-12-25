@@ -169,8 +169,7 @@ export function ProjectInvitationsCard({
               </div>
 
               {invitation.message && (
-                <div className="text-sm text-muted-foreground bg-muted/40 border-l-2 border-primary/30 px-3 py-2 rounded-r italic">
-                  "{invitation.message}"
+                <div className="text-sm text-muted-foreground bg-muted/40 border-l-2 border-primary/30 px-3 py-2 rounded-r italic">"{invitation.message}"
                 </div>
               )}
 

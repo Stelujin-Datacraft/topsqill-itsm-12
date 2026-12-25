@@ -6,7 +6,7 @@ import { UserCheck, ChevronDown, Check } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 /**
- * Compact switcher to "Act on behalf of" a delegator who has granted
+ * Compact switcher to"Act on behalf of" a delegator who has granted
  * the current user a record delegation. Hidden when no delegations exist.
  */
 export function DelegationSwitcher() {
@@ -21,7 +21,7 @@ export function DelegationSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
-          <UserCheck className="h-4 w-4 text-primary" />
+          <UserCheck className="h-4 w-4" />
           <span className="truncate max-w-[140px]">{currentLabel}</span>
           {actingAs && <Badge variant="secondary" className="ml-1">on behalf</Badge>}
           <ChevronDown className="h-3 w-3 opacity-60" />
@@ -32,7 +32,7 @@ export function DelegationSwitcher() {
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => setActingAs(null)} className="flex items-center justify-between">
           <span>Act as myself</span>
-          {!actingAs && <Check className="h-4 w-4 text-primary" />}
+          {!actingAs && <Check className="h-4 w-4" />}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {delegators.map(d => {
@@ -47,7 +47,7 @@ export function DelegationSwitcher() {
                   {d.delegations.length} active scope{d.delegations.length === 1 ? '' : 's'}
                 </span>
               </div>
-              {selected && <Check className="h-4 w-4 text-primary shrink-0 mt-1" />}
+              {selected && <Check className="h-4 w-4 shrink-0 mt-1" />}
             </DropdownMenuItem>
           );
         })}

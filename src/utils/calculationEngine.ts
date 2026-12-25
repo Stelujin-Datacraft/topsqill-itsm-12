@@ -39,19 +39,19 @@ export const CALCULATION_FUNCTIONS: FunctionDefinition[] = [
   { name: 'LOG10', category: 'Advanced Math', description: 'Base-10 logarithm', syntax: 'LOG10(x)', example: 'LOG10(#large_value)', minArgs: 1, maxArgs: 1 },
 
   // Logical & Conditional
-  { name: 'IF', category: 'Logical & Conditional', description: 'Conditional logic', syntax: 'IF(condition, trueValue, falseValue)', example: 'IF(#priority = "high", 2, 5)', minArgs: 3, maxArgs: 3 },
+  { name: 'IF', category: 'Logical & Conditional', description: 'Conditional logic', syntax: 'IF(condition, trueValue, falseValue)', example: 'IF(#priority ="high", 2, 5)', minArgs: 3, maxArgs: 3 },
   { name: 'AND', category: 'Logical & Conditional', description: 'Logical AND', syntax: 'AND(cond1, cond2...)', example: 'AND(#overdue, #high_priority)', minArgs: 2 },
   { name: 'OR', category: 'Logical & Conditional', description: 'Logical OR', syntax: 'OR(cond1, cond2...)', example: 'OR(#vip_user, #critical_asset)', minArgs: 2 },
   { name: 'NOT', category: 'Logical & Conditional', description: 'Logical negation', syntax: 'NOT(condition)', example: 'NOT(#resolved)', minArgs: 1, maxArgs: 1 },
   { name: 'ISNULL', category: 'Logical & Conditional', description: 'Checks if a value is null', syntax: 'ISNULL(value)', example: 'ISNULL(#effort)', minArgs: 1, maxArgs: 1 },
   { name: 'IFNULL', category: 'Logical & Conditional', description: 'Returns value or default if null', syntax: 'IFNULL(value, default)', example: 'IFNULL(#effort, 0)', minArgs: 2, maxArgs: 2 },
-  { name: 'SWITCH', category: 'Logical & Conditional', description: 'Multi-condition logic', syntax: 'SWITCH(expr, case1, val1, case2, val2, default)', example: 'SWITCH(#priority, "high", 1, "medium", 3, 5)', minArgs: 3 },
+  { name: 'SWITCH', category: 'Logical & Conditional', description: 'Multi-condition logic', syntax: 'SWITCH(expr, case1, val1, case2, val2, default)', example: 'SWITCH(#priority,"high", 1,"medium", 3, 5)', minArgs: 3 },
 
   // Date & Time
   { name: 'NOW', category: 'Date & Time', description: 'Current date/time', syntax: 'NOW()', example: 'NOW()', minArgs: 0, maxArgs: 0 },
   { name: 'TODAY', category: 'Date & Time', description: 'Current date without time', syntax: 'TODAY()', example: 'TODAY()', minArgs: 0, maxArgs: 0 },
-  { name: 'DATEDIFF', category: 'Date & Time', description: 'Difference between dates', syntax: 'DATEDIFF(date1, date2, unit)', example: 'DATEDIFF(#deadline, NOW(), "days")', minArgs: 2, maxArgs: 3 },
-  { name: 'DATEADD', category: 'Date & Time', description: 'Add time to a date', syntax: 'DATEADD(date, amount, unit)', example: 'DATEADD(#start_date, 3, "days")', minArgs: 3, maxArgs: 3 },
+  { name: 'DATEDIFF', category: 'Date & Time', description: 'Difference between dates', syntax: 'DATEDIFF(date1, date2, unit)', example: 'DATEDIFF(#deadline, NOW(),"days")', minArgs: 2, maxArgs: 3 },
+  { name: 'DATEADD', category: 'Date & Time', description: 'Add time to a date', syntax: 'DATEADD(date, amount, unit)', example: 'DATEADD(#start_date, 3,"days")', minArgs: 3, maxArgs: 3 },
   { name: 'YEAR', category: 'Date & Time', description: 'Extract year from date', syntax: 'YEAR(date)', example: 'YEAR(#created_date)', minArgs: 1, maxArgs: 1 },
   { name: 'MONTH', category: 'Date & Time', description: 'Extract month from date', syntax: 'MONTH(date)', example: 'MONTH(#created_date)', minArgs: 1, maxArgs: 1 },
   { name: 'DAY', category: 'Date & Time', description: 'Extract day from date', syntax: 'DAY(date)', example: 'DAY(#created_date)', minArgs: 1, maxArgs: 1 },
@@ -65,7 +65,7 @@ export const CALCULATION_FUNCTIONS: FunctionDefinition[] = [
   { name: 'LENGTH', category: 'String & Conversion', description: 'Length of a string', syntax: 'LENGTH(text)', example: 'LENGTH(#description)', minArgs: 1, maxArgs: 1 },
   { name: 'UPPER', category: 'String & Conversion', description: 'Convert to uppercase', syntax: 'UPPER(text)', example: 'UPPER(#category)', minArgs: 1, maxArgs: 1 },
   { name: 'LOWER', category: 'String & Conversion', description: 'Convert to lowercase', syntax: 'LOWER(text)', example: 'LOWER(#status)', minArgs: 1, maxArgs: 1 },
-  { name: 'CONCAT', category: 'String & Conversion', description: 'Merge strings', syntax: 'CONCAT(str1, str2...)', example: 'CONCAT(#first_name, " ", #last_name)', minArgs: 2 },
+  { name: 'CONCAT', category: 'String & Conversion', description: 'Merge strings', syntax: 'CONCAT(str1, str2...)', example: 'CONCAT(#first_name,"", #last_name)', minArgs: 2 },
   { name: 'SUBSTRING', category: 'String & Conversion', description: 'Extract part of string', syntax: 'SUBSTRING(text, start, length)', example: 'SUBSTRING(#id, 1, 5)', minArgs: 2, maxArgs: 3 },
   { name: 'TRIM', category: 'String & Conversion', description: 'Removes extra whitespace', syntax: 'TRIM(text)', example: 'TRIM(#input)', minArgs: 1, maxArgs: 1 },
 
@@ -77,13 +77,13 @@ export const CALCULATION_FUNCTIONS: FunctionDefinition[] = [
   { name: 'STDEV', category: 'Counting & Statistical', description: 'Standard deviation', syntax: 'STDEV(field_id)', example: 'STDEV(#scores)', minArgs: 1, maxArgs: 1 },
 
   // Other Utility
-  { name: 'IN', category: 'Other Utility', description: 'Checks if value is in list', syntax: 'IN(value, list)', example: 'IN(#category, ["hardware", "software"])', minArgs: 2, maxArgs: 2 },
-  { name: 'CONTAINS', category: 'Other Utility', description: 'True if text includes substring', syntax: 'CONTAINS(text, substring)', example: 'CONTAINS(#description, "urgent")', minArgs: 2, maxArgs: 2 },
-  { name: 'FORMAT', category: 'Other Utility', description: 'Format number to currency, %, etc', syntax: 'FORMAT(number, pattern)', example: 'FORMAT(#amount, "$0.00")', minArgs: 2, maxArgs: 2 },
+  { name: 'IN', category: 'Other Utility', description: 'Checks if value is in list', syntax: 'IN(value, list)', example: 'IN(#category, ["hardware","software"])', minArgs: 2, maxArgs: 2 },
+  { name: 'CONTAINS', category: 'Other Utility', description: 'True if text includes substring', syntax: 'CONTAINS(text, substring)', example: 'CONTAINS(#description,"urgent")', minArgs: 2, maxArgs: 2 },
+  { name: 'FORMAT', category: 'Other Utility', description: 'Format number to currency, %, etc', syntax: 'FORMAT(number, pattern)', example: 'FORMAT(#amount,"$0.00")', minArgs: 2, maxArgs: 2 },
   { name: 'UUID', category: 'Other Utility', description: 'Generate unique identifier', syntax: 'UUID()', example: 'UUID()', minArgs: 0, maxArgs: 0 },
   { name: 'RANDOM', category: 'Other Utility', description: 'Generate random number', syntax: 'RANDOM(min, max)', example: 'RANDOM(1, 100)', minArgs: 0, maxArgs: 2 },
-  { name: 'LOOKUP', category: 'Other Utility', description: 'Find value from mapping', syntax: 'LOOKUP(key, map)', example: 'LOOKUP(#priority, {"high": 1, "low": 5})', minArgs: 2, maxArgs: 2 },
-  { name: 'REGEX', category: 'Other Utility', description: 'Regex match', syntax: 'REGEX(text, pattern)', example: 'REGEX(#email, "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}$")', minArgs: 2, maxArgs: 2 },
+  { name: 'LOOKUP', category: 'Other Utility', description: 'Find value from mapping', syntax: 'LOOKUP(key, map)', example: 'LOOKUP(#priority, {"high": 1,"low": 5})', minArgs: 2, maxArgs: 2 },
+  { name: 'REGEX', category: 'Other Utility', description: 'Regex match', syntax: 'REGEX(text, pattern)', example: 'REGEX(#email,"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}$")', minArgs: 2, maxArgs: 2 },
   { name: 'TO_NUMBER', category: 'Other Utility', description: 'Convert to number', syntax: 'TO_NUMBER(value)', example: 'TO_NUMBER(#string_value)', minArgs: 1, maxArgs: 1 },
   { name: 'TO_STRING', category: 'Other Utility', description: 'Convert to string', syntax: 'TO_STRING(value)', example: 'TO_STRING(#number_value)', minArgs: 1, maxArgs: 1 },
   { name: 'TO_DATE', category: 'Other Utility', description: 'Convert to date', syntax: 'TO_DATE(value)', example: 'TO_DATE(#date_string)', minArgs: 1, maxArgs: 1 },

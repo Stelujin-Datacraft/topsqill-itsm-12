@@ -1,8 +1,8 @@
 export const EMAIL_TEMPLATES = [
   {
-    name: "Welcome Email",
-    description: "Welcome new users to your platform",
-    subject: "Welcome to {{company_name}}, {{user_name}}!",
+    name:"Welcome Email",
+    description:"Welcome new users to your platform",
+    subject:"Welcome to {{company_name}}, {{user_name}}!",
     htmlContent: `
 <!DOCTYPE html>
 <html>
@@ -49,9 +49,9 @@ The {{company_name}} Team`,
     templateVariables: ['user_name', 'company_name', 'login_url']
   },
   {
-    name: "Password Reset",
-    description: "Password reset instructions for users",
-    subject: "Reset your {{company_name}} password",
+    name:"Password Reset",
+    description:"Password reset instructions for users",
+    subject:"Reset your {{company_name}} password",
     htmlContent: `
 <!DOCTYPE html>
 <html>
@@ -101,9 +101,9 @@ If you need help, contact our support team.`,
     templateVariables: ['user_name', 'company_name', 'reset_url', 'expiry_time']
   },
   {
-    name: "Order Confirmation",
-    description: "Confirm customer orders with details",
-    subject: "Order Confirmation #{{order_number}} - {{company_name}}",
+    name:"Order Confirmation",
+    description:"Confirm customer orders with details",
+    subject:"Order Confirmation #{{order_number}} - {{company_name}}",
     htmlContent: `
 <!DOCTYPE html>
 <html>
@@ -167,9 +167,9 @@ Questions about your order? Contact us at {{support_email}}`,
     templateVariables: ['customer_name', 'order_number', 'order_date', 'total_amount', 'payment_method', 'shipping_address', 'delivery_date', 'tracking_url', 'support_email']
   },
   {
-    name: "Meeting Invitation",
-    description: "Invite participants to meetings or events",
-    subject: "Meeting Invitation: {{meeting_title}} - {{meeting_date}}",
+    name:"Meeting Invitation",
+    description:"Invite participants to meetings or events",
+    subject:"Meeting Invitation: {{meeting_title}} - {{meeting_date}}",
     htmlContent: `
 <!DOCTYPE html>
 <html>

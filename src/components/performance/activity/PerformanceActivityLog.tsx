@@ -31,14 +31,14 @@ interface ActivityEvent {
 }
 
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
-  analysis: <Brain className="icon-md text-accent" />,
-  alerts: <AlertTriangle className="icon-md text-yellow-600" />,
-  thresholds: <Settings2 className="icon-md text-info" />,
-  data_sources: <Database className="icon-md text-cyan-600" />,
-  gis: <MapPin className="icon-md text-success" />,
-  questionnaire: <ClipboardCheck className="icon-md text-orange-600" />,
-  scenarios: <FlaskConical className="icon-md text-pink-600" />,
-  security: <Shield className="icon-md text-destructive" />,
+  analysis: <Brain className="icon-md" />,
+  alerts: <AlertTriangle className="icon-md" />,
+  thresholds: <Settings2 className="icon-md" />,
+  data_sources: <Database className="icon-md" />,
+  gis: <MapPin className="icon-md" />,
+  questionnaire: <ClipboardCheck className="icon-md" />,
+  scenarios: <FlaskConical className="icon-md" />,
+  security: <Shield className="icon-md" />,
   general: <Clock className="icon-md text-muted-foreground" />,
 };
 
@@ -70,7 +70,7 @@ export function PerformanceActivityLog({ alerts, thresholds, loading, perfProjec
         description: alert.description || undefined,
         severity: alert.severity,
         timestamp: new Date(alert.created_at),
-        icon: <AlertTriangle className="icon-md text-yellow-600" />,
+        icon: <AlertTriangle className="icon-md" />,
         source: 'derived',
       });
 
@@ -82,7 +82,7 @@ export function PerformanceActivityLog({ alerts, thresholds, loading, perfProjec
           title: `Alert acknowledged: ${alert.title}`,
           severity: alert.severity,
           timestamp: new Date(alert.created_at),
-          icon: <Bell className="icon-md text-info" />,
+          icon: <Bell className="icon-md" />,
           source: 'derived',
         });
       }
@@ -94,7 +94,7 @@ export function PerformanceActivityLog({ alerts, thresholds, loading, perfProjec
           title: `Alert resolved: ${alert.title}`,
           severity: alert.severity,
           timestamp: new Date(alert.created_at),
-          icon: <CheckCircle2 className="icon-md text-success" />,
+          icon: <CheckCircle2 className="icon-md" />,
           source: 'derived',
         });
       }
@@ -122,7 +122,7 @@ export function PerformanceActivityLog({ alerts, thresholds, loading, perfProjec
         description: `${threshold.operator} ${threshold.threshold_value} (${threshold.severity})`,
         severity: threshold.severity,
         timestamp: new Date(),
-        icon: <Plus className="icon-md text-module-workflows" />,
+        icon: <Plus className="icon-md" />,
         source: 'derived',
       });
     }
@@ -162,7 +162,7 @@ export function PerformanceActivityLog({ alerts, thresholds, loading, perfProjec
   const isLoading = loading || loadingAudit;
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin text-primary" /></div>;
+    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin" /></div>;
   }
 
   return (
@@ -200,7 +200,7 @@ export function PerformanceActivityLog({ alerts, thresholds, loading, perfProjec
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Clock className="icon-lg text-module-workflows" />
+                <Clock className="icon-lg" />
                 Performance Audit Trail
               </CardTitle>
               <CardDescription>

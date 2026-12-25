@@ -161,7 +161,7 @@ export function DynamicDropdownConfigPanel({ field, onConfigChange }: DynamicDro
             <Textarea
               value={localState.apiHeaders}
               onChange={(e) => updateLocalState('apiHeaders', e.target.value)}
-              placeholder='{"Authorization": "Bearer token"}'
+              placeholder='{"Authorization":"Bearer token"}'
               rows={3}
             />
           </div>

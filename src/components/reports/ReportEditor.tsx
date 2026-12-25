@@ -112,15 +112,15 @@ export function ReportEditor({
       setMediaItems(prev => [...prev, newMedia]);
       setIsMediaDialogOpen(false);
       toast({
-        title: "Success",
-        description: "Media added successfully"
+        title:"Success",
+        description:"Media added successfully"
       });
     } catch (error) {
       console.error('Error adding media:', error);
       toast({
-        title: "Error",
-        description: "Failed to add media",
-        variant: "destructive"
+        title:"Error",
+        description:"Failed to add media",
+        variant:"destructive"
       });
     }
   };
@@ -130,15 +130,15 @@ export function ReportEditor({
       await deleteReportMedia(mediaId);
       setMediaItems(prev => prev.filter(m => m.id !== mediaId));
       toast({
-        title: "Success",
-        description: "Media deleted successfully"
+        title:"Success",
+        description:"Media deleted successfully"
       });
     } catch (error) {
       console.error('Error deleting media:', error);
       toast({
-        title: "Error",
-        description: "Failed to delete media",
-        variant: "destructive"
+        title:"Error",
+        description:"Failed to delete media",
+        variant:"destructive"
       });
     }
   };
@@ -155,15 +155,15 @@ export function ReportEditor({
       setIsEditMediaDialogOpen(false);
       setEditingMedia(null);
       toast({
-        title: "Success",
-        description: "Media updated successfully"
+        title:"Success",
+        description:"Media updated successfully"
       });
     } catch (error) {
       console.error('Error updating media:', error);
       toast({
-        title: "Error",
-        description: "Failed to update media",
-        variant: "destructive"
+        title:"Error",
+        description:"Failed to update media",
+        variant:"destructive"
       });
     }
   };
@@ -187,9 +187,9 @@ export function ReportEditor({
     } catch (error) {
       console.error('Error loading components:', error);
       toast({
-        title: "Error",
-        description: "Failed to load report components",
-        variant: "destructive"
+        title:"Error",
+        description:"Failed to load report components",
+        variant:"destructive"
       });
     } finally {
       setLoading(false);
@@ -210,15 +210,15 @@ export function ReportEditor({
       setDisplayName(nextName);
       setIsEditingName(false);
       toast({
-        title: "Success",
-        description: "Report name updated successfully"
+        title:"Success",
+        description:"Report name updated successfully"
       });
     } catch (error) {
       console.error('Error updating report name:', error);
       toast({
-        title: "Error",
-        description: "Failed to update report name",
-        variant: "destructive"
+        title:"Error",
+        description:"Failed to update report name",
+        variant:"destructive"
       });
     }
   };
@@ -244,9 +244,9 @@ export function ReportEditor({
       // If this is a new report, we need to create it first
       if (reportId === 'new') {
         toast({
-          title: "Error",
-          description: "Please save the report first before adding components",
-          variant: "destructive"
+          title:"Error",
+          description:"Please save the report first before adding components",
+          variant:"destructive"
         });
         return;
       }
@@ -289,15 +289,15 @@ export function ReportEditor({
       setEditingComponent(null);
       setNewComponentType('');
       toast({
-        title: "Success",
-        description: editingComponent ? "Component updated successfully" : "Component added successfully"
+        title:"Success",
+        description: editingComponent ?"Component updated successfully" :"Component added successfully"
       });
     } catch (error) {
       console.error('Error saving component:', error);
       toast({
-        title: "Error",
-        description: "Failed to save component. Please try again.",
-        variant: "destructive"
+        title:"Error",
+        description:"Failed to save component. Please try again.",
+        variant:"destructive"
       });
     }
   };
@@ -306,15 +306,15 @@ export function ReportEditor({
       await deleteReportComponent(componentId);
       setComponents(prev => prev.filter(comp => comp.id !== componentId));
       toast({
-        title: "Success",
-        description: "Component deleted successfully"
+        title:"Success",
+        description:"Component deleted successfully"
       });
     } catch (error) {
       console.error('Error deleting component:', error);
       toast({
-        title: "Error",
-        description: "Failed to delete component",
-        variant: "destructive"
+        title:"Error",
+        description:"Failed to delete component",
+        variant:"destructive"
       });
     }
   };
@@ -448,15 +448,15 @@ export function ReportEditor({
         config: updatedConfig
       } : comp));
       toast({
-        title: "Success",
-        description: "Component renamed successfully"
+        title:"Success",
+        description:"Component renamed successfully"
       });
     } catch (error) {
       console.error('Error renaming component:', error);
       toast({
-        title: "Error",
-        description: "Failed to rename component",
-        variant: "destructive"
+        title:"Error",
+        description:"Failed to rename component",
+        variant:"destructive"
       });
     }
   };
@@ -483,15 +483,15 @@ export function ReportEditor({
         config: updatedConfig
       } : comp));
       toast({
-        title: "Success",
-        description: "Theme applied successfully"
+        title:"Success",
+        description:"Theme applied successfully"
       });
     } catch (error) {
       console.error('Error updating theme:', error);
       toast({
-        title: "Error",
-        description: "Failed to apply theme",
-        variant: "destructive"
+        title:"Error",
+        description:"Failed to apply theme",
+        variant:"destructive"
       });
     }
   };
@@ -598,14 +598,14 @@ export function ReportEditor({
       {/* Action Buttons - Consolidated */}
       <div className="flex items-center justify-end gap-2">
           {/* Drag Mode Toggle */}
-          <Button variant={isDragEnabled ? "default" : "outline"} size="sm" onClick={toggleDragMode} className="flex items-center gap-2">
-            {isDragEnabled ? <Move className="h-4" /> : <MousePointer className="icon-md " />}
+          <Button variant={isDragEnabled ?"default" :"outline"} size="sm" onClick={toggleDragMode} className="flex items-center gap-2">
+            {isDragEnabled ? <Move className="h-4" /> : <MousePointer className="icon-md" />}
             <span className="hidden sm:inline">{isDragEnabled ? 'Drag' : 'Select'}</span>
           </Button>
 
           {/* AI Report Builder Button */}
           <Button variant="outline" size="sm" onClick={() => setIsAIBuilderOpen(true)} className="gap-2">
-            <Sparkles className="icon-md text-module-query" />
+            <Sparkles className="icon-md" />
             <span className="hidden sm:inline">AI Builder</span>
           </Button>
           
@@ -613,41 +613,41 @@ export function ReportEditor({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
-                <Plus className="icon-md mr-2 text-module-query " />
+                <Plus className="icon-md mr-2" />
                 Add Component
                 <ChevronDown className="icon-xs ml-1" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem onClick={() => handleAddComponent('chart')}>
-                <BarChart3 className="icon-md mr-2 text-module-forms" />
+                <BarChart3 className="icon-md mr-2" />
                 Chart
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleAddComponent('query-chart')}>
-                <Database className="icon-md mr-2 text-module-forms" />
+                <Database className="icon-md mr-2" />
                 Query Chart
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => handleAddComponent('table')}>
-                <TableIcon className="icon-md mr-2 text-module-forms" />
+                <TableIcon className="icon-md mr-2" />
                 Table
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleAddComponent('form-submissions')}>
-                <FileText className="icon-md mr-2 text-module-forms " />
+                <FileText className="icon-md mr-2" />
                 Form Submissions
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => handleAddComponent('metric-card')}>
-                <Hash className="icon-md mr-2 text-module-forms" />
+                <Hash className="icon-md mr-2" />
                 Metric Card
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleAddComponent('text')}>
-                <Type className="icon-md mr-2 text-module-forms" />
+                <Type className="icon-md mr-2" />
                 Text Block
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setIsMediaDialogOpen(true)}>
-                <Image className="icon-md mr-2 text-module-forms" />
+                <Image className="icon-md mr-2" />
                 Media
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -667,7 +667,7 @@ export function ReportEditor({
         onComponentGenerated={async (componentData) => {
           try {
             if (reportId === 'new') {
-              toast({ title: "Error", description: "Please save the report first", variant: "destructive" });
+              toast({ title:"Error", description:"Please save the report first", variant:"destructive" });
               return;
             }
             const defaultLayout = {
@@ -689,11 +689,11 @@ export function ReportEditor({
               layout: newComponent.layout as any
             };
             setComponents(prev => [...prev, typedNew]);
-            toast({ title: "Success", description: "AI-generated component added" });
+            toast({ title:"Success", description:"AI-generated component added" });
             setIsAIBuilderOpen(false);
           } catch (error) {
             console.error('Error adding AI component:', error);
-            toast({ title: "Error", description: "Failed to add component", variant: "destructive" });
+            toast({ title:"Error", description:"Failed to add component", variant:"destructive" });
           }
         }}
       />

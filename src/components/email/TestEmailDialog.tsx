@@ -45,7 +45,7 @@ export function TestEmailDialog({
             Test SMTP Configuration
           </DialogTitle>
           <DialogDescription>
-            Send a test email to verify "{configName}" configuration is working correctly.
+            Send a test email to verify"{configName}" configuration is working correctly.
           </DialogDescription>
         </DialogHeader>
         

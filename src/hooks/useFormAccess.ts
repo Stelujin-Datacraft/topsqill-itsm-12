@@ -128,17 +128,17 @@ export function useFormAccess(formId: string) {
       if (error) throw error;
 
       toast({
-        title: "User access granted",
-        description: "User has been given access to the form.",
+        title:"User access granted",
+        description:"User has been given access to the form.",
       });
 
       loadFormAccess();
     } catch (error) {
       console.error('Error adding user access:', error);
       toast({
-        title: "Error",
-        description: "Failed to grant user access.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to grant user access.",
+        variant:"destructive",
       });
     }
   };
@@ -153,17 +153,17 @@ export function useFormAccess(formId: string) {
       if (error) throw error;
 
       toast({
-        title: "Access updated",
-        description: "User access has been updated.",
+        title:"Access updated",
+        description:"User access has been updated.",
       });
 
       loadFormAccess();
     } catch (error) {
       console.error('Error updating user access:', error);
       toast({
-        title: "Error",
-        description: "Failed to update user access.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to update user access.",
+        variant:"destructive",
       });
     }
   };
@@ -178,17 +178,17 @@ export function useFormAccess(formId: string) {
       if (error) throw error;
 
       toast({
-        title: "Access removed",
-        description: "User access has been removed.",
+        title:"Access removed",
+        description:"User access has been removed.",
       });
 
       loadFormAccess();
     } catch (error) {
       console.error('Error removing user access:', error);
       toast({
-        title: "Error",
-        description: "Failed to remove user access.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to remove user access.",
+        variant:"destructive",
       });
     }
   };
@@ -208,17 +208,17 @@ export function useFormAccess(formId: string) {
       if (error) throw error;
 
       toast({
-        title: "Access requested",
-        description: "Your access request has been submitted.",
+        title:"Access requested",
+        description:"Your access request has been submitted.",
       });
 
       return true;
     } catch (error) {
       console.error('Error requesting access:', error);
       toast({
-        title: "Error",
-        description: "Failed to submit access request.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to submit access request.",
+        variant:"destructive",
       });
       return false;
     }
@@ -305,7 +305,7 @@ export function useFormAccess(formId: string) {
       }
 
       toast({
-        title: approve ? "Request approved" : "Request denied",
+        title: approve ?"Request approved" :"Request denied",
         description: `Access request has been ${approve ? 'approved' : 'denied'}.`,
       });
 
@@ -313,9 +313,9 @@ export function useFormAccess(formId: string) {
     } catch (error) {
       console.error('Error handling access request:', error);
       toast({
-        title: "Error",
-        description: "Failed to handle access request.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to handle access request.",
+        variant:"destructive",
       });
     }
   };

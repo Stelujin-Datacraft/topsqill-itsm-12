@@ -59,9 +59,9 @@ export function GeoLocationField({ field, value, onChange, error, disabled }: Ge
   const getCurrentLocation = async () => {
     if (!navigator.geolocation) {
       toast({
-        title: "Geolocation not supported",
-        description: "Your browser doesn't support geolocation.",
-        variant: "destructive",
+        title:"Geolocation not supported",
+        description:"Your browser doesn't support geolocation.",
+        variant:"destructive",
       });
       return;
     }
@@ -90,15 +90,15 @@ export function GeoLocationField({ field, value, onChange, error, disabled }: Ge
           }
 
           toast({
-            title: "Location captured",
+            title:"Location captured",
             description: `Location captured with ${Math.round(position.coords.accuracy)}m accuracy.`,
           });
         } catch (error) {
           console.error('Error processing location:', error);
           toast({
-            title: "Error",
-            description: "Failed to process location data.",
-            variant: "destructive",
+            title:"Error",
+            description:"Failed to process location data.",
+            variant:"destructive",
           });
         } finally {
           setIsGettingLocation(false);
@@ -106,24 +106,24 @@ export function GeoLocationField({ field, value, onChange, error, disabled }: Ge
       },
       (error) => {
         setIsGettingLocation(false);
-        let message = "Failed to get location.";
+        let message ="Failed to get location.";
         
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            message = "Location access denied. Please enable location permissions.";
+            message ="Location access denied. Please enable location permissions.";
             break;
           case error.POSITION_UNAVAILABLE:
-            message = "Location information unavailable.";
+            message ="Location information unavailable.";
             break;
           case error.TIMEOUT:
-            message = "Location request timed out.";
+            message ="Location request timed out.";
             break;
         }
 
         toast({
-          title: "Location Error",
+          title:"Location Error",
           description: message,
-          variant: "destructive",
+          variant:"destructive",
         });
       },
       {
@@ -160,18 +160,18 @@ export function GeoLocationField({ field, value, onChange, error, disabled }: Ge
 
     if (isNaN(lat) || isNaN(lng)) {
       toast({
-        title: "Invalid coordinates",
-        description: "Please enter valid latitude and longitude values.",
-        variant: "destructive",
+        title:"Invalid coordinates",
+        description:"Please enter valid latitude and longitude values.",
+        variant:"destructive",
       });
       return;
     }
 
     if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
       toast({
-        title: "Invalid coordinates",
-        description: "Latitude must be between -90 and 90, longitude between -180 and 180.",
-        variant: "destructive",
+        title:"Invalid coordinates",
+        description:"Latitude must be between -90 and 90, longitude between -180 and 180.",
+        variant:"destructive",
       });
       return;
     }
@@ -248,7 +248,7 @@ export function GeoLocationField({ field, value, onChange, error, disabled }: Ge
         <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-2">
-              <MapPin className="h-5 w-5 text-green-600" />
+              <MapPin className="h-5 w-5" />
               <span className="font-medium text-green-800">Location Captured</span>
             </div>
             <Button

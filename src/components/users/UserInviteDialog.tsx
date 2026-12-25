@@ -176,7 +176,7 @@ const UserInviteDialog = ({ isOpen, onOpenChange, onInvite, organizationName, is
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-module-compliance" />
+            <Shield className="h-5 w-5" />
             Invite New User
           </DialogTitle>
           <DialogDescription>
@@ -308,7 +308,7 @@ const UserInviteDialog = ({ isOpen, onOpenChange, onInvite, organizationName, is
                     disabled={templatesLoading}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder={templatesLoading ? "Loading..." : "Select template"} />
+                      <SelectValue placeholder={templatesLoading ?"Loading..." :"Select template"} />
                     </SelectTrigger>
                     <SelectContent>
                       {templates.map(template => (
@@ -353,9 +353,9 @@ const UserInviteDialog = ({ isOpen, onOpenChange, onInvite, organizationName, is
                       {passwordValidation.checks.map((check, index) => (
                         <div key={index} className="flex items-center gap-1.5 text-xs">
                           {check.passed ? (
-                            <Check className="h-3 w-3 text-green-500" />
+                            <Check className="h-3 w-3" />
                           ) : (
-                            <X className="h-3 w-3 text-red-500" />
+                            <X className="h-3 w-3" />
                           )}
                           <span className={cn(
                             check.passed ? 'text-green-600' : 'text-muted-foreground'

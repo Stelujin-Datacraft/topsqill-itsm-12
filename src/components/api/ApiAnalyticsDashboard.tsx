@@ -209,9 +209,9 @@ export function ApiAnalyticsDashboard() {
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center gap-2">
               {(analytics?.successRate || 0) >= 95 ? (
-                <TrendingUp className="h-4 w-4 text-green-500" />
+                <TrendingUp className="h-4 w-4" />
               ) : (
-                <TrendingDown className="h-4 w-4 text-red-500" />
+                <TrendingDown className="h-4 w-4" />
               )}
               Success Rate
             </CardDescription>

@@ -57,7 +57,7 @@ export function PieDonutOrGroupingDataSection({
     return (
       <div className="space-y-4">
         <Alert className="bg-primary/5 border-primary/20">
-          <ListOrdered className="icon-md text-module-reports" />
+          <ListOrdered className="icon-md" />
           <AlertDescription className="text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <span>
               <strong>Grouping mode</strong> is on for this {chartType} chart — multilevel count drilldown.

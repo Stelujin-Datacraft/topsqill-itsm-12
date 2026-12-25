@@ -104,9 +104,9 @@ const AnalyticsDashboard = () => {
     } catch (error) {
       console.error('Error loading analytics:', error);
       toast({
-        title: "Error",
-        description: "Failed to load analytics data",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to load analytics data",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);
@@ -274,9 +274,9 @@ const AnalyticsDashboard = () => {
 
   const getQualityIcon = (quality: string) => {
     if (quality === 'excellent' || quality === 'good') {
-      return <CheckCircle2 className={`h-4 w-4 ${getQualityColor(quality)}`} />;
+      return <CheckCircle2 className="h-4 w-4" />;
     }
-    return <AlertCircle className={`h-4 w-4 ${getQualityColor(quality)}`} />;
+    return <AlertCircle className="h-4 w-4" />;
   };
 
   return (
@@ -319,7 +319,7 @@ const AnalyticsDashboard = () => {
                       <p className="text-3xl font-bold">{analytics.totalSubmissions}</p>
                     </div>
                     <div className="p-3 rounded-full bg-blue-50">
-                      <FileText className="icon-xl text-info" />
+                      <FileText className="icon-xl" />
                     </div>
                   </div>
                 </CardContent>
@@ -333,7 +333,7 @@ const AnalyticsDashboard = () => {
                       <p className="text-3xl font-bold">{analytics.averageSubmissionsPerDay}</p>
                     </div>
                     <div className="p-3 rounded-full bg-green-50">
-                      <TrendingUp className="icon-xl text-green-600" />
+                      <TrendingUp className="icon-xl" />
                     </div>
                   </div>
                 </CardContent>
@@ -347,7 +347,7 @@ const AnalyticsDashboard = () => {
                       <p className="text-3xl font-bold">{formFields.length}</p>
                     </div>
                     <div className="p-3 rounded-full bg-purple-50">
-                      <BarChart3 className="icon-xl text-accent" />
+                      <BarChart3 className="icon-xl" />
                     </div>
                   </div>
                 </CardContent>
@@ -363,7 +363,7 @@ const AnalyticsDashboard = () => {
                       </p>
                     </div>
                     <div className="p-3 rounded-full bg-orange-50">
-                      <Activity className="icon-xl text-orange-600" />
+                      <Activity className="icon-xl" />
                     </div>
                   </div>
                 </CardContent>

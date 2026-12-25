@@ -276,10 +276,10 @@ const UserProfile = () => {
 
   const initials = `${formData.first_name?.[0] || ''}${formData.last_name?.[0] || ''}`.toUpperCase() || 'U';
 
-  const InfoCard = ({ icon: Icon, label, value, className = "" }: { icon: React.ElementType; label: string; value: string; className?: string }) => (
+  const InfoCard = ({ icon: Icon, label, value, className ="" }: { icon: React.ElementType; label: string; value: string; className?: string }) => (
     <div className={`flex items-start gap-3 p-4 rounded-lg bg-muted/50 ${className}`}>
       <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-        <Icon className="icon-lg text-primary" />
+        <Icon className="icon-lg" />
       </div>
       <div className="space-y-1 min-w-0">
         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
@@ -337,7 +337,7 @@ const UserProfile = () => {
             <Card>
               <CardHeader className="pb-4">
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <User className="icon-lg text-module-access" />
+                  <User className="icon-lg" />
                   Personal Information
                 </CardTitle>
                 <CardDescription>Your basic profile details</CardDescription>
@@ -358,7 +358,7 @@ const UserProfile = () => {
             <Card>
               <CardHeader className="pb-4">
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <Mail className="icon-lg text-module-email" />
+                  <Mail className="icon-lg" />
                   Contact Information
                 </CardTitle>
                 <CardDescription>How to reach you</CardDescription>
@@ -373,7 +373,7 @@ const UserProfile = () => {
             <Card className="lg:col-span-2">
               <CardHeader className="pb-4">
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <Globe className="icon-lg text-module-api" />
+                  <Globe className="icon-lg" />
                   Preferences
                 </CardTitle>
                 <CardDescription>Your regional and display settings</CardDescription>
@@ -391,7 +391,7 @@ const UserProfile = () => {
               <Card>
                 <CardHeader className="pb-4">
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <User className="icon-lg text-module-access" />
+                    <User className="icon-lg" />
                     Personal Information
                   </CardTitle>
                   <CardDescription>Update your basic profile details</CardDescription>
@@ -473,7 +473,7 @@ const UserProfile = () => {
               <Card>
                 <CardHeader className="pb-4">
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <Mail className="icon-lg text-module-email" />
+                    <Mail className="icon-lg" />
                     Contact Information
                   </CardTitle>
                   <CardDescription>Update how to reach you</CardDescription>
@@ -513,7 +513,7 @@ const UserProfile = () => {
               <Card className="lg:col-span-2">
                 <CardHeader className="pb-4">
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <Globe className="icon-lg text-module-api" />
+                    <Globe className="icon-lg" />
                     Preferences
                   </CardTitle>
                   <CardDescription>Update your regional and display settings</CardDescription>

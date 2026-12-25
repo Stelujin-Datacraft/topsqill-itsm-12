@@ -160,7 +160,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
       {/* Lifecycle Status Section */}
       <div className="space-y-3">
         <div className="flex items-center gap-2 pb-2 border-b">
-          <Activity className="h-4 w-4 text-module-performance" />
+          <Activity className="h-4 w-4" />
           <h4 className="font-medium text-sm">Lifecycle Status</h4>
           {config.displayAsLifecycle && (
             <Badge variant="default" className="text-xs ml-auto">Enabled</Badge>
@@ -201,7 +201,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
                   onCheckedChange={(checked) => onConfigChange({ requireCommentOnChange: checked })}
                 />
                 <Label htmlFor="requireCommentOnChange" className="flex items-center gap-2 cursor-pointer">
-                  <MessageSquare className="h-4 w-4 text-blue-500" />
+                  <MessageSquare className="h-4 w-4" />
                   Require comment on stage change
                 </Label>
               </div>
@@ -209,7 +209,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
               {/* SLA Warning Hours */}
               <div className="space-y-2">
                 <Label htmlFor="slaWarningHours" className="flex items-center gap-2 text-sm">
-                  <AlertTriangle className="h-4 w-4 text-amber-500" />
+                  <AlertTriangle className="h-4 w-4" />
                   SLA Warning (hours)
                 </Label>
                 <div className="flex items-center gap-2">
@@ -230,7 +230,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
               <Collapsible open={rulesOpen} onOpenChange={setRulesOpen}>
                 <CollapsibleTrigger className="flex items-center gap-2 text-sm hover:text-foreground w-full py-1">
                   {rulesOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                  <GitBranch className="h-4 w-4 text-purple-500" />
+                  <GitBranch className="h-4 w-4" />
                   <span>Stage Transition Rules</span>
                   {Object.keys(transitionRules).length > 0 && (
                     <Badge variant="secondary" className="ml-auto text-xs">
@@ -341,7 +341,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
               <Collapsible open={slaOpen} onOpenChange={setSlaOpen}>
                 <CollapsibleTrigger className="flex items-center gap-2 text-sm hover:text-foreground w-full py-1">
                   {slaOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                  <Clock className="h-4 w-4 text-blue-500" />
+                  <Clock className="h-4 w-4" />
                   <span>SLA & Escalation</span>
                   {config.slaTemplateId && (
                     <Badge variant="default" className="ml-auto text-xs">Configured</Badge>
@@ -365,7 +365,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
                       }}
                     />
                     <Label htmlFor="enableSlaTracking" className="cursor-pointer flex items-center gap-2">
-                      <Zap className="h-4 w-4 text-module-workflows" />
+                      <Zap className="h-4 w-4" />
                       Enable SLA Tracking
                     </Label>
                   </div>
@@ -437,7 +437,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
                             return (
                               <Badge
                                 key={optValue}
-                                variant={isTracked ? "default" : "outline"}
+                                variant={isTracked ?"default" :"outline"}
                                 className="cursor-pointer text-xs"
                                 onClick={() => {
                                   const newTracked = isTracked

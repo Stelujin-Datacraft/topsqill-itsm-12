@@ -270,7 +270,7 @@ export function SimpleTablePreview({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Database className="icon-lg text-module-query" />
+          <Database className="icon-lg" />
           <div>
             <h3 className="font-semibold">
               {title || 'Table Preview'}

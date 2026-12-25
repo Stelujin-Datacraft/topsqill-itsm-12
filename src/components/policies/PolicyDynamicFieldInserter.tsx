@@ -39,7 +39,7 @@ export function PolicyDynamicFieldInserter({ formId, onInsert }: PolicyDynamicFi
   return (
     <div className="space-y-2 rounded-md border p-3 bg-muted/30">
       <div className="flex items-center gap-2">
-        <Braces className="icon-md text-primary" />
+        <Braces className="icon-md" />
         <Label className="text-sm font-medium">Insert Dynamic Fields</Label>
       </div>
       <p className="text-xs text-muted-foreground">

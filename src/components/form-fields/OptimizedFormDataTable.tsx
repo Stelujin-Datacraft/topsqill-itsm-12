@@ -164,7 +164,7 @@ export function OptimizedFormDataTable({
           parentValue = '';
         }
 
-        console.log(`Dynamic mapping: ${mapping.parentFieldLabel} (${mapping.parentFieldId}) = "${parentValue}" => ${mapping.childFieldLabel} (${mapping.childFieldId})`);
+        console.log(`Dynamic mapping: ${mapping.parentFieldLabel} (${mapping.parentFieldId}) ="${parentValue}" => ${mapping.childFieldLabel} (${mapping.childFieldId})`);
 
         return {
           field: mapping.childFieldId,
@@ -665,7 +665,7 @@ export function OptimizedFormDataTable({
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') ? <LinkIcon className="h-5 w-5 text-blue-500" /> : <Database className="h-5 w-5 text-purple-500" />}
+            {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') ? <LinkIcon className="h-5 w-5" /> : <Database className="h-5 w-5" />}
             <div className="flex flex-col">
               <CardTitle className="text-lg">
                 {targetForm?.name || config.targetFormName || 'Form Submissions'}
@@ -745,7 +745,7 @@ export function OptimizedFormDataTable({
                           }} />
                             </TableHead>
                             <TableHead className="w-32">Ref ID</TableHead>
-                            {visibleColumns.map(fieldId => <TableHead key={fieldId} className={config.enableSorting ? "cursor-pointer hover:bg-gray-50" : ""} onClick={() => handleSort(fieldId)}>
+                            {visibleColumns.map(fieldId => <TableHead key={fieldId} className={config.enableSorting ?"cursor-pointer hover:bg-gray-50" :""} onClick={() => handleSort(fieldId)}>
                                 <div className="flex items-center gap-2">
                                   {getFieldLabel(fieldId)}
                                   {config.enableSorting && getSortIcon(fieldId, sortConditions)}
@@ -888,7 +888,7 @@ export function OptimizedFormDataTable({
             <TableHeader>
               <TableRow>
                 <TableHead className="w-32">Ref ID</TableHead>
-                {visibleColumns.map(fieldId => <TableHead key={fieldId} className={config.enableSorting && !isCrossReference ? "cursor-pointer hover:bg-gray-50" : ""} onClick={() => !isCrossReference && handleSort(fieldId)}>
+                {visibleColumns.map(fieldId => <TableHead key={fieldId} className={config.enableSorting && !isCrossReference ?"cursor-pointer hover:bg-gray-50" :""} onClick={() => !isCrossReference && handleSort(fieldId)}>
                     <div className="flex items-center gap-2">
                       {getFieldLabel(fieldId)}
                       {config.enableSorting && !isCrossReference && getSortIcon(fieldId, sortConditions)}

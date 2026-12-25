@@ -130,7 +130,7 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
         _project_id: project.id,
       });
       if (assignError) throw assignError;
-      toast.success(`Solution "${chosen.name}" selected`);
+      toast.success(`Solution"${chosen.name}" selected`);
       setSelectedId('');
       await load();
     } catch (err) {
@@ -144,7 +144,7 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
     if (!deleteTarget || !requireAdmin()) return;
     const { error: deleteError } = await backend.from('solutions').delete().eq('id', deleteTarget.id);
     if (deleteError) throw new Error(mutationError(deleteError, 'Could not remove the solution.'));
-    toast.success(`Solution "${deleteTarget.name}" removed`);
+    toast.success(`Solution"${deleteTarget.name}" removed`);
     setDeleteTarget(null);
     await load();
   };

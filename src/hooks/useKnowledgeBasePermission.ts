@@ -8,8 +8,8 @@ type KBPermission = 'view' | 'edit' | 'admin';
  * Resolves the current user's effective permission level for a knowledge-base
  * folder, taking into account:
  *  1. Explicit folder-level grants (direct user or group-based) — highest priority
- *  2. Org-level admin role → "admin" only if no explicit folder grant exists
- *  3. Fallback: "view" (org-wide read visibility)
+ *  2. Org-level admin role →"admin" only if no explicit folder grant exists
+ *  3. Fallback:"view" (org-wide read visibility)
  */
 export function useKnowledgeBasePermission(folderId: string | null | undefined) {
   const { user, userProfile } = useAuth();

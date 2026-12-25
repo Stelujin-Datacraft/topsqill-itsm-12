@@ -6,7 +6,7 @@ export const PACKAGE_LICENSE_OPTIONS = [
 
 export type PackageLicenseOption = (typeof PACKAGE_LICENSE_OPTIONS)[number]['value'];
 
-/** "Asset Management (v2)" -> "asset-management-v2"; always a valid package key. */
+/**"Asset Management (v2)" ->"asset-management-v2"; always a valid package key. */
 export function packageKeyFromName(name: string): string {
   const slug = name
     .toLowerCase()

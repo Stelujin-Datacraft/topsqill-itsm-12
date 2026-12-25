@@ -300,7 +300,7 @@ export function ThresholdsConfig({ perfProjectId, thresholds, loading, createThr
               {formData.send_email && (
                 <div className="space-y-3 p-3 border border-border rounded-lg bg-muted/30">
                   <div className="flex items-center gap-2">
-                    <Users className="icon-md text-module-access" />
+                    <Users className="icon-md" />
                     <Label className="font-medium">Notify Performance Roles</Label>
                   </div>
                   <p className="text-xs text-muted-foreground">
@@ -355,7 +355,7 @@ export function ThresholdsConfig({ perfProjectId, thresholds, loading, createThr
           <Card key={threshold.id}>
             <CardContent className="py-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Settings2 className="icon-lg text-primary" />
+                <Settings2 className="icon-lg" />
                 <div>
                   <p className="text-sm font-medium text-foreground">
                     {threshold.form_field_label || threshold.metric_name} {threshold.operator} {Number(threshold.threshold_value).toLocaleString()}
@@ -383,7 +383,7 @@ export function ThresholdsConfig({ perfProjectId, thresholds, loading, createThr
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-destructive"
+                className=""
                 onClick={() => deleteThreshold.mutate(threshold.id)}
               >
                 <Trash2 className="icon-md" />

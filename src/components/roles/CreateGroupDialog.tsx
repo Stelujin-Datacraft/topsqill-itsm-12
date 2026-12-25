@@ -122,9 +122,9 @@ export function CreateGroupDialog({ children, isOpen, onOpenChange, editingGroup
     
     if (!groupName.trim()) {
       toast({
-        title: "Error",
-        description: "Group name is required",
-        variant: "destructive",
+        title:"Error",
+        description:"Group name is required",
+        variant:"destructive",
       });
       return;
     }
@@ -142,14 +142,14 @@ export function CreateGroupDialog({ children, isOpen, onOpenChange, editingGroup
       if (editingGroup) {
         await updateGroup(editingGroup.id, groupData);
         toast({
-          title: "Success",
-          description: "Group updated successfully",
+          title:"Success",
+          description:"Group updated successfully",
         });
       } else {
         await createGroup(groupData);
         toast({
-          title: "Success",
-          description: "Group created successfully",
+          title:"Success",
+          description:"Group created successfully",
         });
       }
 
@@ -160,9 +160,9 @@ export function CreateGroupDialog({ children, isOpen, onOpenChange, editingGroup
     } catch (error) {
       console.error('Error saving group:', error);
       toast({
-        title: "Error",
-        description: editingGroup ? "Failed to update group" : "Failed to create group",
-        variant: "destructive",
+        title:"Error",
+        description: editingGroup ?"Failed to update group" :"Failed to create group",
+        variant:"destructive",
       });
     }
   };

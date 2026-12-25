@@ -131,9 +131,9 @@ export function FormSubmissions({
       setSubmissions(submissionsData);
     } catch (error) {
       toast({
-        title: "Error loading submissions",
-        description: "Failed to load form submissions.",
-        variant: "destructive"
+        title:"Error loading submissions",
+        description:"Failed to load form submissions.",
+        variant:"destructive"
       });
     } finally {
       setLoading(false);
@@ -167,15 +167,15 @@ export function FormSubmissions({
       if (error) throw error;
       setSubmissions(prev => prev.filter(sub => sub.id !== submissionId));
       toast({
-        title: "Submission deleted",
-        description: "The submission has been deleted successfully."
+        title:"Submission deleted",
+        description:"The submission has been deleted successfully."
       });
     } catch (error) {
       console.error('Error deleting submission:', error);
       toast({
-        title: "Error deleting submission",
-        description: "Failed to delete the submission. Please try again.",
-        variant: "destructive"
+        title:"Error deleting submission",
+        description:"Failed to delete the submission. Please try again.",
+        variant:"destructive"
       });
     } finally {
       setDeletingId(null);
@@ -300,7 +300,7 @@ export function FormSubmissions({
         <div>
           <h2 className="text-2xl font-bold">Form Submissions</h2>
           <p className="text-muted-foreground">
-            Manage and review submissions for "{form.name}"
+            Manage and review submissions for"{form.name}"
           </p>
         </div>
         <div className="flex gap-2">

@@ -46,7 +46,7 @@ const CreateTemplate = () => {
       if (result.value) {
         setContentHtml(result.value);
         if (!name) setName(file.name.replace(/\.docx$/i, ''));
-        toast.success(`Content imported from "${file.name}"`);
+        toast.success(`Content imported from"${file.name}"`);
       }
     } catch (err: any) {
       toast.error('Failed to parse document');
@@ -147,7 +147,7 @@ const CreateTemplate = () => {
                   onClick={() => fileInputRef.current?.click()}
                 >
                   {isUploading ? (
-                    <Loader2 className="size-8 animate-spin text-primary mx-auto" />
+                    <Loader2 className="size-8 animate-spin mx-auto" />
                   ) : (
                     <div className="flex flex-col items-center gap-2">
                       <Upload className="size-8 text-muted-foreground" />

@@ -40,7 +40,7 @@ type QueryResult = { data: unknown; error: { message: string } | null; count?: n
  * every environment (published app, preview, machines without the backend running).
  * When a call fails with a network / gateway / server error we permanently switch to
  * talking to Supabase/PostgREST directly so the app keeps working instead of showing
- * "Connection Issue / Failed to fetch / Request failed (500)".
+ *"Connection Issue / Failed to fetch / Request failed (500)".
  */
 let backendUnavailable = false;
 

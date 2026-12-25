@@ -175,9 +175,9 @@ export function useEnhancedFormAccess(formId: string) {
     } catch (error) {
       console.error('❌ [ENHANCED FORM ACCESS] Unexpected error:', error);
       toast({
-        title: "Error",
-        description: "Failed to load form permissions",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to load form permissions",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);
@@ -206,9 +206,9 @@ export function useEnhancedFormAccess(formId: string) {
         if (error.code === 'PGRST116') {
           console.log('📝 [ENHANCED FORM ACCESS] form_user_access table not found, using workaround');
           toast({
-            title: "Feature not available",
-            description: "Direct viewer assignment requires database setup",
-            variant: "destructive",
+            title:"Feature not available",
+            description:"Direct viewer assignment requires database setup",
+            variant:"destructive",
           });
           return;
         }
@@ -216,17 +216,17 @@ export function useEnhancedFormAccess(formId: string) {
       }
 
       toast({
-        title: "Viewer added",
-        description: "User has been granted view access to the form",
+        title:"Viewer added",
+        description:"User has been granted view access to the form",
       });
 
       await loadUsers();
     } catch (error) {
       console.error('❌ [ENHANCED FORM ACCESS] Error adding viewer:', error);
       toast({
-        title: "Error",
-        description: "Failed to add viewer access",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to add viewer access",
+        variant:"destructive",
       });
     } finally {
       setUpdating(null);
@@ -251,9 +251,9 @@ export function useEnhancedFormAccess(formId: string) {
         if (error.code === 'PGRST116') {
           console.log('📝 [ENHANCED FORM ACCESS] form_user_access table not found');
           toast({
-            title: "Feature not available",
-            description: "Direct viewer management requires database setup",
-            variant: "destructive",
+            title:"Feature not available",
+            description:"Direct viewer management requires database setup",
+            variant:"destructive",
           });
           return;
         }
@@ -261,17 +261,17 @@ export function useEnhancedFormAccess(formId: string) {
       }
 
       toast({
-        title: "Viewer removed",
-        description: "User's view access has been revoked",
+        title:"Viewer removed",
+        description:"User's view access has been revoked",
       });
 
       await loadUsers();
     } catch (error) {
       console.error('❌ [ENHANCED FORM ACCESS] Error removing viewer:', error);
       toast({
-        title: "Error",
-        description: "Failed to remove viewer access",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to remove viewer access",
+        variant:"destructive",
       });
     } finally {
       setUpdating(null);

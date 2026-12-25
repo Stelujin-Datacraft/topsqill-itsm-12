@@ -86,7 +86,7 @@ export function PolicyDashboard({ policies }: PolicyDashboardProps) {
         {stats.map(stat => (
           <Card key={stat.label}>
             <CardContent className="pt-4 pb-4 text-center">
-              <stat.icon className={`h-6 w-6 mx-auto mb-2 ${stat.className}`} />
+              <stat.icon className="h-6 w-6 mx-auto mb-2" />
               <div className="text-2xl font-bold">{stat.value}</div>
               <div className="text-xs text-muted-foreground">{stat.label}</div>
             </CardContent>
@@ -99,7 +99,7 @@ export function PolicyDashboard({ policies }: PolicyDashboardProps) {
         <Card className="border-yellow-200 dark:border-yellow-800">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <AlertTriangle className="icon-md text-yellow-600" />
+              <AlertTriangle className="icon-md" />
               Attention Required
             </CardTitle>
           </CardHeader>
@@ -107,7 +107,7 @@ export function PolicyDashboard({ policies }: PolicyDashboardProps) {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {actionItems.map(item => (
                 <div key={item.label} className="flex items-center gap-2 p-2 rounded-md bg-muted/50">
-                  <item.icon className={`h-4 w-4 shrink-0 ${item.className}`} />
+                  <item.icon className="h-4 w-4 shrink-0" />
                   <div>
                     <div className="text-lg font-bold">{item.value}</div>
                     <div className="text-xs text-muted-foreground">{item.label}</div>

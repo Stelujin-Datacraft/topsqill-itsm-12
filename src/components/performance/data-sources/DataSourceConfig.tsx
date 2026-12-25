@@ -371,7 +371,7 @@ export function DataSourceConfig({ perfProjectId, perfFormId }: DataSourceConfig
 
               {loadingFields && (
                 <div className="flex items-center justify-center py-4">
-                  <Loader2 className="icon-lg animate-spin text-primary" />
+                  <Loader2 className="icon-lg animate-spin" />
                 </div>
               )}
 
@@ -437,7 +437,7 @@ export function DataSourceConfig({ perfProjectId, perfFormId }: DataSourceConfig
             <CardContent className="py-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <FileText className="icon-lg text-module-forms" />
+                  <FileText className="icon-lg" />
                   <div>
                     <p className="text-sm font-medium text-foreground">{ds.source_form_name}</p>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
@@ -466,7 +466,7 @@ export function DataSourceConfig({ perfProjectId, perfFormId }: DataSourceConfig
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="text-destructive"
+                    className=""
                     onClick={() => deleteDataSource.mutate(ds.id)}
                   >
                     <Trash2 className="icon-md" />

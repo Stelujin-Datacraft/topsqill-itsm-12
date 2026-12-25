@@ -83,7 +83,7 @@ export function BubbleDataSection({ config, formFields, onConfigChange }: Bubble
   return (
     <div className="space-y-6">
       <Alert className="bg-primary/5 border-primary/20">
-        <Circle className="icon-md text-primary" />
+        <Circle className="icon-md" />
         <AlertDescription className="text-sm">
           <strong>Bubble Chart</strong> is like a scatter plot but adds a third dimension through bubble size. Great for showing 3 variables at once.
         </AlertDescription>
@@ -187,7 +187,7 @@ export function BubbleDataSection({ config, formFields, onConfigChange }: Bubble
               disabled={!xAxisField}
             >
               <SelectTrigger className={`border-dashed border-2 ${!xAxisField ? 'opacity-50' : ''}`}>
-                <SelectValue placeholder={xAxisField ? "Select Y-axis field..." : "Select X-axis first"} />
+                <SelectValue placeholder={xAxisField ?"Select Y-axis field..." :"Select X-axis first"} />
               </SelectTrigger>
               <SelectContent>
                 {axisFields.filter(f => f.id !== xAxisField).map((field) => (
@@ -223,7 +223,7 @@ export function BubbleDataSection({ config, formFields, onConfigChange }: Bubble
           {sizeField ? (
             <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border">
               <div className="flex items-center gap-2">
-                <Circle className="icon-md text-primary" />
+                <Circle className="icon-md" />
                 <span className="font-medium">{getFieldLabel(sizeField)}</span>
                 <Badge variant="secondary" className="text-xs">{getFieldTypeLabel(sizeField)}</Badge>
                 <Badge variant="outline" className="text-xs">Size</Badge>
@@ -243,7 +243,7 @@ export function BubbleDataSection({ config, formFields, onConfigChange }: Bubble
               disabled={!xAxisField || !yAxisField}
             >
               <SelectTrigger className={`border-dashed border-2 ${!xAxisField || !yAxisField ? 'opacity-50' : ''}`}>
-                <SelectValue placeholder={xAxisField && yAxisField ? "Select size field..." : "Select X and Y axes first"} />
+                <SelectValue placeholder={xAxisField && yAxisField ?"Select size field..." :"Select X and Y axes first"} />
               </SelectTrigger>
               <SelectContent>
                 {numericFields.filter(f => f.id !== xAxisField && f.id !== yAxisField).map((field) => (
@@ -326,14 +326,14 @@ export function BubbleDataSection({ config, formFields, onConfigChange }: Bubble
       <Card className={xAxisField && yAxisField && sizeField ? 'border-green-500/50 bg-green-50/50 dark:bg-green-950/20' : 'border-amber-500/50 bg-amber-50/50 dark:bg-amber-950/20'}>
         <CardContent className="pt-4">
           <div className="flex items-start gap-3">
-            <Info className={`h-5 w-5 shrink-0 mt-0.5 ${xAxisField && yAxisField && sizeField ? 'text-green-600' : 'text-amber-600'}`} />
+            <Info className={`h-5 w-5 shrink-0 mt-0.5`} />
             <div>
               <p className={`text-sm font-medium ${xAxisField && yAxisField && sizeField ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'}`}>
                 {xAxisField && yAxisField && sizeField ? 'Configuration Complete' : 'Complete All Three Fields'}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {xAxisField && yAxisField && sizeField
-                  ? `Bubble chart: X="${getFieldLabel(xAxisField)}", Y="${getFieldLabel(yAxisField)}", Size="${getFieldLabel(sizeField)}"${colorByField ? `, colored by "${getFieldLabel(colorByField)}"` : ''}`
+                  ? `Bubble chart: X="${getFieldLabel(xAxisField)}", Y="${getFieldLabel(yAxisField)}", Size="${getFieldLabel(sizeField)}"${colorByField ? `, colored by"${getFieldLabel(colorByField)}"` : ''}`
                   : 'Select X-axis, Y-axis, and Size fields to create a bubble chart'
                 }
               </p>

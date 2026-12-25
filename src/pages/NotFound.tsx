@@ -1,9 +1,9 @@
 
-import { useLocation, Link } from "react-router-dom";
-import { useEffect } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { AlertCircle, Home, LogIn, HelpCircle, Info } from "lucide-react";
+import { useLocation, Link } from"react-router-dom";
+import { useEffect } from"react";
+import { Card, CardContent } from"@/components/ui/card";
+import { Button } from"@/components/ui/button";
+import { AlertCircle, Home, LogIn, HelpCircle, Info } from"lucide-react";
 
 const NotFound = () => {
   const location = useLocation();
@@ -26,7 +26,7 @@ const NotFound = () => {
 
         <Card>
           <CardContent className="text-center py-12">
-            <AlertCircle className="h-16 w-16 text-destructive mx-auto mb-4" />
+            <AlertCircle className="h-16 w-16 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-destructive mb-2">404 - Page Not Found</h2>
             <p className="text-muted-foreground mb-6">
               The page you're looking for doesn't exist or has been moved.

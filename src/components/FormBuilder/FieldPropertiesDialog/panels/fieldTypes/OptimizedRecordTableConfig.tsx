@@ -124,11 +124,11 @@ function DynamicMappingLogicalExpression({
         <Label className="text-xs font-medium text-purple-700 dark:text-purple-400">Logical Expression</Label>
         <div className="flex items-center gap-1">
           {validation.valid ? (
-            <CheckCircle className="h-3 w-3 text-green-600" />
+            <CheckCircle className="h-3 w-3" />
           ) : (
-            <AlertCircle className="h-3 w-3 text-destructive" />
+            <AlertCircle className="h-3 w-3" />
           )}
-          <span className={cn("text-xs", validation.valid ? "text-green-600" : "text-destructive")}>
+          <span className={cn("text-xs", validation.valid ?"text-green-600" :"text-destructive")}>
             {validation.valid ? 'Valid' : 'Invalid'}
           </span>
         </div>
@@ -139,10 +139,9 @@ function DynamicMappingLogicalExpression({
         onChange={(e) => setLocalValue(e.target.value)}
         onBlur={handleBlur}
         onFocus={() => setIsFocused(true)}
-        placeholder={suggestion || "e.g., (1 AND 2) OR 3"}
-        className={cn(
-          "font-mono text-sm bg-white dark:bg-gray-900",
-          !validation.valid && localValue && "border-destructive"
+        placeholder={suggestion ||"e.g., (1 AND 2) OR 3"}
+        className={cn("font-mono text-sm bg-white dark:bg-gray-900",
+          !validation.valid && localValue &&"border-destructive"
         )}
       />
 
@@ -256,11 +255,11 @@ function FilterLogicalExpression({
         <Label className="text-xs font-medium text-blue-700 dark:text-blue-400">Logical Expression</Label>
         <div className="flex items-center gap-1">
           {validation.valid ? (
-            <CheckCircle className="h-3 w-3 text-green-600" />
+            <CheckCircle className="h-3 w-3" />
           ) : (
-            <AlertCircle className="h-3 w-3 text-destructive" />
+            <AlertCircle className="h-3 w-3" />
           )}
-          <span className={cn("text-xs", validation.valid ? "text-green-600" : "text-destructive")}>
+          <span className={cn("text-xs", validation.valid ?"text-green-600" :"text-destructive")}>
             {validation.valid ? 'Valid' : 'Invalid'}
           </span>
         </div>
@@ -271,10 +270,9 @@ function FilterLogicalExpression({
         onChange={(e) => setLocalValue(e.target.value)}
         onBlur={handleBlur}
         onFocus={() => setIsFocused(true)}
-        placeholder={suggestion || "e.g., (1 AND 2) OR 3"}
-        className={cn(
-          "font-mono text-sm bg-white dark:bg-gray-900",
-          !validation.valid && localValue && "border-destructive"
+        placeholder={suggestion ||"e.g., (1 AND 2) OR 3"}
+        className={cn("font-mono text-sm bg-white dark:bg-gray-900",
+          !validation.valid && localValue &&"border-destructive"
         )}
       />
 
@@ -536,7 +534,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
               onValueChange={handleTargetFormChange}
             >
               <SelectTrigger className={errors.targetForm ? 'border-red-500' : ''}>
-                <SelectValue placeholder={loading ? "Loading forms..." : "Select a form"} />
+                <SelectValue placeholder={loading ?"Loading forms..." :"Select a form"} />
               </SelectTrigger>
               <SelectContent>
                 {formOptions.map((form) => (
@@ -665,7 +663,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
                         }
 
                         return (
-                          <Badge key={columnId} variant={isMetadata ? "secondary" : "default"}>
+                          <Badge key={columnId} variant={isMetadata ?"secondary" :"default"}>
                             {columnLabel}
                           </Badge>
                         );
@@ -738,7 +736,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
               {config.customConfig.tableDisplayFields
                 .map((id) => selectedFormFields.find((f) => f.id === id)?.label)
                 .filter(Boolean)
-                .join(", ")}
+                .join(",")}
             </p>
           </div>
         )}
@@ -794,7 +792,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
               htmlFor={`map-display-field-${field.id}`}
               className="text-sm cursor-pointer font-medium"
             >
-              {field.label}{" "}
+              {field.label}{""}
               <span className="text-xs text-muted-foreground">
                 ({field.field_type})
               </span>
@@ -816,7 +814,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
                   selectedFormFields.find((f) => f.id === id)?.label
                 )
                 .filter(Boolean)
-                .join(", ")}
+                .join(",")}
             </p>
           </div>
         )}
@@ -849,7 +847,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
           <CardHeader>
             <CardTitle className="text-base flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Link2 className="h-4 w-4 text-purple-600" />
+                <Link2 className="h-4 w-4" />
                 Dynamic Field Mapping
               </div>
               <Button type="button" variant="outline" size="sm" onClick={addDynamicMapping}>
@@ -953,9 +951,9 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
               
               {(!config.customConfig?.dynamicFieldMappings || config.customConfig.dynamicFieldMappings.length === 0) && (
                 <div className="text-center py-6 text-gray-500 bg-white dark:bg-gray-900 rounded-lg border-2 border-dashed">
-                  <Link2 className="h-8 w-8 mx-auto mb-2 text-purple-400" />
+                  <Link2 className="h-8 w-8 mx-auto mb-2" />
                   <p className="font-medium">No dynamic mappings configured</p>
-                  <p className="text-sm">Click "Add Mapping" to auto-filter records where parent and child field values match.</p>
+                  <p className="text-sm">Click"Add Mapping" to auto-filter records where parent and child field values match.</p>
                 </div>
               )}
             </div>
@@ -1000,7 +998,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
         <CardHeader>
           <CardTitle className="text-base flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Filter className="h-4 w-4 text-blue-600 text-module-forms" />
+              <Filter className="h-4 w-4" />
               Filters
             </div>
             <Button type="button" variant="outline" size="sm" onClick={addFilter}>
@@ -1085,9 +1083,9 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
             
             {(!config.customConfig?.filters || config.customConfig.filters.length === 0) && (
               <div className="text-center py-6 text-gray-500 bg-white dark:bg-gray-900 rounded-lg border-2 border-dashed">
-                <Filter className="h-8 w-8 mx-auto mb-2 text-blue-400" />
+                <Filter className="h-8 w-8 mx-auto mb-2" />
                 <p className="font-medium">No filters configured</p>
-                <p className="text-sm">Click "Add Filter" to narrow down which records are displayed.</p>
+                <p className="text-sm">Click"Add Filter" to narrow down which records are displayed.</p>
               </div>
             )}
           </div>

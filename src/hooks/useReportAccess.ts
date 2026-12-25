@@ -105,15 +105,15 @@ export function useReportAccess(reportId: string) {
       await queryClient.invalidateQueries({ queryKey: ['report-access'] });
       
       toast({
-        title: "Access granted",
+        title:"Access granted",
         description: `${accessLevel} access granted successfully`,
       });
     } catch (error) {
       console.error('Error granting access:', error);
       toast({
-        title: "Error",
-        description: "Failed to grant access",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to grant access",
+        variant:"destructive",
       });
     }
   };
@@ -135,15 +135,15 @@ export function useReportAccess(reportId: string) {
       await queryClient.invalidateQueries({ queryKey: ['report-access'] });
       
       toast({
-        title: "Access revoked",
-        description: "Access revoked successfully",
+        title:"Access revoked",
+        description:"Access revoked successfully",
       });
     } catch (error) {
       console.error('Error revoking access:', error);
       toast({
-        title: "Error",
-        description: "Failed to revoke access",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to revoke access",
+        variant:"destructive",
       });
     }
   };

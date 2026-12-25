@@ -219,17 +219,9 @@
    };
  
    const examplePrompts = activeTab === 'field' 
-     ? [
-         "Show additional details field when priority is High or Critical",
-         "Make phone number required when contact method is Phone",
-         "Hide billing address if same as shipping address is checked",
-         "Disable end date if ongoing checkbox is selected"
+     ? ["Show additional details field when priority is High or Critical","Make phone number required when contact method is Phone","Hide billing address if same as shipping address is checked","Disable end date if ongoing checkbox is selected"
        ]
-     : [
-         "Auto-approve requests under $1000, send for review otherwise",
-         "Send email notification when status changes to Approved",
-         "Lock form after submission is approved",
-         "Start approval workflow when priority is High"
+     : ["Auto-approve requests under $1000, send for review otherwise","Send email notification when status changes to Approved","Lock form after submission is approved","Start approval workflow when priority is High"
        ];
  
    return (
@@ -243,7 +235,7 @@
        <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
          <DialogHeader>
            <DialogTitle className="flex items-center gap-2">
-             <Sparkles className="h-5 w-5 text-module-workflows" />
+             <Sparkles className="h-5 w-5" />
              AI Rule Suggester
            </DialogTitle>
          </DialogHeader>
@@ -269,8 +261,8 @@
                  </label>
                  <Textarea
                    placeholder={activeTab === 'field' 
-                     ? "E.g., Show additional fields when category is 'Other', make phone required when preferred contact is phone..."
-                     : "E.g., Auto-approve low value requests, send notifications on approval, lock form after completion..."
+                     ?"E.g., Show additional fields when category is 'Other', make phone required when preferred contact is phone..."
+                     :"E.g., Auto-approve low value requests, send notifications on approval, lock form after completion..."
                    }
                    value={prompt}
                    onChange={(e) => setPrompt(e.target.value)}
@@ -319,7 +311,7 @@
                  <div className="flex flex-col h-full">
                    {fieldSummary && (
                      <div className="flex items-start gap-2 p-3 bg-muted/50 rounded-lg mb-3">
-                       <Info className="h-4 w-4 mt-0.5 text-module-overview" />
+                       <Info className="h-4 w-4 mt-0.5" />
                        <p className="text-sm text-muted-foreground">{fieldSummary}</p>
                      </div>
                    )}
@@ -392,7 +384,7 @@
                  <div className="flex flex-col h-full">
                    {formSummary && (
                      <div className="flex items-start gap-2 p-3 bg-muted/50 rounded-lg mb-3">
-                       <Info className="h-4 w-4 mt-0.5 text-module-overview" />
+                       <Info className="h-4 w-4 mt-0.5" />
                        <p className="text-sm text-muted-foreground">{formSummary}</p>
                      </div>
                    )}

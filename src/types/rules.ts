@@ -83,7 +83,7 @@ export interface FieldRule {
   targetFieldId: string;
   conditions?: FieldRuleCondition[]; // Multiple conditions for new system
   condition?: FieldRuleCondition; // Legacy single condition (backward compatibility)
-  logicExpression?: string; // New: logical expression (e.g., "1 AND (2 OR 3) AND NOT 4")
+  logicExpression?: string; // New: logical expression (e.g.,"1 AND (2 OR 3) AND NOT 4")
   action: FieldAction;
   actionValue?: string | string[] | number | boolean;
   isActive: boolean;
@@ -118,7 +118,7 @@ export interface FormRule {
   name: string;
   conditions: FormRuleCondition[];
   rootLogic?: 'AND' | 'OR'; // Legacy logic (backward compatibility)
-  logicExpression?: string; // New: logical expression (e.g., "1 AND (2 OR 3) AND NOT 4")
+  logicExpression?: string; // New: logical expression (e.g.,"1 AND (2 OR 3) AND NOT 4")
   action: FormAction;
   actionValue?: string | any;
   isActive: boolean;

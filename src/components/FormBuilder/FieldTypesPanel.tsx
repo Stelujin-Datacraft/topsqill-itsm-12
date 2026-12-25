@@ -125,7 +125,7 @@ export function FieldTypesPanel({
                   onClick={() => onAddField(fieldType.type)}
                   disabled={disabled}
                 >
-                  <fieldType.icon className={`h-4 w-4 mr-3 flex-shrink-0 ${getFieldIconColor(fieldType.type)}`} />
+                  <fieldType.icon className="h-4 w-4 mr-3 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium truncate">{fieldType.label}</div>
                   </div>
@@ -154,7 +154,7 @@ export function FieldTypesPanel({
                   onClick={() => onAddField(fieldType.type)}
                   disabled={disabled}
                 >
-                  <fieldType.icon className={`h-4 w-4 mr-3 flex-shrink-0 ${getFieldIconColor(fieldType.type)}`} />
+                  <fieldType.icon className="h-4 w-4 mr-3 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium truncate">{fieldType.label}</div>
                   </div>

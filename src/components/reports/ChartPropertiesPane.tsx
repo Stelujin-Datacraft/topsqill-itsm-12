@@ -245,7 +245,7 @@ export function ChartPropertiesPane({
                         <Label htmlFor="show-as-table" className="text-sm font-medium">View Mode</Label>
                         <div className="flex items-center bg-muted rounded-lg p-1">
                           <Button
-                            variant={(component.config as any).showAsTable ? "outline" : "default"}
+                            variant={(component.config as any).showAsTable ?"outline" :"default"}
                             size="sm"
                             onClick={() => {
                               onUpdateComponent(component.id, {
@@ -257,7 +257,7 @@ export function ChartPropertiesPane({
                             Chart
                           </Button>
                           <Button
-                            variant={(component.config as any).showAsTable ? "default" : "outline"}
+                            variant={(component.config as any).showAsTable ?"default" :"outline"}
                             size="sm"
                             onClick={() => {
                               onUpdateComponent(component.id, {

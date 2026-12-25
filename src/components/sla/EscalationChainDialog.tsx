@@ -312,7 +312,7 @@ export function EscalationChainDialog({ open, onClose, chain, aiGeneratedLevels 
                            type="button"
                            variant="ghost"
                            size="sm"
-                           className="text-destructive"
+                           className=""
                            onClick={() => removeLevel(index)}
                          >
                            <Trash2 className="h-4 w-4" />

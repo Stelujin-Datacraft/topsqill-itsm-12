@@ -41,7 +41,7 @@ console.log('databaseClient session UUID guards');
 
 {
   assert.equal(normalizeUserSessionRow({ id: 'undefined', is_active: true }), null);
-  console.log('  ✓ literal "undefined" id rejected');
+  console.log('  ✓ literal"undefined" id rejected');
 }
 
 {

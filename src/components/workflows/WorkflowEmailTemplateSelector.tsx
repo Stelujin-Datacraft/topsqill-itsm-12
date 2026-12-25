@@ -50,7 +50,7 @@ export function WorkflowEmailTemplateSelector({ projectId, value, onValueChange 
         }}
       >
         <SelectTrigger>
-          <SelectValue placeholder={loading ? "Loading templates..." : "Select email template"}>
+          <SelectValue placeholder={loading ?"Loading templates..." :"Select email template"}>
             {selectedTemplate && (
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4" />

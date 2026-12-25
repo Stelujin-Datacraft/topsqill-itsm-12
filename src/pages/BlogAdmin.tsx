@@ -372,7 +372,7 @@ export default function BlogAdmin() {
                           title={isDemo ? 'Hide demo post from /blog and admin' : 'Delete'}
                           onClick={() => setDeleteTarget({ id: row.id, slug: row.slug, isDemo })}
                         >
-                          <Trash2 className="h-4 w-4 text-destructive" />
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </li>

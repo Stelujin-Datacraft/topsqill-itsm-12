@@ -112,7 +112,7 @@ export function AIFieldMapper({
       <DialogContent className="max-w-4xl max-h-[90vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-module-workflows" />
+            <Sparkles className="h-5 w-5" />
             AI Field Mapping
           </DialogTitle>
           <DialogDescription>
@@ -248,7 +248,7 @@ export function AIFieldMapper({
                   {suggestion.warnings && suggestion.warnings.length > 0 && (
                     <div className="space-y-2">
                       <Label className="text-xs text-muted-foreground flex items-center gap-1">
-                        <AlertTriangle className="h-3 w-3 text-yellow-500" />
+                        <AlertTriangle className="h-3 w-3" />
                         Warnings
                       </Label>
                       {suggestion.warnings.map((warning, index) => (

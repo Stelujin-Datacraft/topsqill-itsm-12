@@ -5,13 +5,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { FilePlus2, ListPlus } from "lucide-react";
+} from"@/components/ui/dialog";
+import { Button } from"@/components/ui/button";
+import { FilePlus2, ListPlus } from"lucide-react";
 import {
   describeFieldType,
   type WorkflowAssetPlan,
-} from "@/lib/ai/ensureWorkflowFormAssets";
+} from"@/lib/ai/ensureWorkflowFormAssets";
 
 export interface WorkflowCreateAssetsConfirmDialogProps {
   open: boolean;
@@ -35,7 +35,7 @@ export function WorkflowCreateAssetsConfirmDialog({
   onCancel,
   isCreating = false,
 }: WorkflowCreateAssetsConfirmDialogProps) {
-  const formLabel = plan.formName?.trim() || "the selected form";
+  const formLabel = plan.formName?.trim() ||"the selected form";
   const fieldCount = plan.fieldsToCreate.length;
   const optionCount = plan.optionsToCreate.length;
   const total = fieldCount + optionCount;
@@ -52,8 +52,8 @@ export function WorkflowCreateAssetsConfirmDialog({
           <DialogTitle className="text-xl">Confirm form updates</DialogTitle>
           <DialogDescription className="text-base pt-1 space-y-2">
             <span className="block">
-              To finish creating this workflow,{" "}
-              {total === 1 ? "the following may be added" : `${total} items may be added`}{" "}
+              To finish creating this workflow,{""}
+              {total === 1 ?"the following may be added" : `${total} items may be added`}{""}
               to <span className="font-medium text-foreground">{formLabel}</span>.
             </span>
             <span className="block text-muted-foreground">
@@ -84,7 +84,7 @@ export function WorkflowCreateAssetsConfirmDialog({
                       </p>
                       {field.options.length > 0 && (
                         <p className="text-sm text-muted-foreground">
-                          Options: {field.options.join(", ")}
+                          Options: {field.options.join(",")}
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground">{field.reason}</p>
@@ -124,7 +124,7 @@ export function WorkflowCreateAssetsConfirmDialog({
 
           {plan.reusedFields.length > 0 && (
             <p className="text-xs text-muted-foreground">
-              Reusing existing fields: {plan.reusedFields.join(", ")}
+              Reusing existing fields: {plan.reusedFields.join(",")}
             </p>
           )}
         </div>
@@ -137,9 +137,9 @@ export function WorkflowCreateAssetsConfirmDialog({
             disabled={isCreating}
           >
             {isCreating
-              ? "Creating…"
+              ?"Creating…"
               : total === 1
-                ? "Create & continue"
+                ?"Create & continue"
                 : `Create ${total} items & continue`}
           </Button>
           <Button

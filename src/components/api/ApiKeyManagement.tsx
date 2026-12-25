@@ -424,7 +424,7 @@ export function ApiKeyManagement({
         <Card className="border-2 border-amber-500 bg-amber-50 dark:bg-amber-950/20 shadow-lg">
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2 p-3 bg-amber-100 dark:bg-amber-900/40 rounded-lg mb-3">
-              <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+              <AlertCircle className="h-5 w-5 dark: flex-shrink-0" />
               <div className="text-sm font-medium text-amber-800 dark:text-amber-200">
                 <strong>Important:</strong> This is the only time you'll see this key. Copy it now and store it securely. 
                 If you lose it, you'll need to generate a new one.
@@ -475,7 +475,7 @@ export function ApiKeyManagement({
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle className="flex items-center gap-2">
-                      <AlertCircle className="h-5 w-5 text-amber-500" />
+                      <AlertCircle className="h-5 w-5" />
                       Have you copied the API key?
                     </AlertDialogTitle>
                     <AlertDialogDescription>

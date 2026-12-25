@@ -211,7 +211,7 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
             />
             <CommandList>
               <CommandEmpty>
-                {loading ? "Loading users..." : "No users found."}
+                {loading ?"Loading users..." :"No users found."}
               </CommandEmpty>
               <CommandGroup>
                 {filteredUsers.map((user) => {
@@ -238,9 +238,8 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
                         </Badge>
                       </div>
                       <Check
-                        className={cn(
-                          "h-4 w-4",
-                          isSelected ? "opacity-100" : "opacity-0"
+                        className={cn("h-4 w-4",
+                          isSelected ?"opacity-100" :"opacity-0"
                         )}
                       />
                     </CommandItem>

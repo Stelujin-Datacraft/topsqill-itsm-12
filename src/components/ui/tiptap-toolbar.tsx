@@ -94,11 +94,7 @@ function TableGridPicker({ onSelect, onClose }: { onSelect: (rows: number, cols:
           return (
             <div
               key={idx}
-              className={`w-4 h-4 border rounded-[2px] cursor-pointer transition-colors ${
-                isActive
-                  ? 'bg-primary border-primary'
-                  : 'bg-background border-border hover:border-muted-foreground'
-              }`}
+              className={`w-4 h-4 border rounded-[2px] cursor-pointer transition-colors ${ isActive ? 'bg-primary border-primary' : 'bg-background border-border hover:border-muted-foreground' }`}
               onMouseEnter={() => { setHoverRow(r); setHoverCol(c); }}
               onClick={() => { onSelect(r, c); onClose(); }}
             />
@@ -391,7 +387,7 @@ export function TiptapToolbar({ editor, disabled = false }: TiptapToolbarProps) 
               <Button variant="ghost" size="sm" className="w-full justify-start text-xs h-7" onClick={() => editor.chain().focus().deleteRow().run()}>
                 <RowsIcon className="h-3 w-3 mr-1.5" /> Delete Row
               </Button>
-              <Button variant="ghost" size="sm" className="w-full justify-start text-xs h-7 text-destructive" onClick={() => { editor.chain().focus().deleteTable().run(); setShowTableMenu(false); }}>
+              <Button variant="ghost" size="sm" className="w-full justify-start text-xs h-7" onClick={() => { editor.chain().focus().deleteTable().run(); setShowTableMenu(false); }}>
                 <Trash2 className="h-3 w-3 mr-1.5" /> Delete Table
               </Button>
             </div>

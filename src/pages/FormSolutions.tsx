@@ -128,7 +128,7 @@ const Solutions = () => {
     event.stopPropagation();
     setBusySolutionId(solution.id);
     void duplicateSolution(solution.id)
-      .then((created) => toast.success(`Solution "${created.name}" duplicated`))
+      .then((created) => toast.success(`Solution"${created.name}" duplicated`))
       .catch((err) => toast.error(err instanceof Error ? err.message : 'Could not duplicate the solution'))
       .finally(() => setBusySolutionId(null));
   };
@@ -373,7 +373,7 @@ const Solutions = () => {
             toast.success(t('solutions.saved', 'Solution saved'));
           } else {
             const created = await createSolution(input);
-            toast.success(t('solutions.created', 'Solution "{{name}}" created', { name: created.name }));
+            toast.success(t('solutions.created', 'Solution"{{name}}" created', { name: created.name }));
           }
         }}
       />

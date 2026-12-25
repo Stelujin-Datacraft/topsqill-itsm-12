@@ -29,7 +29,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from"@/components/ui/alert-dialog";
 import { Search, Trash2, UserPlus, Users as UsersIcon, UserCheck, UserX, UserMinus, Clock, Shield, User, ChevronDown, Upload, RefreshCw, Mail, BarChart2, Monitor, ClipboardList, Eye, Pencil } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -40,7 +40,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
+} from"@/components/ui/dropdown-menu";
 import UserInviteDialog from '@/components/users/UserInviteDialog';
 import UserRequestsDialog from '@/components/users/UserRequestsDialog';
 import UserCreateDialog from '@/components/users/UserCreateDialog';
@@ -254,24 +254,6 @@ const Users = () => {
     if (firstName) return firstName[0].toUpperCase();
     if (email) return email[0].toUpperCase();
     return 'U';
-  };
-
-  const getStatusBadge = (status: string) => {
-    const styles: Record<string, string> = {
-      active: 'bg-emerald-500/10 text-success border-emerald-500/20',
-      pending: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-      inactive: 'bg-destructive/10 text-destructive border-destructive/20',
-    };
-    return styles[status] || styles.inactive;
-  };
-
-  const getRoleBadge = (role: string) => {
-    const styles: Record<string, string> = {
-      admin: 'bg-primary/10 text-primary border-primary/20',
-      moderator: 'bg-blue-500/10 text-info border-blue-500/20',
-      user: 'bg-muted text-muted-foreground border-border',
-    };
-    return styles[role] || styles.user;
   };
 
   const confirmDelete = (userId: string, userName: string) => {

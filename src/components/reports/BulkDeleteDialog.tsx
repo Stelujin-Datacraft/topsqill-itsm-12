@@ -36,7 +36,7 @@ export function BulkDeleteDialog({ isOpen, onOpenChange, submissionIds, onDelete
       }
 
       toast({
-        title: "Success",
+        title:"Success",
         description: `Deleted ${submissionIds.length} submission(s) successfully`,
       });
       
@@ -45,9 +45,9 @@ export function BulkDeleteDialog({ isOpen, onOpenChange, submissionIds, onDelete
     } catch (error) {
       console.error('Error deleting submissions:', error);
       toast({
-        title: "Error",
-        description: "Failed to delete submissions",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to delete submissions",
+        variant:"destructive",
       });
     } finally {
       setDeleting(false);

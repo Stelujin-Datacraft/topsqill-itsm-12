@@ -15,8 +15,8 @@ assert.equal(normalizeStatusKey('On-Track'), 'ontrack');
 assert.equal(normalizeStatusKey('Pending'), 'pending');
 
 assert.match(semanticStatusClass('Completed'), /emerald/);
-assert.match(semanticStatusClass('Active'), /emerald/);
-assert.match(semanticStatusClass('Inactive'), /red/);
+assert.match(semanticStatusClass('Active'), /bg-emerald-500/);
+assert.match(semanticStatusClass('Inactive'), /bg-red-500/);
 assert.match(activeInactiveBadgeClass('active'), /emerald/);
 assert.match(activeInactiveBadgeClass('Inactive'), /red/);
 assert.match(activeInactiveBadgeClass('archived'), /secondary/);

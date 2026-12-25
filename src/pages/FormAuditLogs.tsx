@@ -416,11 +416,7 @@ const FormAuditLogs: React.FC = () => {
                               {userInfo?.role && (
                                 <Badge 
                                   variant="outline" 
-                                  className={`text-xs capitalize ${
-                                    userInfo.role === 'admin' 
-                                      ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800' 
-                                      : 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-800'
-                                  }`}
+                                  className={`text-xs capitalize ${ userInfo.role === 'admin' ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800' : 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-800' }`}
                                 >
                                   {userInfo.role}
                                 </Badge>

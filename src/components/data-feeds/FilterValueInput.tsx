@@ -28,7 +28,7 @@ export function FilterValueInput({
   onChange, 
   field,
   operator,
-  className = "flex-1"
+  className ="flex-1"
 }: FilterValueInputProps) {
   const category = getFieldCategory(fieldType);
   
@@ -58,7 +58,7 @@ export function FilterValueInput({
 
   const options = getFieldOptions();
   
-  // For multi-select "in" or "not_in" operators
+  // For multi-select"in" or"not_in" operators
   const isMultiSelectOperator = operator === 'in' || operator === 'not_in';
   const selectedValues = isMultiSelectOperator && value ? value.split(',').filter(Boolean) : [];
 

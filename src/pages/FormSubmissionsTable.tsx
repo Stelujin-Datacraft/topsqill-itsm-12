@@ -437,7 +437,7 @@ export default function FormSubmissionsTable() {
             </Button>
           )}
           <Button variant="outline" size="sm" onClick={() => setShowSaveDialog(true)}>
-            <Save className="icon-md mr-1 text-module-workflows" />
+            <Save className="icon-md mr-1" />
             Save to Record Menu
           </Button>
         </>

@@ -124,9 +124,7 @@ export function ColumnOrderManager({
                             <Card
                               ref={provided.innerRef}
                               {...provided.draggableProps}
-                              className={`p-3 transition-shadow ${
-                                snapshot.isDragging ? 'shadow-lg' : ''
-                              }`}
+                              className={`p-3 transition-shadow ${ snapshot.isDragging ? 'shadow-lg' : '' }`}
                             >
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3 flex-1">

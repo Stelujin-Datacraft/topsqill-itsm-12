@@ -229,7 +229,7 @@ export function HierarchyDrilldownPanel({ selectedProject, hierarchy, loading, k
 
       {/* Current Level Header */}
       <div className="flex items-center gap-2">
-        <Network className="icon-md text-module-relationship" />
+        <Network className="icon-md" />
         <h3 className="text-sm font-semibold text-foreground">
           {LEVEL_LABELS[currentLevel]} Detail
         </h3>

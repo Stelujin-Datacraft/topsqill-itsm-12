@@ -161,7 +161,7 @@ export async function resolveAiFormCreateContext(
 }
 
 /**
- * Creates a form using the same steps as Forms → "Generate with AI".
+ * Creates a form using the same steps as Forms →"Generate with AI".
  * Uses the frontend API client (RLS-aware) instead of the copilot edge action.
  */
 export async function createFormFromAiGeneration(
@@ -301,7 +301,7 @@ export async function createFormFromAiGeneration(
       .single();
 
     if (fieldError || !newFieldRow) {
-      throw new Error(fieldError?.message || `Failed to create field "${field.label}"`);
+      throw new Error(fieldError?.message || `Failed to create field"${field.label}"`);
     }
 
     if (pageFieldIds[pageId]) {

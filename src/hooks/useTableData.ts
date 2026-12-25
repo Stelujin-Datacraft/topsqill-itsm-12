@@ -138,7 +138,7 @@ export function useTableData(
           return evaluateFilterCondition(rawValue, condition.operator, targetStr);
         };
 
-        // Helper to evaluate logic expression like "1 AND 2 OR 3", "(1 AND 2) OR 3"
+        // Helper to evaluate logic expression like"1 AND 2 OR 3","(1 AND 2) OR 3"
         const evaluateLogicExpression = (expression: string, results: boolean[]): boolean => {
           try {
             // Replace condition numbers with their boolean results

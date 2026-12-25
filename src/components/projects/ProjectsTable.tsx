@@ -90,7 +90,7 @@ export function ProjectsTable({
       return;
     }
 
-    const confirmMessage = `Are you sure you want to delete "${project.name}"? This action cannot be undone and will delete all forms, workflows, and reports in this project.`;
+    const confirmMessage = `Are you sure you want to delete"${project.name}"? This action cannot be undone and will delete all forms, workflows, and reports in this project.`;
     if (!window.confirm(confirmMessage)) {
       return;
     }

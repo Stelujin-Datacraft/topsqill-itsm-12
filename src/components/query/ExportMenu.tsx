@@ -21,9 +21,9 @@ export function ExportMenu({ data, disabled }: ExportMenuProps) {
   const handleExport = (format: ExportFormat) => {
     if (!data || data.length === 0) {
       toast({
-        title: "No data to export",
-        description: "Execute a query first to export results",
-        variant: "destructive"
+        title:"No data to export",
+        description:"Execute a query first to export results",
+        variant:"destructive"
       });
       return;
     }
@@ -34,14 +34,14 @@ export function ExportMenu({ data, disabled }: ExportMenuProps) {
       exportData(data, format, filename);
       
       toast({
-        title: "Export successful",
+        title:"Export successful",
         description: `Exported ${data.length} rows as ${format.toUpperCase()}`
       });
     } catch (error) {
       toast({
-        title: "Export failed",
-        description: error instanceof Error ? error.message : "Failed to export data",
-        variant: "destructive"
+        title:"Export failed",
+        description: error instanceof Error ? error.message :"Failed to export data",
+        variant:"destructive"
       });
     }
   };
@@ -55,21 +55,21 @@ export function ExportMenu({ data, disabled }: ExportMenuProps) {
           disabled={disabled || !data || data.length === 0}
           className="gap-2"
         >
-          <Download className="h-4 w-4 text-module-knowledge" />
+          <Download className="h-4 w-4" />
           Export
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => handleExport('csv')} className="gap-2">
-          <FileText className="h-4 w-4 text-module-forms" />
+          <FileText className="h-4 w-4" />
           Export as CSV
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleExport('excel')} className="gap-2">
-          <FileSpreadsheet className="h-4 w-4 text-module-reports" />
+          <FileSpreadsheet className="h-4 w-4" />
           Export as Excel
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleExport('json')} className="gap-2">
-          <FileJson className="h-4 w-4 text-primary" />
+          <FileJson className="h-4 w-4" />
           Export as JSON
         </DropdownMenuItem>
       </DropdownMenuContent>

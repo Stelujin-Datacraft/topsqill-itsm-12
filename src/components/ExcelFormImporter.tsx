@@ -332,7 +332,7 @@ export function ExcelFormImporter({ onImport, children }: ExcelFormImporterProps
       const data = await file.arrayBuffer();
       const workbook = XLSX.read(data);
 
-      // Try to find "Form Fields" sheet, otherwise use first sheet
+      // Try to find"Form Fields" sheet, otherwise use first sheet
       const sheetName = workbook.SheetNames.find(s => s.toLowerCase().includes('form')) || workbook.SheetNames[0];
       const sheet = workbook.Sheets[sheetName];
       const rows: any[][] = XLSX.utils.sheet_to_json(sheet, { header: 1 });
@@ -488,7 +488,7 @@ export function ExcelFormImporter({ onImport, children }: ExcelFormImporterProps
       </DialogTrigger>
       <DialogContent className="max-w-4xl h-[90vh] flex flex-col overflow-hidden">        <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
-          <FileSpreadsheet className="h-5 w-5 text-primary" />
+          <FileSpreadsheet className="h-5 w-5" />
           Import Form from Excel
         </DialogTitle>
         <DialogDescription>
@@ -666,10 +666,10 @@ export function ExcelFormImporter({ onImport, children }: ExcelFormImporterProps
                               </TableCell>
                               <TableCell>
                                 {field.isValid ? (
-                                  <Check className="h-4 w-4 text-module-performance" />
+                                  <Check className="h-4 w-4" />
                                 ) : (
                                   <span title={field.errors.join(', ')}>
-                                    <AlertCircle className="h-4 w-4 text-destructive" />
+                                    <AlertCircle className="h-4 w-4" />
                                   </span>
                                 )}
                               </TableCell>

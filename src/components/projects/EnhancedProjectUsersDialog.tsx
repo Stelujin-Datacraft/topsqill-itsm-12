@@ -235,7 +235,7 @@ export function EnhancedProjectUsersDialog({ projectId, isOpen, onClose }: Enhan
                     <div key={user.user_id} className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                          <User className="icon-lg text-info" />
+                          <User className="icon-lg" />
                         </div>
                         <div>
                           <div className="font-medium">

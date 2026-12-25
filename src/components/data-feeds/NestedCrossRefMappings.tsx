@@ -271,8 +271,8 @@ export function NestedCrossRefMappings({
         <p className="text-sm font-medium">No Cross-Reference Fields Found</p>
         <p className="text-xs mt-1">
           {depth === 0 
-            ? "The target form doesn't have any cross-reference fields. Add a cross-reference field to the target form to enable nested mappings."
-            : "This linked form doesn't have any cross-reference fields to chain further."
+            ?"The target form doesn't have any cross-reference fields. Add a cross-reference field to the target form to enable nested mappings."
+            :"This linked form doesn't have any cross-reference fields to chain further."
           }
         </p>
       </div>
@@ -329,8 +329,8 @@ export function NestedCrossRefMappings({
           </p>
           <p className="text-sm text-muted-foreground mt-1">
             {depth === 0 
-              ? 'Click "Add Nested Mapping" to configure how data feeds to forms linked via cross-references'
-              : 'Click "Add Chain Level" to continue mapping through deeper cross-reference links'
+              ? 'Click"Add Nested Mapping" to configure how data feeds to forms linked via cross-references'
+              : 'Click"Add Chain Level" to continue mapping through deeper cross-reference links'
             }
           </p>
           {depth === 0 && (
@@ -484,7 +484,7 @@ export function NestedCrossRefMappings({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         {mapping.linkToTarget ? (
-                          <Link2 className="h-5 w-5 text-module-relationship" />
+                          <Link2 className="h-5 w-5" />
                         ) : (
                           <Unlink className="h-5 w-5 text-muted-foreground" />
                         )}
@@ -558,7 +558,7 @@ export function NestedCrossRefMappings({
                               </SelectContent>
                             </Select>
 
-                            <ArrowRight className="h-4 w-4 text-module-workflows shrink-0" />
+                            <ArrowRight className="h-4 w-4 shrink-0" />
 
                             <Select
                               value={fm.linkedFieldId}
@@ -567,7 +567,7 @@ export function NestedCrossRefMappings({
                               }
                             >
                               <SelectTrigger className="flex-1">
-                                <SelectValue placeholder={hasLinkedFields ? "Target field" : "Loading..."} />
+                                <SelectValue placeholder={hasLinkedFields ?"Target field" :"Loading..."} />
                               </SelectTrigger>
                               <SelectContent>
                                 {!hasLinkedFields ? (
@@ -590,7 +590,7 @@ export function NestedCrossRefMappings({
                               size="icon"
                               onClick={() => removeFieldMapping(mapping.id, index)}
                             >
-                              <Trash2 className="h-4 w-4 text-destructive" />
+                              <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
                         );

@@ -56,7 +56,7 @@ export function buildOptionCreatePendingActions(
     actions.push({
       id: 'create_field_submission_access',
       kind: 'CREATE_FIELD',
-      description: `Create field "${SUBMISSION_ACCESS_FIELD_LABEL}" (${SUBMISSION_ACCESS_FIELD_TYPE})`,
+      description: `Create field"${SUBMISSION_ACCESS_FIELD_LABEL}" (${SUBMISSION_ACCESS_FIELD_TYPE})`,
       payload: {
         label: SUBMISSION_ACCESS_FIELD_LABEL,
         fieldType: SUBMISSION_ACCESS_FIELD_TYPE,
@@ -77,7 +77,7 @@ export function buildOptionCreatePendingActions(
       actions.push({
         id: `create_field_level_status_l${level.level}`,
         kind: 'CREATE_FIELD',
-        description: `Create dropdown "${label}" (Pending / Approved / Rejected + Status options)`,
+        description: `Create dropdown"${label}" (Pending / Approved / Rejected + Status options)`,
         payload: {
           label,
           fieldType: 'select',
@@ -103,7 +103,7 @@ export function buildOptionCreatePendingActions(
         actions.push({
           id: `create_value_main_status_${slugOptionId(clean)}`,
           kind: 'CREATE_FIELD_VALUE',
-          description: `Add option "${clean}" on ${def.mainStatusFieldLabel || 'Status'}`,
+          description: `Add option"${clean}" on ${def.mainStatusFieldLabel || 'Status'}`,
           payload: {
             fieldId: def.mainStatusFieldId,
             fieldLabel: def.mainStatusFieldLabel || 'Status',
@@ -133,7 +133,7 @@ export function buildOptionCreatePendingActions(
     actions.push({
       id: `create_value_cond_${cond.fieldId}`,
       kind: 'CREATE_FIELD_VALUE',
-      description: `Add option "${label}" on ${cond.fieldLabel || 'condition field'}`,
+      description: `Add option"${label}" on ${cond.fieldLabel || 'condition field'}`,
       payload: {
         fieldId: cond.fieldId,
         fieldLabel: cond.fieldLabel,
@@ -168,7 +168,7 @@ export function buildOptionCreatePendingActions(
         actions.push({
           id: `create_value_action_${action.targetFieldId || action.targetFieldLabel}`,
           kind: 'CREATE_FIELD_VALUE',
-          description: `Add option "${label}" on ${action.targetFieldLabel || 'action field'}`,
+          description: `Add option"${label}" on ${action.targetFieldLabel || 'action field'}`,
           payload: {
             fieldId: field?.id || action.targetFieldId,
             fieldLabel: action.targetFieldLabel,
@@ -198,7 +198,7 @@ export function buildOptionCreatePendingActions(
     actions.push({
       id: `create_value_create_field_${fv.fieldId || fv.fieldLabel}`,
       kind: 'CREATE_FIELD_VALUE',
-      description: `Add option "${label}" on ${fv.fieldLabel || 'create field'}`,
+      description: `Add option"${label}" on ${fv.fieldLabel || 'create field'}`,
       payload: {
         fieldId: field?.id || fv.fieldId,
         fieldLabel: fv.fieldLabel,

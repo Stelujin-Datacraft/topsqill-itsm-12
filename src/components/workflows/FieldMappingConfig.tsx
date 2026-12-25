@@ -26,8 +26,8 @@ interface FieldMappingConfigProps {
   fieldMappings: FieldMapping[];
   onFieldMappingsChange: (mappings: FieldMapping[]) => void;
   showTypeCompatibility?: boolean;
-  sourceLabel?: string; // Custom label for source fields (default: "From Trigger Form")
-  targetLabel?: string; // Custom label for target fields (default: "To Target Form")
+  sourceLabel?: string; // Custom label for source fields (default:"From Trigger Form")
+  targetLabel?: string; // Custom label for target fields (default:"To Target Form")
 }
 
 interface FormField {
@@ -42,8 +42,8 @@ export function FieldMappingConfig({
   fieldMappings,
   onFieldMappingsChange,
   showTypeCompatibility = true,
-  sourceLabel = "From Trigger Form",
-  targetLabel = "To Target Form"
+  sourceLabel ="From Trigger Form",
+  targetLabel ="To Target Form"
 }: FieldMappingConfigProps) {
   const [triggerFields, setTriggerFields] = useState<FormField[]>([]);
   const [targetFields, setTargetFields] = useState<FormField[]>([]);
@@ -163,7 +163,7 @@ export function FieldMappingConfig({
       
       {fieldMappings.length === 0 && (
         <p className="text-xs text-muted-foreground">
-          No mappings configured. Click "Add Field Mapping" to map trigger form fields to target form fields.
+          No mappings configured. Click"Add Field Mapping" to map trigger form fields to target form fields.
         </p>
       )}
 
@@ -199,9 +199,9 @@ export function FieldMappingConfig({
                     <TooltipTrigger asChild>
                       <div className="mt-1">
                         {compatibility.isCompatible ? (
-                          <CheckCircle2 className="h-3 w-3 text-green-500" />
+                          <CheckCircle2 className="h-3 w-3" />
                         ) : (
-                          <AlertTriangle className="h-3 w-3 text-amber-500" />
+                          <AlertTriangle className="h-3 w-3" />
                         )}
                       </div>
                     </TooltipTrigger>
@@ -238,7 +238,7 @@ export function FieldMappingConfig({
               className="h-8 w-8 flex-shrink-0 mt-5"
               onClick={() => handleRemoveMapping(index)}
             >
-              <Trash2 className="h-3 w-3 text-destructive" />
+              <Trash2 className="h-3 w-3" />
             </Button>
           </div>
         );

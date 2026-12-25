@@ -199,7 +199,7 @@ export function FormPagination({
                                 type="button"
                                 size="sm"
                                 variant="ghost"
-                                className="h-6 w-6 p-0 text-destructive"
+                                className="h-6 w-6 p-0"
                               >
                                 <Trash2 className="h-3 w-3" />
                               </Button>
@@ -211,7 +211,7 @@ export function FormPagination({
                                   Delete Page
                                 </AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  Are you sure you want to delete "
+                                  Are you sure you want to delete"
                                   {page.name}"?
                                 </AlertDialogDescription>
                               </AlertDialogHeader>

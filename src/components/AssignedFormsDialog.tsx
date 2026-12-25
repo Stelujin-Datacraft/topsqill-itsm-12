@@ -18,7 +18,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 
 // Detects assignments fanned out via record delegation.
-// actionExecutors writes notes prefixed with "Delegated assignment for <email> (on leave)"
+// actionExecutors writes notes prefixed with"Delegated assignment for <email> (on leave)"
 const DELEGATION_NOTE_PREFIX = 'Delegated assignment for ';
 const parseDelegatedFromEmail = (notes: string | null | undefined): string | null => {
   if (!notes || !notes.startsWith(DELEGATION_NOTE_PREFIX)) return null;
@@ -57,15 +57,15 @@ export function AssignedFormsDialog() {
     try {
       await updateAssignmentStatus(assignmentId, newStatus);
       toast({
-        title: "Status Updated",
+        title:"Status Updated",
         description: `Assignment status updated to ${newStatus.replace('_', ' ')}`,
       });
     } catch (error) {
       console.error('Error updating assignment status:', error);
       toast({
-        title: "Error",
-        description: "Failed to update assignment status",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to update assignment status",
+        variant:"destructive",
       });
     }
   };

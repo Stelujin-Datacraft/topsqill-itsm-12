@@ -359,7 +359,7 @@ const PolicyDetail = () => {
         user_id: approverId,
         type: 'policy_approval_request',
         title: 'Doc Approval Required',
-        message: `You have been requested to approve document "${policy.name}" (${policy.policy_number || 'Draft'}) v${policy.current_version}.`,
+        message: `You have been requested to approve document"${policy.name}" (${policy.policy_number || 'Draft'}) v${policy.current_version}.`,
         data: {
           policy_id: policy.id,
           policy_name: policy.name,
@@ -495,7 +495,7 @@ const PolicyDetail = () => {
         id: policy.id,
         attachments: updatedAttachments as any,
       });
-      toast.success(`Attachment "${file.name}" uploaded`);
+      toast.success(`Attachment"${file.name}" uploaded`);
     } catch (err: any) {
       console.error('Attachment upload error:', err);
       toast.error('Failed to upload: ' + (err.message || 'Unknown error'));
@@ -578,7 +578,7 @@ const PolicyDetail = () => {
       Object.assign(renderDiv.style, {
         position: 'absolute', left: '-9999px', top: '0', width: '720px',
         padding: '24px 32px', background: 'white',
-        fontFamily: "'Segoe UI', Arial, Helvetica, sans-serif",
+        fontFamily:"'Segoe UI', Arial, Helvetica, sans-serif",
         fontSize: '12px', lineHeight: '1.7', color: '#000',
       });
       document.body.appendChild(renderDiv);
@@ -935,7 +935,7 @@ const PolicyDetail = () => {
       Object.assign(renderDiv.style, {
         position: 'absolute', left: '-9999px', top: '0', width: '720px',
         padding: '24px 32px', background: 'white',
-        fontFamily: "'Segoe UI', Arial, Helvetica, sans-serif",
+        fontFamily:"'Segoe UI', Arial, Helvetica, sans-serif",
         fontSize: '12px', lineHeight: '1.7', color: '#000',
       });
       document.body.appendChild(renderDiv);
@@ -1729,7 +1729,7 @@ const PolicyDetail = () => {
     );
   }
 
-  // Preview mode - clean document view for the "View" button
+  // Preview mode - clean document view for the"View" button
   if (isPreviewMode) {
     const contentHtml = policy.content?.html || '';
     const customFieldsArr = (policy.content?.custom_fields as any[]) || [];
@@ -1885,17 +1885,17 @@ const PolicyDetail = () => {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
-                <Download className="icon-md mr-1 text-module-workflows" /> Export
+                <Download className="icon-md mr-1" /> Export
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="bg-popover">
                 <DropdownMenuItem onClick={downloadOriginalDocxWithContent}>
-                  <FileDown className="icon-md mr-2 text-module-forms" /> Download DOCX
+                  <FileDown className="icon-md mr-2" /> Download DOCX
                 </DropdownMenuItem>
               
    
                 <DropdownMenuItem onClick={downloadOriginalPdfWithContent}>
-                  <FileDown className="icon-md mr-2 text-module-forms" /> Download PDF
+                  <FileDown className="icon-md mr-2" /> Download PDF
                 </DropdownMenuItem>
               {/* <DropdownMenuItem onClick={() => {
                 const previewUrl = `${(await import('@/services/api')).getPolicyPreviewUrl(policy.id)}`;
@@ -1931,10 +1931,10 @@ const PolicyDetail = () => {
           {canEdit && policy.status === 'draft' && (
             <>
               <Button variant="outline" size="sm" onClick={() => clonePolicy.mutateAsync(policy.id)}>
-                <FileText className="icon-md mr-1 text-module-workflows" /> Clone
+                <FileText className="icon-md mr-1" /> Clone
               </Button>
               <Button variant="outline" size="sm" onClick={startEditing}>
-                <Edit className="icon-md mr-1 text-module-workflows" /> Edit
+                <Edit className="icon-md mr-1" /> Edit
               </Button>
               {/* <Button size="sm" onClick={() => setShowApprovalDialog(true)}>
                 <Send className="icon-md mr-1" /> Submit for Approval
@@ -2153,7 +2153,7 @@ const PolicyDetail = () => {
                   <AlertDialogDescription>
                     This will create a new version (v{(policy.current_version || 0) + 1}) of this document. The current version will be saved to version history.
                     {changeSummary && (
-                      <span className="block mt-2 text-foreground font-medium">Change summary: "{changeSummary}"</span>
+                      <span className="block mt-2 text-foreground font-medium">Change summary:"{changeSummary}"</span>
                     )}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
@@ -2457,7 +2457,7 @@ const PolicyDetail = () => {
                               </CardHeader>
                               <CardContent className="px-4 pb-4 pt-0">
                                 {(!policy.attachments || policy.attachments.length === 0) ? (
-                                  <p className="text-sm text-muted-foreground">No attachments.{canEdit ? ' Click "Upload" to add files.' : ''}</p>
+                                  <p className="text-sm text-muted-foreground">No attachments.{canEdit ? ' Click"Upload" to add files.' : ''}</p>
                                 ) : (
                                   <div className="space-y-2">
                                     {policy.attachments.map((att: any, i: number) => (
@@ -2551,7 +2551,7 @@ const PolicyDetail = () => {
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle className="text-sm flex items-center gap-2">
-                    <Eye className="icon-md text-module-overview" /> Pre-Reviewers
+                    <Eye className="icon-md" /> Pre-Reviewers
                   </CardTitle>
                   {canEdit && (
                     <Button size="sm" variant="outline" onClick={() => setShowPreReviewDialog(true)}>
@@ -2574,7 +2574,7 @@ const PolicyDetail = () => {
                             <div key={i} className={`p-3 rounded-md border space-y-2 ${r.status === 'reviewed' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30' : 'border-muted'}`}>
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  {r.status === 'reviewed' ? <CheckCircle className="icon-md text-emerald-500" /> : <Clock className="icon-md text-muted-foreground" />}
+                                  {r.status === 'reviewed' ? <CheckCircle className="icon-md" /> : <Clock className="icon-md text-muted-foreground" />}
                                   <Badge variant="outline" className="text-[10px]">{r.type === 'user' ? 'User' : 'Group'}</Badge>
                                   <span className="text-sm font-medium">{name}</span>
                                 </div>
@@ -2591,7 +2591,7 @@ const PolicyDetail = () => {
                                 </div>
                               )}
                               {r.comment && (
-                                <div className="text-xs text-muted-foreground italic">Assignment note: "{r.comment}"</div>
+                                <div className="text-xs text-muted-foreground italic">Assignment note:"{r.comment}"</div>
                               )}
                               {r.status !== 'reviewed' && r.type === 'user' && r.id === user?.id && (
                                 <div className="space-y-2 pt-1" onClick={e => e.stopPropagation()}>
@@ -2628,7 +2628,7 @@ const PolicyDetail = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-sm flex items-center gap-2">
-                    <CalendarClock className="icon-md text-module-knowledge" /> Review Cycles
+                    <CalendarClock className="icon-md" /> Review Cycles
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -2676,7 +2676,7 @@ const PolicyDetail = () => {
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle className="text-sm flex items-center gap-2">
-                    <Shield className="icon-md text-module-compliance" /> Post-Reviewers
+                    <Shield className="icon-md" /> Post-Reviewers
                   </CardTitle>
                   {canEdit && (
                     <Button size="sm" variant="outline" onClick={() => setShowPostReviewDialog(true)}>
@@ -2699,7 +2699,7 @@ const PolicyDetail = () => {
                             <div key={i} className={`p-3 rounded-md border space-y-2 ${r.status === 'reviewed' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30' : 'border-muted'}`}>
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  {r.status === 'reviewed' ? <CheckCircle className="icon-md text-emerald-500" /> : <Clock className="icon-md text-muted-foreground" />}
+                                  {r.status === 'reviewed' ? <CheckCircle className="icon-md" /> : <Clock className="icon-md text-muted-foreground" />}
                                   <Badge variant="outline" className="text-[10px]">{r.type === 'user' ? 'User' : 'Group'}</Badge>
                                   <span className="text-sm font-medium">{name}</span>
                                 </div>
@@ -2716,7 +2716,7 @@ const PolicyDetail = () => {
                                 </div>
                               )}
                               {r.comment && (
-                                <div className="text-xs text-muted-foreground italic">Assignment note: "{r.comment}"</div>
+                                <div className="text-xs text-muted-foreground italic">Assignment note:"{r.comment}"</div>
                               )}
                               {r.status !== 'reviewed' && r.type === 'user' && r.id === user?.id && (
                                 <div className="space-y-2 pt-1" onClick={e => e.stopPropagation()}>
@@ -2753,7 +2753,7 @@ const PolicyDetail = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-sm flex items-center gap-2">
-                    <CalendarClock className="icon-md text-module-knowledge" /> Review Cycles
+                    <CalendarClock className="icon-md" /> Review Cycles
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -2906,7 +2906,7 @@ const PolicyDetail = () => {
                       }}
                     >
                       <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-muted-foreground/30'}`}>
-                        {isSelected && <CheckCircle className="icon-xs text-module-knowledge-foreground" />}
+                        {isSelected && <CheckCircle className="icon-xs" />}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium truncate">{name}</div>
@@ -2930,7 +2930,7 @@ const PolicyDetail = () => {
                     <div key={g.id} className={`flex items-center gap-3 p-2.5 cursor-pointer hover:bg-muted/50 border-b last:border-b-0 ${isSelected ? 'bg-primary/5' : ''}`}
                       onClick={() => setSelectedApproverIds(prev => isSelected ? prev.filter(id => id !== `group:${g.id}`) : [...prev, `group:${g.id}`])}>
                       <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-muted-foreground/30'}`}>
-                        {isSelected && <CheckCircle className="icon-xs text-module-knowledge-foreground" />}
+                        {isSelected && <CheckCircle className="icon-xs" />}
                       </div>
                       <span className="text-sm font-medium">{g.name}</span>
                       <Badge variant="outline" className="text-[10px]">Group</Badge>
@@ -3033,7 +3033,7 @@ const PolicyDetail = () => {
                     <div key={u.id} className={`flex items-center gap-3 p-2.5 cursor-pointer hover:bg-muted/50 border-b last:border-b-0 ${isSelected ? 'bg-primary/5' : ''}`}
                       onClick={() => setPreReviewerIds(prev => isSelected ? prev.filter(id => id !== `user:${u.id}`) : [...prev, `user:${u.id}`])}>
                       <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-muted-foreground/30'}`}>
-                        {isSelected && <CheckCircle className="icon-xs text-module-knowledge-foreground" />}
+                        {isSelected && <CheckCircle className="icon-xs" />}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium truncate">{name}</div>
@@ -3054,7 +3054,7 @@ const PolicyDetail = () => {
                     <div key={g.id} className={`flex items-center gap-3 p-2.5 cursor-pointer hover:bg-muted/50 border-b last:border-b-0 ${isSelected ? 'bg-primary/5' : ''}`}
                       onClick={() => setPreReviewerIds(prev => isSelected ? prev.filter(id => id !== `group:${g.id}`) : [...prev, `group:${g.id}`])}>
                       <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-muted-foreground/30'}`}>
-                        {isSelected && <CheckCircle className="icon-xs text-module-knowledge-foreground" />}
+                        {isSelected && <CheckCircle className="icon-xs" />}
                       </div>
                       <span className="text-sm font-medium">{g.name}</span>
                       <Badge variant="outline" className="text-[10px]">Group</Badge>
@@ -3093,7 +3093,7 @@ const PolicyDetail = () => {
                     user_id: r.id,
                     type: 'policy_review_request',
                     title: 'Pre-Review Requested',
-                    message: `You have been assigned as a pre-reviewer for policy "${policy.name}" (${policy.policy_number || 'Draft'}).`,
+                    message: `You have been assigned as a pre-reviewer for policy"${policy.name}" (${policy.policy_number || 'Draft'}).`,
                     data: { policy_id: policy.id, review_type: 'pre', link: `/policy/${policy.id}` },
                   });
                   sendKBNotificationEmail({
@@ -3116,7 +3116,7 @@ const PolicyDetail = () => {
                         user_id: m.member_id,
                         type: 'policy_review_request',
                         title: 'Pre-Review Requested',
-                        message: `Your group has been assigned as a pre-reviewer for policy "${policy.name}".`,
+                        message: `Your group has been assigned as a pre-reviewer for policy"${policy.name}".`,
                         data: { policy_id: policy.id, review_type: 'pre', link: `/policy/${policy.id}` },
                       });
                       sendKBNotificationEmail({
@@ -3162,7 +3162,7 @@ const PolicyDetail = () => {
                     <div key={u.id} className={`flex items-center gap-3 p-2.5 cursor-pointer hover:bg-muted/50 border-b last:border-b-0 ${isSelected ? 'bg-primary/5' : ''}`}
                       onClick={() => setPostReviewerIds(prev => isSelected ? prev.filter(id => id !== `user:${u.id}`) : [...prev, `user:${u.id}`])}>
                       <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-muted-foreground/30'}`}>
-                        {isSelected && <CheckCircle className="icon-xs text-module-knowledge-foreground" />}
+                        {isSelected && <CheckCircle className="icon-xs" />}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium truncate">{name}</div>
@@ -3183,7 +3183,7 @@ const PolicyDetail = () => {
                     <div key={g.id} className={`flex items-center gap-3 p-2.5 cursor-pointer hover:bg-muted/50 border-b last:border-b-0 ${isSelected ? 'bg-primary/5' : ''}`}
                       onClick={() => setPostReviewerIds(prev => isSelected ? prev.filter(id => id !== `group:${g.id}`) : [...prev, `group:${g.id}`])}>
                       <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-muted-foreground/30'}`}>
-                        {isSelected && <CheckCircle className="icon-xs text-module-knowledge-foreground" />}
+                        {isSelected && <CheckCircle className="icon-xs" />}
                       </div>
                       <span className="text-sm font-medium">{g.name}</span>
                       <Badge variant="outline" className="text-[10px]">Group</Badge>
@@ -3221,7 +3221,7 @@ const PolicyDetail = () => {
                     user_id: r.id,
                     type: 'policy_review_request',
                     title: 'Post-Review Requested',
-                    message: `You have been assigned as a post-reviewer for policy "${policy.name}" (${policy.policy_number || 'Draft'}).`,
+                    message: `You have been assigned as a post-reviewer for policy"${policy.name}" (${policy.policy_number || 'Draft'}).`,
                     data: { policy_id: policy.id, review_type: 'post', link: `/policy/${policy.id}` },
                   });
                   sendKBNotificationEmail({
@@ -3243,7 +3243,7 @@ const PolicyDetail = () => {
                         user_id: m.member_id,
                         type: 'policy_review_request',
                         title: 'Post-Review Requested',
-                        message: `Your group has been assigned as a post-reviewer for policy "${policy.name}".`,
+                        message: `Your group has been assigned as a post-reviewer for policy"${policy.name}".`,
                         data: { policy_id: policy.id, review_type: 'post', link: `/policy/${policy.id}` },
                       });
                       sendKBNotificationEmail({

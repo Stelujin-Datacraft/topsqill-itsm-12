@@ -103,7 +103,7 @@ export function RecordTableConfig({ config, onUpdate, errors, fieldType }: Recor
           }}
         >
           <SelectTrigger className={errors.targetForm ? 'border-red-500' : ''}>
-            <SelectValue placeholder={loading ? "Loading forms..." : "Select a form"} />
+            <SelectValue placeholder={loading ?"Loading forms..." :"Select a form"} />
           </SelectTrigger>
           <SelectContent>
             {formOptions.map((form) => (

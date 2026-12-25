@@ -153,7 +153,7 @@ export function getFormParamKey(action: string): string | null {
   return FORM_REQUIRED_ACTIONS[action] ?? null;
 }
 
-/** Prompt refers to an already-chosen / existing form (dropdown, "this form", etc.). */
+/** Prompt refers to an already-chosen / existing form (dropdown,"this form", etc.). */
 export function promptTargetsExistingForm(text: string): boolean {
   const t = text.toLowerCase().trim();
   return (
@@ -172,7 +172,7 @@ export function promptWantsWorkflowOnExistingForm(text: string): boolean {
   if (!mentionsWorkflow) return false;
   if (promptWantsFormAndWorkflow(text)) return false;
   if (promptTargetsExistingForm(t)) return true;
-  // "create a workflow for … form" / "workflow for leave request form"
+  //"create a workflow for … form" /"workflow for leave request form"
   if (/\b(workflows?|automation)\b.+\bfor\b.+\bforms?\b/.test(t)) return true;
   if (/\bfor\b.+\bforms?\b.+\b(workflows?|automation)\b/.test(t)) return true;
   if (/\b(create|make|build|set up|add|generate)\b.+\b(workflows?|automation)\b/.test(t)
@@ -239,7 +239,7 @@ export function promptCreatesNewForm(text: string): boolean {
   const t = text.toLowerCase();
   const createVerb = /\b(create|make|build|set up|design|generate)\b/.test(t);
   const mentionsForm = /\bforms?\b/.test(t);
-  // "create a workflow for the form" is not creating a form
+  //"create a workflow for the form" is not creating a form
   if (/\b(create|make|build|set up|generate)\b.+\b(workflows?|automation|reports?|charts?)\b/.test(t)
     && !/\b(create|make|build|set up|generate|design)\s+(a\s+|an\s+|the\s+)?(new\s+)?forms?\b/.test(t)) {
     return false;
@@ -249,7 +249,7 @@ export function promptCreatesNewForm(text: string): boolean {
 
 /**
  * User wants a brand-new form AND a workflow together.
- * Must NOT match "create a workflow for the selected/existing form".
+ * Must NOT match"create a workflow for the selected/existing form".
  */
 export function promptWantsFormAndWorkflow(text: string): boolean {
   const t = text.toLowerCase().trim();
@@ -262,7 +262,7 @@ export function promptWantsFormAndWorkflow(text: string): boolean {
     return false;
   }
 
-  // Require an actual form-create intent, not merely the word "form".
+  // Require an actual form-create intent, not merely the word"form".
   const createsForm = (
     /\b(create|make|build|set up|design|generate)\s+(a\s+|an\s+|the\s+)?(new\s+)?forms?\b/.test(t)
     || /\bforms?\s+with\s+(an?\s+)?(approval\s+)?(workflows?|automation)\b/.test(t)
@@ -284,12 +284,12 @@ export function promptCreatesReport(text: string): boolean {
   const t = text.toLowerCase().replace(/\s+/g, ' ').trim();
   if (promptCreatesDashboard(text)) return false;
   if (promptUpdatesExistingReport(t)) return false;
-  // "createa" typos / missing space still count as create
+  //"createa" typos / missing space still count as create
   const creates = /\b(create|createa|make|build|set up|add|generate)\b/.test(t)
     || /^(create|createa|make|build|generate)\w*/.test(t);
   if (creates && /\breports?\b/.test(t)) return true;
   if (/\breports?\b/.test(t) && /\b(chart|graph|visual|bar|pie|line|group|aggregate|count)\b/.test(t)) return true;
-  // Chart/graph language without the word "report" still means a report asset in AI Builder
+  // Chart/graph language without the word"report" still means a report asset in AI Builder
   if (creates && /\b(charts?|graphs?|visuali[sz]e|bar chart|pie chart|line chart)\b/.test(t)) return true;
   if (creates && /\b(by\s+date|grouped?\s+by|over\s+time)\b/.test(t) && /\b(name|count|status|field)\b/.test(t)) {
     return true;
@@ -318,7 +318,7 @@ export function promptUpdatesExistingWorkflow(text: string): boolean {
 
 /**
  * Whether the composer should ask the user to pick a source form before sending.
- * Avoids blocking prompts like "create a form for email requests".
+ * Avoids blocking prompts like"create a form for email requests".
  */
 export function promptNeedsExistingForm(text: string, createType?: CopilotCreateType | null): boolean {
   if (createType === 'form') return false;
@@ -504,7 +504,7 @@ export function normalizeToolCalls(
     }));
   }
 
-  // Form-only prompts must never silently create a workflow (e.g. "manager approval" fields).
+  // Form-only prompts must never silently create a workflow (e.g."manager approval" fields).
   if (!createType || createType === 'form') {
     const formOnly = promptCreatesNewForm(userPrompt) && !wantsGreenfieldFormWorkflow;
     if (formOnly) {

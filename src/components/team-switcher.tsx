@@ -1,8 +1,8 @@
-import { useState } from "react"
-import { Check, ChevronsUpDown, Building2, Plus } from "lucide-react"
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
-import { useOrganization } from "@/contexts/OrganizationContext"
-import { useNavigate } from "react-router-dom"
+import { useState } from"react"
+import { Check, ChevronsUpDown, Building2, Plus } from"lucide-react"
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from"@/components/ui/sidebar"
+import { useOrganization } from"@/contexts/OrganizationContext"
+import { useNavigate } from"react-router-dom"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,10 +10,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { useMyOrganizations } from "@/hooks/useMyOrganizations"
-import { useAuth } from "@/contexts/AuthContext"
-import { toast } from "@/hooks/use-toast"
+} from"@/components/ui/dropdown-menu"
+import { useMyOrganizations } from"@/hooks/useMyOrganizations"
+import { useAuth } from"@/contexts/AuthContext"
+import { toast } from"@/hooks/use-toast"
 
 export function TeamSwitcher({
   teams,
@@ -36,11 +36,11 @@ export function TeamSwitcher({
     setSwitching(orgId)
     try {
       await switchOrganization(orgId)
-      toast({ title: "Organization switched", description: "Reloading your workspace…" })
+      toast({ title:"Organization switched", description:"Reloading your workspace…" })
       // Hard reload to refresh all org-scoped caches/contexts safely
       window.location.reload()
     } catch (e: any) {
-      toast({ title: "Could not switch organization", description: e?.message || "Try again", variant: "destructive" })
+      toast({ title:"Could not switch organization", description: e?.message ||"Try again", variant:"destructive" })
     } finally {
       setSwitching(null)
     }
@@ -58,11 +58,7 @@ export function TeamSwitcher({
               tooltip={currentOrganization?.name || activeTeam.name}
               className="cursor-pointer hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent"
             >
-              <div className={`flex aspect-square size-8 items-center justify-center rounded-lg overflow-hidden flex-shrink-0 ${
-                currentOrganization?.logo_url
-                  ? 'bg-background border border-border'
-                  : 'bg-primary'
-              }`} style={{ color: 'white' }}>
+              <div className={`flex aspect-square size-8 items-center justify-center rounded-lg overflow-hidden flex-shrink-0 ${ currentOrganization?.logo_url ? 'bg-background border border-border' : 'bg-primary' }`} style={{ color: 'white' }}>
                 {currentOrganization?.logo_url ? (
                   <img
                     src={currentOrganization.logo_url}
@@ -89,7 +85,7 @@ export function TeamSwitcher({
             )}
             {!loading && organizations.length === 0 && (
               <div className="px-2 py-3 text-sm text-muted-foreground">
-                You only belong to {currentOrganization?.name || "this organization"}.
+                You only belong to {currentOrganization?.name ||"this organization"}.
               </div>
             )}
             {organizations.map((org) => {
@@ -112,7 +108,7 @@ export function TeamSwitcher({
                     <div className="truncate text-sm">{org.name}</div>
                     <div className="truncate text-xs text-muted-foreground capitalize">{org.role}</div>
                   </div>
-                  {isActive && <Check className="size-4 text-module-performance" />}
+                  {isActive && <Check className="size-4" />}
                 </DropdownMenuItem>
               )
             })}

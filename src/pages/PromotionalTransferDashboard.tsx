@@ -78,7 +78,7 @@ export default function PromotionalTransferDashboard() {
               <CardHeader className="pb-2">
                 <CardDescription>Successful</CardDescription>
                 <CardTitle className="text-3xl flex items-center gap-2">
-                  <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+                  <CheckCircle2 className="h-6 w-6" />
                   {data?.counts?.completed ?? 0}
                 </CardTitle>
               </CardHeader>
@@ -87,7 +87,7 @@ export default function PromotionalTransferDashboard() {
               <CardHeader className="pb-2">
                 <CardDescription>Failed / Partial</CardDescription>
                 <CardTitle className="text-3xl flex items-center gap-2">
-                  <XCircle className="h-6 w-6 text-red-600" />
+                  <XCircle className="h-6 w-6" />
                   {data?.counts?.failed ?? 0}
                 </CardTitle>
               </CardHeader>
@@ -96,7 +96,7 @@ export default function PromotionalTransferDashboard() {
               <CardHeader className="pb-2">
                 <CardDescription>In progress</CardDescription>
                 <CardTitle className="text-3xl flex items-center gap-2">
-                  <AlertTriangle className="h-6 w-6 text-amber-600" />
+                  <AlertTriangle className="h-6 w-6" />
                   {data?.counts?.inProgress ?? 0}
                 </CardTitle>
               </CardHeader>

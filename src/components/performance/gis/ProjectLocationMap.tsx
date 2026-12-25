@@ -235,7 +235,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
     : [20, 0];
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-32"><Loader2 className="icon-xl animate-spin text-primary" /></div>;
+    return <div className="flex items-center justify-center h-32"><Loader2 className="icon-xl animate-spin" /></div>;
   }
 
   const tile = TILE_LAYERS[tileLayer];
@@ -245,7 +245,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-            <MapPin className="icon-lg text-module-itam" />
+            <MapPin className="icon-lg" />
             GIS & Engineering Intelligence
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -428,7 +428,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Ruler className="icon-md text-primary" />
+                  <Ruler className="icon-md" />
                   Spatial Summary
                 </CardTitle>
                 <CardDescription className="text-xs">Distance and distribution analysis</CardDescription>
@@ -463,7 +463,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <AlertTriangle className="icon-md text-module-compliance" />
+                  <AlertTriangle className="icon-md" />
                   Geospatial Risk
                 </CardTitle>
                 <CardDescription className="text-xs">Spatial risk cluster detection</CardDescription>

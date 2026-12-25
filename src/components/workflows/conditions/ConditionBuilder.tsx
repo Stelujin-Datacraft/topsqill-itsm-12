@@ -68,7 +68,7 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
           <p className="text-sm text-gray-600">Configure how this condition node should evaluate data</p>
         </div>
         <Button
-          variant={useEnhancedBuilder ? "default" : "outline"}
+          variant={useEnhancedBuilder ?"default" :"outline"}
           size="sm"
           onClick={() => setUseEnhancedBuilder(!useEnhancedBuilder)}
         >
@@ -81,7 +81,7 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
         <div className="space-y-4">
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="h-4 w-4 text-blue-600" />
+              <Sparkles className="h-4 w-4" />
               <span className="text-sm font-medium text-blue-800">Enhanced Condition Builder</span>
             </div>
             <p className="text-xs text-blue-700">

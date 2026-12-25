@@ -234,7 +234,7 @@ export async function generatePolicyDocument(options: PolicyDocumentOptions): Pr
     new Paragraph({
       spacing: { after: 200 },
       children: [new TextRun({
-        text: `This document contains all records submitted under "${formName}". Each record is presented with its complete field data for reference, compliance, and audit purposes.`,
+        text: `This document contains all records submitted under"${formName}". Each record is presented with its complete field data for reference, compliance, and audit purposes.`,
         size: 22, font: 'Calibri',
       })],
     }),
@@ -307,7 +307,7 @@ export async function generatePolicyFromTemplate(options: PolicyTemplateOptions)
     new Paragraph({
       spacing: { after: 200 },
       children: [new TextRun({
-        text: `The following records are submitted under "${formName}". Total: ${submissions.length} records.`,
+        text: `The following records are submitted under"${formName}". Total: ${submissions.length} records.`,
         size: 22, font: 'Calibri',
       })],
     }),

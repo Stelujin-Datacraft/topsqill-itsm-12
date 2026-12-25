@@ -52,9 +52,9 @@ export const useUserManagement = () => {
       if (error) {
         console.error('Error loading users:', error);
         toast({
-          title: "Error loading users",
-          description: "Failed to load organization users.",
-          variant: "destructive",
+          title:"Error loading users",
+          description:"Failed to load organization users.",
+          variant:"destructive",
         });
         return;
       }
@@ -116,20 +116,19 @@ export const useUserManagement = () => {
       if (error) {
         console.error('Error creating user account:', error);
         toast({
-          title: "Error",
-          description: "Failed to create user account and send welcome email.",
-          variant: "destructive",
+          title:"Error",
+          description:"Failed to create user account and send welcome email.",
+          variant:"destructive",
         });
         return false;
       }
 
       if (!data || (typeof data === 'object' && 'success' in data && !(data as { success?: boolean }).success)) {
         toast({
-          title: "Error",
+          title:"Error",
           description:
-            (data as { error?: string } | null)?.error ||
-            "Failed to create user account and send welcome email.",
-          variant: "destructive",
+            (data as { error?: string } | null)?.error ||"Failed to create user account and send welcome email.",
+          variant:"destructive",
         });
         return false;
       }
@@ -139,12 +138,12 @@ export const useUserManagement = () => {
       // Show appropriate toast based on email status
       if ((data as { emailSent?: boolean }).emailSent) {
         toast({
-          title: "User created successfully",
+          title:"User created successfully",
           description: `${firstName} ${lastName} has been created and will receive a welcome email with login credentials.`,
         });
       } else {
         toast({
-          title: "User created successfully",
+          title:"User created successfully",
           description: `${firstName} ${lastName} has been created in your organization.`,
         });
       }
@@ -153,9 +152,9 @@ export const useUserManagement = () => {
     } catch (error) {
       console.error('Error creating user account:', error);
       toast({
-        title: "Error",
-        description: "Failed to create user account and send welcome email.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to create user account and send welcome email.",
+        variant:"destructive",
       });
       return false;
     }
@@ -175,18 +174,18 @@ export const useUserManagement = () => {
   }) => {
     if (!currentOrganization?.id) {
       toast({
-        title: "Error",
-        description: "No organization selected.",
-        variant: "destructive",
+        title:"Error",
+        description:"No organization selected.",
+        variant:"destructive",
       });
       return;
     }
 
     if (!inviteData.email || !inviteData.firstName || !inviteData.lastName || !inviteData.password) {
       toast({
-        title: "Error",
-        description: "Please fill in all required fields including password.",
-        variant: "destructive",
+        title:"Error",
+        description:"Please fill in all required fields including password.",
+        variant:"destructive",
       });
       return;
     }
@@ -202,9 +201,9 @@ export const useUserManagement = () => {
 
       if (existingUser) {
         toast({
-          title: "User already exists",
+          title:"User already exists",
           description: `A user with email ${inviteData.email} already exists in this organization.`,
-          variant: "destructive",
+          variant:"destructive",
         });
         return;
       }
@@ -235,32 +234,32 @@ export const useUserManagement = () => {
       if (error) {
         console.error('Error sending invitation:', error);
         toast({
-          title: "Error",
-          description: "Failed to send invitation.",
-          variant: "destructive",
+          title:"Error",
+          description:"Failed to send invitation.",
+          variant:"destructive",
         });
         return;
       }
 
       if (!data?.success) {
         toast({
-          title: "Error",
-          description: data?.error || "Failed to send invitation.",
-          variant: "destructive",
+          title:"Error",
+          description: data?.error ||"Failed to send invitation.",
+          variant:"destructive",
         });
         return;
       }
 
       if (data.emailSent) {
         toast({
-          title: "Invitation sent",
+          title:"Invitation sent",
           description: `Invitation email sent to ${inviteData.firstName} ${inviteData.lastName}. They will receive an email with login credentials and an Accept button.`,
         });
       } else {
         toast({
-          title: "Invitation created",
+          title:"Invitation created",
           description: `Invitation created for ${inviteData.firstName} ${inviteData.lastName}, but email could not be sent. Please check SMTP settings.`,
-          variant: "destructive",
+          variant:"destructive",
         });
       }
       
@@ -268,9 +267,9 @@ export const useUserManagement = () => {
     } catch (error) {
       console.error('Error inviting user:', error);
       toast({
-        title: "Error",
-        description: "Failed to send invitation.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to send invitation.",
+        variant:"destructive",
       });
     }
   };
@@ -284,9 +283,9 @@ export const useUserManagement = () => {
       if (error) {
         console.error('Error cancelling invitation:', error);
         toast({
-          title: "Error",
-          description: "Failed to cancel invitation.",
-          variant: "destructive",
+          title:"Error",
+          description:"Failed to cancel invitation.",
+          variant:"destructive",
         });
         return;
       }
@@ -296,25 +295,25 @@ export const useUserManagement = () => {
 
       if (!response?.success) {
         toast({
-          title: "Error",
-          description: response?.error || "Failed to cancel invitation.",
-          variant: "destructive",
+          title:"Error",
+          description: response?.error ||"Failed to cancel invitation.",
+          variant:"destructive",
         });
         return;
       }
 
       toast({
-        title: "Invitation cancelled",
-        description: "The invitation has been cancelled and the invite link is now invalid.",
+        title:"Invitation cancelled",
+        description:"The invitation has been cancelled and the invite link is now invalid.",
       });
       
       loadRequests();
     } catch (error) {
       console.error('Error cancelling invitation:', error);
       toast({
-        title: "Error",
-        description: "Failed to cancel invitation.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to cancel invitation.",
+        variant:"destructive",
       });
     }
   };
@@ -346,15 +345,15 @@ export const useUserManagement = () => {
       if (updateError) {
         console.error('Error updating request:', updateError);
         toast({
-          title: "Warning",
-          description: "User account created but failed to update request status.",
-          variant: "destructive",
+          title:"Warning",
+          description:"User account created but failed to update request status.",
+          variant:"destructive",
         });
         return;
       }
 
       toast({
-        title: "Request approved",
+        title:"Request approved",
         description: `${request.first_name} ${request.last_name} has been approved and will receive a welcome email to set up their account.`,
       });
 
@@ -363,9 +362,9 @@ export const useUserManagement = () => {
     } catch (error) {
       console.error('Error approving request:', error);
       toast({
-        title: "Error",
-        description: "Failed to approve request.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to approve request.",
+        variant:"destructive",
       });
     }
   };
@@ -383,16 +382,16 @@ export const useUserManagement = () => {
 
       if (error) {
         toast({
-          title: "Error",
-          description: "Failed to reject request.",
-          variant: "destructive",
+          title:"Error",
+          description:"Failed to reject request.",
+          variant:"destructive",
         });
         return;
       }
 
       toast({
-        title: "Request rejected",
-        description: "The join request has been rejected.",
+        title:"Request rejected",
+        description:"The join request has been rejected.",
       });
 
       loadRequests();
@@ -410,9 +409,9 @@ export const useUserManagement = () => {
 
       if (error) {
         toast({
-          title: "Error",
-          description: "Failed to update user role.",
-          variant: "destructive",
+          title:"Error",
+          description:"Failed to update user role.",
+          variant:"destructive",
         });
         return;
       }
@@ -422,15 +421,15 @@ export const useUserManagement = () => {
       ));
       
       toast({
-        title: "Role updated",
-        description: "User role has been successfully updated.",
+        title:"Role updated",
+        description:"User role has been successfully updated.",
       });
     } catch (error) {
       console.error('Error updating role:', error);
       toast({
-        title: "Error",
-        description: "Failed to update user role.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to update user role.",
+        variant:"destructive",
       });
     }
   };
@@ -451,9 +450,9 @@ export const useUserManagement = () => {
   }) => {
     if (!currentOrganization?.id) {
       toast({
-        title: "Error",
-        description: "No organization selected.",
-        variant: "destructive",
+        title:"Error",
+        description:"No organization selected.",
+        variant:"destructive",
       });
       return;
     }
@@ -471,9 +470,9 @@ export const useUserManagement = () => {
 
       if (existingUser) {
         toast({
-          title: "User already exists",
+          title:"User already exists",
           description: `A user with email ${userData.email} already exists in this organization.`,
-          variant: "destructive",
+          variant:"destructive",
         });
         return;
       }
@@ -501,9 +500,9 @@ export const useUserManagement = () => {
       if (error) {
         console.error('Error creating user:', error);
         toast({
-          title: "Error",
-          description: error.message || "Failed to create user account.",
-          variant: "destructive",
+          title:"Error",
+          description: error.message ||"Failed to create user account.",
+          variant:"destructive",
         });
         return;
       }
@@ -514,9 +513,9 @@ export const useUserManagement = () => {
           (data as { message?: string } | null)?.message ||
           'Failed to create user account.';
         toast({
-          title: "Error",
+          title:"Error",
           description: errMsg,
-          variant: "destructive",
+          variant:"destructive",
         });
         return;
       }
@@ -524,7 +523,7 @@ export const useUserManagement = () => {
       console.log('User created successfully:', data);
 
       toast({
-        title: "User created successfully",
+        title:"User created successfully",
         description: `${userData.firstName} ${userData.lastName} has been added to the organization.`,
       });
 
@@ -533,9 +532,9 @@ export const useUserManagement = () => {
     } catch (error) {
       console.error('Error creating user:', error);
       toast({
-        title: "Error",
-        description: "Failed to create user.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to create user.",
+        variant:"destructive",
       });
     }
   };
@@ -551,9 +550,9 @@ export const useUserManagement = () => {
       if (error) {
         console.error('Error deleting user:', error);
         toast({
-          title: "Error",
-          description: error.message || "Failed to delete user.",
-          variant: "destructive",
+          title:"Error",
+          description: error.message ||"Failed to delete user.",
+          variant:"destructive",
         });
         return;
       }
@@ -561,9 +560,9 @@ export const useUserManagement = () => {
       if (data && typeof data === 'object' && 'success' in data && !data.success) {
         const errMsg = (data as { error?: string }).error || 'Failed to delete user.';
         toast({
-          title: "Error",
+          title:"Error",
           description: errMsg,
-          variant: "destructive",
+          variant:"destructive",
         });
         return;
       }
@@ -571,7 +570,7 @@ export const useUserManagement = () => {
       console.log('User deleted successfully:', data);
 
       toast({
-        title: "User deleted",
+        title:"User deleted",
         description: `${userName} has been removed from the organization.`,
       });
 
@@ -580,9 +579,9 @@ export const useUserManagement = () => {
     } catch (error) {
       console.error('Error deleting user:', error);
       toast({
-        title: "Error",
-        description: "Failed to delete user.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to delete user.",
+        variant:"destructive",
       });
     }
   };

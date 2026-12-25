@@ -60,7 +60,7 @@ export interface WorkflowNode {
     targetFormName?: string;
     assignToUserId?: string;
     assignToUserEmail?: string;
-    assignToFieldPath?: string; // e.g., "email" to extract from form data
+    assignToFieldPath?: string; // e.g.,"email" to extract from form data
     // Status and approval
     newStatus?: string;
     approvalMessage?: string;
@@ -71,7 +71,7 @@ export interface WorkflowNode {
     waitForCompletion?: boolean;
     // Condition configuration
     condition?: {
-      fieldPath: string; // e.g., "age" or "user.email"
+      fieldPath: string; // e.g.,"age" or"user.email"
       operator: ConditionOperator;
       value: string | number;
       sourceFormId?: string;

@@ -207,7 +207,7 @@ export function NetworkDiscoveryPanel() {
       </div>
 
       <div className="rounded-md border border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-900 px-3 py-2 text-sm flex gap-2">
-        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
         <div>
           Scanning requires <strong>APPROVED</strong> network scopes (LAB/TEST/UAT by default).
           Out-of-scope IPs are never scanned. Credentials use SecretProvider references only — never paste passwords here.

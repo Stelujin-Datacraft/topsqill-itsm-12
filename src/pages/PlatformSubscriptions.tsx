@@ -542,7 +542,7 @@ function OrgSettings({
     <div className="space-y-5">
       <SheetHeader className="text-left">
         <SheetTitle className="flex items-center gap-2">
-          <Building2 className="h-5 w-5 text-primary" /> {org.name}
+          <Building2 className="h-5 w-5" /> {org.name}
         </SheetTitle>
         <SheetDescription className="font-mono text-xs">{org.id}</SheetDescription>
       </SheetHeader>

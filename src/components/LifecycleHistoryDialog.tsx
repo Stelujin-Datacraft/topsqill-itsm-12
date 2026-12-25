@@ -68,7 +68,7 @@ export function LifecycleHistoryDialog({
       <DialogContent className="sm:max-w-[550px] max-h-[80vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Clock className="h-5 w-5 text-module-workflows" />
+            <Clock className="h-5 w-5" />
             Stage History - {fieldLabel}
           </DialogTitle>
         </DialogHeader>
@@ -92,9 +92,7 @@ export function LifecycleHistoryDialog({
                 {history.map((entry, index) => (
                   <div key={entry.id} className="relative flex gap-4">
                     {/* Timeline dot */}
-                    <div className={`relative z-10 flex items-center justify-center w-8 h-8 rounded-full border-2 ${
-                      index === 0 ? 'bg-primary border-primary text-primary-foreground' : 'bg-background border-border'
-                    }`}>
+                    <div className={`relative z-10 flex items-center justify-center w-8 h-8 rounded-full border-2 ${ index === 0 ? 'bg-primary border-primary text-primary-foreground' : 'bg-background border-border' }`}>
                       {index === 0 ? (
                         <Circle className="h-3 w-3 fill-current" />
                       ) : (
@@ -103,9 +101,7 @@ export function LifecycleHistoryDialog({
                     </div>
                     
                     {/* Content card */}
-                    <div className={`flex-1 rounded-lg border p-3 ${
-                      index === 0 ? 'bg-primary/5 border-primary/20' : 'bg-card'
-                    }`}>
+                    <div className={`flex-1 rounded-lg border p-3 ${ index === 0 ? 'bg-primary/5 border-primary/20' : 'bg-card' }`}>
                       {/* Stage transition */}
                       <div className="flex items-center gap-2 flex-wrap mb-2">
                         {entry.from_stage ? (
@@ -148,7 +144,7 @@ export function LifecycleHistoryDialog({
                       {entry.comment && (
                         <div className="mt-2 pt-2 border-t">
                           <div className="flex items-start gap-2">
-                            <MessageSquare className="h-3 w-3 mt-0.5 text-module-email" />
+                            <MessageSquare className="h-3 w-3 mt-0.5" />
                             <p className="text-sm italic text-foreground">"{entry.comment}"</p>
                           </div>
                         </div>

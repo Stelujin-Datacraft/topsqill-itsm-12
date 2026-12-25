@@ -157,9 +157,9 @@ export function DataFeedStatusMonitor() {
 
   const statusIcon = (status: string) => {
     switch (status) {
-      case 'completed': return <CheckCircle className="h-4 w-4 text-emerald-600" />;
-      case 'failed': return <XCircle className="h-4 w-4 text-destructive" />;
-      case 'running': return <Loader2 className="h-4 w-4 text-primary animate-spin" />;
+      case 'completed': return <CheckCircle className="h-4 w-4" />;
+      case 'failed': return <XCircle className="h-4 w-4" />;
+      case 'running': return <Loader2 className="h-4 w-4 animate-spin" />;
       default: return <AlertTriangle className="h-4 w-4 text-muted-foreground" />;
     }
   };
@@ -199,7 +199,7 @@ export function DataFeedStatusMonitor() {
               <p className="text-xs text-muted-foreground">Pending</p>
               <p className="text-2xl font-semibold">{stats.pending}</p>
             </div>
-            <CalendarClock className="h-6 w-6 text-amber-600" />
+            <CalendarClock className="h-6 w-6" />
           </CardContent>
         </Card>
         <Card>
@@ -208,7 +208,7 @@ export function DataFeedStatusMonitor() {
               <p className="text-xs text-muted-foreground">Processing</p>
               <p className="text-2xl font-semibold">{stats.processing}</p>
             </div>
-            <Loader2 className={`h-6 w-6 text-primary ${stats.processing > 0 ? 'animate-spin' : ''}`} />
+            <Loader2 className={`h-6 w-6 ${stats.processing > 0 ?'animate-spin' : ''}`} />
           </CardContent>
         </Card>
         <Card>
@@ -217,7 +217,7 @@ export function DataFeedStatusMonitor() {
               <p className="text-xs text-muted-foreground">Completed</p>
               <p className="text-2xl font-semibold">{stats.completed}</p>
             </div>
-            <CheckCircle className="h-6 w-6 text-emerald-600" />
+            <CheckCircle className="h-6 w-6" />
           </CardContent>
         </Card>
         <Card>
@@ -226,7 +226,7 @@ export function DataFeedStatusMonitor() {
               <p className="text-xs text-muted-foreground">Failed</p>
               <p className="text-2xl font-semibold">{stats.failed}</p>
             </div>
-            <XCircle className="h-6 w-6 text-destructive" />
+            <XCircle className="h-6 w-6" />
           </CardContent>
         </Card>
       </div>

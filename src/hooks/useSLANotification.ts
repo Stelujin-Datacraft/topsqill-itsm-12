@@ -86,7 +86,7 @@ export function useSLANotification({
             user_id: userId,
             type: 'sla_warning',
             title: 'SLA Warning: Stage Time Exceeded',
-            message: `Record has been in "${currentStage}" stage for over ${slaWarningHours} hours. Field: ${fieldLabel}`,
+            message: `Record has been in"${currentStage}" stage for over ${slaWarningHours} hours. Field: ${fieldLabel}`,
             data: {
               key: notificationKey,
               submissionId,

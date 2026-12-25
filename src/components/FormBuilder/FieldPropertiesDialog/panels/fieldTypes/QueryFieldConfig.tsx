@@ -24,7 +24,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from"@/components/ui/tooltip";
 
 interface QueryFieldConfigProps {
   config: FieldConfiguration;
@@ -181,7 +181,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                     onValueChange={handleSavedQuerySelect}
                   >
                     <SelectTrigger className="flex-1">
-                      <SelectValue placeholder={savedQueriesLoading ? "Loading..." : "Select a saved query"} />
+                      <SelectValue placeholder={savedQueriesLoading ?"Loading..." :"Select a saved query"} />
                     </SelectTrigger>
                     <SelectContent>
                       {savedQueries.map((query) => (
@@ -275,9 +275,8 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                                     <span className="text-xs text-muted-foreground font-mono truncate">{field.value}</span>
                                   </div>
                                   <Check
-                                    className={cn(
-                                      "ml-2 h-4 w-4 shrink-0",
-                                      selectedFieldForInsert === field.value ? "opacity-100" : "opacity-0"
+                                    className={cn("ml-2 h-4 w-4 shrink-0",
+                                      selectedFieldForInsert === field.value ?"opacity-100" :"opacity-0"
                                     )}
                                   />
                                 </CommandItem>

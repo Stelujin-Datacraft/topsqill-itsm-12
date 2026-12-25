@@ -38,7 +38,7 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
         <div>
           <h1 className="text-3xl font-bold">Access Management</h1>
           <p className="text-muted-foreground mt-1">
-            Manage permissions and access control for "{form.name}"
+            Manage permissions and access control for"{form.name}"
           </p>
         </div>
         
@@ -46,14 +46,14 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
           <div className="flex items-center gap-2">
             {form.isPublic ? (
               <>
-                <Globe className="h-5 w-5 text-green-600" />
+                <Globe className="h-5 w-5" />
                 <Badge variant="default" className="bg-green-100 text-green-800">
                   Public Form
                 </Badge>
               </>
             ) : (
               <>
-                <Lock className="h-5 w-5 text-orange-600" />
+                <Lock className="h-5 w-5" />
                 <Badge variant="secondary" className="bg-orange-100 text-orange-800">
                   Private Form
                 </Badge>
@@ -78,7 +78,7 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="p-4 border rounded-lg bg-card">
               <div className="flex items-center gap-2 mb-3">
-                <Globe className="h-5 w-5 text-green-600" />
+                <Globe className="h-5 w-5" />
                 <h3 className="font-semibold">Public Form Access</h3>
               </div>
               <ul className="text-sm text-muted-foreground space-y-1">
@@ -92,7 +92,7 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
             
             <div className="p-4 border rounded-lg bg-card">
               <div className="flex items-center gap-2 mb-3">
-                <Lock className="h-5 w-5 text-orange-600" />
+                <Lock className="h-5 w-5" />
                 <h3 className="font-semibold">Private Form Access</h3>
               </div>
               <ul className="text-sm text-muted-foreground space-y-1">

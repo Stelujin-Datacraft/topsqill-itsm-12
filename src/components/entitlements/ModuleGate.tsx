@@ -25,7 +25,7 @@ export function LockedModule({ module, compact = false }: { module: ModuleKey; c
           <ul className="space-y-2">
             {info.benefits.map((benefit) => (
               <li key={benefit} className="flex items-start gap-2 text-sm">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{benefit}</span>
               </li>
             ))}

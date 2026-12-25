@@ -159,11 +159,7 @@ export function RichTextEditor({
         id={id}
         contentEditable={!disabled}
         onInput={handleInput}
-        className={`
-          min-h-[${rows * 1.5}rem] p-3 border rounded-b-md focus:outline-none focus:ring-2 focus:ring-ring
-          ${disabled ? 'bg-muted cursor-not-allowed' : 'bg-background'}
-          prose prose-sm max-w-none [&_*]:my-1
-        `}
+        className={`min-h-[${rows * 1.5}rem] p-3 border rounded-b-md focus:outline-none focus:ring-2 focus:ring-ring ${disabled ? 'bg-muted cursor-not-allowed' : 'bg-background'} prose prose-sm max-w-none [&_*]:my-1`}
         style={{ 
           minHeight: `${rows * 1.5}rem`,
           maxHeight: '300px',

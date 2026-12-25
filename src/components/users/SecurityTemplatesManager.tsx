@@ -159,7 +159,7 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
                     <div className="flex flex-wrap gap-2">
                       {getTemplateStats(template).map((stat, idx) => (
                         <Badge key={idx} variant="outline" className="text-xs flex items-center gap-1">
-                          <stat.icon className={`h-3 w-3 ${stat.color}`} />
+                          <stat.icon className="h-3 w-3" />
                           {stat.label}
                         </Badge>
                       ))}
@@ -189,7 +189,7 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Security Template</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{templateToDelete?.name}"?
+              Are you sure you want to delete"{templateToDelete?.name}"?
               Users assigned to this template will fall back to organization defaults.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -211,7 +211,7 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Shield className="h-5 w-5 text-module-compliance" />
+                  <Shield className="h-5 w-5" />
                 </div>
                 <div>
                 <CardTitle className="text-xl">Security Templates</CardTitle>
@@ -237,7 +237,7 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Shield className="h-5 w-5 text-module-compliance" />
+                  <Shield className="h-5 w-5" />
                 </div>
                 <div>
                   <DialogTitle className="text-xl">Security Templates</DialogTitle>

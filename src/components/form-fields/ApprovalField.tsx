@@ -45,9 +45,9 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
 
     if (config.requireComments && !comments.trim()) {
       toast({
-        title: "Comments required",
-        description: "Please provide comments for this approval.",
-        variant: "destructive",
+        title:"Comments required",
+        description:"Please provide comments for this approval.",
+        variant:"destructive",
       });
       return;
     }
@@ -68,16 +68,16 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
         onChange(approvalData);
         
         toast({
-          title: approved ? "Approved" : "Rejected",
+          title: approved ?"Approved" :"Rejected",
           description: `Current submission has been ${approved ? 'approved' : 'rejected'}.`,
         });
       } else {
         // If approving cross-reference selections
         if (crossReferenceSelections.length === 0) {
           toast({
-            title: "No selections",
-            description: "No submissions selected in the cross-reference field to approve.",
-            variant: "destructive",
+            title:"No selections",
+            description:"No submissions selected in the cross-reference field to approve.",
+            variant:"destructive",
           });
           setIsProcessing(false);
           return;
@@ -109,7 +109,7 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
         onChange(approvalData);
 
         toast({
-          title: approved ? "Approved" : "Rejected",
+          title: approved ?"Approved" :"Rejected",
           description: `${crossReferenceSelections.length} submission(s) have been ${approved ? 'approved' : 'rejected'}.`,
         });
       }
@@ -117,9 +117,9 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
       setComments('');
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to process approval. Please try again.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to process approval. Please try again.",
+        variant:"destructive",
       });
     } finally {
       setIsProcessing(false);
@@ -129,11 +129,11 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
   const getStatusIcon = () => {
     switch (approvalStatus) {
       case 'approved':
-        return <CheckCircle className="h-5 w-5 text-green-600" />;
+        return <CheckCircle className="h-5 w-5" />;
       case 'rejected':
-        return <XCircle className="h-5 w-5 text-red-600" />;
+        return <XCircle className="h-5 w-5" />;
       default:
-        return <Clock className="h-5 w-5 text-yellow-600" />;
+        return <Clock className="h-5 w-5" />;
     }
   };
 
@@ -190,7 +190,7 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
       
       <div className="space-y-4 p-4 border rounded-lg bg-gray-50">
         <div className="flex items-center space-x-2">
-          <Clock className="h-5 w-5 text-yellow-600" />
+          <Clock className="h-5 w-5" />
           <span className="font-medium">Pending Approval</span>
         </div>
 

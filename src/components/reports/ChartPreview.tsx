@@ -145,7 +145,7 @@ export function ChartPreview({
     // Guard against undefined/null fieldId
     if (!fieldId) return 'Unknown Field';
     
-    // Handle prefixed field IDs from joined forms (e.g., "[FormName].fieldId")
+    // Handle prefixed field IDs from joined forms (e.g.,"[FormName].fieldId")
     const prefixMatch = fieldId.match(/^\[(.+?)\]\.(.+)$/);
     if (prefixMatch) {
       const [, formName, originalFieldId] = prefixMatch;
@@ -734,7 +734,7 @@ export function ChartPreview({
         for (let i = 1; i < drilldownValues.length; i++) {
           const levelFieldId = drilldownLevels[i - 1]; // Offset by 1 because drilldownValues[0] is parentRefId
           const expectedValue = drilldownValues[i];
-          // Check for null/undefined explicitly - don't use !expectedValue which treats 0 and "" as falsy
+          // Check for null/undefined explicitly - don't use !expectedValue which treats 0 and"" as falsy
           if (!levelFieldId || expectedValue === null || expectedValue === undefined) continue;
           
           // Normalize expectedValue to string for consistent comparison
@@ -1163,7 +1163,7 @@ export function ChartPreview({
             const hasGroupKeys = Object.keys(firstItem).some(key => key !== 'name' && key !== 'value' && key !== 'additional_data' && typeof firstItem[key] === 'number');
             
             if (hasGroupsField) {
-              // Server returned data with nested groups: { name: "dim", groups: { "g1": v1, "g2": v2 } }
+              // Server returned data with nested groups: { name:"dim", groups: {"g1": v1,"g2": v2 } }
               console.log('📊 Using server-provided groups structure');
               chartData = serverData.map((item: any) => {
                 const dataPoint: any = { name: item.name || 'Unknown' };
@@ -1178,7 +1178,7 @@ export function ChartPreview({
                 return dataPoint;
               });
             } else if (hasGroupKeys) {
-              // Server already returned flattened grouped data: { name: "dim", "group1": v1, "group2": v2 }
+              // Server already returned flattened grouped data: { name:"dim","group1": v1,"group2": v2 }
               console.log('📊 Using server-provided flattened groups');
               chartData = serverData.map((item: any) => {
                 const dataPoint: any = {};
@@ -1211,7 +1211,7 @@ export function ChartPreview({
             
             console.log('📊 Transformed grouped chart data:', chartData);
           } else {
-            // Non-grouped data structure: { name: "dimension_value", value: number }
+            // Non-grouped data structure: { name:"dimension_value", value: number }
             chartData = serverData.map((item: any) => {
               const numValue = Number(item.value);
               const safeValue = isNaN(numValue) ? 0 : numValue;
@@ -2026,10 +2026,10 @@ export function ChartPreview({
       result.push(dataPoint);
     });
 
-    // If no groups were created, create a single "All Data" group
+    // If no groups were created, create a single"All Data" group
     if (result.length === 0) {
       const dataPoint: any = {
-        name: "All Data"
+        name:"All Data"
       };
       allSeries.forEach(seriesKey => {
         dataPoint[seriesKey] = 0;
@@ -2565,7 +2565,7 @@ export function ChartPreview({
     const groupFieldId = hasSecondDimension ? (colField || config.dimensions?.[1] || '') : '';
     const groupLabel = groupFieldId ? getFormFieldName(groupFieldId) : 'Column';
     
-    // For 1D heatmaps (colValue is "Default"), don't pass groupValue to avoid filtering issues
+    // For 1D heatmaps (colValue is"Default"), don't pass groupValue to avoid filtering issues
     const effectiveGroupValue = hasSecondDimension && colValue !== 'Default' ? colValue : undefined;
     
     // For heatmap, we want to filter by both row and column values
@@ -2597,7 +2597,7 @@ export function ChartPreview({
     const metricField = config.metrics?.[0];
     const metricName = metricField ? getFormFieldName(metricField) : 'Records';
 
-    // In compare mode, show "Compare" as aggregation type instead of count
+    // In compare mode, show"Compare" as aggregation type instead of count
     // Also handle cross-reference mode
     let aggregation: string;
     if (config.crossRefConfig?.enabled) {
@@ -3304,7 +3304,7 @@ export function ChartPreview({
                     name={field1Name}
                     tick={{ fontSize: 11 }}
                     angle={hasCompareXMapping ? -45 : 0}
-                    textAnchor={hasCompareXMapping ? "end" : "middle"}
+                    textAnchor={hasCompareXMapping ?"end" :"middle"}
                     height={hasCompareXMapping ? categoryHeight : 36}
                     interval={0}
                     ticks={hasCompareXMapping ? compareXMapping.map((m: any) => m.number) : undefined}
@@ -3482,7 +3482,7 @@ export function ChartPreview({
                     name={field1Name}
                     tick={{ fontSize: 11 }}
                     angle={hasBubbleCompareXMapping ? -45 : 0}
-                    textAnchor={hasBubbleCompareXMapping ? "end" : "middle"}
+                    textAnchor={hasBubbleCompareXMapping ?"end" :"middle"}
                     height={hasBubbleCompareXMapping ? categoryHeight : 36}
                     interval={0}
                     ticks={hasBubbleCompareXMapping ? bubbleCompareXMapping.map((m: any) => m.number) : undefined}
@@ -4795,7 +4795,7 @@ export function ChartPreview({
                     tick={{ fontSize: 11 }} 
                     name={scatterAxisXLabel}
                     angle={(scatterHasTextX || hasXMapping) ? -45 : 0}
-                    textAnchor={(scatterHasTextX || hasXMapping) ? "end" : "middle"}
+                    textAnchor={(scatterHasTextX || hasXMapping) ?"end" :"middle"}
                     height={(scatterHasTextX || hasXMapping) ? categoryHeight : 36}
                     interval={0}
                     ticks={hasXMapping ? scatterXMapping.map((m: any) => m.number) : undefined}
@@ -4968,7 +4968,7 @@ export function ChartPreview({
                       tick={{ fontSize: 11 }}
                       name={bubbleXLabel}
                       angle={(bubbleHasTextX || hasBubbleXMapping) ? -45 : 0}
-                      textAnchor={(bubbleHasTextX || hasBubbleXMapping) ? "end" : "middle"}
+                      textAnchor={(bubbleHasTextX || hasBubbleXMapping) ?"end" :"middle"}
                       height={(bubbleHasTextX || hasBubbleXMapping) ? categoryHeight : 36}
                       interval={0}
                       ticks={hasBubbleXMapping ? bubbleXMapping.map((m: any) => m.number) : undefined}
@@ -5575,14 +5575,14 @@ export function ChartPreview({
       }
       default:
         return <div className="flex items-center justify-center h-64 text-muted-foreground">
-            Chart type "{chartType}" not implemented yet
+            Chart type"{chartType}" not implemented yet
           </div>;
     }
   };
   const canDrillUp = drilldownState?.values && drilldownState.values.length > 0;
   const chartInfo = getChartInfoSummary();
   
-  return <div ref={chartContainerRef} className={hideControls ? "h-full min-h-0 flex flex-col overflow-hidden bg-transparent" : "h-full min-h-0 flex flex-col overflow-hidden bg-background"}>
+  return <div ref={chartContainerRef} className={hideControls ?"h-full min-h-0 flex flex-col overflow-hidden bg-transparent" :"h-full min-h-0 flex flex-col overflow-hidden bg-background"}>
       {/* Chart Info Header - hidden in compact embeds (workspace / editor preview) */}
       {!hideControls && <div className="mb-4 p-4 bg-gradient-to-r from-muted/50 to-muted/30 rounded-lg border border-border flex-shrink-0">
         <div className="flex items-start justify-between mb-3">
@@ -5668,7 +5668,7 @@ export function ChartPreview({
               <Label htmlFor="drilldown-mode-toggle" className={`text-sm font-medium ${config.groupingMode ? '' : 'cursor-pointer'}`}>
                 {(config.groupingMode || isDrilldownModeActive) ? (
                   <span className="flex items-center gap-1.5">
-                    <Layers className="h-3.5 w-3.5 text-module-reports" />
+                    <Layers className="h-3.5 w-3.5" />
                     {config.groupingMode ? 'Grouping Drilldown' : 'Drilldown Mode'}
                   </span>
                 ) : (
@@ -5714,7 +5714,7 @@ export function ChartPreview({
                 }
                 
                 return <React.Fragment key={index}>
-                    {index > 0 && <ChevronRight className="icon-md text-blue-500" />}
+                    {index > 0 && <ChevronRight className="icon-md" />}
                     <div className="flex items-center gap-1 bg-white dark:bg-gray-800 px-2 py-1 rounded border">
                       <span className="text-xs font-medium text-gray-600 dark:text-gray-400">{fieldName}:</span>
                       <span className="text-xs font-semibold text-gray-900 dark:text-gray-100">{value}</span>
@@ -5815,8 +5815,8 @@ export function ChartPreview({
 
       {/* Chart Container - Fills available space */}
       <div className={hideControls
-        ? "flex-1 min-h-0 min-w-0 overflow-hidden"
-        : "flex-1 min-h-0 min-w-0 overflow-hidden"}>
+        ?"flex-1 min-h-0 min-w-0 overflow-hidden"
+        :"flex-1 min-h-0 min-w-0 overflow-hidden"}>
         {config.showAsTable ? (
           <div className="h-full overflow-auto">
             <table className="w-full border-collapse border border-border">

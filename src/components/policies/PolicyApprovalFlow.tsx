@@ -59,9 +59,9 @@ export function PolicyApprovalFlow({
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'approved': return <CheckCircle className="icon-lg text-emerald-500" />;
-      case 'rejected': return <AlertOctagon className="icon-lg text-destructive" />;
-      default: return <Clock className="icon-lg text-amber-500" />;
+      case 'approved': return <CheckCircle className="icon-lg" />;
+      case 'rejected': return <AlertOctagon className="icon-lg" />;
+      default: return <Clock className="icon-lg" />;
     }
   };
 
@@ -97,9 +97,9 @@ export function PolicyApprovalFlow({
       <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
-            {flowStatus === 'approved' && <CheckCircle className="icon-lg text-emerald-500" />}
-            {flowStatus === 'rejected' && <AlertOctagon className="icon-lg text-destructive" />}
-            {flowStatus === 'in_progress' && <Clock className="icon-lg text-amber-500" />}
+            {flowStatus === 'approved' && <CheckCircle className="icon-lg" />}
+            {flowStatus === 'rejected' && <AlertOctagon className="icon-lg" />}
+            {flowStatus === 'in_progress' && <Clock className="icon-lg" />}
             <span className="text-sm font-semibold capitalize">
               {flowStatus === 'in_progress' ? 'In Progress' : flowStatus}
             </span>
@@ -129,7 +129,7 @@ export function PolicyApprovalFlow({
         {/* Start Node */}
         <div className="flex items-center gap-3 mb-1">
           <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0">
-            <User className="icon-md text-module-access-foreground" />
+            <User className="icon-md" />
           </div>
           <div>
             <p className="text-sm font-medium">Submitted for Approval</p>
@@ -187,8 +187,7 @@ export function PolicyApprovalFlow({
                     {isExpanded && (
                       <div className="mt-3 pt-3 border-t border-border/50 space-y-3">
                         {approval.comments && (
-                          <div className="text-xs bg-background/60 rounded p-2 italic">
-                            "{approval.comments}"
+                          <div className="text-xs bg-background/60 rounded p-2 italic">"{approval.comments}"
                           </div>
                         )}
 
@@ -239,9 +238,7 @@ export function PolicyApprovalFlow({
 
         {/* End Node */}
         <div className="flex items-center gap-3 mt-1">
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-            flowStatus === 'approved' ? 'bg-emerald-500' : flowStatus === 'rejected' ? 'bg-destructive' : 'bg-muted'
-          }`}>
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${ flowStatus === 'approved' ? 'bg-emerald-500' : flowStatus === 'rejected' ? 'bg-destructive' : 'bg-muted' }`}>
             {flowStatus === 'approved' ? (
               <CheckCircle className="icon-md text-white" />
             ) : flowStatus === 'rejected' ? (

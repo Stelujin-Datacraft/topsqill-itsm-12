@@ -154,7 +154,7 @@ export function FolderAccessControls({ folderId }: FolderAccessControlsProps) {
                     onClick={() => toggleSelection(gId)}
                   >
                     <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-muted-foreground/30'}`}>
-                      {isSelected && <CheckCircle className="icon-xs text-module-knowledge-foreground" />}
+                      {isSelected && <CheckCircle className="icon-xs" />}
                     </div>
                     <Users className="h-3.5 w-3.5 text-muted-foreground" />
                     <span className="text-sm">{g.name}</span>
@@ -177,7 +177,7 @@ export function FolderAccessControls({ folderId }: FolderAccessControlsProps) {
                     onClick={() => toggleSelection(u.id)}
                   >
                     <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-muted-foreground/30'}`}>
-                      {isSelected && <CheckCircle className="icon-xs text-module-knowledge-foreground" />}
+                      {isSelected && <CheckCircle className="icon-xs" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm truncate">{name}</div>
@@ -245,7 +245,7 @@ export function FolderAccessControls({ folderId }: FolderAccessControlsProps) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-destructive hover:text-destructive"
+                    className="h-7 w-7"
                     onClick={() => removeAccess.mutate(access.id)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />

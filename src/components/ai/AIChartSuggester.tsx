@@ -135,7 +135,7 @@ export function AIChartSuggester({
       <DialogContent className="max-w-4xl max-h-[90vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-module-reports" />
+            <BarChart3 className="h-5 w-5" />
             AI Chart Suggestions
           </DialogTitle>
           <DialogDescription>
@@ -200,11 +200,7 @@ export function AIChartSuggester({
                           <div
                             key={index}
                             onClick={() => setSelectedChart(chart)}
-                            className={`p-3 border rounded-md cursor-pointer transition-colors ${
-                              selectedChart === chart
-                                ? 'border-primary bg-primary/5'
-                                : 'hover:border-muted-foreground/50'
-                            }`}
+                            className={`p-3 border rounded-md cursor-pointer transition-colors ${ selectedChart === chart ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground/50' }`}
                           >
                             <div className="flex items-center justify-between mb-1">
                               <div className="flex items-center gap-2">
@@ -303,7 +299,7 @@ export function AIChartSuggester({
               {result.warnings && result.warnings.length > 0 && (
                 <div className="space-y-2">
                   <Label className="text-xs flex items-center gap-1">
-                    <AlertTriangle className="h-3 w-3 text-yellow-500" />
+                    <AlertTriangle className="h-3 w-3" />
                     Warnings
                   </Label>
                   {result.warnings.map((warning, index) => (

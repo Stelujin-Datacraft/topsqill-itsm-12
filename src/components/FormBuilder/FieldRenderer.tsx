@@ -48,15 +48,15 @@ export function FieldRenderer({
       await navigator.clipboard.writeText(field.id);
       setCopied(true);
       toast({
-        title: "Field ID copied",
+        title:"Field ID copied",
         description: `"${field.id}" copied to clipboard`
       });
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       toast({
-        title: "Failed to copy",
-        description: "Could not copy field ID to clipboard",
-        variant: "destructive"
+        title:"Failed to copy",
+        description:"Could not copy field ID to clipboard",
+        variant:"destructive"
       });
     }
   };
@@ -78,7 +78,7 @@ export function FieldRenderer({
                   )}
                 </p>
                 <p className="text-sm text-muted-foreground">
-  {field.type}{" "}
+  {field.type}{""}
   {field.required && (
     <span className="text-red-500 font-medium">(Required)</span>
   )}

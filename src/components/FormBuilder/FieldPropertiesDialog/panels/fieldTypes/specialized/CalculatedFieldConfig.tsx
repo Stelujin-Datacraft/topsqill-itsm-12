@@ -153,8 +153,8 @@ export function CalculatedFieldConfig({ config, onUpdate, errors }: CalculatedFi
           </Select>
           <p className="text-sm text-muted-foreground">
             {customConfig.targetFormId && customConfig.targetFormId !== currentForm?.id
-              ? "Cross-form calculations use 'All submissions' scope"
-              : "Define the data scope for calculations"
+              ?"Cross-form calculations use 'All submissions' scope"
+              :"Define the data scope for calculations"
             }
           </p>
         </div>

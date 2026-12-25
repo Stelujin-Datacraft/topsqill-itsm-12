@@ -24,7 +24,7 @@ interface InternalConditionResult {
 }
 
 export class ConditionEvaluator {
-  // Check if a value is considered "empty" and should trigger waiting state
+  // Check if a value is considered"empty" and should trigger waiting state
   private static isEmptyValue(v: any): boolean {
     if (v === null || v === undefined) return true;
     if (typeof v === 'string') {
@@ -36,7 +36,7 @@ export class ConditionEvaluator {
   }
 
   /**
-   * System Status defaults to "Draft". Treat that default as "not yet set" when the
+   * System Status defaults to"Draft". Treat that default as"not yet set" when the
    * condition expects a different lifecycle value (e.g. Closed) so the workflow waits
    * instead of immediately taking the false/Skipped branch.
    */
@@ -272,7 +272,7 @@ export class ConditionEvaluator {
     
     // Check if field value is empty and should trigger waiting (unless operator is exists/not_exists)
     if (!this.shouldBypassWaiting(condition.operator) && this.isEmptyValue(fieldValue)) {
-      console.log(`⏳ Field "${condition.fieldId}" has empty value, should wait for actual value`);
+      console.log(`⏳ Field"${condition.fieldId}" has empty value, should wait for actual value`);
       return { result: false, waiting: true, waitingField: condition.fieldId };
     }
 
@@ -286,7 +286,7 @@ export class ConditionEvaluator {
       }
     }
 
-    // AI Suggest "map from form field" — compare against another field on the submission
+    // AI Suggest"map from form field" — compare against another field on the submission
     if (
       parsedExpectedValue
       && typeof parsedExpectedValue === 'object'
@@ -296,7 +296,7 @@ export class ConditionEvaluator {
       const refId = String((parsedExpectedValue as { __formFieldRef: string }).__formFieldRef);
       parsedExpectedValue = context.formData[refId];
       if (!this.shouldBypassWaiting(condition.operator) && this.isEmptyValue(parsedExpectedValue)) {
-        console.log(`⏳ Mapped compare field "${refId}" is empty; waiting`);
+        console.log(`⏳ Mapped compare field"${refId}" is empty; waiting`);
         return { result: false, waiting: true, waitingField: refId };
       }
     }
@@ -312,7 +312,7 @@ export class ConditionEvaluator {
       )
     ) {
       console.log(
-        `⏳ Field "${condition.fieldLabel || condition.fieldId}" is still Draft (default); waiting for ${parsedExpectedValue}`,
+        `⏳ Field"${condition.fieldLabel || condition.fieldId}" is still Draft (default); waiting for ${parsedExpectedValue}`,
       );
       return { result: false, waiting: true, waitingField: condition.fieldId };
     }
@@ -368,7 +368,7 @@ export class ConditionEvaluator {
     if (condition.leftOperand.type === 'form' && this.isEmptyValue(leftValue)) {
       // Check if operator should bypass waiting
       if (!this.shouldBypassWaiting(condition.operator)) {
-        console.log(`⏳ Field "${condition.leftOperand.path}" has empty value, should wait for actual value`);
+        console.log(`⏳ Field"${condition.leftOperand.path}" has empty value, should wait for actual value`);
         return { result: false, waiting: true, waitingField: condition.leftOperand.path };
       }
     }
@@ -644,7 +644,7 @@ export class ConditionEvaluator {
     };
 
     // Helper to extract array of normalized values from a value (handles arrays and submission-access objects)
-    // Also strips "user:" and "group:" prefixes from condition values for comparison with raw UUIDs
+    // Also strips"user:" and"group:" prefixes from condition values for comparison with raw UUIDs
     const getArrayValues = (v: any): string[] => {
       if (Array.isArray(v)) {
         // Flatten nested objects in arrays - extract value/id if present

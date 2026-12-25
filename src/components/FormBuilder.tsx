@@ -170,17 +170,17 @@ function FormBuilderContent({
 
     if (!snapshot.form) {
       toast({
-        title: "No form to save",
-        description: "Please create a form first.",
-        variant: "destructive"
+        title:"No form to save",
+        description:"Please create a form first.",
+        variant:"destructive"
       });
       return;
     }
     if (!snapshot.form.name.trim()) {
       toast({
-        title: "Form name required",
-        description: "Please enter a name for your form.",
-        variant: "destructive"
+        title:"Form name required",
+        description:"Please enter a name for your form.",
+        variant:"destructive"
       });
       return;
     }
@@ -223,8 +223,8 @@ function FormBuilderContent({
         schemaCache.invalidateCache();
         
         toast({
-          title: shouldPublish ? "Form created and published" : "Form created",
-          description: shouldPublish ? "Your form has been created and published successfully." : "Your form has been created successfully."
+          title: shouldPublish ?"Form created and published" :"Form created",
+          description: shouldPublish ?"Your form has been created and published successfully." :"Your form has been created successfully."
         });
         return;
       }
@@ -291,15 +291,15 @@ function FormBuilderContent({
       schemaCache.invalidateCache();
       
       toast({
-        title: shouldPublish ? "Form published" : "Form saved",
-        description: shouldPublish ? "Your form has been published successfully and is now live." : "All changes have been saved to the database."
+        title: shouldPublish ?"Form published" :"Form saved",
+        description: shouldPublish ?"Your form has been published successfully and is now live." :"All changes have been saved to the database."
       });
     } catch (error) {
       console.error('Error saving form:', error);
       toast({
-        title: "Error saving form",
-        description: "There was an error saving your form. Please try again.",
-        variant: "destructive"
+        title:"Error saving form",
+        description:"There was an error saving your form. Please try again.",
+        variant:"destructive"
       });
     } finally {
       state.setIsSaving(false);
@@ -368,16 +368,16 @@ function FormBuilderContent({
       } catch (error) {
         console.error('Error syncing cross-reference field:', error);
         toast({
-          title: "Warning",
-          description: "Field configuration saved but cross-reference sync failed. Please check target form.",
-          variant: "destructive"
+          title:"Warning",
+          description:"Field configuration saved but cross-reference sync failed. Please check target form.",
+          variant:"destructive"
         });
         return;
       }
     }
     toast({
-      title: "Configuration updated",
-      description: "Field configuration updated. Save form to persist changes."
+      title:"Configuration updated",
+      description:"Field configuration updated. Save form to persist changes."
     });
   };
 
@@ -393,8 +393,8 @@ function FormBuilderContent({
     addPageToSnapshot(newPage);
     state.setCurrentPageId(newPageId);
     toast({
-      title: "Page added",
-      description: "New page has been added. Save form to persist changes."
+      title:"Page added",
+      description:"New page has been added. Save form to persist changes."
     });
   };
 
@@ -404,8 +404,8 @@ function FormBuilderContent({
       name: newName
     });
     toast({
-      title: "Page renamed",
-      description: "Page has been renamed. Save form to persist changes."
+      title:"Page renamed",
+      description:"Page has been renamed. Save form to persist changes."
     });
   };
 
@@ -421,8 +421,8 @@ function FormBuilderContent({
       state.setCurrentPageId(firstPage.id);
     }
     toast({
-      title: "Page deleted",
-      description: `Page "${pageToDelete.name}" has been deleted. Save form to persist changes.`
+      title:"Page deleted",
+      description: `Page"${pageToDelete.name}" has been deleted. Save form to persist changes.`
     });
   };
   if (loading) {

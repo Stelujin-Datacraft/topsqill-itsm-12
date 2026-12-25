@@ -305,7 +305,7 @@ const Policies = () => {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="size-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="size-8"
                         onClick={() => setDeleteConfirmId(t.id)}
                         disabled={t.is_system_template}
                         title="Delete"

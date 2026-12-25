@@ -101,9 +101,9 @@ export function QueryField({
     // Check validation before execution
     if (enableValidation && validationErrors.length > 0) {
       toast({
-        title: "Query Validation Failed",
+        title:"Query Validation Failed",
         description: validationErrors[0],
-        variant: "destructive",
+        variant:"destructive",
       });
       return;
     }
@@ -158,16 +158,16 @@ export function QueryField({
       } else if (result.errors.length > 0) {
         console.error('❌ QueryField: Query returned errors:', result.errors);
         toast({
-          title: "Query Execution Error",
+          title:"Query Execution Error",
           description: result.errors.join(', '),
-          variant: "destructive",
+          variant:"destructive",
         });
       } else {
         // Check if this is an INSERT or UPDATE query
         const queryType = processedQuery.trim().toUpperCase();
         if (queryType.startsWith('INSERT') || queryType.startsWith('UPDATE')) {
           toast({
-            title: "Query Executed Successfully",
+            title:"Query Executed Successfully",
             description: `${queryType.startsWith('INSERT') ? 'Records inserted' : 'Records updated'} successfully`,
           });
         }
@@ -184,9 +184,9 @@ export function QueryField({
     } catch (error) {
       console.error('❌ QueryField: Query execution failed:', error);
       toast({
-        title: "Query Error",
-        description: error instanceof Error ? error.message : "Failed to execute query",
-        variant: "destructive",
+        title:"Query Error",
+        description: error instanceof Error ? error.message :"Failed to execute query",
+        variant:"destructive",
       });
     } finally {
       setIsExecuting(false);
@@ -273,9 +273,9 @@ export function QueryField({
   const handleManualExecute = () => {
     if (executeOn === 'submit') {
       toast({
-        title: "Manual Execution",
-        description: "This query is configured to run on form submission only",
-        variant: "default",
+        title:"Manual Execution",
+        description:"This query is configured to run on form submission only",
+        variant:"default",
       });
       return;
     }
@@ -319,8 +319,8 @@ export function QueryField({
     setHasSavedResults(true);
     
     toast({
-      title: "Results Saved",
-      description: "Query results have been saved to this record",
+      title:"Results Saved",
+      description:"Query results have been saved to this record",
     });
   };
 
@@ -408,9 +408,9 @@ export function QueryField({
                   disabled={disabled || isExecuting || !query.trim()}
                 >
                   {isExecuting ? (
-                    <Loader2 className="h-3 w-3 animate-spin mr-1 text-module-forms" />
+                    <Loader2 className="h-3 w-3 animate-spin mr-1" />
                   ) : (
-                    <Play className="h-3 w-3 mr-1 text-module-forms" />
+                    <Play className="h-3 w-3 mr-1" />
                   )}
                   Execute
                 </Button>

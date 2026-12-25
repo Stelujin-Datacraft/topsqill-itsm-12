@@ -89,7 +89,7 @@ export function ExportDropdown({ data, disabled, formId, formName, asSubMenu = f
     return (
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
-          <Download className="icon-md text-module-forms" />
+          <Download className="icon-md" />
           Export Data
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent className="bg-popover">

@@ -134,7 +134,7 @@ export function SelectFieldConfigPanel({ field, onConfigChange }: SelectFieldCon
           checked={localState.allowOther}
           onCheckedChange={(checked) => updateLocalState('allowOther', Boolean(checked))}
         />
-        <Label htmlFor="allow-other">Allow "Other" option</Label>
+        <Label htmlFor="allow-other">Allow"Other" option</Label>
       </div>
     </div>
   );

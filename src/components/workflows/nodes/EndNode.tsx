@@ -27,7 +27,7 @@ export const EndNode = React.memo(function EndNode({ data }: EndNodeProps) {
         className="w-3 h-3 bg-red-500"
       />
       <div className="flex items-center space-x-2">
-        <Square className="h-4 w-4 text-red-700" />
+        <Square className="h-4 w-4" />
         <div className="text-red-800 font-medium">{data.label}</div>
       </div>
       <div className="text-xs text-red-600 mt-1">

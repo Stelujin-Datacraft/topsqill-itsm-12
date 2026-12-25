@@ -75,7 +75,7 @@ export default function ProjectAccessPage() {
       <DashboardLayout title="Access Denied">
         <Card>
           <CardContent className="p-8 text-center">
-            <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
+            <AlertTriangle className="h-12 w-12 mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">Access Denied</h3>
             <p className="text-muted-foreground mb-4">
               You don't have permission to manage access for this project. Only project admins can access this page.

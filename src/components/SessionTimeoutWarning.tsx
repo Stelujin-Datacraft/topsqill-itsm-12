@@ -139,7 +139,7 @@ export function SessionTimeoutWarning() {
       <AlertDialogContent className="max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <Clock className="h-5 w-5 text-amber-500" />
+            <Clock className="h-5 w-5" />
             Session Expiring Soon
           </AlertDialogTitle>
           <AlertDialogDescription className="space-y-3">
@@ -148,7 +148,7 @@ export function SessionTimeoutWarning() {
               <span className="font-bold text-foreground">{countdown} seconds</span> due to inactivity.
             </p>
             <p className="text-sm">
-              Click "Stay Logged In" to continue your session, or you will be automatically logged out.
+              Click"Stay Logged In" to continue your session, or you will be automatically logged out.
             </p>
           </AlertDialogDescription>
         </AlertDialogHeader>

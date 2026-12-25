@@ -153,9 +153,9 @@ export function FieldPropertiesDialog({
         }
       } catch (error) {
         toast({
-          title: "Error loading field data",
-          description: "Failed to load complete field configuration. Using cached data.",
-          variant: "destructive"
+          title:"Error loading field data",
+          description:"Failed to load complete field configuration. Using cached data.",
+          variant:"destructive"
         });
         // Fallback to selectedField if database fetch fails
         setFieldForConfig(selectedField);
@@ -280,8 +280,8 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
     try {
       await onSave(selectedField.id, configToSave);
       toast({
-        title: "Configuration saved",
-        description: "Field configuration has been saved successfully."
+        title:"Configuration saved",
+        description:"Field configuration has been saved successfully."
       });
 
       // Clear field config to force refresh on next open
@@ -289,9 +289,9 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
       onClose();
     } catch (error) {
       toast({
-        title: "Error saving configuration",
-        description: "Failed to save field configuration. Please try again.",
-        variant: "destructive"
+        title:"Error saving configuration",
+        description:"Failed to save field configuration. Please try again.",
+        variant:"destructive"
       });
     } finally {
       setIsSaving(false);
@@ -694,7 +694,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
                   {!['header', 'description', 'section-break', 'horizontal-line', 'query-field', 'cross-reference'].includes(fieldForConfig?.type || '') ? (
                     <div className="flex items-center space-x-2 p-3 border rounded-md bg-blue-50 dark:bg-blue-950/20">
                       <Checkbox id="field-required" checked={localConfig.required || false} onCheckedChange={checked => updateField('required', Boolean(checked))} />
-                      <Asterisk className="h-4 w-4 text-red-500" />
+                      <Asterisk className="h-4 w-4" />
                       <Label htmlFor="field-required" className="text-sm font-medium cursor-pointer">
                         Make Field Required
                       </Label>
@@ -712,7 +712,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
                           updateValidation('unique', Boolean(checked));
                         }}
                       />
-                      <Fingerprint className="h-4 w-4 text-purple-500" />
+                      <Fingerprint className="h-4 w-4" />
                       <Label htmlFor="field-unique" className="text-sm font-medium cursor-pointer">
                         Make Field Unique
                       </Label>
@@ -748,7 +748,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
                           }
                         }}
                       />
-                      <Scale className="h-4 w-4 text-amber-500" />
+                      <Scale className="h-4 w-4" />
                       <Label htmlFor="field-weightage" className="text-sm font-medium whitespace-nowrap">
                         Field Weightage
                       </Label>
@@ -993,9 +993,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
                               return <ThumbsUp className={`h-6 w-6 ${isFilled ? filledClass : emptyClass}`} />;
                             case 'numbers':
                               return (
-                                <span className={`w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium ${
-                                  isFilled ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                                }`}>
+                                <span className={`w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium ${ isFilled ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground' }`}>
                                   {index}
                                 </span>
                               );

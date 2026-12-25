@@ -47,7 +47,7 @@ const DashboardView = () => {
       return;
     }
     
-    if (window.confirm(`Are you sure you want to delete "${reportName}"?`)) {
+    if (window.confirm(`Are you sure you want to delete"${reportName}"?`)) {
       try {
         // Delete report components first
         const { error: componentsError } = await supabase
@@ -59,9 +59,9 @@ const DashboardView = () => {
         if (componentsError) {
           console.error('Error deleting report components:', componentsError);
           toast({
-            title: "Error",
-            description: "Failed to delete report components",
-            variant: "destructive"
+            title:"Error",
+            description:"Failed to delete report components",
+            variant:"destructive"
           });
           return;
         }
@@ -75,16 +75,16 @@ const DashboardView = () => {
         if (reportError) {
           console.error('Error deleting report:', reportError);
           toast({
-            title: "Error",
-            description: "Failed to delete report",
-            variant: "destructive"
+            title:"Error",
+            description:"Failed to delete report",
+            variant:"destructive"
           });
           return;
         }
 
         toast({
-          title: "Success",
-          description: "Report deleted successfully"
+          title:"Success",
+          description:"Report deleted successfully"
         });
 
         // Refresh the dashboard data
@@ -92,9 +92,9 @@ const DashboardView = () => {
       } catch (error) {
         console.error('Error deleting report:', error);
         toast({
-          title: "Error",
-          description: "An unexpected error occurred",
-          variant: "destructive"
+          title:"Error",
+          description:"An unexpected error occurred",
+          variant:"destructive"
         });
       } finally {
         // Keep the dashboard canvas in place after a failed delete.
@@ -142,7 +142,7 @@ const DashboardView = () => {
   const CreateReportButton = () => (
     <CreateReportDialog dashboardId={dashboard.id} onCreated={handleReportCreated}>
       <Button disabled={createButtonState.disabled}>
-        <Plus className="icon-md mr-2 text-module-workflows" />
+        <Plus className="icon-md mr-2" />
         Add Report
       </Button>
     </CreateReportDialog>

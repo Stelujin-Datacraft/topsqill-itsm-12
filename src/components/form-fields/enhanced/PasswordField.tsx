@@ -72,9 +72,7 @@ export function PasswordField({ field, value, onChange, error, disabled }: Passw
             {[...Array(5)].map((_, i) => (
               <div
                 key={i}
-                className={`h-1 flex-1 rounded ${
-                  i < strength ? strengthColors[strength - 1] : 'bg-gray-200'
-                }`}
+                className={`h-1 flex-1 rounded ${ i < strength ? strengthColors[strength - 1] : 'bg-gray-200' }`}
               />
             ))}
           </div>

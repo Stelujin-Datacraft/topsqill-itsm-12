@@ -87,7 +87,7 @@ export function CreateRecordDialog({
         
         {formLoading ? (
           <div className="flex-1 flex items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <Loader2 className="h-8 w-8 animate-spin" />
             <span className="ml-3 text-muted-foreground">Loading form...</span>
           </div>
         ) : !hasValidForm ? (
@@ -96,7 +96,7 @@ export function CreateRecordDialog({
           </div>
         ) : isSubmitting ? (
           <div className="flex-1 flex items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <Loader2 className="h-8 w-8 animate-spin" />
             <span className="ml-3 text-muted-foreground">Creating record...</span>
           </div>
         ) : (

@@ -70,7 +70,7 @@ const AcceptInvitation = () => {
           <CardContent className="text-center py-12">
             {status === 'loading' && (
               <>
-                <Loader2 className="h-16 w-16 text-primary mx-auto mb-4 animate-spin" />
+                <Loader2 className="h-16 w-16 mx-auto mb-4 animate-spin" />
                 <h2 className="text-xl font-semibold mb-2">Accepting Invitation...</h2>
                 <p className="text-muted-foreground">Please wait while we set up your account.</p>
               </>
@@ -78,7 +78,7 @@ const AcceptInvitation = () => {
 
             {status === 'success' && (
               <>
-                <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
+                <CheckCircle className="h-16 w-16 mx-auto mb-4" />
                 <h2 className="text-xl font-semibold text-green-600 mb-2">Welcome Aboard! 🎉</h2>
                 <p className="text-muted-foreground mb-6">{message}</p>
                 {email && (
@@ -97,7 +97,7 @@ const AcceptInvitation = () => {
 
             {status === 'already_exists' && (
               <>
-                <CheckCircle className="h-16 w-16 text-blue-500 mx-auto mb-4" />
+                <CheckCircle className="h-16 w-16 mx-auto mb-4" />
                 <h2 className="text-xl font-semibold text-info mb-2">Account Already Exists</h2>
                 <p className="text-muted-foreground mb-6">{message}</p>
                 <Link to="/auth">
@@ -111,7 +111,7 @@ const AcceptInvitation = () => {
 
             {status === 'error' && (
               <>
-                <XCircle className="h-16 w-16 text-destructive mx-auto mb-4" />
+                <XCircle className="h-16 w-16 mx-auto mb-4" />
                 <h2 className="text-xl font-semibold text-destructive mb-2">Invitation Error</h2>
                 <p className="text-muted-foreground mb-6">{message}</p>
                 <div className="space-y-3">

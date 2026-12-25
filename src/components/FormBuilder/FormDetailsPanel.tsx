@@ -11,7 +11,7 @@ import { FieldLayoutRenderer } from './FieldLayoutRenderer';
 import { Form, FormPage, FormField } from '@/types/form';
 import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { FileStack, Settings2, Grid3X3, Calendar, Hash } from 'lucide-react';
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
+import { Popover, PopoverTrigger, PopoverContent } from"@/components/ui/popover"
 
 
 interface FormDetailsPanelProps {

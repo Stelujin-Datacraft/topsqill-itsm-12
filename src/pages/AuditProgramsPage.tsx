@@ -78,19 +78,19 @@ const AuditPage = () => {
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10"><ClipboardList className="icon-lg text-module-compliance" /></div>
+          <div className="p-2 rounded-lg bg-primary/10"><ClipboardList className="icon-lg" /></div>
           <div><div className="text-2xl font-bold">{audits.length}</div><div className="text-xs text-muted-foreground">Total Audits</div></div>
         </CardContent></Card>
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-blue-500/10"><Clock className="icon-lg text-info" /></div>
+          <div className="p-2 rounded-lg bg-blue-500/10"><Clock className="icon-lg" /></div>
           <div><div className="text-2xl font-bold">{audits.filter(a => a.status === 'in_progress').length}</div><div className="text-xs text-muted-foreground">In Progress</div></div>
         </CardContent></Card>
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-green-500/10"><CheckCircle className="icon-lg text-green-600" /></div>
+          <div className="p-2 rounded-lg bg-green-500/10"><CheckCircle className="icon-lg" /></div>
           <div><div className="text-2xl font-bold">{audits.filter(a => a.status === 'completed').length}</div><div className="text-xs text-muted-foreground">Completed</div></div>
         </CardContent></Card>
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-yellow-500/10"><AlertTriangle className="icon-lg text-yellow-600" /></div>
+          <div className="p-2 rounded-lg bg-yellow-500/10"><AlertTriangle className="icon-lg" /></div>
           <div><div className="text-2xl font-bold">{audits.filter(a => a.status === 'planned').length}</div><div className="text-xs text-muted-foreground">Planned</div></div>
         </CardContent></Card>
       </div>
@@ -163,7 +163,7 @@ const AuditPage = () => {
                 </Select>
               </div>
               <div><Label>Framework (optional)</Label>
-                <Select value={form.framework_id || "none"} onValueChange={v => setForm(f => ({ ...f, framework_id: v === "none" ? "" : v }))}>
+                <Select value={form.framework_id ||"none"} onValueChange={v => setForm(f => ({ ...f, framework_id: v ==="none" ?"" : v }))}>
                   <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">None</SelectItem>
@@ -349,7 +349,7 @@ const AuditDetail = ({ auditId, onBack }: { auditId: string; onBack: () => void 
             </div>
             {controls.length > 0 && (
               <div><Label>Related Control</Label>
-                <Select value={form.control_id || "none"} onValueChange={v => setForm(f => ({ ...f, control_id: v === "none" ? "" : v }))}>
+                <Select value={form.control_id ||"none"} onValueChange={v => setForm(f => ({ ...f, control_id: v ==="none" ?"" : v }))}>
                   <SelectTrigger><SelectValue placeholder="Link to control..." /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">None</SelectItem>
@@ -359,7 +359,7 @@ const AuditDetail = ({ auditId, onBack }: { auditId: string; onBack: () => void 
               </div>
             )}
             <div><Label>Related Policy</Label>
-              <Select value={form.policy_id || "none"} onValueChange={v => setForm(f => ({ ...f, policy_id: v === "none" ? "" : v }))}>
+              <Select value={form.policy_id ||"none"} onValueChange={v => setForm(f => ({ ...f, policy_id: v ==="none" ?"" : v }))}>
                 <SelectTrigger><SelectValue placeholder="Link to policy..." /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">None</SelectItem>
@@ -504,7 +504,7 @@ const FindingDetail = ({ findingId, auditId, onBack }: { findingId: string; audi
                             <SelectItem value="overdue">Overdue</SelectItem>
                           </SelectContent>
                         </Select>
-                        <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => deleteTask.mutate(task.id)}><Trash2 className="icon-md" /></Button>
+                        <Button variant="ghost" size="icon" className="size-8" onClick={() => deleteTask.mutate(task.id)}><Trash2 className="icon-md" /></Button>
                       </div>
                     )}
                   </CardContent>
@@ -547,7 +547,7 @@ const FindingDetail = ({ findingId, auditId, onBack }: { findingId: string; audi
                         </div>
                       </div>
                       {isAdmin && (
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => deleteEvidence.mutate(item.id)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => deleteEvidence.mutate(item.id)}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       )}

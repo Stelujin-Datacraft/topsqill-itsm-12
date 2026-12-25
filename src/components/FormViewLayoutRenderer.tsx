@@ -579,7 +579,7 @@ export function FormViewLayoutRenderer({
         <div className="container mx-auto px-4 py-8">
           <Card>
             <CardContent className="py-12 text-center">
-              <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-4" />
+              <CheckCircle className="h-16 w-16 mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-green-600 mb-2">Form Submitted Successfully!</h2>
               <p className="text-muted-foreground mb-6">
                 Thank you for your submission. We'll get back to you soon.
@@ -593,14 +593,10 @@ export function FormViewLayoutRenderer({
 
   const mainContent = (
     <>
-    <div className={`grid gap-2 h-full print:block ${
-      navigationVisible 
-        ? 'grid-cols-1 lg:grid-cols-4' 
-        : 'grid-cols-1'
-    }`}>
+    <div className={`grid gap-2 h-full print:block ${ navigationVisible ? 'grid-cols-1 lg:grid-cols-4' : 'grid-cols-1' }`}>
       {/* Navigation Panel - independent scroll */}
       {showNavigation && (
-        <div className={`print:hidden ${navigationVisible ? "lg:col-span-1" : ""} h-full overflow-hidden`}>
+        <div className={`print:hidden ${navigationVisible ?"lg:col-span-1" :""} h-full overflow-hidden`}>
           <FormNavigationPanel
             pages={pages}
             fields={Array.isArray(form.fields) ? form.fields : []}
@@ -616,7 +612,7 @@ export function FormViewLayoutRenderer({
       )}
       
       {/* Professional Form Content - independent scroll */}
-      <div className={`print:col-span-1 ${navigationVisible && showNavigation ? "lg:col-span-3" : "lg:col-span-4"} h-full overflow-hidden flex flex-col`}>
+      <div className={`print:col-span-1 ${navigationVisible && showNavigation ?"lg:col-span-3" :"lg:col-span-4"} h-full overflow-hidden flex flex-col`}>
         <Card className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-gray-950">
           <CardHeader className="pb-4 border-b bg-slate-50/80 dark:bg-gray-900/80 shrink-0">
            <CardTitle className="flex flex-col gap-1">
@@ -633,7 +629,7 @@ export function FormViewLayoutRenderer({
                     size="sm"
                     className="flex items-center gap-1"
                   >
-                    <ArrowLeft className="h-4 w-4 text-module-workflows" />
+                    <ArrowLeft className="h-4 w-4" />
                     Back
                   </Button>
                   <AIAutoFillInput
@@ -649,7 +645,7 @@ export function FormViewLayoutRenderer({
                     size="sm"
                     className="flex items-center gap-2"
                   >
-                    <FileDown className="h-4 w-4 text-module-workflows" />
+                    <FileDown className="h-4 w-4" />
                     Save as PDF
                   </Button>
                 </div>

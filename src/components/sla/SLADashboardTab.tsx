@@ -177,7 +177,7 @@
        <Card>
          <CardHeader className="pb-3">
            <CardTitle className="text-base flex items-center gap-2">
-             <CheckCircle className="h-5 w-5 text-green-600" />
+             <CheckCircle className="h-5 w-5" />
              On Track ({healthyInstances.length})
            </CardTitle>
            <CardDescription>Items within SLA thresholds</CardDescription>

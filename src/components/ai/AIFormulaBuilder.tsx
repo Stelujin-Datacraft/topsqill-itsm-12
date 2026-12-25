@@ -87,16 +87,16 @@ export function AIFormulaBuilder({
       title: 'AI Calculated Field',
       description: 'Describe the calculation you want in plain English.',
       buttonLabel: buttonLabel || 'AI Formula',
-      placeholder: 'e.g., "Calculate the total price by multiplying quantity and unit price"',
+      placeholder: 'e.g.,"Calculate the total price by multiplying quantity and unit price"',
       generateLabel: 'Generate Formula',
       resultLabel: 'Generated Formula'
     },
     sql_query: {
-      icon: <Database className="h-4 w-4 " />,
+      icon: <Database className="h-4 w-4" />,
       title: 'AI Query Builder',
       description: 'Describe what data you want to retrieve or aggregate.',
       buttonLabel: buttonLabel || 'AI Query',
-      placeholder: 'e.g., "Show all records where status is pending, ordered by date"',
+      placeholder: 'e.g.,"Show all records where status is pending, ordered by date"',
       generateLabel: 'Generate Query',
       resultLabel: 'Generated Query'
     }
@@ -206,7 +206,7 @@ export function AIFormulaBuilder({
       <DialogContent className="max-w-2xl max-h-[85vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-module-reports" />
+            <Sparkles className="h-5 w-5" />
             {config.title}
           </DialogTitle>
           <DialogDescription>
@@ -284,7 +284,7 @@ export function AIFormulaBuilder({
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4 mr-2 text-module-reports" />
+                <Sparkles className="h-4 w-4 mr-2" />
                 {config.generateLabel}
               </>
             )}

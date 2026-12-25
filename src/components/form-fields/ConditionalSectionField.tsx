@@ -83,7 +83,7 @@ export function ConditionalSectionField({
 
     const summaryParts = conditions.map((condition: any, index: number) => {
       const connector = index === 0 ? '' : ` ${config.logic || 'AND'} `;
-      return `${connector}${condition.field} ${condition.operator} "${condition.value}"`;
+      return `${connector}${condition.field} ${condition.operator}"${condition.value}"`;
     });
 
     return summaryParts.join('');
@@ -94,7 +94,7 @@ export function ConditionalSectionField({
       {/* <Label htmlFor={field.id}>
         <div className="flex items-center space-x-2">
           {conditionsMatch ? (
-            <Eye className="h-4 w-4 text-green-600" />
+            <Eye className="h-4 w-4" />
           ) : (
             <EyeOff className="h-4 w-4 text-gray-400" />
           )}

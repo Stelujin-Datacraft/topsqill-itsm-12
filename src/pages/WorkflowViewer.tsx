@@ -94,9 +94,9 @@ const WorkflowViewerPage = () => {
     } catch (error) {
       console.error('Error loading workflow:', error);
       toast({
-        title: "Error",
-        description: "Failed to load workflow data",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to load workflow data",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);
@@ -107,8 +107,8 @@ const WorkflowViewerPage = () => {
     const workflowUrl = `${window.location.origin}/workflow-view/${id}`;
     navigator.clipboard.writeText(workflowUrl);
     toast({
-      title: "Link copied",
-      description: "Workflow link copied to clipboard",
+      title:"Link copied",
+      description:"Workflow link copied to clipboard",
     });
   };
 
@@ -159,13 +159,13 @@ const WorkflowViewerPage = () => {
   const handleExportPng = async () => {
     if (!diagramRef.current) return;
     await exportAsPng(diagramRef.current, `${workflow?.name || 'workflow'}-diagram`);
-    toast({ title: "Exported", description: "Diagram downloaded as PNG" });
+    toast({ title:"Exported", description:"Diagram downloaded as PNG" });
   };
 
   const handleExportSvg = async () => {
     if (!diagramRef.current) return;
     await exportAsSvg(diagramRef.current, `${workflow?.name || 'workflow'}-diagram`);
-    toast({ title: "Exported", description: "Diagram downloaded as SVG (Visio-compatible)" });
+    toast({ title:"Exported", description:"Diagram downloaded as SVG (Visio-compatible)" });
   };
 
   const headerActions = (

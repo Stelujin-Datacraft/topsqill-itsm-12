@@ -55,7 +55,7 @@ export function GroupsTab({ groupMemberships, loading }: GroupsTabProps) {
               <Card key={membership.id} className="border-l-4 border-l-blue-500">
                 <CardContent className="pt-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Users className="h-5 w-5 text-blue-500" />
+                    <Users className="h-5 w-5" />
                     <h4 className="font-semibold">{membership.group.name}</h4>
                   </div>
                   <div className="flex items-center gap-2 mb-2">

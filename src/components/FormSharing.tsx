@@ -62,8 +62,8 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
   const handleCopyLink = (url: string) => {
     navigator.clipboard.writeText(url);
     toast({
-      title: "Link copied",
-      description: "The form link has been copied to your clipboard.",
+      title:"Link copied",
+      description:"The form link has been copied to your clipboard.",
     });
   };
 
@@ -76,10 +76,10 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
     };
     onUpdateForm({ permissions: newPermissions });
     toast({
-      title: checked ? "Form made public" : "Form made private",
+      title: checked ?"Form made public" :"Form made private",
       description: checked 
-        ? "Anyone with the link can now access this form."
-        : "Only invited users can access this form.",
+        ?"Anyone with the link can now access this form."
+        :"Only invited users can access this form.",
     });
   };
 
@@ -184,12 +184,12 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
               <div className="flex items-center gap-2">
                 {isPublic ? (
                   <>
-                    <Eye className="h-4 w-4 text-green-600" />
+                    <Eye className="h-4 w-4" />
                     <span className="text-sm">Public - Anyone with link can access</span>
                   </>
                 ) : (
                   <>
-                    <EyeOff className="h-4 w-4 text-orange-600" />
+                    <EyeOff className="h-4 w-4" />
                     <span className="text-sm">Private - Only invited users can access</span>
                   </>
                 )}

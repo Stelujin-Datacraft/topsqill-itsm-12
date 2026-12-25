@@ -175,7 +175,7 @@ export function FormAccessMatrix({ form }: FormAccessMatrixProps) {
             Permission Matrix
           </h2>
           <p className="text-muted-foreground">
-            Manage granular permissions for "{form.name}"
+            Manage granular permissions for"{form.name}"
           </p>
         </div>
         
@@ -353,9 +353,7 @@ export function FormAccessMatrix({ form }: FormAccessMatrixProps) {
                                     handleTogglePermission(user.user_id, permission.id, status)
                                   }
                                   disabled={!status.editable || isUpdating}
-                                  className={`${
-                                    status.granted ? 'data-[state=checked]:bg-green-600' : ''
-                                  } ${!status.editable ? 'opacity-50' : ''}`}
+                                  className={`${ status.granted ? 'data-[state=checked]:bg-green-600' : '' } ${!status.editable ? 'opacity-50' : ''}`}
                                 />
                                 {status.roleControlled && (
                                   <div className="ml-1">

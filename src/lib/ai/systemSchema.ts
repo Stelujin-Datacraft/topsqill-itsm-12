@@ -381,7 +381,7 @@ export function generateSchemaPromptContext(): string {
 VALID FIELD TYPES (use EXACTLY these values):
 ${VALID_FIELD_TYPES.map(t => `- ${t}`).join('\n')}
 
-PHONE NUMBERS: Use the "text" field type for phone numbers. Do not use a separate phone field type.
+PHONE NUMBERS: Use the"text" field type for phone numbers. Do not use a separate phone field type.
 
 SELECT/DROPDOWN FIELDS: Every select, multi-select, radio, or checkbox field MUST include at least one option with non-empty value and label.
 

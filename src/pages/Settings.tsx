@@ -45,8 +45,8 @@ const Settings = () => {
 
   const handleSaveProfile = () => {
     toast({
-      title: "Profile updated",
-      description: "Your profile has been successfully updated.",
+      title:"Profile updated",
+      description:"Your profile has been successfully updated.",
     });
   };
 
@@ -58,22 +58,22 @@ const Settings = () => {
       });
     }
     toast({
-      title: "Organization updated",
-      description: "Organization settings have been successfully updated.",
+      title:"Organization updated",
+      description:"Organization settings have been successfully updated.",
     });
   };
 
   const handleSaveSecurity = () => {
     toast({
-      title: "Security updated",
-      description: "Security settings have been successfully updated.",
+      title:"Security updated",
+      description:"Security settings have been successfully updated.",
     });
   };
 
   const handleSaveNotifications = () => {
     toast({
-      title: "Notifications updated",
-      description: "Notification preferences have been successfully updated.",
+      title:"Notifications updated",
+      description:"Notification preferences have been successfully updated.",
     });
   };
 

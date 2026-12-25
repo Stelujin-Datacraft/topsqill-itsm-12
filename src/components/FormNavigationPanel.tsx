@@ -225,9 +225,7 @@ export function FormNavigationPanel({
                 <div key={page.id} className="space-y-1">
                   {/* Page Header */}
                   <div
-                    className={`flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted/50 transition-colors ${
-                      currentPageId === page.id ? 'bg-muted font-medium' : ''
-                    }`}
+                    className={`flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted/50 transition-colors ${ currentPageId === page.id ? 'bg-muted font-medium' : '' }`}
                     onClick={() => togglePageExpansion(page.id)}
                   >
                     {isExpanded ? (
@@ -251,12 +249,10 @@ export function FormNavigationPanel({
                         return (
                           <div
                             key={field.id}
-                            className={`flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted/50 transition-colors ${
-                              isSelected ? 'bg-primary/10 border border-primary/20' : ''
-                            }`}
+                            className={`flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted/50 transition-colors ${ isSelected ? 'bg-primary/10 border border-primary/20' : '' }`}
                             onClick={() => handleFieldClick(field)}
                           >
-                            <FieldIcon className={`h-3 w-3 flex-shrink-0 ${getFieldIconColor(field.type)}`} />
+                            <FieldIcon className="h-3 w-3 flex-shrink-0" />
                             <span className="text-sm truncate flex-1">{field.label}</span>
                             {field.required && (
                               <div className="w-2 h-2 bg-red-500 rounded-full flex-shrink-0" />

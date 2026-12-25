@@ -100,7 +100,7 @@ const ControlDetailPanel = ({ control, open, onClose }: ControlDetailPanelProps)
                         </Badge>
                       </div>
                       {isAdmin && (
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => deleteMapping.mutate(mapping.id)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => deleteMapping.mutate(mapping.id)}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       )}
@@ -140,7 +140,7 @@ const ControlDetailPanel = ({ control, open, onClose }: ControlDetailPanelProps)
                             </Select>
                           )}
                           {isAdmin && (
-                            <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => deleteTest.mutate(test.id)}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => deleteTest.mutate(test.id)}>
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
                           )}

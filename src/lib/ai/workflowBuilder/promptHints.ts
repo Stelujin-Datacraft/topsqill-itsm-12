@@ -1,6 +1,6 @@
 /**
  * Extract condition/action field + value hints from a natural-language workflow prompt.
- * Used so "when Status is Closed, set Priority to High" auto-fills values and can
+ * Used so"when Status is Closed, set Priority to High" auto-fills values and can
  * prompt to create missing options (e.g. Closed on Status).
  */
 export interface GenericPromptHints {
@@ -14,7 +14,7 @@ function cleanHint(raw: string | undefined): string | undefined {
   let s = String(raw || '').replace(/["'`]/g, '').trim();
   if (!s) return undefined;
   // Stop at common trailing action clauses —
-  // never keep "Closed, set Priority to High" as a single option value
+  // never keep"Closed, set Priority to High" as a single option value
   s = s
     .replace(/[,.]?\s+(?:and\s+)?(?:then\s+)?(?:set|change|update)\s+[A-Za-z][\w\s/-]{0,40}?\s+to\b[\s\S]*$/i, '')
     .replace(/[,.]?\s+(?:and\s+)?(?:then\s+)?create\b[\s\S]*$/i, '')
@@ -59,7 +59,7 @@ export function inferNotificationChannelFromPrompt(prompt: string): 'in_app' | '
   return undefined;
 }
 
-/** Form name hint from "create a new Incident record" / "create an Incident". */
+/** Form name hint from"create a new Incident record" /"create an Incident". */
 export function extractCreateTargetFormHint(prompt: string): string | undefined {
   const text = String(prompt || '').replace(/\s+/g, ' ').trim();
   if (!text) return undefined;
@@ -96,8 +96,8 @@ export function inferCombinationModeFromPrompt(prompt: string): 'single' | 'dual
   if (/\bsingle\b/.test(t) && !/\bdual\b/.test(t) && !/\bcartesian\b/.test(t)) {
     return 'single';
   }
-  // Dual only when clearly requested — do not match repeated "cross-ref" wording
-  // in a single-XR prompt (e.g. "cross-reference field" + "cross-ref child form").
+  // Dual only when clearly requested — do not match repeated"cross-ref" wording
+  // in a single-XR prompt (e.g."cross-reference field" +"cross-ref child form").
   if (
     /\bdual\b/.test(t)
     || /\bcartesian\b/.test(t)
@@ -121,7 +121,7 @@ export function fieldMatchesHint(
   const a = String(field.label || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const b = hint.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   if (!a || !b) return false;
-  // Exact / token-equal only. Never let "Status" match "Marital Status"
-  // or "Priority" match "Priority Score" via includes().
+  // Exact / token-equal only. Never let"Status" match"Marital Status"
+  // or"Priority" match"Priority Score" via includes().
   return a === b;
 }

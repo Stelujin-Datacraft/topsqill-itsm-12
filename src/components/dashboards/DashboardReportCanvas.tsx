@@ -563,7 +563,7 @@ export const DashboardReportCanvas = forwardRef<DashboardReportCanvasHandle, Das
                       title="Delete report"
                       onClick={() => onDeleteReport(report.id, report.name)}
                     >
-                      <Trash2 className="icon-md text-module-compliance" />
+                      <Trash2 className="icon-md" />
                     </Button>
                   )}
                 </div>

@@ -87,7 +87,7 @@ export function ProjectUsersDialog({ project, open, onOpenChange }: ProjectUsers
         <DialogHeader>
           <DialogTitle>Project Users</DialogTitle>
           <DialogDescription>
-            Manage users and their roles for "{project.name}"
+            Manage users and their roles for"{project.name}"
           </DialogDescription>
         </DialogHeader>
         

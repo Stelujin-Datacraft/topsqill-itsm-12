@@ -1,7 +1,7 @@
-import * as React from "react";
-import { Check, ChevronsUpDown, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import * as React from"react";
+import { Check, ChevronsUpDown, X } from"lucide-react";
+import { cn } from"@/lib/utils";
+import { Button } from"@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -9,13 +9,13 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command";
+} from"@/components/ui/command";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { Badge } from "@/components/ui/badge";
+} from"@/components/ui/popover";
+import { Badge } from"@/components/ui/badge";
 
 export interface MultiSelectOption {
   label: string;
@@ -34,7 +34,7 @@ export function MultiSelect({
   options,
   selected,
   onChange,
-  placeholder = "Select items...",
+  placeholder ="Select items...",
   className,
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
@@ -81,7 +81,7 @@ export function MultiSelect({
                     <button
                       className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") {
+                        if (e.key ==="Enter") {
                           handleUnselect(item);
                         }
                       }}
@@ -126,9 +126,8 @@ export function MultiSelect({
                   }}
                 >
                   <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      selected.includes(option.value) ? "opacity-100" : "opacity-0"
+                    className={cn("mr-2 h-4 w-4",
+                      selected.includes(option.value) ?"opacity-100" :"opacity-0"
                     )}
                   />
                   <div className="flex items-center gap-3">

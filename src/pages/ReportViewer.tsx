@@ -84,9 +84,9 @@ const ReportViewerPage = () => {
     } catch (error) {
       console.error('Error loading report:', error);
       toast({
-        title: "Error",
-        description: "Failed to load report data",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to load report data",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);
@@ -97,8 +97,8 @@ const ReportViewerPage = () => {
     const reportUrl = `${window.location.origin}/report-view/${id}`;
     navigator.clipboard.writeText(reportUrl);
     toast({
-      title: "Link copied",
-      description: "Report sharing link copied to clipboard",
+      title:"Link copied",
+      description:"Report sharing link copied to clipboard",
     });
   };
 
@@ -106,16 +106,16 @@ const ReportViewerPage = () => {
     const reportUrl = `${window.location.origin}/report-view/${id}`;
     navigator.clipboard.writeText(reportUrl);
     toast({
-      title: "Link copied",
-      description: "Report link copied to clipboard",
+      title:"Link copied",
+      description:"Report link copied to clipboard",
     });
   };
 
   const handleDownload = () => {
     // Placeholder for download functionality
     toast({
-      title: "Download",
-      description: "Download functionality coming soon",
+      title:"Download",
+      description:"Download functionality coming soon",
     });
   };
 

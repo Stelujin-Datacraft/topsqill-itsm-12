@@ -91,7 +91,7 @@ export default function Terms() {
           <section className="rounded-xl border border-border/60 bg-card p-6 shadow-xs">
             <h2 className="text-lg font-semibold text-foreground mb-3">9. Warranties and liability</h2>
             <p>
-              Except as expressly stated, the service is provided "as is" without implied warranties. To the
+              Except as expressly stated, the service is provided"as is" without implied warranties. To the
               maximum extent permitted by law, neither party is liable for indirect, incidental or consequential
               loss, and our aggregate liability is limited to the fees paid for the service in the twelve months
               preceding the claim.

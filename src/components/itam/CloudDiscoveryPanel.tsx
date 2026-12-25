@@ -93,7 +93,7 @@ export function CloudDiscoveryPanel() {
         </p>
       </div>
       <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm flex gap-2 dark:bg-amber-950/30">
-        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
         Never paste access keys or client secrets here. Provide a credentialReferenceId only.
       </div>
       <Tabs value={tab} onValueChange={setTab}>

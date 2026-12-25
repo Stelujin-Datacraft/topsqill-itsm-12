@@ -167,7 +167,7 @@ export function FormFieldsRenderer({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Execute all Query Fields configured for "on submit"
+    // Execute all Query Fields configured for"on submit"
     const submitTriggers = safeFields
       .filter(f => f.type === 'query-field' && f.customConfig?.executeOn === 'submit')
       .map(f => (window as any)[`queryField_${f.id}_submit`])
@@ -1243,7 +1243,7 @@ case 'query-field':
         return (
           <div className="p-4 border border-dashed border-gray-300 rounded-lg">
             <p className="text-sm text-gray-500">
-              Field type "{field.type}" is not yet implemented
+              Field type"{field.type}" is not yet implemented
             </p>
           </div>
         );
@@ -1273,20 +1273,12 @@ case 'query-field':
         </div>
       )}
       
-      <div className={`grid gap-6 ${
-        columns === 1 ? 'grid-cols-1' : 
-        columns === 2 ? 'grid-cols-2' : 
-        'grid-cols-3'
-      }`}>
+      <div className={`grid gap-6 ${ columns === 1 ? 'grid-cols-1' : columns === 2 ? 'grid-cols-2' : 'grid-cols-3' }`}>
         {safeFields.map((field) => (
           <div 
             key={field.id} 
             id={`field-${field.id}`}
-            className={`space-y-2 transition-all duration-300 ${
-              highlightedFieldId === field.id 
-                ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20 dark:ring-blue-400 rounded-lg p-3 animate-pulse' 
-                : ''
-            }`}
+            className={`space-y-2 transition-all duration-300 ${ highlightedFieldId === field.id ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20 dark:ring-blue-400 rounded-lg p-3 animate-pulse' : '' }`}
           >
             {renderField(field)}
           </div>

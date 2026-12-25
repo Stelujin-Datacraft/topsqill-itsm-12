@@ -297,7 +297,7 @@ export function EnhancedConditionBuilder({ value, onChange, triggerFormId, trigg
       <div className="flex items-center justify-between p-2 bg-muted/30 rounded-md border border-border/50">
         <div className="flex items-center gap-2">
           {useManualExpression ? (
-            <Code className="h-4 w-4 text-module-api" />
+            <Code className="h-4 w-4" />
           ) : (
             <ListTree className="h-4 w-4 text-muted-foreground" />
           )}
@@ -436,7 +436,7 @@ function SingleConditionBuilder({ condition, forms, index, canRemove, triggerFor
               variant="ghost"
               size="sm"
               onClick={onRemove}
-              className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+              className="h-6 w-6 p-0"
             >
               <Trash2 className="h-3 w-3" />
             </Button>
@@ -612,7 +612,7 @@ const FormLevelConditionBuilder = React.memo(({ condition, forms, onChange }: Fo
 
       {selectedForm && value && (
         <div className="text-xs bg-muted/50 p-2 rounded flex items-center gap-1">
-          <CheckCircle className="h-3 w-3 text-green-600" />
+          <CheckCircle className="h-3 w-3" />
           <span>
             <strong>{forms.find(f => f.id === selectedForm)?.name || 'Form'}</strong>
             {' '}{operator === '==' ? 'is' : operator === '!=' ? 'is not' : operator}{' '}
@@ -1004,9 +1004,8 @@ const FieldValueInput = React.memo(({ fieldType, value, onChange, valueOptions, 
               className="focus:outline-none"
             >
               <Star
-                className={cn(
-                  "h-4 w-4 transition-colors",
-                  i < numValue ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground"
+                className={cn("h-4 w-4 transition-colors",
+                  i < numValue ?"fill-yellow-400 text-yellow-400" :"text-muted-foreground"
                 )}
               />
             </button>
@@ -1051,7 +1050,7 @@ const FieldValueInput = React.memo(({ fieldType, value, onChange, valueOptions, 
       return (
         <Select value={value} onValueChange={onChange} disabled={countriesLoading}>
           <SelectTrigger className="h-8 text-xs">
-            <SelectValue placeholder={countriesLoading ? "Loading..." : "Select country"} />
+            <SelectValue placeholder={countriesLoading ?"Loading..." :"Select country"} />
           </SelectTrigger>
           <SelectContent className="max-h-60">
             {countries.map((country) => (
@@ -1524,7 +1523,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
   React.useEffect(() => {
     if (selectedFieldData) {
       const validOperators = getOperatorsForFieldType(selectedFieldData.type || 'text');
-      // Fix AI leftovers like Equals + "today" / ">" on dates once the real field type is known
+      // Fix AI leftovers like Equals +"today" /">" on dates once the real field type is known
       const dateNorm = normalizeRelativeDateCondition(selectedFieldData.type, operator, value);
       if (dateNorm.operator !== operator || String(dateNorm.value ?? '') !== String(value ?? '')) {
         setOperator(dateNorm.operator);
@@ -1724,7 +1723,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
         {triggerFormId && !overrideForm ? (
           <div className="h-8 px-2 flex items-center justify-between rounded border border-dashed border-primary/30 bg-primary/5 text-xs">
             <div className="flex items-center gap-1 truncate">
-              <Database className="h-3 w-3 text-module-query shrink-0" />
+              <Database className="h-3 w-3 shrink-0" />
               <span className="font-medium truncate">
                 {triggerFormName || forms.find(f => f.id === triggerFormId)?.name || 'Trigger form'}
               </span>
@@ -1766,7 +1765,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
           disabled={(source === 'linkedRecords' ? !linkedFormId : !selectedForm) || loading}
         >
           <SelectTrigger className="h-8 text-xs">
-            <SelectValue placeholder={loading ? "Loading..." : "Select field"} />
+            <SelectValue placeholder={loading ?"Loading..." :"Select field"} />
           </SelectTrigger>
           <SelectContent>
             {fields.map((field) => (
@@ -1808,7 +1807,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
 
       {selectedForm && selectedField && (
         <div className="text-xs bg-muted/50 p-2 rounded flex items-center gap-1">
-          <CheckCircle className="h-3 w-3 text-green-600" />
+          <CheckCircle className="h-3 w-3" />
           <span>
             <strong>{selectedFieldData?.label || 'Field'}</strong>
             {' '}{availableOperators.find(op => op.value === operator)?.label || operator}{' '}

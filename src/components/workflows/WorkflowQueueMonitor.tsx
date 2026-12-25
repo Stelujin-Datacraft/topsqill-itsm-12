@@ -88,9 +88,9 @@
      } catch (error) {
        console.error('Error loading queue data:', error);
        toast({
-         title: "Error",
-         description: "Failed to load queue data.",
-         variant: "destructive",
+         title:"Error",
+         description:"Failed to load queue data.",
+         variant:"destructive",
        });
      } finally {
        setLoading(false);
@@ -120,17 +120,17 @@
        }
 
        toast({
-         title: "Retry Queued",
-         description: "Item has been reset and will be processed shortly.",
+         title:"Retry Queued",
+         description:"Item has been reset and will be processed shortly.",
        });
 
        loadQueueData();
      } catch (error) {
        console.error('Error retrying item:', error);
        toast({
-         title: "Retry Failed",
-         description: error instanceof Error ? error.message : "Could not retry the queue item.",
-         variant: "destructive",
+         title:"Retry Failed",
+         description: error instanceof Error ? error.message :"Could not retry the queue item.",
+         variant:"destructive",
        });
      } finally {
        setRetrying(null);
@@ -140,13 +140,13 @@
    const getStatusIcon = (status: string) => {
      switch (status) {
        case 'completed':
-         return <CheckCircle className="h-4 w-4 text-emerald-600" />;
+         return <CheckCircle className="h-4 w-4" />;
        case 'failed':
-         return <XCircle className="h-4 w-4 text-destructive" />;
+         return <XCircle className="h-4 w-4" />;
        case 'processing':
-         return <Loader2 className="h-4 w-4 text-primary animate-spin" />;
+         return <Loader2 className="h-4 w-4 animate-spin" />;
        case 'pending':
-         return <Clock className="h-4 w-4 text-amber-600" />;
+         return <Clock className="h-4 w-4" />;
        default:
          return <AlertTriangle className="h-4 w-4 text-muted-foreground" />;
      }

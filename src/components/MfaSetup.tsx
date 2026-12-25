@@ -138,7 +138,7 @@ const MfaSetup: React.FC = () => {
         <div className="flex items-center justify-between p-4 rounded-lg border">
           <div className="flex items-center gap-4">
             <div className={`p-2 rounded-lg ${mfaEnabled ? 'bg-green-100 dark:bg-green-900' : 'bg-muted'}`}>
-              <Shield className={`h-5 w-5 ${mfaEnabled ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`} />
+              <Shield className={`h-5 w-5 ${mfaEnabled ?' dark:' :'text-muted-foreground'}`} />
             </div>
             <div>
               <Label htmlFor="mfa-toggle" className="text-base font-medium">
@@ -190,7 +190,7 @@ const MfaSetup: React.FC = () => {
             <div className="p-3 rounded-lg bg-background border">
               {mfaMethod === 'email' && (
                 <div className="flex items-start gap-3">
-                  <Mail className="h-5 w-5 text-module-email mt-0.5" />
+                  <Mail className="h-5 w-5 mt-0.5" />
                   <div>
                     <p className="font-medium">Email Verification</p>
                     <p className="text-sm text-muted-foreground">

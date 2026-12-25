@@ -109,7 +109,7 @@ export function LineAreaDataSection({ config, formFields, onConfigChange, chartT
   return (
     <div className="space-y-6">
       <Alert className="bg-primary/5 border-primary/20">
-        <TrendingUp className="icon-md text-module-performance" />
+        <TrendingUp className="icon-md" />
         <AlertDescription className="text-sm">
           <strong>{chartLabel} Chart</strong> shows trends over a continuous axis. Select an <strong>X-axis</strong> (usually time or category) and one or more <strong>values</strong> to plot.
         </AlertDescription>
@@ -134,7 +134,7 @@ export function LineAreaDataSection({ config, formFields, onConfigChange, chartT
           {selectedDimension ? (
             <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border">
               <div className="flex items-center gap-2">
-                <Tag className="icon-md text-module-reports" />
+                <Tag className="icon-md" />
                 <span className="font-medium">{getFieldLabel(selectedDimension)}</span>
                 <Badge variant="secondary" className="text-xs">{getFieldTypeLabel(selectedDimension)}</Badge>
               </div>
@@ -196,7 +196,7 @@ export function LineAreaDataSection({ config, formFields, onConfigChange, chartT
             <div key={metricId} className="p-3 bg-muted/50 rounded-lg border space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Calculator className="icon-md text-primary" />
+                  <Calculator className="icon-md" />
                   <span className="font-medium">{getFieldLabel(metricId)}</span>
                   <Badge variant="secondary" className="text-xs">{getFieldTypeLabel(metricId)}</Badge>
                 </div>
@@ -279,14 +279,14 @@ export function LineAreaDataSection({ config, formFields, onConfigChange, chartT
       <Card className={selectedDimension && selectedMetrics.length > 0 ? 'border-green-500/50 bg-green-50/50 dark:bg-green-950/20' : 'border-amber-500/50 bg-amber-50/50 dark:bg-amber-950/20'}>
         <CardContent className="pt-4">
           <div className="flex items-start gap-3">
-            <Info className={`h-5 w-5 shrink-0 mt-0.5 ${selectedDimension && selectedMetrics.length > 0 ? 'text-green-600' : 'text-amber-600'}`} />
+            <Info className={`h-5 w-5 shrink-0 mt-0.5`} />
             <div>
               <p className={`text-sm font-medium ${selectedDimension && selectedMetrics.length > 0 ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'}`}>
                 {selectedDimension && selectedMetrics.length > 0 ? 'Configuration Complete' : 'Complete the Setup'}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {selectedDimension && selectedMetrics.length > 0
-                  ? `${chartLabel} chart with ${selectedMetrics.length} line(s) over "${getFieldLabel(selectedDimension)}"`
+                  ? `${chartLabel} chart with ${selectedMetrics.length} line(s) over"${getFieldLabel(selectedDimension)}"`
                   : !selectedDimension
                     ? 'Select an X-axis field'
                     : 'Select at least one value field for Y-axis'

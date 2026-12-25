@@ -339,7 +339,7 @@ export class NodeExecutors {
 
       // *** WAITING LOGIC: If condition is FALSE and field values are empty, WAIT instead ***
       if (!conditionResult && isWaitingForValue) {
-        console.log(`⏳ WAITING FOR VALUES: Condition is FALSE but field(s) "${waitingFields.join(', ')}" have empty values`);
+        console.log(`⏳ WAITING FOR VALUES: Condition is FALSE but field(s)"${waitingFields.join(', ')}" have empty values`);
         console.log(`⏳ Pausing workflow at condition node until actual values are provided`);
         
         // Set up wait state at this condition node (poll every 3 minutes)

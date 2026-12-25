@@ -59,7 +59,7 @@ export function StageChangeDialog({
         <DialogHeader>
           <DialogTitle>Change Stage</DialogTitle>
           <DialogDescription>
-            You are about to change the stage from "{fromStage}" to "{toStage}".
+            You are about to change the stage from"{fromStage}" to"{toStage}".
           </DialogDescription>
         </DialogHeader>
 

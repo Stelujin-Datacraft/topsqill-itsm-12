@@ -70,7 +70,7 @@ const WorkflowDesignerPage = () => {
       }, user.id);
       
       toast({
-        title: "Workflow Started",
+        title:"Workflow Started",
         description: `Workflow execution started. ID: ${executionId?.slice(0, 8)}...`,
       });
       
@@ -79,9 +79,9 @@ const WorkflowDesignerPage = () => {
     } catch (error) {
       console.error('Error running workflow:', error);
       toast({
-        title: "Failed to run workflow",
-        description: "Could not start workflow execution. Please try again.",
-        variant: "destructive",
+        title:"Failed to run workflow",
+        description:"Could not start workflow execution. Please try again.",
+        variant:"destructive",
       });
     } finally {
       setRunning(false);
@@ -128,9 +128,9 @@ const WorkflowDesignerPage = () => {
         console.error('Error loading workflow data:', error);
         if (isMounted) {
           toast({
-            title: "Error loading workflow",
-            description: "Failed to load workflow data. Please try again.",
-            variant: "destructive",
+            title:"Error loading workflow",
+            description:"Failed to load workflow data. Please try again.",
+            variant:"destructive",
           });
         }
       } finally {
@@ -161,14 +161,14 @@ const WorkflowDesignerPage = () => {
     if (error) {
       console.error('Error saving enrollment mode:', error);
       toast({
-        title: "Failed to save setting",
-        description: "Could not update enrollment mode.",
-        variant: "destructive",
+        title:"Failed to save setting",
+        description:"Could not update enrollment mode.",
+        variant:"destructive",
       });
     } else {
       toast({
-        title: "Setting saved",
-        description: `Enrollment mode set to "${mode.replace(/_/g, ' ')}"`,
+        title:"Setting saved",
+        description: `Enrollment mode set to"${mode.replace(/_/g, ' ')}"`,
       });
     }
   };
@@ -222,26 +222,25 @@ const WorkflowDesignerPage = () => {
       
       if (success) {
         toast({
-          title: "Workflow saved",
-          description: "Your workflow has been saved successfully.",
+          title:"Workflow saved",
+          description:"Your workflow has been saved successfully.",
         });
         
         // Update local state to reflect saved state
         setWorkflowData({ nodes: [...nodes], connections: [...connections] });
       } else {
         toast({
-          title: "Save failed",
-          description:
-            "Failed to save workflow. Check the browser console for details, then try again.",
-          variant: "destructive",
+          title:"Save failed",
+          description:"Failed to save workflow. Check the browser console for details, then try again.",
+          variant:"destructive",
         });
       }
     } catch (error: any) {
       console.error('Error saving workflow:', error);
       toast({
-        title: "Save failed",
-        description: error?.message || "Failed to save workflow. Please try again.",
-        variant: "destructive",
+        title:"Save failed",
+        description: error?.message ||"Failed to save workflow. Please try again.",
+        variant:"destructive",
       });
     } finally {
       setSaving(false);
@@ -618,7 +617,7 @@ const WorkflowDesignerPage = () => {
            }]
          };
         } else if (config.enhancedCondition) {
-          // Normalize relative date phrases already present (Equals + "today" → is_today)
+          // Normalize relative date phrases already present (Equals +"today" → is_today)
           const enhanced = config.enhancedCondition;
           const normalizeFlc = (flc: any) => {
             if (!flc) return flc;

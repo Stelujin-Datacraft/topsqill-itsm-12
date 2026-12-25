@@ -419,7 +419,7 @@ export function UserEditDialog({ open, onOpenChange, user, onUserUpdated }: User
               className="w-full justify-start gap-2"
               onClick={() => setShowPasswordSection(!showPasswordSection)}
             >
-              <KeyRound className="h-4 w-4 text-primary" />
+              <KeyRound className="h-4 w-4" />
               {showPasswordSection ? 'Hide Password Change' : 'Change Password'}
             </Button>
 
@@ -454,14 +454,7 @@ export function UserEditDialog({ open, onOpenChange, user, onUserUpdated }: User
                         {[...Array(5)].map((_, i) => (
                           <div
                             key={i}
-                            className={`h-1 flex-1 rounded ${
-                              i < passwordStrength.score
-                                ? passwordStrength.label === 'Weak' ? 'bg-destructive'
-                                : passwordStrength.label === 'Fair' ? 'bg-amber-500'
-                                : passwordStrength.label === 'Good' ? 'bg-blue-500'
-                                : 'bg-emerald-500'
-                                : 'bg-muted'
-                            }`}
+                            className={`h-1 flex-1 rounded ${ i < passwordStrength.score ? passwordStrength.label === 'Weak' ? 'bg-destructive' : passwordStrength.label === 'Fair' ? 'bg-amber-500' : passwordStrength.label === 'Good' ? 'bg-blue-500' : 'bg-emerald-500' : 'bg-muted' }`}
                           />
                         ))}
                       </div>

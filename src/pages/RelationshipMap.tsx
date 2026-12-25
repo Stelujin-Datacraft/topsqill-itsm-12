@@ -330,11 +330,7 @@ function MapNodeCard({ node, onNavigate }: { node: TreeNode; onNavigate: (id: st
   const prefix = formPrefixCache[node.formId] || getFormPrefix(node.formName);
 
   return (
-    <div className={`flex flex-col gap-1 px-3 py-2 rounded-lg border-2 min-w-[180px] max-w-[280px] text-xs transition-all ${
-      node.isSelected
-        ? 'border-primary bg-primary/10 shadow-lg shadow-primary/20 ring-2 ring-primary/30'
-        : 'border-border bg-card hover:border-muted-foreground/40'
-    }`}>
+    <div className={`flex flex-col gap-1 px-3 py-2 rounded-lg border-2 min-w-[180px] max-w-[280px] text-xs transition-all ${ node.isSelected ? 'border-primary bg-primary/10 shadow-lg shadow-primary/20 ring-2 ring-primary/30' : 'border-border bg-card hover:border-muted-foreground/40' }`}>
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono font-bold text-xs">
           {prefix && <span className="text-muted-foreground">{prefix}:</span>}
@@ -587,7 +583,7 @@ export default function RelationshipMap() {
       <div>
         {loading ? (
           <div className="flex items-center gap-3 justify-center py-12">
-            <Loader2 className="animate-spin h-5 w-5 text-module-relationship" />
+            <Loader2 className="animate-spin h-5 w-5" />
             <span className="text-muted-foreground">Building relationship map...</span>
           </div>
         ) : treeRoot ? (

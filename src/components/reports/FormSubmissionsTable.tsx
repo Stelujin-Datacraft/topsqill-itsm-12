@@ -153,8 +153,8 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
       return <ArrowUpDown className="icon-md text-gray-400" />;
     }
     return sortDirection === 'asc' 
-      ? <ArrowUp className="icon-md text-violet-600" />
-      : <ArrowDown className="icon-md text-violet-600" />;
+      ? <ArrowUp className="icon-md" />
+      : <ArrowDown className="icon-md" />;
   };
 
   const getApprovalBadge = (status: string) => {

@@ -134,7 +134,7 @@
        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
          <DialogHeader>
            <DialogTitle className="flex items-center gap-2">
-             <Sparkles className="h-5 w-5 text-module-query" />
+             <Sparkles className="h-5 w-5" />
              Generate {type === 'template' ? 'SLA Template' : 'Escalation Chain'} with AI
            </DialogTitle>
            <DialogDescription>
@@ -165,8 +165,8 @@
                value={prompt}
                onChange={(e) => setPrompt(e.target.value)}
                placeholder={type === 'template' 
-                 ? "e.g., Create an SLA for support tickets with 2 hour warning for high priority and 8 hours for low priority..."
-                 : "e.g., Create a 3-level escalation chain that notifies the team lead first, then manager, then director..."
+                 ?"e.g., Create an SLA for support tickets with 2 hour warning for high priority and 8 hours for low priority..."
+                 :"e.g., Create a 3-level escalation chain that notifies the team lead first, then manager, then director..."
                }
                className="min-h-[100px]"
              />
@@ -257,12 +257,7 @@
                  <div className="flex items-center gap-2 flex-wrap">
                    {(result as GeneratedChain).levels?.map((level, index) => (
                      <React.Fragment key={index}>
-                      <div className={`px-3 py-2 rounded-lg flex items-center gap-2 bg-muted text-muted-foreground border ${
-                        level.level === 'L1' ? 'border-primary/30' :
-                        level.level === 'L2' ? 'border-amber-500/30' :
-                        level.level === 'L3' ? 'border-orange-500/30' :
-                        'border-destructive/30'
-                      }`}>
+                      <div className={`px-3 py-2 rounded-lg flex items-center gap-2 bg-muted text-muted-foreground border ${ level.level === 'L1' ? 'border-primary/30' : level.level === 'L2' ? 'border-amber-500/30' : level.level === 'L3' ? 'border-orange-500/30' : 'border-destructive/30' }`}>
                          <span className="font-semibold">{level.level}</span>
                          <span className="text-xs opacity-75">+{level.hours_after_breach}h</span>
                        </div>

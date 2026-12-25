@@ -34,11 +34,11 @@ export function FormSubmissionSuccess({
   return (
     <Card className="max-w-md mx-auto">
       <CardContent className="py-12 text-center">
-        <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-4" />
+        <CheckCircle className="h-16 w-16 mx-auto mb-4" />
         <h2 className="text-2xl font-bold text-green-600 mb-2">Form Submitted Successfully!</h2>
         
         <p className="text-muted-foreground mb-4">
-          Thank you for submitting "{formName}". Your submission has been recorded.
+          Thank you for submitting"{formName}". Your submission has been recorded.
         </p>
 
         {submissionRefId && (

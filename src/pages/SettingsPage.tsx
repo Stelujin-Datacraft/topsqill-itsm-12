@@ -27,7 +27,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from"@/components/ui/dropdown-menu";
 
 interface Stats {
   totalConfigs: number;
@@ -119,7 +119,7 @@ export default function SettingsPage() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
-                <BarChart2 className="icon-md mr-2 text-module-workflows" />
+                <BarChart2 className="icon-md mr-2" />
                 {t('common.dataAnalytics')}
                 <ChevronDown className="icon-md ms-2" />
               </Button>
@@ -131,42 +131,42 @@ export default function SettingsPage() {
               <div className="p-2 space-y-1">
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <Server className="icon-md text-module-forms" />
+                    <Server className="icon-md" />
                     <span className="text-sm">{t('settings.smtpConfigs')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold">{stats.totalConfigs}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="icon-md text-module-forms" />
+                    <CheckCircle2 className="icon-md" />
                     <span className="text-sm">{t('settings.activeConfigs')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-primary/10 text-primary">{stats.activeConfigs}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <FileText className="icon-md text-module-forms" />
+                    <FileText className="icon-md" />
                     <span className="text-sm">{t('settings.templates')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold">{stats.totalTemplates}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <Zap className="icon-md text-module-forms" />
+                    <Zap className="icon-md" />
                     <span className="text-sm">{t('settings.activeTemplates')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-primary/10 text-primary">{stats.activeTemplates}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <Send className="icon-md text-module-forms" />
+                    <Send className="icon-md" />
                     <span className="text-sm">{t('settings.emailsToday')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-primary/10 text-primary">{stats.emailsSentToday}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <Activity className="icon-md text-module-forms" />
+                    <Activity className="icon-md" />
                     <span className="text-sm">{t('settings.emailsThisMonth')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold">{stats.emailsSentThisMonth}</Badge>
@@ -212,7 +212,7 @@ export default function SettingsPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="icon-lg text-green-600" />
+                    <CheckCircle2 className="icon-lg" />
                     <span className="font-medium">{t('settings.activeServers')}</span>
                   </div>
                   <Badge variant="secondary">{stats.activeConfigs}</Badge>
@@ -260,7 +260,7 @@ export default function SettingsPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
                   <div className="flex items-center gap-3">
-                    <Zap className="icon-lg text-green-600" />
+                    <Zap className="icon-lg" />
                     <span className="font-medium">{t('settings.activeTemplates')}</span>
                   </div>
                   <Badge variant="secondary">{stats.activeTemplates}</Badge>

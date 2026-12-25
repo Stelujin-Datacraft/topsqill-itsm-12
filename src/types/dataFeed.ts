@@ -162,7 +162,7 @@ export interface DataFeed {
   cross_ref_match_rules?: CrossRefMatchRule[];
   cross_ref_match_logic?: string; // Logic expression for match rules
   matching_rules: MatchingRule[];
-  matching_logic?: string; // Logic expression e.g. "1 AND 2", "(1 OR 2) AND 3"
+  matching_logic?: string; // Logic expression e.g."1 AND 2","(1 OR 2) AND 3"
   source_filters?: SourceFilter[]; // Filters to apply to source records
   source_filter_logic?: string; // Logic expression for source filters
   field_mappings: FieldMapping[];
@@ -231,7 +231,7 @@ export interface DataFeedFormData {
   cross_ref_match_rules?: CrossRefMatchRule[];
   cross_ref_match_logic?: string;
   matching_rules: MatchingRule[];
-  matching_logic?: string; // Logic expression e.g. "1 AND 2", "(1 OR 2) AND 3"
+  matching_logic?: string; // Logic expression e.g."1 AND 2","(1 OR 2) AND 3"
   source_filters?: SourceFilter[]; // Filters to apply to source records
   source_filter_logic?: string; // Logic expression for source filters
   field_mappings: FieldMapping[];

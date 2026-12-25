@@ -73,7 +73,7 @@ export function ScatterDataSection({ config, formFields, onConfigChange }: Scatt
   return (
     <div className="space-y-6">
       <Alert className="bg-primary/5 border-primary/20">
-        <ScatterChart className="icon-md text-primary" />
+        <ScatterChart className="icon-md" />
         <AlertDescription className="text-sm">
           <strong>Scatter Plot</strong> shows the relationship between two field values. Each point represents a data record.
         </AlertDescription>
@@ -195,7 +195,7 @@ export function ScatterDataSection({ config, formFields, onConfigChange }: Scatt
               disabled={!xAxisField}
             >
               <SelectTrigger className={`border-dashed border-2 ${!xAxisField ? 'opacity-50' : ''}`}>
-                <SelectValue placeholder={xAxisField ? "Select Y-axis field..." : "Select X-axis first"} />
+                <SelectValue placeholder={xAxisField ?"Select Y-axis field..." :"Select X-axis first"} />
               </SelectTrigger>
               <SelectContent>
                 {axisFields.filter(f => f.id !== xAxisField).map((field) => (
@@ -278,14 +278,14 @@ export function ScatterDataSection({ config, formFields, onConfigChange }: Scatt
       <Card className={xAxisField && yAxisField ? 'border-green-500/50 bg-green-50/50 dark:bg-green-950/20' : 'border-amber-500/50 bg-amber-50/50 dark:bg-amber-950/20'}>
         <CardContent className="pt-4">
           <div className="flex items-start gap-3">
-            <Info className={`h-5 w-5 shrink-0 mt-0.5 ${xAxisField && yAxisField ? 'text-green-600' : 'text-amber-600'}`} />
+            <Info className={`h-5 w-5 shrink-0 mt-0.5`} />
             <div>
               <p className={`text-sm font-medium ${xAxisField && yAxisField ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'}`}>
                 {xAxisField && yAxisField ? 'Configuration Complete' : 'Select Both Axes'}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {xAxisField && yAxisField
-                  ? `Scatter plot: "${getFieldLabel(xAxisField)}" vs "${getFieldLabel(yAxisField)}"${colorByField ? `, colored by "${getFieldLabel(colorByField)}"` : ''}`
+                  ? `Scatter plot:"${getFieldLabel(xAxisField)}" vs"${getFieldLabel(yAxisField)}"${colorByField ? `, colored by"${getFieldLabel(colorByField)}"` : ''}`
                   : 'Select both X and Y axis fields to create a scatter plot'
                 }
               </p>

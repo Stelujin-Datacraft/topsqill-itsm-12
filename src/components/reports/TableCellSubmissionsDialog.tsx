@@ -125,12 +125,12 @@ export function TableCellSubmissionsDialog({
   };
 
   // Build every plausible string representation of a stored value so we can
-  // match what the chart bar displayed. The chart's "name" can come from:
+  // match what the chart bar displayed. The chart's"name" can come from:
   //   - server-side PostgREST (`submission_data->>field`) which JSON-stringifies
   //     objects/arrays and stringifies primitives
   //   - client-side extraction which may unwrap `.status` / `.label` / `.value`
   //     from option objects or join array values
-  // We compare against all of them to avoid false "0 records" results.
+  // We compare against all of them to avoid false"0 records" results.
   const getAllPossibleValueRepresentations = (submissionData: any, dim: string): string[] => {
     if (dim === '_default') return ['Total'];
     const val = submissionData[dim];
@@ -186,7 +186,7 @@ export function TableCellSubmissionsDialog({
   // Fallback: scan EVERY field on the submission for a match. This rescues
   // cases where the chart reported one field id but the displayed value
   // actually came from a different field (e.g. compare-mode label/value
-  // mismatches). Without this, the dialog would show "No records" even
+  // mismatches). Without this, the dialog would show"No records" even
   // though the value clearly exists on the record.
   const anyFieldMatches = (submissionData: any, expected: string): boolean => {
     if (!submissionData || typeof submissionData !== 'object') return false;
@@ -432,9 +432,9 @@ export function TableCellSubmissionsDialog({
   const handleExport = (format: ExportFormat) => {
     if (filteredAndSortedSubmissions.length === 0) {
       toast({
-        title: "No data to export",
-        description: "There are no submissions to export.",
-        variant: "destructive"
+        title:"No data to export",
+        description:"There are no submissions to export.",
+        variant:"destructive"
       });
       return;
     }
@@ -465,14 +465,14 @@ export function TableCellSubmissionsDialog({
       exportData(exportRows, format, filename);
       
       toast({
-        title: "Export successful",
+        title:"Export successful",
         description: `Exported ${exportRows.length} submissions to ${format.toUpperCase()}`
       });
     } catch (error) {
       toast({
-        title: "Export failed",
-        description: "An error occurred while exporting data.",
-        variant: "destructive"
+        title:"Export failed",
+        description:"An error occurred while exporting data.",
+        variant:"destructive"
       });
     }
   };
@@ -540,10 +540,10 @@ export function TableCellSubmissionsDialog({
   };
 
   const dialogContentClass = isFullScreen 
-    ? "max-w-[95vw] w-[95vw] max-h-[95vh] h-[95vh]"
-    : "max-w-3xl max-h-[80vh]";
+    ?"max-w-[95vw] w-[95vw] max-h-[95vh] h-[95vh]"
+    :"max-w-3xl max-h-[80vh]";
 
-  const scrollAreaClass = isFullScreen ? "h-[calc(95vh-220px)]" : "max-h-[50vh]";
+  const scrollAreaClass = isFullScreen ?"h-[calc(95vh-220px)]" :"max-h-[50vh]";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -555,7 +555,7 @@ export function TableCellSubmissionsDialog({
             size="sm"
             className="size-8 p-0"
             onClick={() => setIsFullScreen(!isFullScreen)}
-            title={isFullScreen ? "Exit full screen" : "Expand to full screen"}
+            title={isFullScreen ?"Exit full screen" :"Expand to full screen"}
           >
             {isFullScreen ? (
               <Minimize2 className="icon-md" />

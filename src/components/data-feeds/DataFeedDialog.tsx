@@ -1330,7 +1330,7 @@ export function DataFeedDialog({
                       size="icon"
                       onClick={() => removeSourceFilter(index)}
                     >
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 );
@@ -1684,7 +1684,7 @@ export function DataFeedDialog({
                                   size="icon"
                                   onClick={() => removeCrossRefMatchRule(index)}
                                 >
-                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                  <Trash2 className="h-4 w-4" />
                                 </Button>
                               </div>
                             </div>
@@ -1761,7 +1761,7 @@ export function DataFeedDialog({
                   {formData.matching_rules.length === 0 && (
                     <div className="p-6 border-2 border-dashed rounded-lg text-center">
                       <p className="text-sm text-muted-foreground">
-                        No matching rules defined. Click "Add Rule" to specify how source and target records should be matched.
+                        No matching rules defined. Click"Add Rule" to specify how source and target records should be matched.
                       </p>
                     </div>
                   )}
@@ -1790,7 +1790,7 @@ export function DataFeedDialog({
                         </Select>
 
                         <div className="flex items-center justify-center w-8">
-                          <ArrowRight className="h-4 w-4 text-module-workflows" />
+                          <ArrowRight className="h-4 w-4" />
                         </div>
 
                         <Select
@@ -1816,7 +1816,7 @@ export function DataFeedDialog({
                           onClick={() => removeMatchingRule(index)}
                           className="h-8 w-8"
                         >
-                          <Trash2 className="h-4 w-4 text-destructive" />
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
@@ -1876,7 +1876,7 @@ export function DataFeedDialog({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <ArrowRight className="h-5 w-5 text-module-workflows" />
+                      <ArrowRight className="h-5 w-5" />
                       <div>
                         <Label className="text-base font-medium">Direct Field Mappings</Label>
                         <p className="text-sm text-muted-foreground">
@@ -2031,7 +2031,7 @@ export function DataFeedDialog({
               
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
-                  <GitBranch className="h-5 w-5 text-module-workflows" />
+                  <GitBranch className="h-5 w-5" />
                   <div>
                     <Label className="text-base font-medium">Nested Cross-Reference Mappings</Label>
                     <p className="text-sm text-muted-foreground">

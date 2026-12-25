@@ -18,7 +18,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from"@/components/ui/dropdown-menu";
 
 interface SMTPConfig {
   id: string;
@@ -63,9 +63,9 @@ export default function EmailConfigPage() {
     } catch (error) {
       console.error('Error loading SMTP configs:', error);
       toast({
-        title: "Error",
-        description: "Failed to load SMTP configurations",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to load SMTP configurations",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);
@@ -125,7 +125,7 @@ export default function EmailConfigPage() {
       }
 
       toast({
-        title: "Success",
+        title:"Success",
         description: `SMTP configuration ${config.id ? 'updated' : 'created'} successfully`,
       });
 
@@ -135,9 +135,9 @@ export default function EmailConfigPage() {
     } catch (error: any) {
       console.error('Error saving SMTP config:', error);
       toast({
-        title: "Error",
+        title:"Error",
         description: `Failed to save SMTP configuration: ${error.message}`,
-        variant: "destructive",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);
@@ -154,17 +154,17 @@ export default function EmailConfigPage() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "SMTP configuration deleted successfully",
+        title:"Success",
+        description:"SMTP configuration deleted successfully",
       });
 
       await loadConfigs();
     } catch (error: any) {
       console.error('Error deleting SMTP config:', error);
       toast({
-        title: "Error",
+        title:"Error",
         description: `Failed to delete SMTP configuration: ${error.message}`,
-        variant: "destructive",
+        variant:"destructive",
       });
     }
   };
@@ -191,7 +191,7 @@ export default function EmailConfigPage() {
 
       if (data?.success) {
         toast({
-          title: "Test Email Sent",
+          title:"Test Email Sent",
           description: `Test email sent successfully to ${testEmail}`,
         });
       } else {
@@ -200,9 +200,9 @@ export default function EmailConfigPage() {
     } catch (error: any) {
       console.error('Error testing SMTP config:', error);
       toast({
-        title: "Test Failed",
+        title:"Test Failed",
         description: error.message || 'Failed to send test email',
-        variant: "destructive",
+        variant:"destructive",
       });
     } finally {
       setTestingConfig(null);

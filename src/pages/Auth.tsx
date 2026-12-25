@@ -103,7 +103,7 @@ const Auth = () => {
       setOrganizationId(hasProvider ? (data?.organizationId || null) : null);
 
       // Prefetch the OIDC authorization URL in the background so clicking
-      // "Continue with Microsoft" redirects instantly (no extra roundtrip).
+      //"Continue with Microsoft" redirects instantly (no extra roundtrip).
       if (hasProvider && isOidcProvider(detectedType) && data?.organizationId) {
         prefetchAuthorizationUrl(data.organizationId, email);
       } else {
@@ -279,20 +279,20 @@ const Auth = () => {
     const result = await signIn(signInData.email, signInData.password);
     if (result.error) {
       toast({
-        title: "Sign in failed",
-        description: result.error.message || "Invalid email or password. Please try again.",
-        variant: "destructive",
+        title:"Sign in failed",
+        description: result.error.message ||"Invalid email or password. Please try again.",
+        variant:"destructive",
       });
     } else if (result.requiresMfa) {
       // MFA is required - dialog will be shown via pendingMfa state
       toast({
-        title: "Verification Required",
-        description: "Please enter the verification code sent to your email.",
+        title:"Verification Required",
+        description:"Please enter the verification code sent to your email.",
       });
     } else {
       toast({
-        title: "Welcome back!",
-        description: "You have been successfully signed in.",
+        title:"Welcome back!",
+        description:"You have been successfully signed in.",
       });
       navigate(postAuthPath, { replace: true });
     }
@@ -367,8 +367,8 @@ const Auth = () => {
   const handleMfaVerified = async () => {
     await completeMfaVerification();
     toast({
-      title: "Welcome back!",
-      description: "You have been successfully signed in.",
+      title:"Welcome back!",
+      description:"You have been successfully signed in.",
     });
     navigate(postAuthPath, { replace: true });
   };
@@ -377,8 +377,8 @@ const Auth = () => {
     // Clear pending MFA and sign out
     supabase.auth.signOut();
     toast({
-      title: "Sign in cancelled",
-      description: "MFA verification was cancelled.",
+      title:"Sign in cancelled",
+      description:"MFA verification was cancelled.",
     });
   };
 

@@ -64,7 +64,7 @@ export function ConditionConfigPanel({ config, onChange, onClose }: ConditionCon
         </div>
         <div className="flex gap-2">
           <Button
-            variant={useEnhancedBuilder ? "default" : "outline"}
+            variant={useEnhancedBuilder ?"default" :"outline"}
             size="sm"
             onClick={() => setUseEnhancedBuilder(!useEnhancedBuilder)}
           >
@@ -81,7 +81,7 @@ export function ConditionConfigPanel({ config, onChange, onClose }: ConditionCon
         <Card className="border-blue-200">
           <CardHeader>
             <CardTitle className="text-sm flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-blue-600" />
+              <Sparkles className="h-4 w-4" />
               Enhanced Condition Builder
             </CardTitle>
           </CardHeader>

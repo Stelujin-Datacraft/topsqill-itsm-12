@@ -394,7 +394,7 @@ export function CreateCombinationRecordsConfig({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-destructive"
+                  className="h-8 w-8"
                   onClick={() => handleRemoveTargetLinkField(index)}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -663,14 +663,14 @@ export function CreateCombinationRecordsConfig({
             <strong>Summary:</strong>{' '}
             {combinationMode === 'dual' ? (
               <>
-                For each combination of "{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}) 
-                × "{config.secondSourceCrossRefFieldName}" ({config.secondSourceLinkedFormName}), 
-                create a record in "{config.targetFormName}".
+                For each combination of"{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}) 
+                ×"{config.secondSourceCrossRefFieldName}" ({config.secondSourceLinkedFormName}), 
+                create a record in"{config.targetFormName}".
               </>
             ) : (
               <>
-                For each record in "{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}), 
-                create a record in "{config.targetFormName}".
+                For each record in"{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}), 
+                create a record in"{config.targetFormName}".
               </>
             )}
             {(config.targetLinkFields?.length || 0) > 0 && ` Auto-link ${config.targetLinkFields?.length} field(s).`}

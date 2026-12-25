@@ -238,7 +238,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
     }
   }, [savedAnalysis]);
 
-  // Auto AI analysis removed — use the "Run AI Analysis" button instead
+  // Auto AI analysis removed — use the"Run AI Analysis" button instead
 
   const runAIAnalysis = async (submissionId: string) => {
     if (!submissionId || !projectId || !perfProjectId) return;
@@ -336,7 +336,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
   if (loading || dsLoading) {
     return (
       <div className="flex items-center justify-center min-h-[300px]">
-        <Loader2 className="size-8 animate-spin text-primary" />
+        <Loader2 className="size-8 animate-spin" />
       </div>
     );
   }
@@ -381,7 +381,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <BarChart3 className="icon-lg text-module-reports" />
+                <BarChart3 className="icon-lg" />
               </div>
               <div>
                 <CardTitle className="text-lg">KPI Dashboard</CardTitle>
@@ -506,7 +506,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
                   </Badge>
                 </div>
                 <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <ShieldAlert className="icon-xl text-primary" />
+                  <ShieldAlert className="icon-xl" />
                 </div>
               </div>
               <p className="text-[9px] text-muted-foreground mt-2">Based on CPI, SPI, delays & budget</p>
@@ -605,7 +605,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2 text-base">
                   <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <Brain className="icon-md text-module-workflows" />
+                    <Brain className="icon-md" />
                   </div>
                   AI Analysis Summary
                 </CardTitle>
@@ -624,7 +624,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <TrendingUp className="icon-md text-primary" />
+                  <TrendingUp className="icon-md" />
                   Predictions
                   <Badge variant="secondary" className="text-[10px] ml-1">{visiblePredictions.length}</Badge>
                 </CardTitle>
@@ -667,7 +667,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Lightbulb className="icon-md text-primary" />
+                  <Lightbulb className="icon-md" />
                   Recommendations
                   <Badge variant="secondary" className="text-[10px] ml-1">{aiResult.recommendations.length}</Badge>
                 </CardTitle>

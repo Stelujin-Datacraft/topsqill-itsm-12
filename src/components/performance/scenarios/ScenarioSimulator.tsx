@@ -237,7 +237,7 @@ export function ScenarioSimulator({ perfProjectId, selectedRecordId }: Props) {
     <div className="space-y-6">
       <div>
         <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-          <FlaskConical className="icon-lg text-primary" />
+          <FlaskConical className="icon-lg" />
           What-If Scenario Simulator
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -311,7 +311,7 @@ export function ScenarioSimulator({ perfProjectId, selectedRecordId }: Props) {
             {!results ? (
               <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
                 <FlaskConical className="h-10 w-10 mb-3 opacity-40" />
-                <p className="text-sm">Adjust variables and click "Run Simulation"</p>
+                <p className="text-sm">Adjust variables and click"Run Simulation"</p>
               </div>
             ) : (
               <Table>

@@ -447,7 +447,7 @@ export function formatContextForPrompt(context: Partial<AIContextData>): string 
     sections.push(`
 === AVAILABLE FORMS IN THIS PROJECT ===
 ${context.forms.map(f => `
-Form: "${f.name}" (ID: ${f.id})
+Form:"${f.name}" (ID: ${f.id})
 ${f.description ? `Description: ${f.description}` : ''}
 Fields:
 ${f.fields.map(field => `  - ${field.label} (ID: ${field.id}, Type: ${field.type}${field.required ? ', Required' : ''})`).join('\n')}
@@ -459,7 +459,7 @@ ${f.fields.map(field => `  - ${field.label} (ID: ${field.id}, Type: ${field.type
   if (context.workflows && context.workflows.length > 0) {
     sections.push(`
 === EXISTING WORKFLOWS ===
-${context.workflows.map(w => `- "${w.name}" (ID: ${w.id}, Status: ${w.status})`).join('\n')}
+${context.workflows.map(w => `-"${w.name}" (ID: ${w.id}, Status: ${w.status})`).join('\n')}
 === END WORKFLOWS ===
 `);
   }
@@ -475,7 +475,7 @@ ${context.users.map(u => `- ${u.name} (${u.email})`).join('\n')}
   if (context.groups && context.groups.length > 0) {
     sections.push(`
 === AVAILABLE GROUPS ===
-${context.groups.map(g => `- "${g.name}" (ID: ${g.id})`).join('\n')}
+${context.groups.map(g => `-"${g.name}" (ID: ${g.id})`).join('\n')}
 === END GROUPS ===
 `);
   }
@@ -483,7 +483,7 @@ ${context.groups.map(g => `- "${g.name}" (ID: ${g.id})`).join('\n')}
   if (context.emailTemplates && context.emailTemplates.length > 0) {
     sections.push(`
 === EXISTING EMAIL TEMPLATES ===
-${context.emailTemplates.map(t => `- "${t.name}": ${t.subject}`).join('\n')}
+${context.emailTemplates.map(t => `-"${t.name}": ${t.subject}`).join('\n')}
 === END EMAIL TEMPLATES ===
 `);
   }
@@ -491,7 +491,7 @@ ${context.emailTemplates.map(t => `- "${t.name}": ${t.subject}`).join('\n')}
   if (context.slaTemplates && context.slaTemplates.length > 0) {
     sections.push(`
 === EXISTING SLA TEMPLATES ===
-${context.slaTemplates.map(t => `- "${t.name}": Warning at ${t.warning_hours}h, Breach at ${t.breach_hours}h`).join('\n')}
+${context.slaTemplates.map(t => `-"${t.name}": Warning at ${t.warning_hours}h, Breach at ${t.breach_hours}h`).join('\n')}
 === END SLA TEMPLATES ===
 `);
   }

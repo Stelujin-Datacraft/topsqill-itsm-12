@@ -63,7 +63,7 @@ export interface CopilotMessage {
     status: 'pending' | 'executing' | 'success' | 'error';
     result?: any;
   };
-  /** Clarification chips the user can click (e.g. "which form?") */
+  /** Clarification chips the user can click (e.g."which form?") */
   choices?: Array<{ label: string; value: string }>;
   /** When true, render a searchable form picker instead of chip list */
   formPicker?: boolean;
@@ -98,9 +98,9 @@ export const COPILOT_WELCOME = `Hi! 👋 I'm your **AI Copilot** for TopSqill BP
  Explain features and guide you through tasks
 
  **Try saying:**
- • "Create a feedback form with name and email"
- • "What are my SLA risks right now?"
- • "Take me to workflows"`;
+ •"Create a feedback form with name and email"
+ •"What are my SLA risks right now?"
+ •"Take me to workflows"`;
 
 const welcomeMessage = (): CopilotMessage => ({
   id: 'welcome',
@@ -319,7 +319,7 @@ export function useCopilotEngine() {
     }
 
     if (!SUPPORTED_COPILOT_ACTIONS.has(action)) {
-      throw new Error(`Unsupported action "${action}". Try rephrasing or use the builder UI.`);
+      throw new Error(`Unsupported action"${action}". Try rephrasing or use the builder UI.`);
     }
 
     const perm = ACTION_PERMISSIONS[action];
@@ -757,8 +757,8 @@ export function useCopilotEngine() {
       // Fallback: add-only generation when dedicated update plan is empty
       if (!plan.fields?.length && !plan.pagesToAdd?.length && !plan.layoutColumns) {
         const pageSummary = sortedPages.length
-          ? sortedPages.map((p, idx) => `${idx + 1}. "${p.name}" (${p.fields.length} fields)`).join('; ')
-          : '1. "Page 1"';
+          ? sortedPages.map((p, idx) => `${idx + 1}."${p.name}" (${p.fields.length} fields)`).join('; ')
+          : '1."Page 1"';
         const existingSummary = existing?.fields?.length
           ? existing.fields.map((f) => `${f.label} (${f.type})`).join(', ')
           : 'unknown';
@@ -1149,7 +1149,7 @@ export function useCopilotEngine() {
         });
         rememberActiveForm(created.formId, created.formName);
         actionResult = {
-          message: `Created and published form "${created.formName}" with ${created.pageCount} page(s) and ${created.fieldCount} field(s)! Further field changes in this chat will update this form.`,
+          message: `Created and published form"${created.formName}" with ${created.pageCount} page(s) and ${created.fieldCount} field(s)! Further field changes in this chat will update this form.`,
           result: {
             formId: created.formId,
             formName: created.formName,
@@ -1181,9 +1181,9 @@ export function useCopilotEngine() {
           { targetPageName, targetPageIndex, pagesToAdd, layoutColumns, operations },
         );
         rememberActiveForm(updated.formId, updated.formName);
-        const pageNote = updated.targetPageName ? ` (page: "${updated.targetPageName}")` : '';
+        const pageNote = updated.targetPageName ? ` (page:"${updated.targetPageName}")` : '';
         actionResult = {
-          message: `Updated form "${updated.formName}" — ${updated.summary}${pageNote}. Now ${updated.totalFieldCount} field(s) total.`,
+          message: `Updated form"${updated.formName}" — ${updated.summary}${pageNote}. Now ${updated.totalFieldCount} field(s) total.`,
           result: {
             formId: updated.formId,
             formName: updated.formName,
@@ -1194,7 +1194,7 @@ export function useCopilotEngine() {
           },
         };
       } else if (action === 'create_form_with_workflow') {
-        // If this is NOT a greenfield "new form + workflow" request, reuse the selected form.
+        // If this is NOT a greenfield"new form + workflow" request, reuse the selected form.
         const existingFormId = formIdForEnrichment || rawParams.triggerFormId || rawParams.formId;
         const existingForm = existingFormId
           ? formsWithFields.find((f) => f.id === existingFormId)
@@ -1234,7 +1234,7 @@ export function useCopilotEngine() {
               activeWorkflowIdRef.current = workflowId;
             }
             actionResult = {
-              message: `Created workflow for existing form "${existingForm.name}" (did not create a new form).`,
+              message: `Created workflow for existing form"${existingForm.name}" (did not create a new form).`,
               result: {
                 formId: existingForm.id,
                 formName: existingForm.name,
@@ -1262,7 +1262,7 @@ export function useCopilotEngine() {
           const confirmedWorkflowParams = await confirmWorkflowConditionParams(workflowParams, 'nodes', prompt);
           if (!confirmedWorkflowParams) {
             actionResult = {
-              message: `Form "${created.formName}" was created, but workflow creation was cancelled. No extra fields or options were added for the workflow.`,
+              message: `Form"${created.formName}" was created, but workflow creation was cancelled. No extra fields or options were added for the workflow.`,
               result: { formId: created.formId, formName: created.formName, cancelled: true },
             };
           } else {
@@ -1274,7 +1274,7 @@ export function useCopilotEngine() {
               activeWorkflowIdRef.current = workflowId;
             }
             actionResult = {
-              message: `Created and published form "${created.formName}" with an active workflow! Further field changes in this chat will update this form.`,
+              message: `Created and published form"${created.formName}" with an active workflow! Further field changes in this chat will update this form.`,
               result: {
                 formId: created.formId,
                 formName: created.formName,
@@ -1341,7 +1341,7 @@ export function useCopilotEngine() {
         }
 
         actionResult = {
-          message: `Created knowledge doc "${policy.name}"${linkedForm ? ` linked to form "${linkedForm.name}"` : ''}.`,
+          message: `Created knowledge doc"${policy.name}"${linkedForm ? ` linked to form"${linkedForm.name}"` : ''}.`,
           result: {
             policyId: policy.id,
             formId,
@@ -1516,7 +1516,7 @@ export function useCopilotEngine() {
       setMessages((prev) => [...prev, {
         id: `unsupported-${Date.now()}`,
         role: 'assistant',
-        content: "⚠️ I understood your request but couldn't map it to a supported build action. Try being more specific, or use **AI Builder** suggestions.",
+        content:"⚠️ I understood your request but couldn't map it to a supported build action. Try being more specific, or use **AI Builder** suggestions.",
         timestamp: new Date(),
       }]);
       return;
@@ -1845,15 +1845,15 @@ export function useCopilotEngine() {
       promptForModel = `${trimmed}\n\n(IMPORTANT: Create or update a FORM only. Use create_form or update_form. Do NOT create a workflow. Do NOT use create_form_with_workflow unless the user explicitly asked for both a form and a workflow.)`;
     }
     if (isUpdate && targetFormId && selectedName) {
-      promptForModel = `${trimmed}\n\n(IMPORTANT: Update the EXISTING form "${selectedName}" (id: ${targetFormId}). Do NOT create a new form. Use the update_form tool / modify that form only.)`;
+      promptForModel = `${trimmed}\n\n(IMPORTANT: Update the EXISTING form"${selectedName}" (id: ${targetFormId}). Do NOT create a new form. Use the update_form tool / modify that form only.)`;
     } else if ((wantsWorkflowOnForm || wantsWorkflowUpdate) && targetFormId && selectedName) {
-      promptForModel = `${trimmed}\n\n(IMPORTANT: Use the EXISTING form "${selectedName}" (id: ${targetFormId}) as triggerFormId. Call ${wantsWorkflowUpdate && activeWorkflowIdRef.current ? 'update_workflow' : 'create_workflow'} only. Do NOT create a new form. Do NOT use create_form_with_workflow.)`;
+      promptForModel = `${trimmed}\n\n(IMPORTANT: Use the EXISTING form"${selectedName}" (id: ${targetFormId}) as triggerFormId. Call ${wantsWorkflowUpdate && activeWorkflowIdRef.current ? 'update_workflow' : 'create_workflow'} only. Do NOT create a new form. Do NOT use create_form_with_workflow.)`;
     } else if (wantsReport && targetFormId && selectedName) {
-      promptForModel = `${trimmed}\n\n(IMPORTANT: Use the EXISTING form "${selectedName}" (id: ${targetFormId}) as formId for ${promptUpdatesExistingReport(trimmed) && activeReportIdRef.current ? 'update_report' : 'create_report'}. Do NOT create a new form.)`;
+      promptForModel = `${trimmed}\n\n(IMPORTANT: Use the EXISTING form"${selectedName}" (id: ${targetFormId}) as formId for ${promptUpdatesExistingReport(trimmed) && activeReportIdRef.current ? 'update_report' : 'create_report'}. Do NOT create a new form.)`;
     } else if (wantsDoc && targetFormId && selectedName) {
-      promptForModel = `${trimmed}\n\n(IMPORTANT: Create a knowledge base / policy document linked to the EXISTING form "${selectedName}" (id: ${targetFormId}). Do NOT create a form or workflow.)`;
+      promptForModel = `${trimmed}\n\n(IMPORTANT: Create a knowledge base / policy document linked to the EXISTING form"${selectedName}" (id: ${targetFormId}). Do NOT create a form or workflow.)`;
     } else if (targetFormId && selectedName && !isUpdate && !wantsFormOnly) {
-      promptForModel = `${trimmed}\n\n(Use the existing form "${selectedName}" (id: ${targetFormId}) as the source/trigger form. Do NOT create a new form unless explicitly asked.)`;
+      promptForModel = `${trimmed}\n\n(Use the existing form"${selectedName}" (id: ${targetFormId}) as the source/trigger form. Do NOT create a new form unless explicitly asked.)`;
     } else if (isUpdate && !targetFormId) {
       promptForModel = `${trimmed}\n\n(IMPORTANT: This is an edit to an existing form. Prefer update_form over create_form. Ask which form if unclear.)`;
     }
@@ -1869,7 +1869,7 @@ export function useCopilotEngine() {
       setMessages((prev) => [...prev, {
         id: `error-${Date.now()}`,
         role: 'assistant',
-        content: "⚠️ I couldn't reach the AI service just now. Please check your connection and try again.",
+        content:"⚠️ I couldn't reach the AI service just now. Please check your connection and try again.",
         timestamp: new Date(),
       }]);
       return;

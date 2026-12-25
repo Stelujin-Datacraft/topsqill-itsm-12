@@ -1,13 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect } from"react";
 import { backend as supabase } from '@/services/api';
-import { useAuth } from "@/contexts/AuthContext";
-import { useLdapConfiguration, LdapGroupMapping, LdapConfiguration } from "@/hooks/useLdapConfiguration";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
+import { useAuth } from"@/contexts/AuthContext";
+import { useLdapConfiguration, LdapGroupMapping, LdapConfiguration } from"@/hooks/useLdapConfiguration";
+import { Button } from"@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from"@/components/ui/card";
+import { Input } from"@/components/ui/input";
+import { Label } from"@/components/ui/label";
+import { Badge } from"@/components/ui/badge";
+import { Switch } from"@/components/ui/switch";
 
 import {
   Dialog,
@@ -16,14 +16,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from"@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from"@/components/ui/select";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,7 +33,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from"@/components/ui/alert-dialog";
 import { 
   Plus, 
   Trash2, 
@@ -42,8 +42,8 @@ import {
   ArrowRight,
   GripVertical,
   Pencil
-} from "lucide-react";
-import { toast } from "@/hooks/use-toast";
+} from"lucide-react";
+import { toast } from"@/hooks/use-toast";
 
 interface LdapGroupMappingsProps {
   configurations: LdapConfiguration[];
@@ -325,7 +325,7 @@ export function LdapGroupMappings({ configurations, selectedConfigId, onConfigCh
                   <Button 
                     variant="ghost" 
                     size="icon"
-                    className="text-destructive hover:text-destructive"
+                    className=""
                     onClick={() => setDeleteConfirmId(mapping.id)}
                   >
                     <Trash2 className="h-4 w-4" />

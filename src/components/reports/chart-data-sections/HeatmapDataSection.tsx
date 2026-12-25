@@ -73,7 +73,7 @@ export function HeatmapDataSection({ config, formFields, onConfigChange }: Heatm
   return (
     <div className="space-y-6">
       <Alert className="bg-primary/5 border-primary/20">
-        <Grid3X3 className="icon-md text-primary" />
+        <Grid3X3 className="icon-md" />
         <AlertDescription className="text-sm">
           <strong>Heatmap</strong> displays data in a grid where color intensity represents values. Perfect for showing relationships between two categories.
         </AlertDescription>
@@ -185,7 +185,7 @@ export function HeatmapDataSection({ config, formFields, onConfigChange }: Heatm
               disabled={!rowField}
             >
               <SelectTrigger className={`border-dashed border-2 ${!rowField ? 'opacity-50' : ''}`}>
-                <SelectValue placeholder={rowField ? "Select column category..." : "Select rows first"} />
+                <SelectValue placeholder={rowField ?"Select column category..." :"Select rows first"} />
               </SelectTrigger>
               <SelectContent>
                 {categoryFields.filter(f => f.id !== rowField).map((field) => (
@@ -251,7 +251,7 @@ export function HeatmapDataSection({ config, formFields, onConfigChange }: Heatm
               disabled={!rowField || !columnField}
             >
               <SelectTrigger className={`border-dashed border-2 ${!rowField || !columnField ? 'opacity-50' : ''}`}>
-                <SelectValue placeholder={rowField && columnField ? "Select intensity value..." : "Select rows and columns first"} />
+                <SelectValue placeholder={rowField && columnField ?"Select intensity value..." :"Select rows and columns first"} />
               </SelectTrigger>
               <SelectContent>
                 {numericFields.map((field) => (
@@ -290,14 +290,14 @@ export function HeatmapDataSection({ config, formFields, onConfigChange }: Heatm
       <Card className={rowField && columnField ? 'border-green-500/50 bg-green-50/50 dark:bg-green-950/20' : 'border-amber-500/50 bg-amber-50/50 dark:bg-amber-950/20'}>
         <CardContent className="pt-4">
           <div className="flex items-start gap-3">
-            <Info className={`h-5 w-5 shrink-0 mt-0.5 ${rowField && columnField ? 'text-green-600' : 'text-amber-600'}`} />
+            <Info className={`h-5 w-5 shrink-0 mt-0.5`} />
             <div>
               <p className={`text-sm font-medium ${rowField && columnField ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'}`}>
                 {rowField && columnField ? 'Configuration Complete' : 'Select Both Dimensions'}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {rowField && columnField
-                  ? `Heatmap: "${getFieldLabel(rowField)}" (rows) × "${getFieldLabel(columnField)}" (columns)${intensityField ? `, intensity by "${getFieldLabel(intensityField)}"` : ', intensity by count'}`
+                  ? `Heatmap:"${getFieldLabel(rowField)}" (rows) ×"${getFieldLabel(columnField)}" (columns)${intensityField ? `, intensity by"${getFieldLabel(intensityField)}"` : ', intensity by count'}`
                   : 'Select row and column categories to create a heatmap'
                 }
               </p>

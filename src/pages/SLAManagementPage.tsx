@@ -47,7 +47,7 @@
                <React.Fragment key={item.label}>
                  <DropdownMenuItem className="flex items-center justify-between cursor-default">
                    <span className="flex items-center gap-2 text-sm">
-                     <item.icon className="icon-md text-primary" />
+                     <item.icon className="icon-md" />
                      {item.label}
                    </span>
                    <span className="font-bold text-foreground">{item.value}</span>

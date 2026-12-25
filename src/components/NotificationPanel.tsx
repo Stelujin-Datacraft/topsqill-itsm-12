@@ -145,16 +145,10 @@ export function NotificationPanel() {
     <div
       key={notification.id}
       onClick={() => !isRead && handleNotificationClick(notification)}
-      className={`p-3 border-b border-border/50 transition-all duration-200 relative group ${
-        !isRead 
-          ? 'bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10 hover:to-primary/5 cursor-pointer' 
-          : 'bg-background hover:bg-muted/40'
-      }`}
+      className={`p-3 border-b border-border/50 transition-all duration-200 relative group ${ !isRead ? 'bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10 hover:to-primary/5 cursor-pointer' : 'bg-background hover:bg-muted/40' }`}
     >
       <div className="flex items-start gap-3">
-        <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-base ${
-          !isRead ? 'bg-primary/10' : 'bg-muted'
-        }`}>
+        <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-base ${ !isRead ? 'bg-primary/10' : 'bg-muted' }`}>
           {getNotificationIcon(notification.type)}
         </div>
         <div className="flex-1 min-w-0">
@@ -207,7 +201,7 @@ export function NotificationPanel() {
               onClick={(e) => handleDeleteNotification(e, notification.id)}
               className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/10 rounded-full"
             >
-              <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive transition-colors" />
+              <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
             </Button>
           )}
         </div>
@@ -236,11 +230,7 @@ export function NotificationPanel() {
           <div className="flex border-b border-border/50">
             <button
               onClick={() => setActiveTab('unread')}
-              className={`flex-1 px-4 py-3 text-sm font-medium transition-all flex items-center justify-center gap-2 ${
-                activeTab === 'unread'
-                  ? 'bg-primary/10 text-primary border-b-2 border-primary'
-                  : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
-              }`}
+              className={`flex-1 px-4 py-3 text-sm font-medium transition-all flex items-center justify-center gap-2 ${ activeTab === 'unread' ? 'bg-primary/10 text-primary border-b-2 border-primary' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground' }`}
             >
               <Inbox className="h-4 w-4" />
               Unread
@@ -255,11 +245,7 @@ export function NotificationPanel() {
             </button>
             <button
               onClick={() => setActiveTab('read')}
-              className={`flex-1 px-4 py-3 text-sm font-medium transition-all flex items-center justify-center gap-2 ${
-                activeTab === 'read'
-                  ? 'bg-muted/60 text-foreground border-b-2 border-foreground/50'
-                  : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
-              }`}
+              className={`flex-1 px-4 py-3 text-sm font-medium transition-all flex items-center justify-center gap-2 ${ activeTab === 'read' ? 'bg-muted/60 text-foreground border-b-2 border-foreground/50' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground' }`}
             >
               <CheckCircle2 className="h-4 w-4" />
               Read
@@ -291,7 +277,7 @@ export function NotificationPanel() {
                 {unreadNotifications.length === 0 ? (
                   <div className="p-8 text-center">
                     <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
-                      <Inbox className="h-7 w-7 text-primary/50" />
+                      <Inbox className="h-7 w-7 /50" />
                     </div>
                     <p className="text-foreground font-medium">All caught up!</p>
                     <p className="text-muted-foreground text-sm mt-1">No unread notifications</p>
@@ -315,7 +301,7 @@ export function NotificationPanel() {
                       variant="ghost" 
                       size="sm" 
                       onClick={handleDeleteAllRead}
-                      className="h-7 text-xs px-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full transition-colors"
+                      className="h-7 text-xs px-3 text-muted-foreground hover:text-foreground rounded-full transition-colors"
                     >
                       <Trash2 className="h-3.5 w-3.5 mr-1.5" />
                       Clear All

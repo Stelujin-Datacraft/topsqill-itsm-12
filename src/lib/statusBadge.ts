@@ -68,6 +68,7 @@ export function activeInactiveBadgeClass(status: string): string {
 
 export function semanticStatusClass(label: string): string {
   const key = normalizeStatusKey(label);
+  if (key === 'active' || key === 'inactive') return activeInactiveBadgeClass(key);
   for (const group of SEMANTIC_CLASSES) {
     if (group.keys.includes(key)) return group.className;
   }

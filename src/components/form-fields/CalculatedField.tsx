@@ -332,12 +332,12 @@ export function CalculatedField({
           value={calculatedValue}
           disabled={true}
           className="bg-gray-50 border-gray-200"
-          placeholder={isCalculating ? "Calculating..." : "Calculated value will appear here"}
+          placeholder={isCalculating ?"Calculating..." :"Calculated value will appear here"}
         />
         
         {isCalculating && (
           <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-            <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           </div>
         )}
       </div>

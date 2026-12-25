@@ -21,8 +21,8 @@ export function DimensionsSelector({
   selectedDimensions,
   onDimensionsChange,
   maxDimensions = 3,
-  label = "Dimensions",
-  description = "Select categorical fields to group and categorize data"
+  label ="Dimensions",
+  description ="Select categorical fields to group and categorize data"
 }: DimensionsSelectorProps) {
   const dimensionCompatibleFields = getDimensionCompatibleFields(formFields);
   
@@ -68,7 +68,7 @@ export function DimensionsSelector({
                 <Tag className="icon-md text-secondary" />
                 <div className="flex-1">
                   <div className="font-medium text-sm">
-                    {index === 0 && "Primary: "}{index === 1 && "Secondary: "}{index === 2 && "Tertiary: "}
+                    {index === 0 &&"Primary:"}{index === 1 &&"Secondary:"}{index === 2 &&"Tertiary:"}
                     {getFieldLabel(fieldId)}
                   </div>
                   <Badge variant="secondary" className="text-xs">
@@ -94,7 +94,7 @@ export function DimensionsSelector({
       {selectedDimensions.length < maxDimensions && availableFields.length > 0 && (
         <div className="space-y-2">
           <Label className="text-xs text-muted-foreground">
-            Add {selectedDimensions.length === 0 ? "Primary" : selectedDimensions.length === 1 ? "Secondary" : "Tertiary"} Dimension
+            Add {selectedDimensions.length === 0 ?"Primary" : selectedDimensions.length === 1 ?"Secondary" :"Tertiary"} Dimension
           </Label>
           <Select onValueChange={addDimension}>
             <SelectTrigger>
@@ -132,8 +132,8 @@ export function DimensionsSelector({
         <div className="p-2 bg-blue-50 dark:bg-blue-950/20 rounded-md border border-blue-200 dark:border-blue-800">
           <p className="text-xs text-info dark:text-blue-300">
             <strong>Tip:</strong> Primary dimension will be used for main grouping. 
-            {selectedDimensions.length > 1 && " Secondary dimension will create sub-groups within each primary group."}
-            {selectedDimensions.length > 2 && " Tertiary dimension adds another level of detail."}
+            {selectedDimensions.length > 1 &&" Secondary dimension will create sub-groups within each primary group."}
+            {selectedDimensions.length > 2 &&" Tertiary dimension adds another level of detail."}
           </p>
         </div>
       )}

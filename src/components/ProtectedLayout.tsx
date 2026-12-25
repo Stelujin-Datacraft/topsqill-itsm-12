@@ -34,7 +34,7 @@ function ContentLoader() {
 /**
  * Persistent layout wrapper for protected routes.
  * The sidebar stays mounted while only the content area (Outlet) suspends during route transitions.
- * This prevents the "full page loading" flash when navigating between lazy-loaded routes.
+ * This prevents the"full page loading" flash when navigating between lazy-loaded routes.
  */
 const ProtectedLayout: React.FC = () => {
   const { user, userProfile, isLoading, profileError, retryProfile } = useAuth();
@@ -226,7 +226,7 @@ const ProtectedLayout: React.FC = () => {
 
   // User is authenticated but profile is still being fetched in the background
   // (e.g., right after SIGNED_IN / TOKEN_REFRESHED, loadUserProfile runs in a setTimeout).
-  // Show the loading skeleton instead of the misleading "Profile Setup Required" screen.
+  // Show the loading skeleton instead of the misleading"Profile Setup Required" screen.
   if (!userProfile && shouldKeepShellVisible) {
     return (
       <LayoutContext.Provider value={true}>
@@ -292,7 +292,7 @@ const ProtectedLayout: React.FC = () => {
 
   // Authenticated - render layout with sidebar
   // Fresh start: AI Builder chat only (no left nav) until the user unlocks via the
-  // form-created "View Form" CTA (opens /forms list).
+  // form-created"View Form" CTA (opens /forms list).
   if (onboardingChecking) {
     return (
       <div className="flex min-h-screen items-center justify-center">

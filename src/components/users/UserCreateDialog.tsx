@@ -466,9 +466,9 @@ const UserCreateDialog = ({ isOpen, onOpenChange, onCreate }: UserCreateDialogPr
                     {passwordValidation.checks.map((check, index) => (
                       <div key={index} className="flex items-center gap-1.5 text-xs">
                         {check.passed ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
+                          <CheckCircle2 className="h-3.5 w-3.5" />
                         ) : (
-                          <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+                          <AlertCircle className="h-3.5 w-3.5" />
                         )}
                         <span className={check.passed ? 'text-muted-foreground' : 'text-destructive'}>
                           {check.label}

@@ -78,9 +78,9 @@ export function WorkflowInstances({ workflowId }: WorkflowInstancesProps) {
     } catch (error) {
       console.error('Error loading workflow executions:', error);
       toast({
-        title: "Error",
-        description: "Failed to load workflow executions.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to load workflow executions.",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);
@@ -94,13 +94,13 @@ export function WorkflowInstances({ workflowId }: WorkflowInstancesProps) {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'completed':
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
+        return <CheckCircle className="h-4 w-4" />;
       case 'failed':
-        return <XCircle className="h-4 w-4 text-red-500" />;
+        return <XCircle className="h-4 w-4" />;
       case 'running':
-        return <Clock className="h-4 w-4 text-blue-500 animate-spin" />;
+        return <Clock className="h-4 w-4 animate-spin" />;
       default:
-        return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
+        return <AlertTriangle className="h-4 w-4" />;
     }
   };
 
@@ -200,7 +200,7 @@ export function WorkflowInstances({ workflowId }: WorkflowInstancesProps) {
                       <TableCell>
                         <Button
                           size="sm"
-                          variant={selectedExecution === execution.id ? "default" : "outline"}
+                          variant={selectedExecution === execution.id ?"default" :"outline"}
                           onClick={() => handleViewDetails(
                             selectedExecution === execution.id ? null : execution.id
                           )}

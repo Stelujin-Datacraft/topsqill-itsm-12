@@ -39,17 +39,17 @@ export function useFormAssignmentCreator() {
       }
       
       toast({
-        title: "Assignment created",
-        description: "Form has been assigned successfully.",
+        title:"Assignment created",
+        description:"Form has been assigned successfully.",
       });
 
       return data;
     } catch (error) {
       console.error('Error creating form assignment:', error);
       toast({
-        title: "Error",
-        description: "Failed to create form assignment.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to create form assignment.",
+        variant:"destructive",
       });
       return null;
     }

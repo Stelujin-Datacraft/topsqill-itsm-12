@@ -182,7 +182,7 @@ export function PolicyCustomFieldsBuilder({ fields, onFieldsChange, values = {},
                           <Button variant="ghost" size="icon" className="icon-xl" onClick={() => setEditingField(field)}>
                             <Settings2 className="icon-xs" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="icon-xl text-destructive" onClick={() => removeField(field.id)}>
+                          <Button variant="ghost" size="icon" className="icon-xl" onClick={() => removeField(field.id)}>
                             <Trash2 className="icon-xs" />
                           </Button>
                         </div>

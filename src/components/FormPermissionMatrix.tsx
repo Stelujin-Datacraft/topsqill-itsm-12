@@ -209,7 +209,7 @@ export function FormPermissionMatrix({ form }: FormPermissionMatrixProps) {
             Permission Matrix
           </h3>
           <p className="text-muted-foreground text-sm">
-            Manage granular permissions for "{form.name}"
+            Manage granular permissions for"{form.name}"
           </p>
         </div>
         
@@ -266,7 +266,7 @@ export function FormPermissionMatrix({ form }: FormPermissionMatrixProps) {
                   return (
                     <div key={category} className="border rounded-lg p-3">
                       <h4 className="font-medium mb-2 flex items-center gap-2">
-                        <CategoryIcon className={`h-4 w-4 ${PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]?.color}`} />
+                        <CategoryIcon className="h-4 w-4" />
                         {PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]?.label}
                       </h4>
                       <div className="grid grid-cols-2 gap-2">
@@ -333,7 +333,7 @@ export function FormPermissionMatrix({ form }: FormPermissionMatrixProps) {
                     >
                       <div className="flex items-center justify-center gap-1">
                         {React.createElement(PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]?.icon || Shield, {
-                          className: `h-4 w-4 ${PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]?.color}`
+                          className: 'h-4 w-4'
                         })}
                         {PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]?.label}
                       </div>

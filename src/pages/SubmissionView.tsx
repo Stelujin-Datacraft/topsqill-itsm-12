@@ -27,7 +27,7 @@ const SubmissionView = () => {
 
   return (
     <DashboardLayout 
-      title={isEditing ? "Edit Submission" : "Submission Details"}
+      title={isEditing ?"Edit Submission" :"Submission Details"}
     >
       <div className="h-full flex flex-col min-h-0">
         <SubmissionFormView 

@@ -33,7 +33,7 @@ function detectLevelCount(text: string): number | null {
     || text.match(/\b(two|three|four|five|six|seven|eight|one)\s*[- ]?\s*levels?\b/i)
     || text.match(/\b([2-8])\s*level\b/i);
   if (!m) {
-    // "Level 1 and Level 2" style
+    //"Level 1 and Level 2" style
     const levels = [...text.matchAll(/\blevel\s*(\d+)\b/gi)].map((x) => Number(x[1]));
     if (levels.length) {
       return Math.min(MAX_APPROVAL_LEVELS, Math.max(...levels));
@@ -66,7 +66,7 @@ function detectWorkflowType(text: string): AIWorkflowType {
 function extractApproverHints(text: string): Array<{ level: number; hint: string }> {
   const out: Array<{ level: number; hint: string }> = [];
 
-  // "Level 1 is Business Owner" / "Level 1 approver is Manager"
+  //"Level 1 is Business Owner" /"Level 1 approver is Manager"
   const levelIs = [...text.matchAll(
     /\blevel\s*(\d+)\s+(?:approver\s+)?(?:is|should be|as)\s+([A-Za-z][A-Za-z0-9 /_-]{1,60}?)(?=\s*(?:\.|,|;|and\b|if\b|$))/gi,
   )];
@@ -74,7 +74,7 @@ function extractApproverHints(text: string): Array<{ level: number; hint: string
     out.push({ level: Number(m[1]), hint: m[2].trim() });
   }
 
-  // "Business Owner approves first and Risk Manager approves second"
+  //"Business Owner approves first and Risk Manager approves second"
   const firstSecond = text.match(
     /([A-Za-z][A-Za-z0-9 /_-]{1,40}?)\s+approves?\s+first\s+and\s+([A-Za-z][A-Za-z0-9 /_-]{1,40}?)\s+approves?\s+second/i,
   );
@@ -83,7 +83,7 @@ function extractApproverHints(text: string): Array<{ level: number; hint: string
     out.push({ level: 2, hint: firstSecond[2].trim() });
   }
 
-  // "Manager should approve first and then Director"
+  //"Manager should approve first and then Director"
   const thenChain = text.match(
     /([A-Za-z][A-Za-z0-9 /_-]{1,40}?)\s+should\s+approve\s+first\s+and\s+then\s+([A-Za-z][A-Za-z0-9 /_-]{1,40}?)/i,
   );
@@ -103,7 +103,7 @@ function extractRejectionHints(text: string): Array<{ fromLevel: number | 'any';
     out.push({ fromLevel: 'any', route: { action: 'RETURN_TO_REQUESTER' } });
   }
 
-  // "If Risk Manager rejects, send it back to Business Owner" — needs level mapping later
+  //"If Risk Manager rejects, send it back to Business Owner" — needs level mapping later
   const backToLevel = [...text.matchAll(
     /\bif\s+level\s*(\d+)\s+rejects?.{0,40}?(?:return|send).{0,20}?level\s*(\d+)/gi,
   )];
@@ -114,7 +114,7 @@ function extractRejectionHints(text: string): Array<{ fromLevel: number | 'any';
     });
   }
 
-  // "If Level 2 rejects … Level 1" / "rejected by Director, send it back to Manager"
+  //"If Level 2 rejects … Level 1" /"rejected by Director, send it back to Manager"
   if (/send it back to (?:the )?requester|return to (?:the )?requester/i.test(text)) {
     if (!out.some((o) => o.fromLevel === 'any')) {
       // Level-specific if mentioned
@@ -126,7 +126,7 @@ function extractRejectionHints(text: string): Array<{ fromLevel: number | 'any';
     }
   }
 
-  // "If rejected by Level 2 / Risk Manager, send back to Level 1 / Business Owner"
+  //"If rejected by Level 2 / Risk Manager, send back to Level 1 / Business Owner"
   const sendBack = text.match(
     /if\s+(?:rejected by|level\s*(\d+)\s+rejects?)\s+([A-Za-z][A-Za-z0-9 /_-]{0,40}?)?.{0,30}?(?:send|return).{0,20}?(?:level\s*(\d+)|([A-Za-z][A-Za-z0-9 /_-]{1,40}))/i,
   );
@@ -204,7 +204,7 @@ export function analyzeWorkflowIntent(
   if (defaultRejection) {
     extractedKeys.push('routing.default_rejection_hint');
   }
-  // Level-specific hints from the prompt (e.g. "if Level 2 rejects → Level 1")
+  // Level-specific hints from the prompt (e.g."if Level 2 rejects → Level 1")
   // still pre-fill that level only when explicit.
   for (const h of rejectionHints) {
     if (h.fromLevel === 'any') continue;
@@ -232,7 +232,7 @@ export function analyzeWorkflowIntent(
   if (action) {
     extractedKeys.push('action.type');
     // Default create_record target to the trigger form only when prompt
-    // does not name another form (e.g. "create a new Incident record").
+    // does not name another form (e.g."create a new Incident record").
     if (action.actionType === 'create_record') {
       const formHint = extractCreateTargetFormHint(text);
       if (formHint) {

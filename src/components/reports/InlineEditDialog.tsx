@@ -12,16 +12,16 @@ import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDelegation } from '@/contexts/DelegationContext';
 import { logRecordFieldChanges, detectRecordChanges } from '@/utils/recordHistoryLogger';
-import { Switch } from "@/components/ui/switch";
-import { Slider } from "@/components/ui/slider";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Switch } from"@/components/ui/switch";
+import { Slider } from"@/components/ui/slider";
+import { RadioGroup, RadioGroupItem } from"@/components/ui/radio-group";
 import { Badge } from '@/components/ui/badge';
 import { useUsersAndGroups } from '@/hooks/useUsersAndGroups';
 import { useCrossReferenceData } from '@/hooks/useCrossReferenceData';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
 
 // For Rating (if you are using lucide-react icons)
-import { Eye, Star } from "lucide-react";
+import { Eye, Star } from"lucide-react";
 import axios from 'axios';
 
 interface InlineEditDialogProps {
@@ -195,7 +195,7 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
       }
 
       toast({
-        title: "Success",
+        title:"Success",
         description: `Updated ${updates.length} submission(s) successfully`,
       });
       
@@ -204,9 +204,9 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
     } catch (error) {
       console.error('Error updating submissions:', error);
       toast({
-        title: "Error",
-        description: "Failed to update submissions",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to update submissions",
+        variant:"destructive",
       });
     } finally {
       setSaving(false);
@@ -215,8 +215,8 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
   const normalizeOptions = (field: any) => {
     let raw = field.field_options?.options ?? field.options ?? [];
 
-    if (typeof raw === "string") {
-      // "A,B,C" or '["A","B"]'
+    if (typeof raw ==="string") {
+      //"A,B,C" or '["A","B"]'
       try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) raw = parsed;
@@ -228,7 +228,7 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
     if (!Array.isArray(raw)) return [];
 
     return raw.map((opt: any) => {
-      if (typeof opt === "string") {
+      if (typeof opt ==="string") {
         return { value: String(opt), label: opt };
       }
       // handle various shapes like { value, label } or { id, name } etc.
@@ -244,27 +244,27 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
     if (Array.isArray(value)) {
       return value
         .map((v) => opts.find((o) => String(o.value) === String(v))?.label ?? String(v))
-        .join(", ");
+        .join(",");
     }
-    return opts.find((o) => String(o.value) === String(value))?.label ?? (value ?? "");
+    return opts.find((o) => String(o.value) === String(value))?.label ?? (value ??"");
   };
 
   // normalize stored field value into the type we expect in UI
   const normalizeStoredValue = (field: any, raw: any): string | string[] => {
     const t = field.field_type;
-    if (t === "multi-select") {
+    if (t ==="multi-select") {
       if (Array.isArray(raw)) return raw.map(String);
-      if (typeof raw === "string") {
+      if (typeof raw ==="string") {
         try {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) return parsed.map(String);
         } catch (e) {}
-        return raw === "" ? [] : raw.split(",").map((s) => s.trim());
+        return raw ==="" ? [] : raw.split(",").map((s) => s.trim());
       }
       return [];
     }
     // single-value case
-    return raw == null ? "" : String(raw);
+    return raw == null ?"" : String(raw);
   };
 
   const COUNTRY_CODES = [
@@ -293,7 +293,7 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
   ];
 
   function countryCodeToEmoji(code: string) {
-    if (!code) return "";
+    if (!code) return"";
     return code
       .toUpperCase()
       .replace(/./g, char =>
@@ -315,12 +315,11 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
     useEffect(() => {
       const fetchCountries = async () => {
         try {
-          const response = await axios.get(
-            "https://restcountries.com/v3.1/all?fields=name,cca2"
+          const response = await axios.get("https://restcountries.com/v3.1/all?fields=name,cca2"
           );
           const data = response.data.map((country: any) => ({
             code: country.cca2,
-            name: country.name?.common || "",
+            name: country.name?.common ||"",
           }));
           // sort alphabetically
           data.sort((a: Country, b: Country) =>
@@ -810,14 +809,14 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
           </div>
         );
 
-      case "select": {
+      case"select": {
         const selectOptions = normalizeOptions(field);
         const normalizedValue = normalizeStoredValue(field, value);
 
         return (
           <div className="w-full space-y-1">
             <Select
-              value={typeof normalizedValue === "string" ? normalizedValue : ""}
+              value={typeof normalizedValue ==="string" ? normalizedValue :""}
               onValueChange={(val) => handleFieldChange(submissionId, field.id, val)}
               disabled={isDisabled}
             >
@@ -841,13 +840,13 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
         );
       }
 
-      case "currency": {
+      case"currency": {
         type CurrencyValue = { currency: string; amount: string };
-        let parsed: CurrencyValue = { currency: "USD", amount: "" };
+        let parsed: CurrencyValue = { currency:"USD", amount:"" };
 
         try {
           parsed =
-            typeof value === "string"
+            typeof value ==="string"
               ? JSON.parse(value)
               : (value as CurrencyValue) || parsed;
         } catch {
@@ -904,13 +903,13 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
         );
       }
 
-      case "phone": {
+      case"phone": {
         type PhoneValue = { code: string; number: string };
-        let parsed: PhoneValue = { code: "+1", number: "" };
+        let parsed: PhoneValue = { code:"+1", number:"" };
 
         try {
           parsed =
-            typeof value === "string"
+            typeof value ==="string"
               ? JSON.parse(value)
               : (value as PhoneValue) || parsed;
         } catch {
@@ -966,7 +965,7 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
         );
       }
 
-      case "country": {
+      case"country": {
         if (countriesLoading) {
           return (
             <div className="flex items-center gap-2">
@@ -982,7 +981,7 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
         return (
           <div className="flex flex-col gap-2">
             <Select
-              value={value || ""}
+              value={value ||""}
               onValueChange={(newCode) =>
                 handleFieldChange(submissionId, field.id, newCode)
               }
@@ -1005,14 +1004,14 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
         );
       }
 
-      case "radio": {
+      case"radio": {
         const selectOptions = normalizeOptions(field);
         // ensure single-value string
         const normalizedValue = normalizeStoredValue(field, value) as string;
         const normalizedOriginal = hasOriginalValue ? normalizeStoredValue(field, originalValue) as string : '';
 
         // make a safe unique group name per record/master
-        const safeSubmissionId = String(submissionId).replace(/[^a-zA-Z0-9_-]/g, "_");
+        const safeSubmissionId = String(submissionId).replace(/[^a-zA-Z0-9_-]/g,"_");
         const groupName = `${field.id}_radio_${safeSubmissionId}`;
 
         return (
@@ -1041,7 +1040,7 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
         );
       }
 
-      case "multi-select": {
+      case"multi-select": {
         const selectOptions = normalizeOptions(field);
         const selectedValues = Array.isArray(normalizeStoredValue(field, value))
           ? (normalizeStoredValue(field, value) as string[])
@@ -1198,11 +1197,7 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
                 return (
                   <Star
                     key={index}
-                    className={`h-4 w-4 cursor-pointer transition-colors ${
-                      starValue <= (fieldValue || 0)
-                        ? 'fill-yellow-400 text-yellow-400'
-                        : 'text-muted-foreground/40'
-                    }`}
+                    className={`h-4 w-4 cursor-pointer transition-colors ${ starValue <= (fieldValue || 0) ?'fill-yellow-400' :'text-muted-foreground/40' }`}
                     onClick={() =>
                       !isDisabled &&
                       handleFieldChange(submissionId, field.id, starValue)
@@ -1247,16 +1242,16 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
         );
       }
 
-      case "tags": {
+      case"tags": {
         const tags = Array.isArray(value) ? value : [];
 
         const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-          if (e.key === "Enter" && e.currentTarget.value.trim()) {
+          if (e.key ==="Enter" && e.currentTarget.value.trim()) {
             e.preventDefault();
             const newTag = e.currentTarget.value.trim();
             const updated = [...tags, newTag];
             handleFieldChange(submissionId, field.id, updated);
-            e.currentTarget.value = ""; // clear input
+            e.currentTarget.value =""; // clear input
           }
         };
 

@@ -22,7 +22,7 @@ export function FieldSelector({
   formRefId,
   selectedFieldId,
   onSelectField,
-  placeholder = "Select a field...",
+  placeholder ="Select a field...",
   disabled = false,
   className
 }: FieldSelectorProps) {
@@ -108,9 +108,8 @@ export function FieldSelector({
                     </div>
                   </div>
                   <Check
-                    className={cn(
-                      "ml-2 h-4 w-4 shrink-0",
-                      selectedFieldId === field.fieldId ? "opacity-100" : "opacity-0"
+                    className={cn("ml-2 h-4 w-4 shrink-0",
+                      selectedFieldId === field.fieldId ?"opacity-100" :"opacity-0"
                     )}
                   />
                 </CommandItem>

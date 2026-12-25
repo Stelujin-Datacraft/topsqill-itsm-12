@@ -53,7 +53,7 @@ export function normalizeFieldType(type: string): { valid: boolean; normalized: 
     return {
       valid: true,
       normalized: FIELD_TYPE_ALIASES[lowerType],
-      correction: `Corrected field type "${type}" to "${FIELD_TYPE_ALIASES[lowerType]}"`
+      correction: `Corrected field type"${type}" to"${FIELD_TYPE_ALIASES[lowerType]}"`
     };
   }
   
@@ -61,7 +61,7 @@ export function normalizeFieldType(type: string): { valid: boolean; normalized: 
   return {
     valid: false,
     normalized: 'text',
-    correction: `Unknown field type "${type}" defaulted to "text"`
+    correction: `Unknown field type"${type}" defaulted to"text"`
   };
 }
 
@@ -83,7 +83,7 @@ export function normalizeNodeType(type: string): { valid: boolean; normalized: V
     return {
       valid: true,
       normalized: NODE_TYPE_ALIASES[lowerType],
-      correction: `Corrected node type "${type}" to "${NODE_TYPE_ALIASES[lowerType]}"`
+      correction: `Corrected node type"${type}" to"${NODE_TYPE_ALIASES[lowerType]}"`
     };
   }
   
@@ -91,7 +91,7 @@ export function normalizeNodeType(type: string): { valid: boolean; normalized: V
   return {
     valid: false,
     normalized: 'action',
-    correction: `Unknown node type "${type}" defaulted to "action"`
+    correction: `Unknown node type"${type}" defaulted to"action"`
   };
 }
 
@@ -114,7 +114,7 @@ export function normalizeOperator(operator: string): { valid: boolean; normalize
     return {
       valid: true,
       normalized: CONDITION_OPERATOR_ALIASES[lowerOp],
-      correction: `Corrected operator "${operator}" to "${CONDITION_OPERATOR_ALIASES[lowerOp]}"`
+      correction: `Corrected operator"${operator}" to"${CONDITION_OPERATOR_ALIASES[lowerOp]}"`
     };
   }
   
@@ -122,7 +122,7 @@ export function normalizeOperator(operator: string): { valid: boolean; normalize
   return {
     valid: false,
     normalized: '==',
-    correction: `Unknown operator "${operator}" defaulted to "=="`
+    correction: `Unknown operator"${operator}" defaulted to"=="`
   };
 }
 
@@ -320,12 +320,12 @@ export function validateGeneratedWorkflow(
       // Add required config properties
       if (normalizedType === 'start' && !node.config.triggerType) {
         node.config.triggerType = 'manual';
-        corrections.push(`Node "${node.label}": Set default trigger type to "manual"`);
+        corrections.push(`Node"${node.label}": Set default trigger type to"manual"`);
       }
       
       if (normalizedType === 'end' && !node.config.endStatus) {
         node.config.endStatus = 'completed';
-        corrections.push(`Node "${node.label}": Set default end status to "completed"`);
+        corrections.push(`Node"${node.label}": Set default end status to"completed"`);
       }
       
       if (normalizedType === 'wait') {
@@ -342,7 +342,7 @@ export function validateGeneratedWorkflow(
       
       if (normalizedType === 'action' && !node.config.actionType) {
         node.config.actionType = 'send_notification';
-        warnings.push(`Node "${node.label}": Action type not specified, defaulted to send_notification`);
+        warnings.push(`Node"${node.label}": Action type not specified, defaulted to send_notification`);
       }
       
       // Validate condition node has proper connections
@@ -351,7 +351,7 @@ export function validateGeneratedWorkflow(
         const hasFalseConnection = node.connections?.some(c => c.condition === 'false');
         
         if (!hasTrueConnection || !hasFalseConnection) {
-          warnings.push(`Condition node "${node.label}" should have both "true" and "false" connections`);
+          warnings.push(`Condition node"${node.label}" should have both"true" and"false" connections`);
         }
       }
       
@@ -359,7 +359,7 @@ export function validateGeneratedWorkflow(
       if (!node.connections) {
         node.connections = [];
         if (normalizedType !== 'end') {
-          warnings.push(`Node "${node.label}" has no connections`);
+          warnings.push(`Node"${node.label}" has no connections`);
         }
       }
       
@@ -430,14 +430,14 @@ export function validateGeneratedFieldRules(
           rule.targetFieldId = foundId;
           corrections.push(`Rule ${ruleIndex + 1}: Resolved target field by label`);
         } else {
-          warnings.push(`Rule ${ruleIndex + 1}: Target field "${rule.targetFieldLabel}" not found`);
+          warnings.push(`Rule ${ruleIndex + 1}: Target field"${rule.targetFieldLabel}" not found`);
         }
       }
       
       // Validate action
       if (!(VALID_FIELD_RULE_ACTIONS as readonly string[]).includes(rule.action)) {
         const suggestedAction = 'show';
-        corrections.push(`Rule ${ruleIndex + 1}: Unknown action "${rule.action}" defaulted to "show"`);
+        corrections.push(`Rule ${ruleIndex + 1}: Unknown action"${rule.action}" defaulted to"show"`);
         rule.action = suggestedAction;
       }
       
@@ -454,7 +454,7 @@ export function validateGeneratedFieldRules(
               cond.fieldId = foundId;
               corrections.push(`Rule ${ruleIndex + 1}, Condition ${condIndex + 1}: Resolved field by label`);
             } else {
-              warnings.push(`Rule ${ruleIndex + 1}, Condition ${condIndex + 1}: Field "${cond.fieldLabel}" not found`);
+              warnings.push(`Rule ${ruleIndex + 1}, Condition ${condIndex + 1}: Field"${cond.fieldLabel}" not found`);
             }
           }
           
@@ -536,13 +536,13 @@ export function validateGeneratedCharts(
     result.suggestions = result.suggestions.map((chart, index) => {
       // Validate chart type
       if (!(VALID_CHART_TYPES as readonly string[]).includes(chart.chartType)) {
-        corrections.push(`Chart ${index + 1}: Unknown type "${chart.chartType}" defaulted to "bar"`);
+        corrections.push(`Chart ${index + 1}: Unknown type"${chart.chartType}" defaulted to"bar"`);
         chart.chartType = 'bar';
       }
       
       // Validate aggregation
       if (!(VALID_AGGREGATION_TYPES as readonly string[]).includes(chart.aggregation)) {
-        corrections.push(`Chart ${index + 1}: Unknown aggregation "${chart.aggregation}" defaulted to "count"`);
+        corrections.push(`Chart ${index + 1}: Unknown aggregation"${chart.aggregation}" defaulted to"count"`);
         chart.aggregation = 'count';
       }
       
@@ -550,7 +550,7 @@ export function validateGeneratedCharts(
       if (chart.dimensions) {
         chart.dimensions = chart.dimensions.filter(dim => {
           if (!fieldIds.has(dim)) {
-            warnings.push(`Chart ${index + 1}: Dimension field "${dim}" not found`);
+            warnings.push(`Chart ${index + 1}: Dimension field"${dim}" not found`);
             return false;
           }
           return true;
@@ -561,7 +561,7 @@ export function validateGeneratedCharts(
       if (chart.metrics) {
         chart.metrics = chart.metrics.filter(metric => {
           if (!fieldIds.has(metric)) {
-            warnings.push(`Chart ${index + 1}: Metric field "${metric}" not found`);
+            warnings.push(`Chart ${index + 1}: Metric field"${metric}" not found`);
             return false;
           }
           return true;

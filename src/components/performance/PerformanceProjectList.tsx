@@ -148,7 +148,7 @@ export function PerformanceProjectList({ onSelectProject }: Props) {
   };
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin text-primary" /></div>;
+    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin" /></div>;
   }
 
   return (
@@ -275,13 +275,13 @@ export function PerformanceProjectList({ onSelectProject }: Props) {
                     <Button variant="ghost" size="icon" className="size-8" onClick={() => openEdit(project)}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => setDeleteConfirm(project.id)}>
+                    <Button variant="ghost" size="icon" className="size-8" onClick={() => setDeleteConfirm(project.id)}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </div>
                 <div className="flex items-center justify-end mt-2">
-                  <ArrowRight className="icon-md text-muted-foreground group-hover:text-primary transition-colors" />
+                  <ArrowRight className="icon-md text-muted-foreground group-hover:text-foreground transition-colors" />
                 </div>
               </CardContent>
             </Card>

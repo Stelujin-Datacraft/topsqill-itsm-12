@@ -117,7 +117,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
       // Use the manual logic expression
       logicExpression = filterLogicExpression;
     } else if (filterLogicExpression) {
-      // Parse simple expressions like "1 OR 2" or "1 AND 2"
+      // Parse simple expressions like"1 OR 2" or"1 AND 2"
       if (filterLogicExpression.toUpperCase().includes(' OR ')) {
         logic = 'OR';
       } else {
@@ -534,7 +534,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                 onClick={() => setShowFilterPanel(!showFilterPanel)}
                 className="h-8 gap-1"
               >
-                <Filter className="icon-md text-module-forms" />
+                <Filter className="icon-md" />
                 Filters
                 {activeFilters.length > 0 && (
                   <Badge variant="secondary" className="ml-1 h-5 px-1.5">
@@ -564,7 +564,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                   return (
                     <Badge key={index} variant="secondary" className="gap-1">
                       <span className="text-xs">
-                        {field?.label || filter.field} {filter.operator} "{filter.value}"
+                        {field?.label || filter.field} {filter.operator}"{filter.value}"
                       </span>
                       <button
                         onClick={() => removeActiveFilter(index)}
@@ -716,9 +716,9 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                           <span className="inline-flex text-muted-foreground">
                             {isSorted ? (
                               sortConfig?.direction === 'asc' ? (
-                                <ArrowUp className="h-3.5 w-3.5 text-primary" />
+                                <ArrowUp className="h-3.5 w-3.5" />
                               ) : (
-                                <ArrowDown className="h-3.5 w-3.5 text-primary" />
+                                <ArrowDown className="h-3.5 w-3.5" />
                               )
                             ) : (
                               <ArrowUpDown className="h-3.5 w-3.5 opacity-50" />
@@ -753,9 +753,9 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                           <span className="inline-flex text-muted-foreground">
                             {sortConfig?.field === 'submitted_at' ? (
                               sortConfig.direction === 'asc' ? (
-                                <ArrowUp className="h-3.5 w-3.5 text-primary" />
+                                <ArrowUp className="h-3.5 w-3.5" />
                               ) : (
-                                <ArrowDown className="h-3.5 w-3.5 text-primary" />
+                                <ArrowDown className="h-3.5 w-3.5" />
                               )
                             ) : (
                               <ArrowUpDown className="h-3.5 w-3.5 opacity-50" />
@@ -810,7 +810,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                               {isDrilldownField ? (
                                 <button
                                   className="text-left hover:underline text-primary transition-colors font-semibold flex items-center gap-2"
-                                  title={`Click to drill down into "${item.value}"`}
+                                  title={`Click to drill down into"${item.value}"`}
                                 >
                                   <span className="text-primary">▶</span>
                                   {item.value}

@@ -42,27 +42,27 @@ export function useOptimizedFieldOperations(
     if (!snapshot.form) {
       if (!formName.trim()) {
         toast({
-          title: "Form name required",
-          description: "Please enter a form name before adding fields.",
-          variant: "destructive",
+          title:"Form name required",
+          description:"Please enter a form name before adding fields.",
+          variant:"destructive",
         });
         return;
       }
 
       if (!userProfile?.organization_id) {
         toast({
-          title: "Organization required",
-          description: "You must be part of an organization to create forms.",
-          variant: "destructive",
+          title:"Organization required",
+          description:"You must be part of an organization to create forms.",
+          variant:"destructive",
         });
         return;
       }
 
       if (!currentProject) {
         toast({
-          title: "Project required",
-          description: "Please select a project before creating forms.",
-          variant: "destructive",
+          title:"Project required",
+          description:"Please select a project before creating forms.",
+          variant:"destructive",
         });
         return;
       }
@@ -127,7 +127,7 @@ export function useOptimizedFieldOperations(
     console.log('Field added to snapshot successfully:', addedField);
     
     toast({
-      title: "Field added",
+      title:"Field added",
       description: `${fieldConfig?.label || 'Field'} has been added successfully to the current page.`,
     });
   };
@@ -159,9 +159,9 @@ export function useOptimizedFieldOperations(
     if (fieldToDelete?.type === 'child-cross-reference') {
       const parentFormName = fieldToDelete.customConfig?.parentFormName || 'the parent form';
       const confirmed = window.confirm(
-        `This field is automatically managed by a cross-reference field in "${parentFormName}".\n\n` +
+        `This field is automatically managed by a cross-reference field in"${parentFormName}".\n\n` +
         `Deleting it here will remove it, but it may be recreated if the parent cross-reference field still exists.\n\n` +
-        `To permanently remove this field, delete the parent cross-reference field in "${parentFormName}".\n\n` +
+        `To permanently remove this field, delete the parent cross-reference field in"${parentFormName}".\n\n` +
         `Do you want to delete it anyway?`
       );
       if (!confirmed) {
@@ -190,15 +190,15 @@ export function useOptimizedFieldOperations(
       deleteFieldFromSnapshot(fieldId);
       
       toast({
-        title: "Field deleted",
-        description: "Field has been deleted successfully.",
+        title:"Field deleted",
+        description:"Field has been deleted successfully.",
       });
     } catch (error) {
       console.error('Error deleting field:', error);
       toast({
-        title: "Error deleting field",
-        description: "Failed to delete field. Please try again.",
-        variant: "destructive",
+        title:"Error deleting field",
+        description:"Failed to delete field. Please try again.",
+        variant:"destructive",
       });
     }
   };

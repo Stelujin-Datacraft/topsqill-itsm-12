@@ -27,6 +27,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formOpenPath } from '@/lib/formOpenPath';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { grcFoundationSortIndex, GRC_FOUNDATION_REFERENCE_IDS } from '@/lib/grc/foundationCatalog';
 import { REGULATORY_REGISTERS, regulatoryRegisterSortIndex } from '@/lib/regulatory/regulatoryFormAccess';
 export function FormsList() {
@@ -198,7 +199,7 @@ export function FormsList() {
       case 'active':
         return {
           variant: 'default' as const,
-          className: 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-400'
+          className: activeInactiveBadgeClass('active')
         };
       case 'draft':
         return {
@@ -233,7 +234,7 @@ export function FormsList() {
       case 'inactive':
         return {
           variant: 'destructive' as const,
-          className: 'bg-red-500 hover:bg-red-600 text-white border-red-400'
+          className: activeInactiveBadgeClass('inactive')
         };
       case 'archived':
         return {

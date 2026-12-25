@@ -240,8 +240,7 @@ const selectedCountry = countries.find(
           <img src={selectedCountry.flag} alt="" className="w-4 h-3 object-cover rounded-sm" />
           {selectedCountry.name}
         </span>
-      ) : (
-        "Select country..."
+      ) : ("Select country..."
       )}
       {countryOpen ? (
         <ChevronUp className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -272,9 +271,8 @@ const selectedCountry = countries.find(
                 <button
                   key={country.code}
                   type="button"
-                  className={cn(
-                    "w-full flex items-center gap-2 px-2 py-1.5 text-left rounded-sm hover:bg-accent transition-colors text-sm",
-                    selectedCountry?.code === country.code && "bg-accent"
+                  className={cn("w-full flex items-center gap-2 px-2 py-1.5 text-left rounded-sm hover:bg-accent transition-colors text-sm",
+                    selectedCountry?.code === country.code &&"bg-accent"
                   )}
                   onClick={() => {
                     handleFieldChange("country", country.code);
@@ -282,7 +280,7 @@ const selectedCountry = countries.find(
                     setCountrySearch('');
                   }}
                 >
-                  <Check className={cn("h-4 w-4 shrink-0", selectedCountry?.code === country.code ? "opacity-100" : "opacity-0")} />
+                  <Check className={cn("h-4 w-4 shrink-0", selectedCountry?.code === country.code ?"opacity-100" :"opacity-0")} />
                   <img src={country.flag} alt="" className="w-4 h-3 object-cover rounded-sm" />
                   {country.name}
                   <span className="text-muted-foreground text-xs ml-auto">({country.code})</span>

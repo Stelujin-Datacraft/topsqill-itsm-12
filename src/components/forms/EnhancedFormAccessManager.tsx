@@ -102,7 +102,7 @@ export function EnhancedFormAccessManager({ formId, formName }: EnhancedFormAcce
             Form Access Management
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Manage access to "{formName}" - permissions are determined by user roles
+            Manage access to"{formName}" - permissions are determined by user roles
           </p>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -168,7 +168,7 @@ function UserAccessRow({
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-            <Users className="h-5 w-5 text-blue-600" />
+            <Users className="h-5 w-5" />
           </div>
           <div>
             <div className="font-medium">

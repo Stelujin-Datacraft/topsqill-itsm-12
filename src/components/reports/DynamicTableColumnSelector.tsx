@@ -24,8 +24,8 @@ export function DynamicTableColumnSelector({ formFields, selectedColumns, onColu
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "h-7 px-2" : undefined}>
-          <Columns3 className={`${compact ? 'h-3.5 w-3.5 mr-1' : 'icon-md mr-2'} text-module-reports`} />
+        <Button variant={compact ?"ghost" :"outline"} size="sm" className={compact ?"h-7 px-2" : undefined}>
+          <Columns3 className={`${compact ?'h-3.5 w-3.5 mr-1' :'icon-md mr-2'}`} />
           Columns ({selectedColumns.length})
         </Button>
       </DropdownMenuTrigger>

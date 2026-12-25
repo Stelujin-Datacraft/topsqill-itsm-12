@@ -52,7 +52,7 @@ export function ShareLinkButton({
     const url = getViewUrl();
     navigator.clipboard.writeText(url);
     toast({
-      title: "Link copied",
+      title:"Link copied",
       description: `${assetType.charAt(0).toUpperCase() + assetType.slice(1)} link copied to clipboard`,
     });
   };

@@ -76,7 +76,7 @@ export function PieDonutDataSection({ config, formFields, onConfigChange, chartT
   return (
     <div className="space-y-6">
       <Alert className="bg-primary/5 border-primary/20">
-        <PieChart className="icon-md text-module-reports" />
+        <PieChart className="icon-md" />
         <AlertDescription className="text-sm">
           <strong>{chartLabel} Chart</strong> shows parts of a whole. Select a <strong>category</strong> to slice by and a <strong>value</strong> to measure each slice's size.
         </AlertDescription>
@@ -101,7 +101,7 @@ export function PieDonutDataSection({ config, formFields, onConfigChange, chartT
           {selectedDimension ? (
             <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border">
               <div className="flex items-center gap-2">
-                <Tag className="icon-md text-module-reports" />
+                <Tag className="icon-md" />
                 <span className="font-medium">{getFieldLabel(selectedDimension)}</span>
                 <Badge variant="secondary" className="text-xs">{getFieldTypeLabel(selectedDimension)}</Badge>
               </div>
@@ -162,7 +162,7 @@ export function PieDonutDataSection({ config, formFields, onConfigChange, chartT
             <div className="p-4 bg-muted/50 rounded-lg border space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Calculator className="icon-md text-primary" />
+                  <Calculator className="icon-md" />
                   <span className="font-medium">{getFieldLabel(selectedMetric)}</span>
                   <Badge variant="secondary" className="text-xs">{getFieldTypeLabel(selectedMetric)}</Badge>
                 </div>
@@ -260,16 +260,16 @@ export function PieDonutDataSection({ config, formFields, onConfigChange, chartT
       <Card className={selectedDimension ? 'border-green-500/50 bg-green-50/50 dark:bg-green-950/20' : 'border-amber-500/50 bg-amber-50/50 dark:bg-amber-950/20'}>
         <CardContent className="pt-4">
           <div className="flex items-start gap-3">
-            <Info className={`h-5 w-5 shrink-0 mt-0.5 ${selectedDimension ? 'text-green-600' : 'text-amber-600'}`} />
+            <Info className={`h-5 w-5 shrink-0 mt-0.5`} />
             <div>
               <p className={`text-sm font-medium ${selectedDimension ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'}`}>
                 {selectedDimension ? 'Configuration Complete' : 'Select a Category'}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {selectedDimension && selectedMetric
-                  ? `${chartLabel} chart showing ${metricAggregation} of "${getFieldLabel(selectedMetric)}" for each "${getFieldLabel(selectedDimension)}"`
+                  ? `${chartLabel} chart showing ${metricAggregation} of"${getFieldLabel(selectedMetric)}" for each"${getFieldLabel(selectedDimension)}"`
                   : selectedDimension
-                    ? `${chartLabel} chart showing count of records for each "${getFieldLabel(selectedDimension)}"`
+                    ? `${chartLabel} chart showing count of records for each"${getFieldLabel(selectedDimension)}"`
                     : `Select a category field to create your ${chartLabel.toLowerCase()} chart`
                 }
               </p>

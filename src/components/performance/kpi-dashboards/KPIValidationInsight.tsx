@@ -353,7 +353,7 @@ export function KPIValidationInsight({ kpiLabel, breakdown, context, onClose }: 
             if (status.includes('delay') || status.includes('overdue') || status.includes('behind')) {
               rootCauses.push({
                 child: getChildName(child, childLevel),
-                reason: `Status is "${asText(cd[childLevel === 'wbs' ? FIELDS.wbsStatus : FIELDS.activityStatus])}" — contributing to schedule deviation`,
+                reason: `Status is"${asText(cd[childLevel === 'wbs' ? FIELDS.wbsStatus : FIELDS.activityStatus])}" — contributing to schedule deviation`,
                 severity: 'high',
               });
             }
@@ -459,7 +459,7 @@ export function KPIValidationInsight({ kpiLabel, breakdown, context, onClose }: 
     <Card className="border-primary/20 bg-gradient-to-br from-card via-card to-muted/20 shadow-sm animate-in slide-in-from-top-2 duration-200">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="icon-md text-module-compliance" />
+          <ShieldCheck className="icon-md" />
           <CardTitle className="text-sm">Validation & Insight — {kpiLabel}</CardTitle>
         </div>
       </CardHeader>
@@ -527,9 +527,9 @@ export function KPIValidationInsight({ kpiLabel, breakdown, context, onClose }: 
                   comp.icon === 'warn' ? 'bg-warning/5 border-warning/20' :
                   'bg-destructive/5 border-destructive/20'
                 )}>
-                  {comp.icon === 'check' ? <CheckCircle2 className="icon-md text-emerald-500 shrink-0 mt-0.5" /> :
-                   comp.icon === 'warn' ? <AlertTriangle className="icon-md text-warning shrink-0 mt-0.5" /> :
-                   <XCircle className="icon-md text-destructive shrink-0 mt-0.5" />}
+                  {comp.icon === 'check' ? <CheckCircle2 className="icon-md shrink-0 mt-0.5" /> :
+                   comp.icon === 'warn' ? <AlertTriangle className="icon-md shrink-0 mt-0.5" /> :
+                   <XCircle className="icon-md shrink-0 mt-0.5" />}
                   <span className="text-foreground text-xs">{comp.text}</span>
                 </div>
               ))}
@@ -647,7 +647,7 @@ export function KPIValidationInsight({ kpiLabel, breakdown, context, onClose }: 
         {analysis.summary && (
           <div className="rounded-lg bg-primary/5 border border-primary/20 px-4 py-3">
             <div className="flex items-start gap-2">
-              <MessageSquareText className="icon-md text-primary shrink-0 mt-0.5" />
+              <MessageSquareText className="icon-md shrink-0 mt-0.5" />
               <div>
                 <p className="text-[10px] font-semibold text-primary uppercase tracking-wider mb-1">Summary</p>
                 <p className="text-sm text-foreground leading-relaxed">{analysis.summary}</p>

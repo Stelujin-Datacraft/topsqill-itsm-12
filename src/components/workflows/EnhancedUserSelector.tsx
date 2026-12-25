@@ -317,7 +317,7 @@ export function EnhancedUserSelector({
                                   )}
                                 </div>
                                 {isSelected && (
-                                  <Check className="h-4 w-4 text-module-knowledge" />
+                                  <Check className="h-4 w-4" />
                                 )}
                               </div>
                             </CommandItem>

@@ -25,7 +25,7 @@ export const COUNTRIES: { code: string; name: string }[] = [
   { code: 'CV', name: 'Cape Verde' }, { code: 'CF', name: 'Central African Republic' }, { code: 'TD', name: 'Chad' },
   { code: 'CL', name: 'Chile' }, { code: 'CN', name: 'China' }, { code: 'CO', name: 'Colombia' },
   { code: 'KM', name: 'Comoros' }, { code: 'CG', name: 'Congo' }, { code: 'CD', name: 'Congo, Democratic Republic' },
-  { code: 'CR', name: 'Costa Rica' }, { code: 'CI', name: "Côte d'Ivoire" }, { code: 'HR', name: 'Croatia' },
+  { code: 'CR', name: 'Costa Rica' }, { code: 'CI', name:"Côte d'Ivoire" }, { code: 'HR', name: 'Croatia' },
   { code: 'CU', name: 'Cuba' }, { code: 'CY', name: 'Cyprus' }, { code: 'CZ', name: 'Czech Republic' },
   { code: 'DK', name: 'Denmark' }, { code: 'DJ', name: 'Djibouti' }, { code: 'DM', name: 'Dominica' },
   { code: 'DO', name: 'Dominican Republic' }, { code: 'EC', name: 'Ecuador' }, { code: 'EG', name: 'Egypt' },
@@ -162,7 +162,7 @@ export const extractComparableValue = (value: any, fieldType?: string, fieldConf
       ].filter(Boolean).join(', ');
     }
 
-    // Currency field (e.g., { amount: 100, code: "USD" } or { value: 100, currency: "USD" })
+    // Currency field (e.g., { amount: 100, code:"USD" } or { value: 100, currency:"USD" })
     if ('amount' in value || ('value' in value && 'currency' in value)) {
       const amount = value.amount ?? value.value ?? '';
       const code = value.code ?? value.currency ?? '';
@@ -176,7 +176,7 @@ export const extractComparableValue = (value: any, fieldType?: string, fieldConf
       return [users, groups].filter(Boolean).join('; ');
     }
 
-    // Phone field (e.g., { countryCode: "+1", number: "1234567890" })
+    // Phone field (e.g., { countryCode:"+1", number:"1234567890" })
     if ('countryCode' in value || 'number' in value || 'phoneNumber' in value || 'code' in value) {
       const code = value.countryCode || value.dialCode || value.code || '';
       const number = value.number || value.phoneNumber || '';
@@ -236,13 +236,13 @@ export const extractComparableValue = (value: any, fieldType?: string, fieldConf
     }
   }
 
-  // Handle currency string format (e.g., "USD:100")
+  // Handle currency string format (e.g.,"USD:100")
   if (typeof value === 'string' && /^[A-Z]{3}:[0-9.]+$/.test(value)) {
     const [code, amount] = value.split(':');
     return `${code} ${amount}`;
   }
 
-  // Handle phone string format (e.g., "+1 1234567890")
+  // Handle phone string format (e.g.,"+1 1234567890")
   if (fieldType === 'phone' || fieldType === 'phone-number') {
     return String(value);
   }
@@ -281,7 +281,7 @@ export const extractNumericValue = (value: any): number | null => {
     return isNaN(numValue) ? null : numValue;
   }
 
-  // Currency string (e.g., "USD:100")
+  // Currency string (e.g.,"USD:100")
   if (typeof value === 'string' && /^[A-Z]{3}:[0-9.]+$/.test(value)) {
     const [, amount] = value.split(':');
     const numValue = Number(amount);
@@ -372,7 +372,7 @@ const parseDateValue = (value: any): Date | null => {
   }
   
   if (typeof value === 'string') {
-    // For date-only strings like "2024-09-15", parse as local date to avoid timezone issues
+    // For date-only strings like"2024-09-15", parse as local date to avoid timezone issues
     const dateOnlyPattern = /^\d{4}-\d{2}-\d{2}$/;
     if (dateOnlyPattern.test(value)) {
       const [year, month, day] = value.split('-').map(Number);
@@ -565,7 +565,7 @@ export const evaluateFilterCondition = (
     }
     
     case 'between': {
-      // Expects filterValue in format "start,end"
+      // Expects filterValue in format"start,end"
       const [start, end] = filterValue.split(',').map(v => v.trim());
       if (!start || !end) return false;
       
@@ -816,7 +816,7 @@ export const valueContainsSearchWithConfig = (
  * @param row - The data row to evaluate
  * @param filters - Array of filter conditions
  * @param useManualLogic - Whether to use manual expression logic
- * @param logicExpression - The logical expression (e.g., "(1 AND 2) OR 3")
+ * @param logicExpression - The logical expression (e.g.,"(1 AND 2) OR 3")
  * @param getFieldValue - Function to extract field value from row
  * @param fieldTypes - Optional map of field IDs to field types
  */

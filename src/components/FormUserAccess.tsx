@@ -38,7 +38,7 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl md:text-3xl font-bold truncate">Access Management</h1>
           <p className="text-muted-foreground mt-1 text-sm md:text-base">
-            Manage permissions and access control for "{form.name}"
+            Manage permissions and access control for"{form.name}"
           </p>
         </div>
         
@@ -46,14 +46,14 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
           <div className="flex items-center gap-2">
             {form.isPublic ? (
               <>
-                <Globe className="h-4 w-4 md:h-5 md:w-5 text-green-600" />
+                <Globe className="h-4 w-4 md:h-5 md:w-5" />
                 <Badge variant="default" className="bg-green-100 text-green-800 text-xs md:text-sm">
                   Public Form
                 </Badge>
               </>
             ) : (
               <>
-                <Lock className="h-4 w-4 md:h-5 md:w-5 text-orange-600" />
+                <Lock className="h-4 w-4 md:h-5 md:w-5" />
                 <Badge variant="secondary" className="bg-orange-100 text-orange-800 text-xs md:text-sm">
                   Private Form
                 </Badge>
@@ -93,7 +93,7 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
             <div className="p-3 md:p-4 border rounded-lg bg-card">
               <div className="flex items-center gap-2 mb-3">
-                <Globe className="h-4 w-4 md:h-5 md:w-5 text-green-600" />
+                <Globe className="h-4 w-4 md:h-5 md:w-5" />
                 <h3 className="font-semibold text-sm md:text-base">Public Form Access</h3>
               </div>
               <ul className="text-xs md:text-sm text-muted-foreground space-y-1">
@@ -107,7 +107,7 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
             
             <div className="p-3 md:p-4 border rounded-lg bg-card">
               <div className="flex items-center gap-2 mb-3">
-                <Lock className="h-4 w-4 md:h-5 md:w-5 text-orange-600" />
+                <Lock className="h-4 w-4 md:h-5 md:w-5" />
                 <h3 className="font-semibold text-sm md:text-base">Private Form Access</h3>
               </div>
               <ul className="text-xs md:text-sm text-muted-foreground space-y-1">

@@ -73,7 +73,7 @@ export function useProjectInvitations(projectId: string) {
 
       await loadInvitations();
       toast({
-        title: "Invitation sent",
+        title:"Invitation sent",
         description: `Invitation sent to ${email}`,
       });
 
@@ -81,9 +81,9 @@ export function useProjectInvitations(projectId: string) {
     } catch (error: any) {
       console.error('Error inviting user:', error);
       toast({
-        title: "Error",
-        description: error.message || "Failed to send invitation",
-        variant: "destructive",
+        title:"Error",
+        description: error.message ||"Failed to send invitation",
+        variant:"destructive",
       });
       throw error;
     }
@@ -104,15 +104,15 @@ export function useProjectInvitations(projectId: string) {
 
       await loadInvitations();
       toast({
-        title: "Invitation canceled",
-        description: "The invitation has been canceled",
+        title:"Invitation canceled",
+        description:"The invitation has been canceled",
       });
     } catch (error) {
       console.error('Error canceling invitation:', error);
       toast({
-        title: "Error",
-        description: "Failed to cancel invitation",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to cancel invitation",
+        variant:"destructive",
       });
     }
   };

@@ -57,9 +57,9 @@ export function BulkWorkflowTriggerDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {mode === 'selected' ? (
-              <Play className="icon-lg text-info" />
+              <Play className="icon-lg" />
             ) : (
-              <PlayCircle className="icon-lg text-accent" />
+              <PlayCircle className="icon-lg" />
             )}
             {mode === 'selected' ? 'Run Workflow for Selected Records' : 'Run Workflow for All Records'}
           </DialogTitle>

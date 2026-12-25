@@ -63,7 +63,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
     fetchSiblingFields();
   }, [formId, displayAsLifecycle]);
   
-  // Radio and dropdown don't need "Allow Other" option
+  // Radio and dropdown don't need"Allow Other" option
   const showAllowOther = fieldType === 'checkbox' || fieldType === 'multi-select';
 
   const handleOptionsChange = (newOptions: any[]) => {
@@ -172,7 +172,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
           
           {showAllowOther && (
             <div className="flex items-center justify-between">
-              <Label htmlFor="allowOther" className="text-sm font-normal">Allow "Other" option</Label>
+              <Label htmlFor="allowOther" className="text-sm font-normal">Allow"Other" option</Label>
               <Switch
                 id="allowOther"
                 checked={customConfig.allowOther || false}
@@ -190,7 +190,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${displayAsLifecycle ? 'bg-primary/10' : 'bg-muted'}`}>
-                  <Activity className={`h-4 w-4 ${displayAsLifecycle ? 'text-primary' : 'text-muted-foreground'}`} />
+                  <Activity className={`h-4 w-4 ${displayAsLifecycle ? '' :'text-muted-foreground'}`} />
                 </div>
                 <div>
                   <CardTitle className="text-sm font-medium flex items-center gap-2">
@@ -221,7 +221,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
               {/* Comment Requirement */}
               <div className="flex items-center justify-between rounded-lg bg-muted/50 p-3">
                 <div className="flex items-center gap-3">
-                  <MessageSquare className="h-4 w-4 text-blue-500" />
+                  <MessageSquare className="h-4 w-4" />
                   <div>
                     <Label htmlFor="requireComment" className="text-sm font-normal">Require comment</Label>
                     <p className="text-xs text-muted-foreground">Users must add a note on stage change</p>
@@ -237,7 +237,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
               {/* SLA Warning */}
               <div className="rounded-lg bg-muted/50 p-3 space-y-2">
                 <div className="flex items-center gap-3">
-                  <AlertTriangle className="h-4 w-4 text-amber-500" />
+                  <AlertTriangle className="h-4 w-4" />
                   <div>
                     <Label className="text-sm font-normal">SLA Warning</Label>
                     <p className="text-xs text-muted-foreground">Alert when record stays too long in a stage</p>
@@ -260,7 +260,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
               <Collapsible open={rulesOpen} onOpenChange={setRulesOpen}>
                 <CollapsibleTrigger className="flex items-center justify-between w-full rounded-lg bg-muted/50 p-3 hover:bg-muted transition-colors">
                   <div className="flex items-center gap-3">
-                    <GitBranch className="h-4 w-4 text-purple-500" />
+                    <GitBranch className="h-4 w-4" />
                     <div className="text-left">
                       <div className="text-sm font-normal">Transition Rules</div>
                       <p className="text-xs text-muted-foreground">Control allowed stage transitions</p>
@@ -365,7 +365,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
               {/* Visibility Condition */}
               <div className="rounded-lg border bg-muted/30 p-3 space-y-3">
                 <div className="flex items-center gap-3">
-                  <Eye className="h-4 w-4 text-module-overview" />
+                  <Eye className="h-4 w-4" />
                   <div>
                     <div className="text-sm font-medium">Visibility Condition</div>
                     <p className="text-xs text-muted-foreground">Control when this lifecycle bar appears</p>
@@ -386,7 +386,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
                   </Label>
                 </div>
 
-                {/* Condition fields - shown only when "show without condition" is unchecked */}
+                {/* Condition fields - shown only when"show without condition" is unchecked */}
                 {customConfig.showWithoutCondition === false && (
                   <div className="space-y-3 pl-1">
                     <p className="text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">

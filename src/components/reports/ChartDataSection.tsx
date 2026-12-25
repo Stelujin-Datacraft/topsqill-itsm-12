@@ -323,7 +323,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
     <div className="space-y-6">
       {/* Introduction */}
       <Alert className="bg-primary/5 border-primary/20">
-        <Info className="icon-md text-module-overview" />
+        <Info className="icon-md" />
         <AlertDescription className="text-sm">
           Configure your chart data in 3 simple steps: choose what to show, select your values, and pick how to group them.
         </AlertDescription>
@@ -370,13 +370,13 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
             <TabsContent value="calculate" className="mt-3">
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Sum, average, or analyze a numeric field.
-                <span className="text-muted-foreground/70 italic"> Example: "Total sales by region"</span>
+                <span className="text-muted-foreground/70 italic"> Example:"Total sales by region"</span>
               </p>
             </TabsContent>
             <TabsContent value="compare" className="mt-3">
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Show two values side by side for comparison.
-                <span className="text-muted-foreground/70 italic"> Example: "Budget vs Actual"</span>
+                <span className="text-muted-foreground/70 italic"> Example:"Budget vs Actual"</span>
               </p>
             </TabsContent>
             <TabsContent value="grouping" className="mt-3">
@@ -428,7 +428,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
               {selectedDimensions[0] ? (
                 <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border">
                   <div className="flex items-center gap-2">
-                    <Tag className="icon-md text-module-reports" />
+                    <Tag className="icon-md" />
                     <span className="font-medium">{getFieldLabel(selectedDimensions[0])}</span>
                     <Badge variant="secondary" className="text-xs">{getFieldTypeLabel(selectedDimensions[0])}</Badge>
                     <Badge variant="outline" className="text-xs">X-axis</Badge>
@@ -481,7 +481,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
           {mode === 'grouping' && (
             <div className="p-4 bg-muted/50 rounded-lg border space-y-2">
               <div className="flex items-center gap-2">
-                <BarChart3 className="icon-md text-module-reports" />
+                <BarChart3 className="icon-md" />
                 <span className="font-medium">Count of records</span>
                 <Badge variant="secondary" className="text-xs">Default</Badge>
               </div>
@@ -499,7 +499,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                 <div className="p-4 bg-muted/50 rounded-lg border space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="icon-md text-module-performance" />
+                      <TrendingUp className="icon-md" />
                       <span className="font-medium">{getFieldLabel(selectedMetrics[0])}</span>
                       <Badge variant="secondary" className="text-xs">
                         {getFieldTypeLabel(selectedMetrics[0])}
@@ -579,7 +579,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                 {selectedMetrics[0] ? (
                   <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border">
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="icon-md text-module-performance" />
+                      <TrendingUp className="icon-md" />
                       <span className="font-medium">{getFieldLabel(selectedMetrics[0])}</span>
                     </div>
                     <Button
@@ -672,11 +672,11 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   return (
                     <div className="p-3 bg-primary/5 rounded-lg border border-primary/20 mt-4">
                       <div className="flex items-start gap-2">
-                        <ListOrdered className="icon-md text-primary mt-0.5" />
+                        <ListOrdered className="icon-md mt-0.5" />
                         <div className="flex-1">
                           <p className="text-sm font-medium text-foreground">Encoded Legend Mode (Auto)</p>
                           <p className="text-xs text-muted-foreground mt-1">
-                            Since "{yAxisField?.label}" is a text field, it will be shown as numbers on Y-axis with a legend.
+                            Since"{yAxisField?.label}" is a text field, it will be shown as numbers on Y-axis with a legend.
                           </p>
                         </div>
                       </div>
@@ -724,7 +724,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
               {selectedDimensions[1] ? (
                 <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border">
                   <div className="flex items-center gap-2">
-                    <Layers className="icon-md text-module-reports" />
+                    <Layers className="icon-md" />
                     <span className="font-medium">{getFieldLabel(selectedDimensions[1])}</span>
                     <Badge variant="secondary" className="text-xs">{getFieldTypeLabel(selectedDimensions[1])}</Badge>
                     <Badge variant="outline" className="text-xs">Stack/Color</Badge>
@@ -775,11 +775,11 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   return (
                     <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
                       <div className="flex items-start gap-2">
-                        <ListOrdered className="icon-md text-primary mt-0.5" />
+                        <ListOrdered className="icon-md mt-0.5" />
                         <div className="flex-1">
                           <p className="text-sm font-medium text-foreground">Encoded Legend Mode (Auto)</p>
                           <p className="text-xs text-muted-foreground mt-1">
-                            Since "{secondaryField?.label}" is a text field, it will be shown as numbers on Y-axis with a legend.
+                            Since"{secondaryField?.label}" is a text field, it will be shown as numbers on Y-axis with a legend.
                             <br />
                             <span className="italic">Example: John → 1 (Mumbai), Ria → 2 (Gujarat)</span>
                           </p>
@@ -808,9 +808,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                       <div
                         {...provided.droppableProps}
                         ref={provided.innerRef}
-                        className={`space-y-2 p-2 rounded-lg border-2 border-dashed transition-colors ${
-                          snapshot.isDraggingOver ? 'border-primary bg-primary/5' : 'border-transparent'
-                        }`}
+                        className={`space-y-2 p-2 rounded-lg border-2 border-dashed transition-colors ${ snapshot.isDraggingOver ? 'border-primary bg-primary/5' : 'border-transparent' }`}
                       >
                         {selectedDimensions.map((dimId, index) => (
                           <Draggable key={dimId} draggableId={dimId} index={index}>
@@ -818,9 +816,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                               <div
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
-                                className={`flex items-center justify-between p-3 bg-muted/50 rounded-lg border transition-shadow ${
-                                  snapshot.isDragging ? 'shadow-lg ring-2 ring-primary' : ''
-                                }`}
+                                className={`flex items-center justify-between p-3 bg-muted/50 rounded-lg border transition-shadow ${ snapshot.isDragging ? 'shadow-lg ring-2 ring-primary' : '' }`}
                               >
                                 <div className="flex items-center gap-2">
                                   <div
@@ -829,7 +825,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                                   >
                                     <GripVertical className="icon-md" />
                                   </div>
-                                  <Tag className="icon-md text-module-reports" />
+                                  <Tag className="icon-md" />
                                   <span className="font-medium">{getFieldLabel(dimId)}</span>
                                   <Badge variant="secondary" className="text-xs">{getFieldTypeLabel(dimId)}</Badge>
                                   <Badge variant="outline" className="text-xs">{index === 0 ? 'Primary' : 'Secondary'}</Badge>
@@ -907,9 +903,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                       <div
                         {...provided.droppableProps}
                         ref={provided.innerRef}
-                        className={`space-y-2 p-2 rounded-lg border-2 border-dashed transition-colors ${
-                          snapshot.isDraggingOver ? 'border-primary bg-primary/5' : 'border-transparent'
-                        }`}
+                        className={`space-y-2 p-2 rounded-lg border-2 border-dashed transition-colors ${ snapshot.isDraggingOver ? 'border-primary bg-primary/5' : 'border-transparent' }`}
                       >
                         {selectedDimensions.map((dimId, index) => {
                           const isLast = index === selectedDimensions.length - 1;
@@ -927,9 +921,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                                 <div
                                   ref={provided.innerRef}
                                   {...provided.draggableProps}
-                                  className={`flex items-center justify-between p-3 bg-muted/50 rounded-lg border transition-shadow ${
-                                    snapshot.isDragging ? 'shadow-lg ring-2 ring-primary' : ''
-                                  }`}
+                                  className={`flex items-center justify-between p-3 bg-muted/50 rounded-lg border transition-shadow ${ snapshot.isDragging ? 'shadow-lg ring-2 ring-primary' : '' }`}
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
                                     <div
@@ -938,7 +930,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                                     >
                                       <GripVertical className="icon-md" />
                                     </div>
-                                    <Tag className="icon-md text-module-reports shrink-0" />
+                                    <Tag className="icon-md shrink-0" />
                                     <span className="font-medium truncate">{getFieldLabel(dimId)}</span>
                                     <Badge variant="secondary" className="text-xs shrink-0">{getFieldTypeLabel(dimId)}</Badge>
                                     <Badge variant="outline" className="text-xs shrink-0">{levelLabel}</Badge>
@@ -1022,9 +1014,9 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
         <CardContent className="pt-4">
           <div className="flex items-start gap-3">
             {isConfigComplete() ? (
-              <CheckCircle2 className="icon-lg text-green-600 shrink-0 mt-0.5" />
+              <CheckCircle2 className="icon-lg shrink-0 mt-0.5" />
             ) : (
-              <Info className="icon-lg text-amber-600 shrink-0 mt-0.5" />
+              <Info className="icon-lg shrink-0 mt-0.5" />
             )}
             <div>
               <p className={`text-sm font-medium ${isConfigComplete() ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'}`}>
@@ -1034,20 +1026,20 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                 {mode === 'count' && (
                   selectedDimensions.length >= 1
                     ? selectedDimensions.length >= 2
-                      ? `Your chart will count records by "${getFieldLabel(selectedDimensions[0])}", stacked/colored by "${getFieldLabel(selectedDimensions[1])}".`
-                      : `Your chart will count records grouped by "${getFieldLabel(selectedDimensions[0])}". Add a Stack/Color field to see distribution within each category.`
+                      ? `Your chart will count records by"${getFieldLabel(selectedDimensions[0])}", stacked/colored by"${getFieldLabel(selectedDimensions[1])}".`
+                      : `Your chart will count records grouped by"${getFieldLabel(selectedDimensions[0])}". Add a Stack/Color field to see distribution within each category.`
                     : 'Select an X-axis category field to see record counts per category.'
                 )}
                 {mode === 'calculate' && (
                   selectedMetrics.length > 0
                     ? selectedDimensions.length > 0
-                      ? `Your chart will show the ${metricAggregations[0]?.aggregation || 'sum'} of "${getFieldLabel(selectedMetrics[0])}" grouped by "${getFieldLabel(selectedDimensions[0])}".`
-                      : `Your chart will show the ${metricAggregations[0]?.aggregation || 'sum'} of "${getFieldLabel(selectedMetrics[0])}". Add a group field to break down by category.`
+                      ? `Your chart will show the ${metricAggregations[0]?.aggregation || 'sum'} of"${getFieldLabel(selectedMetrics[0])}" grouped by"${getFieldLabel(selectedDimensions[0])}".`
+                      : `Your chart will show the ${metricAggregations[0]?.aggregation || 'sum'} of"${getFieldLabel(selectedMetrics[0])}". Add a group field to break down by category.`
                     : 'Select a numeric field to calculate.'
                 )}
                 {mode === 'compare' && (
                   selectedMetrics.length === 2 
-                    ? `Your chart will compare "${getFieldLabel(selectedMetrics[0])}" (X-axis) vs "${getFieldLabel(selectedMetrics[1])}" (Y-axis).`
+                    ? `Your chart will compare"${getFieldLabel(selectedMetrics[0])}" (X-axis) vs"${getFieldLabel(selectedMetrics[1])}" (Y-axis).`
                     : 'Select two fields to compare.'
                 )}
                 {mode === 'grouping' && (

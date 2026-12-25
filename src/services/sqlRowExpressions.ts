@@ -175,7 +175,7 @@ export function evaluateWhereCondition(condition: string, row: any): boolean {
   let processedCondition = condition.replace(/FIELD\s*\(\s*(['""''])([^'""'']+)(['""''])\s*\)/gi, (match, openQuote, fieldId) => {
     const value = row[fieldId];
     if (value === null || value === undefined) return 'NULL';
-    if (typeof value === 'string') return `'${value.replace(/'/g, "\\'")}'`;
+    if (typeof value === 'string') return `'${value.replace(/'/g,"\\'")}'`;
     return String(value);
   });
   
@@ -281,7 +281,7 @@ function topLevelCaseBlocks(expr: string): Array<{ start: number; end: number }>
   let start = -1;
   let inQuote = false;
   for (let i = 0; i < expr.length; i++) {
-    if (expr[i] === "'") {
+    if (expr[i] ==="'") {
       inQuote = !inQuote;
       continue;
     }

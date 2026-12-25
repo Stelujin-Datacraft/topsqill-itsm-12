@@ -36,9 +36,7 @@ export function ProjectSwitcher() {
         <DropdownMenuTrigger asChild>
           <Button 
             variant="outline" 
-            className={`justify-between h-auto font-normal transition-all ${
-              isCollapsed ? 'w-8 h-8 p-0' : 'w-full p-3'
-            }`}
+            className={`justify-between h-auto font-normal transition-all ${ isCollapsed ? 'w-8 h-8 p-0' : 'w-full p-3' }`}
           >
             <div className={`flex items-center ${isCollapsed ? '' : 'space-x-2'}`}>
               <Briefcase className="h-4 w-4 flex-shrink-0 text-foreground" />
@@ -80,7 +78,7 @@ export function ProjectSwitcher() {
                   </div>
                 </div>
                 {currentProject?.id === project.id && (
-                  <Check className="h-4 w-4 text-module-performance" />
+                  <Check className="h-4 w-4" />
                 )}
               </DropdownMenuItem>
             ))

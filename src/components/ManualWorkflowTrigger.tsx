@@ -159,7 +159,7 @@ export function ManualWorkflowTrigger({
   };
 
   // While the (shared) workflow list is loading, render nothing instead of
-  // a per-row spinner. Avoids the "multiple loading circles" across the table.
+  // a per-row spinner. Avoids the"multiple loading circles" across the table.
   if (loading) return null;
 
   if (workflows.length === 0) {
@@ -182,13 +182,7 @@ export function ManualWorkflowTrigger({
             handleTriggerWorkflow(workflow);
           }}
           disabled={isExecuting}
-          className={`h-6 w-6 p-0 hover:bg-emerald-500/10 ${
-            result === 'success'
-              ? 'text-green-600'
-              : result === 'failed'
-              ? 'text-red-600'
-              : 'text-emerald-500'
-          }`}
+          className={`h-6 w-6 p-0 hover:bg-emerald-500/10 ${ result === 'success' ? 'text-green-600' : result === 'failed' ? 'text-red-600' : 'text-emerald-500' }`}
           title={`Run workflow: ${workflow.name}`}
         >
           {isExecuting ? (
@@ -237,11 +231,11 @@ export function ManualWorkflowTrigger({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button 
-          variant={compact ? "ghost" : "outline"} 
+          variant={compact ?"ghost" :"outline"} 
           size="sm" 
           disabled={executing !== null}
-          className={compact ? "h-6 w-6 p-0 hover:bg-emerald-500/10 text-emerald-500" : ""}
-          title={compact ? "Run workflow" : undefined}
+          className={compact ?"h-6 w-6 p-0 hover:bg-emerald-500/10 text-emerald-500" :""}
+          title={compact ?"Run workflow" : undefined}
           onClick={(e) => compact && e.stopPropagation()}
         >
           {executing ? (
@@ -276,9 +270,9 @@ export function ManualWorkflowTrigger({
               {isExecuting ? (
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               ) : result === 'success' ? (
-                <CheckCircle className="h-4 w-4 text-green-500" />
+                <CheckCircle className="h-4 w-4" />
               ) : result === 'failed' ? (
-                <XCircle className="h-4 w-4 text-red-500" />
+                <XCircle className="h-4 w-4" />
               ) : (
                 <Play className="h-4 w-4 text-muted-foreground" />
               )}

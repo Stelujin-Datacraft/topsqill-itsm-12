@@ -1,7 +1,7 @@
 /**
  * Helpers for user_sessions rows returned via Nest /database/query.
  * Guards against nested envelopes / missing UUIDs that would produce:
- *   invalid input syntax for type uuid: "undefined"
+ *   invalid input syntax for type uuid:"undefined"
  */
 
 const UUID_RE =

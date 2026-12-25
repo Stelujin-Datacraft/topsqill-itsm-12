@@ -68,11 +68,7 @@ export function FieldLayoutRenderer({
                   <div
                     ref={provided.innerRef}
                     {...provided.droppableProps}
-                    className={`min-w-[8rem] rounded-md border px-3 py-2 text-sm transition-colors ${
-                      snapshot.isDraggingOver
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border bg-background'
-                    }`}
+                    className={`min-w-[8rem] rounded-md border px-3 py-2 text-sm transition-colors ${ snapshot.isDraggingOver ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-background' }`}
                   >
                     <span className="font-medium">{page.name}</span>
                     <span className="ml-2 text-xs text-muted-foreground">

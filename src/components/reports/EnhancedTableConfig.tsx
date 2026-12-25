@@ -458,7 +458,7 @@ export function EnhancedTableConfig({ config, forms, onConfigChange }: EnhancedT
               {joinConfig.joins.length === 0 && (
                 <div className="text-center py-8 text-muted-foreground border-2 border-dashed rounded-lg">
                   <p>No joins configured</p>
-                  <p className="text-sm">Click "Add Join" to combine data from another form</p>
+                  <p className="text-sm">Click"Add Join" to combine data from another form</p>
                 </div>
               )}
             </CardContent>
@@ -491,7 +491,7 @@ export function EnhancedTableConfig({ config, forms, onConfigChange }: EnhancedT
                   <li>Select fields below that can be used for drilling down</li>
                   <li>In the table, click on any cell value in those columns</li>
                   <li>The table will filter to show only rows with that value</li>
-                  <li>Click "Reset Filters" to clear all drilldown filters</li>
+                  <li>Click"Reset Filters" to clear all drilldown filters</li>
                 </ol>
               </div>
 

@@ -24,7 +24,7 @@ function FormDataCellImpl({ value, fieldType, field, submissionId }: FormDataCel
   const { getUserDisplayName, getGroupDisplayName } = useUsersAndGroups();
 
   function countryCodeToEmoji(code: string) {
-    if (!code) return "";
+    if (!code) return"";
     return code
       .toUpperCase()
       .replace(/./g, char =>
@@ -324,7 +324,7 @@ const COUNTRIES = [
   { code: 'ZM', name: 'Zambia' },
   { code: 'ZW', name: 'Zimbabwe' },
 ];
-  if (fieldType === "address" && typeof value === "object" && value !== null) {
+  if (fieldType ==="address" && typeof value ==="object" && value !== null) {
     const { street, city, state, postal, country } = value;
 
     // Find country name from COUNTRIES array
@@ -359,7 +359,7 @@ const COUNTRIES = [
         <HoverCardContent className="w-72 p-3" align="start">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <MapPin className="icon-md text-module-relationship" />
+              <MapPin className="icon-md" />
               <span>Address Details</span>
             </div>
             <div className="space-y-1.5 text-sm">
@@ -536,7 +536,7 @@ if (fieldType === 'currency' && (value || value === 0)) {
     
     return (
       <div className="flex items-center space-x-1">
-        <DollarSign className="icon-xs text-success" />
+        <DollarSign className="icon-xs" />
         <span className="text-sm font-medium">
           {new Intl.NumberFormat('en-US', {
             style: 'currency',
@@ -551,7 +551,7 @@ if (fieldType === 'currency' && (value || value === 0)) {
   if (fieldType === 'currency' && typeof value === 'number') {
     return (
       <div className="flex items-center space-x-1">
-        <DollarSign className="icon-xs text-success" />
+        <DollarSign className="icon-xs" />
         <span className="text-sm font-medium">
           {new Intl.NumberFormat('en-US', {
             style: 'currency',
@@ -1028,24 +1028,24 @@ if (['file', 'image'].includes(fieldType) && !value) {
   }
 
   
-if (fieldType === "user-picker") {
-  const displayItems: { type: "user"; id: string; display: string }[] = [];
+if (fieldType ==="user-picker") {
+  const displayItems: { type:"user"; id: string; display: string }[] = [];
 
   if (Array.isArray(value)) {
     if (value.length > 0) {
       value.forEach(user => {
-        const userId = typeof user === "string" ? user : user.id;
+        const userId = typeof user ==="string" ? user : user.id;
         displayItems.push({
-          type: "user",
+          type:"user",
           id: userId,
           display: getUserDisplayName(userId),
         });
       });
     }
   } else if (value) {
-    const userId = typeof value === "string" ? value : value.id;
+    const userId = typeof value ==="string" ? value : value.id;
     displayItems.push({
-      type: "user",
+      type:"user",
       id: userId,
       display: getUserDisplayName(userId),
     });

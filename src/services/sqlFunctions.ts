@@ -213,7 +213,7 @@ export function evaluateFunction(funcName: string, args: any[], fieldMetadata?: 
 
 /**
  * Parse and evaluate a SQL expression with functions and mathematical operations
- * Example: "UPPER(CONCAT(field1, ' ', field2))" or "price * quantity + 10"
+ * Example:"UPPER(CONCAT(field1, ' ', field2))" or"price * quantity + 10"
  * @param expr - The SQL expression to evaluate
  * @param row - The data row containing field values
  * @param fieldMetadata - Optional field metadata for accessing field properties like weightage
@@ -271,7 +271,7 @@ function containsMathOperators(expr: string): boolean {
   let inQuotes = false;
   for (let i = 0; i < expr.length; i++) {
     const char = expr[i];
-    if (char === "'" || char === '"') {
+    if (char ==="'" || char === '"') {
       inQuotes = !inQuotes;
     }
     if (!inQuotes && /[+\-*/%^]/.test(char)) {
@@ -305,7 +305,7 @@ function tokenizeMathExpression(expr: string): string[] {
     const char = expr[i];
     
     // Handle quotes
-    if ((char === "'" || char === '"') && (i === 0 || expr[i - 1] !== '\\')) {
+    if ((char ==="'" || char === '"') && (i === 0 || expr[i - 1] !== '\\')) {
       if (!inQuotes) {
         inQuotes = true;
         quoteChar = char;
@@ -533,7 +533,7 @@ function splitArguments(argsStr: string): string[] {
   for (let i = 0; i < argsStr.length; i++) {
     const char = argsStr[i];
     
-    if ((char === "'" || char === '"') && (i === 0 || argsStr[i - 1] !== '\\')) {
+    if ((char ==="'" || char === '"') && (i === 0 || argsStr[i - 1] !== '\\')) {
       if (!inQuotes) {
         inQuotes = true;
         quoteChar = char;

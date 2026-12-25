@@ -33,27 +33,27 @@ export function useFieldOperations(
     if (!currentForm) {
       if (!formName.trim()) {
         toast({
-          title: "Form name required",
-          description: "Please enter a form name before adding fields.",
-          variant: "destructive",
+          title:"Form name required",
+          description:"Please enter a form name before adding fields.",
+          variant:"destructive",
         });
         return;
       }
 
       if (!userProfile?.organization_id) {
         toast({
-          title: "Organization required",
-          description: "You must be part of an organization to create forms.",
-          variant: "destructive",
+          title:"Organization required",
+          description:"You must be part of an organization to create forms.",
+          variant:"destructive",
         });
         return;
       }
 
       if (!currentProject) {
         toast({
-          title: "Project required",
-          description: "Please select a project before creating forms.",
-          variant: "destructive",
+          title:"Project required",
+          description:"Please select a project before creating forms.",
+          variant:"destructive",
         });
         return;
       }
@@ -140,7 +140,7 @@ export function useFieldOperations(
       }
         
       toast({
-        title: "Field added",
+        title:"Field added",
         description: `${fieldConfig?.label || 'Field'} has been added successfully to the current page.`,
       });
     }
@@ -190,15 +190,15 @@ export function useFieldOperations(
       }
       
       toast({
-        title: "Field deleted",
-        description: "Field has been deleted successfully.",
+        title:"Field deleted",
+        description:"Field has been deleted successfully.",
       });
     } catch (error) {
       console.error('Error deleting field:', error);
       toast({
-        title: "Error deleting field",
-        description: "Failed to delete field. Please try again.",
-        variant: "destructive",
+        title:"Error deleting field",
+        description:"Failed to delete field. Please try again.",
+        variant:"destructive",
       });
     }
   };

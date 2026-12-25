@@ -60,7 +60,7 @@ interface UserInfo {
   role: string;
 }
 
-// "Online" if active within the last 5 minutes
+//"Online" if active within the last 5 minutes
 const ONLINE_THRESHOLD_MIN = 5;
 
 const ManageSessions: React.FC = () => {
@@ -73,7 +73,7 @@ const ManageSessions: React.FC = () => {
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'online' | 'idle'>('all');
-  // Tick every 30s so "time ago" stays fresh
+  // Tick every 30s so"time ago" stays fresh
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -449,11 +449,7 @@ const ManageSessions: React.FC = () => {
                   return (
                     <div
                       key={sess.id}
-                      className={`grid grid-cols-12 gap-4 p-4 rounded-lg border transition-colors items-start ${
-                        current
-                          ? 'border-primary bg-primary/5'
-                          : 'border-border hover:bg-muted/50'
-                      }`}
+                      className={`grid grid-cols-12 gap-4 p-4 rounded-lg border transition-colors items-start ${ current ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50' }`}
                     >
                       {/* Device Icon + Online indicator */}
                       <div className="col-span-1 flex justify-center">
@@ -462,9 +458,7 @@ const ManageSessions: React.FC = () => {
                             {getDeviceIcon(sess.user_agent)}
                           </div>
                           <span
-                            className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background ${
-                              online ? 'bg-emerald-500' : 'bg-muted-foreground/40'
-                            }`}
+                            className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background ${ online ? 'bg-emerald-500' : 'bg-muted-foreground/40' }`}
                             title={online ? 'Online' : 'Idle'}
                           />
                         </div>
@@ -476,11 +470,7 @@ const ManageSessions: React.FC = () => {
                           <span className="font-medium">{getDeviceName(sess.user_agent)}</span>
                           <Badge
                             variant="outline"
-                            className={`text-xs ${
-                              online
-                                ? 'bg-success/10 text-success dark:bg-emerald-900/30 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                                : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-                            }`}
+                            className={`text-xs ${ online ? 'bg-success/10 text-success dark:bg-emerald-900/30 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border-amber-200 dark:border-amber-800' }`}
                           >
                             {online ? 'Online' : 'Idle'}
                           </Badge>
@@ -517,11 +507,7 @@ const ManageSessions: React.FC = () => {
                               {userInfo?.role && (
                                 <Badge
                                   variant="outline"
-                                  className={`text-xs capitalize ${
-                                    userInfo.role === 'admin'
-                                      ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800'
-                                      : 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-800'
-                                  }`}
+                                  className={`text-xs capitalize ${ userInfo.role === 'admin' ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800' : 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-800' }`}
                                 >
                                   {userInfo.role}
                                 </Badge>
@@ -603,7 +589,7 @@ const ManageSessions: React.FC = () => {
                               <AlertDialogDescription>
                                 {current
                                   ? 'You will be logged out immediately and redirected to the login page.'
-                                  : "This will sign out this session. The user will need to sign in again from that device."}
+                                  :"This will sign out this session. The user will need to sign in again from that device."}
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>

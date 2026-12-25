@@ -195,7 +195,7 @@
                      <Button
                        variant="ghost"
                        size="sm"
-                       className="text-destructive"
+                       className=""
                        onClick={() => {
                          setHolidayToDelete(holiday.id);
                          setDeleteDialogOpen(true);
@@ -232,7 +232,7 @@
                      <Button
                        variant="ghost"
                        size="sm"
-                       className="text-destructive"
+                       className=""
                        onClick={() => {
                          setHolidayToDelete(holiday.id);
                          setDeleteDialogOpen(true);

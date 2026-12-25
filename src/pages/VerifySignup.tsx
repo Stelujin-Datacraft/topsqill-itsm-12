@@ -193,7 +193,7 @@ export default function VerifySignup() {
 
           {state === 'success' && (
             <div className="flex flex-col items-center gap-3 py-2">
-              <CheckCircle2 className="h-10 w-10 text-green-600" />
+              <CheckCircle2 className="h-10 w-10" />
               <p className="text-sm text-muted-foreground">{message}</p>
               {email && <p className="text-sm font-medium">{email}</p>}
               <Button
@@ -215,7 +215,7 @@ export default function VerifySignup() {
 
           {state === 'error' && (
             <div className="flex flex-col items-center gap-3 py-2">
-              <XCircle className="h-10 w-10 text-destructive" />
+              <XCircle className="h-10 w-10" />
               <p className="text-sm text-muted-foreground">{message}</p>
               <Button
                 type="button"

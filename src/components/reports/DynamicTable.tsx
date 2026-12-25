@@ -476,7 +476,7 @@ export function DynamicTable({
               return actualValue <= filterValue;
             }
             case 'between': {
-              // Expect value format: "start,end" or "start|end"
+              // Expect value format:"start,end" or"start|end"
               const parts = filterValue.split(/[,|]/);
               if (parts.length === 2) {
                 const start = parts[0].trim();
@@ -1133,22 +1133,22 @@ export function DynamicTable({
   }
   const containerClasses = isExpanded
     ? (compactChrome || fillHeight
-      ? "fixed inset-0 z-50 bg-background p-4 flex flex-col min-h-0"
-      : "fixed inset-0 z-50 bg-background p-4 space-y-6")
+      ?"fixed inset-0 z-50 bg-background p-4 flex flex-col min-h-0"
+      :"fixed inset-0 z-50 bg-background p-4 space-y-6")
     : fillHeight
-      ? "h-full min-h-0 flex flex-col"
-      : "space-y-6";
+      ?"h-full min-h-0 flex flex-col"
+      :"space-y-6";
   return <div className={containerClasses} data-dynamic-table="main">
       {/* Analytics Section */}
       {/* {!isExpanded && <SubmissionAnalytics data={data} />} */}
       
       <Card
-        className={compactChrome || fillHeight ? "h-full min-h-0 w-full flex flex-col overflow-hidden" : "h-full flex flex-col overflow-hidden"}
+        className={compactChrome || fillHeight ?"h-full min-h-0 w-full flex flex-col overflow-hidden" :"h-full flex flex-col overflow-hidden"}
         style={fillHeight || compactChrome ? undefined : {
           width: isExpanded ? '100vw' : 'calc(100vw - 280px)',
         }}
       >
-        <CardHeader className={compactChrome ? "p-1 sm:p-1 pb-0 sm:pb-0 space-y-0 shrink-0" : hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
+        <CardHeader className={compactChrome ?"p-1 sm:p-1 pb-0 sm:pb-0 space-y-0 shrink-0" : hideHeaderActions ?"pb-2 pt-2 space-y-2" :"pb-2 space-y-3"}>
           {/* Row 1: Title + Primary Actions — skipped in compact chrome (merged into toolbar) */}
           {!compactChrome && (hideHeaderActions ? (
             <div className="flex items-center gap-2">
@@ -1188,11 +1188,11 @@ export function DynamicTable({
 
           {/* Professional Toolbar — grouped & labeled */}
           <div className={compactChrome
-            ? "flex items-center gap-2 min-w-0"
-            : "flex items-center justify-between gap-3 border-t border-b py-2 flex-wrap"}>
-            <div className={compactChrome ? "flex items-center gap-2 flex-nowrap flex-1 min-w-0 overflow-x-auto scrollbar-grey" : "contents"}>
+            ?"flex items-center gap-2 min-w-0"
+            :"flex items-center justify-between gap-3 border-t border-b py-2 flex-wrap"}>
+            <div className={compactChrome ?"flex items-center gap-2 flex-nowrap flex-1 min-w-0 overflow-x-auto scrollbar-grey" :"contents"}>
             {toolbarStart}
-            <div className={compactChrome ? "flex items-center gap-2 shrink-0" : "flex items-center gap-2 flex-wrap min-w-0"}>
+            <div className={compactChrome ?"flex items-center gap-2 shrink-0" :"flex items-center gap-2 flex-wrap min-w-0"}>
               {/* Group: Columns */}
               <div className="flex items-center gap-1 shrink-0">
                 {!compactChrome && <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mr-1">Columns</span>}
@@ -1205,7 +1205,7 @@ export function DynamicTable({
                     title="Reorder Columns"
                     className="h-7 px-2"
                   >
-                    <Move className="h-3.5 w-3.5 mr-1 text-module-reports" />
+                    <Move className="h-3.5 w-3.5 mr-1" />
                     Reorder
                   </Button>
                   <div className="w-px h-4 bg-border" />
@@ -1220,7 +1220,7 @@ export function DynamicTable({
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="sm" className="h-7 px-2">
-                        <Database className="h-3.5 w-3.5 mr-1 text-module-query" />
+                        <Database className="h-3.5 w-3.5 mr-1" />
                         Manage
                         <ChevronDown className="icon-xs ml-1" />
                       </Button>
@@ -1230,22 +1230,22 @@ export function DynamicTable({
                       <DropdownMenuSeparator />
                       <ExportDropdown data={exportData} formId={config.formId} formName={currentForm?.name} asSubMenu />
                       <DropdownMenuItem onClick={() => setShowImportDialog(true)}>
-                        <Upload className="icon-md text-module-forms" />
+                        <Upload className="icon-md" />
                         Import Data
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowUpdateDialog(true)}>
-                        <RefreshCw className="icon-md text-module-forms" />
+                        <RefreshCw className="icon-md" />
                         Update Records
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowPolicyDialog(true)}>
-                        <ScrollText className="icon-md text-module-forms" />
+                        <ScrollText className="icon-md" />
                         Create Docs
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowLinkageMap(true)}>
-                        <GitBranch className="icon-md text-module-forms" />
+                        <GitBranch className="icon-md" />
                         Relationship Map
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -1337,7 +1337,7 @@ export function DynamicTable({
               />
             )}
             </div>
-            <div className={compactChrome ? "flex items-center gap-2 shrink-0" : "flex items-center gap-2 flex-wrap ml-auto shrink-0"}>
+            <div className={compactChrome ?"flex items-center gap-2 shrink-0" :"flex items-center gap-2 flex-wrap ml-auto shrink-0"}>
               {!compactChrome && config.enableSearch && currentForm && (
                 <AIQueryInput
                   formFields={currentForm.fields}
@@ -1352,10 +1352,10 @@ export function DynamicTable({
                 />
               )}
               {config.enableSearch && (
-                <div className={compactChrome ? "relative w-32 min-w-[7.5rem]" : "relative w-64"}>
+                <div className={compactChrome ?"relative w-32 min-w-[7.5rem]" :"relative w-64"}>
                   <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                   <Input
-                    placeholder={compactChrome ? "Search..." : "Search records..."}
+                    placeholder={compactChrome ?"Search..." :"Search records..."}
                     value={searchTerm}
                     onChange={e => setSearchTerm(e.target.value)}
                     className="pl-8 pr-8 h-8 text-xs"
@@ -1429,9 +1429,9 @@ export function DynamicTable({
           )}
         </CardHeader>
       
-        <CardContent className={compactChrome || fillHeight ? "p-0 sm:p-0 flex flex-col flex-1 min-h-0 bg-background" : "p-0 flex flex-col h-full bg-muted/30"}>
+        <CardContent className={compactChrome || fillHeight ?"p-0 sm:p-0 flex flex-col flex-1 min-h-0 bg-background" :"p-0 flex flex-col h-full bg-muted/30"}>
           <div className={`${isExpanded ? 'h-[85vh]' : 'flex-1 min-h-0'} flex flex-col`}>
-            <div className={compactChrome ? "flex flex-col h-full min-h-0 p-0" : "flex flex-col h-full space-y-2 p-2"}>
+            <div className={compactChrome ?"flex flex-col h-full min-h-0 p-0" :"flex flex-col h-full space-y-2 p-2"}>
               {!compactChrome && (
               <div className="flex items-center justify-between px-2">
                 <div className="flex items-center space-x-1">
@@ -1453,8 +1453,8 @@ export function DynamicTable({
 
     <DynamicTableScrollFrame compact={compactChrome}>
     <Table
-      className={compactChrome ? "min-w-max" : "min-w-full"}
-      wrapperClassName={compactChrome ? "!overflow-visible w-max min-w-full" : undefined}
+      className={compactChrome ?"min-w-max" :"min-w-full"}
+      wrapperClassName={compactChrome ?"!overflow-visible w-max min-w-full" : undefined}
     >
 
                 <TableHeader className="sticky top-0 z-[5] bg-gradient-to-r from-primary/25 via-primary/15 to-primary/25 border-b-2 border-primary/50">
@@ -1464,19 +1464,19 @@ export function DynamicTable({
                     </TableHead>
                     <TableHead className="text-xs font-semibold h-9 text-foreground min-w-[140px]">
                       <div className="flex items-center gap-1.5">
-                        <FileText className="h-3.5 w-3.5 text-module-forms" />
+                        <FileText className="h-3.5 w-3.5" />
                         Submission ID
                       </div>
                     </TableHead>
                     <TableHead className="text-xs font-semibold h-9 text-foreground min-w-[100px]">
                       <div className="flex items-center gap-1.5">
-                        <User className="h-3.5 w-3.5 text-module-access" />
+                        <User className="h-3.5 w-3.5" />
                         User
                       </div>
                     </TableHead>
                     <TableHead className="text-xs font-semibold h-9 text-foreground min-w-[120px]">
                       <div className="flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 text-module-workflows" />
+                        <Calendar className="h-3.5 w-3.5" />
                         Submitted
                       </div>
                     </TableHead>
@@ -1489,7 +1489,7 @@ export function DynamicTable({
                           {config.enableFiltering && <Popover>
                               <PopoverTrigger asChild>
                                 <Button variant="ghost" size="icon" className={`${columnFilters[field.id] ? 'text-primary' : 'text-muted-foreground'} h-5 w-5 p-0 hover:bg-primary/10`} aria-label={`Filter ${field.label}`}>
-                                  <Filter className="h-2.5 w-2.5 text-module-forms" />
+                                  <Filter className="h-2.5 w-2.5" />
                                 </Button>
                               </PopoverTrigger>
                               <PopoverContent align="start" className="w-64">
@@ -1569,11 +1569,7 @@ export function DynamicTable({
                     </TableRow> : paginatedData.map((row, idx) => <TableRow
                       key={row.id} 
                       data-submission-ref={row.submission_ref_id}
-                      className={`border-b border-gray-200 transition-all duration-300 cursor-pointer ${compactChrome ? '[&>td]:whitespace-nowrap ' : ''}${
-                        selectedRows.has(row.id) ? 'bg-primary/10' : 
-                        row.submission_ref_id === highlightedSubmissionRef ? 'bg-yellow-100 border-yellow-300' : 
-                        'bg-white hover:bg-gradient-to-r hover:from-primary/5 hover:via-primary/10 hover:to-primary/5'
-                      }`}>
+                      className={`border-b border-gray-200 transition-all duration-300 cursor-pointer ${compactChrome ? '[&>td]:whitespace-nowrap ' : ''}${ selectedRows.has(row.id) ? 'bg-primary/10' : row.submission_ref_id === highlightedSubmissionRef ? 'bg-yellow-100 border-yellow-300' : 'bg-white hover:bg-gradient-to-r hover:from-primary/5 hover:via-primary/10 hover:to-primary/5' }`}>
                         <TableCell className="py-2 bg-white">
                           <Checkbox checked={selectedRows.has(row.id)} onCheckedChange={checked => handleRowSelect(row.id, Boolean(checked))} aria-label={`Select row ${row.id}`} />
                         </TableCell>
@@ -1625,7 +1621,7 @@ export function DynamicTable({
                                     e.stopPropagation();
                                     handleEditSubmission(row);
                                    }} className="icon-xl p-0 hover:bg-amber-500/10" title="Edit submission">
-                                     <Edit3 className="icon-xs text-amber-500" />
+                                     <Edit3 className="icon-xs" />
                                   </Button>
                                )}
                               <Button variant="ghost" size="sm" onClick={e => {
@@ -1633,7 +1629,7 @@ export function DynamicTable({
                                  setRecordHistorySubmission({ id: row.id, refId: row.submission_ref_id || row.id.slice(0, 8) });
                                  setShowRecordHistory(true);
                                 }} className="icon-xl p-0 hover:bg-violet-500/10" title="View record history">
-                                  <History className="icon-xs text-violet-500" />
+                                  <History className="icon-xs" />
                               </Button>
                              <ManualWorkflowTrigger
                                formId={config.formId}

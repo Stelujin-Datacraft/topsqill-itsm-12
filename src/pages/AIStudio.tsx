@@ -54,7 +54,7 @@ function extractCreatedForm(message: {
   return { formId, formName: message.action.result?.result?.formName };
 }
 
-/** "View Form" / See Form should open the forms list, not a single form backend/builder page. */
+/**"View Form" / See Form should open the forms list, not a single form backend/builder page. */
 function isViewFormsLink(href: string): boolean {
   if (href === '/forms' || href.startsWith('/forms?')) return true;
   if (href.startsWith('/form-builder/')) return true;
@@ -327,7 +327,7 @@ export default function AIStudio() {
                 locked && 'border-border/60 bg-muted/30 text-muted-foreground',
               )}
             >
-              <Icon className={cn('h-3.5 w-3.5', locked ? 'text-muted-foreground' : meta.color)} />
+              <Icon className={cn('h-3.5 w-3.5', locked && 'text-muted-foreground')} />
               {asset.label}
               {locked && <Lock className="h-3 w-3 opacity-70" aria-hidden />}
             </button>
@@ -479,7 +479,7 @@ export default function AIStudio() {
                       !locked && createType === s.type ? 'border-primary bg-primary/5' : !locked && 'border-border/70 bg-card/60',
                     )}
                   >
-                    <Icon className={cn('h-4 w-4 mt-0.5 shrink-0', locked ? 'text-muted-foreground' : meta.color)} />
+                    <Icon className={cn('h-4 w-4 mt-0.5 shrink-0', locked && 'text-muted-foreground')} />
                     <span className="min-w-0 flex-1">
                       <span className="mb-0.5 flex items-center gap-1.5 text-xs font-medium text-foreground">
                         {label}
@@ -513,8 +513,8 @@ export default function AIStudio() {
                       {message.action && (
                         <div className="inline-flex items-center gap-2 rounded-full border border-border/70 px-2.5 py-1 text-xs text-muted-foreground">
                           {message.action.status === 'executing' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                          {message.action.status === 'success' && <CheckCircle2 className="h-3.5 w-3.5 text-primary" />}
-                          {message.action.status === 'error' && <AlertTriangle className="h-3.5 w-3.5 text-destructive" />}
+                          {message.action.status === 'success' && <CheckCircle2 className="h-3.5 w-3.5" />}
+                          {message.action.status === 'error' && <AlertTriangle className="h-3.5 w-3.5" />}
                           <span className="font-medium capitalize">{message.action.type.replace(/_/g, ' ')}</span>
                         </div>
                       )}

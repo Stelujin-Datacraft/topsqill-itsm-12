@@ -323,9 +323,7 @@ export function CrossReferenceDataSection({
           {/* Step 1: Select Cross-Reference Field */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
-                isStep1Complete ? 'bg-green-500 text-white' : 'bg-primary text-primary-foreground'
-              }`}>
+              <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${ isStep1Complete ? 'bg-green-500 text-white' : 'bg-primary text-primary-foreground' }`}>
                 {isStep1Complete ? <CheckCircle2 className="icon-md" /> : '1'}
               </div>
               <Label className="text-sm font-medium">Which link field connects the forms?</Label>
@@ -345,7 +343,7 @@ export function CrossReferenceDataSection({
                   return (
                     <SelectItem key={field.id} value={field.id}>
                       <div className="flex items-center gap-2">
-                        <Link2 className={`h-3 w-3 ${hasTargetForm ? 'text-green-600' : 'text-muted-foreground'}`} />
+                        <Link2 className={`h-3 w-3 ${hasTargetForm ? '' :'text-muted-foreground'}`} />
                         <span>{field.label}</span>
                         {!hasTargetForm && (
                           <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">Not linked</Badge>
@@ -360,7 +358,7 @@ export function CrossReferenceDataSection({
             {/* Warning if not configured */}
             {crossRefConfig.crossRefFieldId && !crossRefConfig.targetFormId && !targetFormIdFromField && (
               <Alert className="bg-amber-50/50 dark:bg-amber-950/20 border-amber-200/50">
-                <Info className="icon-md text-amber-600" />
+                <Info className="icon-md" />
                 <AlertDescription className="text-xs">
                   This field doesn't have a linked form configured. Set up the link in Form Builder first.
                 </AlertDescription>
@@ -372,9 +370,7 @@ export function CrossReferenceDataSection({
           {isStep1Complete && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
-                  isStep2Complete ? 'bg-green-500 text-white' : 'bg-primary text-primary-foreground'
-                }`}>
+                <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${ isStep2Complete ? 'bg-green-500 text-white' : 'bg-primary text-primary-foreground' }`}>
                   {isStep2Complete ? <CheckCircle2 className="icon-md" /> : '2'}
                 </div>
                 <Label className="text-sm font-medium">What do you want to measure?</Label>
@@ -384,11 +380,7 @@ export function CrossReferenceDataSection({
                 {/* Count Mode Card */}
                 <div 
                   onClick={() => handleModeChange('count')}
-                  className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                    crossRefConfig.mode === 'count' 
-                      ? 'border-primary bg-primary/5 shadow-sm' 
-                      : 'border-border hover:border-primary/50 bg-background'
-                  }`}
+                  className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${ crossRefConfig.mode === 'count' ? 'border-primary bg-primary/5 shadow-sm' : 'border-border hover:border-primary/50 bg-background' }`}
                 >
                   <div className="flex items-start gap-3">
                     <div className={`p-2 rounded-lg ${crossRefConfig.mode === 'count' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
@@ -412,11 +404,7 @@ export function CrossReferenceDataSection({
                 {/* Aggregate Mode Card */}
                 <div 
                   onClick={() => handleModeChange('aggregate')}
-                  className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                    crossRefConfig.mode === 'aggregate' 
-                      ? 'border-primary bg-primary/5 shadow-sm' 
-                      : 'border-border hover:border-primary/50 bg-background'
-                  }`}
+                  className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${ crossRefConfig.mode === 'aggregate' ? 'border-primary bg-primary/5 shadow-sm' : 'border-border hover:border-primary/50 bg-background' }`}
                 >
                   <div className="flex items-start gap-3">
                     <div className={`p-2 rounded-lg ${crossRefConfig.mode === 'aggregate' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
@@ -440,11 +428,7 @@ export function CrossReferenceDataSection({
                 {/* Compare Mode Card */}
                 <div 
                   onClick={() => handleModeChange('compare')}
-                  className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                    crossRefConfig.mode === 'compare' 
-                      ? 'border-primary bg-primary/5 shadow-sm' 
-                      : 'border-border hover:border-primary/50 bg-background'
-                  }`}
+                  className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${ crossRefConfig.mode === 'compare' ? 'border-primary bg-primary/5 shadow-sm' : 'border-border hover:border-primary/50 bg-background' }`}
                 >
                   <div className="flex items-start gap-3">
                     <div className={`p-2 rounded-lg ${crossRefConfig.mode === 'compare' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
@@ -472,9 +456,7 @@ export function CrossReferenceDataSection({
           {isStep1Complete && crossRefConfig.mode === 'aggregate' && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
-                  isStep3Complete ? 'bg-green-500 text-white' : 'bg-primary text-primary-foreground'
-                }`}>
+                <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${ isStep3Complete ? 'bg-green-500 text-white' : 'bg-primary text-primary-foreground' }`}>
                   {isStep3Complete ? <CheckCircle2 className="icon-md" /> : '3'}
                 </div>
                 <Label className="text-sm font-medium">Which value to calculate?</Label>
@@ -487,7 +469,7 @@ export function CrossReferenceDataSection({
                   <Info className="icon-md" />
                   <AlertDescription className="text-xs">
                     <span className="font-medium">{targetFormName}</span> has no numeric fields. 
-                    Use "Count Linked Records" instead, or add numeric fields to that form.
+                    Use"Count Linked Records" instead, or add numeric fields to that form.
                   </AlertDescription>
                 </Alert>
               ) : (
@@ -544,7 +526,7 @@ export function CrossReferenceDataSection({
                   
                   {selectedMetricField && (
                     <p className="text-xs text-muted-foreground">
-                      Will calculate the <span className="font-medium">{crossRefConfig.targetAggregation || 'sum'}</span> of "
+                      Will calculate the <span className="font-medium">{crossRefConfig.targetAggregation || 'sum'}</span> of"
                       <span className="font-medium">{selectedMetricField.label}</span>" from all linked {targetFormName} records.
                     </p>
                   )}
@@ -557,9 +539,7 @@ export function CrossReferenceDataSection({
           {isStep1Complete && crossRefConfig.mode === 'compare' && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
-                  isStep3Complete ? 'bg-green-500 text-white' : 'bg-primary text-primary-foreground'
-                }`}>
+                <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${ isStep3Complete ? 'bg-green-500 text-white' : 'bg-primary text-primary-foreground' }`}>
                   {isStep3Complete ? <CheckCircle2 className="icon-md" /> : '3'}
                 </div>
                 <Label className="text-sm font-medium">Select X-axis and Y-axis fields</Label>
@@ -632,8 +612,8 @@ export function CrossReferenceDataSection({
                   
                   {selectedCompareXField && selectedCompareYField && (
                     <p className="text-xs text-muted-foreground">
-                      X-Axis: "<span className="font-medium">{selectedCompareXField.label}</span>" | 
-                      Y-Axis: "<span className="font-medium">{selectedCompareYField.label}</span>" 
+                      X-Axis:"<span className="font-medium">{selectedCompareXField.label}</span>" | 
+                      Y-Axis:"<span className="font-medium">{selectedCompareYField.label}</span>" 
                       {!METRIC_FIELD_TYPES.includes(getFieldType(selectedCompareYField)) && (
                         <span className="text-info dark:text-blue-400 ml-1">(with legend for text values)</span>
                       )}
@@ -925,7 +905,7 @@ export function CrossReferenceDataSection({
           {isStep1Complete && isStep3Complete && (
             <div className="p-4 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-950/30 dark:to-blue-950/30 rounded-lg border border-green-200/50 dark:border-green-800/50">
               <div className="flex items-center gap-2 mb-3">
-                <CheckCircle2 className="icon-lg text-green-600" />
+                <CheckCircle2 className="icon-lg" />
                 <span className="font-medium text-sm">Your Chart Configuration</span>
               </div>
               
@@ -935,7 +915,7 @@ export function CrossReferenceDataSection({
                   <div className="flex-1">
                     One record from <span className="font-medium text-info dark:text-blue-400">{currentFormName}</span>
                     {selectedSourceLabelField && (
-                      <span className="text-muted-foreground"> (labeled by "{selectedSourceLabelField.label}")</span>
+                      <span className="text-muted-foreground"> (labeled by"{selectedSourceLabelField.label}")</span>
                     )}
                   </div>
                 </div>
@@ -947,13 +927,13 @@ export function CrossReferenceDataSection({
                       <>Number of linked <span className="font-medium text-green-600 dark:text-green-400">{targetFormName}</span> records</>
                     ) : crossRefConfig.mode === 'compare' ? (
                       <>
-                        X-Axis: "<span className="font-medium">{selectedCompareXField?.label || 'X field'}</span>" | 
-                        Y-Axis: "<span className="font-medium">{selectedCompareYField?.label || 'Y field'}</span>" 
+                        X-Axis:"<span className="font-medium">{selectedCompareXField?.label || 'X field'}</span>" | 
+                        Y-Axis:"<span className="font-medium">{selectedCompareYField?.label || 'Y field'}</span>" 
                         from linked <span className="font-medium text-green-600 dark:text-green-400">{targetFormName}</span> records
                       </>
                     ) : (
                       <>
-                        {crossRefConfig.targetAggregation?.toUpperCase() || 'SUM'} of "
+                        {crossRefConfig.targetAggregation?.toUpperCase() || 'SUM'} of"
                         <span className="font-medium">{selectedMetricField?.label || 'field'}</span>" 
                         from linked <span className="font-medium text-green-600 dark:text-green-400">{targetFormName}</span> records
                       </>

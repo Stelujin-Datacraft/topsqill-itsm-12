@@ -567,9 +567,7 @@ export function ComponentConfigDialog({
         return (
           <div
             key={chartType.value}
-            className={`p-3 border rounded-lg cursor-pointer transition-all hover:bg-muted/50 ${
-              config.chartType === chartType.value ? 'border-primary bg-primary/5' : 'border-border'
-            }`}
+            className={`p-3 border rounded-lg cursor-pointer transition-all hover:bg-muted/50 ${ config.chartType === chartType.value ? 'border-primary bg-primary/5' : 'border-border' }`}
             onClick={() => setConfig({ ...config, chartType: chartType.value })}
           >
             <div className="flex items-center space-x-2">
@@ -978,9 +976,7 @@ export function ComponentConfigDialog({
                   ].map((theme) => (
                     <div
                       key={theme.value}
-                      className={`p-3 border rounded-lg cursor-pointer transition-all hover:bg-muted/50 ${
-                        config.colorTheme === theme.value ? 'border-primary bg-primary/5' : 'border-border'
-                      }`}
+                      className={`p-3 border rounded-lg cursor-pointer transition-all hover:bg-muted/50 ${ config.colorTheme === theme.value ? 'border-primary bg-primary/5' : 'border-border' }`}
                       onClick={() => setConfig({ ...config, colorTheme: theme.value })}
                     >
                       <div className="space-y-2">
@@ -1557,9 +1553,7 @@ export function ComponentConfigDialog({
             return (
               <div
                 key={chartType.value}
-                className={`p-3 border rounded-lg cursor-pointer transition-all hover:bg-muted/50 ${
-                  config.chartType === chartType.value ? 'border-primary bg-primary/5' : 'border-border'
-                }`}
+                className={`p-3 border rounded-lg cursor-pointer transition-all hover:bg-muted/50 ${ config.chartType === chartType.value ? 'border-primary bg-primary/5' : 'border-border' }`}
                 onClick={() => setConfig({ ...config, chartType: chartType.value })}
               >
                 <div className="flex items-center space-x-2">

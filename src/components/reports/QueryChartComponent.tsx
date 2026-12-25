@@ -364,7 +364,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                       interval={0}
                       tick={{ fontSize: 12 }}
                       angle={chartData.length > 6 ? -45 : 0}
-                      textAnchor={chartData.length > 6 ? "end" : "middle"}
+                      textAnchor={chartData.length > 6 ?"end" :"middle"}
                       height={queryCategoryHeight}
                     />
                     <YAxis 
@@ -401,7 +401,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                       interval={0}
                       tick={{ fontSize: 12 }}
                       angle={chartData.length > 6 ? -45 : 0}
-                      textAnchor={chartData.length > 6 ? "end" : "middle"}
+                      textAnchor={chartData.length > 6 ?"end" :"middle"}
                       height={queryCategoryHeight}
                     />
                     <YAxis 
@@ -434,7 +434,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                       interval={0}
                       tick={{ fontSize: 12 }}
                       angle={chartData.length > 6 ? -45 : 0}
-                      textAnchor={chartData.length > 6 ? "end" : "middle"}
+                      textAnchor={chartData.length > 6 ?"end" :"middle"}
                       height={queryCategoryHeight}
                     />
                     <YAxis 
@@ -482,7 +482,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
       case 'scatter':
         return (
           <div className="flex h-full">
-            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ? "calc(100% - 140px)" : "100%"} height="100%">
+            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ?"calc(100% - 140px)" :"100%"} height="100%">
               <ScatterChart margin={queryMargin}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis 
@@ -493,7 +493,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                   ticks={xAxisTextMapping ? xAxisTextMapping.values.map((_, i) => i + 1) : undefined}
                   tickFormatter={xAxisTextMapping ? xAxisTickFormatter : undefined}
                   angle={xAxisTextMapping && xAxisTextMapping.values.length > 4 ? -45 : 0}
-                  textAnchor={xAxisTextMapping && xAxisTextMapping.values.length > 4 ? "end" : "middle"}
+                  textAnchor={xAxisTextMapping && xAxisTextMapping.values.length > 4 ?"end" :"middle"}
                 />
                 <YAxis 
                   type="number" 
@@ -543,7 +543,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
       case 'bubble':
         return (
           <div className="flex h-full">
-            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ? "calc(100% - 140px)" : "100%"} height="100%">
+            <ResponsiveContainer width={(yAxisTextMapping || xAxisTextMapping) ?"calc(100% - 140px)" :"100%"} height="100%">
               <ScatterChart margin={queryMargin}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis 
@@ -554,7 +554,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
                   ticks={xAxisTextMapping ? xAxisTextMapping.values.map((_, i) => i + 1) : undefined}
                   tickFormatter={xAxisTextMapping ? xAxisTickFormatter : undefined}
                   angle={xAxisTextMapping && xAxisTextMapping.values.length > 4 ? -45 : 0}
-                  textAnchor={xAxisTextMapping && xAxisTextMapping.values.length > 4 ? "end" : "middle"}
+                  textAnchor={xAxisTextMapping && xAxisTextMapping.values.length > 4 ?"end" :"middle"}
                 />
                 <YAxis 
                   type="number" 

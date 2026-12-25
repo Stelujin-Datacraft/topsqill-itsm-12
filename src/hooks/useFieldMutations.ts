@@ -58,7 +58,7 @@ export function useFieldMutations() {
           formName: auditInfo.formName,
           fieldId: fieldId,
           fieldLabel: updates.label,
-          description: `Updated field "${updates.label || fieldId}"`,
+          description: `Updated field"${updates.label || fieldId}"`,
         });
       }
     } catch (error) {
@@ -164,9 +164,9 @@ export function useFieldMutations() {
   const addField = async (formId: string, fieldData: Omit<FormField, 'id'> & { id?: string }, userProfile: any, formName?: string) => {
     if (!userProfile?.organization_id) {
       toast({
-        title: "Authentication required",
-        description: "Please log in to add fields.",
-        variant: "destructive",
+        title:"Authentication required",
+        description:"Please log in to add fields.",
+        variant:"destructive",
       });
       return null;
     }
@@ -242,9 +242,9 @@ export function useFieldMutations() {
       if (error) {
         console.error('useFieldMutations: Error adding field:', error);
         toast({
-          title: "Error adding field",
+          title:"Error adding field",
           description: `Failed to add the field: ${error.message}`,
-          variant: "destructive",
+          variant:"destructive",
         });
         return null;
       }
@@ -297,7 +297,7 @@ export function useFieldMutations() {
           formName: formName,
           fieldId: data.id,
           fieldLabel: data.label,
-          description: `Added field "${data.label}"`,
+          description: `Added field"${data.label}"`,
         });
       }
 
@@ -305,9 +305,9 @@ export function useFieldMutations() {
     } catch (error) {
       console.error('useFieldMutations: Unexpected error adding field:', error);
       toast({
-        title: "Unexpected error",
-        description: "An unexpected error occurred while adding the field.",
-        variant: "destructive",
+        title:"Unexpected error",
+        description:"An unexpected error occurred while adding the field.",
+        variant:"destructive",
       });
       return null;
     }
@@ -348,15 +348,15 @@ export function useFieldMutations() {
           formName: auditInfo.formName,
           fieldId: fieldId,
           fieldLabel: auditInfo.fieldLabel,
-          description: `Deleted field "${auditInfo.fieldLabel || fieldId}"`,
+          description: `Deleted field"${auditInfo.fieldLabel || fieldId}"`,
         });
       }
     } catch (error) {
       console.error('useFieldMutations: Error deleting field:', error);
       toast({
-        title: "Error deleting field",
-        description: "Failed to delete the field. Please try again.",
-        variant: "destructive",
+        title:"Error deleting field",
+        description:"Failed to delete the field. Please try again.",
+        variant:"destructive",
       });
     }
   };
@@ -398,7 +398,7 @@ export function useFieldMutations() {
           formName: auditInfo.formName,
           fieldId: removed.id,
           fieldLabel: removed.label,
-          description: `Moved field "${removed.label}" from position ${startIndex + 1} to ${endIndex + 1}`,
+          description: `Moved field"${removed.label}" from position ${startIndex + 1} to ${endIndex + 1}`,
           changes: { 
             fieldId: removed.id, 
             fieldLabel: removed.label,
@@ -412,9 +412,9 @@ export function useFieldMutations() {
     } catch (error) {
       console.error('useFieldMutations: Error reordering fields:', error);
       toast({
-        title: "Error reordering fields",
-        description: "Failed to reorder the fields. Please try again.",
-        variant: "destructive",
+        title:"Error reordering fields",
+        description:"Failed to reorder the fields. Please try again.",
+        variant:"destructive",
       });
       return fields;
     }

@@ -12,6 +12,7 @@ import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
 import { ViewModeToggle, type ViewMode } from '@/components/shared/ViewModeToggle';
 import { formatDistanceToNow } from 'date-fns';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 
 interface DataFeedListProps {
   feeds: DataFeed[];
@@ -90,9 +91,9 @@ export function DataFeedList({
                     <div className="flex items-center gap-2">
                       <CardTitle className="text-base">{feed.name}</CardTitle>
                       {getStatusBadge(feed)}
-                      {!feed.is_active && (
-                        <Badge variant="outline">Disabled</Badge>
-                      )}
+                      <Badge className={activeInactiveBadgeClass(feed.is_active ? 'active' : 'inactive')}>
+                        {feed.is_active ? 'Active' : 'Inactive'}
+                      </Badge>
                     </div>
                     {feed.description && (
                       <CardDescription className="mt-1">
@@ -206,7 +207,7 @@ export function DataFeedList({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Data Feed</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{deleteTarget?.name}"? This action cannot be undone.
+              Are you sure you want to delete"{deleteTarget?.name}"? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

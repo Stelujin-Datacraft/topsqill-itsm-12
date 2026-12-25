@@ -125,14 +125,14 @@ const AuditLogs: React.FC = () => {
   }, [user, page, categoryFilter, searchTerm]);
 
   const getEventIcon = (eventType: string) => {
-    if (eventType.includes('login')) return <LogIn className="icon-md text-module-knowledge" />;
-    if (eventType.includes('logout')) return <LogOut className="icon-md text-module-workflows" />;
-    if (eventType.includes('password')) return <Key className="icon-md text-module-api" />;
-    if (eventType.includes('mfa') || eventType.includes('security')) return <Shield className="icon-md text-module-compliance" />;
-    if (eventType.includes('user')) return <User className="icon-md text-module-access" />;
-    if (eventType.includes('setting')) return <Settings className="icon-md text-module-overview" />;
-    if (eventType.includes('session')) return <AlertTriangle className="icon-md text-module-performance" />;
-    return <FileText className="icon-md text-module-forms" />;
+    if (eventType.includes('login')) return <LogIn className="icon-md" />;
+    if (eventType.includes('logout')) return <LogOut className="icon-md" />;
+    if (eventType.includes('password')) return <Key className="icon-md" />;
+    if (eventType.includes('mfa') || eventType.includes('security')) return <Shield className="icon-md" />;
+    if (eventType.includes('user')) return <User className="icon-md" />;
+    if (eventType.includes('setting')) return <Settings className="icon-md" />;
+    if (eventType.includes('session')) return <AlertTriangle className="icon-md" />;
+    return <FileText className="icon-md" />;
   };
 
   const getCategoryColor = (category: string) => {
@@ -199,7 +199,7 @@ const AuditLogs: React.FC = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-between">
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <ClipboardList className="icon-lg text-module-reports" />
+                  <ClipboardList className="icon-lg" />
                   Activity History
                 </CardTitle>
                 <CardDescription>
@@ -216,7 +216,7 @@ const AuditLogs: React.FC = () => {
                 />
                 <Select value={categoryFilter} onValueChange={(v) => { setCategoryFilter(v); setPage(0); }}>
                   <SelectTrigger className="w-44">
-                    <Filter className="icon-md mr-2 text-module-query" />
+                    <Filter className="icon-md mr-2" />
                     <SelectValue placeholder="Category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -233,11 +233,11 @@ const AuditLogs: React.FC = () => {
           <CardContent>
             {loading ? (
               <div className="flex justify-center py-8">
-                <RefreshCw className="size-8 animate-spin text-module-feeds" />
+                <RefreshCw className="size-8 animate-spin" />
               </div>
             ) : logs.length === 0 ? (
               <div className="text-center py-12">
-                <ClipboardList className="h-12 w-12 mx-auto text-module-reports/60 mb-4" />
+                <ClipboardList className="h-12 w-12 mx-auto /60 mb-4" />
                 <p className="text-muted-foreground">No audit logs found</p>
                 <p className="text-sm text-muted-foreground mt-1">Activity logs will appear here as events occur</p>
               </div>
@@ -286,11 +286,7 @@ const AuditLogs: React.FC = () => {
                             {userInfo?.role && (
                               <Badge 
                                 variant="outline" 
-                                className={`text-xs capitalize ${
-                                  userInfo.role === 'admin' 
-                                    ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800' 
-                                    : 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-800'
-                                }`}
+                                className={`text-xs capitalize ${ userInfo.role === 'admin' ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800' : 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-800' }`}
                               >
                                 {userInfo.role}
                               </Badge>

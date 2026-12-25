@@ -39,8 +39,8 @@ export function MetricsSelector({
   groupByField,
   onGroupByFieldChange,
   maxMetrics = 5,
-  label = "Metrics",
-  description = "Select numeric fields to measure and analyze"
+  label ="Metrics",
+  description ="Select numeric fields to measure and analyze"
 }: MetricsSelectorProps) {
   const metricCompatibleFields = getMetricCompatibleFields(formFields);
   const allFields = formFields; // For groupBy, we can use any field
@@ -121,7 +121,7 @@ export function MetricsSelector({
               
               return (
                 <div key={fieldId} className="flex items-center gap-2 p-2 bg-muted/50 rounded-md">
-                  <TrendingUp className="icon-md text-module-performance" />
+                  <TrendingUp className="icon-md" />
                   <div className="flex-1">
                     <div className="font-medium text-sm">{getFieldLabel(fieldId)}</div>
                     <Badge variant="secondary" className="text-xs">

@@ -125,7 +125,7 @@ export function SubmissionAccessFieldConfig({ config, onUpdate, errors }: Submis
                   <CommandInput placeholder="Search users..." />
                   <CommandList>
                     <CommandEmpty>
-                      {usersLoading ? "Loading users..." : "No users found."}
+                      {usersLoading ?"Loading users..." :"No users found."}
                     </CommandEmpty>
                     <CommandGroup>
                       {users?.map((user) => (
@@ -136,9 +136,8 @@ export function SubmissionAccessFieldConfig({ config, onUpdate, errors }: Submis
                           className="flex items-center gap-3"
                         >
                           <Check
-                            className={cn(
-                              "h-4 w-4",
-                              selectedUserIds.includes(user.id) ? "opacity-100" : "opacity-0"
+                            className={cn("h-4 w-4",
+                              selectedUserIds.includes(user.id) ?"opacity-100" :"opacity-0"
                             )}
                           />
                           <Users className="h-4 w-4" />
@@ -200,7 +199,7 @@ export function SubmissionAccessFieldConfig({ config, onUpdate, errors }: Submis
                   <CommandInput placeholder="Search groups..." />
                   <CommandList>
                     <CommandEmpty>
-                      {groupsLoading ? "Loading groups..." : "No groups found."}
+                      {groupsLoading ?"Loading groups..." :"No groups found."}
                     </CommandEmpty>
                     <CommandGroup>
                       {groups?.map((group) => (
@@ -211,9 +210,8 @@ export function SubmissionAccessFieldConfig({ config, onUpdate, errors }: Submis
                           className="flex items-center gap-3"
                         >
                           <Check
-                            className={cn(
-                              "h-4 w-4",
-                              selectedGroupIds.includes(group.id) ? "opacity-100" : "opacity-0"
+                            className={cn("h-4 w-4",
+                              selectedGroupIds.includes(group.id) ?"opacity-100" :"opacity-0"
                             )}
                           />
                           <UserCheck className="h-4 w-4" />

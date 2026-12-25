@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { Report } from '@/types/reports';
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent } from"@/components/ui/card";
+import { Button } from"@/components/ui/button";
 import { FileText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { LoadingScreen } from '@/components/LoadingScreen';
@@ -39,7 +39,7 @@ export function ReportsList({
   const handleCopyId = (id: string, name: string) => {
     navigator.clipboard.writeText(id);
     toast({
-      title: "Copied",
+      title:"Copied",
       description: `Report ID copied to clipboard`,
     });
   };
@@ -55,7 +55,7 @@ export function ReportsList({
     if (!checkPermissionWithAlert('reports', 'delete', report.id)) {
       return;
     }
-    if (window.confirm(`Are you sure you want to delete "${report.name}"?`)) {
+    if (window.confirm(`Are you sure you want to delete"${report.name}"?`)) {
       try {
         setLoading(true);
 
@@ -68,9 +68,9 @@ export function ReportsList({
         if (componentsError) {
           console.error('Error deleting report components:', componentsError);
           toast({
-            title: "Error",
-            description: "Failed to delete report components",
-            variant: "destructive"
+            title:"Error",
+            description:"Failed to delete report components",
+            variant:"destructive"
           });
           return;
         }
@@ -84,16 +84,16 @@ export function ReportsList({
         if (reportError) {
           console.error('Error deleting report:', reportError);
           toast({
-            title: "Error",
-            description: "Failed to delete report",
-            variant: "destructive"
+            title:"Error",
+            description:"Failed to delete report",
+            variant:"destructive"
           });
           return;
         }
 
         toast({
-          title: "Success",
-          description: "Report deleted successfully"
+          title:"Success",
+          description:"Report deleted successfully"
         });
 
         // Call the parent's onDelete to refresh the list
@@ -101,9 +101,9 @@ export function ReportsList({
       } catch (error) {
         console.error('Error deleting report:', error);
         toast({
-          title: "Error",
-          description: "An unexpected error occurred",
-          variant: "destructive"
+          title:"Error",
+          description:"An unexpected error occurred",
+          variant:"destructive"
         });
       } finally {
         setLoading(false);

@@ -94,13 +94,12 @@ export function LogicalExpressionInput({
         <Label className="text-xs font-medium">Logical Expression</Label>
         <div className="flex items-center gap-1">
           {validation.valid ? (
-            <CheckCircle className="h-3 w-3 text-green-600" />
+            <CheckCircle className="h-3 w-3" />
           ) : (
-            <AlertCircle className="h-3 w-3 text-destructive" />
+            <AlertCircle className="h-3 w-3" />
           )}
-          <span className={cn(
-            "text-xs",
-            validation.valid ? "text-green-600" : "text-destructive"
+          <span className={cn("text-xs",
+            validation.valid ?"text-green-600" :"text-destructive"
           )}>
             {validation.valid ? 'Valid' : 'Invalid'}
           </span>
@@ -113,10 +112,9 @@ export function LogicalExpressionInput({
         onBlur={handleBlur}
         onFocus={() => setIsFocused(true)}
         onKeyDown={handleKeyDown}
-        placeholder={suggestion || "e.g., (1 AND 2) OR 3"}
-        className={cn(
-          "font-mono text-sm",
-          !validation.valid && localValue && "border-destructive focus-visible:ring-destructive"
+        placeholder={suggestion ||"e.g., (1 AND 2) OR 3"}
+        className={cn("font-mono text-sm",
+          !validation.valid && localValue &&"border-destructive focus-visible:ring-destructive"
         )}
       />
 

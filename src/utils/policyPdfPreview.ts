@@ -76,7 +76,7 @@ export async function generatePolicyPreviewBlob(policy: any): Promise<string> {
         width: '720px',
         padding: '24px 32px',
         background: 'white',
-        fontFamily: "'Segoe UI', Arial",
+        fontFamily:"'Segoe UI', Arial",
         fontSize: '12px',
         lineHeight: '1.7',
       });

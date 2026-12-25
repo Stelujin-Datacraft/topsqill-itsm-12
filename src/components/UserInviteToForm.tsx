@@ -27,18 +27,18 @@ export function UserInviteToForm({ formId, onUserAdded }: UserInviteToFormProps)
   const handleInvite = async () => {
     if (!selectedUserId) {
       toast({
-        title: "Error",
-        description: "Please select a user",
-        variant: "destructive",
+        title:"Error",
+        description:"Please select a user",
+        variant:"destructive",
       });
       return;
     }
 
     if (!currentProject) {
       toast({
-        title: "Error",
-        description: "No project selected",
-        variant: "destructive",
+        title:"Error",
+        description:"No project selected",
+        variant:"destructive",
       });
       return;
     }
@@ -81,8 +81,8 @@ export function UserInviteToForm({ formId, onUserAdded }: UserInviteToFormProps)
       }
       
       toast({
-        title: "Success",
-        description: "User added to form successfully with basic permissions",
+        title:"Success",
+        description:"User added to form successfully with basic permissions",
       });
       
       onUserAdded();
@@ -91,9 +91,9 @@ export function UserInviteToForm({ formId, onUserAdded }: UserInviteToFormProps)
     } catch (error) {
       console.error('Error adding user to form:', error);
       toast({
-        title: "Error",
-        description: "Failed to add user to form",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to add user to form",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);

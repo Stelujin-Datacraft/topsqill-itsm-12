@@ -66,9 +66,8 @@ export function DraggableFieldSelector({
                 <div
                   {...provided.droppableProps}
                   ref={provided.innerRef}
-                  className={cn(
-                    "space-y-1 min-h-[40px] p-2 rounded-lg border-2 border-dashed transition-colors",
-                    snapshot.isDraggingOver ? "border-primary bg-primary/5" : "border-muted"
+                  className={cn("space-y-1 min-h-[40px] p-2 rounded-lg border-2 border-dashed transition-colors",
+                    snapshot.isDraggingOver ?"border-primary bg-primary/5" :"border-muted"
                   )}
                 >
                   {selectedFields.map((field, index) => (
@@ -77,9 +76,8 @@ export function DraggableFieldSelector({
                         <div
                           ref={provided.innerRef}
                           {...provided.draggableProps}
-                          className={cn(
-                            "flex items-center gap-2 p-2 bg-background rounded-md border transition-shadow",
-                            snapshot.isDragging && "shadow-lg ring-2 ring-primary"
+                          className={cn("flex items-center gap-2 p-2 bg-background rounded-md border transition-shadow",
+                            snapshot.isDragging &&"shadow-lg ring-2 ring-primary"
                           )}
                         >
                           <div

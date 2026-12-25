@@ -30,8 +30,8 @@ export const ApprovalNode = React.memo(function ApprovalNode({ data }: ApprovalN
   };
 
   const getIcon = () => {
-    if (approvalAction === 'approve') return <CheckCircle className="h-5 w-5 text-green-600" />;
-    if (approvalAction === 'disapprove') return <XCircle className="h-5 w-5 text-red-600" />;
+    if (approvalAction === 'approve') return <CheckCircle className="h-5 w-5" />;
+    if (approvalAction === 'disapprove') return <XCircle className="h-5 w-5" />;
     return <FileCheck className="h-5 w-5 text-gray-600" />;
   };
 

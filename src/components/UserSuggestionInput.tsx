@@ -17,7 +17,7 @@ export function UserSuggestionInput({
   value, 
   onChange, 
   onUserSelect, 
-  placeholder = "Enter email address",
+  placeholder ="Enter email address",
   className 
 }: UserSuggestionInputProps) {
   const [isOpen, setIsOpen] = useState(false);

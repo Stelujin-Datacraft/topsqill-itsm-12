@@ -214,7 +214,7 @@ export function PolicyCustomFieldsRenderer({ fields, values, onChange, readOnly 
               {[1, 2, 3, 4, 5].map(n => (
                 <Star
                   key={n}
-                  className={`h-5 w-5 cursor-pointer ${n <= (val || 0) ? 'text-yellow-500 fill-yellow-500' : 'text-muted-foreground'}`}
+                  className={`h-5 w-5 cursor-pointer ${n <= (val || 0) ?' fill-yellow-500' :'text-muted-foreground'}`}
                   onClick={() => updateValue(field.id, n)}
                 />
               ))}

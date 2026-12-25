@@ -30,7 +30,7 @@ function VariableRow({ variable, depth = 0 }: { variable: FormulaVariable; depth
           <div className="flex items-center gap-1" style={{ paddingLeft: depth * 20 }}>
             {hasSub && (
               expanded
-                ? <ChevronDown className="h-3.5 w-3.5 text-primary shrink-0" />
+                ? <ChevronDown className="h-3.5 w-3.5 shrink-0" />
                 : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
             )}
             <span className="text-sm font-medium text-foreground">{variable.label}</span>
@@ -59,7 +59,7 @@ function VariableRow({ variable, depth = 0 }: { variable: FormulaVariable; depth
           <TableRow className="bg-muted/30">
             <TableCell colSpan={3} className="py-1.5" style={{ paddingLeft: (depth + 1) * 20 + 8 }}>
               <div className="flex items-center gap-2">
-                <Calculator className="icon-xs text-primary" />
+                <Calculator className="icon-xs" />
                 <code className="text-[11px] font-mono text-primary">{sub.formula}</code>
                 {sub.description && (
                   <span className="text-[10px] text-muted-foreground">— {sub.description}</span>
@@ -187,7 +187,7 @@ function ContributingRecordRow({ rec }: { rec: ContributingRecord }) {
         <TableCell className="py-1.5 w-6 px-2">
           {canExpand && (
             expanded
-              ? <ChevronDown className="h-3.5 w-3.5 text-primary" />
+              ? <ChevronDown className="h-3.5 w-3.5" />
               : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
           )}
         </TableCell>
@@ -221,9 +221,8 @@ function ContributingRecordRow({ rec }: { rec: ContributingRecord }) {
                 {displayFields.map((field, fi) => (
                   <div key={fi} className="flex items-baseline justify-between gap-2 text-xs border-b border-border/30 pb-1">
                     <span className="text-muted-foreground truncate">{field.label}</span>
-                    <span className={cn(
-                      "font-mono shrink-0 font-medium",
-                      field.isNumeric ? "text-primary" : "text-foreground"
+                    <span className={cn("font-mono shrink-0 font-medium",
+                      field.isNumeric ?"text-primary" :"text-foreground"
                     )}>
                       {field.value}
                     </span>
@@ -261,7 +260,7 @@ export function FormulaBreakdownTable({ title, breakdown, onClose }: FormulaBrea
     <Card className="border-primary/30 shadow-md">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
-          <Calculator className="icon-md text-primary" />
+          <Calculator className="icon-md" />
           <CardTitle className="text-sm">{title} — Formula Breakdown</CardTitle>
         </div>
       </CardHeader>

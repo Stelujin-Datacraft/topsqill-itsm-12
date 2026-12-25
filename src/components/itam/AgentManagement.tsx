@@ -25,102 +25,102 @@ export function AgentManagement() {
 
   const API_URL = `${API_BASE}/itam/agent-report`;
 
-  const windowsQuickTest = `$API_URL = "${API_URL}"
-$ORG_ID = "${orgId}"
-$AGENT_KEY = "$env:COMPUTERNAME-QuickTest"
-$headers = @{ "x-agent-key" = $AGENT_KEY; "Content-Type" = "application/json" }
+  const windowsQuickTest = `$API_URL ="${API_URL}"
+$ORG_ID ="${orgId}"
+$AGENT_KEY ="$env:COMPUTERNAME-QuickTest"
+$headers = @{"x-agent-key" = $AGENT_KEY;"Content-Type" ="application/json" }
 
 # Register
-$regBody = @{ action = "register"; organization_id = $ORG_ID; hostname = $env:COMPUTERNAME; os_type = "Windows"; os_version = (Get-CimInstance Win32_OperatingSystem).Version } | ConvertTo-Json
+$regBody = @{ action ="register"; organization_id = $ORG_ID; hostname = $env:COMPUTERNAME; os_type ="Windows"; os_version = (Get-CimInstance Win32_OperatingSystem).Version } | ConvertTo-Json
 Invoke-RestMethod -Uri $API_URL -Method POST -Headers $headers -Body $regBody
 
 # Report
 $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
 $os = Get-CimInstance Win32_OperatingSystem
-$disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'" | Select-Object -First 1
+$disk = Get-CimInstance Win32_LogicalDisk -Filter"DeviceID='C:'" | Select-Object -First 1
 $reportBody = @{
-    action = "report"
+    action ="report"
     system = @{ hostname = $env:COMPUTERNAME; manufacturer = (Get-CimInstance Win32_ComputerSystem).Manufacturer; model = (Get-CimInstance Win32_ComputerSystem).Model }
-    hardware = @{ cpu_model = $cpu.Name; cpu_cores = $cpu.NumberOfCores; ram_total_gb = [math]::Round($os.TotalVisibleMemorySize/1MB,1); disk_total_gb = [math]::Round($disk.Size/1GB,0); disk_free_gb = [math]::Round($disk.FreeSpace/1GB,0); os_name = "Windows"; os_version = $os.Version }
-    software = @(@{ name = "Quick Test"; version = "1.0" })
+    hardware = @{ cpu_model = $cpu.Name; cpu_cores = $cpu.NumberOfCores; ram_total_gb = [math]::Round($os.TotalVisibleMemorySize/1MB,1); disk_total_gb = [math]::Round($disk.Size/1GB,0); disk_free_gb = [math]::Round($disk.FreeSpace/1GB,0); os_name ="Windows"; os_version = $os.Version }
+    software = @(@{ name ="Quick Test"; version ="1.0" })
 } | ConvertTo-Json -Depth 5
 Invoke-RestMethod -Uri $API_URL -Method POST -Headers $headers -Body $reportBody
 
-Write-Host "Done! Refresh the Agents page to see your device." -ForegroundColor Green`;
+Write-Host"Done! Refresh the Agents page to see your device." -ForegroundColor Green`;
 
   const macLinuxQuickTest = `HOSTNAME_VAL=$(hostname)
 OS_TYPE=$(uname -s)
-if [ "$OS_TYPE" = "Darwin" ]; then
+if ["$OS_TYPE" ="Darwin" ]; then
   OS_TYPE="macOS"
-  OS_VER=$(sw_vers -productVersion 2>/dev/null || echo "unknown")
-  CPU_MODEL=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo "Unknown")
+  OS_VER=$(sw_vers -productVersion 2>/dev/null || echo"unknown")
+  CPU_MODEL=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo"Unknown")
   CPU_CORES=$(sysctl -n hw.ncpu 2>/dev/null || echo 0)
-  RAM_GB=$(echo "scale=0; $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1073741824" | bc 2>/dev/null || echo 0)
+  RAM_GB=$(echo"scale=0; $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1073741824" | bc 2>/dev/null || echo 0)
   DISK_TOTAL=$(df -g / | tail -1 | awk '{print $2}')
   DISK_FREE=$(df -g / | tail -1 | awk '{print $4}')
-  MODEL=$(sysctl -n hw.model 2>/dev/null || echo "Unknown")
-  IP_ADDR=$(ipconfig getifaddr en0 2>/dev/null || echo "")
-  MAC_ADDR=$(ifconfig en0 2>/dev/null | awk '/ether/{print $2}' || echo "")
-  SERIAL=$(system_profiler SPHardwareDataType 2>/dev/null | awk '/Serial Number/{print $NF}' || echo "unknown")
+  MODEL=$(sysctl -n hw.model 2>/dev/null || echo"Unknown")
+  IP_ADDR=$(ipconfig getifaddr en0 2>/dev/null || echo"")
+  MAC_ADDR=$(ifconfig en0 2>/dev/null | awk '/ether/{print $2}' || echo"")
+  SERIAL=$(system_profiler SPHardwareDataType 2>/dev/null | awk '/Serial Number/{print $NF}' || echo"unknown")
 else
   OS_VER=$(uname -r)
-  CPU_MODEL=$(grep "model name" /proc/cpuinfo 2>/dev/null | head -1 | cut -d: -f2 | xargs || echo "Unknown")
+  CPU_MODEL=$(grep"model name" /proc/cpuinfo 2>/dev/null | head -1 | cut -d: -f2 | xargs || echo"Unknown")
   CPU_CORES=$(nproc 2>/dev/null || echo 0)
-  RAM_GB=$(echo "scale=0; $(grep MemTotal /proc/meminfo 2>/dev/null | awk '{print $2}' || echo 0) / 1048576" | bc 2>/dev/null || echo 0)
+  RAM_GB=$(echo"scale=0; $(grep MemTotal /proc/meminfo 2>/dev/null | awk '{print $2}' || echo 0) / 1048576" | bc 2>/dev/null || echo 0)
   DISK_TOTAL=$(df -BG / | tail -1 | awk '{print int($2)}')
   DISK_FREE=$(df -BG / | tail -1 | awk '{print int($4)}')
-  MODEL=$(cat /sys/devices/virtual/dmi/id/product_name 2>/dev/null || echo "Unknown")
-  IP_ADDR=$(hostname -I 2>/dev/null | awk '{print $1}' || echo "")
-  MAC_ADDR=$(ip link show 2>/dev/null | grep link/ether | head -1 | awk '{print $2}' || echo "")
-  SERIAL=$(cat /sys/devices/virtual/dmi/id/product_serial 2>/dev/null || echo "unknown")
+  MODEL=$(cat /sys/devices/virtual/dmi/id/product_name 2>/dev/null || echo"Unknown")
+  IP_ADDR=$(hostname -I 2>/dev/null | awk '{print $1}' || echo"")
+  MAC_ADDR=$(ip link show 2>/dev/null | grep link/ether | head -1 | awk '{print $2}' || echo"")
+  SERIAL=$(cat /sys/devices/virtual/dmi/id/product_serial 2>/dev/null || echo"unknown")
 fi
 AGENT_KEY="quick-test-$HOSTNAME_VAL"
 
-echo "Registering agent..."
-curl -s -X POST "${API_URL}" \\
-  -H "Content-Type: application/json" \\
-  -H "x-agent-key: $AGENT_KEY" \\
-  -d "{\\"action\\":\\"register\\",\\"organization_id\\":\\"${orgId}\\",\\"hostname\\":\\"$HOSTNAME_VAL\\",\\"os_type\\":\\"$OS_TYPE\\",\\"os_version\\":\\"$OS_VER\\"}"
+echo"Registering agent..."
+curl -s -X POST"${API_URL}" \\
+  -H"Content-Type: application/json" \\
+  -H"x-agent-key: $AGENT_KEY" \\
+  -d"{\\"action\\":\\"register\\",\\"organization_id\\":\\"${orgId}\\",\\"hostname\\":\\"$HOSTNAME_VAL\\",\\"os_type\\":\\"$OS_TYPE\\",\\"os_version\\":\\"$OS_VER\\"}"
 
-echo ""
-echo "Sending report..."
-curl -s -X POST "${API_URL}" \\
-  -H "Content-Type: application/json" \\
-  -H "x-agent-key: $AGENT_KEY" \\
-  -d "{\\"action\\":\\"report\\",\\"system\\":{\\"hostname\\":\\"$HOSTNAME_VAL\\",\\"ip_address\\":\\"$IP_ADDR\\",\\"mac_address\\":\\"$MAC_ADDR\\",\\"manufacturer\\":\\"Apple\\",\\"model\\":\\"$MODEL\\",\\"serial_number\\":\\"$SERIAL\\"},\\"hardware\\":{\\"cpu_model\\":\\"$CPU_MODEL\\",\\"cpu_cores\\":$CPU_CORES,\\"ram_total_gb\\":$RAM_GB,\\"disk_total_gb\\":$DISK_TOTAL,\\"disk_free_gb\\":$DISK_FREE,\\"os_name\\":\\"$OS_TYPE\\",\\"os_version\\":\\"$OS_VER\\"},\\"software\\":[{\\"name\\":\\"Quick Test\\",\\"version\\":\\"1.0\\"}]}"
+echo""
+echo"Sending report..."
+curl -s -X POST"${API_URL}" \\
+  -H"Content-Type: application/json" \\
+  -H"x-agent-key: $AGENT_KEY" \\
+  -d"{\\"action\\":\\"report\\",\\"system\\":{\\"hostname\\":\\"$HOSTNAME_VAL\\",\\"ip_address\\":\\"$IP_ADDR\\",\\"mac_address\\":\\"$MAC_ADDR\\",\\"manufacturer\\":\\"Apple\\",\\"model\\":\\"$MODEL\\",\\"serial_number\\":\\"$SERIAL\\"},\\"hardware\\":{\\"cpu_model\\":\\"$CPU_MODEL\\",\\"cpu_cores\\":$CPU_CORES,\\"ram_total_gb\\":$RAM_GB,\\"disk_total_gb\\":$DISK_TOTAL,\\"disk_free_gb\\":$DISK_FREE,\\"os_name\\":\\"$OS_TYPE\\",\\"os_version\\":\\"$OS_VER\\"},\\"software\\":[{\\"name\\":\\"Quick Test\\",\\"version\\":\\"1.0\\"}]}"
 
-echo ""
-echo "Done! Refresh the Agents page to see your device."`;
+echo""
+echo"Done! Refresh the Agents page to see your device."`;
 
   const windowsScript = `# TopSqill IT Asset Agent - Windows PowerShell
 # Run as Administrator — auto-installs a Scheduled Task to report every 6 hours
 
-$API_URL = "${API_BASE}/itam/agent-report"
-$ORG_ID = "${orgId}"
-$AGENT_KEY = "$env:COMPUTERNAME-$(Get-WmiObject Win32_BIOS | Select-Object -ExpandProperty SerialNumber)"
-$SCRIPT_DIR = "$env:ProgramData\\TopSqill"
-$SCRIPT_PATH = "$SCRIPT_DIR\\topsqill-agent.ps1"
+$API_URL ="${API_BASE}/itam/agent-report"
+$ORG_ID ="${orgId}"
+$AGENT_KEY ="$env:COMPUTERNAME-$(Get-WmiObject Win32_BIOS | Select-Object -ExpandProperty SerialNumber)"
+$SCRIPT_DIR ="$env:ProgramData\\TopSqill"
+$SCRIPT_PATH ="$SCRIPT_DIR\\topsqill-agent.ps1"
 
 function Send-AgentReport {
     param([string]$Action, [hashtable]$Body)
     $Body["action"] = $Action
-    $headers = @{ "x-agent-key" = $AGENT_KEY; "Content-Type" = "application/json" }
+    $headers = @{"x-agent-key" = $AGENT_KEY;"Content-Type" ="application/json" }
     try {
         $response = Invoke-RestMethod -Uri $API_URL -Method POST -Headers $headers -Body ($Body | ConvertTo-Json -Depth 10) -ErrorAction Stop
-        Write-Host "[$Action] Success: $($response | ConvertTo-Json -Compress)"
+        Write-Host"[$Action] Success: $($response | ConvertTo-Json -Compress)"
         return $response
     } catch {
-        Write-Host "[$Action] Error: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host"[$Action] Error: $($_.Exception.Message)" -ForegroundColor Red
         return $null
     }
 }
 
 # Register
 $os = Get-CimInstance Win32_OperatingSystem
-Send-AgentReport -Action "register" -Body @{
+Send-AgentReport -Action"register" -Body @{
     organization_id = $ORG_ID
     hostname = $env:COMPUTERNAME
-    os_type = "Windows"
+    os_type ="Windows"
     os_version = $os.Caption
 }
 
@@ -128,14 +128,14 @@ Send-AgentReport -Action "register" -Body @{
 $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
 $cs = Get-CimInstance Win32_ComputerSystem
 $bios = Get-CimInstance Win32_BIOS
-$disk = Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | Measure-Object Size, FreeSpace -Sum
+$disk = Get-CimInstance Win32_LogicalDisk -Filter"DriveType=3" | Measure-Object Size, FreeSpace -Sum
 $gpu = Get-CimInstance Win32_VideoController | Select-Object -First 1
 $mb = Get-CimInstance Win32_BaseBoard
 $nics = Get-CimInstance Win32_NetworkAdapterConfiguration | Where-Object { $_.IPEnabled } | ForEach-Object {
     @{ name = $_.Description; mac = $_.MACAddress; ip = ($_.IPAddress | Select-Object -First 1) }
 }
-$ipAddr = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch "Loopback" } | Select-Object -First 1).IPAddress
-$macAddr = (Get-NetAdapter | Where-Object { $_.Status -eq "Up" } | Select-Object -First 1).MacAddress
+$ipAddr = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch"Loopback" } | Select-Object -First 1).IPAddress
+$macAddr = (Get-NetAdapter | Where-Object { $_.Status -eq"Up" } | Select-Object -First 1).MacAddress
 
 $hardware = @{
     cpu_model = $cpu.Name
@@ -149,22 +149,21 @@ $hardware = @{
     os_version = $os.Version
     os_architecture = $os.OSArchitecture
     bios_version = $bios.SMBIOSBIOSVersion
-    motherboard_model = "$($mb.Manufacturer) $($mb.Product)"
+    motherboard_model ="$($mb.Manufacturer) $($mb.Product)"
     network_adapters = @($nics)
     last_boot_time = $os.LastBootUpTime.ToString("o")
     uptime_hours = [math]::Round(((Get-Date) - $os.LastBootUpTime).TotalHours, 2)
 }
 
 # Collect Software
-$software = Get-ItemProperty "HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*",
-    "HKLM:\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*" -ErrorAction SilentlyContinue |
+$software = Get-ItemProperty"HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*","HKLM:\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*" -ErrorAction SilentlyContinue |
     Where-Object { $_.DisplayName } | ForEach-Object {
     @{
         name = $_.DisplayName
         version = $_.DisplayVersion
         publisher = $_.Publisher
         install_date = if ($_.InstallDate) { 
-            try { [datetime]::ParseExact($_.InstallDate, "yyyyMMdd", $null).ToString("yyyy-MM-dd") } catch { $null }
+            try { [datetime]::ParseExact($_.InstallDate,"yyyyMMdd", $null).ToString("yyyy-MM-dd") } catch { $null }
         } else { $null }
         size_mb = if ($_.EstimatedSize) { [math]::Round($_.EstimatedSize / 1024, 2) } else { $null }
         is_system_component = [bool]$_.SystemComponent
@@ -172,7 +171,7 @@ $software = Get-ItemProperty "HKLM:\\Software\\Microsoft\\Windows\\CurrentVersio
 }
 
 # Send full report
-Send-AgentReport -Action "report" -Body @{
+Send-AgentReport -Action"report" -Body @{
     system = @{
         hostname = $env:COMPUTERNAME
         ip_address = $ipAddr
@@ -186,30 +185,30 @@ Send-AgentReport -Action "report" -Body @{
 }
 
 # ── Auto-install Scheduled Task (runs every 6 hours) ──
-Write-Host ""
-Write-Host "Setting up scheduled reporting (every 6 hours)..." -ForegroundColor Cyan
+Write-Host""
+Write-Host"Setting up scheduled reporting (every 6 hours)..." -ForegroundColor Cyan
 
 # Save this script to a persistent location
 New-Item -Path $SCRIPT_DIR -ItemType Directory -Force | Out-Null
 $MyInvocation.MyCommand.ScriptBlock.ToString() | Out-File -FilePath $SCRIPT_PATH -Encoding UTF8 -Force
 
-$taskName = "TopSqill-AssetAgent"
+$taskName ="TopSqill-AssetAgent"
 $existingTask = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
 
 if (-not $existingTask) {
-    $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-ExecutionPolicy Bypass -WindowStyle Hidden -File \\"$SCRIPT_PATH\\""
+    $action = New-ScheduledTaskAction -Execute"powershell.exe" -Argument"-ExecutionPolicy Bypass -WindowStyle Hidden -File \\"$SCRIPT_PATH\\""
     $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Hours 6) -RepetitionDuration ([TimeSpan]::MaxValue)
-    $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+    $principal = New-ScheduledTaskPrincipal -UserId"SYSTEM" -LogonType ServiceAccount -RunLevel Highest
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 15)
 
-    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description "TopSqill ITAM Agent - reports hardware and software inventory every 6 hours" | Out-Null
-    Write-Host "✅ Scheduled Task '$taskName' created — reports every 6 hours." -ForegroundColor Green
+    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description"TopSqill ITAM Agent - reports hardware and software inventory every 6 hours" | Out-Null
+    Write-Host"✅ Scheduled Task '$taskName' created — reports every 6 hours." -ForegroundColor Green
 } else {
-    Write-Host "ℹ️  Scheduled Task '$taskName' already exists — no changes made." -ForegroundColor Yellow
+    Write-Host"ℹ️  Scheduled Task '$taskName' already exists — no changes made." -ForegroundColor Yellow
 }
 
-Write-Host ""
-Write-Host "Agent report completed successfully!" -ForegroundColor Green`;
+Write-Host""
+Write-Host"Agent report completed successfully!" -ForegroundColor Green`;
 
   const linuxScript = `#!/bin/bash
 # TopSqill IT Asset Agent - Linux/macOS
@@ -225,149 +224,126 @@ SCRIPT_PATH="\$INSTALL_DIR/topsqill-agent.sh"
 send_report() {
     local action=\$1
     local body=\$2
-    echo "[\$action] Sending..."
-    RESULT=\$(curl -s -X POST "\$API_URL" \\
-        -H "Content-Type: application/json" \\
-        -H "x-agent-key: \$AGENT_KEY" \\
-        -d "\$body")
-    echo "[\$action] Response: \$RESULT"
+    echo"[\$action] Sending..."
+    RESULT=\$(curl -s -X POST"\$API_URL" \\
+        -H"Content-Type: application/json" \\
+        -H"x-agent-key: \$AGENT_KEY" \\
+        -d"\$body")
+    echo"[\$action] Response: \$RESULT"
 }
 
 # Get serial number
-if [[ "\$OSTYPE" == "darwin"* ]]; then
-    SERIAL=\$(system_profiler SPHardwareDataType 2>/dev/null | awk '/Serial Number/{print \$NF}' || echo "unknown")
+if [["\$OSTYPE" =="darwin"* ]]; then
+    SERIAL=\$(system_profiler SPHardwareDataType 2>/dev/null | awk '/Serial Number/{print \$NF}' || echo"unknown")
 else
-    SERIAL=\$(sudo cat /sys/devices/virtual/dmi/id/product_serial 2>/dev/null || sudo dmidecode -s system-serial-number 2>/dev/null || echo "unknown")
+    SERIAL=\$(sudo cat /sys/devices/virtual/dmi/id/product_serial 2>/dev/null || sudo dmidecode -s system-serial-number 2>/dev/null || echo"unknown")
 fi
 AGENT_KEY="\${HOSTNAME_VAL}-\${SERIAL}"
 
 # Detect OS and collect hardware info
-if [[ "\$OSTYPE" == "darwin"* ]]; then
+if [["\$OSTYPE" =="darwin"* ]]; then
     OS_TYPE="macOS"
     OS_VERSION=\$(sw_vers -productVersion)
-    CPU_MODEL=\$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo "Apple Silicon")
+    CPU_MODEL=\$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo"Apple Silicon")
     CPU_CORES=\$(sysctl -n hw.ncpu 2>/dev/null || echo 0)
     CPU_SPEED=\$(sysctl -n hw.cpufrequency 2>/dev/null)
     CPU_SPEED=\${CPU_SPEED:-0}
-    CPU_SPEED_MHZ=\$(echo "\$CPU_SPEED / 1000000" | bc 2>/dev/null || echo 0)
+    CPU_SPEED_MHZ=\$(echo"\$CPU_SPEED / 1000000" | bc 2>/dev/null || echo 0)
     RAM_BYTES=\$(sysctl -n hw.memsize 2>/dev/null || echo 0)
-    RAM_GB=\$(echo "scale=2; \$RAM_BYTES / 1073741824" | bc 2>/dev/null || echo 0)
+    RAM_GB=\$(echo"scale=2; \$RAM_BYTES / 1073741824" | bc 2>/dev/null || echo 0)
     DISK_TOTAL=\$(df -g / | tail -1 | awk '{print \$2}')
     DISK_FREE=\$(df -g / | tail -1 | awk '{print \$4}')
     DISK_TOTAL=\${DISK_TOTAL:-0}
     DISK_FREE=\${DISK_FREE:-0}
     MANUFACTURER="Apple"
-    MODEL=\$(sysctl -n hw.model 2>/dev/null || echo "Unknown")
-    IP_ADDR=\$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo "")
-    MAC_ADDR=\$(ifconfig en0 2>/dev/null | awk '/ether/{print \$2}' || echo "")
-    GPU_MODEL=\$(system_profiler SPDisplaysDataType 2>/dev/null | awk -F': ' '/Chipset Model/{print \$2}' | head -1 || echo "")
+    MODEL=\$(sysctl -n hw.model 2>/dev/null || echo"Unknown")
+    IP_ADDR=\$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo"")
+    MAC_ADDR=\$(ifconfig en0 2>/dev/null | awk '/ether/{print \$2}' || echo"")
+    GPU_MODEL=\$(system_profiler SPDisplaysDataType 2>/dev/null | awk -F': ' '/Chipset Model/{print \$2}' | head -1 || echo"")
     BIOS_VER=""
     BOARD=""
     BOOT_TIME=\$(sysctl -n kern.boottime 2>/dev/null | awk '{print \$4}' | tr -d ',')
     NOW=\$(date +%s)
-    if [ -n "\$BOOT_TIME" ] && [ "\$BOOT_TIME" -gt 0 ] 2>/dev/null; then
-        UPTIME_HOURS=\$(echo "scale=2; (\$NOW - \$BOOT_TIME) / 3600" | bc 2>/dev/null || echo 0)
+    if [ -n"\$BOOT_TIME" ] && ["\$BOOT_TIME" -gt 0 ] 2>/dev/null; then
+        UPTIME_HOURS=\$(echo"scale=2; (\$NOW - \$BOOT_TIME) / 3600" | bc 2>/dev/null || echo 0)
     else
         UPTIME_HOURS=0
     fi
 else
     OS_TYPE="Linux"
-    OS_VERSION=\$(cat /etc/os-release 2>/dev/null | grep PRETTY_NAME | cut -d'"' -f2 || echo "Linux")
-    CPU_MODEL=\$(grep "model name" /proc/cpuinfo 2>/dev/null | head -1 | cut -d':' -f2 | xargs || echo "Unknown")
+    OS_VERSION=\$(cat /etc/os-release 2>/dev/null | grep PRETTY_NAME | cut -d'"' -f2 || echo"Linux")
+    CPU_MODEL=\$(grep"model name" /proc/cpuinfo 2>/dev/null | head -1 | cut -d':' -f2 | xargs || echo"Unknown")
     CPU_CORES=\$(nproc 2>/dev/null || echo 0)
-    CPU_SPEED_MHZ=\$(grep "cpu MHz" /proc/cpuinfo 2>/dev/null | head -1 | awk '{print int(\$4)}' || echo 0)
+    CPU_SPEED_MHZ=\$(grep"cpu MHz" /proc/cpuinfo 2>/dev/null | head -1 | awk '{print int(\$4)}' || echo 0)
     RAM_KB=\$(grep MemTotal /proc/meminfo 2>/dev/null | awk '{print \$2}' || echo 0)
-    RAM_GB=\$(echo "scale=2; \$RAM_KB / 1048576" | bc 2>/dev/null || echo 0)
+    RAM_GB=\$(echo"scale=2; \$RAM_KB / 1048576" | bc 2>/dev/null || echo 0)
     DISK_TOTAL=\$(df -BG / | tail -1 | awk '{print int(\$2)}')
     DISK_FREE=\$(df -BG / | tail -1 | awk '{print int(\$4)}')
     DISK_TOTAL=\${DISK_TOTAL:-0}
     DISK_FREE=\${DISK_FREE:-0}
-    MANUFACTURER=\$(sudo dmidecode -s system-manufacturer 2>/dev/null || echo "Unknown")
-    MODEL=\$(sudo dmidecode -s system-product-name 2>/dev/null || echo "Unknown")
-    IP_ADDR=\$(hostname -I 2>/dev/null | awk '{print \$1}' || echo "")
-    MAC_ADDR=\$(ip link show 2>/dev/null | grep link/ether | head -1 | awk '{print \$2}' || echo "")
-    GPU_MODEL=\$(lspci 2>/dev/null | grep VGA | cut -d':' -f3 | xargs || echo "")
-    BIOS_VER=\$(sudo dmidecode -s bios-version 2>/dev/null || echo "")
-    BOARD=\$(sudo dmidecode -s baseboard-product-name 2>/dev/null || echo "")
+    MANUFACTURER=\$(sudo dmidecode -s system-manufacturer 2>/dev/null || echo"Unknown")
+    MODEL=\$(sudo dmidecode -s system-product-name 2>/dev/null || echo"Unknown")
+    IP_ADDR=\$(hostname -I 2>/dev/null | awk '{print \$1}' || echo"")
+    MAC_ADDR=\$(ip link show 2>/dev/null | grep link/ether | head -1 | awk '{print \$2}' || echo"")
+    GPU_MODEL=\$(lspci 2>/dev/null | grep VGA | cut -d':' -f3 | xargs || echo"")
+    BIOS_VER=\$(sudo dmidecode -s bios-version 2>/dev/null || echo"")
+    BOARD=\$(sudo dmidecode -s baseboard-product-name 2>/dev/null || echo"")
     UPTIME_SEC=\$(cat /proc/uptime 2>/dev/null | awk '{print \$1}' || echo 0)
-    UPTIME_HOURS=\$(echo "scale=2; \$UPTIME_SEC / 3600" | bc 2>/dev/null || echo 0)
+    UPTIME_HOURS=\$(echo"scale=2; \$UPTIME_SEC / 3600" | bc 2>/dev/null || echo 0)
 fi
 
 # Register
-send_report "register" "{\\"action\\":\\"register\\",\\"organization_id\\":\\"\$ORG_ID\\",\\"hostname\\":\\"\$HOSTNAME_VAL\\",\\"os_type\\":\\"\$OS_TYPE\\",\\"os_version\\":\\"\$OS_VERSION\\"}"
+send_report"register""{\\"action\\":\\"register\\",\\"organization_id\\":\\"\$ORG_ID\\",\\"hostname\\":\\"\$HOSTNAME_VAL\\",\\"os_type\\":\\"\$OS_TYPE\\",\\"os_version\\":\\"\$OS_VERSION\\"}"
 
-echo ""
+echo""
 
 # Collect software list
-if [[ "\$OSTYPE" == "darwin"* ]]; then
-    SOFTWARE=\$(system_profiler SPApplicationsDataType -json 2>/dev/null | python3 -c "
+if [["\$OSTYPE" =="darwin"* ]]; then
+    SOFTWARE=\$(system_profiler SPApplicationsDataType -json 2>/dev/null | python3 -c"
 import sys, json
 data = json.load(sys.stdin)
 apps = data.get('SPApplicationsDataType', [])
 result = []
 for app in apps[:200]:
     result.append({'name': app.get('_name',''), 'version': app.get('version',''), 'path': app.get('path','')})
-print(json.dumps(result))" 2>/dev/null || echo "[]")
+print(json.dumps(result))" 2>/dev/null || echo"[]")
 else
-    SOFTWARE=\$(dpkg-query -W -f='{"name":"\${Package}","version":"\${Version}"},' 2>/dev/null | sed 's/,\$//' | awk 'BEGIN{print "["}1{print}END{print "]"}' 2>/dev/null || 
-              rpm -qa --queryformat '{"name":"%{NAME}","version":"%{VERSION}"},' 2>/dev/null | sed 's/,\$//' | awk 'BEGIN{print "["}1{print}END{print "]"}' 2>/dev/null || echo "[]")
+    SOFTWARE=\$(dpkg-query -W -f='{"name":"\${Package}","version":"\${Version}"},' 2>/dev/null | sed 's/,\$//' | awk 'BEGIN{print"["}1{print}END{print"]"}' 2>/dev/null || 
+              rpm -qa --queryformat '{"name":"%{NAME}","version":"%{VERSION}"},' 2>/dev/null | sed 's/,\$//' | awk 'BEGIN{print"["}1{print}END{print"]"}' 2>/dev/null || echo"[]")
 fi
 
 # Send full report
 REPORT_JSON=\$(cat <<EOJSON
-{
-    "action": "report",
-    "system": {
-        "hostname": "\$HOSTNAME_VAL",
-        "ip_address": "\$IP_ADDR",
-        "mac_address": "\$MAC_ADDR",
-        "manufacturer": "\$MANUFACTURER",
-        "model": "\$MODEL",
-        "serial_number": "\$SERIAL"
-    },
-    "hardware": {
-        "cpu_model": "\$CPU_MODEL",
-        "cpu_cores": \${CPU_CORES:-0},
-        "cpu_speed_mhz": \${CPU_SPEED_MHZ:-0},
-        "ram_total_gb": \${RAM_GB:-0},
-        "disk_total_gb": \${DISK_TOTAL:-0},
-        "disk_free_gb": \${DISK_FREE:-0},
-        "gpu_model": "\$GPU_MODEL",
-        "os_name": "\$OS_TYPE",
-        "os_version": "\$OS_VERSION",
-        "os_architecture": "\$(uname -m)",
-        "bios_version": "\$BIOS_VER",
-        "motherboard_model": "\$BOARD",
-        "uptime_hours": \${UPTIME_HOURS:-0}
-    },
-    "software": \$SOFTWARE
+{"action":"report","system": {"hostname":"\$HOSTNAME_VAL","ip_address":"\$IP_ADDR","mac_address":"\$MAC_ADDR","manufacturer":"\$MANUFACTURER","model":"\$MODEL","serial_number":"\$SERIAL"
+    },"hardware": {"cpu_model":"\$CPU_MODEL","cpu_cores": \${CPU_CORES:-0},"cpu_speed_mhz": \${CPU_SPEED_MHZ:-0},"ram_total_gb": \${RAM_GB:-0},"disk_total_gb": \${DISK_TOTAL:-0},"disk_free_gb": \${DISK_FREE:-0},"gpu_model":"\$GPU_MODEL","os_name":"\$OS_TYPE","os_version":"\$OS_VERSION","os_architecture":"\$(uname -m)","bios_version":"\$BIOS_VER","motherboard_model":"\$BOARD","uptime_hours": \${UPTIME_HOURS:-0}
+    },"software": \$SOFTWARE
 }
 EOJSON
 )
 
-send_report "report" "\$REPORT_JSON"
+send_report"report""\$REPORT_JSON"
 
-echo ""
+echo""
 
 # ── Auto-install cron job (runs every 6 hours) ──
-echo "Setting up scheduled reporting (every 6 hours)..."
+echo"Setting up scheduled reporting (every 6 hours)..."
 
 # Copy script to persistent location
-if [ "\$(id -u)" -eq 0 ]; then
-    cp "\$0" "\$SCRIPT_PATH" 2>/dev/null || true
-    chmod +x "\$SCRIPT_PATH" 2>/dev/null || true
+if ["\$(id -u)" -eq 0 ]; then
+    cp"\$0""\$SCRIPT_PATH" 2>/dev/null || true
+    chmod +x"\$SCRIPT_PATH" 2>/dev/null || true
 fi
 
 CRON_CMD="0 */6 * * * \$SCRIPT_PATH >/dev/null 2>&1"
 CRON_TAG="# TopSqill ITAM Agent"
 
-if [[ "\$OSTYPE" == "darwin"* ]]; then
+if [["\$OSTYPE" =="darwin"* ]]; then
     # macOS: Use LaunchDaemon for reliable scheduling
     PLIST_PATH="/Library/LaunchDaemons/com.topsqill.agent.plist"
-    if [ ! -f "\$PLIST_PATH" ] && [ "\$(id -u)" -eq 0 ]; then
-        cat > "\$PLIST_PATH" <<EOPLIST
+    if [ ! -f"\$PLIST_PATH" ] && ["\$(id -u)" -eq 0 ]; then
+        cat >"\$PLIST_PATH" <<EOPLIST
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!DOCTYPE plist PUBLIC"-//Apple//DTD PLIST 1.0//EN""http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
     <key>Label</key>
@@ -388,68 +364,68 @@ if [[ "\$OSTYPE" == "darwin"* ]]; then
 </dict>
 </plist>
 EOPLIST
-        launchctl load "\$PLIST_PATH" 2>/dev/null
-        echo "✅ LaunchDaemon installed — reports every 6 hours."
-    elif [ -f "\$PLIST_PATH" ]; then
-        echo "ℹ️  LaunchDaemon already exists — no changes made."
+        launchctl load"\$PLIST_PATH" 2>/dev/null
+        echo"✅ LaunchDaemon installed — reports every 6 hours."
+    elif [ -f"\$PLIST_PATH" ]; then
+        echo"ℹ️  LaunchDaemon already exists — no changes made."
     else
-        echo "⚠️  Run with sudo to install scheduled reporting."
+        echo"⚠️  Run with sudo to install scheduled reporting."
     fi
 else
     # Linux: Use crontab
-    if ! crontab -l 2>/dev/null | grep -q "topsqill-agent"; then
-        (crontab -l 2>/dev/null; echo ""; echo "\$CRON_TAG"; echo "\$CRON_CMD") | crontab -
-        echo "✅ Cron job installed — reports every 6 hours."
+    if ! crontab -l 2>/dev/null | grep -q"topsqill-agent"; then
+        (crontab -l 2>/dev/null; echo""; echo"\$CRON_TAG"; echo"\$CRON_CMD") | crontab -
+        echo"✅ Cron job installed — reports every 6 hours."
     else
-        echo "ℹ️  Cron job already exists — no changes made."
+        echo"ℹ️  Cron job already exists — no changes made."
     fi
 fi
 
-echo ""
-echo "Agent report completed successfully!"`;
+echo""
+echo"Agent report completed successfully!"`;
 
   // ─── Login Script (Windows GPO) ───
   const windowsLoginScript = `# TopSqill Login Script - Windows GPO
 # Deploy via: User Config > Policies > Windows Settings > Scripts > Logon
 # Checks if already reported today to avoid duplicate calls.
 
-$API_URL = "${API_BASE}/itam/agent-report"
-$ORG_ID = "${orgId}"
-$AGENT_KEY = "$env:COMPUTERNAME-$(Get-WmiObject Win32_BIOS | Select-Object -ExpandProperty SerialNumber)"
-$MARKER = "$env:ProgramData\\TopSqill\\last-report.txt"
+$API_URL ="${API_BASE}/itam/agent-report"
+$ORG_ID ="${orgId}"
+$AGENT_KEY ="$env:COMPUTERNAME-$(Get-WmiObject Win32_BIOS | Select-Object -ExpandProperty SerialNumber)"
+$MARKER ="$env:ProgramData\\TopSqill\\last-report.txt"
 
 # Skip if already reported today
 if (Test-Path $MARKER) {
     $lastRun = Get-Content $MARKER -ErrorAction SilentlyContinue
-    if ($lastRun -eq (Get-Date -Format "yyyy-MM-dd")) { exit 0 }
+    if ($lastRun -eq (Get-Date -Format"yyyy-MM-dd")) { exit 0 }
 }
 
-$headers = @{ "x-agent-key" = $AGENT_KEY; "Content-Type" = "application/json" }
+$headers = @{"x-agent-key" = $AGENT_KEY;"Content-Type" ="application/json" }
 
 # Register
 $os = Get-CimInstance Win32_OperatingSystem
-$regBody = @{ action = "register"; organization_id = $ORG_ID; hostname = $env:COMPUTERNAME; os_type = "Windows"; os_version = $os.Caption } | ConvertTo-Json
+$regBody = @{ action ="register"; organization_id = $ORG_ID; hostname = $env:COMPUTERNAME; os_type ="Windows"; os_version = $os.Caption } | ConvertTo-Json
 try { Invoke-RestMethod -Uri $API_URL -Method POST -Headers $headers -Body $regBody -ErrorAction Stop } catch {}
 
 # Collect & Report
 $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
 $cs = Get-CimInstance Win32_ComputerSystem
 $bios = Get-CimInstance Win32_BIOS
-$disk = Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | Measure-Object Size, FreeSpace -Sum
-$ipAddr = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch "Loopback" } | Select-Object -First 1).IPAddress
-$macAddr = (Get-NetAdapter | Where-Object { $_.Status -eq "Up" } | Select-Object -First 1).MacAddress
+$disk = Get-CimInstance Win32_LogicalDisk -Filter"DriveType=3" | Measure-Object Size, FreeSpace -Sum
+$ipAddr = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch"Loopback" } | Select-Object -First 1).IPAddress
+$macAddr = (Get-NetAdapter | Where-Object { $_.Status -eq"Up" } | Select-Object -First 1).MacAddress
 
 $reportBody = @{
-    action = "report"
+    action ="report"
     system = @{ hostname = $env:COMPUTERNAME; ip_address = $ipAddr; mac_address = $macAddr; manufacturer = $cs.Manufacturer; model = $cs.Model; serial_number = $bios.SerialNumber }
     hardware = @{ cpu_model = $cpu.Name; cpu_cores = $cpu.NumberOfCores; ram_total_gb = [math]::Round($cs.TotalPhysicalMemory/1GB,2); disk_total_gb = [math]::Round($disk.Sum[0]/1GB,2); disk_free_gb = [math]::Round($disk.Sum[1]/1GB,2); os_name = $os.Caption; os_version = $os.Version; os_architecture = $os.OSArchitecture }
-    software = @(Get-ItemProperty "HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*" -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName } | Select-Object -First 100 | ForEach-Object { @{ name = $_.DisplayName; version = $_.DisplayVersion; publisher = $_.Publisher } })
+    software = @(Get-ItemProperty"HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*" -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName } | Select-Object -First 100 | ForEach-Object { @{ name = $_.DisplayName; version = $_.DisplayVersion; publisher = $_.Publisher } })
 } | ConvertTo-Json -Depth 5
 try { Invoke-RestMethod -Uri $API_URL -Method POST -Headers $headers -Body $reportBody -ErrorAction Stop } catch {}
 
 # Mark as done today
 New-Item -Path (Split-Path $MARKER) -ItemType Directory -Force | Out-Null
-Set-Content -Path $MARKER -Value (Get-Date -Format "yyyy-MM-dd")`;
+Set-Content -Path $MARKER -Value (Get-Date -Format"yyyy-MM-dd")`;
 
   // ─── Login Script (macOS / Linux) ───
   const loginScriptUnix = `#!/bin/bash
@@ -463,54 +439,54 @@ HOSTNAME_VAL=\$(hostname)
 MARKER="/tmp/.topsqill-reported-\$(date +%Y%m%d)"
 
 # Skip if already reported today
-[ -f "\$MARKER" ] && exit 0
+[ -f"\$MARKER" ] && exit 0
 
-if [[ "\$OSTYPE" == "darwin"* ]]; then
-    SERIAL=\$(system_profiler SPHardwareDataType 2>/dev/null | awk '/Serial Number/{print \$NF}' || echo "unknown")
+if [["\$OSTYPE" =="darwin"* ]]; then
+    SERIAL=\$(system_profiler SPHardwareDataType 2>/dev/null | awk '/Serial Number/{print \$NF}' || echo"unknown")
 else
-    SERIAL=\$(cat /sys/devices/virtual/dmi/id/product_serial 2>/dev/null || echo "unknown")
+    SERIAL=\$(cat /sys/devices/virtual/dmi/id/product_serial 2>/dev/null || echo"unknown")
 fi
 AGENT_KEY="\${HOSTNAME_VAL}-\${SERIAL}"
 
 # Register
-curl -s -X POST "\$API_URL" \\
-  -H "Content-Type: application/json" \\
-  -H "x-agent-key: \$AGENT_KEY" \\
-  -d "{\\"action\\":\\"register\\",\\"organization_id\\":\\"\$ORG_ID\\",\\"hostname\\":\\"\$HOSTNAME_VAL\\",\\"os_type\\":\\"\$(uname -s)\\",\\"os_version\\":\\"\$(sw_vers -productVersion 2>/dev/null || uname -r)\\"}" >/dev/null 2>&1
+curl -s -X POST"\$API_URL" \\
+  -H"Content-Type: application/json" \\
+  -H"x-agent-key: \$AGENT_KEY" \\
+  -d"{\\"action\\":\\"register\\",\\"organization_id\\":\\"\$ORG_ID\\",\\"hostname\\":\\"\$HOSTNAME_VAL\\",\\"os_type\\":\\"\$(uname -s)\\",\\"os_version\\":\\"\$(sw_vers -productVersion 2>/dev/null || uname -r)\\"}" >/dev/null 2>&1
 
 # Collect hardware
-if [[ "\$OSTYPE" == "darwin"* ]]; then
-    CPU_MODEL=\$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo "Apple Silicon")
+if [["\$OSTYPE" =="darwin"* ]]; then
+    CPU_MODEL=\$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo"Apple Silicon")
     CPU_CORES=\$(sysctl -n hw.ncpu 2>/dev/null || echo 0)
-    RAM_GB=\$(echo "scale=0; \$(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1073741824" | bc 2>/dev/null || echo 0)
+    RAM_GB=\$(echo"scale=0; \$(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1073741824" | bc 2>/dev/null || echo 0)
     DISK_TOTAL=\$(df -g / | tail -1 | awk '{print \$2}')
     DISK_FREE=\$(df -g / | tail -1 | awk '{print \$4}')
-    IP_ADDR=\$(ipconfig getifaddr en0 2>/dev/null || echo "")
-    MAC_ADDR=\$(ifconfig en0 2>/dev/null | awk '/ether/{print \$2}' || echo "")
-    MODEL=\$(sysctl -n hw.model 2>/dev/null || echo "Unknown")
+    IP_ADDR=\$(ipconfig getifaddr en0 2>/dev/null || echo"")
+    MAC_ADDR=\$(ifconfig en0 2>/dev/null | awk '/ether/{print \$2}' || echo"")
+    MODEL=\$(sysctl -n hw.model 2>/dev/null || echo"Unknown")
 else
-    CPU_MODEL=\$(grep "model name" /proc/cpuinfo 2>/dev/null | head -1 | cut -d: -f2 | xargs || echo "Unknown")
+    CPU_MODEL=\$(grep"model name" /proc/cpuinfo 2>/dev/null | head -1 | cut -d: -f2 | xargs || echo"Unknown")
     CPU_CORES=\$(nproc 2>/dev/null || echo 0)
-    RAM_GB=\$(echo "scale=0; \$(grep MemTotal /proc/meminfo 2>/dev/null | awk '{print \$2}' || echo 0) / 1048576" | bc 2>/dev/null || echo 0)
+    RAM_GB=\$(echo"scale=0; \$(grep MemTotal /proc/meminfo 2>/dev/null | awk '{print \$2}' || echo 0) / 1048576" | bc 2>/dev/null || echo 0)
     DISK_TOTAL=\$(df -BG / | tail -1 | awk '{print int(\$2)}')
     DISK_FREE=\$(df -BG / | tail -1 | awk '{print int(\$4)}')
-    IP_ADDR=\$(hostname -I 2>/dev/null | awk '{print \$1}' || echo "")
-    MAC_ADDR=\$(ip link show 2>/dev/null | grep link/ether | head -1 | awk '{print \$2}' || echo "")
-    MODEL=\$(cat /sys/devices/virtual/dmi/id/product_name 2>/dev/null || echo "Unknown")
+    IP_ADDR=\$(hostname -I 2>/dev/null | awk '{print \$1}' || echo"")
+    MAC_ADDR=\$(ip link show 2>/dev/null | grep link/ether | head -1 | awk '{print \$2}' || echo"")
+    MODEL=\$(cat /sys/devices/virtual/dmi/id/product_name 2>/dev/null || echo"Unknown")
 fi
 
 # Report
-curl -s -X POST "\$API_URL" \\
-  -H "Content-Type: application/json" \\
-  -H "x-agent-key: \$AGENT_KEY" \\
-  -d "{\\"action\\":\\"report\\",\\"system\\":{\\"hostname\\":\\"\$HOSTNAME_VAL\\",\\"ip_address\\":\\"\$IP_ADDR\\",\\"mac_address\\":\\"\$MAC_ADDR\\",\\"model\\":\\"\$MODEL\\",\\"serial_number\\":\\"\$SERIAL\\"},\\"hardware\\":{\\"cpu_model\\":\\"\$CPU_MODEL\\",\\"cpu_cores\\":\${CPU_CORES:-0},\\"ram_total_gb\\":\${RAM_GB:-0},\\"disk_total_gb\\":\${DISK_TOTAL:-0},\\"disk_free_gb\\":\${DISK_FREE:-0},\\"os_name\\":\\"\$(uname -s)\\",\\"os_version\\":\\"\$(sw_vers -productVersion 2>/dev/null || uname -r)\\"},\\"software\\":[]}" >/dev/null 2>&1
+curl -s -X POST"\$API_URL" \\
+  -H"Content-Type: application/json" \\
+  -H"x-agent-key: \$AGENT_KEY" \\
+  -d"{\\"action\\":\\"report\\",\\"system\\":{\\"hostname\\":\\"\$HOSTNAME_VAL\\",\\"ip_address\\":\\"\$IP_ADDR\\",\\"mac_address\\":\\"\$MAC_ADDR\\",\\"model\\":\\"\$MODEL\\",\\"serial_number\\":\\"\$SERIAL\\"},\\"hardware\\":{\\"cpu_model\\":\\"\$CPU_MODEL\\",\\"cpu_cores\\":\${CPU_CORES:-0},\\"ram_total_gb\\":\${RAM_GB:-0},\\"disk_total_gb\\":\${DISK_TOTAL:-0},\\"disk_free_gb\\":\${DISK_FREE:-0},\\"os_name\\":\\"\$(uname -s)\\",\\"os_version\\":\\"\$(sw_vers -productVersion 2>/dev/null || uname -r)\\"},\\"software\\":[]}" >/dev/null 2>&1
 
-touch "\$MARKER"`;
+touch"\$MARKER"`;
 
   // ─── Self-Registering One-Liners ───
-  const windowsOneLiner = `powershell -ExecutionPolicy Bypass -Command "$u='${API_URL}';$k=\\"$env:COMPUTERNAME-$(Get-WmiObject Win32_BIOS|Select -Exp SerialNumber)\\";$h=@{'x-agent-key'=$k;'Content-Type'='application/json'};irm $u -Method POST -Headers $h -Body (@{action='register';organization_id='${orgId}';hostname=$env:COMPUTERNAME;os_type='Windows';os_version=(Get-CimInstance Win32_OperatingSystem).Caption}|ConvertTo-Json);$c=Get-CimInstance Win32_Processor|Select -First 1;$s=Get-CimInstance Win32_ComputerSystem;$o=Get-CimInstance Win32_OperatingSystem;irm $u -Method POST -Headers $h -Body (@{action='report';system=@{hostname=$env:COMPUTERNAME;manufacturer=$s.Manufacturer;model=$s.Model};hardware=@{cpu_model=$c.Name;cpu_cores=$c.NumberOfCores;ram_total_gb=[math]::Round($s.TotalPhysicalMemory/1GB,1);os_name=$o.Caption;os_version=$o.Version};software=@()}|ConvertTo-Json -Depth 5)"`;
+  const windowsOneLiner = `powershell -ExecutionPolicy Bypass -Command"$u='${API_URL}';$k=\\"$env:COMPUTERNAME-$(Get-WmiObject Win32_BIOS|Select -Exp SerialNumber)\\";$h=@{'x-agent-key'=$k;'Content-Type'='application/json'};irm $u -Method POST -Headers $h -Body (@{action='register';organization_id='${orgId}';hostname=$env:COMPUTERNAME;os_type='Windows';os_version=(Get-CimInstance Win32_OperatingSystem).Caption}|ConvertTo-Json);$c=Get-CimInstance Win32_Processor|Select -First 1;$s=Get-CimInstance Win32_ComputerSystem;$o=Get-CimInstance Win32_OperatingSystem;irm $u -Method POST -Headers $h -Body (@{action='report';system=@{hostname=$env:COMPUTERNAME;manufacturer=$s.Manufacturer;model=$s.Model};hardware=@{cpu_model=$c.Name;cpu_cores=$c.NumberOfCores;ram_total_gb=[math]::Round($s.TotalPhysicalMemory/1GB,1);os_name=$o.Caption;os_version=$o.Version};software=@()}|ConvertTo-Json -Depth 5)"`;
 
-  const unixOneLiner = `H=$(hostname);S=$(system_profiler SPHardwareDataType 2>/dev/null|awk '/Serial/{print $NF}'||cat /sys/devices/virtual/dmi/id/product_serial 2>/dev/null||echo unknown);K="$H-$S";U="${API_URL}";curl -s -X POST "$U" -H "Content-Type: application/json" -H "x-agent-key: $K" -d '{"action":"register","organization_id":"${orgId}","hostname":"'$H'","os_type":"'$(uname -s)'"}';C=$(sysctl -n hw.ncpu 2>/dev/null||nproc 2>/dev/null||echo 0);R=$(echo "scale=0;$(sysctl -n hw.memsize 2>/dev/null||echo $(grep MemTotal /proc/meminfo 2>/dev/null|awk '{print $2*1024}'||echo 0))/1073741824"|bc 2>/dev/null||echo 0);curl -s -X POST "$U" -H "Content-Type: application/json" -H "x-agent-key: $K" -d '{"action":"report","system":{"hostname":"'$H'","serial_number":"'$S'"},"hardware":{"cpu_cores":'$C',"ram_total_gb":'$R',"os_name":"'$(uname -s)'","os_version":"'$(sw_vers -productVersion 2>/dev/null||uname -r)'"},"software":[]}'`;
+  const unixOneLiner = `H=$(hostname);S=$(system_profiler SPHardwareDataType 2>/dev/null|awk '/Serial/{print $NF}'||cat /sys/devices/virtual/dmi/id/product_serial 2>/dev/null||echo unknown);K="$H-$S";U="${API_URL}";curl -s -X POST"$U" -H"Content-Type: application/json" -H"x-agent-key: $K" -d '{"action":"register","organization_id":"${orgId}","hostname":"'$H'","os_type":"'$(uname -s)'"}';C=$(sysctl -n hw.ncpu 2>/dev/null||nproc 2>/dev/null||echo 0);R=$(echo"scale=0;$(sysctl -n hw.memsize 2>/dev/null||echo $(grep MemTotal /proc/meminfo 2>/dev/null|awk '{print $2*1024}'||echo 0))/1073741824"|bc 2>/dev/null||echo 0);curl -s -X POST"$U" -H"Content-Type: application/json" -H"x-agent-key: $K" -d '{"action":"report","system":{"hostname":"'$H'","serial_number":"'$S'"},"hardware":{"cpu_cores":'$C',"ram_total_gb":'$R',"os_name":"'$(uname -s)'","os_version":"'$(sw_vers -productVersion 2>/dev/null||uname -r)'"},"software":[]}'`;
 
   const copyScript = (script: string) => {
     navigator.clipboard.writeText(script);
@@ -530,7 +506,7 @@ touch "\$MARKER"`;
   const getAgentStatusIcon = (agent: any) => {
     const isOnline = agent.status === 'online' && agent.last_heartbeat &&
       new Date(agent.last_heartbeat) > new Date(Date.now() - 5 * 60 * 1000);
-    return isOnline ? <Wifi className="icon-md text-green-500" /> : <WifiOff className="icon-md text-destructive" />;
+    return isOnline ? <Wifi className="icon-md" /> : <WifiOff className="icon-md" />;
   };
 
   return (
@@ -571,7 +547,7 @@ touch "\$MARKER"`;
                 <h4 className="font-semibold text-sm">How to run (step-by-step)</h4>
                 <ol className="text-sm space-y-2 list-decimal list-inside text-muted-foreground">
                   <li>Click <strong>"Download topsqill-agent.ps1"</strong> above.</li>
-                  <li>Open <strong>PowerShell as Administrator</strong> — right-click the Start menu → "Windows PowerShell (Admin)".</li>
+                  <li>Open <strong>PowerShell as Administrator</strong> — right-click the Start menu →"Windows PowerShell (Admin)".</li>
                   <li>Navigate to your Downloads folder:
                     <code className="block bg-muted rounded px-2 py-1 mt-1 font-mono text-xs">cd ~\Downloads</code>
                   </li>
@@ -591,7 +567,7 @@ touch "\$MARKER"`;
                 <ul className="mt-2 space-y-1 list-disc list-inside ml-2">
                   <li><strong>GPO:</strong> Create a startup script policy pointing to this .ps1 file.</li>
                   <li><strong>SCCM/Intune:</strong> Deploy as a script package to managed devices.</li>
-                  <li><strong>Custom interval:</strong> Edit the Scheduled Task "TopSqill-AssetAgent" in Task Scheduler to change the 6-hour default.</li>
+                  <li><strong>Custom interval:</strong> Edit the Scheduled Task"TopSqill-AssetAgent" in Task Scheduler to change the 6-hour default.</li>
                 </ul>
               </details>
 
@@ -686,7 +662,7 @@ touch "\$MARKER"`;
                 <div className="rounded-lg border bg-muted/50 p-4 space-y-3">
                   <h4 className="font-semibold text-sm">Steps</h4>
                   <ol className="text-sm space-y-2 list-decimal list-inside text-muted-foreground">
-                    <li>Open <strong>PowerShell as Administrator</strong> — right-click Start menu → "Windows PowerShell (Admin)".</li>
+                    <li>Open <strong>PowerShell as Administrator</strong> — right-click Start menu →"Windows PowerShell (Admin)".</li>
                     <li>Click <strong>"Copy Test Command"</strong> below.</li>
                     <li>Paste into PowerShell and press Enter.</li>
                     <li>You should see <code>{`{"success":true,...}`}</code> responses.</li>
@@ -708,7 +684,7 @@ touch "\$MARKER"`;
                 <div className="rounded-lg border bg-muted/50 p-4 space-y-3">
                   <h4 className="font-semibold text-sm">Steps</h4>
                   <ol className="text-sm space-y-2 list-decimal list-inside text-muted-foreground">
-                    <li>Open <strong>Terminal</strong> (macOS: <kbd className="px-1.5 py-0.5 rounded bg-muted border text-xs font-mono">⌘ Cmd</kbd> + <kbd className="px-1.5 py-0.5 rounded bg-muted border text-xs font-mono">Space</kbd> → type "Terminal").</li>
+                    <li>Open <strong>Terminal</strong> (macOS: <kbd className="px-1.5 py-0.5 rounded bg-muted border text-xs font-mono">⌘ Cmd</kbd> + <kbd className="px-1.5 py-0.5 rounded bg-muted border text-xs font-mono">Space</kbd> → type"Terminal").</li>
                     <li>Click <strong>"Copy Test Command"</strong> below.</li>
                     <li>Paste into Terminal and press Enter.</li>
                     <li>You should see two <code>{`{"success":true,...}`}</code> responses.</li>

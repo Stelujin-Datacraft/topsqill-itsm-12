@@ -95,15 +95,15 @@ export function ExecutionNodeAccordion({ executionId, workflowId, currentNodeId 
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'completed':
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
+        return <CheckCircle className="h-4 w-4" />;
       case 'failed':
-        return <XCircle className="h-4 w-4 text-red-500" />;
+        return <XCircle className="h-4 w-4" />;
       case 'running':
-        return <Play className="h-4 w-4 text-blue-500 animate-pulse" />;
+        return <Play className="h-4 w-4 animate-pulse" />;
       case 'not_started':
         return <Clock className="h-4 w-4 text-gray-300" />;
       default:
-        return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
+        return <AlertTriangle className="h-4 w-4" />;
     }
   };
 
@@ -162,7 +162,7 @@ export function ExecutionNodeAccordion({ executionId, workflowId, currentNodeId 
         );
       case 'action':
         // Prefer action data from the log; fall back to the node's saved config
-        // so action nodes always show meaningful details instead of "empty".
+        // so action nodes always show meaningful details instead of"empty".
         const cfg = node?.config && typeof node.config === 'string'
           ? (() => { try { return JSON.parse(node.config as any); } catch { return node.config; } })()
           : node?.config;

@@ -292,7 +292,7 @@ export function AIWorkflowSuggester({
     }
     if (linkedForms.length > 0) {
       toast.success(
-        `Added "${form.name}" + ${linkedForms.length} linked form${linkedForms.length > 1 ? 's' : ''} (${linkedForms.map(l => l.name).join(', ')})`
+        `Added"${form.name}" + ${linkedForms.length} linked form${linkedForms.length > 1 ? 's' : ''} (${linkedForms.map(l => l.name).join(', ')})`
       );
     }
   };
@@ -696,14 +696,14 @@ export function AIWorkflowSuggester({
     <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) resetForm(); }}>
       <DialogTrigger asChild>
         <Button variant={buttonVariant} size={buttonSize} className="gap-2">
-          <Sparkles className="h-4 w-4 text-module-workflows" />
+          <Sparkles className="h-4 w-4" />
           {buttonLabel}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-5xl max-h-[90vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <GitBranch className="h-5 w-5 text-module-workflows" />
+            <GitBranch className="h-5 w-5" />
             AI Workflow Suggester
           </DialogTitle>
           <DialogDescription>
@@ -726,7 +726,7 @@ export function AIWorkflowSuggester({
                   <SelectTrigger>
                     <SelectValue placeholder={
                       unselectedForms.length === 0 
-                        ? "All forms selected" 
+                        ?"All forms selected" 
                         : `Add form (${availableForms.length} available)`
                     } />
                   </SelectTrigger>
@@ -773,7 +773,7 @@ export function AIWorkflowSuggester({
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                                className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
                                 onClick={(e) => { e.stopPropagation(); handleRemoveForm(form.id); }}
                               >
                                 <X className="h-3 w-3" />
@@ -817,8 +817,8 @@ export function AIWorkflowSuggester({
               <Label>What do you want to automate?</Label>
               <Textarea
                 placeholder={selectedForms.length > 0
-                  ? `Short is fine — e.g. "2-level approval: Manager then Director" or "When Status is Closed, set Priority to High"`
-                  : 'Short is fine — e.g. "2-level approval" or "When Status is Closed, set Priority to High"'
+                  ? `Short is fine — e.g."2-level approval: Manager then Director" or"When Status is Closed, set Priority to High"`
+                  : 'Short is fine — e.g."2-level approval" or"When Status is Closed, set Priority to High"'
                 }
                 value={goal}
                 onChange={(e) => setGoal(e.target.value)}

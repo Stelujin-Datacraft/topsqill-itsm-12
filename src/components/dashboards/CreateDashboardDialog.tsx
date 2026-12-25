@@ -7,11 +7,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+} from"@/components/ui/dialog";
+import { Button } from"@/components/ui/button";
+import { Input } from"@/components/ui/input";
+import { Label } from"@/components/ui/label";
+import { Textarea } from"@/components/ui/textarea";
 import { useDashboards } from '@/hooks/useDashboards';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
@@ -32,9 +32,9 @@ export function CreateDashboardDialog({ children }: CreateDashboardDialogProps) 
   const handleCreate = async () => {
     if (!name.trim()) {
       toast({
-        title: "Error",
-        description: "Dashboard name is required",
-        variant: "destructive"
+        title:"Error",
+        description:"Dashboard name is required",
+        variant:"destructive"
       });
       return;
     }
@@ -47,8 +47,8 @@ export function CreateDashboardDialog({ children }: CreateDashboardDialogProps) 
       });
       
       toast({
-        title: "Success",
-        description: "Dashboard created successfully"
+        title:"Success",
+        description:"Dashboard created successfully"
       });
       
       setIsOpen(false);
@@ -59,9 +59,9 @@ export function CreateDashboardDialog({ children }: CreateDashboardDialogProps) 
     } catch (error: any) {
       console.error('Error creating dashboard:', error);
       toast({
-        title: "Error",
-        description: error?.message || "Failed to create dashboard",
-        variant: "destructive"
+        title:"Error",
+        description: error?.message ||"Failed to create dashboard",
+        variant:"destructive"
       });
     } finally {
       setCreating(false);

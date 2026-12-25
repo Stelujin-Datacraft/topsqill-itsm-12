@@ -101,13 +101,13 @@ export default function QueryPage() {
         
         if (result.errors.length > 0) {
           toast({
-            title: "Query Failed",
+            title:"Query Failed",
             description: result.errors[0],
-            variant: "destructive",
+            variant:"destructive",
           });
         } else {
           toast({
-            title: "Query Executed",
+            title:"Query Executed",
             description: `Found ${result.rows.length} result${result.rows.length === 1 ? '' : 's'} in ${execTime}ms`,
           });
         }
@@ -135,9 +135,9 @@ export default function QueryPage() {
         });
         
         toast({
-          title: "Query Failed",
+          title:"Query Failed",
           description: errorMessage,
-          variant: "destructive",
+          variant:"destructive",
         });
       } finally {
         setIsExecuting(false);
@@ -145,7 +145,7 @@ export default function QueryPage() {
     });
   }, [activeTabId, addToHistory, toast]);
 
-  // Helper: find the smallest unused "Query N" number
+  // Helper: find the smallest unused"Query N" number
   const getNextQueryNumber = useCallback((existing: QueryTab[]) => {
     const used = new Set(
       existing
@@ -335,13 +335,13 @@ export default function QueryPage() {
                   onNewTab={handleNewTab}
                 />
                 <Button
-                  variant={showHistory ? "secondary" : "ghost"}
+                  variant={showHistory ?"secondary" :"ghost"}
                   size="sm"
                   onClick={handleToggleHistory}
                   className="mr-2"
                   title="Toggle query history"
                 >
-                  <History className="icon-md text-module-sla" />
+                  <History className="icon-md" />
                 </Button>
               </div>
               

@@ -12,7 +12,7 @@ interface FormRuleSelectorProps {
   placeholder?: string;
 }
 
-export function FormRuleSelector({ formId, value, onValueChange, placeholder = "Select a rule" }: FormRuleSelectorProps) {
+export function FormRuleSelector({ formId, value, onValueChange, placeholder ="Select a rule" }: FormRuleSelectorProps) {
   const [rules, setRules] = useState<FormRule[]>([]);
   const [loading, setLoading] = useState(false);
 

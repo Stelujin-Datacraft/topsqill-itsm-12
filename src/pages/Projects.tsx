@@ -80,7 +80,7 @@ const Projects = () => {
     setBusyProjectId(project.id);
     try {
       const created = await duplicateProject(project.id);
-      toast.success(`Project "${created.name}" duplicated`);
+      toast.success(`Project"${created.name}" duplicated`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to duplicate project');
     } finally {
@@ -112,7 +112,7 @@ const Projects = () => {
       toast.error('Only administrators can delete projects');
       return;
     }
-    const confirmMessage = `Are you sure you want to delete "${project.name}"? This action cannot be undone and will delete all forms, workflows, and reports in this project.`;
+    const confirmMessage = `Are you sure you want to delete"${project.name}"? This action cannot be undone and will delete all forms, workflows, and reports in this project.`;
     if (!window.confirm(confirmMessage)) return;
     try {
       await deleteProject(project.id);

@@ -37,7 +37,7 @@ export function CreateFormDialog() {
 
       if (newForm) {
         toast({
-          title: "Form created",
+          title:"Form created",
           description: `"${newForm.name}" has been created successfully.`,
         });
         setOpen(false);
@@ -48,9 +48,9 @@ export function CreateFormDialog() {
     } catch (error) {
       console.error('Error creating form:', error);
       toast({
-        title: "Error",
-        description: "Failed to create form. Please try again.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to create form. Please try again.",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);

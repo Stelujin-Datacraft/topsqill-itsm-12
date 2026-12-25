@@ -64,16 +64,7 @@ export function PolicyContentSource({
               return { src: `data:${image.contentType};base64,${imageBuffer}` };
             });
           }),
-          styleMap: [
-            "p[style-name='Title'] => h1:fresh",
-            "p[style-name='Heading 1'] => h1:fresh",
-            "p[style-name='Heading 2'] => h2:fresh",
-            "p[style-name='Heading 3'] => h3:fresh",
-            "p[style-name='Subtitle'] => h2:fresh",
-            "p[style-name='Quote'] => blockquote:fresh",
-            "p[style-name='Intense Quote'] => blockquote:fresh",
-            "r[style-name='Strong'] => strong",
-            "r[style-name='Emphasis'] => em",
+          styleMap: ["p[style-name='Title'] => h1:fresh","p[style-name='Heading 1'] => h1:fresh","p[style-name='Heading 2'] => h2:fresh","p[style-name='Heading 3'] => h3:fresh","p[style-name='Subtitle'] => h2:fresh","p[style-name='Quote'] => blockquote:fresh","p[style-name='Intense Quote'] => blockquote:fresh","r[style-name='Strong'] => strong","r[style-name='Emphasis'] => em",
           ],
         }
       );
@@ -82,7 +73,7 @@ export function PolicyContentSource({
         onOriginalFileChange?.(file);
         setUploadedFile(file);
         setUploadViewMode('edit');
-        toast.success(`Imported content from "${file.name}"`);
+        toast.success(`Imported content from"${file.name}"`);
         if (result.messages.length > 0) {
           console.warn('Mammoth warnings:', result.messages);
           toast.info('Note: Some formatting may need manual adjustment after import.', { duration: 5000 });
@@ -162,9 +153,7 @@ export function PolicyContentSource({
                 <div
                   key={t.id}
                   onClick={() => onTemplateSelect(t)}
-                  className={`p-3 rounded-md border cursor-pointer transition-colors ${
-                    selectedTemplate?.id === t.id ? 'border-primary bg-primary/5' : 'hover:border-primary/50'
-                  }`}
+                  className={`p-3 rounded-md border cursor-pointer transition-colors ${ selectedTemplate?.id === t.id ? 'border-primary bg-primary/5' : 'hover:border-primary/50' }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-sm">{t.name}</span>
@@ -200,7 +189,7 @@ export function PolicyContentSource({
           >
             {isUploading ? (
               <div className="flex flex-col items-center gap-2">
-                <Loader2 className="size-8 animate-spin text-primary" />
+                <Loader2 className="size-8 animate-spin" />
                 <p className="text-sm text-muted-foreground">Parsing document...</p>
               </div>
             ) : (

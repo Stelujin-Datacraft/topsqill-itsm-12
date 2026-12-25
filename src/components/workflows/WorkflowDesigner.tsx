@@ -746,11 +746,7 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
         <div className="absolute top-4 right-4 z-10">
           <button
             onClick={handleSaveWithFeedback}
-            className={`flex items-center gap-2 px-4 py-2 rounded-md font-medium transition-colors ${
-              hasUnsavedChanges 
-                ? 'bg-primary text-primary-foreground hover:bg-primary/90' 
-                : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-md font-medium transition-colors ${ hasUnsavedChanges ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80' }`}
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>

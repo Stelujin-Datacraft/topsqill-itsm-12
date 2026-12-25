@@ -31,7 +31,7 @@ export function TableToolbar({
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
       {onFilter !== undefined && (
         <Button variant="toolbar" size="sm" onClick={onFilter}>
-          <AppIcon icon={Filter} size="md" className="text-primary" />
+          <AppIcon icon={Filter} size="md"  />
           {filterLabel}
         </Button>
       )}

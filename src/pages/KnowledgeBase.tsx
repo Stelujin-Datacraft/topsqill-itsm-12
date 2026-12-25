@@ -117,7 +117,7 @@ const KnowledgeBase = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => navigate('/compliance')}>
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-blue-500/10"><Shield className="icon-xl text-info" /></div>
+            <div className="p-3 rounded-lg bg-muted"><Shield className="icon-xl" /></div>
             <div>
               <h3 className="font-semibold text-foreground">Compliance Frameworks</h3>
               <p className="text-xs text-muted-foreground">SOC 2, ISO 27001, NIST, custom frameworks & controls</p>
@@ -126,7 +126,7 @@ const KnowledgeBase = () => {
         </Card>
         <Card className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => navigate('/audit-programs')}>
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-orange-500/10"><ClipboardList className="icon-xl text-orange-600" /></div>
+            <div className="p-3 rounded-lg bg-muted"><ClipboardList className="icon-xl" /></div>
             <div>
               <h3 className="font-semibold text-foreground">Audit Programs</h3>
               <p className="text-xs text-muted-foreground">Plan audits, track findings & remediation tasks</p>
@@ -135,7 +135,7 @@ const KnowledgeBase = () => {
         </Card>
         <Card className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => navigate('/evidence-locker')}>
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-green-500/10"><FileBox className="icon-xl text-green-600" /></div>
+            <div className="p-3 rounded-lg bg-muted"><FileBox className="icon-xl" /></div>
             <div>
               <h3 className="font-semibold text-foreground">Evidence Locker</h3>
               <p className="text-xs text-muted-foreground">Centralized evidence for compliance & audit trails</p>
@@ -216,7 +216,7 @@ const KnowledgeBase = () => {
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
                       <div className="p-2 rounded-lg bg-primary/10">
-                        <FolderOpen className="icon-lg text-module-knowledge" />
+                        <FolderOpen className="icon-lg" />
                       </div>
                       <div>
                         <h3 className="font-semibold">
@@ -236,7 +236,7 @@ const KnowledgeBase = () => {
                           <Edit className="h-3.5 w-3.5" />
                         </Button>
                         <Button
-                          variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive"
+                          variant="ghost" size="icon" className="h-7 w-7"
                           onClick={e => { e.stopPropagation(); setDeleteId(folder.id); }}
                         >
                           <Trash2 className="h-3.5 w-3.5" />

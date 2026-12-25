@@ -201,7 +201,7 @@ export function EnhancedFormPermissionMatrix({ form }: EnhancedFormPermissionMat
             Enhanced Permission Matrix
           </h3>
           <p className="text-muted-foreground text-sm">
-            Comprehensive access control for "{form.name}"
+            Comprehensive access control for"{form.name}"
           </p>
         </div>
         

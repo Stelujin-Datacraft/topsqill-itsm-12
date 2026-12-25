@@ -28,12 +28,12 @@ export function DeleteSolutionDialog({ solution, formCount, onOpenChange, onConf
     <AlertDialog open={!!solution} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t('solutions.deleteTitle', 'Delete "{{name}}"?', { name: solution?.name })}</AlertDialogTitle>
+          <AlertDialogTitle>{t('solutions.deleteTitle', 'Delete"{{name}}"?', { name: solution?.name })}</AlertDialogTitle>
           <AlertDialogDescription>
             {formCount > 0
               ? t(
                 'solutions.deleteDescriptionForms',
-                'The {{count}} form(s) in this solution are not deleted. They stay in the project and show as "Not in a solution".',
+                'The {{count}} form(s) in this solution are not deleted. They stay in the project and show as"Not in a solution".',
                 { count: formCount },
               )
               : t('solutions.deleteDescriptionEmpty', 'This solution has no forms.')}

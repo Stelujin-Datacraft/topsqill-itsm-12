@@ -34,7 +34,7 @@ export function ChartColorThemes({ selectedTheme, onThemeChange }: ChartColorThe
       {themes.map((theme) => (
         <Button
           key={theme.name}
-          variant={selectedTheme === theme.name ? "default" : "outline"}
+          variant={selectedTheme === theme.name ?"default" :"outline"}
           className="w-full justify-start h-auto p-3"
           onClick={() => onThemeChange(theme.name)}
         >

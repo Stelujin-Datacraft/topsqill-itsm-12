@@ -68,21 +68,13 @@ export function SubmissionFormRenderer({
         const columns = (form.layout?.columns as 1 | 2 | 3) || 1;
         // Apply columns directly without responsive breakpoints for consistent layout
         renderedElements.push(
-          <div key={`grid-${renderedElements.length}`} className={`grid gap-6 ${
-            columns === 1 ? 'grid-cols-1' : 
-            columns === 2 ? 'grid-cols-2' : 
-            'grid-cols-3'
-          }`}>
+          <div key={`grid-${renderedElements.length}`} className={`grid gap-6 ${ columns === 1 ? 'grid-cols-1' : columns === 2 ? 'grid-cols-2' : 'grid-cols-3' }`}>
             {standardFieldsBuffer.map((field) => (
               <div 
                 key={field.id} 
                 id={`field-${field.id}`} 
                 data-field-id={field.id} 
-                className={`space-y-2 transition-all duration-300 ${
-                  highlightedFieldId === field.id 
-                    ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20 dark:ring-blue-400 rounded-lg p-3 animate-pulse' 
-                    : ''
-                }`}
+                className={`space-y-2 transition-all duration-300 ${ highlightedFieldId === field.id ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20 dark:ring-blue-400 rounded-lg p-3 animate-pulse' : '' }`}
               >
                 <FormFieldsRenderer
                   fields={[field]}
@@ -117,11 +109,7 @@ export function SubmissionFormRenderer({
             key={field.id} 
             id={`field-${field.id}`} 
             data-field-id={field.id} 
-            className={`w-full transition-all duration-300 ${
-              highlightedFieldId === field.id 
-                ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20 dark:ring-blue-400 rounded-lg p-3 animate-pulse' 
-                : ''
-            }`}
+            className={`w-full transition-all duration-300 ${ highlightedFieldId === field.id ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20 dark:ring-blue-400 rounded-lg p-3 animate-pulse' : '' }`}
           >
             <FormFieldsRenderer
               fields={[field]}

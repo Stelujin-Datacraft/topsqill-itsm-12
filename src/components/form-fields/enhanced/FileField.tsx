@@ -160,9 +160,7 @@ export function FileField({ field, value = [], onChange, error, disabled }: File
         {field.required && <span className="text-destructive ml-1">*</span>}
       </Label>
       
-      <div className={`border-2 border-dashed rounded-lg p-4 text-center ${
-        error ? 'border-destructive' : 'border-muted'
-      } ${disabled ? 'bg-muted/50' : 'bg-background'}`}>
+      <div className={`border-2 border-dashed rounded-lg p-4 text-center ${ error ? 'border-destructive' : 'border-muted' } ${disabled ? 'bg-muted/50' : 'bg-background'}`}>
         <input
           ref={fileRef}
           type="file"
@@ -176,7 +174,7 @@ export function FileField({ field, value = [], onChange, error, disabled }: File
         
         {uploading ? (
           <>
-            <Loader2 className="h-8 w-8 mx-auto mb-2 text-primary animate-spin" />
+            <Loader2 className="h-8 w-8 mx-auto mb-2 animate-spin" />
             <p className="text-sm text-muted-foreground mb-2">Uploading files...</p>
           </>
         ) : (

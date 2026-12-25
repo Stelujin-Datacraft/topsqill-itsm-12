@@ -6,11 +6,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+} from"@/components/ui/dialog";
+import { Button } from"@/components/ui/button";
+import { Input } from"@/components/ui/input";
+import { Label } from"@/components/ui/label";
+import { Textarea } from"@/components/ui/textarea";
 import { useDashboards } from '@/hooks/useDashboards';
 import { useToast } from '@/hooks/use-toast';
 import { DashboardWithReports } from '@/types/dashboard';
@@ -46,9 +46,9 @@ export function EditDashboardDialog({
     
     if (!name.trim()) {
       toast({
-        title: "Error",
-        description: "Dashboard name is required",
-        variant: "destructive"
+        title:"Error",
+        description:"Dashboard name is required",
+        variant:"destructive"
       });
       return;
     }
@@ -61,8 +61,8 @@ export function EditDashboardDialog({
       });
       
       toast({
-        title: "Success",
-        description: "Dashboard updated successfully"
+        title:"Success",
+        description:"Dashboard updated successfully"
       });
       
       onClose();
@@ -70,9 +70,9 @@ export function EditDashboardDialog({
     } catch (error) {
       console.error('Error updating dashboard:', error);
       toast({
-        title: "Error",
-        description: "Failed to update dashboard",
-        variant: "destructive"
+        title:"Error",
+        description:"Failed to update dashboard",
+        variant:"destructive"
       });
     } finally {
       setSaving(false);

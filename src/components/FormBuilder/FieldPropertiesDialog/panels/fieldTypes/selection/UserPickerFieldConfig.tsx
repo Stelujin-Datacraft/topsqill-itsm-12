@@ -115,7 +115,7 @@ export function UserPickerFieldConfig({ config, onUpdate, errors }: UserPickerFi
                   <CommandInput placeholder="Search users..." />
                   <CommandList>
                     <CommandEmpty>
-                      {usersLoading ? "Loading users..." : "No users found."}
+                      {usersLoading ?"Loading users..." :"No users found."}
                     </CommandEmpty>
                     <CommandGroup>
                       {users?.map((user) => (
@@ -126,9 +126,8 @@ export function UserPickerFieldConfig({ config, onUpdate, errors }: UserPickerFi
                           className="flex items-center gap-3"
                         >
                           <Check
-                            className={cn(
-                              "h-4 w-4",
-                              selectedUserIds.includes(user.id) ? "opacity-100" : "opacity-0"
+                            className={cn("h-4 w-4",
+                              selectedUserIds.includes(user.id) ?"opacity-100" :"opacity-0"
                             )}
                           />
                           <Users className="h-4 w-4" />
@@ -190,7 +189,7 @@ export function UserPickerFieldConfig({ config, onUpdate, errors }: UserPickerFi
                   <CommandInput placeholder="Search groups..." />
                   <CommandList>
                     <CommandEmpty>
-                      {groupsLoading ? "Loading groups..." : "No groups found."}
+                      {groupsLoading ?"Loading groups..." :"No groups found."}
                     </CommandEmpty>
                     <CommandGroup>
                       {groups?.map((group) => (
@@ -201,9 +200,8 @@ export function UserPickerFieldConfig({ config, onUpdate, errors }: UserPickerFi
                           className="flex items-center gap-3"
                         >
                           <Check
-                            className={cn(
-                              "h-4 w-4",
-                              selectedGroupIds.includes(group.id) ? "opacity-100" : "opacity-0"
+                            className={cn("h-4 w-4",
+                              selectedGroupIds.includes(group.id) ?"opacity-100" :"opacity-0"
                             )}
                           />
                           <UserCheck className="h-4 w-4" />
@@ -278,7 +276,7 @@ export function UserPickerFieldConfig({ config, onUpdate, errors }: UserPickerFi
             disabled={rolesLoading}
           >
             <SelectTrigger>
-              <SelectValue placeholder={rolesLoading ? "Loading roles..." : "Select role to assign..."} />
+              <SelectValue placeholder={rolesLoading ?"Loading roles..." :"Select role to assign..."} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">No role assignment</SelectItem>

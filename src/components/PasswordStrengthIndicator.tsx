@@ -86,9 +86,7 @@ export function PasswordStrengthIndicator({
           {requirements.map((req, idx) => (
             <div 
               key={idx} 
-              className={`flex items-center gap-2 text-xs ${
-                req.met ? 'text-emerald-600' : 'text-muted-foreground'
-              }`}
+              className={`flex items-center gap-2 text-xs ${ req.met ? 'text-emerald-600' : 'text-muted-foreground' }`}
             >
               {req.met ? (
                 <Check className="h-3.5 w-3.5" />

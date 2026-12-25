@@ -53,12 +53,7 @@ const CROWDSTRIKE_DEVICE_FIELDS = [
   { name: 'status' },
 ];
 
-const CROWDSTRIKE_SAMPLE = `{
-  "id": "CS-1001",
-  "hostname": "LAPTOP-001",
-  "os": "Windows 11",
-  "serialNumber": "SN001",
-  "status": "active"
+const CROWDSTRIKE_SAMPLE = `{"id":"CS-1001","hostname":"LAPTOP-001","os":"Windows 11","serialNumber":"SN001","status":"active"
 }`;
 
 function sourceFieldsFromSampleJson(sampleJson: string): Array<{ name: string }> {
@@ -129,11 +124,11 @@ function formatFieldChoices(raw: unknown): string {
 }
 
 function SeverityIcon({ severity }: { severity: string }) {
-  if (severity === 'PASS') return <CheckCircle2 className="h-4 w-4 text-emerald-600" />;
+  if (severity === 'PASS') return <CheckCircle2 className="h-4 w-4" />;
   if (severity === 'WARNING' || severity === 'warning') {
-    return <AlertTriangle className="h-4 w-4 text-amber-600" />;
+    return <AlertTriangle className="h-4 w-4" />;
   }
-  return <XCircle className="h-4 w-4 text-destructive" />;
+  return <XCircle className="h-4 w-4" />;
 }
 
 export default function VisIntegrationDetail() {
@@ -189,7 +184,7 @@ export default function VisIntegrationDetail() {
         if (stepParam != null && !Number.isNaN(Number(stepParam))) {
           setStep(normalizeWizardStep(Number(stepParam)));
         }
-        // If opened from Connections "Map & execute", ensure forms load for bound target
+        // If opened from Connections"Map & execute", ensure forms load for bound target
         const integ = id ? await visApi.getIntegration(id) : null;
         const targetId = integ?.directions?.[0]?.targetConnectionId;
         if (targetId) {
@@ -1258,7 +1253,7 @@ export default function VisIntegrationDetail() {
                 <Input
                   value={nlInstruction}
                   onChange={(e) => setNlInstruction(e.target.value)}
-                  placeholder='e.g. "Map hostname to Host Name" or "Don&apos;t map the status field"'
+                  placeholder='e.g."Map hostname to Host Name" or"Don&apos;t map the status field"'
                 />
               </div>
               <Button onClick={runNlMapping} disabled={busy || !nlInstruction.trim()}>

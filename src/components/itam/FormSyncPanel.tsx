@@ -235,7 +235,7 @@ export function FormSyncPanel() {
       </div>
 
       <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm flex gap-2 dark:bg-amber-950/30">
-        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
         Credentials must use credentialReferenceId only. Dry-run never writes to the existing application.
       </div>
 

@@ -52,7 +52,7 @@ export function DocxPreview({ file, className = '' }: DocxPreviewProps) {
     <div className={`relative ${className}`}>
       {loading && (
         <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <Loader2 className="h-6 w-6 animate-spin" />
           <span className="ml-2 text-sm text-muted-foreground">Rendering document...</span>
         </div>
       )}

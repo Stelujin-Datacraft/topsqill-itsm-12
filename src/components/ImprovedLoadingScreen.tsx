@@ -10,8 +10,8 @@ interface ImprovedLoadingScreenProps {
 }
 
 export function ImprovedLoadingScreen({ 
-  title = "Loading...", 
-  description = "Please wait while we prepare your content",
+  title ="Loading...", 
+  description ="Please wait while we prepare your content",
   showHeader = false 
 }: ImprovedLoadingScreenProps) {
   return (
@@ -22,10 +22,10 @@ export function ImprovedLoadingScreen({
           <CardContent className="flex flex-col items-center justify-center py-12 px-8">
             <div className="relative mb-6">
               <div className="absolute inset-0 animate-ping opacity-20">
-                <Database className="h-12 w-12 text-violet-600" />
+                <Database className="h-12 w-12" />
               </div>
               <div className="relative">
-                <Database className="h-12 w-12 text-violet-600" />
+                <Database className="h-12 w-12" />
                 <Loader2 className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-6 w-6 animate-spin text-white" />
               </div>
             </div>

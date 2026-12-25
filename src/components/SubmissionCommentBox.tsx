@@ -117,7 +117,7 @@ export function SubmissionCommentBox({ open, onOpenChange, submissionId, formFie
       setComments(updatedComments);
       setComment('');
       setSelectedFieldId('');
-      toast({ title: 'Comment Added', description: `Comment added to "${selectedField.label}".` });
+      toast({ title: 'Comment Added', description: `Comment added to"${selectedField.label}".` });
     } catch (err: any) {
       console.error('Error saving comment:', err);
       toast({ title: 'Error', description: 'Failed to save comment.', variant: 'destructive' });
@@ -183,7 +183,7 @@ export function SubmissionCommentBox({ open, onOpenChange, submissionId, formFie
       <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <MessageSquare className="h-5 w-5 text-module-email" />
+            <MessageSquare className="h-5 w-5" />
             Field Comments
           </DialogTitle>
         </DialogHeader>

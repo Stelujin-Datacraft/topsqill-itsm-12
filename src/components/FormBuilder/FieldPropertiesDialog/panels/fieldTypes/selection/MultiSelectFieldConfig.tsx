@@ -84,7 +84,7 @@ export function MultiSelectFieldConfig({ field, onConfigChange }: MultiSelectFie
               checked={config.allowOther || false}
               onCheckedChange={(checked) => onConfigChange({ allowOther: checked })}
             />
-            <Label htmlFor="allowOther">Allow "Other" option</Label>
+            <Label htmlFor="allowOther">Allow"Other" option</Label>
           </div>
         </div>
       </div>

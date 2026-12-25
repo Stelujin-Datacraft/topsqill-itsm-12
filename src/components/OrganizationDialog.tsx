@@ -71,17 +71,17 @@ export function OrganizationDialog({
     if (file) {
       if (!file.type.startsWith('image/')) {
         toast({
-          title: "Invalid file type",
-          description: "Please select an image file.",
-          variant: "destructive",
+          title:"Invalid file type",
+          description:"Please select an image file.",
+          variant:"destructive",
         });
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
         toast({
-          title: "File too large",
-          description: "Please select an image smaller than 5MB.",
-          variant: "destructive",
+          title:"File too large",
+          description:"Please select an image smaller than 5MB.",
+          variant:"destructive",
         });
         return;
       }
@@ -112,9 +112,9 @@ export function OrganizationDialog({
     if (error) {
       console.error('Error uploading logo:', error);
       toast({
-        title: "Upload failed",
-        description: "Failed to upload organization logo.",
-        variant: "destructive",
+        title:"Upload failed",
+        description:"Failed to upload organization logo.",
+        variant:"destructive",
       });
       return null;
     }
@@ -152,9 +152,9 @@ export function OrganizationDialog({
     } catch (error) {
       console.error('Error submitting organization:', error);
       toast({
-        title: "Error",
-        description: "Failed to save organization.",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to save organization.",
+        variant:"destructive",
       });
     } finally {
       setIsUploading(false);

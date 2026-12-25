@@ -70,9 +70,9 @@ export function useFormSubmissionData(formId?: string) {
     } catch (error) {
       console.error('Error loading submissions:', error);
       toast({
-        title: "Error",
-        description: "Failed to load form submissions",
-        variant: "destructive",
+        title:"Error",
+        description:"Failed to load form submissions",
+        variant:"destructive",
       });
     } finally {
       setLoading(false);
