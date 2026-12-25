@@ -260,7 +260,6 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
                 <div className="max-h-36 space-y-1 overflow-y-auto pr-1">
                   {selectedUsers.map((user) => (
                     <div key={`selected-user-${user.id}`} className="flex items-center gap-2 rounded-md px-1 py-1">
-                      <Users className="h-4 w-4 shrink-0 text-module-access" />
                       <span className="min-w-0 flex-1 truncate text-sm">{user.name}</span>
                       {!disabled && (
                         <button type="button" className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground" aria-label={`Remove ${user.name}`} onClick={() => handleUserRemove(user.id)}>
@@ -271,7 +270,6 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
                   ))}
                   {selectedGroups.map((group) => (
                     <div key={`selected-group-${group.id}`} className="flex items-center gap-2 rounded-md px-1 py-1">
-                      <UserCheck className="h-4 w-4 shrink-0 text-green-600" />
                       <span className="min-w-0 flex-1 truncate text-sm">{group.name}</span>
                       {!disabled && (
                         <button type="button" className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground" aria-label={`Remove ${group.name}`} onClick={() => handleGroupRemove(group.id)}>
