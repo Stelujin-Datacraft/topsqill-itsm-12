@@ -31,6 +31,8 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [resolvedUsers, setResolvedUsers] = useState<PickerUser[]>([]);
+  const [allowedUserProfiles, setAllowedUserProfiles] = useState<PickerUser[]>([]);
+  const [allowedUsersLoading, setAllowedUsersLoading] = useState(false);
   const { currentProject } = useProject();
   const { projectMembers, loading } = useProjectMembership(currentProject?.id || '');
   const { roles } = useRoles();
@@ -43,6 +45,9 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
     if (!value) return [];
     return (Array.isArray(value) ? value : [value]).filter(Boolean);
   }, [value]);
+
+  const allowedUserIds = (config as { allowedUsers?: string[] }).allowedUsers;
+  const allowedUserKey = allowedUserIds ? allowedUserIds.join(',') : '';
 
   useEffect(() => {
     const memberIds = new Set((projectMembers || []).map((user) => user.user_id));
@@ -72,14 +77,45 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
     };
   }, [projectMembers, selectedUserIds]);
 
+  useEffect(() => {
+    if (!allowedUserIds || allowedUserIds.length === 0) {
+      setAllowedUserProfiles([]);
+      setAllowedUsersLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setAllowedUsersLoading(true);
+    supabase
+      .from('user_profiles')
+      .select('id, email, first_name, last_name')
+      .in('id', allowedUserIds)
+      .then(({ data }) => {
+        if (cancelled) return;
+        setAllowedUserProfiles((data || []).map((profile: { id: string; email?: string; first_name?: string; last_name?: string }) => ({
+          user_id: profile.id,
+          email: profile.email || '',
+          first_name: profile.first_name || '',
+          last_name: profile.last_name || '',
+        })));
+        setAllowedUsersLoading(false);
+      }, () => {
+        if (!cancelled) setAllowedUsersLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [allowedUserKey]);
+
   const knownUsers = useMemo(() => {
     const byId = new Map<string, PickerUser>();
     for (const user of projectMembers || []) byId.set(user.user_id, user);
-    for (const user of resolvedUsers) {
+    for (const user of [...allowedUserProfiles, ...resolvedUsers]) {
       if (!byId.has(user.user_id)) byId.set(user.user_id, user);
     }
     return byId;
-  }, [projectMembers, resolvedUsers]);
+  }, [projectMembers, allowedUserProfiles, resolvedUsers]);
 
   const selectedUsers = useMemo(() => {
     return selectedUserIds.map((id) => knownUsers.get(id) || {
@@ -91,12 +127,11 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
   }, [knownUsers, selectedUserIds]);
 
   const filteredUsers = useMemo(() => {
-    let users = projectMembers || [];
+    let users: PickerUser[] = projectMembers || [];
 
-    if ((config as { allowedUsers?: string[] }).allowedUsers) {
-      const allowedUsers = (config as { allowedUsers?: string[] }).allowedUsers || [];
-      users = allowedUsers.length > 0
-        ? users.filter((user) => allowedUsers.includes(user.user_id))
+    if (allowedUserIds) {
+      users = allowedUserIds.length > 0
+        ? allowedUserIds.map((id) => knownUsers.get(id)).filter((user): user is PickerUser => Boolean(user))
         : [];
     }
 
@@ -113,7 +148,7 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
     }
 
     return users;
-  }, [projectMembers, (config as { allowedUsers?: string[] }).allowedUsers, config.roleFilter, searchTerm]);
+  }, [projectMembers, allowedUserKey, knownUsers, config.roleFilter, searchTerm]);
 
   const handleUserSelect = (userId: string) => {
     if (disabled) return;
@@ -247,7 +282,7 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
             )}
             <CommandList className="max-h-56">
               <CommandEmpty>
-                {loading ? 'Loading users...' : 'No users found.'}
+                {loading || allowedUsersLoading ? 'Loading users...' : 'No users found.'}
               </CommandEmpty>
               <CommandGroup>
                 {filteredUsers.map((user) => {
