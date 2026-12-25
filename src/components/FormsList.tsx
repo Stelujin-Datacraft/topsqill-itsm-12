@@ -6,10 +6,8 @@ import { useProject } from '@/contexts/ProjectContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { FileText, Edit, Trash2, Share, Settings, Calendar, User, Lock, Globe, Table, Copy, Files } from 'lucide-react';
+import { FileText, Calendar } from 'lucide-react';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
@@ -17,8 +15,17 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import NoProjectSelected from '@/components/NoProjectSelected';
-import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 import { OpenLink } from '@/components/shared/OpenLink';
+import { FormRowActions } from '@/components/forms/FormRowActions';
+import { copyText } from '@/lib/copyText';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { formOpenPath } from '@/lib/formOpenPath';
 import { grcFoundationSortIndex, GRC_FOUNDATION_REFERENCE_IDS } from '@/lib/grc/foundationCatalog';
 import { REGULATORY_REGISTERS, regulatoryRegisterSortIndex } from '@/lib/regulatory/regulatoryFormAccess';
@@ -109,9 +116,11 @@ export function FormsList() {
     }
     navigate(`/form/${formId}/settings`);
   };
-  const handleCopyId = (formId: string) => {
-    navigator.clipboard.writeText(formId);
-    toast.success(t('forms.idCopied'));
+  const handleCopyId = (event: { stopPropagation: () => void }, formId: string) => {
+    event.stopPropagation();
+    void copyText(formId)
+      .then(() => toast.success(t('forms.idCopied')))
+      .catch(() => toast.error('Could not copy form ID'));
   };
 
   
@@ -236,134 +245,142 @@ export function FormsList() {
       </Card>
     </div>;
   }
+  const actionsFor = (form: typeof forms[0], compact = false) => {
+    const editButtonState = getButtonState('forms', 'update', form.id);
+    const deleteButtonState = getButtonState('forms', 'delete', form.id);
+    return (
+      <FormRowActions
+        formId={form.id}
+        formName={form.name}
+        compact={compact}
+        copying={copyingFormId === form.id}
+        editDisabled={editButtonState.disabled}
+        editTitle={editButtonState.disabled ? editButtonState.tooltip || t('forms.editForm') : t('forms.editForm')}
+        deleteDisabled={deleteButtonState.disabled}
+        deleteTitle={deleteButtonState.disabled ? deleteButtonState.tooltip || t('forms.deleteForm') : t('forms.deleteForm')}
+        duplicateTitle={t('forms.duplicateForm')}
+        onCopyId={handleCopyId}
+        onDuplicate={(event) => {
+          event.stopPropagation();
+          void handleCopyForm(form);
+        }}
+        onEdit={(event) => {
+          event.stopPropagation();
+          handleEditForm(form.id);
+        }}
+        onDelete={(event) => {
+          event.stopPropagation();
+          void handleDeleteForm(form.id);
+        }}
+      />
+    );
+  };
   const renderGridView = () => <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
       {shownForms.map(form => {
-      const editButtonState = getButtonState('forms', 'update', form.id);
-      const deleteButtonState = getButtonState('forms', 'delete', form.id);
       const statusBadgeProps = getStatusBadgeProps(form.status);
-      return <Card key={form.id} className="enterprise-card min-w-0 cursor-pointer overflow-hidden hover:shadow-md transition-shadow duration-200" onClick={() => navigate(formOpenPath(form.id))}>
-            <CardHeader className="space-y-3">
-              <div className="min-w-0 space-y-2">
-                  <CardTitle className="text-lg leading-snug text-foreground">
-                    <OpenLink to={formOpenPath(form.id)} className="break-words">{form.name}</OpenLink>
-                  </CardTitle>
-                  {/*{form.description && <p className="text-sm text-muted-foreground">{form.description}</p>}*/}
-                  <div className="flex items-center gap-2">
-                    <Badge {...statusBadgeProps}>
-                      {getStatusLabel(form.status)}
-                    </Badge>
-                    <Badge variant={form.isPublic ? 'default' : 'secondary'} className={form.isPublic ? 'bg-cyan-500 hover:bg-cyan-600 text-white border-cyan-400' : 'hidden'}>
-  {form.isPublic ? t('forms.public') : ''}
-</Badge>
-                  </div>
-              </div>
-                <div className="flex flex-wrap items-center gap-0.5" onClick={(event) => event.stopPropagation()}>
-                  {/* <Button variant="ghost" size="sm" onClick={() => handleCopyId(form.id)} title="Copy Form ID">
-                    <Copy className="h-4 w-4 text-module-relationship" />
-                  </Button> */}
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleCopyForm(form)} disabled={copyingFormId === form.id} title={t('forms.duplicateForm')}>
-                    <Files className="h-4 w-4 text-module-knowledge" />
-                  </Button>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleEditForm(form.id)} disabled={editButtonState.disabled}>
-                          <Edit className="h-4 w-4 text-module-reports" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>{editButtonState.disabled ? editButtonState.tooltip : t('forms.editForm')}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                  <ShareLinkButton assetType="form" assetId={form.id} assetName={form.name} className="h-8 w-8 p-0" />
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleDeleteForm(form.id)} disabled={deleteButtonState.disabled}>
-                          <Trash2 className="h-4 w-4 text-module-compliance" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>{deleteButtonState.disabled ? deleteButtonState.tooltip : t('forms.deleteForm')}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
+      return <Card key={form.id} className="min-w-0 cursor-pointer overflow-hidden transition-shadow hover:shadow-md" onClick={() => navigate(formOpenPath(form.id))}>
+            <CardHeader className="space-y-2">
+              <CardTitle className="text-lg leading-snug">
+                <OpenLink to={formOpenPath(form.id)} className="break-words">{form.name}</OpenLink>
+              </CardTitle>
+              {form.description && <p className="line-clamp-2 text-sm text-muted-foreground">{form.description}</p>}
             </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <div className="flex items-center space-x-1">
-                   <Calendar className="h-3 w-3 text-module-workflows" />
-                  <span>{formatFormDate(form.createdAt, 'MMM d, yyyy')}</span>
+            <CardContent className="space-y-3">
+              <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-3 w-3" />
+                  {formatFormDate(form.createdAt, 'MMM d, yyyy')}
+                </span>
+                <div className="flex items-center gap-2">
+                  <Badge {...statusBadgeProps}>
+                    {getStatusLabel(form.status)}
+                  </Badge>
+                  {form.isPublic && (
+                    <Badge variant="default" className="bg-cyan-500 hover:bg-cyan-600 text-white border-cyan-400">
+                      {t('forms.public')}
+                    </Badge>
+                  )}
                 </div>
               </div>
+              <div onClick={(event) => event.stopPropagation()}>{actionsFor(form)}</div>
             </CardContent>
           </Card>;
     })}
     </div>;
-  const renderListView = () => <div className="space-y-4">
-      {shownForms.map(form => {
-      const editButtonState = getButtonState('forms', 'update', form.id);
-      const deleteButtonState = getButtonState('forms', 'delete', form.id);
-      const statusBadgeProps = getStatusBadgeProps(form.status);
-      return <Card key={form.id} className="enterprise-card cursor-pointer hover:shadow-md transition-shadow duration-200" onClick={() => navigate(formOpenPath(form.id))}>
-            <CardContent className="p-3 sm:p-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex items-start sm:items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                  <FileText className="h-7 w-7 sm:h-8 sm:w-8 text-module-forms shrink-0 mt-0.5 sm:mt-0" />
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-base sm:text-lg font-semibold text-foreground truncate">
-                      <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
-                    </h3>
-                    {form.description && (
-                      <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">{form.description}</p>
-                    )}
-                    <div className="flex items-center flex-wrap gap-2 sm:gap-4 mt-2">
-                      <div className="flex items-center space-x-1 text-xs text-muted-foreground">
-                        <Calendar className="h-3 w-3 text-module-workflows" />
-                        <span>{formatFormDate(form.createdAt, 'MMM d, yyyy')}</span>
-                      </div>
-                      <Badge {...statusBadgeProps}>
-                        {getStatusLabel(form.status)}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center flex-wrap sm:flex-nowrap gap-1 -mx-1 sm:mx-0 sm:justify-end shrink-0" onClick={(event) => event.stopPropagation()}>
-                  <Button variant="ghost" size="sm" onClick={() => handleCopyForm(form)} disabled={copyingFormId === form.id} title={t('forms.duplicateForm')}>
-                    <Files className="h-4 w-4 text-module-knowledge" />
-                  </Button>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button variant="ghost" size="sm" onClick={() => handleEditForm(form.id)} disabled={editButtonState.disabled}>
-                          <Edit className="h-4 w-4 text-module-reports" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>{editButtonState.disabled ? editButtonState.tooltip : t('forms.editForm')}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                  <ShareLinkButton assetType="form" assetId={form.id} assetName={form.name} />
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button variant="ghost" size="sm" onClick={() => handleDeleteForm(form.id)} disabled={deleteButtonState.disabled}>
-                          <Trash2 className="h-4 w-4 text-module-compliance" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>{deleteButtonState.disabled ? deleteButtonState.tooltip : t('forms.deleteForm')}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
+  const renderListView = () => <div>
+      <div className="space-y-3 sm:hidden">
+        {shownForms.map(form => {
+          const statusBadgeProps = getStatusBadgeProps(form.status);
+          return <Card key={form.id} className="cursor-pointer transition-colors hover:bg-muted/30" onClick={() => navigate(formOpenPath(form.id))}>
+            <CardContent className="space-y-3 p-4">
+              <div className="min-w-0">
+                <OpenLink to={formOpenPath(form.id)} className="font-medium">{form.name}</OpenLink>
+                {form.description && (
+                  <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{form.description}</div>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <Badge {...statusBadgeProps}>{getStatusLabel(form.status)}</Badge>
+                <span className="flex items-center gap-1 text-muted-foreground">
+                  <Calendar className="icon-xs" />
+                  {formatFormDate(form.createdAt, 'MMM d, yyyy')}
+                </span>
+              </div>
+              <div className="flex items-center gap-1 border-t pt-1" onClick={(event) => event.stopPropagation()}>
+                {actionsFor(form, true)}
               </div>
             </CardContent>
           </Card>;
-    })}
+        })}
+      </div>
+      <div className="hidden overflow-x-auto sm:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Form Name</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Created Date</TableHead>
+              <TableHead>Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {shownForms.map(form => {
+              const statusBadgeProps = getStatusBadgeProps(form.status);
+              return (
+                <TableRow key={form.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(formOpenPath(form.id))}>
+                  <TableCell>
+                    <div>
+                      <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
+                      {form.description && (
+                        <div className="text-sm text-muted-foreground">{form.description}</div>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Badge {...statusBadgeProps}>{getStatusLabel(form.status)}</Badge>
+                      {form.isPublic && (
+                        <Badge variant="default" className="bg-cyan-500 hover:bg-cyan-600 text-white border-cyan-400">
+                          {t('forms.public')}
+                        </Badge>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="icon-md text-muted-foreground" />
+                      <span className="text-sm">{formatFormDate(form.createdAt, 'MMM d, yyyy')}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div onClick={(event) => event.stopPropagation()}>{actionsFor(form)}</div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
     </div>;
   return <div className="space-y-5">
       <PageToolbar

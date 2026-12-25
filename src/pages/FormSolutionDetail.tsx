@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import {
   ArrowRightLeft,
   Calendar,
+  Copy,
   Database,
   Edit,
   FileText,
@@ -25,7 +26,17 @@ import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
 import { PageBackButton } from '@/components/PageBackButton';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { OpenLink } from '@/components/shared/OpenLink';
+import { ListActionButton } from '@/components/shared/ListActionButton';
 import { formOpenPath } from '@/lib/formOpenPath';
+import { copyText } from '@/lib/copyText';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,7 +46,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -72,7 +82,7 @@ const SolutionDetail = () => {
     moveForm,
     moveForms,
   } = useSolutions();
-  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [query, setQuery] = useState('');
   const [editOpen, setEditOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -143,31 +153,36 @@ const SolutionDetail = () => {
     );
   }
 
-  const formMenu = (form: Form) => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={t('solutions.formActions', 'Form actions')}>
-          <MoreVertical className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuItem onClick={() => navigate(`/form/${form.id}`)}>
-          <Plus className="me-2 h-4 w-4" />
-          {t('forms.addRecord', 'Add record')}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => navigate(`/form-submissions?formId=${form.id}`)}>
-          <Database className="me-2 h-4 w-4" />
-          {t('forms.viewRecords', 'View records')}
-        </DropdownMenuItem>
-        {hasPermission('forms', 'update', form.id) && (
-          <DropdownMenuItem onClick={() => navigate(`/form-builder/${form.id}`)}>
-            <Edit className="me-2 h-4 w-4" />
-            {t('forms.editForm', 'Edit form')}
-          </DropdownMenuItem>
-        )}
-        {canManage && (
-          <>
-            <DropdownMenuSeparator />
+  const copyFormId = (formId: string) => {
+    void copyText(formId)
+      .then(() => toast.success(t('forms.idCopied', 'Form ID copied to clipboard')))
+      .catch(() => toast.error('Could not copy form ID'));
+  };
+
+  const formMenu = (form: Form, compact = false) => (
+    <div className="flex items-center gap-2">
+      <ListActionButton compact={compact} title="Copy Form ID" onClick={() => copyFormId(form.id)}>
+        <Copy className="icon-md text-module-relationship" />
+      </ListActionButton>
+      <ListActionButton compact={compact} title={t('forms.addRecord', 'Add record')} onClick={() => navigate(`/form/${form.id}`)}>
+        <Plus className="icon-md" />
+      </ListActionButton>
+      <ListActionButton compact={compact} title={t('forms.viewRecords', 'View records')} onClick={() => navigate(`/form-submissions?formId=${form.id}`)}>
+        <Database className="icon-md" />
+      </ListActionButton>
+      {hasPermission('forms', 'update', form.id) && (
+        <ListActionButton compact={compact} title={t('forms.editForm', 'Edit form')} onClick={() => navigate(`/form-builder/${form.id}`)}>
+          <Edit className="icon-md text-module-reports" />
+        </ListActionButton>
+      )}
+      {canManage && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant={compact ? 'ghost' : 'outline'} size="sm" className={compact ? 'h-8 px-2' : ''} aria-label={t('solutions.formActions', 'Form actions')}>
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuSub>
               <DropdownMenuSubTrigger disabled={otherSolutions.length === 0}>
                 <ArrowRightLeft className="h-4 w-4" />
@@ -196,10 +211,10 @@ const SolutionDetail = () => {
               <MinusCircle className="me-2 h-4 w-4" />
               {t('solutions.removeFromSolution', 'Remove from solution')}
             </DropdownMenuItem>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </div>
   );
 
   const statusBadge = (form: Form) => (
@@ -209,17 +224,16 @@ const SolutionDetail = () => {
   );
 
   const renderGrid = () => (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
       {shownForms.map((form) => (
-        <Card key={form.id} className="enterprise-card cursor-pointer transition-shadow hover:shadow-md" onClick={() => navigate(formOpenPath(form.id))}>
+        <Card key={form.id} className="min-w-0 cursor-pointer overflow-hidden transition-shadow hover:shadow-md" onClick={() => navigate(formOpenPath(form.id))}>
           <CardContent className="space-y-3 p-4">
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="min-w-0 truncate text-base font-semibold">
+            <div className="min-w-0">
+              <h3 className="text-lg font-semibold leading-snug">
                 <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
               </h3>
-              <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
+              {form.description && <p className="line-clamp-2 text-sm text-muted-foreground">{form.description}</p>}
             </div>
-            {form.description && <p className="line-clamp-2 text-sm text-muted-foreground">{form.description}</p>}
             <div className="flex items-center justify-between text-sm text-muted-foreground">
               <span className="flex items-center gap-1">
                 <Calendar className="h-3 w-3" />
@@ -227,6 +241,7 @@ const SolutionDetail = () => {
               </span>
               {statusBadge(form)}
             </div>
+            <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
           </CardContent>
         </Card>
       ))}
@@ -234,34 +249,79 @@ const SolutionDetail = () => {
   );
 
   const renderList = () => (
-    <div className="space-y-3">
-      {shownForms.map((form) => (
-        <Card key={form.id} className="enterprise-card cursor-pointer transition-shadow hover:shadow-md" onClick={() => navigate(formOpenPath(form.id))}>
-          <CardContent className="space-y-3 p-3 sm:p-4">
-            <div className="flex items-center gap-3">
-              <FileText className="h-7 w-7 shrink-0 text-module-forms" />
-              <div className="min-w-0 flex-1">
-                <h3 className="truncate font-semibold">
-                  <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
-                </h3>
-                {form.description && <p className="line-clamp-1 text-sm text-muted-foreground">{form.description}</p>}
+    <div>
+      <div className="space-y-3 sm:hidden">
+        {shownForms.map((form) => (
+          <Card key={form.id} className="cursor-pointer transition-colors hover:bg-muted/30" onClick={() => navigate(formOpenPath(form.id))}>
+            <CardContent className="space-y-3 p-4">
+              <div className="min-w-0">
+                <OpenLink to={formOpenPath(form.id)} className="font-medium">{form.name}</OpenLink>
+                {form.description && <p className="line-clamp-2 text-xs text-muted-foreground">{form.description}</p>}
               </div>
-              <span className="hidden items-center gap-1 text-sm text-muted-foreground sm:flex">
-                <Calendar className="h-3 w-3" />
-                {formatDate(form.createdAt)}
-              </span>
-              {statusBadge(form)}
-              <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                {statusBadge(form)}
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-3 w-3" />
+                  {formatDate(form.createdAt)}
+                </span>
+              </div>
+              <div className="border-t pt-1" onClick={(event) => event.stopPropagation()}>{formMenu(form, true)}</div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto sm:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Form Name</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Created Date</TableHead>
+              <TableHead>Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {shownForms.map((form) => (
+              <TableRow key={form.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(formOpenPath(form.id))}>
+                <TableCell>
+                  <div>
+                    <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
+                    {form.description && <div className="text-sm text-muted-foreground">{form.description}</div>}
+                  </div>
+                </TableCell>
+                <TableCell>{statusBadge(form)}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="icon-md text-muted-foreground" />
+                    <span className="text-sm">{formatDate(form.createdAt)}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 
   const color = solutionColor(solution.color);
-  const actions = (canManage || isOrgAdmin) ? (
+  const actions = (
     <div className="flex flex-wrap items-center gap-2">
+      <Button
+        variant="outline"
+        title="Copy Solution ID"
+        onClick={() => {
+          void copyText(solution.id)
+            .then(() => toast.success('Solution ID copied to clipboard'))
+            .catch(() => toast.error('Could not copy solution ID'));
+        }}
+      >
+        <Copy className="icon-md me-2 text-module-relationship" />
+        Copy Solution ID
+      </Button>
       {canManage && (
         <>
           <Button onClick={() => setAddOpen(true)}>
@@ -287,7 +347,7 @@ const SolutionDetail = () => {
         </Button>
       )}
     </div>
-  ) : undefined;
+  );
 
   return (
     <DashboardLayout

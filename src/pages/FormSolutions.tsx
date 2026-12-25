@@ -1,15 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { format } from 'date-fns';
 import { toast } from 'sonner';
-import {
-  Boxes,
-  MoreVertical,
-  Pencil,
-  Plus,
-  Trash2,
-  FolderInput,
-} from 'lucide-react';
+import { Boxes, Calendar, Plus } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { OpenLink } from '@/components/shared/OpenLink';
@@ -18,20 +12,23 @@ import { PageSearch } from '@/components/shared/PageSearch';
 import { PageToolbar } from '@/components/shared/PageToolbar';
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
 import { formOpenPath } from '@/lib/formOpenPath';
+import { copyText } from '@/lib/copyText';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { SolutionDialog } from '@/components/solutions/SolutionDialog';
 import { AddFormsDialog } from '@/components/solutions/AddFormsDialog';
 import { DeleteSolutionDialog } from '@/components/solutions/DeleteSolutionDialog';
+import { SolutionRowActions } from '@/components/solutions/SolutionRowActions';
 import { useProject } from '@/contexts/ProjectContext';
 import { useFormsData } from '@/hooks/useFormsData';
 import { useSolutions } from '@/hooks/useSolutions';
@@ -50,7 +47,7 @@ const PREVIEW_FORMS = 4;
 
 function initialViewMode(): ViewMode {
   const saved = typeof window !== 'undefined' ? window.localStorage.getItem(VIEW_STORAGE_KEY) : null;
-  return saved === 'list' ? 'list' : 'grid';
+  return saved === 'grid' ? 'grid' : 'list';
 }
 
 const Solutions = () => {
@@ -107,6 +104,38 @@ const Solutions = () => {
     setDialogOpen(true);
   };
 
+  const handleCopyId = (event: MouseEvent<HTMLButtonElement>, solutionId: string) => {
+    event.stopPropagation();
+    void copyText(solutionId)
+      .then(() => toast.success('Solution ID copied to clipboard'))
+      .catch(() => toast.error('Could not copy solution ID'));
+  };
+  const handleAddForms = (event: MouseEvent<HTMLButtonElement>, solution: Solution) => {
+    event.stopPropagation();
+    setAddTarget(solution);
+  };
+  const handleEdit = (event: MouseEvent<HTMLButtonElement>, solution: Solution) => {
+    event.stopPropagation();
+    openEdit(solution);
+  };
+  const handleDelete = (event: MouseEvent<HTMLButtonElement>, solution: Solution) => {
+    event.stopPropagation();
+    setDeleteTarget(solution);
+  };
+
+  const actionsFor = (solution: Solution, compact = false) => (
+    <SolutionRowActions
+      solution={solution}
+      canManage={canManage}
+      canDelete={canAdminSolutions}
+      compact={compact}
+      onCopyId={handleCopyId}
+      onAddForms={handleAddForms}
+      onEdit={handleEdit}
+      onDelete={handleDelete}
+    />
+  );
+
   if (!currentProject) {
     return (
       <DashboardLayout title={t('solutions.title', 'Solutions')}>
@@ -120,39 +149,6 @@ const Solutions = () => {
       <Plus className="icon-md me-2" />
       {t('solutions.create', 'Create solution')}
     </Button>
-  ) : null;
-
-  const solutionMenu = (solution: Solution) => canManage ? (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={t('solutions.actions', 'Solution actions')}>
-          <MoreVertical className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {canManage && (
-          <>
-            <DropdownMenuItem onClick={() => setAddTarget(solution)}>
-              <FolderInput className="me-2 h-4 w-4" />
-              {t('solutions.addForms', 'Add forms')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => openEdit(solution)}>
-              <Pencil className="me-2 h-4 w-4" />
-              {t('solutions.edit', 'Edit')}
-            </DropdownMenuItem>
-            {canAdminSolutions && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeleteTarget(solution)}>
-                  <Trash2 className="me-2 h-4 w-4" />
-                  {t('solutions.delete', 'Delete')}
-                </DropdownMenuItem>
-              </>
-            )}
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
   ) : null;
 
   const formChips = (formsInSolution: { id: string; name: string }[]) => (
@@ -171,34 +167,38 @@ const Solutions = () => {
   );
 
   const formCount = (count: number) => t('solutions.formCount', '{{count}} form(s)', { count });
+  const formatSolutionDate = (value?: string) => {
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? format(date, 'MMM d, yyyy') : '';
+  };
 
   const renderGrid = () => (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
       {solutionColumns.map(({ solution, forms: inSolution }) => (
         <Card
           key={solution!.id}
-          className="enterprise-card group cursor-pointer overflow-hidden transition-shadow hover:shadow-md"
+          className="min-w-0 cursor-pointer overflow-hidden transition-shadow hover:shadow-md"
           onClick={() => navigate(`/form-solutions/${solution!.id}`)}
         >
-          <div className={cn('h-1.5', solutionColor(solution!.color).dot)} />
-          <CardContent className="space-y-3 p-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h3 className="truncate text-lg font-semibold">
-                  <OpenLink to={`/form-solutions/${solution!.id}`}>{solution!.name}</OpenLink>
-                </h3>
-                <p className="text-sm text-muted-foreground">{formCount(inSolution.length)}</p>
-              </div>
-              <div onClick={(event) => event.stopPropagation()}>{solutionMenu(solution!)}</div>
+          <CardHeader className="space-y-2">
+            <CardTitle className="flex items-center gap-2 text-lg leading-snug">
+              <span className={cn('h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
+              <OpenLink to={`/form-solutions/${solution!.id}`}>{solution!.name}</OpenLink>
+            </CardTitle>
+            {solution!.description && <p className="line-clamp-2 text-sm text-muted-foreground">{solution!.description}</p>}
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <Calendar className="h-3 w-3" />
+                {formatSolutionDate(solution!.created_at)}
+              </span>
+              <Badge variant="secondary">{formCount(inSolution.length)}</Badge>
             </div>
-            {solution!.description && (
-              <p className="line-clamp-2 text-sm text-muted-foreground">{solution!.description}</p>
-            )}
-            {inSolution.length > 0 ? (
-              formChips(inSolution)
-            ) : (
+            {inSolution.length > 0 ? formChips(inSolution) : (
               <p className="text-sm italic text-muted-foreground">{t('solutions.empty', 'No forms yet')}</p>
             )}
+            <div onClick={(event) => event.stopPropagation()}>{actionsFor(solution!)}</div>
           </CardContent>
         </Card>
       ))}
@@ -206,41 +206,85 @@ const Solutions = () => {
   );
 
   const renderList = () => (
-    <div className="space-y-3">
-      {solutionColumns.map(({ solution, forms: inSolution }) => (
-        <Card
-          key={solution!.id}
-          className="enterprise-card cursor-pointer transition-shadow hover:shadow-md"
-          onClick={() => navigate(`/form-solutions/${solution!.id}`)}
-        >
-          <CardContent className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:p-4">
-            <div className="flex min-w-0 flex-1 items-start gap-3">
-              <span className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex flex-wrap items-baseline gap-x-3">
-                  <h3 className="truncate text-base font-semibold">
-                    <OpenLink to={`/form-solutions/${solution!.id}`}>{solution!.name}</OpenLink>
-                  </h3>
-                  <span className="text-sm text-muted-foreground">{formCount(inSolution.length)}</span>
-                </div>
+    <div>
+      <div className="space-y-3 sm:hidden">
+        {solutionColumns.map(({ solution, forms: inSolution }) => (
+          <Card
+            key={solution!.id}
+            className="cursor-pointer transition-colors hover:bg-muted/30"
+            onClick={() => navigate(`/form-solutions/${solution!.id}`)}
+          >
+            <CardContent className="space-y-3 p-4">
+              <div className="min-w-0">
+                <OpenLink to={`/form-solutions/${solution!.id}`} className="font-medium">{solution!.name}</OpenLink>
                 {solution!.description && (
-                  <p className="line-clamp-1 text-sm text-muted-foreground">{solution!.description}</p>
+                  <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{solution!.description}</div>
                 )}
-                {inSolution.length > 0 && formChips(inSolution)}
               </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-1" onClick={(event) => event.stopPropagation()}>
-              {canManage && (
-                <Button variant="outline" onClick={() => setAddTarget(solution!)}>
-                  <FolderInput className="me-1.5 h-4 w-4" />
-                  {t('solutions.addForms', 'Add forms')}
-                </Button>
-              )}
-              {solutionMenu(solution!)}
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <Badge variant="secondary" className="text-xs">{formCount(inSolution.length)}</Badge>
+                {formatSolutionDate(solution!.created_at) && (
+                  <span className="flex items-center gap-1">
+                    <Calendar className="icon-xs" />
+                    {formatSolutionDate(solution!.created_at)}
+                  </span>
+                )}
+              </div>
+              {inSolution.length > 0 && formChips(inSolution)}
+              <div className="flex items-center gap-1 border-t pt-1" onClick={(event) => event.stopPropagation()}>
+                {actionsFor(solution!, true)}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto sm:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Solution Name</TableHead>
+              <TableHead>Forms</TableHead>
+              <TableHead>Created Date</TableHead>
+              <TableHead>Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {solutionColumns.map(({ solution, forms: inSolution }) => (
+              <TableRow
+                key={solution!.id}
+                className="cursor-pointer hover:bg-muted/50"
+                onClick={() => navigate(`/form-solutions/${solution!.id}`)}
+              >
+                <TableCell>
+                  <div className="flex items-start gap-2">
+                    <span className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
+                    <div>
+                      <OpenLink to={`/form-solutions/${solution!.id}`}>{solution!.name}</OpenLink>
+                      {solution!.description && (
+                        <div className="text-sm text-muted-foreground">{solution!.description}</div>
+                      )}
+                      {inSolution.length > 0 && <div className="mt-2">{formChips(inSolution)}</div>}
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="secondary">{formCount(inSolution.length)}</Badge>
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="icon-md text-muted-foreground" />
+                    <span className="text-sm">{formatSolutionDate(solution!.created_at)}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div onClick={(event) => event.stopPropagation()}>{actionsFor(solution!)}</div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 
@@ -299,11 +343,16 @@ const Solutions = () => {
             />
           )}
           right={(
-            <PageSearch
-              value={query}
-              onChange={setQuery}
-              placeholder={t('solutions.search', 'Search solutions')}
-            />
+            <>
+              <span className="whitespace-nowrap text-sm text-muted-foreground">
+                {solutionColumns.length} {solutionColumns.length === 1 ? 'solution' : 'solutions'}
+              </span>
+              <PageSearch
+                value={query}
+                onChange={setQuery}
+                placeholder={t('solutions.search', 'Search solutions')}
+              />
+            </>
           )}
         />
         {renderBody()}
