@@ -738,9 +738,12 @@ export function OptimizedFormDataTable({
     setCurrentPage(1);
   };
 
-  const filterBoxStyle = (label: string): React.CSSProperties => {
-    const width = `${Math.max(label.trim().length, 6) + 3}ch`;
-    return { width, minWidth: width };
+  const columnSize = (label: string) => {
+    const chars = Math.max(label.trim().length, 8);
+    return {
+      column: { minWidth: `calc(${chars} * 0.62rem + 2.75rem)` } as React.CSSProperties,
+      input: { width: '100%', minWidth: `${chars}ch` } as React.CSSProperties
+    };
   };
 
   const columnFilterRow = (
@@ -753,28 +756,32 @@ export function OptimizedFormDataTable({
       {Array.from({ length: leadingCells }).map((_, index) => (
         <TableHead key={`lead-${index}`} className="py-2" />
       ))}
-      <TableHead className="py-2">
+      <TableHead className="py-2" style={columnSize('Ref ID').column}>
         <Input
           value={filters.submission_ref_id || ''}
           onChange={(event) => onFilterChange('submission_ref_id', event.target.value)}
           aria-label="Ref ID"
-          className="h-9 w-auto bg-background text-sm"
-          style={filterBoxStyle('Ref ID')}
+          className="h-9 w-full bg-background text-sm normal-case tracking-normal"
+          style={columnSize('Ref ID').input}
           onClick={(event) => event.stopPropagation()}
         />
       </TableHead>
-      {columns.map((fieldId) => (
-        <TableHead key={`filter-${fieldId}`} className="py-2">
-          <Input
-            value={filters[fieldId] || ''}
-            onChange={(event) => onFilterChange(fieldId, event.target.value)}
-            aria-label={getFieldLabel(fieldId)}
-            className="h-9 w-auto bg-background text-sm"
-            style={filterBoxStyle(getFieldLabel(fieldId))}
-            onClick={(event) => event.stopPropagation()}
-          />
-        </TableHead>
-      ))}
+      {columns.map((fieldId) => {
+        const label = getFieldLabel(fieldId);
+        const size = columnSize(label);
+        return (
+          <TableHead key={`filter-${fieldId}`} className="py-2" style={size.column}>
+            <Input
+              value={filters[fieldId] || ''}
+              onChange={(event) => onFilterChange(fieldId, event.target.value)}
+              aria-label={label}
+              className="h-9 w-full bg-background text-sm normal-case tracking-normal"
+              style={size.input}
+              onClick={(event) => event.stopPropagation()}
+            />
+          </TableHead>
+        );
+      })}
     </TableRow>
   );
 
@@ -862,7 +869,7 @@ export function OptimizedFormDataTable({
                     Select Records
                   </Button>
                 </DialogTrigger>
-                <DialogContent className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : "z-[80] max-w-4xl max-h-[80vh] overflow-hidden flex flex-col"}>
+                <DialogContent className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : "z-[80] flex max-h-[92vh] w-[min(80rem,calc(100vw-2rem))] max-w-none flex-col overflow-hidden"}>
                   <DialogHeader>
                     <div className="flex items-center justify-between gap-3 pr-8">
                       <DialogTitle>Select Records from {targetForm?.name}</DialogTitle>
@@ -892,17 +899,16 @@ export function OptimizedFormDataTable({
                     </div>
 
                     {/* Search and Filters */}
-                    <div className="flex items-center gap-4 mb-4">
-                      {config.enableSearch && <div className="relative flex-1 max-w-sm">
+                    <div className="mb-4 space-y-3">
+                      {config.enableSearch && <div className="relative max-w-sm">
                           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                           <Input placeholder="Search submissions..." value={searchTerm} onChange={e => handleSearch(e.target.value)} className="pl-9" />
                         </div>}
-                      
                       <OptimizedFilterControls activeFilters={activeFilters} setActiveFilters={setActiveFilters} formFields={formFields} displayColumns={isSingleLayout ? selectedTableColumns : visibleColumns} filterLogic={runtimeFilterLogic} onFilterLogicChange={setRuntimeFilterLogic} />
                     </div>
 
                     {/* Selection Table */}
-                    <div className="border rounded-lg overflow-auto flex-1">
+                    <div className="min-h-[16rem] flex-1 overflow-auto rounded-lg border">
                       <Table>
                         <TableHeader>
                           <TableRow>
@@ -915,9 +921,9 @@ export function OptimizedFormDataTable({
                             }
                           }} />
                             </TableHead>
-                            <TableHead className="w-32">Ref ID</TableHead>
-                            {(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns).map(fieldId => <TableHead key={fieldId} className={config.enableSorting ? "cursor-pointer hover:bg-gray-50" : ""} onClick={() => handleSort(fieldId)}>
-                                <div className="flex items-center gap-2">
+                            <TableHead className="whitespace-nowrap" style={columnSize('Ref ID').column}>Ref ID</TableHead>
+                            {(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns).map(fieldId => <TableHead key={fieldId} className={config.enableSorting ? "cursor-pointer whitespace-nowrap hover:bg-gray-50" : "whitespace-nowrap"} style={columnSize(getFieldLabel(fieldId)).column} onClick={() => handleSort(fieldId)}>
+                                <div className="flex items-center gap-2 whitespace-nowrap">
                                   {getFieldLabel(fieldId)}
                                   {config.enableSorting && getSortIcon(fieldId, sortConditions)}
                                 </div>
@@ -1048,12 +1054,11 @@ export function OptimizedFormDataTable({
           </div>}
 
         {/* Search and Controls - Only for non-cross-reference */}
-        {!isCrossReference && <div className="flex items-center gap-4 mb-4">
-            {config.enableSearch && <div className="relative flex-1 max-w-sm">
+        {!isCrossReference && <div className="mb-4 space-y-3">
+            {config.enableSearch && <div className="relative max-w-sm">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input placeholder="Search submissions..." value={searchTerm} onChange={e => handleSearch(e.target.value)} className="pl-9" />
               </div>}
-            
             <OptimizedFilterControls activeFilters={activeFilters} setActiveFilters={setActiveFilters} formFields={formFields} displayColumns={displayColumns} filterLogic={runtimeFilterLogic} onFilterLogicChange={setRuntimeFilterLogic} />
           </div>}
 

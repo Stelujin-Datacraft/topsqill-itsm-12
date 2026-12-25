@@ -128,6 +128,7 @@ export function useOptimizedFormSubmissionData({
   const [loading, setLoading] = useState(false);
   const [totalRecords, setTotalRecords] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const fetchSeq = useRef(0);
 
   // Helper function to extract field value from submission data
   // Helper function to extract field value from submission data
@@ -200,6 +201,7 @@ export function useOptimizedFormSubmissionData({
   const fetchData = async () => {
     if (!targetFormId || !userProfile || !currentProject) return;
 
+    const seq = ++fetchSeq.current;
     setLoading(true);
     setError(null);
 
@@ -266,14 +268,17 @@ export function useOptimizedFormSubmissionData({
         });
       }
 
+      if (seq !== fetchSeq.current) return;
+
       setData(filteredData);
       setTotalRecords(count || 0);
 
     } catch (error) {
+      if (seq !== fetchSeq.current) return;
       console.error('Error fetching submission data:', error);
       setError(error instanceof Error ? error.message : 'Failed to fetch data');
     } finally {
-      setLoading(false);
+      if (seq === fetchSeq.current) setLoading(false);
     }
   };
 
