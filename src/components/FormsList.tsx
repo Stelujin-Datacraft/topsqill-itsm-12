@@ -31,6 +31,7 @@ import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { grcFoundationSortIndex, GRC_FOUNDATION_REFERENCE_IDS } from '@/lib/grc/foundationCatalog';
 import { REGULATORY_REGISTERS, regulatoryRegisterSortIndex } from '@/lib/regulatory/regulatoryFormAccess';
 import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { StatusDot } from '@/components/shared/StatusDot';
 import { useListReorder } from '@/hooks/useListReorder';
 import { sortBySavedOrder } from '@/lib/savedOrder';
 export function FormsList() {
@@ -312,7 +313,17 @@ export function FormsList() {
       const statusBadgeProps = getStatusBadgeProps(form.status);
       return <Card key={form.id} className="min-w-0 cursor-pointer overflow-hidden transition-shadow hover:shadow-md" onClick={() => navigate(formOpenPath(form.id))}>
             <CardHeader className="space-y-2">
-              <CardTitle className="text-lg leading-snug">
+              <CardTitle className="flex items-center gap-2 text-lg leading-snug">
+                {canReorder && (
+                  <ReorderButtons
+                    canMoveUp={formIds.indexOf(form.id) > 0}
+                    canMoveDown={formIds.indexOf(form.id) < formIds.length - 1}
+                    disabled={reorderBusy}
+                    onMoveUp={() => void moveForm(formIds, formIds.indexOf(form.id), -1)}
+                    onMoveDown={() => void moveForm(formIds, formIds.indexOf(form.id), 1)}
+                  />
+                )}
+                <StatusDot status={form.status} />
                 <OpenLink to={formOpenPath(form.id)} className="break-words">{form.name}</OpenLink>
               </CardTitle>
               {form.description && <p className="line-clamp-2 text-sm text-muted-foreground">{form.description}</p>}
@@ -335,15 +346,6 @@ export function FormsList() {
                 </div>
               </div>
               <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
-                {canReorder && (
-                  <ReorderButtons
-                    canMoveUp={formIds.indexOf(form.id) > 0}
-                    canMoveDown={formIds.indexOf(form.id) < formIds.length - 1}
-                    disabled={reorderBusy}
-                    onMoveUp={() => void moveForm(formIds, formIds.indexOf(form.id), -1)}
-                    onMoveDown={() => void moveForm(formIds, formIds.indexOf(form.id), 1)}
-                  />
-                )}
                 {actionsFor(form)}
               </div>
             </CardContent>
@@ -356,20 +358,7 @@ export function FormsList() {
           const statusBadgeProps = getStatusBadgeProps(form.status);
           return <Card key={form.id} className="cursor-pointer transition-colors hover:bg-muted/30" onClick={() => navigate(formOpenPath(form.id))}>
             <CardContent className="space-y-3 p-4">
-              <div className="min-w-0">
-                <OpenLink to={formOpenPath(form.id)} className="font-medium">{form.name}</OpenLink>
-                {form.description && (
-                  <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{form.description}</div>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <Badge {...statusBadgeProps}>{getStatusLabel(form.status)}</Badge>
-                <span className="flex items-center gap-1 text-muted-foreground">
-                  <Calendar className="icon-xs" />
-                  {formatFormDate(form.createdAt, 'MMM d, yyyy')}
-                </span>
-              </div>
-              <div className="flex items-center gap-1 border-t pt-1" onClick={(event) => event.stopPropagation()}>
+              <div className="flex items-start gap-2">
                 {canReorder && (
                   <ReorderButtons
                     canMoveUp={formIds.indexOf(form.id) > 0}
@@ -379,6 +368,22 @@ export function FormsList() {
                     onMoveDown={() => void moveForm(formIds, formIds.indexOf(form.id), 1)}
                   />
                 )}
+                <StatusDot status={form.status} className="mt-1.5" />
+                <div className="min-w-0">
+                  <OpenLink to={formOpenPath(form.id)} className="font-medium">{form.name}</OpenLink>
+                  {form.description && (
+                    <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{form.description}</div>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <Badge {...statusBadgeProps}>{getStatusLabel(form.status)}</Badge>
+                <span className="flex items-center gap-1 text-muted-foreground">
+                  <Calendar className="icon-xs" />
+                  {formatFormDate(form.createdAt, 'MMM d, yyyy')}
+                </span>
+              </div>
+              <div className="flex items-center gap-1 border-t pt-1" onClick={(event) => event.stopPropagation()}>
                 {actionsFor(form, true)}
               </div>
             </CardContent>
@@ -389,6 +394,7 @@ export function FormsList() {
         <Table>
           <TableHeader>
             <TableRow>
+              {canReorder && <TableHead className="w-10" />}
               <TableHead>Form Name</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="whitespace-nowrap">Created Date</TableHead>
@@ -400,12 +406,26 @@ export function FormsList() {
               const statusBadgeProps = getStatusBadgeProps(form.status);
               return (
                 <TableRow key={form.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(formOpenPath(form.id))}>
+                  {canReorder && (
+                    <TableCell className="w-10 pr-0">
+                      <ReorderButtons
+                        canMoveUp={formIds.indexOf(form.id) > 0}
+                        canMoveDown={formIds.indexOf(form.id) < formIds.length - 1}
+                        disabled={reorderBusy}
+                        onMoveUp={() => void moveForm(formIds, formIds.indexOf(form.id), -1)}
+                        onMoveDown={() => void moveForm(formIds, formIds.indexOf(form.id), 1)}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell>
-                    <div>
-                      <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
-                      {form.description && (
-                        <div className="text-sm text-muted-foreground">{form.description}</div>
-                      )}
+                    <div className="flex items-start gap-2">
+                      <StatusDot status={form.status} className="mt-1.5" />
+                      <div>
+                        <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
+                        {form.description && (
+                          <div className="text-sm text-muted-foreground">{form.description}</div>
+                        )}
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell>
@@ -426,15 +446,6 @@ export function FormsList() {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>
-                      {canReorder && (
-                        <ReorderButtons
-                          canMoveUp={formIds.indexOf(form.id) > 0}
-                          canMoveDown={formIds.indexOf(form.id) < formIds.length - 1}
-                          disabled={reorderBusy}
-                          onMoveUp={() => void moveForm(formIds, formIds.indexOf(form.id), -1)}
-                          onMoveDown={() => void moveForm(formIds, formIds.indexOf(form.id), 1)}
-                        />
-                      )}
                       {actionsFor(form)}
                     </div>
                   </TableCell>

@@ -197,6 +197,15 @@ const Solutions = () => {
         >
           <CardHeader className="space-y-2">
             <CardTitle className="flex items-center gap-2 text-lg leading-snug">
+              {canReorder && (
+                <ReorderButtons
+                  canMoveUp={solutionIds.indexOf(solution!.id) > 0}
+                  canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
+                  disabled={reorderBusy}
+                  onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
+                  onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
+                />
+              )}
               <span className={cn('h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
               <OpenLink to={`/form-solutions/${solution!.id}`}>{solution!.name}</OpenLink>
             </CardTitle>
@@ -211,15 +220,6 @@ const Solutions = () => {
               <Badge className={activeInactiveBadgeClass(solutionStatus(solution!))}>{solutionStatus(solution!)}</Badge>
             </div>
             <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
-              {canReorder && (
-                <ReorderButtons
-                  canMoveUp={solutionIds.indexOf(solution!.id) > 0}
-                  canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
-                  disabled={reorderBusy}
-                  onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
-                  onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
-                />
-              )}
               {actionsFor(solution!)}
             </div>
           </CardContent>
@@ -238,11 +238,23 @@ const Solutions = () => {
             onClick={() => navigate(`/form-solutions/${solution!.id}`)}
           >
             <CardContent className="space-y-3 p-4">
-              <div className="min-w-0">
-                <OpenLink to={`/form-solutions/${solution!.id}`} className="font-medium">{solution!.name}</OpenLink>
-                {solution!.description && (
-                  <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{solution!.description}</div>
+              <div className="flex items-start gap-2">
+                {canReorder && (
+                  <ReorderButtons
+                    canMoveUp={solutionIds.indexOf(solution!.id) > 0}
+                    canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
+                    disabled={reorderBusy}
+                    onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
+                    onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
+                  />
                 )}
+                <span className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
+                <div className="min-w-0">
+                  <OpenLink to={`/form-solutions/${solution!.id}`} className="font-medium">{solution!.name}</OpenLink>
+                  {solution!.description && (
+                    <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{solution!.description}</div>
+                  )}
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <Badge className={cn('text-xs', activeInactiveBadgeClass(solutionStatus(solution!)))}>{solutionStatus(solution!)}</Badge>
@@ -254,15 +266,6 @@ const Solutions = () => {
                 )}
               </div>
               <div className="flex items-center gap-1 border-t pt-1" onClick={(event) => event.stopPropagation()}>
-                {canReorder && (
-                  <ReorderButtons
-                    canMoveUp={solutionIds.indexOf(solution!.id) > 0}
-                    canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
-                    disabled={reorderBusy}
-                    onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
-                    onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
-                  />
-                )}
                 {actionsFor(solution!, true)}
               </div>
             </CardContent>
@@ -274,6 +277,7 @@ const Solutions = () => {
         <Table>
           <TableHeader>
             <TableRow>
+              {canReorder && <TableHead className="w-10" />}
               <TableHead>Solution Name</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="whitespace-nowrap">Created Date</TableHead>
@@ -287,6 +291,17 @@ const Solutions = () => {
                 className="cursor-pointer hover:bg-muted/50"
                 onClick={() => navigate(`/form-solutions/${solution!.id}`)}
               >
+                {canReorder && (
+                  <TableCell className="w-10 pr-0">
+                    <ReorderButtons
+                      canMoveUp={solutionIds.indexOf(solution!.id) > 0}
+                      canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
+                      disabled={reorderBusy}
+                      onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
+                      onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
+                    />
+                  </TableCell>
+                )}
                 <TableCell>
                   <div className="flex items-start gap-2">
                     <span className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
@@ -309,15 +324,6 @@ const Solutions = () => {
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>
-                    {canReorder && (
-                      <ReorderButtons
-                        canMoveUp={solutionIds.indexOf(solution!.id) > 0}
-                        canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
-                        disabled={reorderBusy}
-                        onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
-                        onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
-                      />
-                    )}
                     {actionsFor(solution!)}
                   </div>
                 </TableCell>

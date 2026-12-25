@@ -21,6 +21,7 @@ import { toast } from 'sonner';
 import { copyText } from '@/lib/copyText';
 import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { StatusDot } from '@/components/shared/StatusDot';
 import { useListReorder } from '@/hooks/useListReorder';
 
 const Projects = () => {
@@ -138,7 +139,17 @@ const Projects = () => {
   const renderProjectCard = (project: Project) => (
     <Card key={project.id} className="min-w-0 cursor-pointer overflow-hidden transition-shadow hover:shadow-md" onClick={() => handleSelectProject(project)}>
       <CardHeader className="space-y-2">
-        <CardTitle className="text-lg leading-snug">
+        <CardTitle className="flex items-center gap-2 text-lg leading-snug">
+          {canReorder && (
+            <ReorderButtons
+              canMoveUp={projectIds.indexOf(project.id) > 0}
+              canMoveDown={projectIds.indexOf(project.id) < projectIds.length - 1}
+              disabled={reorderBusy}
+              onMoveUp={() => void moveProject(projectIds, projectIds.indexOf(project.id), -1)}
+              onMoveDown={() => void moveProject(projectIds, projectIds.indexOf(project.id), 1)}
+            />
+          )}
+          <StatusDot status={project.status} />
           <OpenLink to={`/projects/${project.id}/access`}>{project.name}</OpenLink>
         </CardTitle>
         {project.description && <p className="line-clamp-2 text-sm text-muted-foreground">{project.description}</p>}
@@ -151,15 +162,6 @@ const Projects = () => {
           </span>
           <Badge className={`capitalize ${activeInactiveBadgeClass(project.status)}`}>{project.status}</Badge>
         </div>
-        {canReorder && (
-          <ReorderButtons
-            canMoveUp={projectIds.indexOf(project.id) > 0}
-            canMoveDown={projectIds.indexOf(project.id) < projectIds.length - 1}
-            disabled={reorderBusy}
-            onMoveUp={() => void moveProject(projectIds, projectIds.indexOf(project.id), -1)}
-            onMoveDown={() => void moveProject(projectIds, projectIds.indexOf(project.id), 1)}
-          />
-        )}
         {(canManageAccess(project) || isAdmin) && (
           <div onClick={(event) => event.stopPropagation()}>
             <ProjectRowActions

@@ -21,6 +21,7 @@ import { toast } from 'sonner';
 import { copyText } from '@/lib/copyText';
 import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { StatusDot } from '@/components/shared/StatusDot';
 
 interface ProjectsTableProps {
   projects: Project[];
@@ -156,22 +157,7 @@ export function ProjectsTable({
               >
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <OpenLink to={`/projects/${project.id}/overview`} className="font-medium truncate">{project.name}</OpenLink>
-                      {project.description && (
-                        <div className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{project.description}</div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap text-xs">
-                    <Badge className={`text-xs capitalize ${activeInactiveBadgeClass(project.status)}`}>{project.status}</Badge>
-                    <span className="text-muted-foreground flex items-center gap-1">
-                      <Calendar className="icon-xs" />
-                      {format(new Date(project.created_at), 'MMM d, yyyy')}
-                    </span>
-                  </div>
-                  {(canReorder || showActions) && (
-                    <div className="flex items-center gap-1 pt-1 border-t" onClick={(event) => event.stopPropagation()}>
+                    <div className="flex min-w-0 flex-1 items-start gap-2">
                       {canReorder && onMove && (
                         <ReorderButtons
                           canMoveUp={index > 0}
@@ -181,7 +167,25 @@ export function ProjectsTable({
                           onMoveDown={() => onMove(project.id, 1)}
                         />
                       )}
-                      {showActions && actionsFor(project, true)}
+                      <StatusDot status={project.status} className="mt-1.5" />
+                      <div className="min-w-0 flex-1">
+                        <OpenLink to={`/projects/${project.id}/overview`} className="font-medium truncate">{project.name}</OpenLink>
+                        {project.description && (
+                          <div className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{project.description}</div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap text-xs">
+                    <Badge className={`text-xs capitalize ${activeInactiveBadgeClass(project.status)}`}>{project.status}</Badge>
+                    <span className="text-muted-foreground flex items-center gap-1">
+                      <Calendar className="icon-xs" />
+                      {format(new Date(project.created_at), 'MMM d, yyyy')}
+                    </span>
+                  </div>
+                  {showActions && (
+                    <div className="flex items-center gap-1 pt-1 border-t" onClick={(event) => event.stopPropagation()}>
+                      {actionsFor(project, true)}
                     </div>
                   )}
                 </CardContent>
@@ -194,6 +198,7 @@ export function ProjectsTable({
         <Table>
           <TableHeader>
             <TableRow>
+              {canReorder && <TableHead className="w-10" />}
               <TableHead>Project Name</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Created Date</TableHead>
@@ -210,14 +215,28 @@ export function ProjectsTable({
                   className="cursor-pointer hover:bg-muted/50"
                   onClick={() => handleRowClick(project)}
                 >
+                  {canReorder && onMove && (
+                    <TableCell className="w-10 pr-0">
+                      <ReorderButtons
+                        canMoveUp={index > 0}
+                        canMoveDown={index < projects.length - 1}
+                        disabled={reorderBusy}
+                        onMoveUp={() => onMove(project.id, -1)}
+                        onMoveDown={() => onMove(project.id, 1)}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell>
-                    <div>
-                      <OpenLink to={`/projects/${project.id}/overview`}>{project.name}</OpenLink>
-                      {project.description && (
-                        <div className="text-sm text-muted-foreground">
-                          {project.description}
-                        </div>
-                      )}
+                    <div className="flex items-start gap-2">
+                      <StatusDot status={project.status} className="mt-1.5" />
+                      <div>
+                        <OpenLink to={`/projects/${project.id}/overview`}>{project.name}</OpenLink>
+                        {project.description && (
+                          <div className="text-sm text-muted-foreground">
+                            {project.description}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell>
@@ -235,15 +254,6 @@ export function ProjectsTable({
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2" onClick={(event) => event.stopPropagation()}>
-                      {canReorder && onMove && (
-                        <ReorderButtons
-                          canMoveUp={index > 0}
-                          canMoveDown={index < projects.length - 1}
-                          disabled={reorderBusy}
-                          onMoveUp={() => onMove(project.id, -1)}
-                          onMoveDown={() => onMove(project.id, 1)}
-                        />
-                      )}
                       {showActions ? (
                         actionsFor(project)
                       ) : (
