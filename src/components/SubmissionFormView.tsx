@@ -918,7 +918,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
               </div>
             )}
           </CardHeader>
-          <CardContent className="p-0 flex-1 overflow-y-auto min-h-0">
+          <CardContent className="p-0 flex-1 overflow-auto min-h-0">
             {/* Professional Form Content */}
             <div className="relative">
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent"></div>

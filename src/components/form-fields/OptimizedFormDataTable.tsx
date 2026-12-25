@@ -806,7 +806,7 @@ export function OptimizedFormDataTable({
   }
   return <>
     {fieldExpanded && <div className="fixed inset-0 z-[60] bg-slate-900/40" onClick={() => setFieldExpanded(false)} />}
-    <Card className={fieldExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-primary/30 bg-primary/[0.04] shadow-2xl" : isCrossReference ? "w-full overflow-x-auto border-primary/25 border-l-4 border-l-primary bg-primary/[0.04] shadow-sm" : "w-full"}>
+    <Card className={fieldExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-primary/30 bg-primary/[0.04] shadow-2xl" : isCrossReference ? "w-max min-w-full overflow-visible border-primary/25 border-l-4 border-l-primary bg-primary/[0.04] shadow-sm" : "w-full"}>
       <CardHeader className={isCrossReference ? "bg-primary/10 px-3 py-3 sm:px-4 sm:py-3" : "pb-4"}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex shrink-0 items-center gap-2">
@@ -867,7 +867,7 @@ export function OptimizedFormDataTable({
                     Select Records
                   </Button>
                 </DialogTrigger>
-                <DialogContent className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : `z-[80] flex max-h-[92vh] w-fit max-w-[min(80rem,calc(100vw-2rem))] flex-col overflow-hidden ${selectionFiltersOpen ? "min-w-[min(42rem,calc(100vw-2rem))]" : ""}`}>
+                <DialogContent className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : `z-[80] flex max-h-[92vh] w-max max-w-[calc(100vw-2rem)] flex-col overflow-hidden ${selectionFiltersOpen ? "min-w-[min(42rem,calc(100vw-2rem))]" : ""}`}>
                   <DialogHeader className="rounded-md bg-primary/10 px-3 py-2">
                     <div className="flex items-center justify-between gap-3 pr-8">
                       <DialogTitle className="text-primary">Select Records from {targetForm?.name}</DialogTitle>
@@ -908,8 +908,8 @@ export function OptimizedFormDataTable({
                     </div>
 
                     {/* Selection Table */}
-                    <div className="max-h-[min(28rem,60vh)] w-full overflow-auto rounded-lg border border-primary/20 bg-background">
-                      <Table className="w-full" wrapperClassName="w-full">
+                    <div className="max-h-[min(28rem,60vh)] w-max min-w-full max-w-full overflow-auto rounded-lg border border-primary/20 bg-background">
+                      <Table className="w-max min-w-full" wrapperClassName="w-max min-w-full">
                         <TableHeader>
                           <TableRow className="bg-primary/15">
                             <TableHead className="w-px bg-primary/15 px-3 py-1.5">
@@ -1078,8 +1078,8 @@ export function OptimizedFormDataTable({
             </div>
           </div>
         ) : (
-        <div className={isCrossReference ? "w-full overflow-x-auto rounded-lg border border-primary/20 bg-background" : "mt-4 overflow-x-auto rounded-lg border border-border"}>
-          <Table className={isCrossReference ? "w-full" : undefined} wrapperClassName={isCrossReference ? "w-full" : undefined}>
+        <div className={isCrossReference ? "w-max min-w-full overflow-x-auto rounded-lg border border-primary/20 bg-background" : "mt-4 overflow-x-auto rounded-lg border border-border"}>
+          <Table className={isCrossReference ? "w-max min-w-full" : undefined} wrapperClassName={isCrossReference ? "w-max min-w-full" : undefined}>
             <TableHeader>
               <TableRow className={isCrossReference ? "bg-primary/15" : "bg-primary/5"}>
                 <TableHead className={isCrossReference ? `${packedColumn} text-primary` : "w-32"}>Ref ID</TableHead>
