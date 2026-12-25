@@ -20,6 +20,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { copyText } from '@/lib/copyText';
 import { activeInactiveBadgeClass } from '@/lib/statusBadge';
+import { ReorderButtons } from '@/components/shared/ReorderButtons';
 
 interface ProjectsTableProps {
   projects: Project[];
@@ -29,6 +30,9 @@ interface ProjectsTableProps {
   onDuplicate: (project: Project) => void;
   onToggleStatus: (project: Project) => void;
   busyProjectId?: string | null;
+  canReorder?: boolean;
+  reorderBusy?: boolean;
+  onMove?: (projectId: string, direction: -1 | 1) => void;
 }
 
 export function ProjectsTable({
@@ -39,6 +43,9 @@ export function ProjectsTable({
   onDuplicate,
   onToggleStatus,
   busyProjectId = null,
+  canReorder = false,
+  reorderBusy = false,
+  onMove,
 }: ProjectsTableProps) {
   const { userProfile } = useAuth();
   const { userProjectPermissions, deleteProject } = useProject();
@@ -139,7 +146,7 @@ export function ProjectsTable({
   return (
     <div>
         <div className="sm:hidden space-y-3">
-          {projects.map((project) => {
+          {projects.map((project, index) => {
             const showActions = canManageAccess(project) || isAdmin;
             return (
               <Card
@@ -163,9 +170,18 @@ export function ProjectsTable({
                       {format(new Date(project.created_at), 'MMM d, yyyy')}
                     </span>
                   </div>
-                  {showActions && (
+                  {(canReorder || showActions) && (
                     <div className="flex items-center gap-1 pt-1 border-t" onClick={(event) => event.stopPropagation()}>
-                      {actionsFor(project, true)}
+                      {canReorder && onMove && (
+                        <ReorderButtons
+                          canMoveUp={index > 0}
+                          canMoveDown={index < projects.length - 1}
+                          disabled={reorderBusy}
+                          onMoveUp={() => onMove(project.id, -1)}
+                          onMoveDown={() => onMove(project.id, 1)}
+                        />
+                      )}
+                      {showActions && actionsFor(project, true)}
                     </div>
                   )}
                 </CardContent>
@@ -185,7 +201,7 @@ export function ProjectsTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {projects.map((project) => {
+            {projects.map((project, index) => {
               const showActions = canManageAccess(project) || isAdmin;
 
               return (
@@ -219,6 +235,15 @@ export function ProjectsTable({
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2" onClick={(event) => event.stopPropagation()}>
+                      {canReorder && onMove && (
+                        <ReorderButtons
+                          canMoveUp={index > 0}
+                          canMoveDown={index < projects.length - 1}
+                          disabled={reorderBusy}
+                          onMoveUp={() => onMove(project.id, -1)}
+                          onMoveDown={() => onMove(project.id, 1)}
+                        />
+                      )}
                       {showActions ? (
                         actionsFor(project)
                       ) : (

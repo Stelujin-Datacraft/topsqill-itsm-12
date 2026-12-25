@@ -27,7 +27,7 @@ export function NavMain({
         {items.map((item) => {
           const active = location.pathname === item.url
           return (
-            <SidebarMenuItem key={item.title}>
+            <SidebarMenuItem key={item.url}>
               <SidebarMenuButton 
                 asChild 
                 isActive={active}

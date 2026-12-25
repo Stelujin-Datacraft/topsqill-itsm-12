@@ -9,6 +9,7 @@ import { logFormAuditEvent } from '@/utils/formAuditLogger';
 import { ensureSystemStatusField } from '@/lib/systemStatusField';
 import { formatFormDeleteError } from '@/lib/formDeleteCleanup';
 import { parseShareSettings } from '@/lib/formShareSettings';
+import { sortBySavedOrder } from '@/lib/savedOrder';
 
 interface FormContextType {
   forms: Form[];
@@ -19,6 +20,7 @@ interface FormContextType {
   deleteForm: (formId: string) => Promise<void>;
   duplicateForm: (formId: string) => Promise<Form | null>;
   getFormById: (formId: string) => Form | null;
+  refreshForms: () => Promise<void>;
   loading: boolean;
   error: string | null;
 }
@@ -56,8 +58,15 @@ const transformDatabaseFormToAppForm = (dbForm: any): Form => {
       columns: 1,
     },
     pages: dbForm.pages || [],
+    reference_id: dbForm.reference_id || undefined,
+    sortOrder: dbForm.sort_order ?? null,
   };
 };
+
+const sortLoadedForms = (forms: Form[]) =>
+  sortBySavedOrder(forms, (left, right) =>
+    new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime(),
+  );
 
 const transformAppFormToDatabaseForm = (appForm: Partial<Form>) => {
   return {
@@ -138,7 +147,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
         if (error) {
           setError(error.message);
         } else {
-          setForms((data || []).map(transformDatabaseFormToAppForm));
+          setForms(sortLoadedForms((data || []).map(transformDatabaseFormToAppForm)));
         }
         return;
       }
@@ -211,7 +220,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
         return false;
       });
 
-      setForms(filteredForms.map(transformDatabaseFormToAppForm));
+      setForms(sortLoadedForms(filteredForms.map(transformDatabaseFormToAppForm)));
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -415,6 +424,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
     deleteForm,
     duplicateForm,
     getFormById,
+    refreshForms: fetchForms,
     loading,
     error,
   };

@@ -1,3 +1,5 @@
+import { compareSavedOrder } from '@/lib/savedOrder';
+
 export interface Solution {
   id: string;
   organization_id: string;
@@ -9,6 +11,7 @@ export interface Solution {
   created_by?: string | null;
   created_at?: string;
   updated_at?: string;
+  sort_order?: number | null;
 }
 
 export interface SolutionFormLink {
@@ -56,6 +59,9 @@ export function unassignedColor(): SolutionColor {
 const byName = <T extends { name: string }>(a: T, b: T) =>
   a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
 
+const bySavedOrder = <T extends { name: string; sort_order?: number | null; sortOrder?: number | null }>(a: T, b: T) =>
+  compareSavedOrder(a, b, byName);
+
 /** form id -> solution id, ignoring links to solutions that are not loaded. */
 export function solutionIdByForm(solutions: Solution[], links: SolutionFormLink[]): Map<string, string> {
   const known = new Set(solutions.map((solution) => solution.id));
@@ -72,14 +78,14 @@ export interface SolutionColumn<F> {
   forms: F[];
 }
 
-/** One column per solution (by name), then forms that are in no solution. */
-export function groupFormsBySolution<F extends { id: string; name: string }>(
+/** One column per solution in saved order, then forms that are in no solution. */
+export function groupFormsBySolution<F extends { id: string; name: string; sortOrder?: number | null; sort_order?: number | null }>(
   solutions: Solution[],
   links: SolutionFormLink[],
   forms: F[],
 ): SolutionColumn<F>[] {
   const owner = solutionIdByForm(solutions, links);
-  const columns: SolutionColumn<F>[] = [...solutions].sort(byName).map((solution) => ({
+  const columns: SolutionColumn<F>[] = [...solutions].sort(bySavedOrder).map((solution) => ({
     id: solution.id,
     solution,
     forms: [],
@@ -90,7 +96,7 @@ export function groupFormsBySolution<F extends { id: string; name: string }>(
     const solutionId = owner.get(form.id);
     (solutionId ? byId.get(solutionId)! : unassigned).forms.push(form);
   }
-  for (const column of [...columns, unassigned]) column.forms.sort(byName);
+  for (const column of [...columns, unassigned]) column.forms.sort(bySavedOrder);
   return [...columns, unassigned];
 }
 

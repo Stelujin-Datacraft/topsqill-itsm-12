@@ -30,6 +30,9 @@ import { formOpenPath } from '@/lib/formOpenPath';
 import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { grcFoundationSortIndex, GRC_FOUNDATION_REFERENCE_IDS } from '@/lib/grc/foundationCatalog';
 import { REGULATORY_REGISTERS, regulatoryRegisterSortIndex } from '@/lib/regulatory/regulatoryFormAccess';
+import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { useListReorder } from '@/hooks/useListReorder';
+import { sortBySavedOrder } from '@/lib/savedOrder';
 export function FormsList() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -40,7 +43,9 @@ export function FormsList() {
     createForm,
     addField,
     updateForm,
+    loadForms,
   } = useFormsData();
+  const { busy: reorderBusy, move: moveForm } = useListReorder('forms', () => loadForms(true));
   const { userProfile } = useAuth();
   const {
     currentProject
@@ -72,7 +77,7 @@ export function FormsList() {
   }
 
   // Filter forms based on user's permissions
-  const visibleForms = [...getVisibleResources('forms', forms)].sort((a, b) => {
+  const visibleForms = sortBySavedOrder([...getVisibleResources('forms', forms)], (a, b) => {
     const libraryIndex = (referenceId: unknown) => {
       const regulatoryIndex = regulatoryRegisterSortIndex(referenceId);
       if (regulatoryIndex < REGULATORY_REGISTERS.length) return regulatoryIndex;
@@ -80,9 +85,10 @@ export function FormsList() {
       if (foundationIndex < GRC_FOUNDATION_REFERENCE_IDS.length) return REGULATORY_REGISTERS.length + foundationIndex;
       return 100;
     };
-    const order = libraryIndex(a.reference_id) - libraryIndex(b.reference_id);
-    return order;
+    return libraryIndex(a.reference_id) - libraryIndex(b.reference_id);
   });
+  const canReorder = userProfile?.role === 'admin' && !query.trim() && visibleForms.length > 1;
+  const formIds = visibleForms.map((form) => form.id);
   const shownForms = visibleForms.filter((form) => {
     const term = query.trim().toLowerCase();
     if (!term) return true;
@@ -328,7 +334,18 @@ export function FormsList() {
                   )}
                 </div>
               </div>
-              <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{actionsFor(form)}</div>
+              <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
+                {canReorder && (
+                  <ReorderButtons
+                    canMoveUp={formIds.indexOf(form.id) > 0}
+                    canMoveDown={formIds.indexOf(form.id) < formIds.length - 1}
+                    disabled={reorderBusy}
+                    onMoveUp={() => void moveForm(formIds, formIds.indexOf(form.id), -1)}
+                    onMoveDown={() => void moveForm(formIds, formIds.indexOf(form.id), 1)}
+                  />
+                )}
+                {actionsFor(form)}
+              </div>
             </CardContent>
           </Card>;
     })}
@@ -353,6 +370,15 @@ export function FormsList() {
                 </span>
               </div>
               <div className="flex items-center gap-1 border-t pt-1" onClick={(event) => event.stopPropagation()}>
+                {canReorder && (
+                  <ReorderButtons
+                    canMoveUp={formIds.indexOf(form.id) > 0}
+                    canMoveDown={formIds.indexOf(form.id) < formIds.length - 1}
+                    disabled={reorderBusy}
+                    onMoveUp={() => void moveForm(formIds, formIds.indexOf(form.id), -1)}
+                    onMoveDown={() => void moveForm(formIds, formIds.indexOf(form.id), 1)}
+                  />
+                )}
                 {actionsFor(form, true)}
               </div>
             </CardContent>
@@ -399,7 +425,18 @@ export function FormsList() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>{actionsFor(form)}</div>
+                    <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>
+                      {canReorder && (
+                        <ReorderButtons
+                          canMoveUp={formIds.indexOf(form.id) > 0}
+                          canMoveDown={formIds.indexOf(form.id) < formIds.length - 1}
+                          disabled={reorderBusy}
+                          onMoveUp={() => void moveForm(formIds, formIds.indexOf(form.id), -1)}
+                          onMoveDown={() => void moveForm(formIds, formIds.indexOf(form.id), 1)}
+                        />
+                      )}
+                      {actionsFor(form)}
+                    </div>
                   </TableCell>
                 </TableRow>
               );

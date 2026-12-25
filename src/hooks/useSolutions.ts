@@ -10,6 +10,7 @@ import {
   type Solution,
   type SolutionFormLink,
 } from '@/lib/solutions/solutionBoard';
+import { sortBySavedOrder } from '@/lib/savedOrder';
 
 export interface SolutionInput {
   name: string;
@@ -44,7 +45,7 @@ export function useSolutions() {
   const [error, setError] = useState<string | null>(null);
   const loadToken = useRef(0);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (silent = false) => {
     const token = ++loadToken.current;
     if (!projectId) {
       setSolutions([]);
@@ -52,7 +53,7 @@ export function useSolutions() {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const { data, error: solutionsError } = await backend
@@ -61,7 +62,9 @@ export function useSolutions() {
         .eq('project_id', projectId)
         .order('name', { ascending: true });
       if (solutionsError) throw solutionsError;
-      const rows = (data || []) as Solution[];
+      const rows = sortBySavedOrder((data || []) as Solution[], (left, right) =>
+        left.name.localeCompare(right.name, undefined, { sensitivity: 'base', numeric: true }),
+      );
       let linkRows: SolutionFormLink[] = [];
       if (rows.length > 0) {
         const { data: linkData, error: linksError } = await backend
@@ -102,7 +105,9 @@ export function useSolutions() {
       .select()
       .single();
     if (insertError || !data) throw new Error(errorMessage(insertError, 'Could not create the solution.'));
-    setSolutions((prev) => [...prev, data as Solution]);
+    setSolutions((prev) => sortBySavedOrder([...prev, data as Solution], (left, right) =>
+      left.name.localeCompare(right.name, undefined, { sensitivity: 'base', numeric: true }),
+    ));
     return data as Solution;
   }, [projectId, organizationId]);
 

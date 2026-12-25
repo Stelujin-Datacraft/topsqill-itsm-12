@@ -65,6 +65,9 @@ import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { cn } from '@/lib/utils';
 import { solutionColor } from '@/lib/solutions/solutionBoard';
 import type { Form } from '@/types/form';
+import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { useListReorder } from '@/hooks/useListReorder';
+import { sortBySavedOrder } from '@/lib/savedOrder';
 
 type ViewMode = 'grid' | 'list';
 
@@ -73,7 +76,8 @@ const SolutionDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { currentProject } = useProject();
-  const { forms, loading: formsLoading } = useFormsData();
+  const { forms, loading: formsLoading, loadForms } = useFormsData();
+  const { busy: reorderBusy, move: moveFormOrder } = useListReorder('forms', () => loadForms(true));
   const { getVisibleResources, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
   const {
     solutions,
@@ -100,9 +104,10 @@ const SolutionDetail = () => {
   const visibleForms = useMemo(() => getVisibleResources('forms', forms), [getVisibleResources, forms]);
   const solutionForms = useMemo(
     () =>
-      visibleForms
-        .filter((form) => formSolutionIds.get(form.id) === id)
-        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
+      sortBySavedOrder(
+        visibleForms.filter((form) => formSolutionIds.get(form.id) === id),
+        (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }),
+      ),
     [visibleForms, formSolutionIds, id],
   );
   const shownForms = useMemo(() => {
@@ -111,7 +116,13 @@ const SolutionDetail = () => {
     return solutionForms.filter((form) => form.name.toLowerCase().includes(term) || (form.description || '').toLowerCase().includes(term));
   }, [solutionForms, query]);
   const solution = loadedSolution && (canManage || solutionForms.length > 0) ? loadedSolution : null;
-  const otherSolutions = solutions.filter((item) => item.id !== id).sort((a, b) => a.name.localeCompare(b.name));
+  const otherSolutions = sortBySavedOrder(
+    solutions.filter((item) => item.id !== id),
+    (a, b) => a.name.localeCompare(b.name),
+  );
+  const canReorderForms = isOrgAdmin && !query.trim() && solutionForms.length > 1;
+  const solutionFormIds = solutionForms.map((form) => form.id);
+  const projectFormIds = forms.map((form) => form.id);
 
   const statusLabel = (status: string) => t(`forms.status.${status}`, status.replace('_', ' '));
   const formatDate = (value?: string) => {
@@ -247,7 +258,18 @@ const SolutionDetail = () => {
               </span>
               {statusBadge(form)}
             </div>
-            <div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
+            <div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
+              {canReorderForms && (
+                <ReorderButtons
+                  canMoveUp={solutionFormIds.indexOf(form.id) > 0}
+                  canMoveDown={solutionFormIds.indexOf(form.id) < solutionFormIds.length - 1}
+                  disabled={reorderBusy}
+                  onMoveUp={() => void moveFormOrder(solutionFormIds, solutionFormIds.indexOf(form.id), -1, projectFormIds)}
+                  onMoveDown={() => void moveFormOrder(solutionFormIds, solutionFormIds.indexOf(form.id), 1, projectFormIds)}
+                />
+              )}
+              {formMenu(form)}
+            </div>
           </CardContent>
         </Card>
       ))}
@@ -271,7 +293,18 @@ const SolutionDetail = () => {
                   {formatDate(form.createdAt)}
                 </span>
               </div>
-              <div className="border-t pt-1" onClick={(event) => event.stopPropagation()}>{formMenu(form, true)}</div>
+              <div className="flex items-center gap-1 border-t pt-1" onClick={(event) => event.stopPropagation()}>
+                {canReorderForms && (
+                  <ReorderButtons
+                    canMoveUp={solutionFormIds.indexOf(form.id) > 0}
+                    canMoveDown={solutionFormIds.indexOf(form.id) < solutionFormIds.length - 1}
+                    disabled={reorderBusy}
+                    onMoveUp={() => void moveFormOrder(solutionFormIds, solutionFormIds.indexOf(form.id), -1, projectFormIds)}
+                    onMoveDown={() => void moveFormOrder(solutionFormIds, solutionFormIds.indexOf(form.id), 1, projectFormIds)}
+                  />
+                )}
+                {formMenu(form, true)}
+              </div>
             </CardContent>
           </Card>
         ))}
@@ -303,7 +336,18 @@ const SolutionDetail = () => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>{formMenu(form)}</div>
+                  <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>
+                    {canReorderForms && (
+                      <ReorderButtons
+                        canMoveUp={solutionFormIds.indexOf(form.id) > 0}
+                        canMoveDown={solutionFormIds.indexOf(form.id) < solutionFormIds.length - 1}
+                        disabled={reorderBusy}
+                        onMoveUp={() => void moveFormOrder(solutionFormIds, solutionFormIds.indexOf(form.id), -1, projectFormIds)}
+                        onMoveDown={() => void moveFormOrder(solutionFormIds, solutionFormIds.indexOf(form.id), 1, projectFormIds)}
+                      />
+                    )}
+                    {formMenu(form)}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

@@ -8,6 +8,7 @@ import {
   resolveProfileLoadPhase,
   shouldDeferProjectFetch,
 } from '@/utils/authProjectLoadGate';
+import { sortBySavedOrder } from '@/lib/savedOrder';
 
 const normalizeProject = (project: any): Project => ({
   ...project,
@@ -15,10 +16,9 @@ const normalizeProject = (project: any): Project => ({
 });
 
 const sortProjectsByUpdatedAt = (projectList: Project[]) =>
-  [...projectList].sort(
-    (a, b) =>
-      new Date((b as any).updated_at || b.created_at).getTime() -
-      new Date((a as any).updated_at || a.created_at).getTime()
+  sortBySavedOrder(projectList, (a, b) =>
+    new Date((b as any).updated_at || b.created_at).getTime() -
+    new Date((a as any).updated_at || a.created_at).getTime()
   );
 
 interface ProjectUser {

@@ -40,6 +40,8 @@ import {
   solutionColor,
   type Solution,
 } from '@/lib/solutions/solutionBoard';
+import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { useListReorder } from '@/hooks/useListReorder';
 
 type ViewMode = 'grid' | 'list';
 const VIEW_STORAGE_KEY = 'solutions-view-mode';
@@ -67,7 +69,9 @@ const Solutions = () => {
     duplicateSolution,
     deleteSolution,
     moveForms,
+    reload,
   } = useSolutions();
+  const { busy: reorderBusy, move: moveSolution } = useListReorder('solutions', () => reload(true));
   const [viewMode, setViewMode] = useState<ViewMode>(initialViewMode);
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<Solution | null>(null);
@@ -92,6 +96,8 @@ const Solutions = () => {
         column.solution.name.toLowerCase().includes(term) ||
         (column.solution.description || '').toLowerCase().includes(term)),
   );
+  const solutionIds = solutions.map((solution) => solution.id);
+  const canReorder = canAdminSolutions && !term && solutionIds.length > 1;
   const changeView = (mode: ViewMode) => {
     setViewMode(mode);
     window.localStorage.setItem(VIEW_STORAGE_KEY, mode);
@@ -204,7 +210,18 @@ const Solutions = () => {
               </span>
               <Badge className={activeInactiveBadgeClass(solutionStatus(solution!))}>{solutionStatus(solution!)}</Badge>
             </div>
-            <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{actionsFor(solution!)}</div>
+            <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
+              {canReorder && (
+                <ReorderButtons
+                  canMoveUp={solutionIds.indexOf(solution!.id) > 0}
+                  canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
+                  disabled={reorderBusy}
+                  onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
+                  onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
+                />
+              )}
+              {actionsFor(solution!)}
+            </div>
           </CardContent>
         </Card>
       ))}
@@ -237,6 +254,15 @@ const Solutions = () => {
                 )}
               </div>
               <div className="flex items-center gap-1 border-t pt-1" onClick={(event) => event.stopPropagation()}>
+                {canReorder && (
+                  <ReorderButtons
+                    canMoveUp={solutionIds.indexOf(solution!.id) > 0}
+                    canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
+                    disabled={reorderBusy}
+                    onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
+                    onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
+                  />
+                )}
                 {actionsFor(solution!, true)}
               </div>
             </CardContent>
@@ -282,7 +308,18 @@ const Solutions = () => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>{actionsFor(solution!)}</div>
+                  <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>
+                    {canReorder && (
+                      <ReorderButtons
+                        canMoveUp={solutionIds.indexOf(solution!.id) > 0}
+                        canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
+                        disabled={reorderBusy}
+                        onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
+                        onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
+                      />
+                    )}
+                    {actionsFor(solution!)}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

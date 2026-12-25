@@ -170,6 +170,6 @@ export function useFormsData() {
     reorderFields,
     batchSaveFields,
     batchDeleteFields,
-    loadForms: () => currentProject?.id && (currentProject.organization_id || userProfile?.organization_id) && loadForms(currentProject.organization_id || userProfile.organization_id, currentProject.id),
+    loadForms: (silent = false) => currentProject?.id && (currentProject.organization_id || userProfile?.organization_id) && loadForms(currentProject.organization_id || userProfile.organization_id, currentProject.id, undefined, silent),
   };
 }

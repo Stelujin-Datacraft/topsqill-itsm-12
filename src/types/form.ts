@@ -466,6 +466,7 @@ export interface Form {
   };
   pages: FormPage[];
   reference_id?: string;
+  sortOrder?: number | null;
 }
 
 export interface FormSubmission {

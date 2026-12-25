@@ -22,6 +22,9 @@ import { DeleteSolutionDialog } from '@/components/solutions/DeleteSolutionDialo
 import { solutionColor, type Solution } from '@/lib/solutions/solutionBoard';
 import { cn } from '@/lib/utils';
 import type { Project } from '@/types/project';
+import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { useListReorder } from '@/hooks/useListReorder';
+import { sortBySavedOrder } from '@/lib/savedOrder';
 
 interface ProjectSolutionsDialogProps {
   project: Project | null;
@@ -55,10 +58,11 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Solution | null>(null);
+  const { busy: reorderBusy, move: moveSolution } = useListReorder('solutions', () => load(true));
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     if (!project) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const [{ data, error: solutionsError }, { data: projectRows, error: projectsError }] = await Promise.all([
@@ -96,7 +100,7 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
         }
       }
 
-      setSolutions(inProject);
+      setSolutions(sortBySavedOrder(inProject, (left, right) => left.name.localeCompare(right.name)));
       setAvailable(elsewhere);
       setFormCounts(counts);
       setSelectedId((current) => (elsewhere.some((row) => row.id === current) ? current : ''));
@@ -198,8 +202,17 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
             </div>
           ) : (
             <div className="max-h-80 space-y-2 overflow-y-auto">
-              {solutions.map((solution) => (
+              {solutions.map((solution, index) => (
                 <div key={solution.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
+                  {isAdmin && solutions.length > 1 && (
+                    <ReorderButtons
+                      canMoveUp={index > 0}
+                      canMoveDown={index < solutions.length - 1}
+                      disabled={reorderBusy}
+                      onMoveUp={() => void moveSolution(solutions.map((item) => item.id), index, -1)}
+                      onMoveDown={() => void moveSolution(solutions.map((item) => item.id), index, 1)}
+                    />
+                  )}
                   <div className="flex min-w-0 items-center gap-3">
                     <span className={cn('size-3 shrink-0 rounded-full', solutionColor(solution.color).dot)} />
                     <div className="min-w-0">

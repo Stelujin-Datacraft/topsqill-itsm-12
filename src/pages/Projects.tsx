@@ -20,9 +20,12 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { copyText } from '@/lib/copyText';
 import { activeInactiveBadgeClass } from '@/lib/statusBadge';
+import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { useListReorder } from '@/hooks/useListReorder';
 
 const Projects = () => {
-  const { projects, loading, setCurrentProject, deleteProject, duplicateProject, setProjectStatus, userProjectPermissions } = useProject();
+  const { projects, loading, setCurrentProject, deleteProject, duplicateProject, setProjectStatus, userProjectPermissions, loadProjects } = useProject();
+  const { busy: reorderBusy, move: moveProject } = useListReorder('projects', loadProjects);
   const { userProfile } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
@@ -129,6 +132,8 @@ const Projects = () => {
       project.description?.toLowerCase().includes(term)
     );
   });
+  const canReorder = isAdmin && !searchTerm.trim() && projects.length > 1;
+  const projectIds = projects.map((project) => project.id);
 
   const renderProjectCard = (project: Project) => (
     <Card key={project.id} className="min-w-0 cursor-pointer overflow-hidden transition-shadow hover:shadow-md" onClick={() => handleSelectProject(project)}>
@@ -146,6 +151,15 @@ const Projects = () => {
           </span>
           <Badge className={`capitalize ${activeInactiveBadgeClass(project.status)}`}>{project.status}</Badge>
         </div>
+        {canReorder && (
+          <ReorderButtons
+            canMoveUp={projectIds.indexOf(project.id) > 0}
+            canMoveDown={projectIds.indexOf(project.id) < projectIds.length - 1}
+            disabled={reorderBusy}
+            onMoveUp={() => void moveProject(projectIds, projectIds.indexOf(project.id), -1)}
+            onMoveDown={() => void moveProject(projectIds, projectIds.indexOf(project.id), 1)}
+          />
+        )}
         {(canManageAccess(project) || isAdmin) && (
           <div onClick={(event) => event.stopPropagation()}>
             <ProjectRowActions
@@ -207,6 +221,11 @@ const Projects = () => {
               void handleToggleStatus({ stopPropagation() {} } as MouseEvent, project);
             }}
             busyProjectId={busyProjectId}
+            canReorder={canReorder}
+            reorderBusy={reorderBusy}
+            onMove={(projectId, direction) => {
+              void moveProject(projectIds, projectIds.indexOf(projectId), direction);
+            }}
           />
         ) : (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

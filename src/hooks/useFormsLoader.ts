@@ -11,6 +11,7 @@ import { provisionGrcFoundationIfMissing } from '@/lib/grc/provisionGrcFoundatio
 import { canSeeLoadedForm } from '@/lib/regulatory/regulatoryFormAccess';
 import { createRunOncePerKey } from '@/lib/runOncePerKey';
 import { parseShareSettings } from '@/lib/formShareSettings';
+import { sortBySavedOrder } from '@/lib/savedOrder';
 
 type LoadedForm = Record<string, unknown>;
 
@@ -147,10 +148,11 @@ export function useFormsLoader() {
       formPermissions: Map<string, Set<string>>;
       isProjectMember: boolean;
       hasRoleAssignments?: boolean;
-    }
+    },
+    silent = false,
   ) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
 
       if (!projectId) {
         setForms([]);
@@ -347,10 +349,13 @@ export function useFormsLoader() {
           layout: safeParseJson(form.layout, { columns: 1 }),
           pages: updatedPages,
           reference_id: form.reference_id || undefined,
+          sortOrder: form.sort_order ?? null,
         } as Form;
       });
  
-      setForms(formsWithFields);
+      setForms(sortBySavedOrder(formsWithFields, (left, right) =>
+        new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime(),
+      ));
       // Repair checks re-read foundation fields many times. Let the list render first.
       if (canProvisionRegulatory) {
         void provisionProjectOnce(`${organizationId}:${projectId}`, () =>

@@ -8,6 +8,7 @@ export interface Project {
   status: 'active' | 'inactive' | 'archived';
   created_at: string;
   updated_at: string;
+  sort_order?: number | null;
   userRole?: string; // Added to track user's role in this project
 }
 

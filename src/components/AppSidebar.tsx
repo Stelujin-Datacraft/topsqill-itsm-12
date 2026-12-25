@@ -2,7 +2,7 @@
 import * as React from "react"
 import { FolderKanban, GalleryVerticalEnd, Calendar, User2, GitBranch, BarChart3, Database, RefreshCw, Map, ScrollText, HardDrive, Mail, ServerCog, Key, UserCheck, Wand2, Newspaper, Cable, ArrowLeftRight, Building2, Boxes, BadgeCheck } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { NavMain } from "@/components/nav-main"
+import { SidebarIndex } from "@/components/SidebarIndex"
 import { NavProjects } from "@/components/nav-projects"
 import { NavUser } from "@/components/nav-user"
 import { TeamSwitcher } from "@/components/team-switcher"
@@ -27,6 +27,7 @@ import { useEntitlements } from "@/hooks/useEntitlements"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { t } = useTranslation();
+  const [indexQuery, setIndexQuery] = React.useState("");
   const { userProfile: realUserProfile } = useAuth();
   const { isImpersonating, impersonatedUser } = useImpersonation();
   const { projects, currentProject } = useProject();
@@ -209,11 +210,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         : []),
     ],
     projects: projects.map(project => ({
+      id: project.id,
       name: project.name,
       url: `/projects/${project.id}/overview`,
       icon: FolderKanban,
     })),
   }
+  const indexTerm = indexQuery.trim().toLowerCase();
+  const visibleProjects = indexTerm
+    ? data.projects.filter((project) => project.name.toLowerCase().includes(indexTerm))
+    : data.projects;
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -226,6 +232,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </div>
       </SidebarHeader>
       <SidebarContent>
+        <div className="px-2 pt-2 group-data-[collapsible=icon]:hidden">
+          <input
+            value={indexQuery}
+            onChange={(event) => setIndexQuery(event.target.value)}
+            placeholder="Search index"
+            aria-label="Search index"
+            className="h-8 w-full rounded-md border border-sidebar-border bg-background px-2 text-sm text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          />
+        </div>
         {/* Project Switcher Section */}
         <div className="px-2 py-4 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-2">
           <div className="text-xs font-medium text-sidebar-foreground/60 mb-2 px-2 group-data-[collapsible=icon]:hidden">
@@ -235,9 +250,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </div>
         
         <SidebarSeparator />
-        
-        <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
+
+        <SidebarIndex
+          items={data.navMain}
+          isAdmin={effectiveRole === 'admin'}
+          query={indexQuery}
+          onQueryChange={setIndexQuery}
+        />
+        <NavProjects
+          projects={visibleProjects}
+          allProjectIds={projects.map((project) => project.id)}
+          canReorder={effectiveRole === 'admin' && !indexTerm}
+        />
       </SidebarContent>
       <SidebarFooter>
         <ThemeSelector />

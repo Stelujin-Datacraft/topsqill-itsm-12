@@ -13,6 +13,7 @@ import { SavedQueriesSection } from './SavedQueriesSection';
 import { useSavedQueries } from '@/hooks/useSavedQueries';
 import { SavedQuery } from '@/types/queries';
 import { backend as supabase } from '@/services/api';
+import { sortBySavedOrder } from '@/lib/savedOrder';
 
 interface FormsSidebarProps {
   onInsertText: (text: string) => void;
@@ -200,16 +201,25 @@ export const FormsSidebar = memo(function FormsSidebar({
         if (currentProject?.id) {
           const { data: projectForms } = await supabase
             .from('forms')
-            .select('id')
+            .select('id, name, sort_order')
             .eq('project_id', currentProject.id)
             .neq('status', 'deleted');
+          const orderById = new Map((projectForms || []).map((form) => [form.id, typeof form.sort_order === 'number' ? form.sort_order : null]));
 
           const allowedIds = new Set((projectForms || []).map(f => f.id));
           const filtered: Record<string, FormDefinition> = {};
           Object.entries(cache.forms).forEach(([id, form]) => {
             if (allowedIds.has(id)) filtered[id] = form;
           });
-          setForms(filtered);
+          const ordered = sortBySavedOrder(
+            Object.values(filtered).map((form) => ({ ...form, sort_order: orderById.get(form.id) ?? null as number | null })),
+            (left, right) => left.name.localeCompare(right.name),
+          );
+          const next: Record<string, FormDefinition> = {};
+          ordered.forEach((form) => {
+            next[form.id] = form;
+          });
+          setForms(next);
         } else {
           setForms(cache.forms);
         }
