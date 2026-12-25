@@ -1,11 +1,12 @@
 import type { MouseEvent } from 'react';
-import { Copy, Edit, Files, Trash2 } from 'lucide-react';
+import { Copy, Files, Pause, Pencil, Play, Trash2 } from 'lucide-react';
 import { ListActionButton } from '@/components/shared/ListActionButton';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 
 interface FormRowActionsProps {
   formId: string;
   formName: string;
+  inactive?: boolean;
   compact?: boolean;
   copying?: boolean;
   editDisabled?: boolean;
@@ -13,15 +14,18 @@ interface FormRowActionsProps {
   deleteDisabled?: boolean;
   deleteTitle: string;
   duplicateTitle: string;
+  statusDisabled?: boolean;
   onCopyId: (event: MouseEvent<HTMLButtonElement>, formId: string) => void;
   onDuplicate: (event: MouseEvent<HTMLButtonElement>) => void;
   onEdit: (event: MouseEvent<HTMLButtonElement>) => void;
+  onToggleStatus: (event: MouseEvent<HTMLButtonElement>) => void;
   onDelete: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
 export function FormRowActions({
   formId,
   formName,
+  inactive = false,
   compact = false,
   copying = false,
   editDisabled = false,
@@ -29,13 +33,15 @@ export function FormRowActions({
   deleteDisabled = false,
   deleteTitle,
   duplicateTitle,
+  statusDisabled = false,
   onCopyId,
   onDuplicate,
   onEdit,
+  onToggleStatus,
   onDelete,
 }: FormRowActionsProps) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-nowrap items-center gap-2">
       <ListActionButton compact={compact} title="Copy Form ID" onClick={(event) => onCopyId(event, formId)}>
         <Copy className="icon-md text-module-relationship" />
       </ListActionButton>
@@ -43,7 +49,7 @@ export function FormRowActions({
         <Files className="icon-md text-module-knowledge" />
       </ListActionButton>
       <ListActionButton compact={compact} title={editTitle} disabled={editDisabled} onClick={onEdit}>
-        <Edit className="icon-md text-module-reports" />
+        <Pencil className="icon-md text-module-reports" />
       </ListActionButton>
       <ShareLinkButton
         assetType="form"
@@ -53,6 +59,14 @@ export function FormRowActions({
         size="sm"
         className={compact ? 'h-8 px-2' : undefined}
       />
+      <ListActionButton
+        compact={compact}
+        title={inactive ? 'Activate form' : 'Inactive form'}
+        disabled={statusDisabled || copying}
+        onClick={onToggleStatus}
+      >
+        {inactive ? <Play className="icon-md text-module-workflows" /> : <Pause className="icon-md text-module-performance" />}
+      </ListActionButton>
       <ListActionButton compact={compact} destructive title={deleteTitle} disabled={deleteDisabled} onClick={onDelete}>
         <Trash2 className="icon-md text-module-compliance" />
       </ListActionButton>

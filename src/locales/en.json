@@ -155,6 +155,7 @@
     "status": {
       "draft": "Draft",
       "active": "Active",
+      "inactive": "Inactive",
       "pending_review": "Pending review",
       "approved": "Approved",
       "completed": "Completed",

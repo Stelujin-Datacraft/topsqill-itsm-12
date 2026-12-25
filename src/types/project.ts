@@ -5,7 +5,7 @@ export interface Project {
   description?: string;
   organization_id: string;
   created_by: string;
-  status: 'active' | 'archived';
+  status: 'active' | 'inactive' | 'archived';
   created_at: string;
   updated_at: string;
   userRole?: string; // Added to track user's role in this project

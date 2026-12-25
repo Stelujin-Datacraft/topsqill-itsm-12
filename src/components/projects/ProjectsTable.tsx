@@ -15,9 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
-  Eye,
   Calendar,
-  User,
   CheckCircle,
   AlertCircle,
 } from 'lucide-react';
@@ -27,46 +25,27 @@ import { toast } from 'sonner';
 
 interface ProjectsTableProps {
   projects: Project[];
-  currentProject: Project | null;
   onSelectProject: (project: Project) => void;
   onRename: (project: Project) => void;
   onManageSolutions: (project: Project) => void;
+  onDuplicate: (project: Project) => void;
+  onToggleStatus: (project: Project) => void;
+  busyProjectId?: string | null;
 }
 
 export function ProjectsTable({
   projects,
-  currentProject,
   onSelectProject,
   onRename,
   onManageSolutions,
+  onDuplicate,
+  onToggleStatus,
+  busyProjectId = null,
 }: ProjectsTableProps) {
   const { userProfile } = useAuth();
   const { userProjectPermissions, deleteProject } = useProject();
   const navigate = useNavigate();
   const isAdmin = userProfile?.role === 'admin';
-
-  const getUserProjectRole = (project: Project) => {
-    if (!userProfile) return 'No Access';
-
-    if (userProfile.role === 'admin') {
-      return 'Organization Admin';
-    }
-
-    if (project.created_by === userProfile.id) {
-      return 'Project Creator';
-    }
-
-    const permissions = userProjectPermissions[project.id] || [];
-    if (permissions.includes('admin')) {
-      return 'Project Admin';
-    } else if (permissions.includes('editor')) {
-      return 'Project Editor';
-    } else if (permissions.includes('viewer')) {
-      return 'Project Viewer';
-    }
-
-    return 'Member';
-  };
 
   const canManageAccess = (project: Project) => {
     if (!userProfile) return false;
@@ -141,8 +120,17 @@ export function ProjectsTable({
       isAdmin={isAdmin}
       compact={compact}
       onCopyId={handleCopyId}
+      busy={busyProjectId === project.id}
       onRename={handleRename}
       onManageSolutions={handleManageSolutions}
+      onDuplicate={(event, item) => {
+        event.stopPropagation();
+        onDuplicate(item);
+      }}
+      onToggleStatus={(event, item) => {
+        event.stopPropagation();
+        onToggleStatus(item);
+      }}
       onDelete={handleDeleteProject}
     />
   );
@@ -161,13 +149,11 @@ export function ProjectsTable({
     <div>
         <div className="sm:hidden space-y-3">
           {projects.map((project) => {
-            const userRole = getUserProjectRole(project);
-            const isCurrent = currentProject?.id === project.id;
             const showActions = canManageAccess(project) || isAdmin;
             return (
               <Card
                 key={project.id}
-                className={`cursor-pointer hover:bg-muted/30 transition-colors ${isCurrent ? 'border-primary/50 bg-primary/5' : ''}`}
+                className="cursor-pointer hover:bg-muted/30 transition-colors"
                 onClick={() => handleRowClick(project)}
               >
                 <CardContent className="p-4 space-y-3">
@@ -178,18 +164,12 @@ export function ProjectsTable({
                         <div className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{project.description}</div>
                       )}
                     </div>
-                    {isCurrent && (
-                      <Badge variant="outline" className="shrink-0 text-xs">
-                        <Eye className="icon-xs mr-1" />Current
-                      </Badge>
-                    )}
                   </div>
                   <div className="flex items-center gap-2 flex-wrap text-xs">
                     <div className="flex items-center gap-1">
                       {getStatusIcon(project.status)}
                       <Badge variant={project.status === 'active' ? 'default' : 'secondary'} className="text-xs">{project.status}</Badge>
                     </div>
-                    <Badge variant="outline" className="text-xs">{userRole}</Badge>
                     <span className="text-muted-foreground flex items-center gap-1">
                       <Calendar className="icon-xs" />
                       {format(new Date(project.created_at), 'MMM d, yyyy')}
@@ -212,15 +192,12 @@ export function ProjectsTable({
             <TableRow>
               <TableHead>Project Name</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Your Role</TableHead>
               <TableHead>Created Date</TableHead>
-              <TableHead>Selected</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {projects.map((project) => {
-              const userRole = getUserProjectRole(project);
               const showActions = canManageAccess(project) || isAdmin;
 
               return (
@@ -249,25 +226,6 @@ export function ProjectsTable({
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <User className="icon-md text-muted-foreground" />
-                      <Badge
-                        variant={userRole.includes('Admin') ? 'default' : 'outline'}
-                        className={
-        userRole.includes('Admin')
-          ? 'bg-primary/10 text-foreground hover:bg-primary/20'
-          : userRole.includes('Editor')
-          ? 'bg-success/10 text-foreground hover:bg-success/20'
-          : userRole.includes('Viewer')
-          ? 'bg-warning/10 text-foreground hover:bg-warning/20'
-          : 'bg-muted text-foreground hover:bg-muted/80'
-      }
-                      >
-                        {userRole}
-                      </Badge>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
                       <Calendar className="icon-md text-muted-foreground" />
                       <span className="text-sm">
                         {format(new Date(project.created_at), 'MMM d, yyyy')}
@@ -275,21 +233,11 @@ export function ProjectsTable({
                     </div>
                   </TableCell>
                   <TableCell>
-                    {currentProject?.id === project.id && (
-                      <Badge variant="outline">
-                        <Eye className="icon-xs mr-1" />
-                        Current
-                      </Badge>
-                    )}
-                  </TableCell>
-                  <TableCell>
                     <div className="flex items-center gap-2" onClick={(event) => event.stopPropagation()}>
                       {showActions ? (
                         actionsFor(project)
                       ) : (
-                        <span className="text-xs text-muted-foreground">
-                          {userRole === 'No Access' ? 'No access' : 'Limited access'}
-                        </span>
+                        <span className="text-xs text-muted-foreground">Limited access</span>
                       )}
                     </div>
                   </TableCell>

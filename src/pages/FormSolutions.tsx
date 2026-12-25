@@ -64,6 +64,8 @@ const Solutions = () => {
     error,
     createSolution,
     updateSolution,
+    setSolutionStatus,
+    duplicateSolution,
     deleteSolution,
     moveForms,
   } = useSolutions();
@@ -73,6 +75,7 @@ const Solutions = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [addTarget, setAddTarget] = useState<Solution | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Solution | null>(null);
+  const [busySolutionId, setBusySolutionId] = useState<string | null>(null);
 
   const canManage = isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update');
   const canAdminSolutions = isOrgAdmin;
@@ -122,19 +125,42 @@ const Solutions = () => {
     event.stopPropagation();
     setDeleteTarget(solution);
   };
+  const handleDuplicate = (event: MouseEvent<HTMLButtonElement>, solution: Solution) => {
+    event.stopPropagation();
+    setBusySolutionId(solution.id);
+    void duplicateSolution(solution.id)
+      .then((created) => toast.success(`Solution "${created.name}" duplicated`))
+      .catch((err) => toast.error(err instanceof Error ? err.message : 'Could not duplicate the solution'))
+      .finally(() => setBusySolutionId(null));
+  };
+  const handleToggleStatus = (event: MouseEvent<HTMLButtonElement>, solution: Solution) => {
+    event.stopPropagation();
+    const nextStatus = solution.status === 'inactive' ? 'active' : 'inactive';
+    setBusySolutionId(solution.id);
+    void setSolutionStatus(solution.id, nextStatus)
+      .then(() => toast.success(nextStatus === 'inactive' ? 'Solution marked inactive' : 'Solution activated'))
+      .catch((err) => toast.error(err instanceof Error ? err.message : 'Could not update the solution status'))
+      .finally(() => setBusySolutionId(null));
+  };
 
   const actionsFor = (solution: Solution, compact = false) => (
     <SolutionRowActions
       solution={solution}
       canManage={canManage}
       canDelete={canAdminSolutions}
+      canDuplicate={canAdminSolutions}
       compact={compact}
+      busy={busySolutionId === solution.id}
       onCopyId={handleCopyId}
+      onDuplicate={handleDuplicate}
       onAddForms={handleAddForms}
       onEdit={handleEdit}
+      onToggleStatus={handleToggleStatus}
       onDelete={handleDelete}
     />
   );
+
+  const solutionStatus = (solution: Solution) => solution.status === 'inactive' ? 'inactive' : 'active';
 
   if (!currentProject) {
     return (
@@ -193,7 +219,10 @@ const Solutions = () => {
                 <Calendar className="h-3 w-3" />
                 {formatSolutionDate(solution!.created_at)}
               </span>
-              <Badge variant="secondary">{formCount(inSolution.length)}</Badge>
+              <div className="flex items-center gap-2">
+                <Badge variant={solutionStatus(solution!) === 'active' ? 'default' : 'secondary'}>{solutionStatus(solution!)}</Badge>
+                <Badge variant="secondary">{formCount(inSolution.length)}</Badge>
+              </div>
             </div>
             {inSolution.length > 0 ? formChips(inSolution) : (
               <p className="text-sm italic text-muted-foreground">{t('solutions.empty', 'No forms yet')}</p>
@@ -222,6 +251,7 @@ const Solutions = () => {
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <Badge variant={solutionStatus(solution!) === 'active' ? 'default' : 'secondary'} className="text-xs">{solutionStatus(solution!)}</Badge>
                 <Badge variant="secondary" className="text-xs">{formCount(inSolution.length)}</Badge>
                 {formatSolutionDate(solution!.created_at) && (
                   <span className="flex items-center gap-1">
@@ -244,6 +274,7 @@ const Solutions = () => {
           <TableHeader>
             <TableRow>
               <TableHead>Solution Name</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>Forms</TableHead>
               <TableHead className="whitespace-nowrap">Created Date</TableHead>
               <TableHead>Actions</TableHead>
@@ -267,6 +298,9 @@ const Solutions = () => {
                       {inSolution.length > 0 && <div className="mt-2">{formChips(inSolution)}</div>}
                     </div>
                   </div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant={solutionStatus(solution!) === 'active' ? 'default' : 'secondary'}>{solutionStatus(solution!)}</Badge>
                 </TableCell>
                 <TableCell>
                   <Badge variant="secondary">{formCount(inSolution.length)}</Badge>

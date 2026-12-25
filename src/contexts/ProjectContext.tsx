@@ -11,7 +11,7 @@ import {
 
 const normalizeProject = (project: any): Project => ({
   ...project,
-  status: project.status as 'active' | 'archived'
+  status: project.status as 'active' | 'inactive' | 'archived'
 });
 
 const sortProjectsByUpdatedAt = (projectList: Project[]) =>
@@ -36,6 +36,8 @@ interface ProjectContextType {
   loading: boolean;
   createProject: (projectData: any) => Promise<Project | null>;
   updateProject: (projectId: string, updates: { name: string; description?: string }) => Promise<Project>;
+  setProjectStatus: (projectId: string, status: 'active' | 'inactive') => Promise<Project>;
+  duplicateProject: (projectId: string) => Promise<Project>;
   deleteProject: (projectId: string) => Promise<void>;
   loadProjects: () => Promise<void>;
   getProjectUsers: (projectId: string) => Promise<ProjectUser[]>;
@@ -269,7 +271,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       
       const typedProject: Project = {
         ...data,
-        status: data.status as 'active' | 'archived'
+        status: data.status as 'active' | 'inactive' | 'archived'
       };
 
       await loadProjects();
@@ -305,6 +307,47 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     await loadProjects();
     setCurrentProject((previous) => (previous?.id === projectId ? typedProject : previous));
     return typedProject;
+  };
+
+  const setProjectStatus = async (projectId: string, status: 'active' | 'inactive') => {
+    if (userProfile?.role !== 'admin') {
+      throw new Error('Only administrators can change project status');
+    }
+
+    const { data, error } = await supabase
+      .from('projects')
+      .update({
+        status,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', projectId)
+      .select()
+      .single();
+
+    if (error || !data) {
+      throw new Error(error?.message || 'Failed to update project status');
+    }
+
+    const typedProject = normalizeProject(data);
+    await loadProjects();
+    setCurrentProject((previous) => (previous?.id === projectId ? typedProject : previous));
+    return typedProject;
+  };
+
+  const duplicateProject = async (projectId: string) => {
+    if (userProfile?.role !== 'admin' || !userProfile.organization_id || !userProfile.id) {
+      throw new Error('Only administrators can duplicate projects');
+    }
+
+    const { duplicateProjectRecord } = await import('@/lib/duplicateRecords');
+    const created = await duplicateProjectRecord({
+      projectId,
+      organizationId: userProfile.organization_id,
+      createdBy: userProfile.id,
+    });
+    await loadProjects();
+    const { data } = await supabase.from('projects').select('*').eq('id', created.id).single();
+    return normalizeProject(data || created);
   };
 
   const deleteProject = async (projectId: string) => {
@@ -546,6 +589,8 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       loading,
       createProject,
       updateProject,
+      setProjectStatus,
+      duplicateProject,
       deleteProject,
       loadProjects,
       getProjectUsers,
@@ -572,6 +617,8 @@ export function useProject() {
       setCurrentProject: () => {},
       createProject: async () => null,
       updateProject: async () => { throw new Error('Projects are still loading'); },
+      setProjectStatus: async () => { throw new Error('Projects are still loading'); },
+      duplicateProject: async () => { throw new Error('Projects are still loading'); },
       deleteProject: async () => { throw new Error('Projects are still loading'); },
       loadProjects: async () => {},
       getProjectUsers: async () => [],

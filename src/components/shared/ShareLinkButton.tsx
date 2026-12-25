@@ -10,7 +10,7 @@ import { Share2, Copy, ExternalLink } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface ShareLinkButtonProps {
-  assetType: 'workflow' | 'report' | 'form' | 'dashboard';
+  assetType: 'workflow' | 'report' | 'form' | 'dashboard' | 'project' | 'solution';
   assetId: string;
   assetName: string;
   variant?: 'ghost' | 'outline' | 'default';
@@ -39,6 +39,10 @@ export function ShareLinkButton({
         return `${baseUrl}/form/${assetId}`;
       case 'dashboard':
         return `${baseUrl}/dashboard-view/${assetId}`;
+      case 'project':
+        return `${baseUrl}/projects/${assetId}/overview`;
+      case 'solution':
+        return `${baseUrl}/form-solutions/${assetId}`;
       default:
         return `${baseUrl}/${assetType}/${assetId}`;
     }
@@ -61,8 +65,15 @@ export function ShareLinkButton({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant={variant} size={size} className={className} title={`Share ${assetName}`}>
-          <Share2 className="h-4 w-4 text-module-relationship" />
+        <Button
+          type="button"
+          variant={variant}
+          size={size}
+          className={className}
+          title={`Share ${assetName}`}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <Share2 className="icon-md text-module-relationship" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

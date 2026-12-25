@@ -438,7 +438,7 @@ export interface Form {
   description: string;
   organizationId: string;
   projectId: string;
-  status: 'draft' | 'active' | 'completed' | 'approved' | 'rejected' | 'pending_review' | 'in_progress' | 'archived';
+  status: 'draft' | 'active' | 'inactive' | 'completed' | 'approved' | 'rejected' | 'pending_review' | 'in_progress' | 'archived';
   createdAt: string;
   updatedAt: string;
   createdBy: string;

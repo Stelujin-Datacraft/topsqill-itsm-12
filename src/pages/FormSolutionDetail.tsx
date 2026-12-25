@@ -8,13 +8,14 @@ import {
   Calendar,
   Copy,
   Database,
-  Edit,
   FileText,
-  FolderInput,
+  Files,
   MinusCircle,
   MoreVertical,
   PackageOpen,
+  Pause,
   Pencil,
+  Play,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -27,6 +28,7 @@ import { PageBackButton } from '@/components/PageBackButton';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { OpenLink } from '@/components/shared/OpenLink';
 import { ListActionButton } from '@/components/shared/ListActionButton';
+import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 import { formOpenPath } from '@/lib/formOpenPath';
 import { copyText } from '@/lib/copyText';
 import {
@@ -78,6 +80,8 @@ const SolutionDetail = () => {
     loading,
     error,
     updateSolution,
+    setSolutionStatus,
+    duplicateSolution,
     deleteSolution,
     moveForm,
     moveForms,
@@ -88,6 +92,7 @@ const SolutionDetail = () => {
   const [addOpen, setAddOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const canManage = isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update');
   const loadedSolution = solutions.find((item) => item.id === id) || null;
@@ -172,7 +177,7 @@ const SolutionDetail = () => {
       </ListActionButton>
       {hasPermission('forms', 'update', form.id) && (
         <ListActionButton compact={compact} title={t('forms.editForm', 'Edit form')} onClick={() => navigate(`/form-builder/${form.id}`)}>
-          <Edit className="icon-md text-module-reports" />
+          <Pencil className="icon-md text-module-reports" />
         </ListActionButton>
       )}
       {canManage && (
@@ -322,15 +327,58 @@ const SolutionDetail = () => {
         <Copy className="icon-md me-2 text-module-relationship" />
         Copy Solution ID
       </Button>
+      {isOrgAdmin && (
+        <Button
+          variant="outline"
+          disabled={busy}
+          title="Duplicate solution"
+          onClick={() => {
+            setBusy(true);
+            void duplicateSolution(solution.id)
+              .then((created) => {
+                toast.success(`Solution "${created.name}" duplicated`);
+                navigate(`/form-solutions/${created.id}`);
+              })
+              .catch((err) => toast.error(err instanceof Error ? err.message : 'Could not duplicate the solution'))
+              .finally(() => setBusy(false));
+          }}
+        >
+          <Files className="icon-md me-2 text-module-knowledge" />
+          Duplicate
+        </Button>
+      )}
+      <ShareLinkButton
+        assetType="solution"
+        assetId={solution.id}
+        assetName={solution.name}
+        variant="outline"
+        size="default"
+      />
       {canManage && (
         <>
           <Button onClick={() => setAddOpen(true)}>
-            <FolderInput className="me-2 h-4 w-4" />
+            <Plus className="icon-md me-2" />
             {t('solutions.addForms', 'Add forms')}
           </Button>
           <Button variant="outline" onClick={() => setEditOpen(true)}>
             <Pencil className="me-2 h-4 w-4" />
             {t('solutions.edit', 'Edit')}
+          </Button>
+          <Button
+            variant="outline"
+            disabled={busy}
+            title={solution.status === 'inactive' ? 'Activate solution' : 'Inactive solution'}
+            onClick={() => {
+              const nextStatus = solution.status === 'inactive' ? 'active' : 'inactive';
+              setBusy(true);
+              void setSolutionStatus(solution.id, nextStatus)
+                .then(() => toast.success(nextStatus === 'inactive' ? 'Solution marked inactive' : 'Solution activated'))
+                .catch((err) => toast.error(err instanceof Error ? err.message : 'Could not update the solution status'))
+                .finally(() => setBusy(false));
+            }}
+          >
+            {solution.status === 'inactive' ? <Play className="icon-md me-2 text-module-workflows" /> : <Pause className="icon-md me-2 text-module-performance" />}
+            {solution.status === 'inactive' ? 'Activate' : 'Inactive'}
           </Button>
           {isOrgAdmin && (
             <Button variant="outline" className="text-destructive" onClick={() => setDeleteOpen(true)}>
@@ -376,6 +424,9 @@ const SolutionDetail = () => {
             <>
               <span className="flex items-center gap-2 text-sm text-muted-foreground">
                 <span className={cn('h-3 w-3 rounded-full', color.dot)} />
+                <Badge variant={solution.status === 'inactive' ? 'secondary' : 'default'}>
+                  {solution.status === 'inactive' ? 'inactive' : 'active'}
+                </Badge>
                 {t('solutions.formCount', '{{count}} form(s)', { count: solutionForms.length })}
               </span>
               <PageSearch

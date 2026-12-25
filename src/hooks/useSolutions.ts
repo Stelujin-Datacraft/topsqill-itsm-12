@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { backend } from '@/services/api';
 import { useProject } from '@/contexts/ProjectContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { duplicateSolutionRecord } from '@/lib/duplicateRecords';
 import {
   applyFormMove,
   planFormMove,
@@ -33,6 +35,7 @@ function errorMessage(error: unknown, fallback: string): string {
 
 export function useSolutions() {
   const { currentProject } = useProject();
+  const { userProfile } = useAuth();
   const projectId = currentProject?.id;
   const organizationId = currentProject?.organization_id;
   const [solutions, setSolutions] = useState<Solution[]>([]);
@@ -118,6 +121,30 @@ export function useSolutions() {
     setSolutions((prev) => prev.map((solution) => (solution.id === id ? (data as Solution) : solution)));
   }, []);
 
+  const setSolutionStatus = useCallback(async (id: string, status: 'active' | 'inactive') => {
+    const { data, error: updateError } = await backend
+      .from('solutions')
+      .update({ status })
+      .eq('id', id)
+      .select()
+      .single();
+    if (updateError || !data) throw new Error(errorMessage(updateError, 'Could not update the solution status.'));
+    setSolutions((prev) => prev.map((solution) => (solution.id === id ? (data as Solution) : solution)));
+  }, []);
+
+  const duplicateSolution = useCallback(async (id: string) => {
+    if (!projectId || !organizationId || !userProfile?.id) throw new Error('Select a project first.');
+    const created = await duplicateSolutionRecord({
+      solutionId: id,
+      organizationId,
+      projectId,
+      createdBy: userProfile.id,
+      existingNames: solutions.map((solution) => solution.name),
+    });
+    await reload();
+    return created;
+  }, [projectId, organizationId, userProfile?.id, solutions, reload]);
+
   const deleteSolution = useCallback(async (id: string) => {
     const { error: deleteError } = await backend.from('solutions').delete().eq('id', id);
     if (deleteError) throw new Error(errorMessage(deleteError, 'Could not delete the solution.'));
@@ -175,6 +202,8 @@ export function useSolutions() {
     reload,
     createSolution,
     updateSolution,
+    setSolutionStatus,
+    duplicateSolution,
     deleteSolution,
     moveForm,
     moveForms,

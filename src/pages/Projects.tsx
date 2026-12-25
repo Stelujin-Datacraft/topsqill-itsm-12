@@ -20,12 +20,13 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 
 const Projects = () => {
-  const { projects, loading, setCurrentProject, currentProject, deleteProject, userProjectPermissions } = useProject();
+  const { projects, loading, setCurrentProject, deleteProject, duplicateProject, setProjectStatus, userProjectPermissions } = useProject();
   const { userProfile } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [renameTarget, setRenameTarget] = useState<Project | null>(null);
   const [solutionsTarget, setSolutionsTarget] = useState<Project | null>(null);
+  const [busyProjectId, setBusyProjectId] = useState<string | null>(null);
 
   const isAdmin = userProfile?.role === 'admin';
 
@@ -65,6 +66,41 @@ const Projects = () => {
       return;
     }
     setSolutionsTarget(project);
+  };
+
+  const handleDuplicateClick = async (event: MouseEvent, project: Project) => {
+    event.stopPropagation();
+    if (!isAdmin) {
+      toast.error('Only administrators can duplicate projects');
+      return;
+    }
+    setBusyProjectId(project.id);
+    try {
+      const created = await duplicateProject(project.id);
+      toast.success(`Project "${created.name}" duplicated`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to duplicate project');
+    } finally {
+      setBusyProjectId(null);
+    }
+  };
+
+  const handleToggleStatus = async (event: MouseEvent, project: Project) => {
+    event.stopPropagation();
+    if (!isAdmin) {
+      toast.error('Only administrators can change project status');
+      return;
+    }
+    const nextStatus = project.status === 'inactive' ? 'active' : 'inactive';
+    setBusyProjectId(project.id);
+    try {
+      await setProjectStatus(project.id, nextStatus);
+      toast.success(nextStatus === 'inactive' ? 'Project marked inactive' : 'Project activated');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to update project status');
+    } finally {
+      setBusyProjectId(null);
+    }
   };
 
   const handleDeleteClick = async (event: MouseEvent, project: Project) => {
@@ -113,9 +149,12 @@ const Projects = () => {
               project={project}
               canManageAccess={canManageAccess(project)}
               isAdmin={isAdmin}
+              busy={busyProjectId === project.id}
               onCopyId={handleCopyId}
+              onDuplicate={handleDuplicateClick}
               onRename={handleRenameClick}
               onManageSolutions={handleSolutionsClick}
+              onToggleStatus={handleToggleStatus}
               onDelete={handleDeleteClick}
             />
           </div>
@@ -155,10 +194,16 @@ const Projects = () => {
         ) : viewMode === 'list' ? (
           <ProjectsTable
             projects={filteredProjects}
-            currentProject={currentProject}
             onSelectProject={handleSelectProject}
             onRename={setRenameTarget}
             onManageSolutions={setSolutionsTarget}
+            onDuplicate={(project) => {
+              void handleDuplicateClick({ stopPropagation() {} } as MouseEvent, project);
+            }}
+            onToggleStatus={(project) => {
+              void handleToggleStatus({ stopPropagation() {} } as MouseEvent, project);
+            }}
+            busyProjectId={busyProjectId}
           />
         ) : (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

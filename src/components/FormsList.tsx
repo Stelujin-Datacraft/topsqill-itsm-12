@@ -38,6 +38,7 @@ export function FormsList() {
     deleteForm,
     createForm,
     addField,
+    updateForm,
   } = useFormsData();
   const { userProfile } = useAuth();
   const {
@@ -115,6 +116,19 @@ export function FormsList() {
       return;
     }
     navigate(`/form/${formId}/settings`);
+  };
+  const handleToggleStatus = async (form: typeof forms[0]) => {
+    if (!checkPermissionWithAlert('forms', 'update', form.id)) {
+      return;
+    }
+    const nextStatus = form.status === 'inactive' ? 'active' : 'inactive';
+    try {
+      await updateForm(form.id, { status: nextStatus });
+      toast.success(nextStatus === 'inactive' ? 'Form marked inactive' : 'Form activated');
+    } catch (error) {
+      console.error('Error updating form status:', error);
+      toast.error('Could not update form status');
+    }
   };
   const handleCopyId = (event: { stopPropagation: () => void }, formId: string) => {
     event.stopPropagation();
@@ -216,6 +230,11 @@ export function FormsList() {
           variant: 'secondary' as const,
           className: 'bg-purple-500 hover:bg-purple-600 text-white border-purple-400'
         };
+      case 'inactive':
+        return {
+          variant: 'secondary' as const,
+          className: 'bg-slate-500 hover:bg-slate-600 text-white border-slate-400'
+        };
       case 'archived':
         return {
           variant: 'outline' as const,
@@ -252,6 +271,7 @@ export function FormsList() {
       <FormRowActions
         formId={form.id}
         formName={form.name}
+        inactive={form.status === 'inactive'}
         compact={compact}
         copying={copyingFormId === form.id}
         editDisabled={editButtonState.disabled}
@@ -259,6 +279,7 @@ export function FormsList() {
         deleteDisabled={deleteButtonState.disabled}
         deleteTitle={deleteButtonState.disabled ? deleteButtonState.tooltip || t('forms.deleteForm') : t('forms.deleteForm')}
         duplicateTitle={t('forms.duplicateForm')}
+        statusDisabled={editButtonState.disabled}
         onCopyId={handleCopyId}
         onDuplicate={(event) => {
           event.stopPropagation();
@@ -267,6 +288,10 @@ export function FormsList() {
         onEdit={(event) => {
           event.stopPropagation();
           handleEditForm(form.id);
+        }}
+        onToggleStatus={(event) => {
+          event.stopPropagation();
+          void handleToggleStatus(form);
         }}
         onDelete={(event) => {
           event.stopPropagation();
@@ -302,7 +327,7 @@ export function FormsList() {
                   )}
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{actionsFor(form)}</div>
+              <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{actionsFor(form)}</div>
             </CardContent>
           </Card>;
     })}

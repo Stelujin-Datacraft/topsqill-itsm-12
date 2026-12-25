@@ -5,6 +5,7 @@ export interface Solution {
   name: string;
   description: string | null;
   color: string;
+  status?: 'active' | 'inactive' | string;
   created_by?: string | null;
   created_at?: string;
   updated_at?: string;
