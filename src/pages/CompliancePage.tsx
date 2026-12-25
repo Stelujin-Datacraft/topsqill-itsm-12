@@ -48,7 +48,7 @@ const CompliancePage = () => {
     return (
       <div className="flex items-center justify-center h-[60vh]">
         <div className="text-center space-y-2">
-          <Shield className="h-12 w-12 text-muted-foreground mx-auto" />
+          <Shield className="h-12 w-12 mx-auto text-module-compliance" />
           <h3 className="text-lg font-medium">No Project Selected</h3>
           <p className="text-sm text-muted-foreground">Select a project to manage compliance.</p>
         </div>
@@ -81,7 +81,7 @@ const CompliancePage = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-muted"><Shield className="icon-lg" /></div>
+            <div className="p-2 rounded-lg bg-primary/10"><Shield className="icon-lg text-module-compliance" /></div>
             <div>
               <div className="text-2xl font-bold">{frameworks.length}</div>
               <div className="text-xs text-muted-foreground">Frameworks</div>
@@ -90,7 +90,7 @@ const CompliancePage = () => {
         </Card>
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-muted"><CheckCircle className="icon-lg" /></div>
+            <div className="p-2 rounded-lg bg-green-500/10"><CheckCircle className="icon-lg text-green-600" /></div>
             <div>
               <div className="text-2xl font-bold">{frameworks.filter(f => f.status === 'active').length}</div>
               <div className="text-xs text-muted-foreground">Active</div>
@@ -106,7 +106,7 @@ const CompliancePage = () => {
       ) : filtered.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <Shield className="h-12 w-12 text-muted-foreground mb-3" />
+            <Shield className="h-12 w-12 mb-3 text-module-compliance" />
             <h3 className="text-lg font-medium">No frameworks yet</h3>
             <p className="text-sm text-muted-foreground mt-1">Create your first compliance framework.</p>
           </CardContent>
@@ -130,8 +130,8 @@ const CompliancePage = () => {
                         e.stopPropagation();
                         setEditFw(fw);
                         setForm({ name: fw.name, description: fw.description || '', framework_type: fw.framework_type, version: fw.version || '' });
-                      }}><Edit className="h-3.5 w-3.5" /></Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={e => { e.stopPropagation(); setDeleteId(fw.id); }}><Trash2 className="h-3.5 w-3.5" /></Button>
+                      }}><Edit className="h-3.5 w-3.5 text-module-reports" /></Button>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={e => { e.stopPropagation(); setDeleteId(fw.id); }}><Trash2 className="h-3.5 w-3.5 text-module-compliance" /></Button>
                     </div>
                   )}
                 </div>
@@ -280,7 +280,7 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
       ) : filtered.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <Settings className="h-12 w-12 text-muted-foreground mb-3" />
+            <Settings className="h-12 w-12 mb-3 text-module-overview" />
             <h3 className="text-lg font-medium">No controls yet</h3>
             <p className="text-sm text-muted-foreground mt-1">Add controls to track compliance.</p>
           </CardContent>
@@ -315,8 +315,8 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
                           e.stopPropagation();
                           setEditCtrl(ctrl);
                           setForm({ control_id_ref: ctrl.control_id_ref, title: ctrl.title, description: ctrl.description || '', category: ctrl.category || '', implementation_status: ctrl.implementation_status, risk_level: ctrl.risk_level });
-                        }}><Edit className="icon-md" /></Button>
-                        <Button variant="ghost" size="icon" className="size-8" onClick={(e) => { e.stopPropagation(); setDeleteId(ctrl.id); }}><Trash2 className="icon-md" /></Button>
+                        }}><Edit className="icon-md text-module-reports" /></Button>
+                        <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={(e) => { e.stopPropagation(); setDeleteId(ctrl.id); }}><Trash2 className="icon-md text-module-compliance" /></Button>
                       </div>
                     )}
                     <ChevronRight className="icon-md text-muted-foreground" />

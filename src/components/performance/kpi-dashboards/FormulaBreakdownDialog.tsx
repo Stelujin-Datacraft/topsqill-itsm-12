@@ -60,7 +60,7 @@ export function FormulaBreakdownDialog({
 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <Calculator className="icon-md" />
+            <Calculator className="icon-md text-primary" />
             {title}
           </DialogTitle>
         </DialogHeader>
@@ -220,7 +220,7 @@ export function FormulaBreakdownDialog({
           {/* ================= RESULT ================= */}
           <div className="flex items-center justify-between rounded-lg bg-primary/5 border border-primary/20 px-4 py-3">
             <div className="flex items-center gap-2">
-              <Equal className="icon-md" />
+              <Equal className="icon-md text-primary" />
               <span className="text-sm font-semibold text-foreground">
                 Result
               </span>

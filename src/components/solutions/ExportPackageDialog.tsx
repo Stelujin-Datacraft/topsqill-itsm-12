@@ -79,7 +79,7 @@ export function ExportPackageDialog({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><PackageOpen className="h-5 w-5" /> Export as package</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><PackageOpen className="h-5 w-5 text-module-knowledge" /> Export as package</DialogTitle>
           <DialogDescription>
             Packages contain the solution's forms, fields, workflows and reports. Records and personal data are never included.
           </DialogDescription>
@@ -88,7 +88,7 @@ export function ExportPackageDialog({
         {result ? (
           <div className="space-y-3">
             <div className="flex items-start gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
               <div>
                 <div className="font-medium">{result.fileName}</div>
                 <div className="text-muted-foreground">
@@ -99,7 +99,7 @@ export function ExportPackageDialog({
             </div>
             {result.warnings.length > 0 && (
               <div className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-                <div className="flex items-center gap-2 font-medium"><AlertTriangle className="h-4 w-4" /> Check before sharing</div>
+                <div className="flex items-center gap-2 font-medium"><AlertTriangle className="h-4 w-4 text-amber-600" /> Check before sharing</div>
                 <ul className="list-disc space-y-0.5 ps-5 text-muted-foreground">
                   {result.warnings.map((warning) => <li key={warning}>{warning.replace(/^(\w+):[0-9a-f-]+ /, '$1 ')}</li>)}
                 </ul>
@@ -107,7 +107,7 @@ export function ExportPackageDialog({
               </div>
             )}
             <DialogFooter>
-              <Button variant="outline" onClick={() => downloadJson(result.fileName, result.package)}><Download className="me-1.5 h-4 w-4" /> Download again</Button>
+              <Button variant="outline" onClick={() => downloadJson(result.fileName, result.package)}><Download className="me-1.5 h-4 w-4 text-module-knowledge" /> Download again</Button>
               <Button onClick={() => close(false)}>Done</Button>
             </DialogFooter>
           </div>

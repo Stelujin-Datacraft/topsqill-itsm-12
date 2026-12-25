@@ -371,7 +371,7 @@ export function DataSourceConfig({ perfProjectId, perfFormId }: DataSourceConfig
 
               {loadingFields && (
                 <div className="flex items-center justify-center py-4">
-                  <Loader2 className="icon-lg animate-spin" />
+                  <Loader2 className="icon-lg animate-spin text-primary" />
                 </div>
               )}
 
@@ -437,7 +437,7 @@ export function DataSourceConfig({ perfProjectId, perfFormId }: DataSourceConfig
             <CardContent className="py-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <FileText className="icon-lg" />
+                  <FileText className="icon-lg text-module-forms" />
                   <div>
                     <p className="text-sm font-medium text-foreground">{ds.source_form_name}</p>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
@@ -466,10 +466,10 @@ export function DataSourceConfig({ perfProjectId, perfFormId }: DataSourceConfig
                   <Button
                     variant="ghost"
                     size="icon"
-                    className=""
+                    className="text-destructive"
                     onClick={() => deleteDataSource.mutate(ds.id)}
                   >
-                    <Trash2 className="icon-md" />
+                    <Trash2 className="icon-md text-module-compliance" />
                   </Button>
                 </div>
               </div>
@@ -480,7 +480,7 @@ export function DataSourceConfig({ perfProjectId, perfFormId }: DataSourceConfig
         {dataSources.length === 0 && !isLoading && (
           <Card className="border-dashed">
             <CardContent className="flex flex-col items-center justify-center py-8">
-              <Database className="h-10 w-10 text-muted-foreground mb-3" />
+              <Database className="h-10 w-10 mb-3 text-module-query" />
               <p className="text-sm font-medium text-foreground">No data sources configured</p>
               <p className="text-xs text-muted-foreground mt-1">
                 Connect a form to start analyzing its submission data with AI-powered insights.

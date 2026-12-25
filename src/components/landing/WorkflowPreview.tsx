@@ -64,7 +64,7 @@ const initialNodes: Node[] = [
     data: { 
       label: (
         <div className="flex items-center gap-2 p-2">
-          <Mail className="icon-md text-info" />
+          <Mail className="icon-md text-module-email" />
           <span>Send Email</span>
         </div>
       ) 
@@ -77,7 +77,7 @@ const initialNodes: Node[] = [
     data: { 
       label: (
         <div className="flex items-center gap-2 p-2">
-          <Database className="icon-md text-accent" />
+          <Database className="icon-md text-module-query" />
           <span>Update Database</span>
         </div>
       ) 

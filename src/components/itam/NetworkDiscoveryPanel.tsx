@@ -207,7 +207,7 @@ export function NetworkDiscoveryPanel() {
       </div>
 
       <div className="rounded-md border border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-900 px-3 py-2 text-sm flex gap-2">
-        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
         <div>
           Scanning requires <strong>APPROVED</strong> network scopes (LAB/TEST/UAT by default).
           Out-of-scope IPs are never scanned. Credentials use SecretProvider references only — never paste passwords here.
@@ -352,7 +352,7 @@ export function NetworkDiscoveryPanel() {
                       <Play className="h-3.5 w-3.5 mr-1" /> Start
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => void itamFetch(`/discovery/jobs/${j.id}/pause`, { method: 'POST', body: '{}' }).then(refresh)}>
-                      <Pause className="h-3.5 w-3.5" />
+                      <Pause className="h-3.5 w-3.5 text-module-performance" />
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => void itamFetch(`/discovery/jobs/${j.id}/cancel`, { method: 'POST', body: '{}' }).then(refresh)}>
                       <Square className="h-3.5 w-3.5" />

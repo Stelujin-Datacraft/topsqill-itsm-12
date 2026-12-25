@@ -475,7 +475,7 @@ export function CreateRolesTab() {
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Shield className="h-5 w-5" />
+              <Shield className="h-5 w-5 text-module-compliance" />
               {editingRole ? 'Edit Role' : 'Create New Role'}
             </DialogTitle>
           </DialogHeader>
@@ -534,7 +534,7 @@ export function CreateRolesTab() {
                           {/* Project Level Permissions - Updated message */}
                           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 bg-muted/50 rounded-lg">
                             <div className="flex items-center gap-2">
-                              <Shield className="h-4 w-4 text-muted-foreground" />
+                              <Shield className="h-4 w-4 text-module-compliance" />
                               <span className="text-sm text-muted-foreground">
                                 Only Admin can Manage Project
                               </span>
@@ -674,14 +674,14 @@ export function CreateRolesTab() {
       <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5" />
+              <Users className="h-5 w-5 text-module-access" />
               Existing Roles ({roles.length})
             </CardTitle>
           </CardHeader>
           <CardContent>
             {roles.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
-                <Shield className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <Shield className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-compliance" />
                 <p>No roles created yet</p>
                 <p className="text-sm">Create your first role to get started</p>
               </div>
@@ -706,7 +706,7 @@ export function CreateRolesTab() {
                           size="sm"
                           onClick={() => handleStartEdit(role)}
                         >
-                          <Edit className="h-4 w-4 mr-2" />
+                          <Edit className="h-4 w-4 mr-2 text-module-reports" />
                           Edit
                         </Button>
                         <Button
@@ -715,7 +715,7 @@ export function CreateRolesTab() {
                           className="hover:text-destructive hover:bg-destructive/10"
                           onClick={() => setRoleToDelete(role)}
                         >
-                          <Trash2 className="h-4 w-4 mr-2" />
+                          <Trash2 className="h-4 w-4 mr-2 text-module-compliance" />
                           Delete
                         </Button>
                       </div>
@@ -732,7 +732,7 @@ export function CreateRolesTab() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5" />
+              <AlertTriangle className="h-5 w-5 text-destructive" />
               Delete Role?
             </AlertDialogTitle>
             <AlertDialogDescription>

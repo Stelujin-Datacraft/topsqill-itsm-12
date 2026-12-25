@@ -408,9 +408,9 @@ export function QueryField({
                   disabled={disabled || isExecuting || !query.trim()}
                 >
                   {isExecuting ? (
-                    <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                    <Loader2 className="h-3 w-3 animate-spin mr-1 text-module-forms" />
                   ) : (
-                    <Play className="h-3 w-3 mr-1" />
+                    <Play className="h-3 w-3 mr-1 text-module-workflows" />
                   )}
                   Execute
                 </Button>
@@ -512,7 +512,7 @@ export function QueryField({
                 <div className="p-3 bg-muted/50 border-b">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Database className="h-4 w-4" />
+                      <Database className="h-4 w-4 text-module-query" />
                       <span className="text-sm font-medium">
                         {totalRows} row(s) {totalRows !== originalTotal ? `(filtered from ${originalTotal})` : 'returned'}
                       </span>
@@ -580,7 +580,7 @@ export function QueryField({
                   </>
                 ) : (
                   <div className="p-8 text-center text-muted-foreground">
-                    <Database className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                    <Database className="h-8 w-8 mx-auto mb-2 opacity-50 text-module-query" />
                     <p className="text-sm">No data returned</p>
                   </div>
                 )}
@@ -589,7 +589,7 @@ export function QueryField({
           )
         ) : (
           <div className="p-8 text-center text-muted-foreground border rounded-md border-dashed">
-            <Database className="h-8 w-8 mx-auto mb-2 opacity-50" />
+            <Database className="h-8 w-8 mx-auto mb-2 opacity-50 text-module-query" />
             <p className="text-sm">No query executed yet</p>
             {query.trim() && (
               <Button
@@ -602,7 +602,7 @@ export function QueryField({
                 {isExecuting ? (
                   <Loader2 className="h-3 w-3 animate-spin mr-1" />
                 ) : (
-                  <Play className="h-3 w-3 mr-1" />
+                  <Play className="h-3 w-3 mr-1 text-module-workflows" />
                 )}
                 Execute Query
               </Button>

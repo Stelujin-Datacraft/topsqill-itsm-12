@@ -127,7 +127,7 @@ export function UserOverviewCard({ profile, loading, stats }: UserOverviewCardPr
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Mail className="h-3.5 w-3.5 shrink-0" />
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-module-email" />
                   <span className="truncate">{profile.email}</span>
                 </div>
                 <div className="flex items-center gap-2">

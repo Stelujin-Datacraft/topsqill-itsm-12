@@ -397,7 +397,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
   }, [singleRecordKPIs, numericData]);
 
   if (loading) {
-    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin" /></div>;
+    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin text-primary" /></div>;
   }
 
   if (!selectedRecordId) {
@@ -416,7 +416,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
     return (
       <Card className="border-dashed">
         <CardContent className="flex flex-col items-center justify-center py-12">
-          <BarChart3 className="h-12 w-12 text-muted-foreground mb-4" />
+          <BarChart3 className="h-12 w-12 mb-4 text-module-reports" />
           <p className="font-medium text-foreground">Loading record data...</p>
         </CardContent>
       </Card>
@@ -430,7 +430,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-              <BarChart3 className="icon-lg" />
+              <BarChart3 className="icon-lg text-module-reports" />
               Portfolio Report — All Records
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -449,7 +449,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card className="border-l-4 border-l-primary">
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2 mb-1">
-                <Activity className="icon-md" />
+                <Activity className="icon-md text-module-performance" />
                 <p className="text-xs text-muted-foreground">Total Records</p>
               </div>
               <p className="text-2xl font-bold text-foreground">{portfolioKPIs.totalProjects}</p>
@@ -458,7 +458,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card className="border-l-4 border-l-green-500">
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2 mb-1">
-                <CheckCircle2 className="icon-md" />
+                <CheckCircle2 className="icon-md text-green-500" />
                 <p className="text-xs text-muted-foreground">Active</p>
               </div>
               <p className="text-2xl font-bold text-foreground">{portfolioKPIs.activeProjects}</p>
@@ -468,7 +468,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card className="border-l-4 border-l-blue-500">
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2 mb-1">
-                <IndianRupee className="icon-md" />
+                <IndianRupee className="icon-md text-blue-500" />
                 <p className="text-xs text-muted-foreground">Budget Utilization</p>
               </div>
               <p className="text-2xl font-bold text-foreground">{portfolioKPIs.budgetUtilization}%</p>
@@ -480,7 +480,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card className="border-l-4 border-l-amber-500">
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2 mb-1">
-                <AlertTriangle className="icon-md" />
+                <AlertTriangle className="icon-md text-amber-500" />
                 <p className="text-xs text-muted-foreground">Avg Risk Score</p>
               </div>
               <p className="text-2xl font-bold text-foreground">{portfolioKPIs.avgRiskScore}</p>
@@ -583,7 +583,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <IndianRupee className="icon-md" />
+                <IndianRupee className="icon-md text-primary" />
                 Budget vs Actual Cost (per record)
               </CardTitle>
             </CardHeader>
@@ -608,7 +608,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <TrendingUp className="icon-md" />
+                <TrendingUp className="icon-md text-primary" />
                 Earned Value Analysis (EV vs AC vs PV)
               </CardTitle>
             </CardHeader>
@@ -636,7 +636,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <AlertTriangle className="icon-md" />
+                  <AlertTriangle className="icon-md text-module-compliance" />
                   Risk & Predictions per Record
                 </CardTitle>
               </CardHeader>
@@ -662,7 +662,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Activity className="icon-md" />
+                  <Activity className="icon-md text-module-performance" />
                   Portfolio Health Radar
                 </CardTitle>
               </CardHeader>
@@ -686,7 +686,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <Clock className="icon-md" />
+                <Clock className="icon-md text-module-workflows" />
                 Resource Hours Comparison
               </CardTitle>
             </CardHeader>
@@ -712,7 +712,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <AlertTriangle className="icon-md" />
+                <AlertTriangle className="icon-md text-module-compliance" />
                 Risk Score Distribution
               </CardTitle>
             </CardHeader>
@@ -734,7 +734,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <TrendingUp className="icon-md" />
+                <TrendingUp className="icon-md text-primary" />
                 Aggregated Metrics ({submissions.length} records)
               </CardTitle>
             </CardHeader>
@@ -772,7 +772,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <BarChart3 className="icon-md" />
+                <BarChart3 className="icon-md text-module-reports" />
                 Metric Values Chart
               </CardTitle>
             </CardHeader>
@@ -799,7 +799,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-            <BarChart3 className="icon-lg" />
+            <BarChart3 className="icon-lg text-module-reports" />
             Record Report
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -819,7 +819,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card className="border-l-4 border-l-primary">
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2 mb-1">
-                <IndianRupee className="icon-md" />
+                <IndianRupee className="icon-md text-primary" />
                 <p className="text-xs text-muted-foreground">CPI</p>
               </div>
               <p className={`text-2xl font-bold ${singleRecordKPIs.cpi >= 1 ? 'text-green-600' : 'text-destructive'}`}>
@@ -833,7 +833,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card className="border-l-4 border-l-blue-500">
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2 mb-1">
-                <Clock className="icon-md" />
+                <Clock className="icon-md text-blue-500" />
                 <p className="text-xs text-muted-foreground">SPI</p>
               </div>
               <p className={`text-2xl font-bold ${singleRecordKPIs.spi >= 1 ? 'text-green-600' : 'text-destructive'}`}>
@@ -847,7 +847,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card className="border-l-4 border-l-amber-500">
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2 mb-1">
-                <AlertTriangle className="icon-md" />
+                <AlertTriangle className="icon-md text-amber-500" />
                 <p className="text-xs text-muted-foreground">Risk Score</p>
               </div>
               <p className="text-2xl font-bold text-foreground">{singleRecordKPIs.riskScore}</p>
@@ -859,7 +859,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card className="border-l-4 border-l-green-500">
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2 mb-1">
-                <Activity className="icon-md" />
+                <Activity className="icon-md text-green-500" />
                 <p className="text-xs text-muted-foreground">Resource Util</p>
               </div>
               <p className="text-2xl font-bold text-foreground">{singleRecordKPIs.resourceUtil}%</p>
@@ -941,7 +941,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <IndianRupee className="icon-md" />
+              <IndianRupee className="icon-md text-primary" />
               Financial Breakdown
             </CardTitle>
           </CardHeader>
@@ -968,7 +968,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <TrendingUp className="icon-md" />
+                <TrendingUp className="icon-md text-primary" />
                 Earned Value Metrics
               </CardTitle>
             </CardHeader>
@@ -991,7 +991,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <Activity className="icon-md" />
+                <Activity className="icon-md text-module-performance" />
                 Record Health Radar
               </CardTitle>
             </CardHeader>
@@ -1017,7 +1017,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <BarChart3 className="icon-md" />
+                <BarChart3 className="icon-md text-module-reports" />
                 Variance Analysis
               </CardTitle>
             </CardHeader>
@@ -1040,7 +1040,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <Clock className="icon-md" />
+                <Clock className="icon-md text-module-workflows" />
                 Resource Hours Breakdown
               </CardTitle>
             </CardHeader>

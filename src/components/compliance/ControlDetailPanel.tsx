@@ -71,14 +71,14 @@ const ControlDetailPanel = ({ control, open, onClose }: ControlDetailPanelProps)
 
         <Tabs defaultValue="mappings" className="mt-6">
           <TabsList className="w-full">
-            <TabsTrigger value="mappings" className="flex-1 gap-1"><Link2 className="h-3.5 w-3.5" /> Mappings ({controlMappings.length})</TabsTrigger>
+            <TabsTrigger value="mappings" className="flex-1 gap-1"><Link2 className="h-3.5 w-3.5 text-module-relationship" /> Mappings ({controlMappings.length})</TabsTrigger>
             <TabsTrigger value="tests" className="flex-1 gap-1"><FlaskConical className="h-3.5 w-3.5" /> Tests ({tests.length})</TabsTrigger>
           </TabsList>
 
           <TabsContent value="mappings" className="space-y-3 mt-4">
             {isAdmin && availablePolicies.length > 0 && (
               <Button variant="outline" size="sm" onClick={() => setShowAddMapping(true)} className="gap-1">
-                <Plus className="h-3.5 w-3.5" /> Map Policy
+                <Plus className="h-3.5 w-3.5 text-module-forms" /> Map Policy
               </Button>
             )}
             {controlMappings.length === 0 ? (
@@ -100,8 +100,8 @@ const ControlDetailPanel = ({ control, open, onClose }: ControlDetailPanelProps)
                         </Badge>
                       </div>
                       {isAdmin && (
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => deleteMapping.mutate(mapping.id)}>
-                          <Trash2 className="h-3.5 w-3.5" />
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => deleteMapping.mutate(mapping.id)}>
+                          <Trash2 className="h-3.5 w-3.5 text-module-compliance" />
                         </Button>
                       )}
                     </CardContent>
@@ -114,7 +114,7 @@ const ControlDetailPanel = ({ control, open, onClose }: ControlDetailPanelProps)
           <TabsContent value="tests" className="space-y-3 mt-4">
             {isAdmin && (
               <Button variant="outline" size="sm" onClick={() => { resetTestForm(); setShowAddTest(true); }} className="gap-1">
-                <Plus className="h-3.5 w-3.5" /> Add Test
+                <Plus className="h-3.5 w-3.5 text-module-forms" /> Add Test
               </Button>
             )}
             {tests.length === 0 ? (
@@ -140,8 +140,8 @@ const ControlDetailPanel = ({ control, open, onClose }: ControlDetailPanelProps)
                             </Select>
                           )}
                           {isAdmin && (
-                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => deleteTest.mutate(test.id)}>
-                              <Trash2 className="h-3.5 w-3.5" />
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => deleteTest.mutate(test.id)}>
+                              <Trash2 className="h-3.5 w-3.5 text-module-compliance" />
                             </Button>
                           )}
                         </div>

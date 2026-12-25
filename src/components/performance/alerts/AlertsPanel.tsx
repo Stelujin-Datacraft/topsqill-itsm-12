@@ -17,9 +17,9 @@ interface Props {
 export function AlertsPanel({ alerts, loading, updateAlertStatus }: Props) {
   const statusIcon = (status: string) => {
     switch (status) {
-      case 'active': return <AlertTriangle className="icon-md" />;
-      case 'acknowledged': return <Eye className="icon-md" />;
-      case 'resolved': return <CheckCircle2 className="icon-md" />;
+      case 'active': return <AlertTriangle className="icon-md text-orange-500" />;
+      case 'acknowledged': return <Eye className="icon-md text-module-overview" />;
+      case 'resolved': return <CheckCircle2 className="icon-md text-emerald-500" />;
       case 'dismissed': return <XCircle className="icon-md text-muted-foreground" />;
       default: return null;
     }
@@ -29,7 +29,7 @@ export function AlertsPanel({ alerts, loading, updateAlertStatus }: Props) {
   const otherAlerts = alerts.filter(a => a.status !== 'active');
 
   if (loading) {
-    return <div className="flex items-center justify-center h-32"><Loader2 className="icon-xl animate-spin" /></div>;
+    return <div className="flex items-center justify-center h-32"><Loader2 className="icon-xl animate-spin text-primary" /></div>;
   }
 
   return (
@@ -47,7 +47,7 @@ export function AlertsPanel({ alerts, loading, updateAlertStatus }: Props) {
               <CardContent className="py-4">
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
-                    {alert.ai_generated ? <Brain className="icon-lg mt-0.5" /> : <AlertTriangle className="icon-lg mt-0.5" />}
+                    {alert.ai_generated ? <Brain className="icon-lg text-module-workflows mt-0.5" /> : <AlertTriangle className="icon-lg text-orange-500 mt-0.5" />}
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="font-medium text-sm text-foreground">{alert.title}</p>
@@ -109,7 +109,7 @@ export function AlertsPanel({ alerts, loading, updateAlertStatus }: Props) {
       {alerts.length === 0 && (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-8">
-            <CheckCircle2 className="h-10 w-10 mb-3" />
+            <CheckCircle2 className="h-10 w-10 text-emerald-500 mb-3" />
             <p className="font-medium text-foreground">No alerts</p>
             <p className="text-sm text-muted-foreground">Run AI Analysis from the Overview tab to detect anomalies.</p>
           </CardContent>

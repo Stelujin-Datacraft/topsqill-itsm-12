@@ -78,7 +78,7 @@ export default function PromotionalTransferDashboard() {
               <CardHeader className="pb-2">
                 <CardDescription>Successful</CardDescription>
                 <CardTitle className="text-3xl flex items-center gap-2">
-                  <CheckCircle2 className="h-6 w-6" />
+                  <CheckCircle2 className="h-6 w-6 text-emerald-600" />
                   {data?.counts?.completed ?? 0}
                 </CardTitle>
               </CardHeader>
@@ -87,7 +87,7 @@ export default function PromotionalTransferDashboard() {
               <CardHeader className="pb-2">
                 <CardDescription>Failed / Partial</CardDescription>
                 <CardTitle className="text-3xl flex items-center gap-2">
-                  <XCircle className="h-6 w-6" />
+                  <XCircle className="h-6 w-6 text-red-600" />
                   {data?.counts?.failed ?? 0}
                 </CardTitle>
               </CardHeader>
@@ -96,7 +96,7 @@ export default function PromotionalTransferDashboard() {
               <CardHeader className="pb-2">
                 <CardDescription>In progress</CardDescription>
                 <CardTitle className="text-3xl flex items-center gap-2">
-                  <AlertTriangle className="h-6 w-6" />
+                  <AlertTriangle className="h-6 w-6 text-amber-600" />
                   {data?.counts?.inProgress ?? 0}
                 </CardTitle>
               </CardHeader>
@@ -149,7 +149,7 @@ export default function PromotionalTransferDashboard() {
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <History className="h-4 w-4" /> Recent promotions
+                  <History className="h-4 w-4 text-module-reports" /> Recent promotions
                 </CardTitle>
                 <CardDescription>Open a promotion to inspect selection, validation, and results</CardDescription>
               </div>

@@ -261,7 +261,7 @@ export function CrossReferenceDrilldownModal({
       <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0">
         <DialogHeader className="px-6 pt-6 pb-2">
           <DialogTitle className="flex items-center gap-2">
-            <Layers className="icon-lg" />
+            <Layers className="icon-lg text-accent" />
             Record Drill-Down
           </DialogTitle>
         </DialogHeader>
@@ -335,7 +335,7 @@ export function CrossReferenceDrilldownModal({
               {(crossRefFields as any[]).length > 0 && (
                 <div className="space-y-3">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <Link2 className="h-3.5 w-3.5" />
+                    <Link2 className="h-3.5 w-3.5 text-module-relationship" />
                     Linked Records
                   </h4>
                   {(crossRefFields as any[]).map((cr) => (
@@ -373,7 +373,7 @@ export function CrossReferenceDrilldownModal({
                                 </span>
                               )}
                             </div>
-                            <ChevronRight className="icon-md opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <ChevronRight className="icon-md text-accent opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
                         ))}
                         {(!cr.linkedRecords || cr.linkedRecords.length === 0) && (

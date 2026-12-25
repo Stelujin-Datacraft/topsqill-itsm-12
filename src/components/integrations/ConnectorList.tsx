@@ -71,7 +71,7 @@ export function ConnectorList({
       <CardContent>
         {loading ? (
           <div className="flex items-center justify-center py-10 text-muted-foreground">
-            <RefreshCw className="h-5 w-5 animate-spin mr-2" />
+            <RefreshCw className="h-5 w-5 animate-spin mr-2 text-module-feeds" />
             Loading connectors…
           </div>
         ) : connectors.length === 0 ? (
@@ -155,12 +155,12 @@ export function ConnectorList({
                         onClick={() => onEdit(c)}
                         aria-label="Edit connector"
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-4 w-4 text-module-reports" />
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button type="button" variant="ghost" size="icon" aria-label="Delete connector">
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4 text-module-compliance" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>

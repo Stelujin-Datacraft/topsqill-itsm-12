@@ -185,7 +185,7 @@ export function UserPickerField({ field, value, onChange, error, disabled }: Use
             disabled={disabled || (isMultiple && selectedUserIds.length >= maxSelections)}
           >
             <div className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
+              <Users className="h-4 w-4 text-module-access" />
               {selectedUsers.length === 0 ? (
                 <span className="text-muted-foreground">
                   {field.placeholder || `Select ${isMultiple ? 'users' : 'user'}...`}

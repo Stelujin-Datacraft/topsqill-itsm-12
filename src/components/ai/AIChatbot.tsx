@@ -110,7 +110,7 @@ export function AIChatbot() {
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b bg-muted/50 rounded-t-lg">
         <div className="flex items-center gap-2">
-          <Zap className="h-5 w-5" />
+          <Zap className="h-5 w-5 text-module-workflows" />
           <span className="font-semibold text-sm">AI Copilot</span>
           {copilotEnabled && (
             <Badge variant="secondary" className="text-xs h-5 px-1.5">Actions On</Badge>
@@ -225,10 +225,10 @@ export function AIChatbot() {
                 <GitBranch className="h-3 w-3" />Workflows
               </Button>
               <Button variant="outline" size="sm" className="text-xs h-7 gap-1" onClick={() => navigate('/reports')}>
-                <BarChart3 className="h-3 w-3" />Reports
+                <BarChart3 className="h-3 w-3 text-module-reports" />Reports
               </Button>
               <Button variant="outline" size="sm" className="text-xs h-7 gap-1" onClick={() => navigate('/query')}>
-                <Database className="h-3 w-3" />Query
+                <Database className="h-3 w-3 text-module-query" />Query
               </Button>
             </div>
           </div>

@@ -93,7 +93,7 @@
    if (loading) {
      return (
        <div className="flex items-center justify-center h-64">
-         <Loader2 className="h-8 w-8 animate-spin" />
+         <Loader2 className="h-8 w-8 animate-spin text-primary" />
        </div>
      );
    }
@@ -113,11 +113,11 @@
        {/* Summary Cards */}
        <div className="flex items-center justify-between">
          <h3 className="text-lg font-semibold flex items-center gap-2">
-           <Brain className="h-5 w-5" />
+           <Brain className="h-5 w-5 text-module-query" />
            AI-Powered SLA Predictions
          </h3>
          <Button variant="outline" size="sm" onClick={loadPredictions}>
-           <RefreshCw className="h-4 w-4 mr-2" />
+           <RefreshCw className="h-4 w-4 mr-2 text-module-feeds" />
            Refresh
          </Button>
        </div>
@@ -160,7 +160,7 @@
        {/* AI Insights */}
        {aiInsights && (
          <Alert className="border-primary/30 bg-primary/5">
-           <Brain className="h-4 w-4" />
+           <Brain className="h-4 w-4 text-module-query" />
            <AlertTitle className="text-primary">AI Insights</AlertTitle>
            <AlertDescription className="prose prose-sm dark:prose-invert max-w-none">
              <ReactMarkdown>{aiInsights}</ReactMarkdown>

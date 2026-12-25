@@ -74,7 +74,7 @@ const ForgotPassword = () => {
           <CardHeader className="text-center">
             <div className="flex items-center justify-center mb-4">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
-                <Mail className="size-8" />
+                <Mail className="size-8 text-module-email" />
               </div>
             </div>
             <CardTitle className="text-2xl">Check your email</CardTitle>

@@ -73,7 +73,7 @@ export function HeatmapDataSection({ config, formFields, onConfigChange }: Heatm
   return (
     <div className="space-y-6">
       <Alert className="bg-primary/5 border-primary/20">
-        <Grid3X3 className="icon-md" />
+        <Grid3X3 className="icon-md text-primary" />
         <AlertDescription className="text-sm">
           <strong>Heatmap</strong> displays data in a grid where color intensity represents values. Perfect for showing relationships between two categories.
         </AlertDescription>

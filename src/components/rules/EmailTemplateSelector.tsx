@@ -146,7 +146,7 @@ export function EmailTemplateSelector({ value, onChange, formFields, projectId: 
         <Dialog>
           <DialogTrigger asChild>
             <Button size="sm" variant="outline">
-              <Plus className="h-3 w-3 mr-1" />
+              <Plus className="h-3 w-3 mr-1 text-module-forms" />
               New Template
             </Button>
           </DialogTrigger>
@@ -205,7 +205,7 @@ export function EmailTemplateSelector({ value, onChange, formFields, projectId: 
                 <Dialog>
                   <DialogTrigger asChild>
                     <Button size="sm" variant="outline">
-                      <Eye className="h-3 w-3 mr-1" />
+                      <Eye className="h-3 w-3 mr-1 text-module-overview" />
                       Preview
                     </Button>
                   </DialogTrigger>
@@ -230,7 +230,7 @@ export function EmailTemplateSelector({ value, onChange, formFields, projectId: 
             {/* SMTP Config Info */}
             {selectedTemplate.custom_params?.smtp_config_id ? (
               <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                <Mail className="h-3 w-3" />
+                <Mail className="h-3 w-3 text-module-email" />
                 <span>
                   Emails will be sent from:{' '}
                   <strong className="text-foreground">
@@ -241,7 +241,7 @@ export function EmailTemplateSelector({ value, onChange, formFields, projectId: 
               </div>
             ) : (
               <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                <Mail className="h-3 w-3" />
+                <Mail className="h-3 w-3 text-module-email" />
                 <span>Using <Badge variant="secondary" className="text-xs ml-1">Default SMTP</Badge> configuration</span>
               </div>
             )}
@@ -252,7 +252,7 @@ export function EmailTemplateSelector({ value, onChange, formFields, projectId: 
               <div className="flex items-center justify-between mb-2">
                 <Label className="text-sm">Recipients</Label>
                 <Button size="sm" variant="outline" onClick={addRecipient}>
-                  <Plus className="h-3 w-3 mr-1" />
+                  <Plus className="h-3 w-3 mr-1 text-module-forms" />
                   Add Recipient
                 </Button>
               </div>

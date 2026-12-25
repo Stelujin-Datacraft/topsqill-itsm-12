@@ -335,7 +335,7 @@ export function EnhancedFieldRuleBuilder({ fields, rules, onRulesChange }: Enhan
                     size="sm"
                     onClick={() => deleteRule(rule.id)}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 text-module-compliance" />
                   </Button>
                 </div>
               </div>
@@ -384,7 +384,7 @@ export function EnhancedFieldRuleBuilder({ fields, rules, onRulesChange }: Enhan
                     });
                   }}
                 >
-                  <Plus className="h-4 w-4 mr-1" />
+                  <Plus className="h-4 w-4 mr-1 text-module-forms" />
                   Add Action
                 </Button>
               </div>
@@ -412,7 +412,7 @@ export function EnhancedFieldRuleBuilder({ fields, rules, onRulesChange }: Enhan
                           onClick={removeItem}
                           disabled={(editingRule.actions || []).length === 1}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
                       <div className="grid grid-cols-2 gap-3">
@@ -475,7 +475,7 @@ export function EnhancedFieldRuleBuilder({ fields, rules, onRulesChange }: Enhan
               <div className="flex justify-between items-center mb-3">
                 <h4 className="font-medium">Conditions</h4>
                 <Button variant="outline" size="sm" onClick={addCondition}>
-                  <Plus className="h-4 w-4 mr-2" />
+                  <Plus className="h-4 w-4 mr-2 text-module-forms" />
                   Add Condition
                 </Button>
               </div>
@@ -492,7 +492,7 @@ export function EnhancedFieldRuleBuilder({ fields, rules, onRulesChange }: Enhan
                           onClick={() => removeCondition(condition.id)}
                           disabled={editingRule.conditions!.length === 1}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
                       

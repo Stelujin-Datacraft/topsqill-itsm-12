@@ -184,7 +184,7 @@ export function SignatureField({ field, value, onChange, error, disabled }: Sign
             onClick={clearSignature}
             disabled={disabled || !hasSignature}
           >
-            <Trash2 className="h-4 w-4 mr-1" />
+            <Trash2 className="h-4 w-4 mr-1 text-module-compliance" />
             Clear
           </Button>
           
@@ -196,7 +196,7 @@ export function SignatureField({ field, value, onChange, error, disabled }: Sign
             onClick={downloadSignature}
             disabled={!hasSignature}
           >
-            <Download className="h-4 w-4 mr-1" />
+            <Download className="h-4 w-4 mr-1 text-module-knowledge" />
             Download
           </Button>
         </div>

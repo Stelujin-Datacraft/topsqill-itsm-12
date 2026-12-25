@@ -542,7 +542,7 @@ function OrgSettings({
     <div className="space-y-5">
       <SheetHeader className="text-left">
         <SheetTitle className="flex items-center gap-2">
-          <Building2 className="h-5 w-5" /> {org.name}
+          <Building2 className="h-5 w-5 text-primary" /> {org.name}
         </SheetTitle>
         <SheetDescription className="font-mono text-xs">{org.id}</SheetDescription>
       </SheetHeader>
@@ -576,7 +576,7 @@ function OrgSettings({
 
       <div className="flex flex-wrap gap-2">
         <Button onClick={onChangePlan}><BadgeCheck className="me-1.5 h-4 w-4" /> Change plan</Button>
-        <Button variant="outline" onClick={onShowAudit}><History className="me-1.5 h-4 w-4" /> View audit log</Button>
+        <Button variant="outline" onClick={onShowAudit}><History className="me-1.5 h-4 w-4 text-module-reports" /> View audit log</Button>
       </div>
 
       <div className="space-y-2">
@@ -605,11 +605,11 @@ function OrgSettings({
               </div>
               <div className="flex gap-1">
                 <Button size="sm" variant="outline" onClick={() => onEditModule(m.key, m.entitlement)}>
-                  {m.entitlement ? <><Pencil className="me-1.5 h-3.5 w-3.5" /> Edit</> : <><Plus className="me-1.5 h-3.5 w-3.5" /> Grant</>}
+                  {m.entitlement ? <><Pencil className="me-1.5 h-3.5 w-3.5 text-module-reports" /> Edit</> : <><Plus className="me-1.5 h-3.5 w-3.5 text-module-forms" /> Grant</>}
                 </Button>
                 {m.entitlement && (
                   <Button size="icon" variant="ghost" aria-label={`Remove ${m.name}`} onClick={() => onRemoveModule(m.key)}>
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 text-module-compliance" />
                   </Button>
                 )}
               </div>
@@ -820,7 +820,7 @@ const PlatformSubscriptions = () => {
                     {orgs.filter((org) => org.subscription?.plan_key === plan.key).length} organisation(s)
                   </p>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => setEditingPlan(plan)}><Pencil className="me-1.5 h-4 w-4" /> Edit</Button>
+                <Button size="sm" variant="outline" onClick={() => setEditingPlan(plan)}><Pencil className="me-1.5 h-4 w-4 text-module-reports" /> Edit</Button>
               </CardContent>
             </Card>
           ))}
@@ -836,7 +836,7 @@ const PlatformSubscriptions = () => {
               </SelectContent>
             </Select>
             <Button variant="outline" onClick={exportAudit} disabled={!audit.data?.length}>
-              <Download className="me-1.5 h-4 w-4" /> Export CSV
+              <Download className="me-1.5 h-4 w-4 text-module-knowledge" /> Export CSV
             </Button>
           </div>
           <Card>

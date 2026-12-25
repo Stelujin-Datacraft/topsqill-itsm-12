@@ -112,7 +112,7 @@ export default function PublicPageLayout({
                   </span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 shrink-0 text-brand-deep-foreground/80" />
+                  <Mail className="h-4 w-4 shrink-0 text-brand-deep-foreground/80 text-module-email" />
                   <a href="mailto:contact@topsqill.com" className="hover:text-brand-deep-foreground transition-colors">
                     contact@topsqill.com
                   </a>

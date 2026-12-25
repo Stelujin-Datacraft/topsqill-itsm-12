@@ -70,7 +70,7 @@ export function CopyRecordsDialog({ isOpen, onOpenChange, selectedCount, selecte
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Copy className="icon-lg" />
+            <Copy className="icon-lg text-module-relationship" />
             Copy Records
           </DialogTitle>
         </DialogHeader>

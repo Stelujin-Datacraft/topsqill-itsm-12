@@ -80,7 +80,7 @@ export function SubmissionAnalytics({ data }: SubmissionAnalyticsProps) {
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center space-x-2">
-            <Calendar className="icon-md" />
+            <Calendar className="icon-md text-module-workflows" />
             <div>
               <p className="text-sm font-medium text-muted-foreground">Total</p>
               <p className="text-2xl font-bold">{analytics.totalSubmissions}</p>
@@ -92,7 +92,7 @@ export function SubmissionAnalytics({ data }: SubmissionAnalyticsProps) {
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center space-x-2">
-            <Clock className="icon-md" />
+            <Clock className="icon-md text-success" />
             <div>
               <p className="text-sm font-medium text-muted-foreground">Today</p>
               <p className="text-2xl font-bold text-success">{analytics.todaySubmissions}</p>
@@ -104,7 +104,7 @@ export function SubmissionAnalytics({ data }: SubmissionAnalyticsProps) {
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center space-x-2">
-            <TrendingUp className="icon-md" />
+            <TrendingUp className="icon-md text-warning" />
             <div>
               <p className="text-sm font-medium text-muted-foreground">This Week</p>
               <p className="text-2xl font-bold text-warning">{analytics.thisWeekSubmissions}</p>
@@ -116,7 +116,7 @@ export function SubmissionAnalytics({ data }: SubmissionAnalyticsProps) {
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center space-x-2">
-            <TrendingUp className="icon-md" />
+            <TrendingUp className="icon-md text-info" />
             <div>
               <p className="text-sm font-medium text-muted-foreground">Avg/Day</p>
               <p className="text-2xl font-bold text-info">{analytics.averageSubmissionsPerDay}</p>
@@ -128,7 +128,7 @@ export function SubmissionAnalytics({ data }: SubmissionAnalyticsProps) {
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center space-x-2">
-            <Users className="icon-md" />
+            <Users className="icon-md text-module-access" />
             <div>
               <p className="text-sm font-medium text-muted-foreground">Submitters</p>
               <p className="text-2xl font-bold text-accent">{analytics.uniqueSubmitters}</p>
@@ -140,7 +140,7 @@ export function SubmissionAnalytics({ data }: SubmissionAnalyticsProps) {
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center space-x-2">
-            <BarChart3 className="icon-md" />
+            <BarChart3 className="icon-md text-module-reports" />
             <div>
               <p className="text-sm font-medium text-muted-foreground">Completion</p>
               <p className="text-2xl font-bold text-primary">{analytics.completionRate}%</p>

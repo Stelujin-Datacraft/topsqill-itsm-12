@@ -66,7 +66,7 @@ export function AIAutoFillInput({
           className="gap-2"
           type="button"
         >
-          <Sparkles className="h-4 w-4" />
+          <Sparkles className="h-4 w-4 text-module-query" />
           AI Auto-Fill
         </Button>
       </PopoverTrigger>

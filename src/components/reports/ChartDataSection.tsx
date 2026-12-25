@@ -288,7 +288,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
   if (formFields.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-6 text-center bg-muted/30 rounded-lg border-2 border-dashed border-muted-foreground/20">
-        <BarChart3 className="h-12 w-12 text-muted-foreground/50 mb-4" />
+        <BarChart3 className="h-12 w-12 mb-4 text-module-reports" />
         <h3 className="text-lg font-semibold text-foreground mb-2">No Data Source Selected</h3>
         <p className="text-sm text-muted-foreground max-w-md">
           Please go to the <strong>Basic</strong> tab and select a form as your data source. 
@@ -323,7 +323,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
     <div className="space-y-6">
       {/* Introduction */}
       <Alert className="bg-primary/5 border-primary/20">
-        <Info className="icon-md" />
+        <Info className="icon-md text-module-overview" />
         <AlertDescription className="text-sm">
           Configure your chart data in 3 simple steps: choose what to show, select your values, and pick how to group them.
         </AlertDescription>
@@ -428,7 +428,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
               {selectedDimensions[0] ? (
                 <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border">
                   <div className="flex items-center gap-2">
-                    <Tag className="icon-md" />
+                    <Tag className="icon-md text-module-reports" />
                     <span className="font-medium">{getFieldLabel(selectedDimensions[0])}</span>
                     <Badge variant="secondary" className="text-xs">{getFieldTypeLabel(selectedDimensions[0])}</Badge>
                     <Badge variant="outline" className="text-xs">X-axis</Badge>
@@ -447,7 +447,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   <Select onValueChange={addDimension}>
                     <SelectTrigger className="border-dashed border-2">
                       <div className="flex items-center gap-2 text-muted-foreground">
-                        <Plus className="icon-md" />
+                        <Plus className="icon-md text-module-forms" />
                         <span>Select a category field for X-axis...</span>
                       </div>
                     </SelectTrigger>
@@ -481,7 +481,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
           {mode === 'grouping' && (
             <div className="p-4 bg-muted/50 rounded-lg border space-y-2">
               <div className="flex items-center gap-2">
-                <BarChart3 className="icon-md" />
+                <BarChart3 className="icon-md text-module-reports" />
                 <span className="font-medium">Count of records</span>
                 <Badge variant="secondary" className="text-xs">Default</Badge>
               </div>
@@ -499,7 +499,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                 <div className="p-4 bg-muted/50 rounded-lg border space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="icon-md" />
+                      <TrendingUp className="icon-md text-module-performance" />
                       <span className="font-medium">{getFieldLabel(selectedMetrics[0])}</span>
                       <Badge variant="secondary" className="text-xs">
                         {getFieldTypeLabel(selectedMetrics[0])}
@@ -542,7 +542,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                     <Select onValueChange={addMetric}>
                       <SelectTrigger className="border-dashed border-2">
                         <div className="flex items-center gap-2 text-muted-foreground">
-                          <Plus className="icon-md" />
+                          <Plus className="icon-md text-module-forms" />
                           <span>Select a numeric field...</span>
                         </div>
                       </SelectTrigger>
@@ -579,7 +579,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                 {selectedMetrics[0] ? (
                   <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border">
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="icon-md" />
+                      <TrendingUp className="icon-md text-module-performance" />
                       <span className="font-medium">{getFieldLabel(selectedMetrics[0])}</span>
                     </div>
                     <Button
@@ -595,7 +595,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   <Select onValueChange={addMetric}>
                     <SelectTrigger className="border-dashed border-2">
                       <div className="flex items-center gap-2 text-muted-foreground">
-                        <Plus className="icon-md" />
+                        <Plus className="icon-md text-module-forms" />
                         <span>Select X-axis field...</span>
                       </div>
                     </SelectTrigger>
@@ -644,7 +644,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   <Select onValueChange={addMetric} disabled={selectedMetrics.length < 1}>
                     <SelectTrigger className={`border-dashed border-2 ${selectedMetrics.length < 1 ? 'opacity-50' : ''}`}>
                       <div className="flex items-center gap-2 text-muted-foreground">
-                        <Plus className="icon-md" />
+                        <Plus className="icon-md text-module-forms" />
                         <span>{selectedMetrics.length < 1 ? 'Select X-axis field first' : 'Select Y-axis field...'}</span>
                       </div>
                     </SelectTrigger>
@@ -672,7 +672,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   return (
                     <div className="p-3 bg-primary/5 rounded-lg border border-primary/20 mt-4">
                       <div className="flex items-start gap-2">
-                        <ListOrdered className="icon-md mt-0.5" />
+                        <ListOrdered className="icon-md text-primary mt-0.5" />
                         <div className="flex-1">
                           <p className="text-sm font-medium text-foreground">Encoded Legend Mode (Auto)</p>
                           <p className="text-xs text-muted-foreground mt-1">
@@ -724,7 +724,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
               {selectedDimensions[1] ? (
                 <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border">
                   <div className="flex items-center gap-2">
-                    <Layers className="icon-md" />
+                    <Layers className="icon-md text-module-reports" />
                     <span className="font-medium">{getFieldLabel(selectedDimensions[1])}</span>
                     <Badge variant="secondary" className="text-xs">{getFieldTypeLabel(selectedDimensions[1])}</Badge>
                     <Badge variant="outline" className="text-xs">Stack/Color</Badge>
@@ -743,7 +743,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   <Select onValueChange={addDimension}>
                     <SelectTrigger className="border-dashed border-2 border-muted">
                       <div className="flex items-center gap-2 text-muted-foreground">
-                        <Plus className="icon-md" />
+                        <Plus className="icon-md text-module-forms" />
                         <span>Add secondary field for stacking...</span>
                       </div>
                     </SelectTrigger>
@@ -775,7 +775,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   return (
                     <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
                       <div className="flex items-start gap-2">
-                        <ListOrdered className="icon-md mt-0.5" />
+                        <ListOrdered className="icon-md text-primary mt-0.5" />
                         <div className="flex-1">
                           <p className="text-sm font-medium text-foreground">Encoded Legend Mode (Auto)</p>
                           <p className="text-xs text-muted-foreground mt-1">
@@ -825,7 +825,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                                   >
                                     <GripVertical className="icon-md" />
                                   </div>
-                                  <Tag className="icon-md" />
+                                  <Tag className="icon-md text-module-reports" />
                                   <span className="font-medium">{getFieldLabel(dimId)}</span>
                                   <Badge variant="secondary" className="text-xs">{getFieldTypeLabel(dimId)}</Badge>
                                   <Badge variant="outline" className="text-xs">{index === 0 ? 'Primary' : 'Secondary'}</Badge>
@@ -856,7 +856,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                     <Select onValueChange={addDimension}>
                       <SelectTrigger className={`border-dashed border-2 ${selectedDimensions.length === 0 ? '' : 'border-muted'}`}>
                         <div className="flex items-center gap-2 text-muted-foreground">
-                          <Plus className="icon-md" />
+                          <Plus className="icon-md text-module-forms" />
                           <span>
                             {selectedDimensions.length === 0 
                               ? 'Select a category field to group data...' 
@@ -930,7 +930,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                                     >
                                       <GripVertical className="icon-md" />
                                     </div>
-                                    <Tag className="icon-md shrink-0" />
+                                    <Tag className="icon-md text-module-reports shrink-0" />
                                     <span className="font-medium truncate">{getFieldLabel(dimId)}</span>
                                     <Badge variant="secondary" className="text-xs shrink-0">{getFieldTypeLabel(dimId)}</Badge>
                                     <Badge variant="outline" className="text-xs shrink-0">{levelLabel}</Badge>
@@ -961,7 +961,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                     <Select onValueChange={addDimension}>
                       <SelectTrigger className={`border-dashed border-2 ${selectedDimensions.length === 0 ? '' : 'border-muted'}`}>
                         <div className="flex items-center gap-2 text-muted-foreground">
-                          <Plus className="icon-md" />
+                          <Plus className="icon-md text-module-forms" />
                           <span>
                             {selectedDimensions.length === 0
                               ? 'Add first grouping level...'
@@ -1014,9 +1014,9 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
         <CardContent className="pt-4">
           <div className="flex items-start gap-3">
             {isConfigComplete() ? (
-              <CheckCircle2 className="icon-lg shrink-0 mt-0.5" />
+              <CheckCircle2 className="icon-lg text-green-600 shrink-0 mt-0.5" />
             ) : (
-              <Info className="icon-lg shrink-0 mt-0.5" />
+              <Info className="icon-lg text-amber-600 shrink-0 mt-0.5" />
             )}
             <div>
               <p className={`text-sm font-medium ${isConfigComplete() ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'}`}>

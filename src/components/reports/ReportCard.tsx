@@ -47,7 +47,7 @@ export const ReportCard = memo(function ReportCard({
               onClick={() => onCopyId(report.id, report.name)} 
               title="Copy Report ID"
             >
-              <Copy className="icon-md" />
+              <Copy className="icon-md text-module-relationship" />
             </Button>
             <ShareLinkButton 
               assetType="report" 
@@ -65,7 +65,7 @@ export const ReportCard = memo(function ReportCard({
                     onClick={() => onEdit(report)} 
                     disabled={editButtonState.disabled}
                   >
-                    <Edit className="icon-md" />
+                    <Edit className="icon-md text-module-reports" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -83,7 +83,7 @@ export const ReportCard = memo(function ReportCard({
                     onClick={() => onDelete(report)} 
                     disabled={deleteButtonState.disabled || loading}
                   >
-                    <Trash2 className="icon-md" />
+                    <Trash2 className="icon-md text-module-compliance" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -96,7 +96,7 @@ export const ReportCard = memo(function ReportCard({
       <CardContent>
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <div className="flex items-center space-x-1">
-            <Calendar className="icon-xs" />
+            <Calendar className="icon-xs text-module-workflows" />
             <span>{format(new Date(report.created_at), 'MMM d, yyyy')}</span>
           </div>
           {report.is_public && <Badge variant="secondary">Public</Badge>}

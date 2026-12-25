@@ -274,13 +274,13 @@ const ReportViewerPage = () => {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline">
-            <Share2 className="icon-md mr-2" />
+            <Share2 className="icon-md mr-2 text-module-relationship" />
             Share
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
           <DropdownMenuItem onClick={handleCopyLink}>
-            <Copy className="icon-md mr-2" />
+            <Copy className="icon-md mr-2 text-module-relationship" />
             Copy Link
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleShareReport}>
@@ -289,11 +289,11 @@ const ReportViewerPage = () => {
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleDownload}>
-            <Download className="icon-md mr-2" />
+            <Download className="icon-md mr-2 text-module-knowledge" />
             Download
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => window.open(`/report-view/${id}`, '_blank')}>
-            <ExternalLink className="icon-md mr-2" />
+            <ExternalLink className="icon-md mr-2 text-module-relationship" />
             Open in New Tab
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -321,7 +321,7 @@ const ReportViewerPage = () => {
             )}
             {report.is_public && (
               <Badge variant="secondary">
-                <Eye className="icon-xs mr-1" />
+                <Eye className="icon-xs mr-1 text-module-overview" />
                 Public
               </Badge>
             )}

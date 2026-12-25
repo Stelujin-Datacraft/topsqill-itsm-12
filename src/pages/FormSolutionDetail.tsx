@@ -168,17 +168,17 @@ const SolutionDetail = () => {
   const formMenu = (form: Form, compact = false) => (
     <div className="flex items-center gap-2">
       <ListActionButton compact={compact} title="Copy Form ID" onClick={() => copyFormId(form.id)}>
-        <Copy className="icon-md" />
+        <Copy className="icon-md text-module-relationship" />
       </ListActionButton>
       <ListActionButton compact={compact} title={t('forms.addRecord', 'Add record')} onClick={() => navigate(`/form/${form.id}`)}>
-        <Plus className="icon-md" />
+        <Plus className="icon-md text-module-forms" />
       </ListActionButton>
       <ListActionButton compact={compact} title={t('forms.viewRecords', 'View records')} onClick={() => navigate(`/form-submissions?formId=${form.id}`)}>
-        <Database className="icon-md" />
+        <Database className="icon-md text-module-query" />
       </ListActionButton>
       {hasPermission('forms', 'update', form.id) && (
         <ListActionButton compact={compact} title={t('forms.editForm', 'Edit form')} onClick={() => navigate(`/form-builder/${form.id}`)}>
-          <Pencil className="icon-md" />
+          <Pencil className="icon-md text-module-reports" />
         </ListActionButton>
       )}
       {canManage && (
@@ -325,7 +325,7 @@ const SolutionDetail = () => {
             .catch(() => toast.error('Could not copy solution ID'));
         }}
       >
-        <Copy className="icon-md me-2" />
+        <Copy className="icon-md me-2 text-module-relationship" />
         Copy Solution ID
       </Button>
       {isOrgAdmin && (
@@ -344,7 +344,7 @@ const SolutionDetail = () => {
               .finally(() => setBusy(false));
           }}
         >
-          <Files className="icon-md me-2" />
+          <Files className="icon-md me-2 text-module-knowledge" />
           Duplicate
         </Button>
       )}
@@ -362,7 +362,7 @@ const SolutionDetail = () => {
             {t('solutions.addForms', 'Add forms')}
           </Button>
           <Button variant="outline" onClick={() => setEditOpen(true)}>
-            <Pencil className="me-2 h-4 w-4" />
+            <Pencil className="me-2 h-4 w-4 text-module-reports" />
             {t('solutions.edit', 'Edit')}
           </Button>
           <Button
@@ -378,12 +378,12 @@ const SolutionDetail = () => {
                 .finally(() => setBusy(false));
             }}
           >
-            {solution.status === 'inactive' ? <Play className="icon-md me-2" /> : <Pause className="icon-md me-2" />}
+            {solution.status === 'inactive' ? <Play className="icon-md me-2 text-module-workflows" /> : <Pause className="icon-md me-2 text-module-performance" />}
             {solution.status === 'inactive' ? 'Activate' : 'Inactive'}
           </Button>
           {isOrgAdmin && (
             <Button variant="outline" onClick={() => setDeleteOpen(true)}>
-              <Trash2 className="me-2 h-4 w-4" />
+              <Trash2 className="me-2 h-4 w-4 text-module-compliance" />
               {t('solutions.delete', 'Delete')}
             </Button>
           )}
@@ -391,7 +391,7 @@ const SolutionDetail = () => {
       )}
       {isOrgAdmin && (
         <Button variant="outline" onClick={() => setExportOpen(true)}>
-          <PackageOpen className="me-2 h-4 w-4" />
+          <PackageOpen className="me-2 h-4 w-4 text-module-knowledge" />
           {t('solutions.exportPackage', 'Export as package')}
         </Button>
       )}

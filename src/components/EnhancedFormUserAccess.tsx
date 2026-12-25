@@ -46,14 +46,14 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
           <div className="flex items-center gap-2">
             {form.isPublic ? (
               <>
-                <Globe className="h-5 w-5" />
+                <Globe className="h-5 w-5 text-green-600" />
                 <Badge variant="default" className="bg-green-100 text-green-800">
                   Public Form
                 </Badge>
               </>
             ) : (
               <>
-                <Lock className="h-5 w-5" />
+                <Lock className="h-5 w-5 text-orange-600" />
                 <Badge variant="secondary" className="bg-orange-100 text-orange-800">
                   Private Form
                 </Badge>
@@ -66,7 +66,7 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
             onClick={() => handleTogglePublic(!form.isPublic)}
             className="flex items-center gap-2"
           >
-            {form.isPublic ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {form.isPublic ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-module-overview" />}
             Make {form.isPublic ? 'Private' : 'Public'}
           </Button>
         </div>
@@ -78,7 +78,7 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="p-4 border rounded-lg bg-card">
               <div className="flex items-center gap-2 mb-3">
-                <Globe className="h-5 w-5" />
+                <Globe className="h-5 w-5 text-green-600" />
                 <h3 className="font-semibold">Public Form Access</h3>
               </div>
               <ul className="text-sm text-muted-foreground space-y-1">
@@ -92,7 +92,7 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
             
             <div className="p-4 border rounded-lg bg-card">
               <div className="flex items-center gap-2 mb-3">
-                <Lock className="h-5 w-5" />
+                <Lock className="h-5 w-5 text-orange-600" />
                 <h3 className="font-semibold">Private Form Access</h3>
               </div>
               <ul className="text-sm text-muted-foreground space-y-1">
@@ -115,11 +115,11 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
             User Permissions
           </TabsTrigger>
           <TabsTrigger value="matrix" className="flex items-center gap-2">
-            <Shield className="h-4 w-4" />
+            <Shield className="h-4 w-4 text-module-compliance" />
             Advanced Matrix
           </TabsTrigger>
           <TabsTrigger value="sharing" className="flex items-center gap-2">
-            <Settings className="h-4 w-4" />
+            <Settings className="h-4 w-4 text-module-overview" />
             Sharing & Links
           </TabsTrigger>
         </TabsList>

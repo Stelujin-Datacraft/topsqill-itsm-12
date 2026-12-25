@@ -140,14 +140,14 @@ export function AIFormGenerator({
     <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) resetForm(); }}>
       <DialogTrigger asChild>
         <Button variant={buttonVariant} size={buttonSize} className="gap-2">
-          <Wand2 className="h-4 w-4" />
+          <Wand2 className="h-4 w-4 text-module-forms" />
           {buttonLabel}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[90vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5" />
+            <Sparkles className="h-5 w-5 text-module-query" />
             AI Form Generator
           </DialogTitle>
           <DialogDescription>
@@ -297,7 +297,7 @@ export function AIFormGenerator({
             ) : (
               <div className="h-full flex items-center justify-center border-2 border-dashed rounded-lg p-8">
                 <div className="text-center text-muted-foreground">
-                  <Sparkles className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <Sparkles className="h-8 w-8 mx-auto mb-2 opacity-50 text-module-query" />
                   <p>Your generated form will appear here</p>
                 </div>
               </div>

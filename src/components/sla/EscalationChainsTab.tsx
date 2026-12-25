@@ -134,7 +134,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                        size="sm"
                        onClick={() => handleEdit(chain)}
                      >
-                       <Edit className="h-3 w-3 mr-1" />
+                       <Edit className="h-3 w-3 mr-1 text-module-reports" />
                        Edit
                      </Button>
                      <Button
@@ -146,7 +146,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                          setDeleteDialogOpen(true);
                        }}
                      >
-                       <Trash2 className="h-3 w-3" />
+                       <Trash2 className="h-3 w-3 text-module-compliance" />
                      </Button>
                    </div>
                  </div>
@@ -164,7 +164,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                                +{level.hours_after_breach}h
                              </span>
                              {level.escalate_to_user_id && <User className="h-3 w-3" />}
-                             {level.escalate_to_group_id && <Users className="h-3 w-3" />}
+                             {level.escalate_to_group_id && <Users className="h-3 w-3 text-module-access" />}
                            </div>
                            {index < (chain.levels?.length || 0) - 1 && (
                              <ArrowRight className="h-4 w-4 text-muted-foreground" />

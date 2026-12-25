@@ -506,7 +506,7 @@ touch "\$MARKER"`;
   const getAgentStatusIcon = (agent: any) => {
     const isOnline = agent.status === 'online' && agent.last_heartbeat &&
       new Date(agent.last_heartbeat) > new Date(Date.now() - 5 * 60 * 1000);
-    return isOnline ? <Wifi className="icon-md" /> : <WifiOff className="icon-md" />;
+    return isOnline ? <Wifi className="icon-md text-green-500" /> : <WifiOff className="icon-md text-destructive" />;
   };
 
   return (
@@ -539,7 +539,7 @@ touch "\$MARKER"`;
                   <Download className="icon-md mr-2" />Download topsqill-agent.ps1
                 </Button>
                 <Button variant="outline" size="sm" disabled={!hasOrgId} onClick={() => copyScript(windowsScript)}>
-                  <Copy className="icon-md mr-2" />Copy Script
+                  <Copy className="icon-md mr-2 text-module-relationship" />Copy Script
                 </Button>
               </div>
 
@@ -742,7 +742,7 @@ touch "\$MARKER"`;
                     <Download className="icon-md mr-2" />Download topsqill-login.ps1
                   </Button>
                   <Button variant="outline" size="sm" disabled={!hasOrgId} onClick={() => copyScript(windowsLoginScript)}>
-                    <Copy className="icon-md mr-2" />Copy Script
+                    <Copy className="icon-md mr-2 text-module-relationship" />Copy Script
                   </Button>
                 </div>
 
@@ -778,7 +778,7 @@ touch "\$MARKER"`;
                     <Download className="icon-md mr-2" />Download topsqill-login.sh
                   </Button>
                   <Button variant="outline" size="sm" disabled={!hasOrgId} onClick={() => copyScript(loginScriptUnix)}>
-                    <Copy className="icon-md mr-2" />Copy Script
+                    <Copy className="icon-md mr-2 text-module-relationship" />Copy Script
                   </Button>
                 </div>
 
@@ -858,7 +858,7 @@ touch "\$MARKER"`;
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg">Registered Agents ({agents.length})</CardTitle>
-            <Button variant="outline" size="sm" onClick={loadAgents}><RefreshCw className="icon-md mr-2" />Refresh</Button>
+            <Button variant="outline" size="sm" onClick={loadAgents}><RefreshCw className="icon-md mr-2 text-module-feeds" />Refresh</Button>
           </div>
         </CardHeader>
         <CardContent>

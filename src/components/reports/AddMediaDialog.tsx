@@ -183,7 +183,7 @@ export function AddMediaDialog({ isOpen, onClose, onAdd, reportId }: AddMediaDia
               Video
             </TabsTrigger>
             <TabsTrigger value="link" className="flex items-center gap-1">
-              <Link2 className="icon-xs" />
+              <Link2 className="icon-xs text-module-relationship" />
               Link
             </TabsTrigger>
             <TabsTrigger value="document" className="flex items-center gap-1">
@@ -211,7 +211,7 @@ export function AddMediaDialog({ isOpen, onClose, onAdd, reportId }: AddMediaDia
                     disabled={uploading}
                     className="flex-1"
                   >
-                    <Upload className="icon-md mr-2" />
+                    <Upload className="icon-md mr-2 text-module-forms" />
                     {uploading ? 'Uploading...' : 'Choose File'}
                   </Button>
                 </div>

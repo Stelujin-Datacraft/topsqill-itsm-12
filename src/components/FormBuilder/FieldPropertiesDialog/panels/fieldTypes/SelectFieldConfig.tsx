@@ -140,7 +140,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted">
-              <Settings2 className="h-4 w-4 text-muted-foreground" />
+              <Settings2 className="h-4 w-4 text-module-overview" />
             </div>
             <div>
               <CardTitle className="text-sm font-medium">General Options</CardTitle>
@@ -221,7 +221,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
               {/* Comment Requirement */}
               <div className="flex items-center justify-between rounded-lg bg-muted/50 p-3">
                 <div className="flex items-center gap-3">
-                  <MessageSquare className="h-4 w-4" />
+                  <MessageSquare className="h-4 w-4 text-blue-500" />
                   <div>
                     <Label htmlFor="requireComment" className="text-sm font-normal">Require comment</Label>
                     <p className="text-xs text-muted-foreground">Users must add a note on stage change</p>
@@ -237,7 +237,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
               {/* SLA Warning */}
               <div className="rounded-lg bg-muted/50 p-3 space-y-2">
                 <div className="flex items-center gap-3">
-                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTriangle className="h-4 w-4 text-amber-500" />
                   <div>
                     <Label className="text-sm font-normal">SLA Warning</Label>
                     <p className="text-xs text-muted-foreground">Alert when record stays too long in a stage</p>
@@ -260,7 +260,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
               <Collapsible open={rulesOpen} onOpenChange={setRulesOpen}>
                 <CollapsibleTrigger className="flex items-center justify-between w-full rounded-lg bg-muted/50 p-3 hover:bg-muted transition-colors">
                   <div className="flex items-center gap-3">
-                    <GitBranch className="h-4 w-4" />
+                    <GitBranch className="h-4 w-4 text-purple-500" />
                     <div className="text-left">
                       <div className="text-sm font-normal">Transition Rules</div>
                       <p className="text-xs text-muted-foreground">Control allowed stage transitions</p>
@@ -292,7 +292,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
                                     onClick={() => removeTransitionRule(fromStage, toStage)}
                                     className="hover:text-destructive ml-1"
                                   >
-                                    <Trash2 className="h-3 w-3" />
+                                    <Trash2 className="h-3 w-3 text-module-compliance" />
                                   </button>
                                 </Badge>
                               ))}
@@ -342,7 +342,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
                         onClick={addTransitionRule}
                         disabled={!transitionFrom || !transitionTo || transitionFrom === transitionTo}
                       >
-                        <Plus className="h-4 w-4" />
+                        <Plus className="h-4 w-4 text-module-forms" />
                       </Button>
                     </div>
                   )}
@@ -365,7 +365,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
               {/* Visibility Condition */}
               <div className="rounded-lg border bg-muted/30 p-3 space-y-3">
                 <div className="flex items-center gap-3">
-                  <Eye className="h-4 w-4" />
+                  <Eye className="h-4 w-4 text-module-overview" />
                   <div>
                     <div className="text-sm font-medium">Visibility Condition</div>
                     <p className="text-xs text-muted-foreground">Control when this lifecycle bar appears</p>
@@ -498,7 +498,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
                         className="w-full text-xs"
                         onClick={() => onUpdate({ customConfig: { ...customConfig, lifecycleVisibilityCondition: null } })}
                       >
-                        <Trash2 className="h-3 w-3 mr-2" />
+                        <Trash2 className="h-3 w-3 mr-2 text-module-compliance" />
                         Reset Condition
                       </Button>
                     )}

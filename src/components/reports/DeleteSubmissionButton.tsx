@@ -52,7 +52,7 @@ export function DeleteSubmissionButton({ submissionId, onDelete }: DeleteSubmiss
           className="icon-xl p-0 hover:bg-red-500/10"
           title="Delete submission"
         >
-          <Trash2 className="icon-xs" />
+          <Trash2 className="icon-xs text-module-compliance" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>

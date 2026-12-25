@@ -20,7 +20,7 @@ const templates: QueryTemplate[] = [
     name: 'Get All Form Submissions',
     description: 'Retrieve all submissions from the current form',
     category: 'basic',
-    icon: <Database className="h-4 w-4" />,
+    icon: <Database className="h-4 w-4 text-module-query" />,
     query: 'SELECT * FROM "{form_id}"',
     variables: ['{form_id}']
   },
@@ -74,7 +74,7 @@ const templates: QueryTemplate[] = [
     name: 'Group and Count',
     description: 'Count submissions grouped by a field value',
     category: 'aggregate',
-    icon: <Users className="h-4 w-4" />,
+    icon: <Users className="h-4 w-4 text-module-access" />,
     query: 'SELECT "{field_id}", COUNT(*) as count FROM "{form_id}" GROUP BY "{field_id}"',
     variables: ['{form_id}', '{field_id}']
   },
@@ -83,7 +83,7 @@ const templates: QueryTemplate[] = [
     name: 'Recent Submissions',
     description: 'Get the 10 most recent submissions',
     category: 'advanced',
-    icon: <Database className="h-4 w-4" />,
+    icon: <Database className="h-4 w-4 text-module-query" />,
     query: 'SELECT * FROM "{form_id}" ORDER BY submitted_at DESC LIMIT 10',
     variables: ['{form_id}']
   },
@@ -110,7 +110,7 @@ const templates: QueryTemplate[] = [
     name: 'Fetch Cross-Reference Records',
     description: 'Get full data from linked cross-reference records',
     category: 'advanced',
-    icon: <Database className="h-4 w-4" />,
+    icon: <Database className="h-4 w-4 text-module-query" />,
     query: `SELECT 
   id,
   submission_ref_id,
@@ -142,7 +142,7 @@ WHERE form_id = '{linked_form_id}'
     name: 'Get First Cross-Reference Record',
     description: 'Fetch all field values from the first linked cross-reference record using subquery',
     category: 'cross-reference',
-    icon: <Database className="h-4 w-4" />,
+    icon: <Database className="h-4 w-4 text-module-query" />,
     query: `SELECT *
 FROM "{linked_form_id}"
 WHERE submission_id = (
@@ -267,7 +267,7 @@ export function QueryTemplates({ onSelectTemplate, currentFormId }: QueryTemplat
                       variant="outline"
                       onClick={() => handleCopyQuery(template.query, template.name)}
                     >
-                      <Copy className="h-3 w-3" />
+                      <Copy className="h-3 w-3 text-module-relationship" />
                     </Button>
                   </div>
                   {template.variables.length > 0 && (

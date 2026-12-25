@@ -110,7 +110,7 @@ const KnowledgeBaseFolder = () => {
       actions={isAdmin ? (
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" onClick={() => navigate('/policies/create-template')}>
-            <LayoutTemplate className="icon-md me-2" />
+            <LayoutTemplate className="icon-md me-2 text-module-workflows" />
             Create Template
           </Button>
           <Button onClick={() => navigate(`/policies/create?folder=${folderId}&type=policy`)}>
@@ -133,7 +133,7 @@ const KnowledgeBaseFolder = () => {
             Templates
           </TabsTrigger>
           <TabsTrigger value="dashboard" className="gap-2">
-            <BarChart3 className="icon-md" />
+            <BarChart3 className="icon-md text-module-reports" />
             Dashboard
           </TabsTrigger>
           {/* Access Controls moved to Roles and Access page */}
@@ -230,7 +230,7 @@ const KnowledgeBaseFolder = () => {
                           <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <Badge variant={itemType === 'audit' ? 'default' : 'secondary'} className="text-xs">
-                              {itemType === 'audit' ? <Shield className="icon-xs mr-1" /> : <FileText className="icon-xs mr-1" />}
+                              {itemType === 'audit' ? <Shield className="icon-xs mr-1 text-module-compliance" /> : <FileText className="icon-xs mr-1" />}
                               {itemType === 'audit' ? 'Audit' : 'Doc'}
                             </Badge>
                             {policy.policy_number && (
@@ -303,9 +303,9 @@ const KnowledgeBaseFolder = () => {
                       )}
                     </div>
                     <div className="flex items-center gap-1 ml-4">
-                      <Button variant="ghost" size="icon" className="size-8" onClick={() => setViewTemplate(t)}><Eye className="icon-md" /></Button>
-                      <Button variant="ghost" size="icon" className="size-8" onClick={() => { setEditTemplate(t); setEditName(t.name); setEditDescription(t.description || ''); setEditCategory(t.category); setEditContentHtml(t.content_structure?.html || ''); }} disabled={t.is_system_template}><Edit className="icon-md" /></Button>
-                      <Button variant="ghost" size="icon" className="size-8" onClick={() => setDeleteConfirmId(t.id)} disabled={t.is_system_template}><Trash2 className="icon-md" /></Button>
+                      <Button variant="ghost" size="icon" className="size-8" onClick={() => setViewTemplate(t)}><Eye className="icon-md text-module-overview" /></Button>
+                      <Button variant="ghost" size="icon" className="size-8" onClick={() => { setEditTemplate(t); setEditName(t.name); setEditDescription(t.description || ''); setEditCategory(t.category); setEditContentHtml(t.content_structure?.html || ''); }} disabled={t.is_system_template}><Edit className="icon-md text-module-reports" /></Button>
+                      <Button variant="ghost" size="icon" className="size-8" onClick={() => setDeleteConfirmId(t.id)} disabled={t.is_system_template}><Trash2 className="icon-md text-module-compliance" /></Button>
                     </div>
                   </CardContent>
                 </Card>

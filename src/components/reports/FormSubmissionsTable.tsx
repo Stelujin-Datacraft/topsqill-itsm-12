@@ -153,8 +153,8 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
       return <ArrowUpDown className="icon-md text-gray-400" />;
     }
     return sortDirection === 'asc' 
-      ? <ArrowUp className="icon-md" />
-      : <ArrowDown className="icon-md" />;
+      ? <ArrowUp className="icon-md text-violet-600" />
+      : <ArrowDown className="icon-md text-violet-600" />;
   };
 
   const getApprovalBadge = (status: string) => {
@@ -390,14 +390,14 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
           className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10"
           onClick={onEdit}
         >
-          <Edit className="icon-md" />
+          <Edit className="icon-md text-module-reports" />
         </Button>
       )}
       
       <div className="flex items-center justify-between">
         {hideTitle ? <span /> : <h3 className="text-lg font-semibold">{config.title || 'Form Submissions'}</h3>}
         <Button variant="outline" size="sm" onClick={handleExport}>
-          <Download className="icon-md mr-2" />
+          <Download className="icon-md mr-2 text-module-knowledge" />
           Export CSV
         </Button>
       </div>

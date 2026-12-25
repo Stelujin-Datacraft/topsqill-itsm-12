@@ -78,7 +78,7 @@ export function ProjectSwitcher() {
                   </div>
                 </div>
                 {currentProject?.id === project.id && (
-                  <Check className="h-4 w-4" />
+                  <Check className="h-4 w-4 text-module-performance" />
                 )}
               </DropdownMenuItem>
             ))
@@ -92,7 +92,7 @@ export function ProjectSwitcher() {
                   onProjectCreated={handleProjectCreated}
                   trigger={
                     <Button variant="ghost" className="w-full justify-start p-3 h-auto">
-                      <Plus className="h-4 w-4 mr-2" />
+                      <Plus className="h-4 w-4 mr-2 text-module-forms" />
                       Create New Project
                     </Button>
                   }

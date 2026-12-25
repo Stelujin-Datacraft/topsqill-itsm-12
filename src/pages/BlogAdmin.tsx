@@ -358,12 +358,12 @@ export default function BlogAdmin() {
                         {row.published && (
                           <Button asChild size="sm" variant="ghost">
                             <a href={`/blog/${row.slug}`} target="_blank" rel="noreferrer">
-                              <ExternalLink className="h-4 w-4" />
+                              <ExternalLink className="h-4 w-4 text-module-relationship" />
                             </a>
                           </Button>
                         )}
                         <Button size="sm" variant="outline" onClick={() => openEdit(row)}>
-                          <Pencil className="h-4 w-4 mr-1" />
+                          <Pencil className="h-4 w-4 mr-1 text-module-reports" />
                           Edit
                         </Button>
                         <Button
@@ -372,7 +372,7 @@ export default function BlogAdmin() {
                           title={isDemo ? 'Hide demo post from /blog and admin' : 'Delete'}
                           onClick={() => setDeleteTarget({ id: row.id, slug: row.slug, isDemo })}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
                     </li>

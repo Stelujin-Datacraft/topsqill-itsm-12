@@ -138,7 +138,7 @@ export function SavedFiltersManager({
                           variant="outline"
                           onClick={() => handleDeleteClick(filter)}
                         >
-                          <Trash2 className="icon-xs" />
+                          <Trash2 className="icon-xs text-module-compliance" />
                         </Button>
                       </div>
                     </div>

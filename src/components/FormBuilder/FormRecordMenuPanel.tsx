@@ -224,7 +224,7 @@ export function FormRecordMenuPanel({ formId }: { formId?: string }) {
                       disabled={savingId === report.id}
                       onClick={() => void deleteItem(report.id)}
                     >
-                      <Trash2 className="h-3.5 w-3.5 mr-1" />
+                      <Trash2 className="h-3.5 w-3.5 mr-1 text-module-compliance" />
                       Delete
                     </Button>
                   ) : null}

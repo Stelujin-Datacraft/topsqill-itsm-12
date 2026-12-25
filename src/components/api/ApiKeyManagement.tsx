@@ -288,7 +288,7 @@ export function ApiKeyManagement({
             API Keys
           </TabsTrigger>
           <TabsTrigger value="analytics" className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4" />
+            <BarChart3 className="h-4 w-4 text-module-reports" />
             Analytics
           </TabsTrigger>
           <TabsTrigger value="logs" className="flex items-center gap-2">
@@ -424,7 +424,7 @@ export function ApiKeyManagement({
         <Card className="border-2 border-amber-500 bg-amber-50 dark:bg-amber-950/20 shadow-lg">
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2 p-3 bg-amber-100 dark:bg-amber-900/40 rounded-lg mb-3">
-              <AlertCircle className="h-5 w-5 dark: flex-shrink-0" />
+              <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
               <div className="text-sm font-medium text-amber-800 dark:text-amber-200">
                 <strong>Important:</strong> This is the only time you'll see this key. Copy it now and store it securely. 
                 If you lose it, you'll need to generate a new one.
@@ -449,7 +449,7 @@ export function ApiKeyManagement({
                 onClick={() => setShowNewKey(!showNewKey)}
                 title={showNewKey ? 'Hide key' : 'Show key'}
               >
-                {showNewKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showNewKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-module-overview" />}
               </Button>
               <Button
                 variant="default"
@@ -475,7 +475,7 @@ export function ApiKeyManagement({
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle className="flex items-center gap-2">
-                      <AlertCircle className="h-5 w-5" />
+                      <AlertCircle className="h-5 w-5 text-amber-500" />
                       Have you copied the API key?
                     </AlertDialogTitle>
                     <AlertDialogDescription>
@@ -512,7 +512,7 @@ export function ApiKeyManagement({
                 {apiBaseUrl}
               </code>
               <Button variant="outline" size="icon" onClick={() => handleCopyKey(apiBaseUrl)}>
-                <Copy className="h-4 w-4" />
+                <Copy className="h-4 w-4 text-module-relationship" />
               </Button>
             </div>
           </div>
@@ -540,7 +540,7 @@ export function ApiKeyManagement({
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
+              <RefreshCw className="h-6 w-6 animate-spin text-module-feeds" />
             </div>
           ) : apiKeys.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
@@ -613,7 +613,7 @@ export function ApiKeyManagement({
                           onClick={() => handleEditKey(key)}
                           title="Edit"
                         >
-                          <Pencil className="h-4 w-4" />
+                          <Pencil className="h-4 w-4 text-module-reports" />
                         </Button>
                         <Button
                           variant="ghost"
@@ -627,7 +627,7 @@ export function ApiKeyManagement({
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
                               <Button variant="ghost" size="icon" title="Revoke">
-                                <Shield className="h-4 w-4" />
+                                <Shield className="h-4 w-4 text-module-compliance" />
                               </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
@@ -649,7 +649,7 @@ export function ApiKeyManagement({
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button variant="ghost" size="icon" title="Delete">
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-4 w-4 text-module-compliance" />
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>

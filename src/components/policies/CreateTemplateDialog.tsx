@@ -104,7 +104,7 @@ export function CreateTemplateDialog({ open, onOpenChange }: CreateTemplateDialo
                   <FileText className="h-3.5 w-3.5" /> Write
                 </TabsTrigger>
                 <TabsTrigger value="upload" className="gap-1.5 text-xs">
-                  <Upload className="h-3.5 w-3.5" /> Upload DOCX
+                  <Upload className="h-3.5 w-3.5 text-module-forms" /> Upload DOCX
                 </TabsTrigger>
               </TabsList>
 
@@ -123,10 +123,10 @@ export function CreateTemplateDialog({ open, onOpenChange }: CreateTemplateDialo
                   onClick={() => fileInputRef.current?.click()}
                 >
                   {isUploading ? (
-                    <Loader2 className="size-8 animate-spin mx-auto" />
+                    <Loader2 className="size-8 animate-spin text-primary mx-auto" />
                   ) : (
                     <div className="flex flex-col items-center gap-2">
-                      <Upload className="size-8 text-muted-foreground" />
+                      <Upload className="size-8 text-module-forms" />
                       <p className="text-sm font-medium">Upload a .docx file</p>
                       <p className="text-xs text-muted-foreground">Content will be extracted as a reusable template</p>
                     </div>

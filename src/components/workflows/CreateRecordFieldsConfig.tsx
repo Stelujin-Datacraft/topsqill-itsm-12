@@ -86,7 +86,7 @@ export function CreateRecordFieldsConfig({
           onClick={handleAddField}
           className="h-7 text-xs"
         >
-          <Plus className="h-3 w-3 mr-1" />
+          <Plus className="h-3 w-3 mr-1 text-module-forms" />
           Add Field
         </Button>
       </div>
@@ -108,7 +108,7 @@ export function CreateRecordFieldsConfig({
               onClick={() => handleRemoveField(index)}
               className="h-6 w-6 p-0 text-destructive hover:text-destructive"
             >
-              <Trash2 className="h-3 w-3" />
+              <Trash2 className="h-3 w-3 text-module-compliance" />
             </Button>
           </div>
 

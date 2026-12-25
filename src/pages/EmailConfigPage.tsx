@@ -235,7 +235,7 @@ export default function EmailConfigPage() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
-                <BarChart2 className="icon-md mr-2" />
+                <BarChart2 className="icon-md mr-2 text-module-reports" />
                 Data Analytics
                 <ChevronDown className="icon-md ml-2" />
               </Button>
@@ -254,7 +254,7 @@ export default function EmailConfigPage() {
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <CheckCircle className="icon-md" />
+                    <CheckCircle className="icon-md text-module-knowledge" />
                     <span className="text-sm">Active</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-primary/10 text-primary">{activeConfigs}</Badge>
@@ -268,7 +268,7 @@ export default function EmailConfigPage() {
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <Mail className="icon-md" />
+                    <Mail className="icon-md text-module-email" />
                     <span className="text-sm">Default</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-primary/10 text-primary">{defaultConfigs}</Badge>
@@ -277,7 +277,7 @@ export default function EmailConfigPage() {
             </DropdownMenuContent>
           </DropdownMenu>
           <Button variant="outline" onClick={() => window.location.href = '/email-templates'}>
-            <Mail className="icon-md mr-2" />
+            <Mail className="icon-md mr-2 text-module-email" />
             Templates
           </Button>
           <Button onClick={() => setIsCreating(true)}>
@@ -348,7 +348,7 @@ export default function EmailConfigPage() {
                         deleteConfig(config.id);
                       }}
                     >
-                      <Trash2 className="icon-md" />
+                      <Trash2 className="icon-md text-module-compliance" />
                     </Button>
                   </div>
                 </div>

@@ -53,7 +53,7 @@
        <Card>
          <CardHeader>
            <CardTitle className="flex items-center gap-2">
-             <RefreshCw className="h-5 w-5" />
+             <RefreshCw className="h-5 w-5 text-module-feeds" />
              Re-enrollment Settings
            </CardTitle>
            <CardDescription>
@@ -119,7 +119,7 @@
  
            {enrollmentMode === 'once_per_record' && (
             <div className="flex items-start gap-2 p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
-              <AlertCircle className="h-5 w-5 mt-0.5" />
+              <AlertCircle className="h-5 w-5 text-destructive mt-0.5" />
                <div className="text-sm">
                 <p className="font-medium text-destructive">Strict Mode</p>
                 <p className="text-muted-foreground">

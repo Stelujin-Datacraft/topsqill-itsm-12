@@ -46,14 +46,14 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
           <div className="flex items-center gap-2">
             {form.isPublic ? (
               <>
-                <Globe className="h-4 w-4 md:h-5 md:w-5" />
+                <Globe className="h-4 w-4 md:h-5 md:w-5 text-green-600" />
                 <Badge variant="default" className="bg-green-100 text-green-800 text-xs md:text-sm">
                   Public Form
                 </Badge>
               </>
             ) : (
               <>
-                <Lock className="h-4 w-4 md:h-5 md:w-5" />
+                <Lock className="h-4 w-4 md:h-5 md:w-5 text-orange-600" />
                 <Badge variant="secondary" className="bg-orange-100 text-orange-800 text-xs md:text-sm">
                   Private Form
                 </Badge>
@@ -68,7 +68,7 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
               className="flex items-center gap-2 text-xs md:text-sm px-2 md:px-4 py-1 md:py-2"
               size="sm"
             >
-              {form.isPublic ? <EyeOff className="h-3 w-3 md:h-4 md:w-4" /> : <Eye className="h-3 w-3 md:h-4 md:w-4" />}
+              {form.isPublic ? <EyeOff className="h-3 w-3 md:h-4 md:w-4" /> : <Eye className="h-3 w-3 md:h-4 md:w-4 text-module-overview" />}
               <span className="hidden sm:inline">Make {form.isPublic ? 'Private' : 'Public'}</span>
               <span className="sm:hidden">{form.isPublic ? 'Private' : 'Public'}</span>
             </Button>
@@ -79,7 +79,7 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
               className="flex items-center gap-2 text-xs md:text-sm px-2 md:px-4 py-1 md:py-2"
               size="sm"
             >
-              <Settings className="h-3 w-3 md:h-4 md:w-4" />
+              <Settings className="h-3 w-3 md:h-4 md:w-4 text-module-overview" />
               <span className="hidden sm:inline">Roles & Access</span>
               <span className="sm:hidden">Roles</span>
             </Button>
@@ -93,7 +93,7 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
             <div className="p-3 md:p-4 border rounded-lg bg-card">
               <div className="flex items-center gap-2 mb-3">
-                <Globe className="h-4 w-4 md:h-5 md:w-5" />
+                <Globe className="h-4 w-4 md:h-5 md:w-5 text-green-600" />
                 <h3 className="font-semibold text-sm md:text-base">Public Form Access</h3>
               </div>
               <ul className="text-xs md:text-sm text-muted-foreground space-y-1">
@@ -107,7 +107,7 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
             
             <div className="p-3 md:p-4 border rounded-lg bg-card">
               <div className="flex items-center gap-2 mb-3">
-                <Lock className="h-4 w-4 md:h-5 md:w-5" />
+                <Lock className="h-4 w-4 md:h-5 md:w-5 text-orange-600" />
                 <h3 className="font-semibold text-sm md:text-base">Private Form Access</h3>
               </div>
               <ul className="text-xs md:text-sm text-muted-foreground space-y-1">

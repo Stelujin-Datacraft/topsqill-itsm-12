@@ -452,7 +452,7 @@ const UserCreateDialog = ({ isOpen, onOpenChange, onCreate }: UserCreateDialogPr
                   className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
                   onClick={() => setShowPassword(!showPassword)}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
+                  {showPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-module-overview" />}
                 </Button>
               </div>
               
@@ -466,9 +466,9 @@ const UserCreateDialog = ({ isOpen, onOpenChange, onCreate }: UserCreateDialogPr
                     {passwordValidation.checks.map((check, index) => (
                       <div key={index} className="flex items-center gap-1.5 text-xs">
                         {check.passed ? (
-                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
                         ) : (
-                          <AlertCircle className="h-3.5 w-3.5" />
+                          <AlertCircle className="h-3.5 w-3.5 text-destructive" />
                         )}
                         <span className={check.passed ? 'text-muted-foreground' : 'text-destructive'}>
                           {check.label}

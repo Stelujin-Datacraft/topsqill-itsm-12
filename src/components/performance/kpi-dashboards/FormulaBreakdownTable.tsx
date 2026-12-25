@@ -30,7 +30,7 @@ function VariableRow({ variable, depth = 0 }: { variable: FormulaVariable; depth
           <div className="flex items-center gap-1" style={{ paddingLeft: depth * 20 }}>
             {hasSub && (
               expanded
-                ? <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+                ? <ChevronDown className="h-3.5 w-3.5 text-primary shrink-0" />
                 : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
             )}
             <span className="text-sm font-medium text-foreground">{variable.label}</span>
@@ -59,7 +59,7 @@ function VariableRow({ variable, depth = 0 }: { variable: FormulaVariable; depth
           <TableRow className="bg-muted/30">
             <TableCell colSpan={3} className="py-1.5" style={{ paddingLeft: (depth + 1) * 20 + 8 }}>
               <div className="flex items-center gap-2">
-                <Calculator className="icon-xs" />
+                <Calculator className="icon-xs text-primary" />
                 <code className="text-[11px] font-mono text-primary">{sub.formula}</code>
                 {sub.description && (
                   <span className="text-[10px] text-muted-foreground">— {sub.description}</span>
@@ -187,7 +187,7 @@ function ContributingRecordRow({ rec }: { rec: ContributingRecord }) {
         <TableCell className="py-1.5 w-6 px-2">
           {canExpand && (
             expanded
-              ? <ChevronDown className="h-3.5 w-3.5" />
+              ? <ChevronDown className="h-3.5 w-3.5 text-primary" />
               : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
           )}
         </TableCell>
@@ -214,7 +214,7 @@ function ContributingRecordRow({ rec }: { rec: ContributingRecord }) {
           <TableCell colSpan={6} className="p-0">
             <div className="bg-muted/30 border-t border-b px-4 py-2.5 space-y-2">
               <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                <Eye className="icon-xs" />
+                <Eye className="icon-xs text-module-overview" />
                 Source Data — {rec.refId} ({rec.name})
               </p>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-1.5">
@@ -260,7 +260,7 @@ export function FormulaBreakdownTable({ title, breakdown, onClose }: FormulaBrea
     <Card className="border-primary/30 shadow-md">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
-          <Calculator className="icon-md" />
+          <Calculator className="icon-md text-primary" />
           <CardTitle className="text-sm">{title} — Formula Breakdown</CardTitle>
         </div>
       </CardHeader>

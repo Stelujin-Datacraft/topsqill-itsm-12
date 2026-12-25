@@ -157,7 +157,7 @@ export function PolicyCustomFieldsBuilder({ fields, onFieldsChange, values = {},
           <div className="border rounded-lg p-4 min-h-[300px]">
             {fields.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-muted-foreground py-12">
-                <Plus className="h-10 w-10 mb-3 opacity-40" />
+                <Plus className="h-10 w-10 mb-3 opacity-40 text-module-forms" />
                 <p className="text-sm font-medium">No custom fields yet</p>
                 <p className="text-xs">Click field types from the left panel to add</p>
               </div>
@@ -180,10 +180,10 @@ export function PolicyCustomFieldsBuilder({ fields, onFieldsChange, values = {},
                         </div>
                         <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
                           <Button variant="ghost" size="icon" className="icon-xl" onClick={() => setEditingField(field)}>
-                            <Settings2 className="icon-xs" />
+                            <Settings2 className="icon-xs text-module-overview" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="icon-xl" onClick={() => removeField(field.id)}>
-                            <Trash2 className="icon-xs" />
+                          <Button variant="ghost" size="icon" className="icon-xl text-destructive" onClick={() => removeField(field.id)}>
+                            <Trash2 className="icon-xs text-module-compliance" />
                           </Button>
                         </div>
                       </div>

@@ -95,15 +95,15 @@ export function ExecutionNodeAccordion({ executionId, workflowId, currentNodeId 
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'completed':
-        return <CheckCircle className="h-4 w-4" />;
+        return <CheckCircle className="h-4 w-4 text-green-500" />;
       case 'failed':
-        return <XCircle className="h-4 w-4" />;
+        return <XCircle className="h-4 w-4 text-red-500" />;
       case 'running':
-        return <Play className="h-4 w-4 animate-pulse" />;
+        return <Play className="h-4 w-4 animate-pulse text-module-workflows" />;
       case 'not_started':
         return <Clock className="h-4 w-4 text-gray-300" />;
       default:
-        return <AlertTriangle className="h-4 w-4" />;
+        return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
     }
   };
 
@@ -280,7 +280,7 @@ export function ExecutionNodeAccordion({ executionId, workflowId, currentNodeId 
                         onClick={() => setSelectedView({ nodeId: node.id, type: 'logs' })}
                         disabled={!log}
                       >
-                        <Eye className="h-3 w-3 mr-1" />
+                        <Eye className="h-3 w-3 mr-1 text-module-overview" />
                         Logs
                       </Button>
                       {(log?.action_type || node.node_type === 'action') && (

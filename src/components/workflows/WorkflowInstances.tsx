@@ -94,13 +94,13 @@ export function WorkflowInstances({ workflowId }: WorkflowInstancesProps) {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'completed':
-        return <CheckCircle className="h-4 w-4" />;
+        return <CheckCircle className="h-4 w-4 text-green-500" />;
       case 'failed':
-        return <XCircle className="h-4 w-4" />;
+        return <XCircle className="h-4 w-4 text-red-500" />;
       case 'running':
-        return <Clock className="h-4 w-4 animate-spin" />;
+        return <Clock className="h-4 w-4 text-blue-500 animate-spin" />;
       default:
-        return <AlertTriangle className="h-4 w-4" />;
+        return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
     }
   };
 
@@ -205,7 +205,7 @@ export function WorkflowInstances({ workflowId }: WorkflowInstancesProps) {
                             selectedExecution === execution.id ? null : execution.id
                           )}
                         >
-                          <Eye className="h-4 w-4 mr-1" />
+                          <Eye className="h-4 w-4 mr-1 text-module-overview" />
                           {selectedExecution === execution.id ? 'Hide Details' : 'View Details'}
                         </Button>
                       </TableCell>

@@ -124,9 +124,9 @@ function DynamicMappingLogicalExpression({
         <Label className="text-xs font-medium text-purple-700 dark:text-purple-400">Logical Expression</Label>
         <div className="flex items-center gap-1">
           {validation.valid ? (
-            <CheckCircle className="h-3 w-3" />
+            <CheckCircle className="h-3 w-3 text-green-600" />
           ) : (
-            <AlertCircle className="h-3 w-3" />
+            <AlertCircle className="h-3 w-3 text-destructive" />
           )}
           <span className={cn("text-xs", validation.valid ? "text-green-600" : "text-destructive")}>
             {validation.valid ? 'Valid' : 'Invalid'}
@@ -255,9 +255,9 @@ function FilterLogicalExpression({
         <Label className="text-xs font-medium text-blue-700 dark:text-blue-400">Logical Expression</Label>
         <div className="flex items-center gap-1">
           {validation.valid ? (
-            <CheckCircle className="h-3 w-3" />
+            <CheckCircle className="h-3 w-3 text-green-600" />
           ) : (
-            <AlertCircle className="h-3 w-3" />
+            <AlertCircle className="h-3 w-3 text-destructive" />
           )}
           <span className={cn("text-xs", validation.valid ? "text-green-600" : "text-destructive")}>
             {validation.valid ? 'Valid' : 'Invalid'}
@@ -847,11 +847,11 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
           <CardHeader>
             <CardTitle className="text-base flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Link2 className="h-4 w-4" />
+                <Link2 className="h-4 w-4 text-module-relationship" />
                 Dynamic Field Mapping
               </div>
               <Button type="button" variant="outline" size="sm" onClick={addDynamicMapping}>
-                <Plus className="h-4 w-4 mr-1" />
+                <Plus className="h-4 w-4 mr-1 text-module-forms" />
                 Add Mapping
               </Button>
             </CardTitle>
@@ -951,7 +951,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
               
               {(!config.customConfig?.dynamicFieldMappings || config.customConfig.dynamicFieldMappings.length === 0) && (
                 <div className="text-center py-6 text-gray-500 bg-white dark:bg-gray-900 rounded-lg border-2 border-dashed">
-                  <Link2 className="h-8 w-8 mx-auto mb-2" />
+                  <Link2 className="h-8 w-8 mx-auto mb-2 text-module-relationship" />
                   <p className="font-medium">No dynamic mappings configured</p>
                   <p className="text-sm">Click "Add Mapping" to auto-filter records where parent and child field values match.</p>
                 </div>
@@ -998,11 +998,11 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
         <CardHeader>
           <CardTitle className="text-base flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Filter className="h-4 w-4" />
+              <Filter className="h-4 w-4 text-blue-600 text-module-forms" />
               Filters
             </div>
             <Button type="button" variant="outline" size="sm" onClick={addFilter}>
-              <Plus className="h-4 w-4 mr-1" />
+              <Plus className="h-4 w-4 mr-1 text-module-forms" />
               Add Filter
             </Button>
           </CardTitle>
@@ -1083,7 +1083,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
             
             {(!config.customConfig?.filters || config.customConfig.filters.length === 0) && (
               <div className="text-center py-6 text-gray-500 bg-white dark:bg-gray-900 rounded-lg border-2 border-dashed">
-                <Filter className="h-8 w-8 mx-auto mb-2" />
+                <Filter className="h-8 w-8 mx-auto mb-2 text-blue-400" />
                 <p className="font-medium">No filters configured</p>
                 <p className="text-sm">Click "Add Filter" to narrow down which records are displayed.</p>
               </div>

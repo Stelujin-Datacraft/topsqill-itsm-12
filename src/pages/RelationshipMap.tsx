@@ -337,7 +337,7 @@ function MapNodeCard({ node, onNavigate }: { node: TreeNode; onNavigate: (id: st
           {node.submissionRefId}
         </span>
         <Button variant="ghost" size="icon" className="icon-lg flex-shrink-0" onClick={() => onNavigate(node.id)}>
-          <ExternalLink className="icon-xs" />
+          <ExternalLink className="icon-xs text-module-relationship" />
         </Button>
       </div>
       <Badge variant="secondary" className="text-[10px] w-fit">{node.formName}</Badge>
@@ -521,7 +521,7 @@ export default function RelationshipMap() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline">
-          <Download className="icon-md me-2" /> Export
+          <Download className="icon-md me-2 text-module-knowledge" /> Export
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -583,7 +583,7 @@ export default function RelationshipMap() {
       <div>
         {loading ? (
           <div className="flex items-center gap-3 justify-center py-12">
-            <Loader2 className="animate-spin h-5 w-5" />
+            <Loader2 className="animate-spin h-5 w-5 text-module-relationship" />
             <span className="text-muted-foreground">Building relationship map...</span>
           </div>
         ) : treeRoot ? (

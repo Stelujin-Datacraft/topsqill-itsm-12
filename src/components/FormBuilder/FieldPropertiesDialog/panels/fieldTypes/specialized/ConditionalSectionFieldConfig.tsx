@@ -77,7 +77,7 @@ export function ConditionalSectionFieldConfig({ config, onUpdate, errors }: Cond
               size="sm"
               onClick={addCondition}
             >
-              <Plus className="h-4 w-4 mr-1" />
+              <Plus className="h-4 w-4 mr-1 text-module-forms" />
               Add Condition
             </Button>
           </div>

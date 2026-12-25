@@ -46,7 +46,7 @@ export function GroupsTab({ groupMemberships, loading }: GroupsTabProps) {
       <CardContent>
         {groupMemberships.length === 0 ? (
           <div className="text-center py-8">
-            <Users className="h-12 w-12 text-muted-foreground/50 mx-auto mb-3" />
+            <Users className="h-12 w-12 mx-auto mb-3 text-module-access" />
             <p className="text-muted-foreground">User is not a member of any groups</p>
           </div>
         ) : (
@@ -55,7 +55,7 @@ export function GroupsTab({ groupMemberships, loading }: GroupsTabProps) {
               <Card key={membership.id} className="border-l-4 border-l-blue-500">
                 <CardContent className="pt-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Users className="h-5 w-5" />
+                    <Users className="h-5 w-5 text-module-access" />
                     <h4 className="font-semibold">{membership.group.name}</h4>
                   </div>
                   <div className="flex items-center gap-2 mb-2">

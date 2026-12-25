@@ -81,13 +81,13 @@ export function ChartPropertiesPane({
   const getComponentIcon = (type: string) => {
     switch (type) {
       case 'chart':
-        return <BarChart3 className="icon-md" />;
+        return <BarChart3 className="icon-md text-module-reports" />;
       case 'table':
-        return <Settings className="icon-md" />;
+        return <Settings className="icon-md text-module-overview" />;
       case 'text':
         return <Type className="icon-md" />;
       default:
-        return <Settings className="icon-md" />;
+        return <Settings className="icon-md text-module-overview" />;
     }
   };
 
@@ -170,7 +170,7 @@ export function ChartPropertiesPane({
                   className="w-full justify-start"
                   onClick={() => onEdit(component)}
                 >
-                  <Edit3 className="icon-md mr-2" />
+                  <Edit3 className="icon-md mr-2 text-module-reports" />
                   Edit Configuration
                 </Button>
                 
@@ -200,7 +200,7 @@ export function ChartPropertiesPane({
                   <Card>
                     <CardHeader className="pb-3">
                       <CardTitle className="text-sm font-medium flex items-center gap-2">
-                        <Settings className="icon-md" />
+                        <Settings className="icon-md text-module-overview" />
                         Display Options
                       </CardTitle>
                     </CardHeader>

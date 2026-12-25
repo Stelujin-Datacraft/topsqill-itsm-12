@@ -36,7 +36,7 @@ export const QueryTabs = memo(function QueryTabs({ tabs, activeTabId, onTabSelec
               className="h-10 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
               onClick={() => onTabClose(tab.id)}
             >
-              <X className="h-3 w-3" />
+              <X className="h-3 w-3 text-module-compliance" />
             </Button>
           )}
         </div>
@@ -47,7 +47,7 @@ export const QueryTabs = memo(function QueryTabs({ tabs, activeTabId, onTabSelec
         className="h-10 w-10 p-0 border-r border-border"
         onClick={onNewTab}
       >
-        <Plus className="h-4 w-4" />
+        <Plus className="h-4 w-4 text-module-forms" />
       </Button>
     </div>
   );

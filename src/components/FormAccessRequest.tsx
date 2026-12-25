@@ -46,7 +46,7 @@ export function FormAccessRequest({ form }: FormAccessRequestProps) {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <Card className="max-w-md mx-auto">
           <CardContent className="text-center py-12">
-            <Send className="h-16 w-16 mx-auto mb-4" />
+            <Send className="h-16 w-16 text-green-600 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-green-600 mb-2">Request Sent!</h2>
             <p className="text-muted-foreground mb-4">
               Your access request has been submitted to the form owner.
@@ -77,7 +77,7 @@ export function FormAccessRequest({ form }: FormAccessRequestProps) {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <Card className="max-w-md mx-auto">
         <CardHeader className="text-center">
-          <Lock className="h-16 w-16 mx-auto mb-4" />
+          <Lock className="h-16 w-16 text-orange-600 mx-auto mb-4" />
           <CardTitle className="text-2xl text-orange-600">Access Required</CardTitle>
           <div className="space-y-2">
             <p className="text-muted-foreground">
@@ -85,7 +85,7 @@ export function FormAccessRequest({ form }: FormAccessRequestProps) {
             </p>
             {userProfile?.organization_id !== form.organizationId && (
               <div className="flex items-start gap-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm">
-                <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                <AlertCircle className="h-4 w-4 text-yellow-600 mt-0.5 flex-shrink-0" />
                 <p className="text-yellow-800">
                   This form belongs to a different organization. You may need to contact your administrator 
                   or request to join the correct organization first.

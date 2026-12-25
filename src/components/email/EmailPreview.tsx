@@ -33,7 +33,7 @@ export function EmailPreview({
     <Card className="h-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Eye className="h-4 w-4" />
+          <Eye className="h-4 w-4 text-module-overview" />
           Email Preview
         </CardTitle>
       </CardHeader>

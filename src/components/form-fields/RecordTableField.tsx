@@ -366,7 +366,7 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
                             }}
                             title="Edit Record"
                           >
-                            <Edit className="h-3 w-3" />
+                            <Edit className="h-3 w-3 text-module-reports" />
                           </Button>
                           <Button 
                             variant="ghost" 
@@ -378,7 +378,7 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
                             }}
                             title="Delete Record"
                           >
-                            <Trash2 className="h-3 w-3" />
+                            <Trash2 className="h-3 w-3 text-module-compliance" />
                           </Button>
                         </div>
                       </TableCell>

@@ -1118,7 +1118,7 @@ export function DynamicTable({
           <CardTitle className="flex items-center justify-between">
             <span>{config.title || 'Dynamic Table'}</span>
             {onEdit && <Button variant="outline" size="sm" onClick={onEdit}>
-                <Settings className="icon-md mr-2" />
+                <Settings className="icon-md mr-2 text-module-overview" />
                 Configure
               </Button>}
           </CardTitle>
@@ -1205,7 +1205,7 @@ export function DynamicTable({
                     title="Reorder Columns"
                     className="h-7 px-2"
                   >
-                    <Move className="h-3.5 w-3.5 mr-1" />
+                    <Move className="h-3.5 w-3.5 mr-1 text-module-reports" />
                     Reorder
                   </Button>
                   <div className="w-px h-4 bg-border" />
@@ -1220,7 +1220,7 @@ export function DynamicTable({
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="sm" className="h-7 px-2">
-                        <Database className="h-3.5 w-3.5 mr-1" />
+                        <Database className="h-3.5 w-3.5 mr-1 text-module-query" />
                         Manage
                         <ChevronDown className="icon-xs ml-1" />
                       </Button>
@@ -1230,22 +1230,22 @@ export function DynamicTable({
                       <DropdownMenuSeparator />
                       <ExportDropdown data={exportData} formId={config.formId} formName={currentForm?.name} asSubMenu />
                       <DropdownMenuItem onClick={() => setShowImportDialog(true)}>
-                        <Upload className="icon-md" />
+                        <Upload className="icon-md text-module-forms" />
                         Import Data
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowUpdateDialog(true)}>
-                        <RefreshCw className="icon-md" />
+                        <RefreshCw className="icon-md text-module-feeds" />
                         Update Records
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowPolicyDialog(true)}>
-                        <ScrollText className="icon-md" />
+                        <ScrollText className="icon-md text-module-forms" />
                         Create Docs
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowLinkageMap(true)}>
-                        <GitBranch className="icon-md" />
+                        <GitBranch className="icon-md text-module-forms" />
                         Relationship Map
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -1278,7 +1278,7 @@ export function DynamicTable({
                     <>
                       <div className="w-px h-4 bg-border" />
                       <Button variant="ghost" size="sm" onClick={onEdit} title="Configure" className="h-7 px-2">
-                        <Settings className="h-3.5 w-3.5" />
+                        <Settings className="h-3.5 w-3.5 text-module-overview" />
                       </Button>
                     </>
                   )}
@@ -1464,19 +1464,19 @@ export function DynamicTable({
                     </TableHead>
                     <TableHead className="text-xs font-semibold h-9 text-foreground min-w-[140px]">
                       <div className="flex items-center gap-1.5">
-                        <FileText className="h-3.5 w-3.5" />
+                        <FileText className="h-3.5 w-3.5 text-module-forms" />
                         Submission ID
                       </div>
                     </TableHead>
                     <TableHead className="text-xs font-semibold h-9 text-foreground min-w-[100px]">
                       <div className="flex items-center gap-1.5">
-                        <User className="h-3.5 w-3.5" />
+                        <User className="h-3.5 w-3.5 text-module-access" />
                         User
                       </div>
                     </TableHead>
                     <TableHead className="text-xs font-semibold h-9 text-foreground min-w-[120px]">
                       <div className="flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5" />
+                        <Calendar className="h-3.5 w-3.5 text-module-workflows" />
                         Submitted
                       </div>
                     </TableHead>
@@ -1489,7 +1489,7 @@ export function DynamicTable({
                           {config.enableFiltering && <Popover>
                               <PopoverTrigger asChild>
                                 <Button variant="ghost" size="icon" className={`${columnFilters[field.id] ? 'text-primary' : 'text-muted-foreground'} h-5 w-5 p-0 hover:bg-primary/10`} aria-label={`Filter ${field.label}`}>
-                                  <Filter className="h-2.5 w-2.5" />
+                                  <Filter className="h-2.5 w-2.5 text-module-forms" />
                                 </Button>
                               </PopoverTrigger>
                               <PopoverContent align="start" className="w-64">
@@ -1621,7 +1621,7 @@ export function DynamicTable({
                                     e.stopPropagation();
                                     handleEditSubmission(row);
                                    }} className="icon-xl p-0 hover:bg-amber-500/10" title="Edit submission">
-                                     <Edit3 className="icon-xs" />
+                                     <Edit3 className="icon-xs text-module-reports" />
                                   </Button>
                                )}
                               <Button variant="ghost" size="sm" onClick={e => {
@@ -1629,7 +1629,7 @@ export function DynamicTable({
                                  setRecordHistorySubmission({ id: row.id, refId: row.submission_ref_id || row.id.slice(0, 8) });
                                  setShowRecordHistory(true);
                                 }} className="icon-xl p-0 hover:bg-violet-500/10" title="View record history">
-                                  <History className="icon-xs" />
+                                  <History className="icon-xs text-module-reports" />
                               </Button>
                              <ManualWorkflowTrigger
                                formId={config.formId}

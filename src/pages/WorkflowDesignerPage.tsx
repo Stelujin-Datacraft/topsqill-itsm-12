@@ -863,7 +863,7 @@ const WorkflowDesignerPage = () => {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
           <TabsList className="grid w-full grid-cols-3 mb-4">
             <TabsTrigger value="designer" className="flex items-center space-x-2">
-              <Save className="icon-md" />
+              <Save className="icon-md text-module-workflows" />
               <span>Designer</span>
             </TabsTrigger>
             <TabsTrigger value="instances" className="flex items-center space-x-2">
@@ -871,7 +871,7 @@ const WorkflowDesignerPage = () => {
               <span>Execution History</span>
             </TabsTrigger>
             <TabsTrigger value="settings" className="flex items-center space-x-2">
-              <Settings className="icon-md" />
+              <Settings className="icon-md text-module-overview" />
               <span>Settings</span>
             </TabsTrigger>
           </TabsList>

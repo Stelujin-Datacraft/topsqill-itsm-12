@@ -125,14 +125,14 @@ const AuditLogs: React.FC = () => {
   }, [user, page, categoryFilter, searchTerm]);
 
   const getEventIcon = (eventType: string) => {
-    if (eventType.includes('login')) return <LogIn className="icon-md" />;
-    if (eventType.includes('logout')) return <LogOut className="icon-md" />;
-    if (eventType.includes('password')) return <Key className="icon-md" />;
-    if (eventType.includes('mfa') || eventType.includes('security')) return <Shield className="icon-md" />;
-    if (eventType.includes('user')) return <User className="icon-md" />;
-    if (eventType.includes('setting')) return <Settings className="icon-md" />;
-    if (eventType.includes('session')) return <AlertTriangle className="icon-md" />;
-    return <FileText className="icon-md" />;
+    if (eventType.includes('login')) return <LogIn className="icon-md text-module-knowledge" />;
+    if (eventType.includes('logout')) return <LogOut className="icon-md text-module-workflows" />;
+    if (eventType.includes('password')) return <Key className="icon-md text-module-api" />;
+    if (eventType.includes('mfa') || eventType.includes('security')) return <Shield className="icon-md text-module-compliance" />;
+    if (eventType.includes('user')) return <User className="icon-md text-module-access" />;
+    if (eventType.includes('setting')) return <Settings className="icon-md text-module-overview" />;
+    if (eventType.includes('session')) return <AlertTriangle className="icon-md text-module-performance" />;
+    return <FileText className="icon-md text-module-forms" />;
   };
 
   const getCategoryColor = (category: string) => {
@@ -180,7 +180,7 @@ const AuditLogs: React.FC = () => {
         />
       )}
       <Button variant="outline" onClick={fetchLogs} disabled={loading}>
-        <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+        <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
         Refresh
       </Button>
     </div>
@@ -199,7 +199,7 @@ const AuditLogs: React.FC = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-between">
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <ClipboardList className="icon-lg" />
+                  <ClipboardList className="icon-lg text-module-reports" />
                   Activity History
                 </CardTitle>
                 <CardDescription>
@@ -216,7 +216,7 @@ const AuditLogs: React.FC = () => {
                 />
                 <Select value={categoryFilter} onValueChange={(v) => { setCategoryFilter(v); setPage(0); }}>
                   <SelectTrigger className="w-44">
-                    <Filter className="icon-md mr-2" />
+                    <Filter className="icon-md mr-2 text-module-query" />
                     <SelectValue placeholder="Category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -233,7 +233,7 @@ const AuditLogs: React.FC = () => {
           <CardContent>
             {loading ? (
               <div className="flex justify-center py-8">
-                <RefreshCw className="size-8 animate-spin" />
+                <RefreshCw className="size-8 animate-spin text-module-feeds" />
               </div>
             ) : logs.length === 0 ? (
               <div className="text-center py-12">

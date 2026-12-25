@@ -73,7 +73,7 @@ export function ScatterDataSection({ config, formFields, onConfigChange }: Scatt
   return (
     <div className="space-y-6">
       <Alert className="bg-primary/5 border-primary/20">
-        <ScatterChart className="icon-md" />
+        <ScatterChart className="icon-md text-primary" />
         <AlertDescription className="text-sm">
           <strong>Scatter Plot</strong> shows the relationship between two field values. Each point represents a data record.
         </AlertDescription>

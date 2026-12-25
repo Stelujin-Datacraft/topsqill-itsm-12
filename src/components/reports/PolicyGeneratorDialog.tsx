@@ -80,9 +80,9 @@ function CopyableTag({ tag, label }: { tag: string; label: string }) {
           >
             <span className="text-primary/80">{tag}</span>
             {copied ? (
-              <Check className="icon-xs" />
+              <Check className="icon-xs text-green-500" />
             ) : (
-              <Copy className="icon-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+              <Copy className="icon-xs opacity-0 group-hover:opacity-100 transition-opacity text-module-relationship" />
             )}
           </button>
         </TooltipTrigger>
@@ -330,7 +330,7 @@ export function PolicyGeneratorDialog({
       <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <ScrollText className="icon-lg" />
+            <ScrollText className="icon-lg text-primary" />
             Create Docs
           </DialogTitle>
           <DialogDescription>
@@ -345,7 +345,7 @@ export function PolicyGeneratorDialog({
               Generate
             </TabsTrigger>
             <TabsTrigger value="history">
-              <History className="icon-md mr-1" />
+              <History className="icon-md mr-1 text-module-reports" />
               History
             </TabsTrigger>
           </TabsList>
@@ -374,7 +374,7 @@ export function PolicyGeneratorDialog({
                   <Label htmlFor="template" className="font-medium cursor-pointer">Custom Template</Label>
                   <p className="text-xs text-muted-foreground mt-1">Upload your own .docx template. Records appended after your content.</p>
                 </div>
-                <Upload className="icon-lg text-muted-foreground" />
+                <Upload className="icon-lg text-module-forms" />
               </div>
 
               <div
@@ -391,7 +391,7 @@ export function PolicyGeneratorDialog({
                     Upload a .docx with <code className="text-[11px] bg-muted px-1 rounded">{'{Field_Name}'}</code> placeholders. Values are dynamically replaced per record.
                   </p>
                 </div>
-                <Wand2 className="icon-lg text-muted-foreground" />
+                <Wand2 className="icon-lg text-module-forms" />
               </div>
             </RadioGroup>
 
@@ -402,7 +402,7 @@ export function PolicyGeneratorDialog({
                 <input ref={smartFileInputRef} type="file" accept=".docx" onChange={handleFileChange} className="hidden" />
                 {templateFile ? (
                   <div className="flex items-center gap-2 p-2 rounded-md bg-muted border">
-                    <FileText className="icon-md shrink-0" />
+                    <FileText className="icon-md text-module-forms shrink-0" />
                     <span className="text-sm truncate flex-1">{templateFile.name}</span>
                     <Button variant="ghost" size="icon" className="icon-xl" onClick={() => { setTemplateFile(null); if (smartFileInputRef.current) smartFileInputRef.current.value = ''; }}>
                       <X className="icon-xs" />
@@ -410,7 +410,7 @@ export function PolicyGeneratorDialog({
                   </div>
                 ) : (
                   <Button variant="outline" size="sm" className="w-full" onClick={() => smartFileInputRef.current?.click()}>
-                    <Upload className="icon-md mr-2" />
+                    <Upload className="icon-md mr-2 text-module-forms" />
                     Upload Smart .docx Template
                   </Button>
                 )}
@@ -420,7 +420,7 @@ export function PolicyGeneratorDialog({
                   <PopoverTrigger asChild>
                     <Button variant="outline" size="sm" className="w-full justify-between">
                       <div className="flex items-center gap-2">
-                        <Info className="icon-md" />
+                        <Info className="icon-md text-module-overview" />
                         <span>Available Placeholder Tags</span>
                       </div>
                       <ChevronDown className="icon-md text-muted-foreground" />
@@ -479,7 +479,7 @@ ${fieldTags.length > 1 ? `${fieldTags[1].label.replace(/\s+/g, '_')}: {${fieldTa
                 <input ref={fileInputRef} type="file" accept=".docx" onChange={handleFileChange} className="hidden" />
                 {templateFile ? (
                   <div className="flex items-center gap-2 p-2 rounded-md bg-muted border">
-                    <FileText className="icon-md shrink-0" />
+                    <FileText className="icon-md text-module-forms shrink-0" />
                     <span className="text-sm truncate flex-1">{templateFile.name}</span>
                     <Button variant="ghost" size="icon" className="icon-xl" onClick={() => { setTemplateFile(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}>
                       <X className="icon-xs" />
@@ -487,7 +487,7 @@ ${fieldTags.length > 1 ? `${fieldTags[1].label.replace(/\s+/g, '_')}: {${fieldTa
                   </div>
                 ) : (
                   <Button variant="outline" size="sm" className="w-full" onClick={() => fileInputRef.current?.click()}>
-                    <Upload className="icon-md mr-2" />
+                    <Upload className="icon-md mr-2 text-module-forms" />
                     Upload .docx Template
                   </Button>
                 )}
@@ -538,7 +538,7 @@ ${fieldTags.length > 1 ? `${fieldTags[1].label.replace(/\s+/g, '_')}: {${fieldTa
               <div className="space-y-2">
                 {history.map(entry => (
                   <div key={entry.id} className="flex items-center gap-3 p-3 border rounded-lg">
-                    <FileText className="icon-lg shrink-0" />
+                    <FileText className="icon-lg text-module-forms shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{entry.file_name}</p>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -556,10 +556,10 @@ ${fieldTags.length > 1 ? `${fieldTags[1].label.replace(/\s+/g, '_')}: {${fieldTa
                     </div>
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" className="size-8" onClick={() => handleDownloadHistory(entry)}>
-                        <Download className="icon-md" />
+                        <Download className="icon-md text-module-knowledge" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="size-8" onClick={() => handleDeleteHistory(entry)}>
-                        <Trash2 className="icon-md" />
+                      <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => handleDeleteHistory(entry)}>
+                        <Trash2 className="icon-md text-module-compliance" />
                       </Button>
                     </div>
                   </div>

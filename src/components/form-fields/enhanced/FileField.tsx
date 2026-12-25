@@ -174,12 +174,12 @@ export function FileField({ field, value = [], onChange, error, disabled }: File
         
         {uploading ? (
           <>
-            <Loader2 className="h-8 w-8 mx-auto mb-2 animate-spin" />
+            <Loader2 className="h-8 w-8 mx-auto mb-2 text-primary animate-spin" />
             <p className="text-sm text-muted-foreground mb-2">Uploading files...</p>
           </>
         ) : (
           <>
-            <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+            <Upload className="h-8 w-8 mx-auto mb-2 text-module-forms" />
             <p className="text-sm text-muted-foreground mb-2">
               {config.allowDragDrop !== false ? 'Drag files here or' : 'Click to upload files'}
             </p>

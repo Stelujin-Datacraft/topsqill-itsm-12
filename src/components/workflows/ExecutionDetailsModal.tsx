@@ -39,13 +39,13 @@ export function ExecutionDetailsModal({ isOpen, onClose, executionId, executionL
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'completed':
-        return <CheckCircle className="h-4 w-4" />;
+        return <CheckCircle className="h-4 w-4 text-green-500" />;
       case 'failed':
-        return <XCircle className="h-4 w-4" />;
+        return <XCircle className="h-4 w-4 text-red-500" />;
       case 'running':
-        return <Clock className="h-4 w-4" />;
+        return <Clock className="h-4 w-4 text-blue-500" />;
       default:
-        return <AlertCircle className="h-4 w-4" />;
+        return <AlertCircle className="h-4 w-4 text-yellow-500" />;
     }
   };
 
@@ -116,7 +116,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, executionId, executionL
                             setViewType('logs');
                           }}
                         >
-                          <Eye className="h-3 w-3 mr-1" />
+                          <Eye className="h-3 w-3 mr-1 text-module-overview" />
                           Logs
                         </Button>
                         {log.action_type && (

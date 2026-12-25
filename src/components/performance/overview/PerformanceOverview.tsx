@@ -254,7 +254,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
   const visiblePredictions = aiResult?.predictions?.filter((_, i) => !dismissedPredictions.has(i)) ?? [];
 
   if (loading) {
-    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin" /></div>;
+    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin text-primary" /></div>;
   }
 
   return (
@@ -263,7 +263,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
       <Card className="border-primary/20 bg-primary/5">
         <CardContent className="py-4 space-y-4">
           <div className="flex items-center gap-3">
-            <Brain className="icon-xl" />
+            <Brain className="icon-xl text-module-workflows" />
             <div>
               <p className="font-semibold text-foreground">AI Performance Analysis</p>
               <p className="text-sm text-muted-foreground">
@@ -322,7 +322,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
                   </Badge>
                 )}
               </div>
-              <Brain className="size-8" />
+              <Brain className="size-8 text-module-workflows" />
             </div>
           </CardContent>
         </Card>
@@ -356,7 +356,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
                   {health.activeThresholds} active rule{health.activeThresholds !== 1 ? 's' : ''}
                 </p>
               </div>
-              <Settings2 className="size-8 text-muted-foreground" />
+              <Settings2 className="size-8 text-module-overview" />
             </div>
           </CardContent>
         </Card>
@@ -384,7 +384,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
           <Card className="border-primary/30">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Brain className="icon-lg" />
+                <Brain className="icon-lg text-module-workflows" />
                 AI Analysis Results
               </CardTitle>
               <CardDescription>{aiResult.summary}</CardDescription>
@@ -403,7 +403,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <TrendingUp className="icon-md" />
+                  <TrendingUp className="icon-md text-primary" />
                   Predictions ({visiblePredictions.length})
                 </CardTitle>
               </CardHeader>
@@ -421,7 +421,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                         {onNavigateToThresholds && (
                           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleCreateThresholdFromPrediction} title="Create threshold rule">
-                            <Settings2 className="h-3.5 w-3.5" />
+                            <Settings2 className="h-3.5 w-3.5 text-module-overview" />
                           </Button>
                         )}
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDismissPrediction(i)} title="Dismiss prediction">
@@ -439,7 +439,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Lightbulb className="icon-md" />
+                  <Lightbulb className="icon-md text-yellow-500" />
                   Recommendations ({aiResult.recommendations.length})
                 </CardTitle>
               </CardHeader>

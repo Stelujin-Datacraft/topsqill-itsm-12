@@ -39,13 +39,13 @@ export function ProjectRowActions({
     <div className="flex flex-nowrap items-center gap-2">
       {canManageAccess && (
         <ListActionButton compact={compact} title="Copy Project ID" onClick={(event) => onCopyId(event, project.id)}>
-          <Copy className="icon-md" />
+          <Copy className="icon-md text-module-relationship" />
         </ListActionButton>
       )}
       {isAdmin && (
         <>
           <ListActionButton compact={compact} title="Duplicate project" disabled={busy} onClick={(event) => onDuplicate(event, project)}>
-            <Files className="icon-md" />
+            <Files className="icon-md text-module-knowledge" />
           </ListActionButton>
           <ShareLinkButton
             assetType="project"
@@ -56,10 +56,10 @@ export function ProjectRowActions({
             className={compact ? 'h-8 px-2' : undefined}
           />
           <ListActionButton compact={compact} title="Rename Project" onClick={(event) => onRename(event, project)}>
-            <Pencil className="icon-md" />
+            <Pencil className="icon-md text-module-reports" />
           </ListActionButton>
           <ListActionButton compact={compact} title="Manage Solutions" onClick={(event) => onManageSolutions(event, project)}>
-            <Boxes className="icon-md" />
+            <Boxes className="icon-md text-module-forms" />
           </ListActionButton>
           <ListActionButton
             compact={compact}
@@ -67,10 +67,10 @@ export function ProjectRowActions({
             disabled={busy}
             onClick={(event) => onToggleStatus(event, project)}
           >
-            {inactive ? <Play className="icon-md" /> : <Pause className="icon-md" />}
+            {inactive ? <Play className="icon-md text-module-workflows" /> : <Pause className="icon-md text-module-performance" />}
           </ListActionButton>
           <ListActionButton compact={compact} destructive title="Delete Project" onClick={(event) => onDelete(event, project)}>
-            <Trash2 className="icon-md" />
+            <Trash2 className="icon-md text-module-compliance" />
           </ListActionButton>
         </>
       )}

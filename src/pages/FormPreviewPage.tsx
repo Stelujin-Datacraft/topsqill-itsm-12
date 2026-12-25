@@ -20,7 +20,7 @@ const FormPreviewPage = () => {
       <DashboardLayout title="Form Not Found" back={back}>
         <Card>
           <CardContent className="text-center py-12">
-            <AlertCircle className="h-16 w-16 mx-auto mb-4" />
+            <AlertCircle className="h-16 w-16 text-destructive mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-destructive mb-2">Form Not Found</h2>
             <p className="text-muted-foreground mb-6">
               The form you're looking for doesn't exist or has been removed.

@@ -1045,7 +1045,7 @@ const ApiDocs: React.FC = () => {
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="text-sm font-semibold">Request Body</h4>
                   <Button variant="ghost" size="sm" onClick={() => handleCopy(endpoint.requestExample!)}>
-                    <Copy className="icon-md" />
+                    <Copy className="icon-md text-module-relationship" />
                   </Button>
                 </div>
                 <pre className="bg-muted rounded-md p-3 overflow-x-auto text-xs">
@@ -1072,7 +1072,7 @@ const ApiDocs: React.FC = () => {
                           className="absolute top-2 right-2 z-10"
                           onClick={() => handleCopy(endpoint.curlExample!)}
                         >
-                          <Copy className="icon-md" />
+                          <Copy className="icon-md text-module-relationship" />
                         </Button>
                         <pre className="bg-muted rounded-md p-3 overflow-x-auto text-xs">
                           {endpoint.curlExample}
@@ -1089,7 +1089,7 @@ const ApiDocs: React.FC = () => {
                           className="absolute top-2 right-2 z-10"
                           onClick={() => handleCopy(endpoint.jsExample!)}
                         >
-                          <Copy className="icon-md" />
+                          <Copy className="icon-md text-module-relationship" />
                         </Button>
                         <pre className="bg-muted rounded-md p-3 overflow-x-auto text-xs">
                           {endpoint.jsExample}
@@ -1105,7 +1105,7 @@ const ApiDocs: React.FC = () => {
               <div className="flex items-center justify-between mb-2">
                 <h4 className="text-sm font-semibold">Response Example</h4>
                 <Button variant="ghost" size="sm" onClick={() => handleCopy(endpoint.responseExample)}>
-                  <Copy className="icon-md" />
+                  <Copy className="icon-md text-module-relationship" />
                 </Button>
               </div>
               <pre className="bg-muted rounded-md p-3 overflow-x-auto text-xs">
@@ -1159,7 +1159,7 @@ const ApiDocs: React.FC = () => {
                 className="w-full justify-start"
                 onClick={() => setActiveSection('authentication')}
               >
-                <Shield className="icon-md mr-2" />
+                <Shield className="icon-md mr-2 text-module-compliance" />
                 Authentication
               </Button>
               <Button
@@ -1200,7 +1200,7 @@ const ApiDocs: React.FC = () => {
                 className="w-full justify-start"
                 onClick={() => setActiveSection('reports')}
               >
-                <BarChart3 className="icon-md mr-2" />
+                <BarChart3 className="icon-md mr-2 text-module-reports" />
                 Reports
               </Button>
               <Separator className="my-2" />
@@ -1269,7 +1269,7 @@ const ApiDocs: React.FC = () => {
                           {BASE_URL}
                         </code>
                         <Button variant="outline" size="icon" onClick={() => handleCopy(BASE_URL)}>
-                          <Copy className="icon-md" />
+                          <Copy className="icon-md text-module-relationship" />
                         </Button>
                       </div>
                     </div>
@@ -1567,7 +1567,7 @@ console.log(data);`}
             {activeSection === 'reports' && (
               <div className="space-y-4">
                 <h2 className="text-xl font-bold flex items-center gap-2">
-                  <BarChart3 className="icon-lg" />
+                  <BarChart3 className="icon-lg text-module-reports" />
                   Reports Endpoints
                 </h2>
                 {endpoints.reports.map((endpoint, index) => renderEndpoint(endpoint, index))}

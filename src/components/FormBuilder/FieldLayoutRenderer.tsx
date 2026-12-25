@@ -32,7 +32,7 @@ export function FieldLayoutRenderer({
   if (fields.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        <Plus className="h-12 w-12 mx-auto mb-4 opacity-50" />
+        <Plus className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-forms" />
         <p>No fields added yet</p>
         <p className="text-sm">Click field types from the right panel to get started</p>
       </div>

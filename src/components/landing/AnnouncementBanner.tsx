@@ -15,7 +15,7 @@ export default function AnnouncementBanner() {
       <div className="container mx-auto px-4 py-3 flex items-center justify-between relative z-10">
         <div className="flex items-center gap-3">
           <Badge variant="secondary" className="bg-white/20 text-white border-white/30">
-            <Sparkles className="icon-xs mr-1" />
+            <Sparkles className="icon-xs mr-1 text-module-query" />
             BETA
           </Badge>
           <span className="text-sm md:text-base font-medium">

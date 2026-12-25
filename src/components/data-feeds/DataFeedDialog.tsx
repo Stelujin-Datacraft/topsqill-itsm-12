@@ -1103,7 +1103,7 @@ export function DataFeedDialog({
 
                 {formData.schedule && (
                   <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
-                    <RefreshCw className="h-4 w-4 text-muted-foreground" />
+                    <RefreshCw className="h-4 w-4 text-module-feeds" />
                     <span className="text-sm font-medium">{parseCronToReadable(formData.schedule)}</span>
                   </div>
                 )}
@@ -1247,7 +1247,7 @@ export function DataFeedDialog({
                     <Label>Source Record Filters</Label>
                   </div>
                   <Button type="button" variant="outline" size="sm" onClick={addSourceFilter}>
-                    <Plus className="h-4 w-4 mr-1" />
+                    <Plus className="h-4 w-4 mr-1 text-module-forms" />
                     Add Filter
                   </Button>
                 </div>
@@ -1330,7 +1330,7 @@ export function DataFeedDialog({
                       size="icon"
                       onClick={() => removeSourceFilter(index)}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4 text-module-compliance" />
                     </Button>
                   </div>
                 );
@@ -1601,7 +1601,7 @@ export function DataFeedDialog({
                           <div className="flex items-center justify-between">
                             <Label className="text-sm">Field Match Rules</Label>
                             <Button type="button" variant="outline" size="sm" onClick={addCrossRefMatchRule}>
-                              <Plus className="h-4 w-4 mr-1" />
+                              <Plus className="h-4 w-4 mr-1 text-module-forms" />
                               Add Rule
                             </Button>
                           </div>
@@ -1684,7 +1684,7 @@ export function DataFeedDialog({
                                   size="icon"
                                   onClick={() => removeCrossRefMatchRule(index)}
                                 >
-                                  <Trash2 className="h-4 w-4" />
+                                  <Trash2 className="h-4 w-4 text-module-compliance" />
                                 </Button>
                               </div>
                             </div>
@@ -1753,7 +1753,7 @@ export function DataFeedDialog({
                       </div>
                     </div>
                     <Button type="button" variant="outline" size="sm" onClick={addMatchingRule}>
-                      <Plus className="h-4 w-4 mr-1" />
+                      <Plus className="h-4 w-4 mr-1 text-module-forms" />
                       Add Rule
                     </Button>
                   </div>
@@ -1790,7 +1790,7 @@ export function DataFeedDialog({
                         </Select>
 
                         <div className="flex items-center justify-center w-8">
-                          <ArrowRight className="h-4 w-4" />
+                          <ArrowRight className="h-4 w-4 text-module-workflows" />
                         </div>
 
                         <Select
@@ -1816,7 +1816,7 @@ export function DataFeedDialog({
                           onClick={() => removeMatchingRule(index)}
                           className="h-8 w-8"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
                     </div>
@@ -1876,7 +1876,7 @@ export function DataFeedDialog({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <ArrowRight className="h-5 w-5" />
+                      <ArrowRight className="h-5 w-5 text-module-workflows" />
                       <div>
                         <Label className="text-base font-medium">Direct Field Mappings</Label>
                         <p className="text-sm text-muted-foreground">
@@ -1909,7 +1909,7 @@ export function DataFeedDialog({
                         />
                       )}
                       <Button type="button" variant="outline" size="sm" onClick={() => addFieldMapping('direct')}>
-                        <Plus className="h-4 w-4 mr-1" />
+                        <Plus className="h-4 w-4 mr-1 text-module-forms" />
                         Add Mapping
                       </Button>
                     </div>
@@ -1941,7 +1941,7 @@ export function DataFeedDialog({
                           onClick={() => removeFieldMapping(index)}
                           className="text-destructive hover:text-destructive"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
 
@@ -2031,7 +2031,7 @@ export function DataFeedDialog({
               
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
-                  <GitBranch className="h-5 w-5" />
+                  <GitBranch className="h-5 w-5 text-module-workflows" />
                   <div>
                     <Label className="text-base font-medium">Nested Cross-Reference Mappings</Label>
                     <p className="text-sm text-muted-foreground">

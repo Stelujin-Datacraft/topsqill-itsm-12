@@ -228,7 +228,7 @@ export function LdapGroupMappings({ configurations, selectedConfigId, onConfigCh
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5" />
+              <Users className="h-5 w-5 text-module-access" />
               Group Mappings
             </CardTitle>
             <CardDescription>
@@ -264,7 +264,7 @@ export function LdapGroupMappings({ configurations, selectedConfigId, onConfigCh
       <CardContent>
         {filteredMappings.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
-            <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <Users className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-access" />
             <p>No group mappings configured</p>
             <p className="text-sm">Map LDAP groups to automatically assign roles when users sync</p>
           </div>
@@ -294,7 +294,7 @@ export function LdapGroupMappings({ configurations, selectedConfigId, onConfigCh
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {mapping.mapped_role && (
                     <Badge variant="outline" className="capitalize">
-                      <Shield className="h-3 w-3 mr-1" />
+                      <Shield className="h-3 w-3 mr-1 text-module-compliance" />
                       {mapping.mapped_role}
                     </Badge>
                   )}
@@ -305,7 +305,7 @@ export function LdapGroupMappings({ configurations, selectedConfigId, onConfigCh
                   )}
                   {mapping.mapped_group_id && (
                     <Badge variant="outline">
-                      <Users className="h-3 w-3 mr-1" />
+                      <Users className="h-3 w-3 mr-1 text-module-access" />
                       Group
                     </Badge>
                   )}
@@ -320,7 +320,7 @@ export function LdapGroupMappings({ configurations, selectedConfigId, onConfigCh
                     size="icon"
                     onClick={() => openEditDialog(mapping)}
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="h-4 w-4 text-module-reports" />
                   </Button>
                   <Button 
                     variant="ghost" 
@@ -328,7 +328,7 @@ export function LdapGroupMappings({ configurations, selectedConfigId, onConfigCh
                     className=""
                     onClick={() => setDeleteConfirmId(mapping.id)}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 text-module-compliance" />
                   </Button>
                 </div>
               </div>

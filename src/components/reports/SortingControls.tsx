@@ -62,7 +62,7 @@ export function SortingControls({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "h-7 px-2" : undefined}>
-              {compact ? <ArrowUpDown className="h-3.5 w-3.5 mr-1" /> : <Plus className="icon-xs mr-1" />}
+              {compact ? <ArrowUpDown className="h-3.5 w-3.5 mr-1 text-module-workflows" /> : <Plus className="icon-xs mr-1 text-module-forms" />}
               {compact ? (sortConfigs.length ? `Sort (${sortConfigs.length})` : 'Sort') : 'Add Sort'}
             </Button>
           </DropdownMenuTrigger>

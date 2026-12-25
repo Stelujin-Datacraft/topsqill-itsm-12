@@ -513,8 +513,8 @@ export default function AIStudio() {
                       {message.action && (
                         <div className="inline-flex items-center gap-2 rounded-full border border-border/70 px-2.5 py-1 text-xs text-muted-foreground">
                           {message.action.status === 'executing' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                          {message.action.status === 'success' && <CheckCircle2 className="h-3.5 w-3.5" />}
-                          {message.action.status === 'error' && <AlertTriangle className="h-3.5 w-3.5" />}
+                          {message.action.status === 'success' && <CheckCircle2 className="h-3.5 w-3.5 text-primary" />}
+                          {message.action.status === 'error' && <AlertTriangle className="h-3.5 w-3.5 text-destructive" />}
                           <span className="font-medium capitalize">{message.action.type.replace(/_/g, ' ')}</span>
                         </div>
                       )}
@@ -542,7 +542,7 @@ export default function AIStudio() {
                             className="gap-1.5"
                             onClick={() => openPreview(created.formId)}
                           >
-                            <Eye className="h-3.5 w-3.5" />
+                            <Eye className="h-3.5 w-3.5 text-module-overview" />
                             Preview form
                           </Button>
                         );
@@ -604,7 +604,7 @@ export default function AIStudio() {
                 else openPreview(previewFormId);
               }}
             >
-              {previewOpen ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              {previewOpen ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-module-overview" />}
               {previewOpen ? 'Hide preview' : 'Preview'}
             </Button>
           )}

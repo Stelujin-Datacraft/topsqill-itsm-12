@@ -269,7 +269,7 @@ export function CrossReferenceDataSection({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary shrink-0">
-              <Link2 className="icon-lg" />
+              <Link2 className="icon-lg text-module-relationship" />
             </div>
             <div>
               <CardTitle className="text-base flex items-center gap-2">
@@ -343,7 +343,7 @@ export function CrossReferenceDataSection({
                   return (
                     <SelectItem key={field.id} value={field.id}>
                       <div className="flex items-center gap-2">
-                        <Link2 className={`h-3 w-3 ${hasTargetForm ? '' :'text-muted-foreground'}`} />
+                        <Link2 className={`h-3 w-3 ${hasTargetForm ? '' :'text-muted-foreground'} text-module-relationship`}/>
                         <span>{field.label}</span>
                         {!hasTargetForm && (
                           <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">Not linked</Badge>
@@ -358,7 +358,7 @@ export function CrossReferenceDataSection({
             {/* Warning if not configured */}
             {crossRefConfig.crossRefFieldId && !crossRefConfig.targetFormId && !targetFormIdFromField && (
               <Alert className="bg-amber-50/50 dark:bg-amber-950/20 border-amber-200/50">
-                <Info className="icon-md" />
+                <Info className="icon-md text-amber-600" />
                 <AlertDescription className="text-xs">
                   This field doesn't have a linked form configured. Set up the link in Form Builder first.
                 </AlertDescription>
@@ -393,7 +393,7 @@ export function CrossReferenceDataSection({
                         are linked to each <span className="font-medium text-info dark:text-blue-400">{currentFormName}</span> record.
                       </p>
                       <div className="flex items-center gap-2 text-xs bg-muted/50 p-2 rounded">
-                        <BarChart3 className="icon-xs text-muted-foreground" />
+                        <BarChart3 className="icon-xs text-module-reports" />
                         <span className="text-muted-foreground">Example:</span>
                         <span>"Customer A has 5 orders, Customer B has 3 orders"</span>
                       </div>
@@ -417,7 +417,7 @@ export function CrossReferenceDataSection({
                         for each <span className="font-medium text-info dark:text-blue-400">{currentFormName}</span> record.
                       </p>
                       <div className="flex items-center gap-2 text-xs bg-muted/50 p-2 rounded">
-                        <BarChart3 className="icon-xs text-muted-foreground" />
+                        <BarChart3 className="icon-xs text-module-reports" />
                         <span className="text-muted-foreground">Example:</span>
                         <span>"Customer A total: $1,500, Customer B total: $800"</span>
                       </div>
@@ -441,7 +441,7 @@ export function CrossReferenceDataSection({
                         for each <span className="font-medium text-info dark:text-blue-400">{currentFormName}</span> record.
                       </p>
                       <div className="flex items-center gap-2 text-xs bg-muted/50 p-2 rounded">
-                        <BarChart3 className="icon-xs text-muted-foreground" />
+                        <BarChart3 className="icon-xs text-module-reports" />
                         <span className="text-muted-foreground">Example:</span>
                         <span>"Customer A: Revenue $1500 vs Cost $800"</span>
                       </div>
@@ -905,7 +905,7 @@ export function CrossReferenceDataSection({
           {isStep1Complete && isStep3Complete && (
             <div className="p-4 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-950/30 dark:to-blue-950/30 rounded-lg border border-green-200/50 dark:border-green-800/50">
               <div className="flex items-center gap-2 mb-3">
-                <CheckCircle2 className="icon-lg" />
+                <CheckCircle2 className="icon-lg text-green-600" />
                 <span className="font-medium text-sm">Your Chart Configuration</span>
               </div>
               

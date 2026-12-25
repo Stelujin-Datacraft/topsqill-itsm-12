@@ -605,7 +605,7 @@ export function ReportEditor({
 
           {/* AI Report Builder Button */}
           <Button variant="outline" size="sm" onClick={() => setIsAIBuilderOpen(true)} className="gap-2">
-            <Sparkles className="icon-md" />
+            <Sparkles className="icon-md text-module-query" />
             <span className="hidden sm:inline">AI Builder</span>
           </Button>
           
@@ -613,41 +613,41 @@ export function ReportEditor({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
-                <Plus className="icon-md mr-2" />
+                <Plus className="icon-md mr-2 text-module-forms" />
                 Add Component
                 <ChevronDown className="icon-xs ml-1" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem onClick={() => handleAddComponent('chart')}>
-                <BarChart3 className="icon-md mr-2" />
+                <BarChart3 className="icon-md mr-2 text-module-reports" />
                 Chart
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleAddComponent('query-chart')}>
-                <Database className="icon-md mr-2" />
+                <Database className="icon-md mr-2 text-module-query" />
                 Query Chart
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => handleAddComponent('table')}>
-                <TableIcon className="icon-md mr-2" />
+                <TableIcon className="icon-md mr-2 text-module-forms" />
                 Table
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleAddComponent('form-submissions')}>
-                <FileText className="icon-md mr-2" />
+                <FileText className="icon-md mr-2 text-module-forms " />
                 Form Submissions
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => handleAddComponent('metric-card')}>
-                <Hash className="icon-md mr-2" />
+                <Hash className="icon-md mr-2 text-module-forms" />
                 Metric Card
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleAddComponent('text')}>
-                <Type className="icon-md mr-2" />
+                <Type className="icon-md mr-2 text-module-forms" />
                 Text Block
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setIsMediaDialogOpen(true)}>
-                <Image className="icon-md mr-2" />
+                <Image className="icon-md mr-2 text-module-forms" />
                 Media
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -810,7 +810,7 @@ export function ReportEditor({
                   {displayName}
                 </button>
               )}
-              <Plus className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+              <Plus className="h-12 w-12 mx-auto mb-4 text-module-forms" />
               <p className="text-lg font-medium mb-2">Start building your report</p>
               <p className="text-muted-foreground mb-4">Add charts, tables, metrics, text, or media components</p>
               <div className="flex gap-2 justify-center">

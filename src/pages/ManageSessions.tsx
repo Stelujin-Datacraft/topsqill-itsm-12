@@ -299,7 +299,7 @@ const ManageSessions: React.FC = () => {
     <div className="flex items-center gap-2">
       <BackToMembersButton />
       <Button variant="outline" onClick={fetchSessions} disabled={loading}>
-        <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+        <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
         Refresh
       </Button>
     </div>
@@ -424,7 +424,7 @@ const ManageSessions: React.FC = () => {
           <CardContent>
             {loading ? (
               <div className="flex justify-center py-8">
-                <RefreshCw className="size-8 animate-spin text-muted-foreground" />
+                <RefreshCw className="size-8 animate-spin text-module-feeds" />
               </div>
             ) : filteredSessions.length === 0 ? (
               <div className="text-center py-12">
@@ -568,7 +568,7 @@ const ManageSessions: React.FC = () => {
                             >
                               {terminatingId === sess.id ? (
                                 <>
-                                  <RefreshCw className="icon-md mr-1 animate-spin" />
+                                  <RefreshCw className="icon-md mr-1 animate-spin text-module-feeds" />
                                   ...
                                 </>
                               ) : (

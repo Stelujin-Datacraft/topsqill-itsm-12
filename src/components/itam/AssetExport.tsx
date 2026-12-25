@@ -123,7 +123,7 @@ export function AssetExport() {
       {/* Export Controls */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2"><Download className="icon-lg" />Export Asset Report</CardTitle>
+          <CardTitle className="text-lg flex items-center gap-2"><Download className="icon-lg text-module-knowledge" />Export Asset Report</CardTitle>
           <CardDescription>Select columns, apply filters, and export your asset inventory as CSV or PDF.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">

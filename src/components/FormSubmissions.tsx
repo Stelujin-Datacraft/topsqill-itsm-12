@@ -386,7 +386,7 @@ export function FormSubmissions({
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
                               <Button size="sm" variant="ghost" title="Delete submission" disabled={deletingId === submission.id}>
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-4 w-4 text-module-compliance" />
                               </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>

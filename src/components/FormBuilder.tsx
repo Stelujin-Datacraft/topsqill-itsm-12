@@ -438,11 +438,11 @@ function FormBuilderContent({
             <div className="bg-white border-b border-gray-200 px-4 flex items-center justify-between gap-2">
               <TabsList className="grid grid-cols-6 max-w-3xl">
                 <TabsTrigger value="details" className="flex items-center gap-2">
-                  <Settings className="h-4 w-4" />
+                  <Settings className="h-4 w-4 text-module-overview" />
                   Details
                 </TabsTrigger>
                 <TabsTrigger value="builder" className="flex items-center gap-2">
-                  <Settings className="h-4 w-4" />
+                  <Settings className="h-4 w-4 text-module-overview" />
                   Builder
                 </TabsTrigger>
                 <TabsTrigger value="rules" className="flex items-center gap-2">
@@ -451,7 +451,7 @@ function FormBuilderContent({
                 </TabsTrigger>
                 <TabsTrigger value="preview">Preview</TabsTrigger>
                 <TabsTrigger value="access" className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />
+                  <Users className="h-4 w-4 text-module-access" />
                   Access
                 </TabsTrigger>
                 <TabsTrigger value="record-menu" className="flex items-center gap-2">
@@ -613,7 +613,7 @@ function FormBuilderContent({
                     <Card className="bg-card shadow-sm">
                       <CardHeader>
                         <CardTitle className="flex items-center gap-2">
-                          <Settings className="h-5 w-5" />
+                          <Settings className="h-5 w-5 text-module-overview" />
                           Field Rules
                         </CardTitle>
                       </CardHeader>

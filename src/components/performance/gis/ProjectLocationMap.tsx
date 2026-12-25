@@ -235,7 +235,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
     : [20, 0];
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-32"><Loader2 className="icon-xl animate-spin" /></div>;
+    return <div className="flex items-center justify-center h-32"><Loader2 className="icon-xl animate-spin text-primary" /></div>;
   }
 
   const tile = TILE_LAYERS[tileLayer];
@@ -245,7 +245,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-            <MapPin className="icon-lg" />
+            <MapPin className="icon-lg text-module-itam" />
             GIS & Engineering Intelligence
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -257,7 +257,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
-                  <Edit2 className="h-3.5 w-3.5" />
+                  <Edit2 className="h-3.5 w-3.5 text-module-reports" />
                   {currentPerfProject?.latitude ? 'Edit Location' : 'Set Location'}
                 </Button>
               </DialogTrigger>
@@ -294,7 +294,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
       <Tabs value={gisTab} onValueChange={setGisTab}>
         <TabsList className="bg-muted/50">
           <TabsTrigger value="map" className="gap-1.5 text-xs"><Globe2 className="h-3.5 w-3.5" />Map View</TabsTrigger>
-          <TabsTrigger value="analytics" className="gap-1.5 text-xs"><BarChart3 className="h-3.5 w-3.5" />Spatial Analytics</TabsTrigger>
+          <TabsTrigger value="analytics" className="gap-1.5 text-xs"><BarChart3 className="h-3.5 w-3.5 text-module-reports" />Spatial Analytics</TabsTrigger>
         </TabsList>
 
         <TabsContent value="map" className="space-y-3 mt-3">
@@ -428,7 +428,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Ruler className="icon-md" />
+                  <Ruler className="icon-md text-primary" />
                   Spatial Summary
                 </CardTitle>
                 <CardDescription className="text-xs">Distance and distribution analysis</CardDescription>
@@ -463,7 +463,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <AlertTriangle className="icon-md" />
+                  <AlertTriangle className="icon-md text-module-compliance" />
                   Geospatial Risk
                 </CardTitle>
                 <CardDescription className="text-xs">Spatial risk cluster detection</CardDescription>

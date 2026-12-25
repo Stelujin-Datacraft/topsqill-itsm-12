@@ -127,7 +127,7 @@ export const ConditionNode = React.memo(function ConditionNode({ data }: Conditi
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center space-x-2">
           {isWaiting ? (
-            <Clock className="h-4 w-4 animate-spin" style={{ animationDuration: '3s' }} />
+            <Clock className="h-4 w-4 text-orange-600 animate-spin" style={{ animationDuration: '3s' }} />
           ) : (
             <GitBranch className={`h-4 w-4 ${getIconColor()}`} />
           )}
@@ -140,7 +140,7 @@ export const ConditionNode = React.memo(function ConditionNode({ data }: Conditi
             Waiting
           </span>
         ) : (
-          <Settings className={`h-3 w-3 ${isConfigured() ? '' :'text-gray-400'}`} />
+          <Settings className={`h-3 w-3 ${isConfigured() ? '' :'text-gray-400'} text-module-overview`}/>
         )}
       </div>
       

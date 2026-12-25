@@ -336,7 +336,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
   if (loading || dsLoading) {
     return (
       <div className="flex items-center justify-center min-h-[300px]">
-        <Loader2 className="size-8 animate-spin" />
+        <Loader2 className="size-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -345,7 +345,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
     return (
       <Card className="border-dashed">
         <CardContent className="p-8 text-center space-y-3">
-          <Database className="h-10 w-10 mx-auto text-muted-foreground" />
+          <Database className="h-10 w-10 mx-auto text-module-query" />
           <div>
             <p className="font-medium text-foreground">No Data Source Configured</p>
             <p className="text-sm text-muted-foreground mt-1">
@@ -381,7 +381,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <BarChart3 className="icon-lg" />
+                <BarChart3 className="icon-lg text-module-reports" />
               </div>
               <div>
                 <CardTitle className="text-lg">KPI Dashboard</CardTitle>
@@ -506,7 +506,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
                   </Badge>
                 </div>
                 <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <ShieldAlert className="icon-xl" />
+                  <ShieldAlert className="icon-xl text-primary" />
                 </div>
               </div>
               <p className="text-[9px] text-muted-foreground mt-2">Based on CPI, SPI, delays & budget</p>
@@ -538,7 +538,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
                   <p className="text-[10px] text-muted-foreground mt-1">{health.activeThresholds} active rule{health.activeThresholds !== 1 ? 's' : ''}</p>
                 </div>
                 <div className="h-12 w-12 rounded-xl bg-muted flex items-center justify-center">
-                  <Settings2 className="icon-xl text-muted-foreground" />
+                  <Settings2 className="icon-xl text-module-overview" />
                 </div>
               </div>
               <p className="text-[9px] text-muted-foreground/50 mt-1">Click to manage thresholds</p>
@@ -566,7 +566,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
       {requiresSpecificProject && !hasSpecificProject && (
         <Card className="border-dashed">
           <CardContent className="p-8 text-center space-y-3">
-            <Database className="h-10 w-10 mx-auto text-muted-foreground" />
+            <Database className="h-10 w-10 mx-auto text-module-query" />
             <div>
               <p className="font-medium text-foreground">Select a Project for Drill-Down</p>
               <p className="text-sm text-muted-foreground mt-1">
@@ -605,7 +605,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2 text-base">
                   <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <Brain className="icon-md" />
+                    <Brain className="icon-md text-module-workflows" />
                   </div>
                   AI Analysis Summary
                 </CardTitle>
@@ -624,7 +624,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <TrendingUp className="icon-md" />
+                  <TrendingUp className="icon-md text-primary" />
                   Predictions
                   <Badge variant="secondary" className="text-[10px] ml-1">{visiblePredictions.length}</Badge>
                 </CardTitle>
@@ -649,7 +649,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                         {onNavigateToThresholds && (
                           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onNavigateToThresholds} title="Create threshold">
-                            <Settings2 className="h-3.5 w-3.5" />
+                            <Settings2 className="h-3.5 w-3.5 text-module-overview" />
                           </Button>
                         )}
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDismissPrediction(i)} title="Dismiss">
@@ -667,7 +667,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Lightbulb className="icon-md" />
+                  <Lightbulb className="icon-md text-primary" />
                   Recommendations
                   <Badge variant="secondary" className="text-[10px] ml-1">{aiResult.recommendations.length}</Badge>
                 </CardTitle>

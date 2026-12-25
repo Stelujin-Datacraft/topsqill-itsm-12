@@ -119,7 +119,7 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
           {templates.length === 0 ? (
             <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-12">
-                <Shield className="h-12 w-12 text-muted-foreground/50 mb-4" />
+                <Shield className="h-12 w-12 mb-4 text-module-compliance" />
                 <p className="text-muted-foreground text-center">
                   No security templates yet.<br />
                   Create one to get started.
@@ -147,10 +147,10 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
                       </div>
                       <div className="flex items-center gap-1">
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(template)}>
-                          <Edit2 className="h-4 w-4" />
+                          <Edit2 className="h-4 w-4 text-module-reports" />
                         </Button>
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDelete(template)}>
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
                     </div>
@@ -211,7 +211,7 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Shield className="h-5 w-5" />
+                  <Shield className="h-5 w-5 text-module-compliance" />
                 </div>
                 <div>
                 <CardTitle className="text-xl">Security Templates</CardTitle>
@@ -237,7 +237,7 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Shield className="h-5 w-5" />
+                  <Shield className="h-5 w-5 text-module-compliance" />
                 </div>
                 <div>
                   <DialogTitle className="text-xl">Security Templates</DialogTitle>

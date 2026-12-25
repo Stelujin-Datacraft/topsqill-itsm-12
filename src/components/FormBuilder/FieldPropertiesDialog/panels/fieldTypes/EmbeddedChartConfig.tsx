@@ -62,7 +62,7 @@ export function EmbeddedChartConfigPanel({
     <Card className="border-2 border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/20">
       <CardHeader>
         <CardTitle className="text-base flex items-center gap-2">
-          <BarChart3 className="h-5 w-5" />
+          <BarChart3 className="h-5 w-5 text-module-reports" />
           Embedded Chart (View Selected Records)
         </CardTitle>
       </CardHeader>
@@ -127,7 +127,7 @@ export function EmbeddedChartConfigPanel({
                   <RadioGroupItem value="count" id="mode-count" />
                   <Label htmlFor="mode-count" className="flex-1 cursor-pointer">
                     <div className="flex items-center gap-2">
-                      <BarChart3 className="h-4 w-4" />
+                      <BarChart3 className="h-4 w-4 text-module-reports" />
                       <span className="font-medium">Count Records</span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
@@ -140,7 +140,7 @@ export function EmbeddedChartConfigPanel({
                   <RadioGroupItem value="calculate" id="mode-calculate" />
                   <Label htmlFor="mode-calculate" className="flex-1 cursor-pointer">
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4" />
+                      <TrendingUp className="h-4 w-4 text-green-500" />
                       <span className="font-medium">Calculate Values</span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
@@ -153,7 +153,7 @@ export function EmbeddedChartConfigPanel({
                   <RadioGroupItem value="compare" id="mode-compare" />
                   <Label htmlFor="mode-compare" className="flex-1 cursor-pointer">
                     <div className="flex items-center gap-2">
-                      <GitCompare className="h-4 w-4" />
+                      <GitCompare className="h-4 w-4 text-purple-500" />
                       <span className="font-medium">Compare Two Fields</span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">

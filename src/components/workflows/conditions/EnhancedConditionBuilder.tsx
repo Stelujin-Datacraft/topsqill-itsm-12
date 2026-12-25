@@ -297,7 +297,7 @@ export function EnhancedConditionBuilder({ value, onChange, triggerFormId, trigg
       <div className="flex items-center justify-between p-2 bg-muted/30 rounded-md border border-border/50">
         <div className="flex items-center gap-2">
           {useManualExpression ? (
-            <Code className="h-4 w-4" />
+            <Code className="h-4 w-4 text-module-api" />
           ) : (
             <ListTree className="h-4 w-4 text-muted-foreground" />
           )}
@@ -369,7 +369,7 @@ export function EnhancedConditionBuilder({ value, onChange, triggerFormId, trigg
         onClick={handleAddCondition}
         className="w-full border-dashed h-8 text-xs"
       >
-        <Plus className="h-3 w-3 mr-1" />
+        <Plus className="h-3 w-3 mr-1 text-module-forms" />
         Add Condition
       </Button>
     </div>
@@ -426,7 +426,7 @@ function SingleConditionBuilder({ condition, forms, index, canRemove, triggerFor
             </Badge>
             {/* Form Level hidden - Field Level is the only option */}
             <div className="flex items-center gap-1 px-2 py-1 bg-muted rounded text-xs">
-              <Database className="h-3 w-3" />
+              <Database className="h-3 w-3 text-module-query" />
               Field-Level
             </div>
           </div>
@@ -438,7 +438,7 @@ function SingleConditionBuilder({ condition, forms, index, canRemove, triggerFor
               onClick={onRemove}
               className="h-6 w-6 p-0"
             >
-              <Trash2 className="h-3 w-3" />
+              <Trash2 className="h-3 w-3 text-module-compliance" />
             </Button>
           )}
         </div>
@@ -612,7 +612,7 @@ const FormLevelConditionBuilder = React.memo(({ condition, forms, onChange }: Fo
 
       {selectedForm && value && (
         <div className="text-xs bg-muted/50 p-2 rounded flex items-center gap-1">
-          <CheckCircle className="h-3 w-3" />
+          <CheckCircle className="h-3 w-3 text-green-600" />
           <span>
             <strong>{forms.find(f => f.id === selectedForm)?.name || 'Form'}</strong>
             {' '}{operator === '==' ? 'is' : operator === '!=' ? 'is not' : operator}{' '}
@@ -1723,7 +1723,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
         {triggerFormId && !overrideForm ? (
           <div className="h-8 px-2 flex items-center justify-between rounded border border-dashed border-primary/30 bg-primary/5 text-xs">
             <div className="flex items-center gap-1 truncate">
-              <Database className="h-3 w-3 shrink-0" />
+              <Database className="h-3 w-3 text-module-query shrink-0" />
               <span className="font-medium truncate">
                 {triggerFormName || forms.find(f => f.id === triggerFormId)?.name || 'Trigger form'}
               </span>
@@ -1807,7 +1807,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
 
       {selectedForm && selectedField && (
         <div className="text-xs bg-muted/50 p-2 rounded flex items-center gap-1">
-          <CheckCircle className="h-3 w-3" />
+          <CheckCircle className="h-3 w-3 text-green-600" />
           <span>
             <strong>{selectedFieldData?.label || 'Field'}</strong>
             {' '}{availableOperators.find(op => op.value === operator)?.label || operator}{' '}

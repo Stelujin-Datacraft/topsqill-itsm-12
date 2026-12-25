@@ -158,7 +158,7 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
     return (
       <Card className="w-full">
         <CardContent className="p-8 text-center">
-          <Database className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+          <Database className="h-12 w-12 text-gray-400 mx-auto mb-4 text-module-query" />
           <p className="text-gray-500">No target form configured</p>
         </CardContent>
       </Card>
@@ -171,9 +171,9 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') ? (
-              <LinkIcon className="h-5 w-5" />
+              <LinkIcon className="h-5 w-5 text-blue-500" />
             ) : (
-              <Database className="h-5 w-5" />
+              <Database className="h-5 w-5 text-module-query" />
             )}
             <CardTitle className="text-lg">
               {config.targetFormName}
@@ -193,7 +193,7 @@ export function FormDataTable({ config, fieldType, currentFormId, targetFormFiel
               disabled={loading}
               className="h-8 w-8 p-0"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
             </Button>
           </div>
         </div>

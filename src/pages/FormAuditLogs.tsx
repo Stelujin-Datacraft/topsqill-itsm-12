@@ -181,17 +181,17 @@ const FormAuditLogs: React.FC = () => {
   }, [user, page, eventFilter, formFilter, searchTerm]);
 
   const getEventIcon = (eventType: string) => {
-    if (eventType.includes('created') || eventType.includes('added')) return <Plus className="icon-md" />;
-    if (eventType.includes('updated') || eventType.includes('changed')) return <Edit className="icon-md" />;
-    if (eventType.includes('deleted')) return <Trash2 className="icon-md" />;
-    if (eventType.includes('duplicated')) return <Copy className="icon-md" />;
+    if (eventType.includes('created') || eventType.includes('added')) return <Plus className="icon-md text-module-forms" />;
+    if (eventType.includes('updated') || eventType.includes('changed')) return <Edit className="icon-md text-module-reports" />;
+    if (eventType.includes('deleted')) return <Trash2 className="icon-md text-module-compliance" />;
+    if (eventType.includes('duplicated')) return <Copy className="icon-md text-module-relationship" />;
     if (eventType.includes('published')) return <Globe className="icon-md" />;
     if (eventType.includes('archived')) return <Archive className="icon-md" />;
-    if (eventType.includes('settings')) return <Settings className="icon-md" />;
-    if (eventType.includes('permission') || eventType.includes('access')) return <Users className="icon-md" />;
+    if (eventType.includes('settings')) return <Settings className="icon-md text-module-overview" />;
+    if (eventType.includes('permission') || eventType.includes('access')) return <Users className="icon-md text-module-access" />;
     if (eventType.includes('reorder')) return <ArrowUpDown className="icon-md" />;
     if (eventType.includes('workflow_linked')) return <Link className="icon-md" />;
-    if (eventType.includes('exported')) return <Download className="icon-md" />;
+    if (eventType.includes('exported')) return <Download className="icon-md text-module-knowledge" />;
     return <FileText className="icon-md" />;
   };
 
@@ -298,7 +298,7 @@ const FormAuditLogs: React.FC = () => {
       )}
       <ExportDropdown data={exportData} disabled={logs.length === 0} />
       <Button variant="outline" onClick={fetchLogs} disabled={loading}>
-        <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+        <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
         Refresh
       </Button>
     </div>
@@ -363,7 +363,7 @@ const FormAuditLogs: React.FC = () => {
           <CardContent>
             {loading ? (
               <div className="flex justify-center py-8">
-                <RefreshCw className="size-8 animate-spin text-muted-foreground" />
+                <RefreshCw className="size-8 animate-spin text-module-feeds" />
               </div>
             ) : logs.length === 0 ? (
               <div className="text-center py-12">

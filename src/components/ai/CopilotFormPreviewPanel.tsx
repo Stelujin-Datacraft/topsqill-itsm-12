@@ -40,7 +40,7 @@ export function CopilotFormPreviewPanel({
     <div className="flex h-full min-h-0 flex-col bg-muted/20">
       <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <Eye className="h-4 w-4 shrink-0" />
+          <Eye className="h-4 w-4 shrink-0 text-module-overview" />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">
               {form?.name || 'Form preview'}
@@ -82,11 +82,11 @@ export function CopilotFormPreviewPanel({
           )}
           {onRefresh && (
             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onRefresh} title="Refresh preview">
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RefreshCw className="h-3.5 w-3.5 text-module-feeds" />
             </Button>
           )}
           <Button variant="outline" size="sm" className="hidden h-8 gap-1.5 sm:inline-flex" onClick={onViewForms}>
-            <ExternalLink className="h-3.5 w-3.5" />
+            <ExternalLink className="h-3.5 w-3.5 text-module-relationship" />
             Forms
           </Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose} title="Close preview">

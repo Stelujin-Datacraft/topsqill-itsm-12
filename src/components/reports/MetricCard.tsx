@@ -238,11 +238,11 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
   const getIcon = () => {
     switch (config.aggregation) {
       case 'count':
-        return <Users className="icon-md" />;
+        return <Users className="icon-md text-module-access" />;
       case 'sum':
         return <DollarSign className="icon-md" />;
       case 'avg':
-        return <BarChart3 className="icon-md" />;
+        return <BarChart3 className="icon-md text-module-reports" />;
       case 'min':
         return <TrendingDown className="icon-md" />;
       case 'max':
@@ -367,7 +367,7 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
           className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10"
           onClick={onEdit}
         >
-          <Edit className="icon-md" />
+          <Edit className="icon-md text-module-reports" />
         </Button>
       )}
       <CardHeader>

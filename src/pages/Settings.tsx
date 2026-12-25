@@ -90,7 +90,7 @@ const Settings = () => {
             Organization
           </TabsTrigger>
           <TabsTrigger value="security" className="flex items-center gap-2">
-            <Shield className="icon-md" />
+            <Shield className="icon-md text-module-compliance" />
             Security
           </TabsTrigger>
           <TabsTrigger value="notifications" className="flex items-center gap-2">

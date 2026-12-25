@@ -432,12 +432,12 @@ export default function FormSubmissionsTable() {
               onClick={handleSaveReports}
               disabled={!recordMenuReportsDirty || savingReports}
             >
-              <Save className="icon-md mr-1" />
+              <Save className="icon-md mr-1 text-module-workflows" />
               {savingReports ? 'Saving…' : 'Save'}
             </Button>
           )}
           <Button variant="outline" size="sm" onClick={() => setShowSaveDialog(true)}>
-            <Save className="icon-md mr-1" />
+            <Save className="icon-md mr-1 text-module-workflows" />
             Save to Record Menu
           </Button>
         </>

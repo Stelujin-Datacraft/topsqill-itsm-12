@@ -108,7 +108,7 @@ export function DashboardsList({
         <CardHeader className="space-y-3">
           <div className="min-w-0 space-y-1">
             <div className="flex items-start gap-2">
-              <LayoutDashboard className="mt-1 h-4 w-4 shrink-0" />
+              <LayoutDashboard className="mt-1 h-4 w-4 shrink-0 text-module-reports" />
               <CardTitle className="min-w-0 text-lg leading-snug">
                 <OpenLink to={`/dashboard-view/${dashboard.id}`} className="break-words">{dashboard.name}</OpenLink>
               </CardTitle>
@@ -123,7 +123,7 @@ export function DashboardsList({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleSetDefault(dashboard)} disabled={editButtonState.disabled || loading}>
-                    <Star className={`h-4 w-4 ${isDefault ? 'fill-current' : ''}`} />
+                    <Star className={`h-4 w-4 text-module-performance ${isDefault ? 'fill-current' : ''}`} />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -132,14 +132,14 @@ export function DashboardsList({
               </Tooltip>
             </TooltipProvider>
             <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleCopyId(dashboard.id)} title="Copy Dashboard ID">
-              <Copy className="h-4 w-4" />
+              <Copy className="h-4 w-4 text-module-relationship" />
             </Button>
             <ShareLinkButton assetType="dashboard" assetId={dashboard.id} assetName={dashboard.name} className="h-8 w-8 p-0" />
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleEditClick(dashboard)} disabled={editButtonState.disabled}>
-                    <Edit className="h-4 w-4" />
+                    <Edit className="h-4 w-4 text-module-reports" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -151,7 +151,7 @@ export function DashboardsList({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleDeleteClick(dashboard)} disabled={deleteButtonState.disabled || loading}>
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 text-module-compliance" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -165,11 +165,11 @@ export function DashboardsList({
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-1">
-                <FileText className="h-3 w-3" />
+                <FileText className="h-3 w-3 text-module-forms" />
                 <span>{reportCount} report{reportCount !== 1 ? 's' : ''}</span>
               </div>
               <div className="flex items-center space-x-1">
-                <Calendar className="h-3 w-3" />
+                <Calendar className="h-3 w-3 text-module-workflows" />
                 <span>{format(new Date(dashboard.created_at), 'MMM d, yyyy')}</span>
               </div>
             </div>
@@ -195,7 +195,7 @@ export function DashboardsList({
       />
       {dashboards.length === 0 ? (
         <PageEmptyState
-          icon={<LayoutDashboard className="h-12 w-12" />}
+          icon={<LayoutDashboard className="h-12 w-12 text-module-reports" />}
           title="No dashboards yet"
           description="Create a dashboard from the header to organize your reports."
         />

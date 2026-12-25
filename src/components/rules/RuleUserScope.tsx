@@ -68,7 +68,7 @@ export function RuleUserScope({ appliesTo, appliesToUserIds, onChange }: RuleUse
             <div className="flex flex-wrap gap-1.5">
               {selectedUsers.map(user => (
                 <Badge key={user.id} variant="secondary" className="flex items-center gap-1 text-xs">
-                  <Users className="h-3 w-3" />
+                  <Users className="h-3 w-3 text-module-access" />
                   {user.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : user.email}
                   <button type="button" onClick={() => handleRemoveUser(user.id)} className="ml-0.5 hover:text-destructive">
                     <X className="h-3 w-3" />

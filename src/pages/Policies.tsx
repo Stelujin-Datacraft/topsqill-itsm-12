@@ -109,7 +109,7 @@ const Policies = () => {
             Templates
           </TabsTrigger>
           <TabsTrigger value="dashboard" className="gap-2">
-            <BarChart3 className="icon-md" />
+            <BarChart3 className="icon-md text-module-reports" />
             Dashboard
           </TabsTrigger>
         </TabsList>
@@ -284,7 +284,7 @@ const Policies = () => {
                         onClick={() => setViewTemplate(t)}
                         title="View"
                       >
-                        <Eye className="icon-md" />
+                        <Eye className="icon-md text-module-overview" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -300,7 +300,7 @@ const Policies = () => {
                         disabled={t.is_system_template}
                         title="Edit"
                       >
-                        <Edit className="icon-md" />
+                        <Edit className="icon-md text-module-reports" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -310,7 +310,7 @@ const Policies = () => {
                         disabled={t.is_system_template}
                         title="Delete"
                       >
-                        <Trash2 className="icon-md" />
+                        <Trash2 className="icon-md text-module-compliance" />
                       </Button>
                     </div>
                   </CardContent>

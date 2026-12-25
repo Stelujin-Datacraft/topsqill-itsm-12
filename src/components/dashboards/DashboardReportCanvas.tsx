@@ -539,7 +539,7 @@ export const DashboardReportCanvas = forwardRef<DashboardReportCanvasHandle, Das
                           title="Rename report"
                           onClick={() => startRename(report)}
                         >
-                          <Edit2 className="icon-md" />
+                          <Edit2 className="icon-md text-module-reports" />
                         </Button>
                       )}
                     </div>
@@ -551,7 +551,7 @@ export const DashboardReportCanvas = forwardRef<DashboardReportCanvasHandle, Das
                     className="h-8"
                     onClick={() => openConfigure(report.id, primary)}
                   >
-                    <Settings className="icon-md mr-1" />
+                    <Settings className="icon-md mr-1 text-module-overview" />
                     Configure
                   </Button>
                   {isEditing && onDeleteReport && (
@@ -563,7 +563,7 @@ export const DashboardReportCanvas = forwardRef<DashboardReportCanvasHandle, Das
                       title="Delete report"
                       onClick={() => onDeleteReport(report.id, report.name)}
                     >
-                      <Trash2 className="icon-md" />
+                      <Trash2 className="icon-md text-module-compliance" />
                     </Button>
                   )}
                 </div>

@@ -696,14 +696,14 @@ export function AIWorkflowSuggester({
     <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) resetForm(); }}>
       <DialogTrigger asChild>
         <Button variant={buttonVariant} size={buttonSize} className="gap-2">
-          <Sparkles className="h-4 w-4" />
+          <Sparkles className="h-4 w-4 text-module-workflows" />
           {buttonLabel}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-5xl max-h-[90vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <GitBranch className="h-5 w-5" />
+            <GitBranch className="h-5 w-5 text-module-workflows" />
             AI Workflow Suggester
           </DialogTitle>
           <DialogDescription>
@@ -719,7 +719,7 @@ export function AIWorkflowSuggester({
             {availableForms.length > 0 && (
               <div className="space-y-2">
                 <Label className="flex items-center gap-2">
-                  <Plus className="h-3 w-3" />
+                  <Plus className="h-3 w-3 text-module-forms" />
                   Select Forms for Context
                 </Label>
                 <Select value="" onValueChange={handleAddForm}>
@@ -876,7 +876,7 @@ export function AIWorkflowSuggester({
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <Sparkles className="h-4 w-4" />
+                    <Sparkles className="h-4 w-4 text-module-query" />
                     Setup questions
                   </CardTitle>
                 </CardHeader>

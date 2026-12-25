@@ -31,9 +31,9 @@ export function CodeBlock({ code, language = 'json', title, className }: CodeBlo
             className="h-7 px-2"
           >
             {copied ? (
-              <Check className="h-4 w-4" />
+              <Check className="h-4 w-4 text-green-500" />
             ) : (
-              <Copy className="h-4 w-4" />
+              <Copy className="h-4 w-4 text-module-relationship" />
             )}
           </Button>
         </div>
@@ -47,9 +47,9 @@ export function CodeBlock({ code, language = 'json', title, className }: CodeBlo
             className="absolute top-2 right-2 h-7 px-2 z-10"
           >
             {copied ? (
-              <Check className="h-4 w-4" />
+              <Check className="h-4 w-4 text-green-500" />
             ) : (
-              <Copy className="h-4 w-4" />
+              <Copy className="h-4 w-4 text-module-relationship" />
             )}
           </Button>
         )}

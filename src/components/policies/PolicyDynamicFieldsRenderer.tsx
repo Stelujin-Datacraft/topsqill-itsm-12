@@ -169,7 +169,7 @@ export function PolicyDynamicFieldsRenderer({ formId, displayFormat, selectedFie
     return (
       <Card className="border-dashed">
         <CardContent className="py-6 text-center">
-          <Database className="size-8 text-muted-foreground mx-auto mb-2" />
+          <Database className="size-8 mx-auto mb-2 text-module-query" />
           <p className="text-sm text-muted-foreground">
             No records found in the linked form "{formName}".
           </p>
@@ -184,7 +184,7 @@ export function PolicyDynamicFieldsRenderer({ formId, displayFormat, selectedFie
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Database className="icon-md" />
+        <Database className="icon-md text-module-query" />
         <h3 className="text-sm font-semibold text-foreground">
           Dynamic Data — {formName}
         </h3>
@@ -219,7 +219,7 @@ export function PolicyDynamicFieldsRenderer({ formId, displayFormat, selectedFie
                   />
                 )}
                 <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => exportRecordToPDF(submission, dataFields, linkedData, refId, comments)}>
-                  <Download className="icon-xs mr-1" /> Export
+                  <Download className="icon-xs mr-1 text-module-knowledge" /> Export
                 </Button>
               </div>
             </CardHeader>

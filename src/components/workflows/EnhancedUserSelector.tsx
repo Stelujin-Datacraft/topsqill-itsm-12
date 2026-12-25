@@ -256,7 +256,7 @@ export function EnhancedUserSelector({
                 onClick={addManualEmail}
                 disabled={!manualEmail.trim()}
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4 text-module-forms" />
               </Button>
             </div>
           </div>
@@ -272,7 +272,7 @@ export function EnhancedUserSelector({
                   className="w-full justify-between"
                 >
                   <span className="flex items-center gap-2">
-                    <Users className="h-4 w-4" />
+                    <Users className="h-4 w-4 text-module-access" />
                     {selectedEmails.length > 0 
                       ? `${selectedEmails.length} user(s) selected`
                       : 'Select users...'}
@@ -317,7 +317,7 @@ export function EnhancedUserSelector({
                                   )}
                                 </div>
                                 {isSelected && (
-                                  <Check className="h-4 w-4" />
+                                  <Check className="h-4 w-4 text-module-knowledge" />
                                 )}
                               </div>
                             </CommandItem>

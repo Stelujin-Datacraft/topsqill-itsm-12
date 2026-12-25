@@ -42,7 +42,7 @@ export function FormReportsPicker({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="h-9 px-2" disabled={disabled || reports.length === 0}>
-          <BarChart3 className="h-3.5 w-3.5 mr-1.5" />
+          <BarChart3 className="h-3.5 w-3.5 mr-1.5 text-module-reports" />
           Reports
           {selectedIds.length > 0 && (
             <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 text-[11px] font-semibold text-primary">

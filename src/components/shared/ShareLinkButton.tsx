@@ -73,16 +73,16 @@ export function ShareLinkButton({
           title={`Share ${assetName}`}
           onClick={(event) => event.stopPropagation()}
         >
-          <Share2 className="icon-md" />
+          <Share2 className="icon-md text-module-relationship" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={handleCopyLink}>
-          <Copy className="h-4 w-4 mr-2" />
+          <Copy className="h-4 w-4 mr-2 text-module-relationship" />
           Copy Link
         </DropdownMenuItem>
         <DropdownMenuItem onClick={handleOpenInNewTab}>
-          <ExternalLink className="h-4 w-4 mr-2" />
+          <ExternalLink className="h-4 w-4 mr-2 text-module-relationship" />
           Open in New Tab
         </DropdownMenuItem>
       </DropdownMenuContent>

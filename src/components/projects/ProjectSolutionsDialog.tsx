@@ -193,7 +193,7 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
             <p className="py-8 text-center text-sm text-destructive">{error}</p>
           ) : solutions.length === 0 ? (
             <div className="py-8 text-center text-muted-foreground">
-              <Boxes className="mx-auto mb-2 size-8 text-muted-foreground/50" />
+              <Boxes className="mx-auto mb-2 size-8 text-module-forms" />
               <p>No solutions in this project yet.</p>
             </div>
           ) : (
@@ -219,7 +219,7 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
                       title="Remove solution"
                       onClick={() => setDeleteTarget(solution)}
                     >
-                      <Trash2 className="icon-md" />
+                      <Trash2 className="icon-md text-module-compliance" />
                     </Button>
                   )}
                 </div>

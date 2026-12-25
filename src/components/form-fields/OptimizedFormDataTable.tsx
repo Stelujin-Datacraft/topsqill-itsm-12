@@ -656,7 +656,7 @@ export function OptimizedFormDataTable({
   if (!config.targetFormId) {
     return <Card className="w-full">
         <CardContent className="p-8 text-center">
-          <Database className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+          <Database className="h-12 w-12 text-gray-400 mx-auto mb-4 text-module-query" />
           <p className="text-gray-500">No target form configured</p>
         </CardContent>
       </Card>;
@@ -665,7 +665,7 @@ export function OptimizedFormDataTable({
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') ? <LinkIcon className="h-5 w-5" /> : <Database className="h-5 w-5" />}
+            {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') ? <LinkIcon className="h-5 w-5 text-blue-500" /> : <Database className="h-5 w-5 text-module-query" />}
             <div className="flex flex-col">
               <CardTitle className="text-lg">
                 {targetForm?.name || config.targetFormName || 'Form Submissions'}
@@ -686,14 +686,14 @@ export function OptimizedFormDataTable({
                 onClick={onCreateRecord}
                 disabled={createRecordDisabled}
               >
-                <Plus className="h-4 w-4 mr-2" />
+                <Plus className="h-4 w-4 mr-2 text-module-forms" />
                 {createRecordLabel}
               </Button>
             )}
             {isCrossReference && !disabled && <Dialog open={isSelectionModalOpen} onOpenChange={setIsSelectionModalOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm" onClick={handleModalOpen}>
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Plus className="h-4 w-4 mr-2 text-module-forms" />
                     Select Records
                   </Button>
                 </DialogTrigger>
@@ -819,7 +819,7 @@ export function OptimizedFormDataTable({
                 </DialogContent>
               </Dialog>}
             <Button variant="outline" size="sm" onClick={refetch} disabled={loading} className="h-8 w-8 p-0">
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
             </Button>
           </div>
         </div>

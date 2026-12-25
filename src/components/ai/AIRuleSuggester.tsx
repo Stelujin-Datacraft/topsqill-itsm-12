@@ -228,14 +228,14 @@
      <Dialog open={isOpen} onOpenChange={setIsOpen}>
        <DialogTrigger asChild>
          <Button variant="outline" size="sm" className="gap-2">
-           <Sparkles className="h-4 w-4" />
+           <Sparkles className="h-4 w-4 text-module-query" />
            AI Suggest Rules
          </Button>
        </DialogTrigger>
        <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
          <DialogHeader>
            <DialogTitle className="flex items-center gap-2">
-             <Sparkles className="h-5 w-5" />
+             <Sparkles className="h-5 w-5 text-module-query" />
              AI Rule Suggester
            </DialogTitle>
          </DialogHeader>
@@ -243,7 +243,7 @@
          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'field' | 'form')} className="flex-1 flex flex-col overflow-hidden">
            <TabsList className="grid w-full grid-cols-2">
              <TabsTrigger value="field" className="gap-2">
-               <Settings className="h-4 w-4" />
+               <Settings className="h-4 w-4 text-module-overview" />
                Field Rules
              </TabsTrigger>
              <TabsTrigger value="form" className="gap-2">
@@ -311,7 +311,7 @@
                  <div className="flex flex-col h-full">
                    {fieldSummary && (
                      <div className="flex items-start gap-2 p-3 bg-muted/50 rounded-lg mb-3">
-                       <Info className="h-4 w-4 mt-0.5" />
+                       <Info className="h-4 w-4 mt-0.5 text-module-overview" />
                        <p className="text-sm text-muted-foreground">{fieldSummary}</p>
                      </div>
                    )}
@@ -384,7 +384,7 @@
                  <div className="flex flex-col h-full">
                    {formSummary && (
                      <div className="flex items-start gap-2 p-3 bg-muted/50 rounded-lg mb-3">
-                       <Info className="h-4 w-4 mt-0.5" />
+                       <Info className="h-4 w-4 mt-0.5 text-module-overview" />
                        <p className="text-sm text-muted-foreground">{formSummary}</p>
                      </div>
                    )}

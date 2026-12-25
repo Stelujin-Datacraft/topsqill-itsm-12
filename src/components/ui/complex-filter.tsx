@@ -254,7 +254,7 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
                           onClick={() => removeFilterGroup(group.id)}
                           className="text-destructive hover:text-destructive"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
 
@@ -325,7 +325,7 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
                           onClick={() => addCondition(group.id)}
                           className="gap-2"
                         >
-                          <Plus className="h-4 w-4" />
+                          <Plus className="h-4 w-4 text-module-forms" />
                           Add Condition
                         </Button>
                       </div>
@@ -391,7 +391,7 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
                   className="gap-2"
                   disabled={filters.length > 0}
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-4 w-4 text-module-forms" />
                   Add Filter Group
                 </Button>
                 
@@ -407,7 +407,7 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
                             disabled={!canSaveFilter}
                             className={canSaveFilter ? "" : "opacity-50"}
                           >
-                            <Save className="h-4 w-4 mr-2" />
+                            <Save className="h-4 w-4 mr-2 text-module-workflows" />
                             Save Filter
                           </Button>
                         </TooltipTrigger>

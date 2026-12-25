@@ -29,7 +29,7 @@ export function MandatoryFieldsDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <AlertCircle className="h-5 w-5" />
+            <AlertCircle className="h-5 w-5 text-destructive" />
             Incomplete mandatory fields
           </DialogTitle>
           <DialogDescription>

@@ -167,7 +167,7 @@ export function EnhancedProjectUsersDialog({ projectId, isOpen, onClose }: Enhan
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <UserPlus className="icon-lg" />
+                    <UserPlus className="icon-lg text-module-forms" />
                     Add User to Project
                   </CardTitle>
                 </CardHeader>
@@ -235,7 +235,7 @@ export function EnhancedProjectUsersDialog({ projectId, isOpen, onClose }: Enhan
                     <div key={user.user_id} className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                          <User className="icon-lg" />
+                          <User className="icon-lg text-info" />
                         </div>
                         <div>
                           <div className="font-medium">
@@ -245,7 +245,7 @@ export function EnhancedProjectUsersDialog({ projectId, isOpen, onClose }: Enhan
                             }
                           </div>
                           <div className="text-sm text-muted-foreground flex items-center gap-2">
-                            <Mail className="icon-xs" />
+                            <Mail className="icon-xs text-module-email" />
                             {user.email}
                           </div>
                           <div className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
@@ -283,7 +283,7 @@ export function EnhancedProjectUsersDialog({ projectId, isOpen, onClose }: Enhan
                               onClick={() => setSelectedUserForSettings(user.user_id)}
                               className="flex items-center gap-1"
                             >
-                              <Settings className="icon-md" />
+                              <Settings className="icon-md text-module-overview" />
                               Settings
                             </Button>
                             

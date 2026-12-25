@@ -294,7 +294,7 @@ const Users = () => {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
-                <BarChart2 className="icon-md mr-2" />
+                <BarChart2 className="icon-md mr-2 text-module-reports" />
                 {t('common.dataAnalytics')}
                 <ChevronDown className="icon-md ml-2" />
               </Button>
@@ -306,28 +306,28 @@ const Users = () => {
               <div className="p-2 space-y-1">
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <UsersIcon className="icon-md" />
+                    <UsersIcon className="icon-md text-module-access" />
                     <span className="text-sm">{t('users.totalMembers')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold">{totalUsers}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <UserCheck className="icon-md" />
+                    <UserCheck className="icon-md text-module-access" />
                     <span className="text-sm">{t('users.active')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-primary/10 text-primary">{activeUsers}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <Clock className="icon-md" />
+                    <Clock className="icon-md text-module-access" />
                     <span className="text-sm">{t('users.pending')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold">{pendingUsers}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <UserMinus className="icon-md" />
+                    <UserMinus className="icon-md text-destructive" />
                     <span className="text-sm">{t('users.inactive')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-destructive/10 text-destructive">{inactiveUsers}</Badge>
@@ -335,14 +335,14 @@ const Users = () => {
                 <DropdownMenuSeparator />
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <User className="icon-md" />
+                    <User className="icon-md text-module-access" />
                     <span className="text-sm">{t('users.tabUsers')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold">{regularUsers}</Badge>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <Shield className="icon-md" />
+                    <Shield className="icon-md text-module-compliance" />
                     <span className="text-sm">{t('users.admins')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-primary/10 text-primary">{adminUsers}</Badge>
@@ -353,24 +353,24 @@ const Users = () => {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
-                <Shield className="icon-md mr-2" />
+                <Shield className="icon-md mr-2 text-module-compliance" />
                 {t('users.administration')}
                 <ChevronDown className="icon-md ml-2" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52 bg-background border border-border shadow-lg z-50">
               <DropdownMenuItem onClick={() => navigate('/investigate-access')} className="cursor-pointer">
-                <Eye className="icon-md mr-2" />
+                <Eye className="icon-md mr-2 text-module-overview" />
                 {effectiveRole === 'admin' ? t('users.investigateAccess') : t('users.myAccess')}
               </DropdownMenuItem>
               {effectiveRole === 'admin' && (
                 <>
                   <DropdownMenuItem onClick={() => navigate('/manage-sessions')} className="cursor-pointer">
-                    <Monitor className="icon-md mr-2" />
+                    <Monitor className="icon-md mr-2 text-module-access" />
                     {t('users.manageSessions')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => navigate('/audit-logs')} className="cursor-pointer">
-                    <ClipboardList className="icon-md mr-2" />
+                    <ClipboardList className="icon-md mr-2 text-module-access" />
                     {t('users.auditLogs')}
                   </DropdownMenuItem>
                 </>
@@ -387,25 +387,25 @@ const Users = () => {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 bg-background border border-border shadow-lg z-50">
               <DropdownMenuItem onClick={() => setIsCreateOpen(true)} className="cursor-pointer">
-                <UserPlus className="icon-md mr-2" />
+                <UserPlus className="icon-md mr-2 text-module-forms" />
                 {t('users.createUser')}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setIsInviteOpen(true)} className="cursor-pointer">
-                <Mail className="icon-md mr-2" />
+                <Mail className="icon-md mr-2 text-module-email" />
                 {t('users.inviteUser')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setIsImportOpen(true)} className="cursor-pointer">
-                <Upload className="icon-md mr-2" />
+                <Upload className="icon-md mr-2 text-module-forms" />
                 {t('users.importUsers')}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setIsUpdateOpen(true)} className="cursor-pointer">
-                <RefreshCw className="icon-md mr-2" />
+                <RefreshCw className="icon-md mr-2 text-module-feeds" />
                 {t('users.updateUsers')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setIsRequestsOpen(true)} className="cursor-pointer">
-                <Clock className="icon-md mr-2" />
+                <Clock className="icon-md mr-2 text-module-forms" />
                 {t('users.pendingRequests')}
                 {requests.length > 0 && (
                   <Badge variant="secondary" className="ml-2 h-5 min-w-5 px-1.5 flex items-center justify-center text-xs bg-primary/10 text-primary border-0">
@@ -489,13 +489,13 @@ const Users = () => {
                       </Select>
                       <div className="flex items-center gap-1">
                         <Button variant="ghost" size="icon" className="size-8" onClick={() => { setSelectedUserForEdit(user); setEditDialogOpen(true); }} title={t('users.editUser')}>
-                          <Pencil className="icon-md" />
+                          <Pencil className="icon-md text-module-reports" />
                         </Button>
                         <Button variant="ghost" size="icon" className="size-8" onClick={() => { setSelectedUserForSecurity({ id: user.id, name: user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.email.split('@')[0], email: user.email }); setSecurityDialogOpen(true); }} title={t('users.security')}>
-                          <Shield className="icon-md" />
+                          <Shield className="icon-md text-module-compliance" />
                         </Button>
                         <Button variant="ghost" size="icon" className="size-8" onClick={() => confirmDelete(user.id, user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.email)}>
-                          <Trash2 className="icon-md" />
+                          <Trash2 className="icon-md text-module-compliance" />
                         </Button>
                       </div>
                     </div>
@@ -578,7 +578,7 @@ const Users = () => {
                               <Popover>
                                 <PopoverTrigger asChild>
                                   <Button variant="outline" size="sm" className="flex items-center gap-2">
-                                    <Shield className="icon-md" />
+                                    <Shield className="icon-md text-module-compliance" />
                                     {t('users.viewRoles', { count: assignedRoles.length })}
                                     <ChevronDown className="icon-md" />
                                   </Button>
@@ -590,7 +590,7 @@ const Users = () => {
                                         key={r.id}
                                         className="flex items-center gap-2 p-2 rounded border bg-background"
                                       >
-                                        <Shield className="icon-md shrink-0" />
+                                        <Shield className="icon-md text-module-compliance shrink-0" />
                                         <span className="text-sm font-medium truncate">{r.name}</span>
                                       </div>
                                     ))}
@@ -610,7 +610,7 @@ const Users = () => {
                               <Popover>
                                 <PopoverTrigger asChild>
                                   <Button variant="outline" size="sm" className="flex items-center gap-2">
-                                    <UsersIcon className="icon-md" />
+                                    <UsersIcon className="icon-md text-module-access" />
                                     {t('users.viewGroups', { count: groupNames.length })}
                                     <ChevronDown className="icon-md" />
                                   </Button>
@@ -622,7 +622,7 @@ const Users = () => {
                                         key={i}
                                         className="flex items-center gap-2 p-2 rounded border bg-background"
                                       >
-                                        <UsersIcon className="icon-md shrink-0" />
+                                        <UsersIcon className="icon-md text-module-access shrink-0" />
                                         <span className="text-sm font-medium truncate">{g}</span>
                                       </div>
                                     ))}
@@ -667,7 +667,7 @@ const Users = () => {
                               }}
                               title={t('users.editUser')}
                             >
-                              <Pencil className="icon-md" />
+                              <Pencil className="icon-md text-module-reports" />
                             </Button>
                             <Button 
                               variant="ghost" 
@@ -685,7 +685,7 @@ const Users = () => {
                               }}
                               title={t('users.securityParameters')}
                             >
-                              <Shield className="icon-md" />
+                              <Shield className="icon-md text-module-compliance" />
                             </Button>
                             <Button 
                               variant="ghost" 
@@ -698,7 +698,7 @@ const Users = () => {
                                   : user.email
                               )}
                             >
-                              <Trash2 className="icon-md" />
+                              <Trash2 className="icon-md text-module-compliance" />
                             </Button>
                           </div>
                         </TableCell>

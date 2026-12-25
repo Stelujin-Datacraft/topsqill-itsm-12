@@ -42,7 +42,7 @@ function CrmShell() {
         <SidebarTrigger className="shrink-0 mt-1" />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Building2 className="h-6 w-6 shrink-0" />
+            <Building2 className="h-6 w-6 text-primary shrink-0" />
             <h1 className="text-xl sm:text-3xl font-bold tracking-tight truncate">
               Real Estate Lead Gen
             </h1>

@@ -110,7 +110,7 @@ export function SubmissionAccessInput({ targetField, value, onChange }: Submissi
             if (!user) return null;
             return (
               <Badge key={userId} variant="secondary" className="flex items-center gap-1">
-                <Users className="h-3 w-3" />
+                <Users className="h-3 w-3 text-module-access" />
                 {user.email}
                 <button
                   type="button"
@@ -127,7 +127,7 @@ export function SubmissionAccessInput({ targetField, value, onChange }: Submissi
             if (!group) return null;
             return (
               <Badge key={groupId} variant="outline" className="flex items-center gap-1">
-                <Users className="h-3 w-3" />
+                <Users className="h-3 w-3 text-module-access" />
                 {group.name}
                 <button
                   type="button"
@@ -192,7 +192,7 @@ export function SubmissionAccessInput({ targetField, value, onChange }: Submissi
                         >
                           <Check className={cn('h-4 w-4')} />
                         </div>
-                        <Users className="h-4 w-4 text-muted-foreground" />
+                        <Users className="h-4 w-4 text-module-access" />
                         <div className="flex flex-col">
                           <span className="text-sm">{user.email}</span>
                           {user.first_name && (
@@ -223,7 +223,7 @@ export function SubmissionAccessInput({ targetField, value, onChange }: Submissi
                         >
                           <Check className={cn('h-4 w-4')} />
                         </div>
-                        <Users className="h-4 w-4 text-muted-foreground" />
+                        <Users className="h-4 w-4 text-module-access" />
                         <span className="text-sm">{group.name}</span>
                       </CommandItem>
                     ))}

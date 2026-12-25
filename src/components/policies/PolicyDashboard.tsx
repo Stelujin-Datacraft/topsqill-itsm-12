@@ -99,7 +99,7 @@ export function PolicyDashboard({ policies }: PolicyDashboardProps) {
         <Card className="border-yellow-200 dark:border-yellow-800">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <AlertTriangle className="icon-md" />
+              <AlertTriangle className="icon-md text-yellow-600" />
               Attention Required
             </CardTitle>
           </CardHeader>
@@ -203,7 +203,7 @@ export function PolicyDashboard({ policies }: PolicyDashboardProps) {
         <Card>
           <CardHeader>
             <CardTitle className="text-sm flex items-center gap-2">
-              <Shield className="icon-md" />
+              <Shield className="icon-md text-module-compliance" />
               Compliance Coverage
             </CardTitle>
           </CardHeader>

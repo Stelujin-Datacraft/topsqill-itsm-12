@@ -237,7 +237,7 @@ export function ScenarioSimulator({ perfProjectId, selectedRecordId }: Props) {
     <div className="space-y-6">
       <div>
         <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-          <FlaskConical className="icon-lg" />
+          <FlaskConical className="icon-lg text-primary" />
           What-If Scenario Simulator
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -252,7 +252,7 @@ export function ScenarioSimulator({ perfProjectId, selectedRecordId }: Props) {
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm">Scenario Controls</CardTitle>
               <Button variant="ghost" size="sm" onClick={resetVariables} disabled={!hasChanges} className="gap-1.5">
-                <RefreshCw className="h-3.5 w-3.5" /> Reset
+                <RefreshCw className="h-3.5 w-3.5 text-module-feeds" /> Reset
               </Button>
             </div>
             <CardDescription className="text-xs">Drag sliders to adjust variables and simulate outcomes</CardDescription>

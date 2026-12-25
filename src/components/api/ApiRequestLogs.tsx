@@ -309,18 +309,18 @@ export function ApiRequestLogs() {
               onClick={() => setShowFilters(!showFilters)}
               className={cn(showFilters && 'bg-accent')}
             >
-              <Filter className="h-4 w-4 mr-2" />
+              <Filter className="h-4 w-4 mr-2 text-module-forms" />
               Filters
             </Button>
 
             {/* Refresh */}
             <Button variant="outline" onClick={() => fetchLogs()}>
-              <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
+              <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin', 'text-module-feeds')}/>
             </Button>
 
             {/* Export */}
             <Button variant="outline" onClick={handleExport}>
-              <Download className="h-4 w-4 mr-2" />
+              <Download className="h-4 w-4 mr-2 text-module-knowledge" />
               Export
             </Button>
           </div>
@@ -401,7 +401,7 @@ export function ApiRequestLogs() {
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
+              <RefreshCw className="h-6 w-6 animate-spin text-module-feeds" />
             </div>
           ) : logs.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
@@ -449,7 +449,7 @@ export function ApiRequestLogs() {
                             size="icon"
                             onClick={() => setSelectedLog(log)}
                           >
-                            <Eye className="h-4 w-4" />
+                            <Eye className="h-4 w-4 text-module-overview" />
                           </Button>
                         </TableCell>
                       </TableRow>

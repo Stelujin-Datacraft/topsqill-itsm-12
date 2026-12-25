@@ -46,7 +46,7 @@ export function RadioFieldConfig({ field, onConfigChange }: RadioFieldConfigProp
       {/* General Options Section */}
       <div className="space-y-3">
         <div className="flex items-center gap-2 pb-2 border-b">
-          <Settings2 className="h-4 w-4 text-muted-foreground" />
+          <Settings2 className="h-4 w-4 text-module-overview" />
           <h4 className="font-medium text-sm">General Options</h4>
         </div>
 

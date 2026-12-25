@@ -127,7 +127,7 @@ const Organizations = () => {
               {/* Admin Email */}
               <div className="flex items-start gap-3">
                 <div className="p-2 rounded-lg bg-muted">
-                  <Mail className="icon-lg text-muted-foreground" />
+                  <Mail className="icon-lg text-module-email" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Admin Email</p>

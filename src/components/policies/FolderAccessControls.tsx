@@ -131,7 +131,7 @@ export function FolderAccessControls({ folderId }: FolderAccessControlsProps) {
       <Card>
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
-            <Shield className="icon-md" /> Grant Access
+            <Shield className="icon-md text-module-compliance" /> Grant Access
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -154,9 +154,9 @@ export function FolderAccessControls({ folderId }: FolderAccessControlsProps) {
                     onClick={() => toggleSelection(gId)}
                   >
                     <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-muted-foreground/30'}`}>
-                      {isSelected && <CheckCircle className="icon-xs" />}
+                      {isSelected && <CheckCircle className="icon-xs text-module-knowledge-foreground" />}
                     </div>
-                    <Users className="h-3.5 w-3.5 text-muted-foreground" />
+                    <Users className="h-3.5 w-3.5 text-module-access" />
                     <span className="text-sm">{g.name}</span>
                     <Badge variant="outline" className="text-[10px] ml-auto">Group</Badge>
                   </div>
@@ -177,7 +177,7 @@ export function FolderAccessControls({ folderId }: FolderAccessControlsProps) {
                     onClick={() => toggleSelection(u.id)}
                   >
                     <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-muted-foreground/30'}`}>
-                      {isSelected && <CheckCircle className="icon-xs" />}
+                      {isSelected && <CheckCircle className="icon-xs text-module-knowledge-foreground" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm truncate">{name}</div>
@@ -218,7 +218,7 @@ export function FolderAccessControls({ folderId }: FolderAccessControlsProps) {
       <Card>
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
-            <Users className="icon-md" /> Current Access ({accessList.length})
+            <Users className="icon-md text-module-access" /> Current Access ({accessList.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -232,7 +232,7 @@ export function FolderAccessControls({ folderId }: FolderAccessControlsProps) {
                 <div key={access.id} className="flex items-center justify-between p-2.5 rounded-md border">
                   <div className="flex items-center gap-2">
                     {access.access_type === 'group' ? (
-                      <Users className="icon-md text-muted-foreground" />
+                      <Users className="icon-md text-module-access" />
                     ) : (
                       <div className="icon-md rounded-full bg-primary/20" />
                     )}
@@ -248,7 +248,7 @@ export function FolderAccessControls({ folderId }: FolderAccessControlsProps) {
                     className="h-7 w-7"
                     onClick={() => removeAccess.mutate(access.id)}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5 text-module-compliance" />
                   </Button>
                 </div>
               ))}

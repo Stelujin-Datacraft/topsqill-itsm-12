@@ -124,11 +124,11 @@ function formatFieldChoices(raw: unknown): string {
 }
 
 function SeverityIcon({ severity }: { severity: string }) {
-  if (severity === 'PASS') return <CheckCircle2 className="h-4 w-4" />;
+  if (severity === 'PASS') return <CheckCircle2 className="h-4 w-4 text-emerald-600" />;
   if (severity === 'WARNING' || severity === 'warning') {
-    return <AlertTriangle className="h-4 w-4" />;
+    return <AlertTriangle className="h-4 w-4 text-amber-600" />;
   }
-  return <XCircle className="h-4 w-4" />;
+  return <XCircle className="h-4 w-4 text-destructive" />;
 }
 
 export default function VisIntegrationDetail() {
@@ -748,7 +748,7 @@ export default function VisIntegrationDetail() {
             onClick={() => void removeIntegration()}
             title="Delete this integration"
           >
-            <Trash2 className="h-4 w-4 mr-1" /> Delete
+            <Trash2 className="h-4 w-4 mr-1 text-module-compliance" /> Delete
           </Button>
           <Button variant="outline" size="sm" disabled={busy || step === 0} onClick={() => setStep((s) => s - 1)}>
             <ArrowLeft className="h-4 w-4 mr-1" /> Back
@@ -1040,7 +1040,7 @@ export default function VisIntegrationDetail() {
                 Discover Forms
               </Button>
               <Button size="sm" variant="outline" disabled={!selectedFormId || busy} onClick={() => discoverSchema(true)}>
-                <RefreshCw className="h-3.5 w-3.5 mr-1" /> Refresh Schema
+                <RefreshCw className="h-3.5 w-3.5 mr-1 text-module-feeds" /> Refresh Schema
               </Button>
             </div>
           </CardHeader>
@@ -1475,7 +1475,7 @@ export default function VisIntegrationDetail() {
                   }
                 }}
               >
-                <Play className="h-4 w-4 mr-1" /> Start Execution
+                <Play className="h-4 w-4 mr-1 text-module-workflows" /> Start Execution
               </Button>
               <Button variant="outline" onClick={saveDraft} disabled={busy}>
                 Save Draft

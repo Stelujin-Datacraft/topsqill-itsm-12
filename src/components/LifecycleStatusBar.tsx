@@ -311,7 +311,7 @@ export function LifecycleStatusBar({
               className="h-6 px-2 gap-1 text-xs text-muted-foreground hover:text-foreground"
               onClick={() => onOpenHistory ? onOpenHistory() : setHistoryDialogOpen(true)}
             >
-              <History className="h-3 w-3" />
+              <History className="h-3 w-3 text-module-reports" />
               Stage History
             </Button>
           </div>

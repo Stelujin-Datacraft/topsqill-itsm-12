@@ -96,7 +96,7 @@ const PasswordExpiryWarning: React.FC = () => {
           <AlertDialogDescription asChild>
             <div className="space-y-3">
               <div className="flex items-center gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-                <Clock className="h-5 w-5" />
+                <Clock className="h-5 w-5 text-amber-600" />
                 <span className="font-medium text-amber-700 dark:text-amber-400">
                   {daysRemaining === 1
                     ? 'Your password expires tomorrow!'

@@ -125,7 +125,7 @@ export function CrossReferenceCell({ submissionRefIds, field }: CrossReferenceCe
                 onClick={(e) => e.stopPropagation()}
                 title={expanded ? 'Collapse' : 'Expand linked records'}
               >
-                {expanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs" />}
+                {expanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs text-module-forms" />}
               </Button>
             </PopoverTrigger>
             <PopoverContent
@@ -210,7 +210,7 @@ export function CrossReferenceCell({ submissionRefIds, field }: CrossReferenceCe
               onClick={(e) => e.stopPropagation()}
               title={expanded ? 'Collapse' : 'Expand linked records'}
             >
-              {expanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs" />}
+              {expanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs text-module-forms" />}
             </Button>
           </PopoverTrigger>
           <PopoverContent
@@ -233,7 +233,7 @@ export function CrossReferenceCell({ submissionRefIds, field }: CrossReferenceCe
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="cursor-pointer hover:bg-accent text-left justify-start h-auto py-1 px-2">
-              <ExternalLink className="icon-xs mr-1" />
+              <ExternalLink className="icon-xs mr-1 text-module-relationship" />
               <span className="text-sm text-primary font-medium">{records.length} linked records</span>
               <ChevronDown className="icon-xs ml-1 opacity-50" />
             </Button>

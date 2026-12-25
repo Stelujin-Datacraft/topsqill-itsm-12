@@ -75,7 +75,7 @@ export function ApiEndpoint({
                 {authenticated ? (
                   <Lock className="h-4 w-4 text-muted-foreground" />
                 ) : (
-                  <Unlock className="h-4 w-4" />
+                  <Unlock className="h-4 w-4 text-green-500" />
                 )}
               </div>
               {isOpen ? (

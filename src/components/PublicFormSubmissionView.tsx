@@ -216,7 +216,7 @@ export function PublicFormSubmissionView({ form, onSubmit, initialData = {}, isE
         <div className="max-w-2xl mx-auto">
           <Card>
             <CardContent className="py-12 text-center">
-              <CheckCircle className="h-16 w-16 mx-auto mb-4" />
+              <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-green-600 mb-2">Form Submitted Successfully!</h2>
               <p className="text-muted-foreground mb-6">
                 Thank you for your submission. We'll get back to you soon.

@@ -284,7 +284,7 @@ export function FieldConfigurationDialog({ field, open, onClose, onSave }: Field
                 <div className="flex items-center justify-between">
                   <Label>Filters</Label>
                   <Button type="button" variant="outline" size="sm" onClick={handleAddFilter}>
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Plus className="h-4 w-4 mr-2 text-module-forms" />
                     Add Filter
                   </Button>
                 </div>

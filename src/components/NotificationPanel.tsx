@@ -201,7 +201,7 @@ export function NotificationPanel() {
               onClick={(e) => handleDeleteNotification(e, notification.id)}
               className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/10 rounded-full"
             >
-              <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
+              <Trash2 className="h-3.5 w-3.5 hover:text-foreground transition-colors text-module-compliance" />
             </Button>
           )}
         </div>
@@ -303,7 +303,7 @@ export function NotificationPanel() {
                       onClick={handleDeleteAllRead}
                       className="h-7 text-xs px-3 text-muted-foreground hover:text-foreground rounded-full transition-colors"
                     >
-                      <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                      <Trash2 className="h-3.5 w-3.5 mr-1.5 text-module-compliance" />
                       Clear All
                     </Button>
                   </div>

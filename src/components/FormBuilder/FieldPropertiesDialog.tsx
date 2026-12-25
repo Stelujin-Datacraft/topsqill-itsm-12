@@ -694,7 +694,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
                   {!['header', 'description', 'section-break', 'horizontal-line', 'query-field', 'cross-reference'].includes(fieldForConfig?.type || '') ? (
                     <div className="flex items-center space-x-2 p-3 border rounded-md bg-blue-50 dark:bg-blue-950/20">
                       <Checkbox id="field-required" checked={localConfig.required || false} onCheckedChange={checked => updateField('required', Boolean(checked))} />
-                      <Asterisk className="h-4 w-4" />
+                      <Asterisk className="h-4 w-4 text-red-500" />
                       <Label htmlFor="field-required" className="text-sm font-medium cursor-pointer">
                         Make Field Required
                       </Label>
@@ -712,7 +712,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
                           updateValidation('unique', Boolean(checked));
                         }}
                       />
-                      <Fingerprint className="h-4 w-4" />
+                      <Fingerprint className="h-4 w-4 text-purple-500" />
                       <Label htmlFor="field-unique" className="text-sm font-medium cursor-pointer">
                         Make Field Unique
                       </Label>
@@ -748,7 +748,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
                           }
                         }}
                       />
-                      <Scale className="h-4 w-4" />
+                      <Scale className="h-4 w-4 text-amber-500" />
                       <Label htmlFor="field-weightage" className="text-sm font-medium whitespace-nowrap">
                         Field Weightage
                       </Label>

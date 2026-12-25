@@ -245,7 +245,7 @@ export function SimpleTablePreview({
     return (
       <div className="flex items-center justify-center h-64 border-2 border-dashed border-muted-foreground/25 rounded-lg">
         <div className="text-center text-muted-foreground">
-          <Database className="h-12 w-12 mx-auto mb-4 opacity-50" />
+          <Database className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-query" />
           <p className="text-lg font-medium">No Form Selected</p>
           <p className="text-sm">Select a primary form to see the preview</p>
         </div>
@@ -257,7 +257,7 @@ export function SimpleTablePreview({
     return (
       <div className="flex items-center justify-center h-64 border-2 border-dashed border-muted-foreground/25 rounded-lg">
         <div className="text-center text-muted-foreground">
-          <Database className="h-12 w-12 mx-auto mb-4 opacity-50" />
+          <Database className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-query" />
           <p className="text-lg font-medium">No Columns Selected</p>
           <p className="text-sm">Select columns to display in the table</p>
         </div>
@@ -270,7 +270,7 @@ export function SimpleTablePreview({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Database className="icon-lg" />
+          <Database className="icon-lg text-module-query" />
           <div>
             <h3 className="font-semibold">
               {title || 'Table Preview'}
@@ -287,7 +287,7 @@ export function SimpleTablePreview({
             onClick={refetch}
             disabled={loading}
           >
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
             Refresh
           </Button>
           {enableExport && (
@@ -297,7 +297,7 @@ export function SimpleTablePreview({
               onClick={handleExport}
               disabled={sortedData.length === 0}
             >
-              <Download className="icon-md mr-2" />
+              <Download className="icon-md mr-2 text-module-knowledge" />
               Export
             </Button>
           )}

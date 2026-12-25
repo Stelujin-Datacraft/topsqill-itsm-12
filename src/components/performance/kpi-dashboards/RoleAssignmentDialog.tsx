@@ -171,7 +171,7 @@ export function RoleAssignmentDialog({ open, onOpenChange, perfProjectId }: Prop
                     <TableCell>{ROLE_LABELS[a.role_type as PerformanceRoleType] || a.role_type}</TableCell>
                     <TableCell>
                       <Button variant="ghost" size="icon" onClick={() => removeRole.mutate(a.id)}>
-                        <Trash2 className="icon-md" />
+                        <Trash2 className="icon-md text-module-compliance" />
                       </Button>
                     </TableCell>
                   </TableRow>

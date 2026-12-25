@@ -1039,9 +1039,9 @@ export function SubmissionUpdateDialog({
 
                         <div className="w-8 flex justify-center">
                           {mapping?.isValid ? (
-                            <CheckCircle2 className="h-5 w-5" />
+                            <CheckCircle2 className="h-5 w-5 text-green-500" />
                           ) : mapping?.csvColumn ? (
-                            <AlertCircle className="h-5 w-5" />
+                            <AlertCircle className="h-5 w-5 text-destructive" />
                           ) : null}
                         </div>
 

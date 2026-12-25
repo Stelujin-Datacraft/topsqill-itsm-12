@@ -74,7 +74,7 @@ export default function InvestigateAccess() {
                 disabled={isImpersonating}
                 className="text-amber-600 border-amber-300 hover:bg-amber-50"
               >
-                <Eye className="icon-md mr-2" />
+                <Eye className="icon-md mr-2 text-module-overview" />
                 Impersonate
               </Button>
             )}
@@ -135,11 +135,11 @@ export default function InvestigateAccess() {
                 <span className="hidden sm:inline">Permissions</span>
               </TabsTrigger>
               <TabsTrigger value="roles" className="flex items-center gap-2">
-                <Shield className="icon-md" />
+                <Shield className="icon-md text-module-compliance" />
                 <span className="hidden sm:inline">Roles</span>
               </TabsTrigger>
               <TabsTrigger value="groups" className="flex items-center gap-2">
-                <Users className="icon-md" />
+                <Users className="icon-md text-module-access" />
                 <span className="hidden sm:inline">Groups</span>
               </TabsTrigger>
               <TabsTrigger value="projects" className="flex items-center gap-2">

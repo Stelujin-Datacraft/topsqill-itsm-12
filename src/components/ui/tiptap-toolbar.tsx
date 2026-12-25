@@ -340,7 +340,7 @@ export function TiptapToolbar({ editor, disabled = false }: TiptapToolbarProps) 
         </PopoverTrigger>
         <PopoverContent className="w-44 p-2" align="start">
           <Button variant="ghost" size="sm" className="w-full justify-start text-xs h-7" onClick={addImage}>
-            <Upload className="h-3 w-3 mr-1.5" /> From Computer
+            <Upload className="h-3 w-3 mr-1.5 text-module-forms" /> From Computer
           </Button>
           <Button variant="ghost" size="sm" className="w-full justify-start text-xs h-7" onClick={addImageFromUrl}>
             <LinkIcon className="h-3 w-3 mr-1.5" /> From URL
@@ -387,8 +387,8 @@ export function TiptapToolbar({ editor, disabled = false }: TiptapToolbarProps) 
               <Button variant="ghost" size="sm" className="w-full justify-start text-xs h-7" onClick={() => editor.chain().focus().deleteRow().run()}>
                 <RowsIcon className="h-3 w-3 mr-1.5" /> Delete Row
               </Button>
-              <Button variant="ghost" size="sm" className="w-full justify-start text-xs h-7" onClick={() => { editor.chain().focus().deleteTable().run(); setShowTableMenu(false); }}>
-                <Trash2 className="h-3 w-3 mr-1.5" /> Delete Table
+              <Button variant="ghost" size="sm" className="w-full justify-start text-xs h-7 text-destructive" onClick={() => { editor.chain().focus().deleteTable().run(); setShowTableMenu(false); }}>
+                <Trash2 className="h-3 w-3 mr-1.5 text-module-compliance" /> Delete Table
               </Button>
             </div>
           ) : (

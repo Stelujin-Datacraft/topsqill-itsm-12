@@ -337,7 +337,7 @@ export function CalculatedField({
         
         {isCalculating && (
           <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
           </div>
         )}
       </div>
@@ -351,7 +351,7 @@ export function CalculatedField({
           disabled={isCalculating || !config.formula}
           className="flex items-center space-x-2"
         >
-          <RefreshCw className={`h-3 w-3 ${isCalculating ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3 w-3 ${isCalculating ? 'animate-spin' : ''} text-module-feeds`}/>
           <span>Re-calculate</span>
         </Button>
         

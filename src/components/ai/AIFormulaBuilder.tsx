@@ -92,7 +92,7 @@ export function AIFormulaBuilder({
       resultLabel: 'Generated Formula'
     },
     sql_query: {
-      icon: <Database className="h-4 w-4" />,
+      icon: <Database className="h-4 w-4 text-module-query" />,
       title: 'AI Query Builder',
       description: 'Describe what data you want to retrieve or aggregate.',
       buttonLabel: buttonLabel || 'AI Query',
@@ -206,7 +206,7 @@ export function AIFormulaBuilder({
       <DialogContent className="max-w-2xl max-h-[85vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5" />
+            <Sparkles className="h-5 w-5 text-module-query" />
             {config.title}
           </DialogTitle>
           <DialogDescription>
@@ -284,7 +284,7 @@ export function AIFormulaBuilder({
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4 mr-2" />
+                <Sparkles className="h-4 w-4 mr-2 text-module-reports" />
                 {config.generateLabel}
               </>
             )}
@@ -303,7 +303,7 @@ export function AIFormulaBuilder({
                         {config.resultLabel}
                       </CardTitle>
                       <Button variant="ghost" size="sm" onClick={handleCopy}>
-                        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4 text-module-relationship" />}
                       </Button>
                     </div>
                   </CardHeader>

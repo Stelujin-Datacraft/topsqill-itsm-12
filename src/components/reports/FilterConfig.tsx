@@ -1015,7 +1015,7 @@ export function FilterConfig({
                 const displayName = isGroup ? getGroupDisplayName(val) : getUserDisplayName(val);
                 return (
                   <Badge key={i} variant="secondary" className="flex items-center gap-1">
-                    {isGroup ? <Users className="icon-xs" /> : <User className="icon-xs" />}
+                    {isGroup ? <Users className="icon-xs text-module-access" /> : <User className="icon-xs" />}
                     {displayName}
                     <button
                       type="button"
@@ -1051,7 +1051,7 @@ export function FilterConfig({
             {groups.length > 0 && (
               <>
                 <div className="text-xs font-medium text-muted-foreground px-1 py-1 flex items-center gap-1">
-                  <Users className="icon-xs" /> Groups
+                  <Users className="icon-xs text-module-access" /> Groups
                 </div>
                 {groups.map((group) => (
                   <div key={`group-${group.id}`} className="flex items-center gap-2 pl-2" data-filterable>
@@ -1437,7 +1437,7 @@ export function FilterConfig({
     <Card>
       <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2">
-          <Filter className="icon-lg" />
+          <Filter className="icon-lg text-module-forms" />
           Filters
         </CardTitle>
       </CardHeader>
@@ -1516,7 +1516,7 @@ export function FilterConfig({
             {/* Default AND logic indicator */}
             {!useManualLogic && filters.length > 1 && (
               <div className="flex items-center gap-2 p-2 bg-muted/30 rounded text-xs text-muted-foreground">
-                <Eye className="icon-xs" />
+                <Eye className="icon-xs text-module-overview" />
                 <span>Filters are combined with AND logic. Enable manual mode for custom expressions.</span>
               </div>
             )}
@@ -1538,7 +1538,7 @@ export function FilterConfig({
                       onClick={() => removeFilter(index)}
                       className="size-8 p-0 text-destructive hover:text-destructive"
                     >
-                      <Trash2 className="icon-md" />
+                      <Trash2 className="icon-md text-module-compliance" />
                     </Button>
                   </div>
 
@@ -1605,7 +1605,7 @@ export function FilterConfig({
           className="w-full"
           disabled={formFields.length === 0}
         >
-          <Plus className="icon-md mr-2" />
+          <Plus className="icon-md mr-2 text-module-forms" />
           Add Filter
         </Button>
       </CardContent>

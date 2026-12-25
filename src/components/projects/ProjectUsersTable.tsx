@@ -61,7 +61,7 @@ export function ProjectUsersTable({
       return <Badge className="bg-accent/10 text-accent-foreground"><Crown className="icon-xs mr-1" />Org Admin</Badge>;
     }
     if (user.effective_permissions.is_project_admin) {
-      return <Badge className="bg-info/10 text-info"><Shield className="icon-xs mr-1" />Project Admin</Badge>;
+      return <Badge className="bg-info/10 text-info"><Shield className="icon-xs mr-1 text-module-compliance" />Project Admin</Badge>;
     }
     if (user.role === 'editor') {
       return <Badge variant="secondary">Project Editor</Badge>;
@@ -201,7 +201,7 @@ export function ProjectUsersTable({
                         variant="outline"
                         onClick={() => onManagePermissions(user)}
                       >
-                        <Settings className="icon-md" />
+                        <Settings className="icon-md text-module-overview" />
                       </Button>
                       
                       {!user.effective_permissions.is_org_admin && (

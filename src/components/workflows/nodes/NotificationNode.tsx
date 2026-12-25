@@ -23,7 +23,7 @@ export function NotificationNode({ data }: NotificationNodeProps) {
         className="w-3 h-3 bg-purple-500"
       />
       <div className="flex items-center space-x-2">
-        <Mail className="h-4 w-4" />
+        <Mail className="h-4 w-4 text-module-email" />
         <div className="text-purple-800 font-medium">{data.label}</div>
       </div>
       <div className="text-xs text-purple-600 mt-1">

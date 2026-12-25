@@ -94,7 +94,7 @@ export function ConditionalSectionField({
       {/* <Label htmlFor={field.id}>
         <div className="flex items-center space-x-2">
           {conditionsMatch ? (
-            <Eye className="h-4 w-4" />
+            <Eye className="h-4 w-4 text-module-overview" />
           ) : (
             <EyeOff className="h-4 w-4 text-gray-400" />
           )}

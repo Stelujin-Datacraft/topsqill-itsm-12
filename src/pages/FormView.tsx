@@ -143,7 +143,7 @@ const FormView = () => {
 
           <Card>
             <CardContent className="text-center py-12">
-              <AlertCircle className="h-16 w-16 mx-auto mb-4" />
+              <AlertCircle className="h-16 w-16 text-destructive mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-destructive mb-2">Form Not Found</h2>
               <p className="text-muted-foreground mb-6">
                 The form you're looking for doesn't exist or has been removed.
@@ -288,7 +288,7 @@ const FormView = () => {
 
           <Card>
             <CardContent className="text-center py-12">
-              <LogIn className="h-16 w-16 mx-auto mb-4" />
+              <LogIn className="h-16 w-16 text-info mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-info mb-2">Login Required</h2>
               <p className="text-muted-foreground mb-6">
                 You need to login to access this form.
@@ -358,7 +358,7 @@ const FormView = () => {
 
           <Card>
             <CardContent className="text-center py-12">
-              <AlertCircle className="h-16 w-16 mx-auto mb-4" />
+              <AlertCircle className="h-16 w-16 text-orange-500 mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-orange-600 mb-2">Form Unavailable</h2>
               <p className="text-muted-foreground mb-6">
                 This form is not currently active.

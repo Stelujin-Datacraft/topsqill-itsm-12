@@ -29,7 +29,7 @@ export const StartNode = React.memo(function StartNode({ data }: StartNodeProps)
       onClick={handleClick}
     >
       <div className="flex items-center space-x-2">
-        <Play className="h-4 w-4" />
+        <Play className="h-4 w-4 text-module-workflows" />
         <div className="text-green-800 font-medium">{data.label}</div>
       </div>
       <div className="text-xs text-green-600 mt-1">

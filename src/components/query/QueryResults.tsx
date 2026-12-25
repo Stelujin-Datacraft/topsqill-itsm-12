@@ -92,7 +92,7 @@ export const QueryResults: React.FC<QueryResultsProps> = ({
             {totalCount > data.length && ` of ${totalCount}`}
           </span>
           <Button onClick={handleExportCSV} size="sm" variant="outline" className="gap-2">
-            <Download className="h-4 w-4" />
+            <Download className="h-4 w-4 text-module-knowledge" />
             Export CSV
           </Button>
         </div>

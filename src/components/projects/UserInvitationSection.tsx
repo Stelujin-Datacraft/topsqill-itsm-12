@@ -75,7 +75,7 @@ export function UserInvitationSection({ projectId, onInvitationSent }: UserInvit
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <UserPlus className="icon-lg" />
+            <UserPlus className="icon-lg text-module-forms" />
             Add User to Project
           </CardTitle>
         </CardHeader>

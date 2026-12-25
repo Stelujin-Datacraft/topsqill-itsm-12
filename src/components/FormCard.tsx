@@ -70,7 +70,7 @@ export function FormCard({
         return { 
           color: 'border-transparent bg-emerald-500 text-white', 
           icon: CheckCircle, 
-          iconColor: '' 
+          iconColor: 'text-green-600' 
         };
       case 'draft': 
         return { 
@@ -112,7 +112,7 @@ export function FormCard({
         return {
           color: 'border-transparent bg-red-500 text-white',
           icon: XCircle,
-          iconColor: ''
+          iconColor: 'text-red-600'
         };
       case 'archived': 
         return { 
@@ -164,7 +164,7 @@ export function FormCard({
                   <span>{form.fields?.length || 0} fields</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4" />
+                  <BarChart3 className="h-4 w-4 text-module-reports" />
                   <span>{submissionCount} submissions</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -182,7 +182,7 @@ export function FormCard({
                 onClick={handleCopyId}
                 title="Copy Form ID"
               >
-                <Copy className="h-4 w-4" />
+                <Copy className="h-4 w-4 text-module-relationship" />
               </Button>
               <Button 
                 size="sm" 
@@ -190,7 +190,7 @@ export function FormCard({
                 onClick={() => onView(form)}
                 title="View Form"
               >
-                <Eye className="h-4 w-4" />
+                <Eye className="h-4 w-4 text-module-overview" />
               </Button>
               <Button 
                 size="sm" 
@@ -198,7 +198,7 @@ export function FormCard({
                 onClick={() => onEdit(form)}
                 title="Edit Form"
               >
-                <Edit className="h-4 w-4" />
+                <Edit className="h-4 w-4 text-module-reports" />
               </Button>
               <Button 
                 size="sm" 
@@ -206,7 +206,7 @@ export function FormCard({
                 onClick={() => onConfigure(form)}
                 title="Configure Form"
               >
-                <Settings className="h-4 w-4" />
+                <Settings className="h-4 w-4 text-module-overview" />
               </Button>
               
               {canViewSubmissions && (
@@ -216,7 +216,7 @@ export function FormCard({
                     variant="outline"
                     title="View Records"
                   >
-                    <Database className="h-4 w-4" />
+                    <Database className="h-4 w-4 text-module-query" />
                   </Button>
                 </FormSubmissionsDialog>
               )}
@@ -230,7 +230,7 @@ export function FormCard({
                       className="text-red-600 hover:text-red-700 hover:border-red-300"
                       title="Delete Form"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4 text-module-compliance" />
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
@@ -290,7 +290,7 @@ export function FormCard({
                 <span>{form.fields?.length || 0} fields</span>
               </div>
               <div className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                <BarChart3 className="h-4 w-4 text-module-reports" />
                 <span>{submissionCount} submissions</span>
               </div>
             </div>
@@ -309,7 +309,7 @@ export function FormCard({
               title="Copy Form ID"
               className="flex-1 max-w-[60px]"
             >
-              <Copy className="h-4 w-4" />
+              <Copy className="h-4 w-4 text-module-relationship" />
             </Button>
             <Button 
               size="sm" 
@@ -318,7 +318,7 @@ export function FormCard({
               title="View Form"
               className="flex-1 max-w-[60px]"
             >
-              <Eye className="h-4 w-4" />
+              <Eye className="h-4 w-4 text-module-overview" />
             </Button>
             <Button 
               size="sm" 
@@ -327,7 +327,7 @@ export function FormCard({
               title="Edit Form"
               className="flex-1 max-w-[60px]"
             >
-              <Edit className="h-4 w-4" />
+              <Edit className="h-4 w-4 text-module-reports" />
             </Button>
             <Button 
               size="sm" 
@@ -336,7 +336,7 @@ export function FormCard({
               title="Configure Form"
               className="flex-1 max-w-[60px]"
             >
-              <Settings className="h-4 w-4" />
+              <Settings className="h-4 w-4 text-module-overview" />
             </Button>
             
             {canViewSubmissions && (
@@ -347,7 +347,7 @@ export function FormCard({
                   title="View Records"
                   className="flex-1 max-w-[60px]"
                 >
-                  <Database className="h-4 w-4" />
+                  <Database className="h-4 w-4 text-module-query" />
                 </Button>
               </FormSubmissionsDialog>
             )}
@@ -361,7 +361,7 @@ export function FormCard({
                     className="flex-1 max-w-[60px] text-red-600 hover:text-red-700 hover:border-red-300"
                     title="Delete Form"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 text-module-compliance" />
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>

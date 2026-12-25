@@ -165,7 +165,7 @@ export function FieldSelector({
             onClick={addField}
             className="w-full"
           >
-            <Plus className="icon-md mr-2" />
+            <Plus className="icon-md mr-2 text-module-forms" />
             Add {label.slice(0, -1)}
           </Button>
         )}

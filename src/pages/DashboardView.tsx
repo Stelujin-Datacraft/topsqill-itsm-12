@@ -153,7 +153,7 @@ const DashboardView = () => {
       {isEditing ? (
         <>
           <Button variant="outline" onClick={() => setRenameOpen(true)}>
-            <Edit className="icon-md mr-2" />
+            <Edit className="icon-md mr-2 text-module-reports" />
             Rename
           </Button>
           {createButtonState.disabled ? (

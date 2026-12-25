@@ -41,7 +41,7 @@ export function TestEmailDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5" />
+            <Mail className="h-5 w-5 text-module-email" />
             Test SMTP Configuration
           </DialogTitle>
           <DialogDescription>

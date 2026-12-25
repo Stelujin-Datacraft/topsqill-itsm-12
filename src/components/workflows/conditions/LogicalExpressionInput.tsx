@@ -94,9 +94,9 @@ export function LogicalExpressionInput({
         <Label className="text-xs font-medium">Logical Expression</Label>
         <div className="flex items-center gap-1">
           {validation.valid ? (
-            <CheckCircle className="h-3 w-3" />
+            <CheckCircle className="h-3 w-3 text-green-600" />
           ) : (
-            <AlertCircle className="h-3 w-3" />
+            <AlertCircle className="h-3 w-3 text-destructive" />
           )}
           <span className={cn("text-xs",
             validation.valid ? "text-green-600" : "text-destructive"

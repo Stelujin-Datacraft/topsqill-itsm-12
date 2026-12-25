@@ -120,7 +120,7 @@
        <div className="flex items-center justify-between">
          <h2 className="text-lg font-semibold">Active SLA Tracking</h2>
          <Button variant="outline" size="sm" onClick={fetchInstances}>
-           <RefreshCw className="h-4 w-4 mr-2" />
+           <RefreshCw className="h-4 w-4 mr-2 text-module-feeds" />
            Refresh
          </Button>
        </div>
@@ -177,7 +177,7 @@
        <Card>
          <CardHeader className="pb-3">
            <CardTitle className="text-base flex items-center gap-2">
-             <CheckCircle className="h-5 w-5" />
+             <CheckCircle className="h-5 w-5 text-green-600" />
              On Track ({healthyInstances.length})
            </CardTitle>
            <CardDescription>Items within SLA thresholds</CardDescription>

@@ -134,7 +134,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
           <Card className="max-w-md border-destructive/50">
             <CardHeader className="text-center">
               <div className="mx-auto mb-4 p-4 rounded-full bg-destructive/10 w-fit">
-                <Shield className="size-8" />
+                <Shield className="size-8 text-module-compliance" />
               </div>
               <CardTitle className="text-destructive">Access Denied</CardTitle>
               <CardDescription>
@@ -312,7 +312,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
           <span>Connection</span>
         </TabsTrigger>
         <TabsTrigger value="search" className="gap-1 sm:gap-2 text-xs sm:text-sm px-2" disabled={isOidcProvider(formData.provider_type)}>
-          <Users className="icon-md shrink-0" />
+          <Users className="icon-md shrink-0 text-module-access" />
           <span>Search</span>
         </TabsTrigger>
         <TabsTrigger value="attributes" className="gap-1 sm:gap-2 text-xs sm:text-sm px-2" disabled={isOidcProvider(formData.provider_type)}>
@@ -517,7 +517,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
             <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/30">
               <div className="space-y-0.5">
                 <Label className="flex items-center gap-2">
-                  <Lock className="icon-md" />
+                  <Lock className="icon-md text-green-600" />
                   Use SSL/TLS
                 </Label>
                 <p className="text-xs text-muted-foreground">Encrypt connection (recommended)</p>
@@ -542,7 +542,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
             <div className="flex items-center justify-between p-3 rounded-lg border border-yellow-200 bg-yellow-50/50 dark:border-yellow-900 dark:bg-yellow-900/20">
               <div className="space-y-0.5">
                 <Label className="flex items-center gap-2">
-                  <AlertCircle className="icon-md" />
+                  <AlertCircle className="icon-md text-yellow-600" />
                   Allow Self-Signed Certificates
                 </Label>
                 <p className="text-xs text-muted-foreground">Not recommended for production</p>
@@ -651,7 +651,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
           <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/30">
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
-                <UserCheck className="icon-md" />
+                <UserCheck className="icon-md text-primary" />
                 Auto-Provision Users
               </Label>
               <p className="text-xs text-muted-foreground">
@@ -697,7 +697,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
           <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/30">
             <div className="space-y-0.5">
               <Label className="flex items-center gap-2">
-                <RefreshCw className="icon-md" />
+                <RefreshCw className="icon-md text-module-feeds" />
                 Enable Directory Sync
               </Label>
               <p className="text-xs text-muted-foreground">
@@ -755,7 +755,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
             <div className="text-center">
-              <Loader2 className="h-10 w-10 animate-spin mx-auto mb-4" />
+              <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto mb-4" />
               <p className="text-muted-foreground">Loading LDAP configurations...</p>
             </div>
           </div>
@@ -765,7 +765,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
             <CardContent className="py-16">
               <div className="flex flex-col items-center text-center max-w-2xl mx-auto">
                 <div className="mb-6 p-5 rounded-full bg-gradient-to-br from-primary/20 to-primary/5">
-                  <Server className="h-12 w-12" />
+                  <Server className="h-12 w-12 text-module-itam" />
                 </div>
                 <h2 className="text-2xl font-semibold mb-2">No LDAP Configuration</h2>
                 <p className="text-muted-foreground mb-8 max-w-md">
@@ -774,8 +774,8 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                 
                 <div className="grid sm:grid-cols-3 gap-6 mb-8 w-full">
                   <div className="flex flex-col items-center gap-3 p-6 rounded-xl bg-muted/50 border">
-                    <div className="p-3 rounded-full bg-muted">
-                      <UserCheck className="icon-xl" />
+                    <div className="p-3 rounded-full bg-primary/10">
+                      <UserCheck className="icon-xl text-green-600" />
                     </div>
                     <div className="text-center">
                       <p className="font-semibold">Single Sign-On</p>
@@ -784,7 +784,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                   </div>
                   <div className="flex flex-col items-center gap-3 p-6 rounded-xl bg-muted/50 border">
                     <div className="p-3 rounded-full bg-muted">
-                      <RefreshCw className="icon-xl" />
+                      <RefreshCw className="icon-xl text-module-feeds" />
                     </div>
                     <div className="text-center">
                       <p className="font-semibold">Auto Sync</p>
@@ -793,7 +793,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                   </div>
                   <div className="flex flex-col items-center gap-3 p-6 rounded-xl bg-muted/50 border">
                     <div className="p-3 rounded-full bg-muted">
-                      <Shield className="icon-xl" />
+                      <Shield className="icon-xl text-module-compliance" />
                     </div>
                     <div className="text-center">
                       <p className="font-semibold">Group Mapping</p>
@@ -816,7 +816,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       <p className="text-3xl font-bold">{configurations.length}</p>
                     </div>
                     <div className="p-3 rounded-full bg-muted">
-                      <Server className="icon-xl" />
+                      <Server className="icon-xl text-module-itam" />
                     </div>
                   </div>
                 </CardContent>
@@ -852,7 +852,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       </p>
                     </div>
                     <div className="p-3 rounded-full bg-muted">
-                      <RefreshCw className="h-6 w-6" />
+                      <RefreshCw className="h-6 w-6 text-module-feeds" />
                     </div>
                   </div>
                 </CardContent>
@@ -927,12 +927,12 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       <div className="flex items-center gap-1.5">
                         {config.use_ssl ? (
                           <>
-                            <Check className="icon-md" />
+                            <Check className="icon-md text-green-500" />
                             <span className="text-sm text-green-600 font-medium">Enabled</span>
                           </>
                         ) : (
                           <>
-                            <X className="icon-md" />
+                            <X className="icon-md text-yellow-500" />
                             <span className="text-sm text-yellow-600 font-medium">Disabled</span>
                           </>
                         )}
@@ -943,7 +943,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       <div className="flex items-center gap-1.5">
                         {config.auto_provision_users ? (
                           <>
-                            <Check className="icon-md" />
+                            <Check className="icon-md text-green-500" />
                             <span className="text-sm">Yes</span>
                           </>
                         ) : (
@@ -967,7 +967,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                   {/* Error Alert */}
                   {config.last_sync_status === 'failed' && config.last_sync_error && (
                     <div className="mb-4 p-4 rounded-lg bg-destructive/10 border border-destructive/20 flex items-start gap-3">
-                      <AlertCircle className="icon-lg mt-0.5 flex-shrink-0" />
+                      <AlertCircle className="icon-lg text-destructive mt-0.5 flex-shrink-0" />
                       <div>
                         <p className="font-medium text-destructive text-sm">Last sync failed</p>
                         <p className="text-sm text-destructive/80 mt-1">{config.last_sync_error}</p>
@@ -997,7 +997,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       onClick={() => triggerSync(config.id)}
                       className="gap-2"
                     >
-                      <RefreshCw className="icon-md" />
+                      <RefreshCw className="icon-md text-module-feeds" />
                       Sync Now
                     </Button>
                     <Button
@@ -1006,7 +1006,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       onClick={() => handleViewSyncLogs(config.id)}
                       className="gap-2"
                     >
-                      <History className="icon-md" />
+                      <History className="icon-md text-module-reports" />
                       Sync History
                     </Button>
                     <Button
@@ -1015,7 +1015,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       onClick={() => openEditDialog(config)}
                       className="gap-2"
                     >
-                      <Settings className="icon-md" />
+                      <Settings className="icon-md text-module-overview" />
                       Settings
                     </Button>
                     <Button
@@ -1024,7 +1024,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       className="gap-2 text-destructive hover:text-destructive hover:bg-destructive/10"
                       onClick={() => setDeleteConfirmId(config.id)}
                     >
-                      <Trash2 className="icon-md" />
+                      <Trash2 className="icon-md text-module-compliance" />
                       Delete
                     </Button>
                   </div>
@@ -1080,7 +1080,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <Trash2 className="icon-lg" />
+              <Trash2 className="icon-lg text-module-compliance" />
               Delete LDAP Configuration?
             </AlertDialogTitle>
             <AlertDialogDescription>

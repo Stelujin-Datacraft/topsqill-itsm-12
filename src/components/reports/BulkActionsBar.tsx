@@ -86,7 +86,7 @@ export function BulkActionsBar({
             onClick={onBulkEdit}
             className="flex h-8 shrink-0 items-center gap-2 whitespace-nowrap"
           >
-            <Edit3 className="icon-md" />
+            <Edit3 className="icon-md text-module-reports" />
             Bulk Edit
           </Button>
 
@@ -96,7 +96,7 @@ export function BulkActionsBar({
             onClick={onMultiLineEdit}
             className="flex h-8 shrink-0 items-center gap-2 whitespace-nowrap"
           >
-            <Users className="icon-md" />
+            <Users className="icon-md text-module-access" />
             Multi-Line Edit
           </Button>
 
@@ -106,7 +106,7 @@ export function BulkActionsBar({
             onClick={onCopyRecords}
             className="flex h-8 shrink-0 items-center gap-2 whitespace-nowrap"
           >
-            <Copy className="icon-md" />
+            <Copy className="icon-md text-module-relationship" />
             Copy Record{selectedCount > 1 ? 's' : ''}
           </Button>
 
@@ -118,7 +118,7 @@ export function BulkActionsBar({
               onClick={onRetriggerSelected}
               className="flex h-8 shrink-0 items-center gap-2 whitespace-nowrap"
             >
-              <Play className="icon-md" />
+              <Play className="icon-md text-module-workflows" />
               Run Workflow ({selectedCount})
             </Button>
           )}

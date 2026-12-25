@@ -73,7 +73,7 @@ export function AIQueryInput({
             className={compact ? "h-7 px-2 gap-1" : "gap-2"}
             type="button"
           >
-            <Sparkles className={`${compact ?'h-3.5 w-3.5' :'icon-md'}`} />
+            <Sparkles className={`${compact ?'h-3.5 w-3.5' :'icon-md'} text-module-query`}/>
             {compact ? 'AI' : 'AI Search'}
           </Button>
         </PopoverTrigger>
@@ -127,7 +127,7 @@ export function AIQueryInput({
 
       {activeInterpretation && (
         <Badge variant="secondary" className="flex items-center gap-1 text-xs max-w-xs truncate">
-          <Sparkles className="icon-xs" />
+          <Sparkles className="icon-xs text-module-query" />
           <span className="truncate">{activeInterpretation}</span>
           <button
             onClick={handleClear}

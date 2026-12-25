@@ -248,7 +248,7 @@ export function GeoLocationField({ field, value, onChange, error, disabled }: Ge
         <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-2">
-              <MapPin className="h-5 w-5" />
+              <MapPin className="h-5 w-5 text-green-600" />
               <span className="font-medium text-green-800">Location Captured</span>
             </div>
             <Button

@@ -125,7 +125,7 @@ export function ChangeFieldValueConfig({
               onClick={handleAddFieldUpdate}
               className="h-7"
             >
-              <Plus className="h-3 w-3 mr-1" />
+              <Plus className="h-3 w-3 mr-1 text-module-forms" />
               Add Field
             </Button>
           </div>
@@ -291,7 +291,7 @@ function FieldUpdateItem({
             className="h-6 w-6"
             onClick={() => onRemove(index)}
           >
-            <Trash2 className="h-3 w-3" />
+            <Trash2 className="h-3 w-3 text-module-compliance" />
           </Button>
         </div>
 

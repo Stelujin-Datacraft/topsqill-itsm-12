@@ -65,7 +65,7 @@ export function ProjectsTab({ projectAccess, loading }: ProjectsTabProps) {
                 <CardContent className="pt-4">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <FolderKanban className="h-5 w-5" />
+                      <FolderKanban className="h-5 w-5 text-primary" />
                       <h4 className="font-semibold">{project.project_name}</h4>
                     </div>
                   </div>

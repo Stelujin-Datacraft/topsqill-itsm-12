@@ -5668,12 +5668,12 @@ export function ChartPreview({
               <Label htmlFor="drilldown-mode-toggle" className={`text-sm font-medium ${config.groupingMode ? '' : 'cursor-pointer'}`}>
                 {(config.groupingMode || isDrilldownModeActive) ? (
                   <span className="flex items-center gap-1.5">
-                    <Layers className="h-3.5 w-3.5" />
+                    <Layers className="h-3.5 w-3.5 text-module-reports" />
                     {config.groupingMode ? 'Grouping Drilldown' : 'Drilldown Mode'}
                   </span>
                 ) : (
                   <span className="flex items-center gap-1.5">
-                    <Eye className="h-3.5 w-3.5 text-muted-foreground" />
+                    <Eye className="h-3.5 w-3.5 text-module-overview" />
                     View Records Mode
                   </span>
                 )}
@@ -5714,7 +5714,7 @@ export function ChartPreview({
                 }
                 
                 return <React.Fragment key={index}>
-                    {index > 0 && <ChevronRight className="icon-md" />}
+                    {index > 0 && <ChevronRight className="icon-md text-blue-500" />}
                     <div className="flex items-center gap-1 bg-white dark:bg-gray-800 px-2 py-1 rounded border">
                       <span className="text-xs font-medium text-gray-600 dark:text-gray-400">{fieldName}:</span>
                       <span className="text-xs font-semibold text-gray-900 dark:text-gray-100">{value}</span>
@@ -5733,7 +5733,7 @@ export function ChartPreview({
           </Button>}
         
         {onEdit && <Button size="sm" variant="outline" className="h-8 px-2" onClick={onEdit}>
-            <Edit className="icon-xs mr-1" />
+            <Edit className="icon-xs mr-1 text-module-reports" />
             Edit
           </Button>}
         

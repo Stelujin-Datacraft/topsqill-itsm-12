@@ -711,7 +711,7 @@ const Documentation = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Database className="icon-lg" />
+                  <Database className="icon-lg text-module-query" />
                   Base URL
                 </CardTitle>
               </CardHeader>
@@ -825,7 +825,7 @@ const Documentation = () => {
           {/* Records Endpoints */}
           <section className="mb-12">
             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-              <Database className="icon-xl" />
+              <Database className="icon-xl text-module-query" />
               Records (Submissions) Endpoints
             </h2>
             <div className="space-y-4">

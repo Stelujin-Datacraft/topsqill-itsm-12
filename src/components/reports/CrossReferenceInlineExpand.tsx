@@ -174,7 +174,7 @@ export function CrossReferenceInlineExpand({
           onClick={handleExportExcel}
           disabled={exporting}
         >
-          <Download className="icon-xs" />
+          <Download className="icon-xs text-module-knowledge" />
           {exporting ? 'Exporting...' : 'Export Excel'}
         </Button>
       </div>
@@ -184,7 +184,7 @@ export function CrossReferenceInlineExpand({
              <tr className="bg-muted border-b border-border">
                {hasAnyCrossRefs && (
                  <th className="px-2 py-2 w-[40px] sticky left-0 bg-muted">
-                   <Link2 className="icon-xs mx-auto" />
+                   <Link2 className="icon-xs mx-auto text-module-relationship" />
                  </th>
                )}
                <th className="px-3 py-2 text-left font-semibold text-muted-foreground whitespace-nowrap sticky left-0 bg-muted">ID</th>
@@ -212,7 +212,7 @@ export function CrossReferenceInlineExpand({
                              className="icon-xl p-0 border-border bg-background hover:bg-muted"
                              onClick={() => toggleCrossRef(rowKey)}
                            >
-                             {isRowExpanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs" />}
+                             {isRowExpanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs text-module-forms" />}
                            </Button>
                          ) : (
                            <span className="text-muted-foreground">—</span>
@@ -239,7 +239,7 @@ export function CrossReferenceInlineExpand({
                     <tr key={`${rec.id}-${crData.fieldId}`}>
                       <td colSpan={allFields.length + (hasAnyCrossRefs ? 2 : 1)} className="px-4 py-2 bg-muted/10 border-b border-border/40">
                         <div className="flex items-center gap-2 mb-2">
-                          <Link2 className="icon-xs" />
+                          <Link2 className="icon-xs text-module-relationship" />
                           <span className="text-xs font-semibold">{crData.label}</span>
                           <Badge variant="outline" className="text-[10px] px-1.5 py-0">
                             {crData.targetFormName} · {crData.linkedRecords.length}
@@ -351,7 +351,7 @@ function MultiRecordTable({ linkedRecords, formId, formName, depth = 0 }: { link
            <tr className={`${ds.headerBg} border-b ${ds.headerBorder}`}>
              {hasAnyCrossRefs && (
                <th className="px-2 py-1.5 w-[36px]">
-                 <Link2 className="h-2.5 w-2.5 mx-auto" />
+                 <Link2 className="h-2.5 w-2.5 mx-auto text-module-relationship" />
                </th>
              )}
              <th className="px-3 py-1.5 text-left font-semibold text-muted-foreground whitespace-nowrap">ID</th>
@@ -380,7 +380,7 @@ function MultiRecordTable({ linkedRecords, formId, formName, depth = 0 }: { link
                             className="icon-lg p-0 border-border bg-background hover:bg-muted"
                             onClick={() => toggleCrossRef(rowKey)}
                           >
-                            {isRowExpanded ? <Minus className="h-2.5 w-2.5" /> : <Plus className="h-2.5 w-2.5" />}
+                            {isRowExpanded ? <Minus className="h-2.5 w-2.5" /> : <Plus className="h-2.5 w-2.5 text-module-forms" />}
                           </Button>
                         ) : (
                           <span className="text-muted-foreground">—</span>
@@ -409,7 +409,7 @@ function MultiRecordTable({ linkedRecords, formId, formName, depth = 0 }: { link
                     <tr key={`${rec.id}-${cr.fieldId}`}>
                       <td colSpan={formFields.length + (hasAnyCrossRefs ? 2 : 1)} className="px-4 py-2 bg-muted/10 border-b border-border/40">
                         <div className="flex items-center gap-2 mb-1">
-                          <Link2 className="h-2.5 w-2.5" />
+                          <Link2 className="h-2.5 w-2.5 text-module-relationship" />
                           <span className="text-[11px] font-semibold">{cr.label}</span>
                           <Badge variant="outline" className="text-[9px] px-1 py-0">{data.targetFormName} · {data.linkedRefIds.length}</Badge>
                         </div>

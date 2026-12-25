@@ -313,7 +313,7 @@ export function ExportAccessReport({ data, userName }: ExportAccessReportProps) 
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" disabled={exporting || !data.profile}>
-          <Download className="h-4 w-4 mr-2" />
+          <Download className="h-4 w-4 mr-2 text-module-knowledge" />
           {exporting ? 'Exporting...' : 'Export Report'}
         </Button>
       </DropdownMenuTrigger>
@@ -323,7 +323,7 @@ export function ExportAccessReport({ data, userName }: ExportAccessReportProps) 
           Export as PDF
         </DropdownMenuItem>
         <DropdownMenuItem onClick={exportToCSV}>
-          <FileSpreadsheet className="h-4 w-4 mr-2" />
+          <FileSpreadsheet className="h-4 w-4 mr-2 text-module-reports" />
           Export as CSV
         </DropdownMenuItem>
       </DropdownMenuContent>

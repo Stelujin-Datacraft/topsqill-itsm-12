@@ -232,7 +232,7 @@ export function OrganizationDialog({
                     size="sm"
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    <Upload className="h-4 w-4 mr-2" />
+                    <Upload className="h-4 w-4 mr-2 text-module-forms" />
                     Upload Logo
                   </Button>
                   <p className="text-xs text-muted-foreground mt-1">

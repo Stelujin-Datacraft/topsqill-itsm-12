@@ -136,7 +136,7 @@ export function AIApiKeySuggester({
       <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5" />
+            <Sparkles className="h-5 w-5 text-module-query" />
             AI Suggest API Key
           </DialogTitle>
           <DialogDescription>

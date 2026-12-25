@@ -23,7 +23,7 @@ export function FormAssignmentNode({ data }: FormAssignmentNodeProps) {
         className="w-3 h-3 bg-blue-500"
       />
       <div className="flex items-center space-x-2">
-        <FileText className="h-4 w-4" />
+        <FileText className="h-4 w-4 text-blue-700" />
         <div className="text-blue-800 font-medium">{data.label}</div>
       </div>
       <div className="text-xs text-blue-600 mt-1">

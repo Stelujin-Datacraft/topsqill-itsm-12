@@ -92,7 +92,7 @@ export function RoleTableRow({ role, onUpdate, onEdit, onDelete }: RoleTableRowP
             title="Edit role"
             onClick={() => onEdit(role)}
           >
-            <Edit className="h-4 w-4" />
+            <Edit className="h-4 w-4 text-module-reports" />
           </Button>
           <Button 
             variant="ghost" 
@@ -100,7 +100,7 @@ export function RoleTableRow({ role, onUpdate, onEdit, onDelete }: RoleTableRowP
             title="Delete role"
             onClick={() => onDelete(role.id)}
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="h-4 w-4 text-module-compliance" />
           </Button>
         </div>
       </TableCell>

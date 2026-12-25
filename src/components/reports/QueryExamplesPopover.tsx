@@ -129,9 +129,9 @@ export function QueryExamplesPopover({ onInsertQuery }: QueryExamplesPopoverProp
                       onClick={() => handleCopy(example.query, index)}
                     >
                       {copiedIndex === index ? (
-                        <Check className="icon-xs" />
+                        <Check className="icon-xs text-green-500" />
                       ) : (
-                        <Copy className="icon-xs" />
+                        <Copy className="icon-xs text-module-relationship" />
                       )}
                     </Button>
                     {onInsertQuery && (

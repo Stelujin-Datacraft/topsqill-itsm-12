@@ -661,7 +661,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
               {isExecuting ? (
                 <Loader2 className="icon-xs animate-spin" />
               ) : (
-                <RefreshCw className="icon-xs" />
+                <RefreshCw className="icon-xs text-module-feeds" />
               )}
             </Button>
           </div>

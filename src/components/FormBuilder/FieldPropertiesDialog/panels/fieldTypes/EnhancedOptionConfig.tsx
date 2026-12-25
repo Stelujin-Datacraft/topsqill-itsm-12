@@ -268,7 +268,7 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
                               className="h-8 px-3"
                               title="Upload from device"
                             >
-                              <Upload className="h-3 w-3" />
+                              <Upload className="h-3 w-3 text-module-forms" />
                             </Button>
                           </div>
                           {option.image && (
@@ -295,7 +295,7 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
                         className="h-8 w-8 p-0"
                         title="Duplicate option"
                       >
-                        <Plus className="h-3 w-3" />
+                        <Plus className="h-3 w-3 text-module-forms" />
                       </Button>
                       <Button
                         size="sm"
@@ -304,7 +304,7 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
                         className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                         title="Remove option"
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <Trash2 className="h-3 w-3 text-module-compliance" />
                       </Button>
                     </div>
                   </div>
@@ -364,7 +364,7 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
           </div>
           
           <Button onClick={addOption} variant="outline" size="sm" className="w-full">
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus className="h-4 w-4 mr-2 text-module-forms" />
             Add Option
           </Button>
         </TabsContent>

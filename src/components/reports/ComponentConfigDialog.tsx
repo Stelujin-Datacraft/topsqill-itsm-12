@@ -906,7 +906,7 @@ export function ComponentConfigDialog({
           <Card>
             <CardHeader>
               <CardTitle className="text-sm flex items-center gap-2">
-                <Settings className="icon-md" />
+                <Settings className="icon-md text-module-overview" />
                 Display Options
               </CardTitle>
             </CardHeader>
@@ -1594,7 +1594,7 @@ export function ComponentConfigDialog({
           {/* Forms & Fields Sidebar */}
           <div className="col-span-2 border rounded-lg p-3 max-h-[350px] overflow-y-auto bg-muted/30">
             <div className="text-sm font-medium mb-2 flex items-center gap-2">
-              <Database className="icon-md" />
+              <Database className="icon-md text-module-query" />
               Forms & Fields
             </div>
             <p className="text-xs text-muted-foreground mb-3">
@@ -1629,7 +1629,7 @@ export function ComponentConfigDialog({
                         }}
                         title="Insert form ID"
                       >
-                        <Plus className="icon-xs" />
+                        <Plus className="icon-xs text-module-forms" />
                       </Button>
                     </div>
                     
@@ -1657,7 +1657,7 @@ export function ComponentConfigDialog({
                                 onClick={() => insertTextAtCursor(`FIELD("${field.id}")`)}
                                 title="Insert field reference"
                               >
-                                <Plus className="icon-xs" />
+                                <Plus className="icon-xs text-module-forms" />
                               </Button>
                             </div>
                           ))

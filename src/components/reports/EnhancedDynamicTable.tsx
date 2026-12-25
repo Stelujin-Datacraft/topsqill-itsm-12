@@ -467,7 +467,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
-            {!hideTitle && <Database className="icon-lg" />}
+            {!hideTitle && <Database className="icon-lg text-module-query" />}
             {!hideTitle && (config.title || 'Data Table')}
             {config.joinConfig?.enabled && (
               <Badge variant="secondary" className="text-xs">Joined</Badge>
@@ -475,7 +475,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
           </CardTitle>
           {onEdit && (
             <Button variant="outline" size="sm" onClick={onEdit}>
-              <Eye className="icon-md mr-2" />
+              <Eye className="icon-md mr-2 text-module-overview" />
               Configure
             </Button>
           )}
@@ -534,7 +534,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                 onClick={() => setShowFilterPanel(!showFilterPanel)}
                 className="h-8 gap-1"
               >
-                <Filter className="icon-md" />
+                <Filter className="icon-md text-module-forms" />
                 Filters
                 {activeFilters.length > 0 && (
                   <Badge variant="secondary" className="ml-1 h-5 px-1.5">
@@ -663,7 +663,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                     onClick={addActiveFilter}
                     className="h-8 gap-1"
                   >
-                    <Plus className="icon-md" />
+                    <Plus className="icon-md text-module-forms" />
                     Add Filter
                   </Button>
                   
@@ -716,9 +716,9 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                           <span className="inline-flex text-muted-foreground">
                             {isSorted ? (
                               sortConfig?.direction === 'asc' ? (
-                                <ArrowUp className="h-3.5 w-3.5" />
+                                <ArrowUp className="h-3.5 w-3.5 text-primary" />
                               ) : (
-                                <ArrowDown className="h-3.5 w-3.5" />
+                                <ArrowDown className="h-3.5 w-3.5 text-primary" />
                               )
                             ) : (
                               <ArrowUpDown className="h-3.5 w-3.5 opacity-50" />
@@ -753,9 +753,9 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                           <span className="inline-flex text-muted-foreground">
                             {sortConfig?.field === 'submitted_at' ? (
                               sortConfig.direction === 'asc' ? (
-                                <ArrowUp className="h-3.5 w-3.5" />
+                                <ArrowUp className="h-3.5 w-3.5 text-primary" />
                               ) : (
-                                <ArrowDown className="h-3.5 w-3.5" />
+                                <ArrowDown className="h-3.5 w-3.5 text-primary" />
                               )
                             ) : (
                               <ArrowUpDown className="h-3.5 w-3.5 opacity-50" />

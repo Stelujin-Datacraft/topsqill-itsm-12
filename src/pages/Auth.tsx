@@ -773,7 +773,7 @@ const Auth = () => {
                     disabled={signinOtpSending || !signInData.email.trim()}
                     onClick={() => void handleRequestSignInOtp()}
                   >
-                    <Mail className="h-4 w-4 mr-2" />
+                    <Mail className="h-4 w-4 mr-2 text-module-email" />
                     {signinOtpSending ? 'Sending code…' : 'Email me a sign-in code'}
                   </Button>
                   <div className="text-center pt-2">
@@ -785,7 +785,7 @@ const Auth = () => {
               ) : signinStep === 'otp' ? (
                 <form onSubmit={handleVerifySignInOtp} className="space-y-4">
                   <div className="space-y-2 text-center">
-                    <Mail className="mx-auto h-8 w-8 text-muted-foreground" />
+                    <Mail className="mx-auto h-8 w-8 text-module-email" />
                     <h3 className="text-lg font-semibold">Enter sign-in code</h3>
                     <p className="text-sm text-muted-foreground">
                       We sent a 6-digit code to{' '}
@@ -880,7 +880,7 @@ const Auth = () => {
                       className="w-full border-primary/40 text-primary hover:bg-primary/10 hover:text-primary font-medium"
                       onClick={() => setUsePasswordInstead(true)}
                     >
-                      <Mail className="h-4 w-4 mr-2" />
+                      <Mail className="h-4 w-4 mr-2 text-module-email" />
                       Sign in with password instead
                     </Button>
                     <Button
@@ -890,7 +890,7 @@ const Auth = () => {
                       disabled={signinOtpSending}
                       onClick={() => void handleRequestSignInOtp()}
                     >
-                      <Mail className="h-4 w-4 mr-2" />
+                      <Mail className="h-4 w-4 mr-2 text-module-email" />
                       {signinOtpSending ? 'Sending code…' : 'Sign in with email code'}
                     </Button>
                     </>
@@ -910,7 +910,7 @@ const Auth = () => {
                       className="w-full border-primary/40 text-primary hover:bg-primary/10 hover:text-primary font-medium"
                       onClick={() => setUsePasswordInstead(true)}
                     >
-                      <Mail className="h-4 w-4 mr-2" />
+                      <Mail className="h-4 w-4 mr-2 text-module-email" />
                       Sign in with password instead
                     </Button>
                     <Button
@@ -920,7 +920,7 @@ const Auth = () => {
                       disabled={signinOtpSending}
                       onClick={() => void handleRequestSignInOtp()}
                     >
-                      <Mail className="h-4 w-4 mr-2" />
+                      <Mail className="h-4 w-4 mr-2 text-module-email" />
                       {signinOtpSending ? 'Sending code…' : 'Sign in with email code'}
                     </Button>
                     </>
@@ -949,7 +949,7 @@ const Auth = () => {
                         disabled={signinOtpSending || isLoading}
                         onClick={() => void handleRequestSignInOtp()}
                       >
-                        <Mail className="h-4 w-4 mr-2" />
+                        <Mail className="h-4 w-4 mr-2 text-module-email" />
                         {signinOtpSending ? 'Sending code…' : 'Sign in with email code'}
                       </Button>
                       {ldapEnabled && (
@@ -979,7 +979,7 @@ const Auth = () => {
               {signupStep === 'otp' ? (
                 <form onSubmit={handleVerifySignupOtp} className="space-y-4">
                   <div className="space-y-2 text-center">
-                    <Mail className="mx-auto h-8 w-8 text-muted-foreground" />
+                    <Mail className="mx-auto h-8 w-8 text-module-email" />
                     <h3 className="text-lg font-semibold">Enter verification code</h3>
                     <p className="text-sm text-muted-foreground">
                       We sent a 6-digit code to{' '}

@@ -79,7 +79,7 @@ export function AssetHistoryView() {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-lg flex items-center gap-2">
-            <History className="icon-lg" />
+            <History className="icon-lg text-module-reports" />
             Asset Activity Log
           </CardTitle>
         </CardHeader>

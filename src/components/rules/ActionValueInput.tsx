@@ -537,7 +537,7 @@ return (
                 disabled={loading}
               >
                 <span className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />
+                  <Users className="h-4 w-4 text-module-access" />
                   {selectedUserIds.length === 0 
                     ? "Select users..." 
                     : `${selectedUserIds.length} user${selectedUserIds.length > 1 ? 's' : ''} selected`
@@ -1042,7 +1042,7 @@ if (targetField.type === 'address') {
             placeholder="Enter message about default file (e.g., 'Default template.pdf')"
           />
           <div className="flex items-center space-x-2 p-3 border-2 border-dashed border-muted-foreground/25 rounded-md">
-            <Upload className="h-4 w-4 text-muted-foreground" />
+            <Upload className="h-4 w-4 text-module-forms" />
             <span className="text-sm text-muted-foreground">
               File upload defaults cannot be set through rules. Users must upload files during form submission.
             </span>

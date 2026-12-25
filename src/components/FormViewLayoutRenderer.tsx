@@ -579,7 +579,7 @@ export function FormViewLayoutRenderer({
         <div className="container mx-auto px-4 py-8">
           <Card>
             <CardContent className="py-12 text-center">
-              <CheckCircle className="h-16 w-16 mx-auto mb-4" />
+              <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-green-600 mb-2">Form Submitted Successfully!</h2>
               <p className="text-muted-foreground mb-6">
                 Thank you for your submission. We'll get back to you soon.
@@ -629,7 +629,7 @@ export function FormViewLayoutRenderer({
                     size="sm"
                     className="flex items-center gap-1"
                   >
-                    <ArrowLeft className="h-4 w-4" />
+                    <ArrowLeft className="h-4 w-4 text-module-workflows" />
                     Back
                   </Button>
                   <AIAutoFillInput
@@ -645,7 +645,7 @@ export function FormViewLayoutRenderer({
                     size="sm"
                     className="flex items-center gap-2"
                   >
-                    <FileDown className="h-4 w-4" />
+                    <FileDown className="h-4 w-4 text-module-workflows" />
                     Save as PDF
                   </Button>
                 </div>

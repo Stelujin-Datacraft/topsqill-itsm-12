@@ -152,7 +152,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
       <Tabs defaultValue="config" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="config">
-            <Database className="h-4 w-4 mr-2" />
+            <Database className="h-4 w-4 mr-2 text-module-query" />
             Configuration
           </TabsTrigger>
           <TabsTrigger value="templates">
@@ -165,7 +165,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <Database className="h-4 w-4" />
+                <Database className="h-4 w-4 text-module-query" />
                 Query Configuration
               </CardTitle>
               <CardDescription className="text-xs">
@@ -228,7 +228,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                       disabled={!currentForm?.id}
                       title="Insert form ID at cursor"
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-4 w-4 text-module-forms" />
                     </Button>
                   </div>
                 </div>
@@ -293,7 +293,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                       disabled={!selectedFieldForInsert}
                       title="Insert field ID at cursor"
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-4 w-4 text-module-forms" />
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground">
@@ -338,7 +338,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <Eye className="h-4 w-4" />
+                <Eye className="h-4 w-4 text-module-overview" />
                 Display Options
               </CardTitle>
               <CardDescription className="text-xs">
@@ -394,7 +394,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <RefreshCw className="h-4 w-4" />
+                <RefreshCw className="h-4 w-4 text-module-feeds" />
                 Execution Options
               </CardTitle>
               <CardDescription className="text-xs">
@@ -489,7 +489,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <BarChart3 className="h-4 w-4" />
+                <BarChart3 className="h-4 w-4 text-module-reports" />
                 Display Options
               </CardTitle>
               <CardDescription className="text-xs">

@@ -82,7 +82,7 @@ export function ProjectInvitationsCard({
     <div className="flex items-center justify-between gap-3 px-5 py-4 border-b bg-gradient-to-r from-primary/5 via-primary/[0.02] to-transparent">
       <div className="flex items-center gap-3">
         <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-          <Mail className="h-4.5 w-4.5" />
+          <Mail className="h-4.5 w-4.5 text-module-email" />
         </div>
         <div>
           <h3 className="font-semibold text-base leading-tight">Project Invitations</h3>

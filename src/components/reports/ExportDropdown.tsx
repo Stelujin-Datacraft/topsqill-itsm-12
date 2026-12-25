@@ -75,11 +75,11 @@ export function ExportDropdown({ data, disabled, formId, formName, asSubMenu = f
         Export as JSON
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleExport('parquet'); }}>
-        <Database className="icon-md" />
+        <Database className="icon-md text-module-query" />
         Export as Parquet
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleExport('avro'); }}>
-        <Database className="icon-md" />
+        <Database className="icon-md text-module-query" />
         Export as Avro
       </DropdownMenuItem>
     </>
@@ -89,7 +89,7 @@ export function ExportDropdown({ data, disabled, formId, formName, asSubMenu = f
     return (
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
-          <Download className="icon-md" />
+          <Download className="icon-md text-module-knowledge" />
           Export Data
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent className="bg-popover">
@@ -103,7 +103,7 @@ export function ExportDropdown({ data, disabled, formId, formName, asSubMenu = f
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" disabled={disabled}>
-          <Download className="icon-md mr-2" />
+          <Download className="icon-md mr-2 text-module-knowledge" />
           Export
         </Button>
       </DropdownMenuTrigger>

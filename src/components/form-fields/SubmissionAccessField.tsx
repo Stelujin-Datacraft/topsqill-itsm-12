@@ -197,7 +197,7 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
   if (hasEmptyConfiguration) {
     return (
       <div className="p-4 bg-muted/50 border border-dashed rounded-lg text-center">
-        <Users className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+        <Users className="h-8 w-8 mx-auto mb-2 text-module-access" />
         <p className="text-sm text-muted-foreground">
           No users or groups have been configured for this field.
         </p>
@@ -213,7 +213,7 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
           {selectedUsers.map((user) => (
             <div key={`user-${user.id}`} className="flex items-center justify-between p-1 bg-blue-50 border border-blue-200 rounded">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4" />
+                <Users className="h-4 w-4 text-module-access" />
                 <div>
                   <span className="font-medium">{user.name}</span>
                   <span className="text-sm ml-2">({user.email})</span>
@@ -229,7 +229,7 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
           {selectedGroups.map((group) => (
             <div key={`group-${group.id}`} className="flex items-center justify-between p-2 bg-green-50 border border-green-200 rounded">
               <div className="flex items-center gap-2">
-                <UserCheck className="h-4 w-4" />
+                <UserCheck className="h-4 w-4 text-green-600" />
                 <div>
                   <span className="font-medium">{group.name}</span>
                   <span className="text-sm ml-2">({group.member_count} members)</span>
@@ -307,7 +307,7 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
                           className="w-full flex items-center gap-2 p-2 text-left hover:bg-blue-50 rounded-sm transition-colors"
                         >
                           <Check className={cn("h-4 w-4 shrink-0 text-blue-600", selectedUserIds.includes(user.id) ? "opacity-100" : "opacity-0")} />
-                          <Users className="h-4 w-4 shrink-0" />
+                          <Users className="h-4 w-4 shrink-0 text-module-access" />
                           <div className="flex-1 min-w-0">
                             <div className="font-medium truncate">{user.name}</div>
                             <div className="text-sm text-muted-foreground truncate">{user.email}</div>
@@ -331,7 +331,7 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
                           className="w-full flex items-center gap-2 p-2 text-left hover:bg-green-50 rounded-sm transition-colors"
                         >
                           <Check className={cn("h-4 w-4 shrink-0 text-green-600", selectedGroupIds.includes(group.id) ? "opacity-100" : "opacity-0")} />
-                          <UserCheck className="h-4 w-4 shrink-0" />
+                          <UserCheck className="h-4 w-4 text-green-600 shrink-0" />
                           <div className="flex-1 min-w-0">
                             <div className="font-medium truncate">{group.name}</div>
                             <div className="text-sm text-muted-foreground truncate">{group.member_count} members</div>

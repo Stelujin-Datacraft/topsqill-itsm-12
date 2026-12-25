@@ -365,7 +365,7 @@ export default function EmailTemplatesPage() {
           <CardHeader className="flex flex-row items-center justify-between border-b bg-muted/30">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Mail className="icon-lg" />
+                <Mail className="icon-lg text-module-email" />
                 {editingTemplate ? 'Edit Email Template' : 'Create New Email Template'}
               </CardTitle>
               <CardDescription>
@@ -413,7 +413,7 @@ export default function EmailTemplatesPage() {
       <PagePanel>
         {templates.length === 0 ? (
           <PageEmptyState
-            icon={<Mail className="h-12 w-12" />}
+            icon={<Mail className="h-12 w-12 text-module-email" />}
             title="No email templates yet"
             description="Create a template from the header to use in form rules and workflows."
           />
@@ -455,7 +455,7 @@ export default function EmailTemplatesPage() {
                     <Dialog>
                       <DialogTrigger asChild>
                         <Button variant="outline" size="sm">
-                          <Eye className="icon-md mr-1" />
+                          <Eye className="icon-md mr-1 text-module-overview" />
                           Preview
                         </Button>
                       </DialogTrigger>
@@ -484,7 +484,7 @@ export default function EmailTemplatesPage() {
                       size="sm"
                       onClick={() => deleteTemplate(template.id)}
                     >
-                      <Trash2 className="icon-md" />
+                      <Trash2 className="icon-md text-module-compliance" />
                     </Button>
                   </div>
                 </div>
@@ -753,7 +753,7 @@ function EmailTemplateForm({
                   size="sm"
                   onClick={() => addRecipient(recipientType)}
                 >
-                  <Plus className="icon-md mr-1" />
+                  <Plus className="icon-md mr-1 text-module-forms" />
                   Add
                 </Button>
               </div>
@@ -857,7 +857,7 @@ function EmailTemplateForm({
                     size="sm"
                     onClick={() => removeRecipient(recipientType, index)}
                   >
-                    <Trash2 className="icon-md" />
+                    <Trash2 className="icon-md text-module-compliance" />
                   </Button>
                 </div>
               ))}
@@ -927,7 +927,7 @@ function EmailTemplateForm({
                 input.click();
               }}
             >
-              <Plus className="icon-md mr-1" />
+              <Plus className="icon-md mr-1 text-module-forms" />
               Upload Files
             </Button>
             <Button
@@ -942,7 +942,7 @@ function EmailTemplateForm({
                 ]
               })}
             >
-              <Plus className="icon-md mr-1" />
+              <Plus className="icon-md mr-1 text-module-forms" />
               From Form Field
             </Button>
           </div>
@@ -1017,7 +1017,7 @@ function EmailTemplateForm({
                     setFormData({ ...formData, attachments: newAttachments });
                   }}
                 >
-                  <Trash2 className="icon-md" />
+                  <Trash2 className="icon-md text-module-compliance" />
                 </Button>
               </div>
             ))}
@@ -1057,7 +1057,7 @@ function EmailTemplateForm({
               size="sm"
               onClick={() => onShowPreviewChange(!showPreview)}
             >
-              <Eye className="icon-md mr-1" />
+              <Eye className="icon-md mr-1 text-module-overview" />
               {showPreview ? 'Hide' : 'Show'} Preview
             </Button>
           </div>

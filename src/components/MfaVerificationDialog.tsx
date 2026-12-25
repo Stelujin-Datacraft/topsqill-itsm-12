@@ -95,7 +95,7 @@ export const MfaVerificationDialog = ({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+            <Shield className="h-5 w-5 text-module-compliance" />
             Two-Factor Authentication
           </DialogTitle>
           <DialogDescription>
@@ -105,7 +105,7 @@ export const MfaVerificationDialog = ({
 
         <div className="space-y-6 py-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Mail className="h-4 w-4" />
+            <Mail className="h-4 w-4 text-module-email" />
             <span>Code sent to: {email}</span>
           </div>
 
@@ -146,7 +146,7 @@ export const MfaVerificationDialog = ({
               disabled={isSending}
               className="w-full"
             >
-              <RefreshCw className={`h-4 w-4 mr-2 ${isSending ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-4 w-4 mr-2 ${isSending ? 'animate-spin' : ''} text-module-feeds`}/>
               {isSending ? 'Sending...' : 'Resend Code'}
             </Button>
 

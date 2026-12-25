@@ -54,13 +54,13 @@ export function LdapSyncLogs({
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'success':
-        return <CheckCircle2 className="h-4 w-4" />;
+        return <CheckCircle2 className="h-4 w-4 text-green-500" />;
       case 'failed':
-        return <XCircle className="h-4 w-4" />;
+        return <XCircle className="h-4 w-4 text-destructive" />;
       case 'running':
-        return <RefreshCw className="h-4 w-4 animate-spin" />;
+        return <RefreshCw className="h-4 w-4 animate-spin text-module-feeds" />;
       case 'completed_with_errors':
-        return <AlertCircle className="h-4 w-4" />;
+        return <AlertCircle className="h-4 w-4 text-yellow-500" />;
       default:
         return <Clock className="h-4 w-4 text-muted-foreground" />;
     }
@@ -95,7 +95,7 @@ export function LdapSyncLogs({
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <History className="h-5 w-5" />
+              <History className="h-5 w-5 text-module-reports" />
               Sync History
             </CardTitle>
             <CardDescription>
@@ -122,7 +122,7 @@ export function LdapSyncLogs({
               </Select>
             )}
             <Button variant="outline" size="sm" onClick={() => onRefresh(selectedConfigId)}>
-              <RefreshCw className="h-4 w-4 mr-2" />
+              <RefreshCw className="h-4 w-4 mr-2 text-module-feeds" />
               Refresh
             </Button>
           </div>
@@ -131,7 +131,7 @@ export function LdapSyncLogs({
       <CardContent>
         {filteredLogs.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
-            <History className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <History className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-reports" />
             <p>No sync logs available</p>
             <p className="text-sm">Sync logs will appear here after running a synchronization</p>
           </div>
@@ -166,15 +166,15 @@ export function LdapSyncLogs({
                   <div className="flex items-center gap-6">
                     <div className="flex items-center gap-4 text-sm">
                       <div className="flex items-center gap-1" title="Users Found">
-                        <Users className="h-4 w-4 text-muted-foreground" />
+                        <Users className="h-4 w-4 text-module-access" />
                         <span>{log.users_found}</span>
                       </div>
                       <div className="flex items-center gap-1 text-green-600" title="Created">
-                        <UserPlus className="h-4 w-4" />
+                        <UserPlus className="h-4 w-4 text-module-forms" />
                         <span>{log.users_created}</span>
                       </div>
                       <div className="flex items-center gap-1 text-blue-600" title="Updated">
-                        <RefreshCw className="h-4 w-4" />
+                        <RefreshCw className="h-4 w-4 text-module-feeds" />
                         <span>{log.users_updated}</span>
                       </div>
                       {log.users_disabled > 0 && (

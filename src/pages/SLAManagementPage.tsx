@@ -37,7 +37,7 @@
          <DropdownMenu>
            <DropdownMenuTrigger asChild>
              <Button variant="outline" className="gap-2">
-               <TrendingUp className="icon-md" />
+               <TrendingUp className="icon-md text-module-performance" />
                Quick Stats
                <ChevronDown className="icon-xs" />
              </Button>
@@ -47,7 +47,7 @@
                <React.Fragment key={item.label}>
                  <DropdownMenuItem className="flex items-center justify-between cursor-default">
                    <span className="flex items-center gap-2 text-sm">
-                     <item.icon className="icon-md" />
+                     <item.icon className="icon-md text-primary" />
                      {item.label}
                    </span>
                    <span className="font-bold text-foreground">{item.value}</span>

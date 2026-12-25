@@ -321,7 +321,7 @@ export function TableFiltersPanel({
                 const displayName = isGroup ? getGroupDisplayName(val) : getUserDisplayName(val);
                 return (
                   <Badge key={i} variant="secondary" className="flex items-center gap-1">
-                    {isGroup ? <Users className="icon-xs" /> : <User className="icon-xs" />}
+                    {isGroup ? <Users className="icon-xs text-module-access" /> : <User className="icon-xs" />}
                     {displayName}
                     <button type="button" onClick={() => toggleMultiValue(val)} className="ml-1 hover:text-destructive">
                       <X className="icon-xs" />
@@ -349,7 +349,7 @@ export function TableFiltersPanel({
             {groups.length > 0 && (
               <>
                 <div className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                  <Users className="icon-xs" /> Groups
+                  <Users className="icon-xs text-module-access" /> Groups
                 </div>
                 {groups.map((group) => (
                   <div key={`group-${group.id}`} className="flex items-center gap-2 pl-2" data-filterable>
@@ -832,7 +832,7 @@ export function TableFiltersPanel({
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
-            <Filter className="icon-lg" />
+            <Filter className="icon-lg text-module-forms" />
             Advanced Filters
             {getTotalConditions() > 0 && (
               <Badge variant="secondary">{getTotalConditions()} conditions</Badge>
@@ -845,7 +845,7 @@ export function TableFiltersPanel({
               variant="outline"
               disabled={filters.length > 0}
             >
-              <Plus className="icon-md mr-2" />
+              <Plus className="icon-md mr-2 text-module-forms" />
               Add Filter Group
             </Button>
             <TooltipProvider>
@@ -1022,7 +1022,7 @@ export function TableFiltersPanel({
                         size="sm"
                         onClick={() => addCondition(group.id)}
                       >
-                        <Plus className="icon-md mr-2" />
+                        <Plus className="icon-md mr-2 text-module-forms" />
                         Add Condition
                       </Button>
                     </CardContent>

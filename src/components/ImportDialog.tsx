@@ -414,18 +414,18 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
               <Tabs defaultValue="upload" className="w-full">
                 <TabsList>
                   <TabsTrigger value="upload" className="flex items-center gap-2">
-                    <Upload className="h-4 w-4" />
+                    <Upload className="h-4 w-4 text-module-forms" />
                     Upload File
                   </TabsTrigger>
                   <TabsTrigger value="url" className="flex items-center gap-2">
-                    <Download className="h-4 w-4" />
+                    <Download className="h-4 w-4 text-module-knowledge" />
                     Import from URL
                   </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="upload" className="mt-4">
                   <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
-                    <Upload className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
+                    <Upload className="h-10 w-10 mx-auto mb-3 text-module-forms" />
                     <Label htmlFor="csv-upload" className="cursor-pointer">
                       <span className="text-base font-medium">Choose CSV or Excel file</span>
                       <p className="text-sm text-muted-foreground mt-1">
@@ -562,9 +562,9 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
 
                         <div className="w-8 flex justify-center">
                           {mapping?.isValid ? (
-                            <CheckCircle2 className="h-5 w-5" />
+                            <CheckCircle2 className="h-5 w-5 text-green-500" />
                           ) : mapping?.csvColumn ? (
-                            <AlertCircle className="h-5 w-5" />
+                            <AlertCircle className="h-5 w-5 text-destructive" />
                           ) : null}
                         </div>
 

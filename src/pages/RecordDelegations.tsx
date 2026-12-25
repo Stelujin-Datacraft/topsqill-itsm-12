@@ -517,16 +517,16 @@ export default function RecordDelegations() {
                   <div className="flex items-center justify-end gap-1">
                     {isLive && (
                       <Button size="sm" variant="ghost" onClick={() => openEdit(r)} title="Edit dates / scope">
-                        <Pencil className="icon-md" />
+                        <Pencil className="icon-md text-module-reports" />
                       </Button>
                     )}
                     {isLive && (
                       <Button size="sm" variant="ghost" onClick={() => handleEnd(r.id)} title="Revoke access now (keeps history)">
-                        <Power className="icon-md" />
+                        <Power className="icon-md text-module-forms" />
                       </Button>
                     )}
                     <Button size="sm" variant="ghost" onClick={() => handleDelete(r.id)} title="Permanently delete this record">
-                      <Trash2 className="icon-md" />
+                      <Trash2 className="icon-md text-module-compliance" />
                     </Button>
                   </div>
                 );
@@ -552,7 +552,7 @@ export default function RecordDelegations() {
       <div className="space-y-4 w-full">
         <PagePanel>
           <div className="flex items-center gap-2 text-base font-semibold">
-            <Shield className="icon-md" />
+            <Shield className="icon-md text-module-compliance" />
             How it works
           </div>
           <p className="text-sm text-muted-foreground">
@@ -766,7 +766,7 @@ export default function RecordDelegations() {
 
             {(scope === 'form' || scope === 'project') && delegateIds.length > 0 && !grantDelegatorAccess && (
               <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground">
-                <AlertTriangle className="icon-md shrink-0 mt-0.5" />
+                <AlertTriangle className="icon-md text-amber-600 shrink-0 mt-0.5" />
                 <p> "Grant my access" is OFF — delegates will only see your records on a {scope === 'form' ? 'form' : 'project'} they already have access to.
                   If the delegate isn't a member, share the {scope === 'form' ? 'form/project' : 'project'} with them first or turn on "Grant my access" below.
                 </p>

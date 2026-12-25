@@ -614,7 +614,7 @@ export function TableCellSubmissionsDialog({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="h-10 px-3">
-                <Download className="icon-md mr-2" />
+                <Download className="icon-md mr-2 text-module-knowledge" />
                 Export
                 <ChevronDown className="icon-md ml-1" />
               </Button>
@@ -625,7 +625,7 @@ export function TableCellSubmissionsDialog({
                 Export to CSV
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleExport('excel')}>
-                <FileSpreadsheet className="icon-md mr-2" />
+                <FileSpreadsheet className="icon-md mr-2 text-module-reports" />
                 Export to Excel
               </DropdownMenuItem>
             </DropdownMenuContent>

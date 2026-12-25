@@ -192,7 +192,7 @@ export function ManualWorkflowTrigger({
           ) : result === 'failed' ? (
             <XCircle className="h-3 w-3" />
           ) : (
-            <Play className="h-3 w-3" />
+            <Play className="h-3 w-3 text-module-workflows" />
           )}
         </Button>
       );
@@ -219,7 +219,7 @@ export function ManualWorkflowTrigger({
         ) : result === 'failed' ? (
           <XCircle className="h-4 w-4 mr-1" />
         ) : (
-          <Play className="h-4 w-4 mr-1" />
+          <Play className="h-4 w-4 mr-1 text-module-workflows" />
         )}
         Run Workflow
       </Button>
@@ -270,11 +270,11 @@ export function ManualWorkflowTrigger({
               {isExecuting ? (
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               ) : result === 'success' ? (
-                <CheckCircle className="h-4 w-4" />
+                <CheckCircle className="h-4 w-4 text-green-500" />
               ) : result === 'failed' ? (
-                <XCircle className="h-4 w-4" />
+                <XCircle className="h-4 w-4 text-red-500" />
               ) : (
-                <Play className="h-4 w-4 text-muted-foreground" />
+                <Play className="h-4 w-4 text-module-workflows" />
               )}
               <div className="flex flex-col">
                 <span className="font-medium">{workflow.name}</span>

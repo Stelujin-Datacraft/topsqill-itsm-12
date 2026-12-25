@@ -65,11 +65,11 @@ export function EnhancedFormAccessManager({ formId, formName }: EnhancedFormAcce
 
   const getPermissionIcon = (permissionId: string) => {
     switch (permissionId) {
-      case 'view': return <Eye className="h-4 w-4" />;
-      case 'create': return <Plus className="h-4 w-4" />;
-      case 'edit': return <Edit className="h-4 w-4" />;
-      case 'delete': return <Trash2 className="h-4 w-4" />;
-      default: return <Shield className="h-4 w-4" />;
+      case 'view': return <Eye className="h-4 w-4 text-module-overview" />;
+      case 'create': return <Plus className="h-4 w-4 text-module-forms" />;
+      case 'edit': return <Edit className="h-4 w-4 text-module-reports" />;
+      case 'delete': return <Trash2 className="h-4 w-4 text-module-compliance" />;
+      default: return <Shield className="h-4 w-4 text-module-compliance" />;
     }
   };
 
@@ -98,7 +98,7 @@ export function EnhancedFormAccessManager({ formId, formName }: EnhancedFormAcce
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+            <Shield className="h-5 w-5 text-module-compliance" />
             Form Access Management
           </CardTitle>
           <p className="text-sm text-muted-foreground">
@@ -116,7 +116,7 @@ export function EnhancedFormAccessManager({ formId, formName }: EnhancedFormAcce
 
           <div className="space-y-4">
             <h4 className="font-medium flex items-center gap-2">
-              <Users className="h-4 w-4" />
+              <Users className="h-4 w-4 text-module-access" />
               Project Members ({users.length} users)
             </h4>
             
@@ -168,7 +168,7 @@ function UserAccessRow({
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-            <Users className="h-5 w-5" />
+            <Users className="h-5 w-5 text-module-access" />
           </div>
           <div>
             <div className="font-medium">

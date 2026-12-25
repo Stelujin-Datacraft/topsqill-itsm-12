@@ -148,7 +148,7 @@ export function PerformanceProjectList({ onSelectProject }: Props) {
   };
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin" /></div>;
+    return <div className="flex items-center justify-center h-64"><Loader2 className="size-8 animate-spin text-primary" /></div>;
   }
 
   return (
@@ -240,7 +240,7 @@ export function PerformanceProjectList({ onSelectProject }: Props) {
       {perfProjects.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <BarChart3 className="h-12 w-12 text-muted-foreground mb-4" />
+            <BarChart3 className="h-12 w-12 mb-4 text-module-reports" />
             <p className="font-medium text-foreground">No performance projects yet</p>
             <p className="text-sm text-muted-foreground mt-1">
               Create a performance project to start analyzing your data.
@@ -261,7 +261,7 @@ export function PerformanceProjectList({ onSelectProject }: Props) {
                     {project.form_name && (
                       <div className="flex items-center gap-2 mt-3">
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          <BarChart3 className="icon-xs" />
+                          <BarChart3 className="icon-xs text-module-reports" />
                           {project.form_name}
                         </span>
                       </div>
@@ -273,10 +273,10 @@ export function PerformanceProjectList({ onSelectProject }: Props) {
                   </div>
                   <div className="flex items-center gap-1 ml-2" onClick={e => e.stopPropagation()}>
                     <Button variant="ghost" size="icon" className="size-8" onClick={() => openEdit(project)}>
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-3.5 w-3.5 text-module-reports" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="size-8" onClick={() => setDeleteConfirm(project.id)}>
-                      <Trash2 className="h-3.5 w-3.5" />
+                    <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => setDeleteConfirm(project.id)}>
+                      <Trash2 className="h-3.5 w-3.5 text-module-compliance" />
                     </Button>
                   </div>
                 </div>

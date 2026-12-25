@@ -359,7 +359,7 @@ const COUNTRIES = [
         <HoverCardContent className="w-72 p-3" align="start">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <MapPin className="icon-md" />
+              <MapPin className="icon-md text-module-relationship" />
               <span>Address Details</span>
             </div>
             <div className="space-y-1.5 text-sm">
@@ -536,7 +536,7 @@ if (fieldType === 'currency' && (value || value === 0)) {
     
     return (
       <div className="flex items-center space-x-1">
-        <DollarSign className="icon-xs" />
+        <DollarSign className="icon-xs text-success" />
         <span className="text-sm font-medium">
           {new Intl.NumberFormat('en-US', {
             style: 'currency',
@@ -551,7 +551,7 @@ if (fieldType === 'currency' && (value || value === 0)) {
   if (fieldType === 'currency' && typeof value === 'number') {
     return (
       <div className="flex items-center space-x-1">
-        <DollarSign className="icon-xs" />
+        <DollarSign className="icon-xs text-success" />
         <span className="text-sm font-medium">
           {new Intl.NumberFormat('en-US', {
             style: 'currency',
@@ -807,7 +807,7 @@ if (fieldType === 'country' && value) {
   //         onClick={() => window.open(value, '_blank')}
   //         className="h-8"
   //       >
-  //         <Eye className="icon-xs mr-1" />
+  //         <Eye className="icon-xs mr-1 text-module-overview" />
   //         View
   //       </Button>
   //     );
@@ -926,7 +926,7 @@ if (['file', 'image'].includes(fieldType) && value) {
               className="h-7 px-2 text-xs"
               title="Preview file"
             >
-              <Eye className="icon-xs" />
+              <Eye className="icon-xs text-module-overview" />
             </Button>
             <Button
               variant="outline"

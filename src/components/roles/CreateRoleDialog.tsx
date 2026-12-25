@@ -422,8 +422,8 @@ export function CreateRoleDialog({ children, onRoleCreated, isOpen, onOpenChange
     switch (type) {
       case 'forms': return <FileText className="h-4 w-4" />;
       case 'workflows': return <Workflow className="h-4 w-4" />;
-      case 'reports': return <BarChart3 className="h-4 w-4" />;
-      default: return <Settings className="h-4 w-4" />;
+      case 'reports': return <BarChart3 className="h-4 w-4 text-module-reports" />;
+      default: return <Settings className="h-4 w-4 text-module-overview" />;
     }
   };
 
@@ -439,7 +439,7 @@ export function CreateRoleDialog({ children, onRoleCreated, isOpen, onOpenChange
       <DialogContent className="max-w-5xl h-[90vh] flex flex-col p-0">
         <DialogHeader className="px-6 py-4 border-b">
           <DialogTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+            <Shield className="h-5 w-5 text-module-compliance" />
             {editingRole ? 'Edit Role' : 'Create New Role'}
           </DialogTitle>
         </DialogHeader>

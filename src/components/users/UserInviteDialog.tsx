@@ -176,7 +176,7 @@ const UserInviteDialog = ({ isOpen, onOpenChange, onInvite, organizationName, is
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+            <Shield className="h-5 w-5 text-module-compliance" />
             Invite New User
           </DialogTitle>
           <DialogDescription>
@@ -339,7 +339,7 @@ const UserInviteDialog = ({ isOpen, onOpenChange, onInvite, organizationName, is
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     onClick={() => setShowPassword(!showPassword)}
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-module-overview" />}
                   </button>
                 </div>
                 
@@ -353,9 +353,9 @@ const UserInviteDialog = ({ isOpen, onOpenChange, onInvite, organizationName, is
                       {passwordValidation.checks.map((check, index) => (
                         <div key={index} className="flex items-center gap-1.5 text-xs">
                           {check.passed ? (
-                            <Check className="h-3 w-3" />
+                            <Check className="h-3 w-3 text-green-500" />
                           ) : (
-                            <X className="h-3 w-3" />
+                            <X className="h-3 w-3 text-red-500" />
                           )}
                           <span className={cn(
                             check.passed ? 'text-green-600' : 'text-muted-foreground'

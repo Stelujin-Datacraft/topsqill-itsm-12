@@ -92,13 +92,13 @@ export default function AuthCallback() {
       <div className="w-full max-w-md text-center space-y-4 border rounded-lg p-8 bg-card">
         {status === "working" ? (
           <>
-            <Loader2 className="h-10 w-10 animate-spin mx-auto" />
+            <Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" />
             <h1 className="text-xl font-semibold">Signing you in</h1>
             <p className="text-sm text-muted-foreground">{message}</p>
           </>
         ) : (
           <>
-            <AlertCircle className="h-10 w-10 mx-auto" />
+            <AlertCircle className="h-10 w-10 mx-auto text-destructive" />
             <h1 className="text-xl font-semibold">Sign-in failed</h1>
             <p className="text-sm text-muted-foreground break-words">{message}</p>
             <Button onClick={() => navigate("/auth", { replace: true })}>Back to sign-in</Button>

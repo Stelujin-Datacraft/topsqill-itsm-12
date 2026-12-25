@@ -157,9 +157,9 @@ export function DataFeedStatusMonitor() {
 
   const statusIcon = (status: string) => {
     switch (status) {
-      case 'completed': return <CheckCircle className="h-4 w-4" />;
-      case 'failed': return <XCircle className="h-4 w-4" />;
-      case 'running': return <Loader2 className="h-4 w-4 animate-spin" />;
+      case 'completed': return <CheckCircle className="h-4 w-4 text-emerald-600" />;
+      case 'failed': return <XCircle className="h-4 w-4 text-destructive" />;
+      case 'running': return <Loader2 className="h-4 w-4 text-primary animate-spin" />;
       default: return <AlertTriangle className="h-4 w-4 text-muted-foreground" />;
     }
   };
@@ -199,7 +199,7 @@ export function DataFeedStatusMonitor() {
               <p className="text-xs text-muted-foreground">Pending</p>
               <p className="text-2xl font-semibold">{stats.pending}</p>
             </div>
-            <CalendarClock className="h-6 w-6" />
+            <CalendarClock className="h-6 w-6 text-amber-600" />
           </CardContent>
         </Card>
         <Card>
@@ -217,7 +217,7 @@ export function DataFeedStatusMonitor() {
               <p className="text-xs text-muted-foreground">Completed</p>
               <p className="text-2xl font-semibold">{stats.completed}</p>
             </div>
-            <CheckCircle className="h-6 w-6" />
+            <CheckCircle className="h-6 w-6 text-emerald-600" />
           </CardContent>
         </Card>
         <Card>
@@ -226,7 +226,7 @@ export function DataFeedStatusMonitor() {
               <p className="text-xs text-muted-foreground">Failed</p>
               <p className="text-2xl font-semibold">{stats.failed}</p>
             </div>
-            <XCircle className="h-6 w-6" />
+            <XCircle className="h-6 w-6 text-destructive" />
           </CardContent>
         </Card>
       </div>
@@ -241,7 +241,7 @@ export function DataFeedStatusMonitor() {
             <CardDescription>Monitor data feed executions across all feeds</CardDescription>
           </div>
           <Button variant="outline" size="sm" onClick={loadData} disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
             Refresh
           </Button>
         </CardHeader>

@@ -132,7 +132,7 @@ export default function VisDashboard() {
                 {resetting ? (
                   <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
                 ) : (
-                  <Trash2 className="h-4 w-4 mr-1.5" />
+                  <Trash2 className="h-4 w-4 mr-1.5 text-module-compliance" />
                 )}
                 Reset studio
               </Button>

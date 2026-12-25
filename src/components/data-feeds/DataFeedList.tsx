@@ -72,7 +72,7 @@ export function DataFeedList({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
+        <RefreshCw className="h-6 w-6 animate-spin text-module-feeds" />
       </div>
     );
   }
@@ -114,22 +114,22 @@ export function DataFeedList({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => handleExecute(feed.id)}>
-                          <Play className="mr-2 h-4 w-4" />
+                          <Play className="mr-2 h-4 w-4 text-module-workflows" />
                           Run Now
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onEditClick(feed)}>
-                          <Pencil className="mr-2 h-4 w-4" />
+                          <Pencil className="mr-2 h-4 w-4 text-module-reports" />
                           Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onViewHistory(feed)}>
-                          <History className="mr-2 h-4 w-4" />
+                          <History className="mr-2 h-4 w-4 text-module-reports" />
                           View History
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setDeleteTarget(feed)}
                           className="text-destructive"
                         >
-                          <Trash2 className="mr-2 h-4 w-4" />
+                          <Trash2 className="mr-2 h-4 w-4 text-module-compliance" />
                           Delete
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -163,7 +163,7 @@ export function DataFeedList({
                 
                 {executing === feed.id && (
                   <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    <RefreshCw className="h-4 w-4 animate-spin text-module-feeds" />
                     Running...
                   </div>
                 )}

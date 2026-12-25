@@ -305,7 +305,7 @@ const Solutions = () => {
     if (!hasSolutions) {
       return (
         <div className="space-y-4 py-12 text-center">
-          <Boxes className="mx-auto h-12 w-12 text-muted-foreground" />
+          <Boxes className="mx-auto h-12 w-12 text-module-forms" />
           <div>
             <h3 className="text-lg font-semibold">{t('solutions.noneTitle', 'No solutions yet')}</h3>
             <p className="mx-auto max-w-md text-muted-foreground">

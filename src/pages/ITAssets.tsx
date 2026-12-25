@@ -39,7 +39,7 @@ const ITAssets = () => {
         <div className="w-full overflow-x-auto scrollbar-hide -mx-1 px-1">
           <TabsList className="inline-flex w-max max-w-none flex-nowrap items-center justify-start h-10 bg-muted p-1 rounded-md gap-1">
             <TabsTrigger value="dashboard" className="shrink-0 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">
-              <BarChart3 className="icon-md shrink-0" />
+              <BarChart3 className="icon-md shrink-0 text-module-reports" />
               Dashboard
             </TabsTrigger>
             <TabsTrigger value="assets" className="shrink-0 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">
@@ -67,7 +67,7 @@ const ITAssets = () => {
               {lockMark}
             </TabsTrigger>
             <TabsTrigger value="form-sync" className="shrink-0 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">
-              <Link2 className="icon-md shrink-0" />
+              <Link2 className="icon-md shrink-0 text-module-relationship" />
               Form Sync
             </TabsTrigger>
             <TabsTrigger value="software" className="shrink-0 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">
@@ -75,11 +75,11 @@ const ITAssets = () => {
               Software
             </TabsTrigger>
             <TabsTrigger value="warranty" className="shrink-0 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">
-              <ShieldCheck className="icon-md shrink-0" />
+              <ShieldCheck className="icon-md shrink-0 text-module-compliance" />
               Warranty
             </TabsTrigger>
             <TabsTrigger value="agents" className="shrink-0 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">
-              <Download className="icon-md shrink-0" />
+              <Download className="icon-md shrink-0 text-module-knowledge" />
               Agents
               {lockMark}
             </TabsTrigger>
@@ -88,7 +88,7 @@ const ITAssets = () => {
               Reports
             </TabsTrigger>
             <TabsTrigger value="history" className="shrink-0 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">
-              <History className="icon-md shrink-0" />
+              <History className="icon-md shrink-0 text-module-reports" />
               History
             </TabsTrigger>
           </TabsList>

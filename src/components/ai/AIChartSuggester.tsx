@@ -49,13 +49,13 @@ interface AIChartSuggesterProps {
 }
 
 const chartTypeIcons: Record<string, React.ReactNode> = {
-  bar: <BarChart3 className="h-4 w-4" />,
+  bar: <BarChart3 className="h-4 w-4 text-module-reports" />,
   line: <LineChart className="h-4 w-4" />,
   area: <LineChart className="h-4 w-4" />,
   pie: <PieChart className="h-4 w-4" />,
-  scatter: <BarChart3 className="h-4 w-4" />,
-  bubble: <BarChart3 className="h-4 w-4" />,
-  table: <BarChart3 className="h-4 w-4" />
+  scatter: <BarChart3 className="h-4 w-4 text-module-reports" />,
+  bubble: <BarChart3 className="h-4 w-4 text-module-reports" />,
+  table: <BarChart3 className="h-4 w-4 text-module-reports" />
 };
 
 const chartTypeColors: Record<string, string> = {
@@ -135,7 +135,7 @@ export function AIChartSuggester({
       <DialogContent className="max-w-4xl max-h-[90vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5" />
+            <BarChart3 className="h-5 w-5 text-module-reports" />
             AI Chart Suggestions
           </DialogTitle>
           <DialogDescription>
@@ -299,7 +299,7 @@ export function AIChartSuggester({
               {result.warnings && result.warnings.length > 0 && (
                 <div className="space-y-2">
                   <Label className="text-xs flex items-center gap-1">
-                    <AlertTriangle className="h-3 w-3" />
+                    <AlertTriangle className="h-3 w-3 text-yellow-500" />
                     Warnings
                   </Label>
                   {result.warnings.map((warning, index) => (

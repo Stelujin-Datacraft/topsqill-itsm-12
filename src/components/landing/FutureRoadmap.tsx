@@ -95,7 +95,7 @@ export default function FutureRoadmap() {
 
         <div className="mt-12 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary">
-            <Sparkles className="icon-md" />
+            <Sparkles className="icon-md text-module-query" />
             <span className="font-medium">Join our AI beta program</span>
           </div>
         </div>

@@ -27,7 +27,7 @@ export function ChartValueModal({ payload, onClose }: ChartValueInlineProps) {
       <DialogContent className="max-w-3xl w-full">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <BarChart3 className="icon-md" />
+            <BarChart3 className="icon-md text-module-reports" />
             {payload?.chartTitle} — Data Point
           </DialogTitle>
         </DialogHeader>

@@ -189,7 +189,7 @@ export function FormPagination({
                           onClick={() => handleStartEdit(page)}
                           className="h-6 w-6 p-0"
                         >
-                          <Edit2 className="h-3 w-3" />
+                          <Edit2 className="h-3 w-3 text-module-reports" />
                         </Button>
 
                         {pages.length > 1 && (
@@ -199,9 +199,9 @@ export function FormPagination({
                                 type="button"
                                 size="sm"
                                 variant="ghost"
-                                className="h-6 w-6 p-0"
+                                className="h-6 w-6 p-0 text-destructive"
                               >
-                                <Trash2 className="h-3 w-3" />
+                                <Trash2 className="h-3 w-3 text-module-compliance" />
                               </Button>
                             </AlertDialogTrigger>
 
@@ -264,7 +264,7 @@ export function FormPagination({
             onClick={onSavePage}
             className="ml-4"
           >
-            <Save className="h-3 w-3 mr-1" />
+            <Save className="h-3 w-3 mr-1 text-module-workflows" />
             Save
           </Button>
         )}

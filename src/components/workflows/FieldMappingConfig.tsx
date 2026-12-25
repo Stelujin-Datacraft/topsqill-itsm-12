@@ -199,9 +199,9 @@ export function FieldMappingConfig({
                     <TooltipTrigger asChild>
                       <div className="mt-1">
                         {compatibility.isCompatible ? (
-                          <CheckCircle2 className="h-3 w-3" />
+                          <CheckCircle2 className="h-3 w-3 text-green-500" />
                         ) : (
-                          <AlertTriangle className="h-3 w-3" />
+                          <AlertTriangle className="h-3 w-3 text-amber-500" />
                         )}
                       </div>
                     </TooltipTrigger>
@@ -238,7 +238,7 @@ export function FieldMappingConfig({
               className="h-8 w-8 flex-shrink-0 mt-5"
               onClick={() => handleRemoveMapping(index)}
             >
-              <Trash2 className="h-3 w-3" />
+              <Trash2 className="h-3 w-3 text-module-compliance" />
             </Button>
           </div>
         );
@@ -250,7 +250,7 @@ export function FieldMappingConfig({
         onClick={handleAddMapping}
         className="w-full text-xs"
       >
-        <Plus className="h-3 w-3 mr-1" />
+        <Plus className="h-3 w-3 mr-1 text-module-forms" />
         Add Field Mapping
       </Button>
     </div>

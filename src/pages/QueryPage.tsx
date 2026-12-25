@@ -341,7 +341,7 @@ export default function QueryPage() {
                   className="mr-2"
                   title="Toggle query history"
                 >
-                  <History className="icon-md" />
+                  <History className="icon-md text-module-reports" />
                 </Button>
               </div>
               

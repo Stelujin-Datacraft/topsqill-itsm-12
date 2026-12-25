@@ -146,7 +146,7 @@ export default function VerifySignup() {
           {state === 'idle' && (
             <form onSubmit={handleOtpVerify} className="space-y-4 text-left">
               <div className="flex flex-col items-center gap-2 text-center">
-                <Mail className="h-8 w-8 text-muted-foreground" />
+                <Mail className="h-8 w-8 text-module-email" />
                 <p className="text-sm text-muted-foreground">{message}</p>
               </div>
               <div className="space-y-2">
@@ -193,7 +193,7 @@ export default function VerifySignup() {
 
           {state === 'success' && (
             <div className="flex flex-col items-center gap-3 py-2">
-              <CheckCircle2 className="h-10 w-10" />
+              <CheckCircle2 className="h-10 w-10 text-green-600" />
               <p className="text-sm text-muted-foreground">{message}</p>
               {email && <p className="text-sm font-medium">{email}</p>}
               <Button
@@ -215,7 +215,7 @@ export default function VerifySignup() {
 
           {state === 'error' && (
             <div className="flex flex-col items-center gap-3 py-2">
-              <XCircle className="h-10 w-10" />
+              <XCircle className="h-10 w-10 text-destructive" />
               <p className="text-sm text-muted-foreground">{message}</p>
               <Button
                 type="button"

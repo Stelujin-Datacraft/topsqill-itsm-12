@@ -267,7 +267,7 @@ export function NestedCrossRefMappings({
   if (targetCrossRefFields.length === 0) {
     return (
       <div className="p-4 border-2 border-dashed rounded-lg text-center text-muted-foreground">
-        <Link2 className="h-8 w-8 mx-auto mb-2 opacity-50" />
+        <Link2 className="h-8 w-8 mx-auto mb-2 opacity-50 text-module-relationship" />
         <p className="text-sm font-medium">No Cross-Reference Fields Found</p>
         <p className="text-xs mt-1">
           {depth === 0 
@@ -314,7 +314,7 @@ export function NestedCrossRefMappings({
         </div>
         {depth < maxDepth && (
           <Button type="button" variant="outline" size="sm" onClick={addNestedMapping}>
-            <Plus className="h-4 w-4 mr-1" />
+            <Plus className="h-4 w-4 mr-1 text-module-forms" />
             {depth === 0 ? 'Add Nested Mapping' : 'Add Chain Level'}
           </Button>
         )}
@@ -323,7 +323,7 @@ export function NestedCrossRefMappings({
       {/* Empty state */}
       {mappings.length === 0 && (
         <div className="p-6 border-2 border-dashed rounded-lg text-center">
-          <Settings2 className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
+          <Settings2 className="h-10 w-10 mx-auto mb-3 text-module-overview" />
           <p className="font-medium">
             {depth === 0 ? 'No Nested Mappings Configured' : 'No Chain Mappings at This Level'}
           </p>
@@ -392,7 +392,7 @@ export function NestedCrossRefMappings({
                         <Badge variant={mapping.linkToTarget ? 'default' : 'outline'} className="text-xs">
                           {mapping.linkToTarget ? (
                             <>
-                              <Link2 className="h-3 w-3 mr-1" />
+                              <Link2 className="h-3 w-3 mr-1 text-module-relationship" />
                               Linked
                             </>
                           ) : (
@@ -421,7 +421,7 @@ export function NestedCrossRefMappings({
                     }}
                     className="text-destructive hover:text-destructive"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 text-module-compliance" />
                   </Button>
                 </div>
               </CollapsibleTrigger>
@@ -484,7 +484,7 @@ export function NestedCrossRefMappings({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         {mapping.linkToTarget ? (
-                          <Link2 className="h-5 w-5" />
+                          <Link2 className="h-5 w-5 text-module-relationship" />
                         ) : (
                           <Unlink className="h-5 w-5 text-muted-foreground" />
                         )}
@@ -517,7 +517,7 @@ export function NestedCrossRefMappings({
                           size="sm"
                           onClick={() => addFieldMapping(mapping.id)}
                         >
-                          <Plus className="h-4 w-4 mr-1" />
+                          <Plus className="h-4 w-4 mr-1 text-module-forms" />
                           Add Field
                         </Button>
                       </div>
@@ -558,7 +558,7 @@ export function NestedCrossRefMappings({
                               </SelectContent>
                             </Select>
 
-                            <ArrowRight className="h-4 w-4 shrink-0" />
+                            <ArrowRight className="h-4 w-4 text-module-workflows shrink-0" />
 
                             <Select
                               value={fm.linkedFieldId}
@@ -590,7 +590,7 @@ export function NestedCrossRefMappings({
                               size="icon"
                               onClick={() => removeFieldMapping(mapping.id, index)}
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-4 w-4 text-module-compliance" />
                             </Button>
                           </div>
                         );

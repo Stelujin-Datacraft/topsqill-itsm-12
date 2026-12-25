@@ -99,7 +99,7 @@ export function MatrixGridField({ field, value, onChange, onFieldUpdate, isPrevi
           onClick={() => setConfigOpen(true)}
           className="h-6 px-2"
         >
-          <Settings className="h-3 w-3 mr-1" />
+          <Settings className="h-3 w-3 mr-1 text-module-overview" />
           Configure
         </Button> */}
       </div>

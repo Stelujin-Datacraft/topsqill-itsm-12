@@ -68,7 +68,7 @@ export function ConditionConfigPanel({ config, onChange, onClose }: ConditionCon
             size="sm"
             onClick={() => setUseEnhancedBuilder(!useEnhancedBuilder)}
           >
-            <Sparkles className="h-4 w-4 mr-2" />
+            <Sparkles className="h-4 w-4 mr-2 text-module-query" />
             {useEnhancedBuilder ? 'Enhanced Mode' : 'Legacy Mode'}
           </Button>
           <Button onClick={onClose} variant="outline" size="sm">
@@ -81,7 +81,7 @@ export function ConditionConfigPanel({ config, onChange, onClose }: ConditionCon
         <Card className="border-blue-200">
           <CardHeader>
             <CardTitle className="text-sm flex items-center gap-2">
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4 text-module-query" />
               Enhanced Condition Builder
             </CardTitle>
           </CardHeader>

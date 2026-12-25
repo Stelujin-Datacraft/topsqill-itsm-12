@@ -67,7 +67,7 @@ export function EnhancedFormCard({
         return { 
           color: 'border-transparent bg-emerald-500 text-white', 
           icon: CheckCircle, 
-          iconColor: '' 
+          iconColor: 'text-green-600' 
         };
       case 'draft': 
         return { 
@@ -109,7 +109,7 @@ export function EnhancedFormCard({
         return {
           color: 'border-transparent bg-red-500 text-white',
           icon: XCircle,
-          iconColor: ''
+          iconColor: 'text-red-600'
         };
       case 'archived': 
         return { 
@@ -161,7 +161,7 @@ export function EnhancedFormCard({
                   <span>{form.fields?.length || 0} fields</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4" />
+                  <BarChart3 className="h-4 w-4 text-module-reports" />
                   <span>{submissionCount} submissions</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -180,7 +180,7 @@ export function EnhancedFormCard({
                   onClick={() => onView(form)}
                   title="View Form"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye className="h-4 w-4 text-module-overview" />
                 </Button>
               )}
               
@@ -191,7 +191,7 @@ export function EnhancedFormCard({
                   onClick={() => onEdit(form)}
                   title="Edit Form"
                 >
-                  <Edit className="h-4 w-4" />
+                  <Edit className="h-4 w-4 text-module-reports" />
                 </Button>
               )}
               
@@ -202,7 +202,7 @@ export function EnhancedFormCard({
                   onClick={() => onConfigure(form)}
                   title="Configure Form"
                 >
-                  <Settings className="h-4 w-4" />
+                  <Settings className="h-4 w-4 text-module-overview" />
                 </Button>
               )}
               
@@ -213,7 +213,7 @@ export function EnhancedFormCard({
                     variant="outline"
                     title="View Records"
                   >
-                    <Database className="h-4 w-4" />
+                    <Database className="h-4 w-4 text-module-query" />
                   </Button>
                 </FormSubmissionsDialog>
               )}
@@ -227,7 +227,7 @@ export function EnhancedFormCard({
                       className="text-red-600 hover:text-red-700 hover:border-red-300"
                       title="Delete Form"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4 text-module-compliance" />
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
@@ -287,7 +287,7 @@ export function EnhancedFormCard({
                 <span>{form.fields?.length || 0} fields</span>
               </div>
               <div className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                <BarChart3 className="h-4 w-4 text-module-reports" />
                 <span>{submissionCount} submissions</span>
               </div>
             </div>
@@ -307,7 +307,7 @@ export function EnhancedFormCard({
                 title="View Form"
                 className="flex-1 max-w-[60px]"
               >
-                <Eye className="h-4 w-4" />
+                <Eye className="h-4 w-4 text-module-overview" />
               </Button>
             )}
             
@@ -319,7 +319,7 @@ export function EnhancedFormCard({
                 title="Edit Form"
                 className="flex-1 max-w-[60px]"
               >
-                <Edit className="h-4 w-4" />
+                <Edit className="h-4 w-4 text-module-reports" />
               </Button>
             )}
             
@@ -331,7 +331,7 @@ export function EnhancedFormCard({
                 title="Configure Form"
                 className="flex-1 max-w-[60px]"
               >
-                <Settings className="h-4 w-4" />
+                <Settings className="h-4 w-4 text-module-overview" />
               </Button>
             )}
             
@@ -343,7 +343,7 @@ export function EnhancedFormCard({
                   title="View Records"
                   className="flex-1 max-w-[60px]"
                 >
-                  <Database className="h-4 w-4" />
+                  <Database className="h-4 w-4 text-module-query" />
                 </Button>
               </FormSubmissionsDialog>
             )}
@@ -357,7 +357,7 @@ export function EnhancedFormCard({
                     className="flex-1 max-w-[60px] text-red-600 hover:text-red-700 hover:border-red-300"
                     title="Delete Form"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 text-module-compliance" />
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>

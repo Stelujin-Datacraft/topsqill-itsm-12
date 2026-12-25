@@ -125,7 +125,7 @@ export function FieldRuleBuilder({ fields, rules, onRulesChange }: FieldRuleBuil
                 <span className="font-medium">{rule.name || 'Unnamed Rule'}</span>
                 {rule.appliesTo === 'specific' && rule.appliesToUserIds && rule.appliesToUserIds.length > 0 && (
                   <Badge variant="outline" className="text-xs">
-                    <Users className="h-3 w-3 mr-1" />
+                    <Users className="h-3 w-3 mr-1 text-module-access" />
                     {rule.appliesToUserIds.length} user(s)
                   </Badge>
                 )}
@@ -143,7 +143,7 @@ export function FieldRuleBuilder({ fields, rules, onRulesChange }: FieldRuleBuil
                   size="sm"
                   onClick={() => deleteRule(rule.id)}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4 text-module-compliance" />
                 </Button>
               </div>
             </div>

@@ -79,7 +79,7 @@ export function FullWidthContainerFieldConfig({ config, onUpdate, errors }: Full
               variant="outline"
               onClick={() => document.getElementById('media-upload')?.click()}
             >
-              <Upload className="h-4 w-4 mr-2" />
+              <Upload className="h-4 w-4 mr-2 text-module-forms" />
               Choose File
             </Button>
             <input

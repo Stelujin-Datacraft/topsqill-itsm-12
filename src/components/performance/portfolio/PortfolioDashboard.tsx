@@ -153,7 +153,7 @@ export function PortfolioDashboard() {
   const unmonitoredCount = configuredProjects.filter(p => p.thresholdCount === 0).length;
 
   if (loadingProjects) {
-    return <div className="flex items-center justify-center h-32"><Loader2 className="icon-xl animate-spin" /></div>;
+    return <div className="flex items-center justify-center h-32"><Loader2 className="icon-xl animate-spin text-primary" /></div>;
   }
 
   if (perfProjects.length === 0) return null;
@@ -162,7 +162,7 @@ export function PortfolioDashboard() {
     <div className="space-y-4 mb-8">
       <div>
         <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-          <Shield className="icon-lg" />
+          <Shield className="icon-lg text-module-compliance" />
           Portfolio Governance & Risk Overview
         </h2>
         <p className="text-xs text-muted-foreground">Cross-project aggregated risk scoring, governance compliance, and health monitoring</p>
@@ -241,7 +241,7 @@ export function PortfolioDashboard() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <ShieldAlert className="icon-md" />
+              <ShieldAlert className="icon-md text-primary" />
               Risk Matrix
             </CardTitle>
             <CardDescription className="text-xs">Projects by risk score and alert severity</CardDescription>
@@ -273,7 +273,7 @@ export function PortfolioDashboard() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <BarChart3 className="icon-md" />
+              <BarChart3 className="icon-md text-module-reports" />
               Governance Compliance
             </CardTitle>
             <CardDescription className="text-xs">Monitoring coverage and control status</CardDescription>
@@ -317,11 +317,11 @@ export function PortfolioDashboard() {
         <CardContent className="space-y-2">
           {portfolioData.map(p => (
             <div key={p.id} className="flex items-center gap-3 p-2.5 rounded-lg border bg-card">
-              {p.health === 'not_configured' ? <Settings className="icon-md text-muted-foreground shrink-0" /> :
-               p.health === 'healthy' ? <CheckCircle2 className="icon-md shrink-0" /> :
-               p.health === 'critical' ? <XCircle className="icon-md shrink-0" /> :
-               p.health === 'warning' ? <AlertTriangle className="icon-md shrink-0" /> :
-               <TrendingUp className="icon-md shrink-0" />}
+              {p.health === 'not_configured' ? <Settings className="icon-md shrink-0 text-module-overview" /> :
+               p.health === 'healthy' ? <CheckCircle2 className="icon-md text-success shrink-0" /> :
+               p.health === 'critical' ? <XCircle className="icon-md text-destructive shrink-0" /> :
+               p.health === 'warning' ? <AlertTriangle className="icon-md text-orange-500 shrink-0" /> :
+               <TrendingUp className="icon-md text-yellow-500 shrink-0" />}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{p.name}</p>
                 <p className="text-[10px] text-muted-foreground">

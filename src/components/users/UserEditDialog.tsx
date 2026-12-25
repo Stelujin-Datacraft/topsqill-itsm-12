@@ -419,7 +419,7 @@ export function UserEditDialog({ open, onOpenChange, user, onUserUpdated }: User
               className="w-full justify-start gap-2"
               onClick={() => setShowPasswordSection(!showPasswordSection)}
             >
-              <KeyRound className="h-4 w-4" />
+              <KeyRound className="h-4 w-4 text-primary" />
               {showPasswordSection ? 'Hide Password Change' : 'Change Password'}
             </Button>
 
@@ -445,7 +445,7 @@ export function UserEditDialog({ open, onOpenChange, user, onUserUpdated }: User
                       className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 p-0"
                       onClick={() => setShowNewPassword(!showNewPassword)}
                     >
-                      {showNewPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      {showNewPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5 text-module-overview" />}
                     </Button>
                   </div>
                   {newPassword && (
@@ -481,7 +481,7 @@ export function UserEditDialog({ open, onOpenChange, user, onUserUpdated }: User
                       className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 p-0"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     >
-                      {showConfirmPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      {showConfirmPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5 text-module-overview" />}
                     </Button>
                   </div>
                   {confirmPassword && newPassword !== confirmPassword && (

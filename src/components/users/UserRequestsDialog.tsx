@@ -71,7 +71,7 @@ const UserRequestsDialog = ({
       <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5" />
+            <Mail className="h-5 w-5 text-module-email" />
             Pending Invitations ({pendingInvitations.length})
           </DialogTitle>
           <DialogDescription>
@@ -119,7 +119,7 @@ const UserRequestsDialog = ({
                         </span>
                         {request.expires_at && (
                           <span className="flex items-center gap-1">
-                            <Shield className="h-3 w-3" />
+                            <Shield className="h-3 w-3 text-module-compliance" />
                             {expired ? 'Expired' : `Expires ${formatDistanceToNow(new Date(request.expires_at), { addSuffix: true })}`}
                           </span>
                         )}

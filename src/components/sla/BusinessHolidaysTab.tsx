@@ -183,7 +183,7 @@
                          {holiday.name}
                          {holiday.is_recurring && (
                            <Badge variant="secondary" className="text-xs">
-                             <RefreshCw className="h-2 w-2 mr-1" />
+                             <RefreshCw className="h-2 w-2 mr-1 text-module-feeds" />
                              Yearly
                            </Badge>
                          )}
@@ -195,13 +195,13 @@
                      <Button
                        variant="ghost"
                        size="sm"
-                       className=""
+                       className="text-destructive"
                        onClick={() => {
                          setHolidayToDelete(holiday.id);
                          setDeleteDialogOpen(true);
                        }}
                      >
-                       <Trash2 className="h-4 w-4" />
+                       <Trash2 className="h-4 w-4 text-module-compliance" />
                      </Button>
                    </div>
                  ))
@@ -232,13 +232,13 @@
                      <Button
                        variant="ghost"
                        size="sm"
-                       className=""
+                       className="text-destructive"
                        onClick={() => {
                          setHolidayToDelete(holiday.id);
                          setDeleteDialogOpen(true);
                        }}
                      >
-                       <Trash2 className="h-4 w-4" />
+                       <Trash2 className="h-4 w-4 text-module-compliance" />
                      </Button>
                    </div>
                  ))

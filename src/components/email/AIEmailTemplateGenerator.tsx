@@ -310,14 +310,14 @@ export function AIEmailTemplateGenerator({ onTemplateCreated }: AIEmailTemplateG
     <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) resetForm(); }}>
       <DialogTrigger asChild>
         <Button variant="outline" className="gap-2">
-          <Sparkles className="h-4 w-4" />
+          <Sparkles className="h-4 w-4 text-module-query" />
           AI Generate
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5" />
+            <Sparkles className="h-5 w-5 text-module-query" />
             AI Email Template Generator
           </DialogTitle>
           <DialogDescription>
@@ -415,7 +415,7 @@ export function AIEmailTemplateGenerator({ onTemplateCreated }: AIEmailTemplateG
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4 mr-2" />
+                      <Sparkles className="h-4 w-4 mr-2 text-module-query" />
                       Preview First
                     </>
                   )}
@@ -502,7 +502,7 @@ export function AIEmailTemplateGenerator({ onTemplateCreated }: AIEmailTemplateG
               ) : (
                 <div className="h-full flex items-center justify-center p-8">
                   <div className="text-center text-muted-foreground">
-                    <Mail className="h-10 w-10 mx-auto mb-3 opacity-50" />
+                    <Mail className="h-10 w-10 mx-auto mb-3 opacity-50 text-module-email" />
                     <p className="font-medium">Preview will appear here</p>
                     <p className="text-sm mt-1">Or use "Create Directly" to skip preview</p>
                   </div>

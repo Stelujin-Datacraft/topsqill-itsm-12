@@ -18,7 +18,7 @@ export function ImpersonationBanner() {
     <div className="fixed top-0 left-0 right-0 z-[100] bg-amber-500 text-amber-950 py-2 px-4 shadow-lg">
       <div className="max-w-screen-2xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Eye className="h-5 w-5" />
+          <Eye className="h-5 w-5 text-module-overview" />
           <span className="font-medium">
             Impersonating: <strong>{userName}</strong>
           </span>

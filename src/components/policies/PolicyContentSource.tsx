@@ -117,11 +117,11 @@ export function PolicyContentSource({
           Write
         </TabsTrigger>
         <TabsTrigger value="template" className="gap-1.5 text-xs">
-          <Sparkles className="h-3.5 w-3.5" />
+          <Sparkles className="h-3.5 w-3.5 text-module-query" />
           Template
         </TabsTrigger>
         <TabsTrigger value="upload" className="gap-1.5 text-xs">
-          <Upload className="h-3.5 w-3.5" />
+          <Upload className="h-3.5 w-3.5 text-module-forms" />
           Upload
         </TabsTrigger>
         <TabsTrigger value="paste" className="gap-1.5 text-xs">
@@ -189,12 +189,12 @@ export function PolicyContentSource({
           >
             {isUploading ? (
               <div className="flex flex-col items-center gap-2">
-                <Loader2 className="size-8 animate-spin" />
+                <Loader2 className="size-8 animate-spin text-primary" />
                 <p className="text-sm text-muted-foreground">Parsing document...</p>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-2">
-                <Upload className="size-8 text-muted-foreground" />
+                <Upload className="size-8 text-module-forms" />
                 <p className="text-sm font-medium">Click to upload a DOCX file</p>
                 <p className="text-xs text-muted-foreground">
                   Content, images, tables, and headings will be extracted with original formatting
@@ -220,7 +220,7 @@ export function PolicyContentSource({
                   className="gap-1.5 text-xs h-7"
                   onClick={() => setUploadViewMode('edit')}
                 >
-                  <Edit3 className="icon-xs" /> Edit Content
+                  <Edit3 className="icon-xs text-module-reports" /> Edit Content
                 </Button>
                 {uploadedFile && (
                   <Button

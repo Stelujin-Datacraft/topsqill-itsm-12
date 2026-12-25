@@ -59,9 +59,9 @@ export function PolicyApprovalFlow({
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'approved': return <CheckCircle className="icon-lg" />;
-      case 'rejected': return <AlertOctagon className="icon-lg" />;
-      default: return <Clock className="icon-lg" />;
+      case 'approved': return <CheckCircle className="icon-lg text-emerald-500" />;
+      case 'rejected': return <AlertOctagon className="icon-lg text-destructive" />;
+      default: return <Clock className="icon-lg text-amber-500" />;
     }
   };
 
@@ -84,7 +84,7 @@ export function PolicyApprovalFlow({
   if (approvals.length === 0) {
     return (
       <div className="text-center py-8">
-        <Users className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
+        <Users className="h-10 w-10 mx-auto mb-3 text-module-access" />
         <p className="text-sm text-muted-foreground">No approval flow configured yet</p>
         <p className="text-xs text-muted-foreground mt-1">Submit this document for approval to start the flow</p>
       </div>
@@ -97,9 +97,9 @@ export function PolicyApprovalFlow({
       <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
-            {flowStatus === 'approved' && <CheckCircle className="icon-lg" />}
-            {flowStatus === 'rejected' && <AlertOctagon className="icon-lg" />}
-            {flowStatus === 'in_progress' && <Clock className="icon-lg" />}
+            {flowStatus === 'approved' && <CheckCircle className="icon-lg text-emerald-500" />}
+            {flowStatus === 'rejected' && <AlertOctagon className="icon-lg text-destructive" />}
+            {flowStatus === 'in_progress' && <Clock className="icon-lg text-amber-500" />}
             <span className="text-sm font-semibold capitalize">
               {flowStatus === 'in_progress' ? 'In Progress' : flowStatus}
             </span>
@@ -129,7 +129,7 @@ export function PolicyApprovalFlow({
         {/* Start Node */}
         <div className="flex items-center gap-3 mb-1">
           <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0">
-            <User className="icon-md" />
+            <User className="icon-md text-module-access-foreground" />
           </div>
           <div>
             <p className="text-sm font-medium">Submitted for Approval</p>

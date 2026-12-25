@@ -216,7 +216,7 @@ export function FormUserAccessWithValidation({ form, onUpdateForm }: FormUserAcc
               )}
 
               <Alert>
-                <Shield className="h-4 w-4" />
+                <Shield className="h-4 w-4 text-module-compliance" />
                 <AlertDescription>
                   <strong>Access Rules:</strong>
                   <ul className="mt-2 space-y-1 text-sm">
@@ -242,11 +242,11 @@ export function FormUserAccessWithValidation({ form, onUpdateForm }: FormUserAcc
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="users" className="flex items-center gap-2">
-            <Users className="h-4 w-4" />
+            <Users className="h-4 w-4 text-module-access" />
             Basic Access
           </TabsTrigger>
           <TabsTrigger value="permissions" className="flex items-center gap-2">
-            <Settings className="h-4 w-4" />
+            <Settings className="h-4 w-4 text-module-overview" />
             Permission Matrix
           </TabsTrigger>
         </TabsList>
@@ -255,7 +255,7 @@ export function FormUserAccessWithValidation({ form, onUpdateForm }: FormUserAcc
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5" />
+                <Users className="h-5 w-5 text-module-access" />
                 Form Users ({formUsers.length})
               </CardTitle>
             </CardHeader>
@@ -331,7 +331,7 @@ export function FormUserAccessWithValidation({ form, onUpdateForm }: FormUserAcc
                             variant="ghost"
                             onClick={() => handleRemoveUser(userAccess.user_id)}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4 text-module-compliance" />
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -342,7 +342,7 @@ export function FormUserAccessWithValidation({ form, onUpdateForm }: FormUserAcc
 
               {formUsers.length === 0 && (
                 <div className="text-center py-12 text-muted-foreground">
-                  <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <Users className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-access" />
                   <p>No users found</p>
                   <p className="text-sm">Add users to grant them access to this form</p>
                 </div>

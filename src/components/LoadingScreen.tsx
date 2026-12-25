@@ -14,7 +14,7 @@ export function LoadingScreen({
 }: LoadingScreenProps) {
   return (
     <div className={`flex flex-col items-center justify-center w-full min-h-[50vh] space-y-4 ${className}`}>
-      <Loader2 className="animate-spin" size={size} />
+      <Loader2 className="animate-spin text-primary" size={size} />
       <p className="text-muted-foreground text-sm">{message}</p>
     </div>
   );

@@ -748,7 +748,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
             variant="outline"
             size="sm"
             onClick={() => setShowRecordHistory(true)}
-           > <History className="h-4 w-4 mr-1" />
+           > <History className="h-4 w-4 mr-1 text-module-reports" />
             History
             </Button>
             <Button size="sm" onClick={() => setIsEditing(true)}>
@@ -857,7 +857,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
                 size="sm" 
                 onClick={() => setShowRecordHistory(true)}
               >
-                <History className="h-4 w-4 mr-1" />
+                <History className="h-4 w-4 mr-1 text-module-reports" />
                 History
               </Button>
               <Button size="sm" onClick={() => setIsEditing(true)}>

@@ -380,7 +380,7 @@ export default function VisConnections() {
               {clearing ? (
                 <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
               ) : (
-                <Trash2 className="h-4 w-4 mr-1.5" />
+                <Trash2 className="h-4 w-4 mr-1.5 text-module-compliance" />
               )}
               Reset studio
             </Button>
@@ -502,7 +502,7 @@ export default function VisConnections() {
                       {deletingId === c.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3.5 w-3.5 text-module-compliance" />
                       )}
                     </Button>
                   </div>

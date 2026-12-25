@@ -394,10 +394,10 @@ export function CreateCombinationRecordsConfig({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8"
+                  className="h-8 w-8 text-destructive"
                   onClick={() => handleRemoveTargetLinkField(index)}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4 text-module-compliance" />
                 </Button>
               </div>
             ))}
@@ -408,7 +408,7 @@ export function CreateCombinationRecordsConfig({
               onClick={handleAddTargetLinkField}
               className="w-full"
             >
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="h-4 w-4 mr-2 text-module-forms" />
               Add Link Field
             </Button>
 

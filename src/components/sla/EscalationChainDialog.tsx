@@ -282,7 +282,7 @@ export function EscalationChainDialog({ open, onClose, chain, aiGeneratedLevels 
                <Label>Escalation Levels</Label>
                {levels.length < 4 && (
                  <Button type="button" variant="outline" size="sm" onClick={addLevel}>
-                   <Plus className="h-3 w-3 mr-1" />
+                   <Plus className="h-3 w-3 mr-1 text-module-forms" />
                    Add Level
                  </Button>
                )}
@@ -312,10 +312,10 @@ export function EscalationChainDialog({ open, onClose, chain, aiGeneratedLevels 
                            type="button"
                            variant="ghost"
                            size="sm"
-                           className=""
+                           className="text-destructive"
                            onClick={() => removeLevel(index)}
                          >
-                           <Trash2 className="h-4 w-4" />
+                           <Trash2 className="h-4 w-4 text-module-compliance" />
                          </Button>
                        )}
                      </div>
@@ -342,7 +342,7 @@ export function EscalationChainDialog({ open, onClose, chain, aiGeneratedLevels 
                        </div>
                        <div className="space-y-1">
                          <Label className="text-xs flex items-center gap-1">
-                           <Users className="h-3 w-3" /> Escalate to Group
+                           <Users className="h-3 w-3 text-module-access" /> Escalate to Group
                          </Label>
                          <Select
                            value={level.escalate_to_group_id || ''}
@@ -375,7 +375,7 @@ export function EscalationChainDialog({ open, onClose, chain, aiGeneratedLevels 
                            checked={level.send_email}
                            onCheckedChange={(v) => updateLevel(index, { send_email: v })}
                          />
-                         <Mail className="h-3 w-3" />
+                         <Mail className="h-3 w-3 text-module-email" />
                          <span>Email</span>
                        </div>
                        <div className="flex items-center gap-2">

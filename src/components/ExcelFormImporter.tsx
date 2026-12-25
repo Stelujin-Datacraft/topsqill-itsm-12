@@ -481,14 +481,14 @@ export function ExcelFormImporter({ onImport, children }: ExcelFormImporterProps
       <DialogTrigger asChild>
         {children || (
           <Button variant="outline" size="default" className="gap-2">
-            <FileSpreadsheet className="h-4 w-4" />
+            <FileSpreadsheet className="h-4 w-4 text-module-reports" />
             Import from Excel
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="max-w-4xl h-[90vh] flex flex-col overflow-hidden">        <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
-          <FileSpreadsheet className="h-5 w-5" />
+          <FileSpreadsheet className="h-5 w-5 text-module-reports" />
           Import Form from Excel
         </DialogTitle>
         <DialogDescription>
@@ -500,11 +500,11 @@ export function ExcelFormImporter({ onImport, children }: ExcelFormImporterProps
           {/* Actions row */}
           <div className="flex items-center gap-3 flex-wrap">
             <Button variant="outline" size="sm" onClick={() => setShowGuide(v => !v)} className="gap-2">
-              {showGuide ? <AlertCircle className="h-4 w-4" /> : <FileSpreadsheet className="h-4 w-4" />}
+              {showGuide ? <AlertCircle className="h-4 w-4" /> : <FileSpreadsheet className="h-4 w-4 text-module-reports" />}
               {showGuide ? 'Hide Guide' : 'View Template Guide'}
             </Button>
             <Button variant="outline" size="sm" onClick={generateTemplate} className="gap-2">
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4 text-module-knowledge" />
               Download Sample Excel
             </Button>
 
@@ -666,10 +666,10 @@ export function ExcelFormImporter({ onImport, children }: ExcelFormImporterProps
                               </TableCell>
                               <TableCell>
                                 {field.isValid ? (
-                                  <Check className="h-4 w-4" />
+                                  <Check className="h-4 w-4 text-module-performance" />
                                 ) : (
                                   <span title={field.errors.join(', ')}>
-                                    <AlertCircle className="h-4 w-4" />
+                                    <AlertCircle className="h-4 w-4 text-destructive" />
                                   </span>
                                 )}
                               </TableCell>
@@ -701,7 +701,7 @@ export function ExcelFormImporter({ onImport, children }: ExcelFormImporterProps
           {/* Help text when no file uploaded */}
           {parsedFields.length === 0 && !isProcessing && !showGuide && (
             <div className="border-2 border-dashed rounded-lg p-8 text-center text-muted-foreground">
-              <FileSpreadsheet className="h-10 w-10 mx-auto mb-3 opacity-40" />
+              <FileSpreadsheet className="h-10 w-10 mx-auto mb-3 opacity-40 text-module-reports" />
               <p className="font-medium mb-1">
                 Upload an Excel file or download the template first
               </p>

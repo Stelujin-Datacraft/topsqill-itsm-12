@@ -171,7 +171,7 @@ export function FormAccessMatrix({ form }: FormAccessMatrixProps) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold flex items-center gap-2">
-            <Shield className="h-6 w-6" />
+            <Shield className="h-6 w-6 text-module-compliance" />
             Permission Matrix
           </h2>
           <p className="text-muted-foreground">
@@ -247,7 +247,7 @@ export function FormAccessMatrix({ form }: FormAccessMatrixProps) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
+            <Users className="h-5 w-5 text-module-access" />
             User Permissions Matrix
           </CardTitle>
         </CardHeader>
@@ -379,7 +379,7 @@ export function FormAccessMatrix({ form }: FormAccessMatrixProps) {
 
           {users.length === 0 && (
             <div className="text-center py-12 text-muted-foreground">
-              <Shield className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <Shield className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-compliance" />
               <p>No users found</p>
               <p className="text-sm">Add users to the project to manage their form permissions</p>
             </div>

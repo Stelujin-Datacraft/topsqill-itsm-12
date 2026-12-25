@@ -108,13 +108,13 @@ export function TeamSwitcher({
                     <div className="truncate text-sm">{org.name}</div>
                     <div className="truncate text-xs text-muted-foreground capitalize">{org.role}</div>
                   </div>
-                  {isActive && <Check className="size-4" />}
+                  {isActive && <Check className="size-4 text-module-performance" />}
                 </DropdownMenuItem>
               )
             })}
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => navigate('/organizations')} className="gap-2">
-              <Plus className="size-4" />
+              <Plus className="size-4 text-module-forms" />
               <span>Manage organizations</span>
             </DropdownMenuItem>
           </DropdownMenuContent>

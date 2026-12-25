@@ -97,19 +97,19 @@ const EvidenceLockerPage = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-muted"><FileBox className="icon-lg" /></div>
+          <div className="p-2 rounded-lg bg-primary/10"><FileBox className="icon-lg text-module-compliance" /></div>
           <div><div className="text-2xl font-bold">{evidence.length}</div><div className="text-xs text-muted-foreground">Total Evidence</div></div>
         </CardContent></Card>
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-muted"><File className="icon-lg" /></div>
+          <div className="p-2 rounded-lg bg-green-500/10"><File className="icon-lg text-green-600" /></div>
           <div><div className="text-2xl font-bold">{evidence.length - expiredCount}</div><div className="text-xs text-muted-foreground">Current</div></div>
         </CardContent></Card>
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-muted"><AlertTriangle className="icon-lg" /></div>
+          <div className="p-2 rounded-lg bg-yellow-500/10"><AlertTriangle className="icon-lg text-yellow-600" /></div>
           <div><div className="text-2xl font-bold">{expiringSoonCount}</div><div className="text-xs text-muted-foreground">Expiring Soon</div></div>
         </CardContent></Card>
         <Card><CardContent className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-muted"><Calendar className="icon-lg" /></div>
+          <div className="p-2 rounded-lg bg-red-500/10"><Calendar className="icon-lg text-destructive" /></div>
           <div><div className="text-2xl font-bold">{expiredCount}</div><div className="text-xs text-muted-foreground">Expired</div></div>
         </CardContent></Card>
       </div>
@@ -172,9 +172,9 @@ const EvidenceLockerPage = () => {
                     </div>
                     <div className="flex items-center gap-3 ml-6 flex-wrap">
                       {item.description && <p className="text-xs text-muted-foreground line-clamp-1">{item.description}</p>}
-                      {item.control_id && <span className="text-xs text-muted-foreground flex items-center gap-0.5"><Shield className="icon-xs" /> Control linked</span>}
+                      {item.control_id && <span className="text-xs text-muted-foreground flex items-center gap-0.5"><Shield className="icon-xs text-module-compliance" /> Control linked</span>}
                       {item.audit_id && <span className="text-xs text-muted-foreground flex items-center gap-0.5"><FileBox className="icon-xs" /> Audit linked</span>}
-                      {item.policy_id && <span className="text-xs text-muted-foreground flex items-center gap-0.5"><Link2 className="icon-xs" /> Policy linked</span>}
+                      {item.policy_id && <span className="text-xs text-muted-foreground flex items-center gap-0.5"><Link2 className="icon-xs text-module-relationship" /> Policy linked</span>}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 ml-4">
@@ -182,12 +182,12 @@ const EvidenceLockerPage = () => {
                     {item.expiry_date && <span className="text-xs text-muted-foreground">→ {format(new Date(item.expiry_date), 'MMM d, yyyy')}</span>}
                     {item.file_url && (
                       <Button variant="ghost" size="icon" className="size-8" onClick={() => window.open(item.file_url!, '_blank')}>
-                        <ExternalLink className="icon-md" />
+                        <ExternalLink className="icon-md text-module-relationship" />
                       </Button>
                     )}
                     {isAdmin && (
-                      <Button variant="ghost" size="icon" className="size-8" onClick={() => setDeleteId(item.id)}>
-                        <Trash2 className="icon-md" />
+                      <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => setDeleteId(item.id)}>
+                        <Trash2 className="icon-md text-module-compliance" />
                       </Button>
                     )}
                   </div>
@@ -219,7 +219,7 @@ const EvidenceLockerPage = () => {
 
             {/* Linking Section */}
             <div className="border-t pt-4 space-y-3">
-              <h4 className="text-sm font-medium flex items-center gap-1"><Link2 className="icon-md" /> Link to Resources</h4>
+              <h4 className="text-sm font-medium flex items-center gap-1"><Link2 className="icon-md text-module-relationship" /> Link to Resources</h4>
               <div><Label>Audit Program</Label>
                 <Select value={form.audit_id || "none"} onValueChange={v => setForm(f => ({ ...f, audit_id: v === "none" ? "" : v }))}>
                   <SelectTrigger><SelectValue placeholder="Select audit..." /></SelectTrigger>

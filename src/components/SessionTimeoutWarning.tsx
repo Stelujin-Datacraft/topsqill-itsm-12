@@ -139,7 +139,7 @@ export function SessionTimeoutWarning() {
       <AlertDialogContent className="max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <Clock className="h-5 w-5" />
+            <Clock className="h-5 w-5 text-amber-500" />
             Session Expiring Soon
           </AlertDialogTitle>
           <AlertDialogDescription className="space-y-3">

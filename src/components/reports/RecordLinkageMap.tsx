@@ -199,7 +199,7 @@ function NodeCard({
           onNavigate(node.id);
         }}
       >
-        <ExternalLink className="icon-xs" />
+        <ExternalLink className="icon-xs text-module-relationship" />
       </Button>
     </div>
   );
@@ -310,14 +310,14 @@ export function RecordLinkageMap({
       <DialogContent className="max-w-[65vw] max-h-[90vh] overflow-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <GitBranch className="icon-lg" />
+            <GitBranch className="icon-lg text-module-workflows" />
             Relationship Map
             <Badge variant="outline">{submissions.length}</Badge>
             <div className="ml-auto">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm">
-                    <Download className="icon-md mr-2" />
+                    <Download className="icon-md mr-2 text-module-knowledge" />
                     Export
                   </Button>
                 </DropdownMenuTrigger>

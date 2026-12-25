@@ -284,9 +284,9 @@ export default function PromotionalTransferWizard() {
   }
 
   function severityIcon(sev: string) {
-    if (sev === 'ready') return <CheckCircle2 className="h-4 w-4" />;
-    if (sev === 'warning') return <AlertTriangle className="h-4 w-4" />;
-    return <XCircle className="h-4 w-4" />;
+    if (sev === 'ready') return <CheckCircle2 className="h-4 w-4 text-emerald-600" />;
+    if (sev === 'warning') return <AlertTriangle className="h-4 w-4 text-amber-600" />;
+    return <XCircle className="h-4 w-4 text-red-600" />;
   }
 
   return (

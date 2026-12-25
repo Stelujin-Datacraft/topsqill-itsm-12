@@ -173,7 +173,7 @@ const WorkflowViewerPage = () => {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm">
-            <Download className="icon-md mr-2" />
+            <Download className="icon-md mr-2 text-module-knowledge" />
             Export Diagram
           </Button>
         </DropdownMenuTrigger>
@@ -189,11 +189,11 @@ const WorkflowViewerPage = () => {
         </DropdownMenuContent>
       </DropdownMenu>
       <Button variant="outline" size="sm" onClick={handleCopyLink}>
-        <Copy className="icon-md mr-2" />
+        <Copy className="icon-md mr-2 text-module-relationship" />
         Copy Link
       </Button>
       <Button variant="outline" size="sm" onClick={() => navigate(`/workflow-designer/${id}`)}>
-        <Edit className="icon-md mr-2" />
+        <Edit className="icon-md mr-2 text-module-reports" />
         Edit Workflow
       </Button>
     </div>
@@ -249,7 +249,7 @@ const WorkflowViewerPage = () => {
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList>
             <TabsTrigger value="overview">
-              <Eye className="icon-md mr-2" />
+              <Eye className="icon-md mr-2 text-module-overview" />
               Overview
             </TabsTrigger>
             <TabsTrigger value="history">

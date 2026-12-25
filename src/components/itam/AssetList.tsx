@@ -180,8 +180,8 @@ export const AssetList = forwardRef<AssetListHandle>(function AssetList(_, ref) 
                       <TableCell className="text-xs">{format(new Date(asset.created_at), 'MMM d, yyyy')}</TableCell>
                       <TableCell className="text-right" onClick={e => e.stopPropagation()}>
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" onClick={() => openEditDialog(asset)}><Edit className="icon-md" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => deleteAsset(asset.id)}><Trash2 className="icon-md" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => openEditDialog(asset)}><Edit className="icon-md text-module-reports" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => deleteAsset(asset.id)}><Trash2 className="icon-md text-module-compliance" /></Button>
                         </div>
                       </TableCell>
                     </TableRow>

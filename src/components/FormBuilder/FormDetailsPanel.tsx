@@ -187,7 +187,7 @@ export function FormDetailsPanel({
         {/* Settings Dropdown */}
         {/* <div className="relative flex-shrink-0">
           <Button variant="ghost" size="sm" onClick={() => setShowLayoutControls(!showLayoutControls)} className="h-8 w-8 p-0">
-            <Settings2 className="h-4 w-4" />
+            <Settings2 className="h-4 w-4 text-module-overview" />
           </Button>
           
           {showLayoutControls && <div className="absolute top-full right-0 mt-2 bg-white border border-border rounded-lg shadow-lg p-4 z-50 min-w-[250px]">
@@ -220,7 +220,7 @@ export function FormDetailsPanel({
   <Popover open={showLayoutControls} onOpenChange={setShowLayoutControls}>
     <PopoverTrigger asChild>
       <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-        <Settings2 className="h-4 w-4" />
+        <Settings2 className="h-4 w-4 text-module-overview" />
       </Button>
     </PopoverTrigger>
 

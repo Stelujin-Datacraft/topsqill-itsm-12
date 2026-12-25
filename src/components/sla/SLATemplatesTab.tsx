@@ -161,7 +161,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                      className="flex-1"
                      onClick={() => handleEdit(template)}
                    >
-                     <Edit className="h-3 w-3 mr-1" />
+                     <Edit className="h-3 w-3 mr-1 text-module-reports" />
                      Edit
                    </Button>
                    <Button
@@ -173,7 +173,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                        setDeleteDialogOpen(true);
                      }}
                    >
-                     <Trash2 className="h-3 w-3" />
+                     <Trash2 className="h-3 w-3 text-module-compliance" />
                    </Button>
                  </div>
                </CardContent>

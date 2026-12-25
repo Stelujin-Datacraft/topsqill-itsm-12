@@ -264,7 +264,7 @@ export default function ProjectOverview() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle className="flex items-center gap-2">
-              <Boxes className="icon-lg" />
+              <Boxes className="icon-lg text-module-forms" />
               Solutions
             </CardTitle>
             <Button variant="outline" size="sm" onClick={() => navigate('/form-solutions')}>
@@ -303,11 +303,11 @@ export default function ProjectOverview() {
               </div>
             ) : (
               <div className="py-8 text-center text-muted-foreground">
-                <Boxes className="mx-auto mb-2 size-8 text-muted-foreground/50" />
+                <Boxes className="mx-auto mb-2 size-8 text-module-forms" />
                 <p>No solutions in this project yet.</p>
                 {isOrgAdmin && (
                   <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate('/form-solutions')}>
-                    <Plus className="icon-md mr-1" />
+                    <Plus className="icon-md mr-1 text-module-forms" />
                     Create solution
                   </Button>
                 )}

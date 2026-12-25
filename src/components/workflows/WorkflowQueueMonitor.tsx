@@ -140,13 +140,13 @@
    const getStatusIcon = (status: string) => {
      switch (status) {
        case 'completed':
-         return <CheckCircle className="h-4 w-4" />;
+         return <CheckCircle className="h-4 w-4 text-emerald-600" />;
        case 'failed':
-         return <XCircle className="h-4 w-4" />;
+         return <XCircle className="h-4 w-4 text-destructive" />;
        case 'processing':
-         return <Loader2 className="h-4 w-4 animate-spin" />;
+         return <Loader2 className="h-4 w-4 text-primary animate-spin" />;
        case 'pending':
-         return <Clock className="h-4 w-4" />;
+         return <Clock className="h-4 w-4 text-amber-600" />;
        default:
          return <AlertTriangle className="h-4 w-4 text-muted-foreground" />;
      }
@@ -209,7 +209,7 @@
              onClick={loadQueueData}
              disabled={loading}
            >
-             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
              Refresh
            </Button>
          </CardHeader>

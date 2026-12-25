@@ -72,7 +72,7 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
           size="sm"
           onClick={() => setUseEnhancedBuilder(!useEnhancedBuilder)}
         >
-          <Sparkles className="h-4 w-4 mr-2" />
+          <Sparkles className="h-4 w-4 mr-2 text-module-query" />
           {useEnhancedBuilder ? 'Enhanced Mode' : 'Simple Mode'}
         </Button>
       </div>
@@ -81,7 +81,7 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
         <div className="space-y-4">
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4 text-module-query" />
               <span className="text-sm font-medium text-blue-800">Enhanced Condition Builder</span>
             </div>
             <p className="text-xs text-blue-700">
@@ -232,7 +232,7 @@ function SwitchConditionBuilder({ config, onChange }: SwitchConditionBuilderProp
           <div className="flex items-center justify-between mb-2">
             <Label>Cases</Label>
             <Button onClick={addCase} size="sm" variant="outline">
-              <Plus className="h-4 w-4 mr-1" />
+              <Plus className="h-4 w-4 mr-1 text-module-forms" />
               Add Case
             </Button>
           </div>
@@ -256,7 +256,7 @@ function SwitchConditionBuilder({ config, onChange }: SwitchConditionBuilderProp
                 size="sm"
                 variant="outline"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-4 w-4 text-module-compliance" />
               </Button>
             </div>
           ))}
