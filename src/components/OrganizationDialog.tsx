@@ -14,6 +14,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  ENVIRONMENT_PRESETS,
+  environmentChoice,
+  normalizeEnvironmentName,
+} from '@/lib/organizationEnvironment';
 
 interface OrganizationDialogProps {
   open: boolean;
@@ -25,6 +30,7 @@ interface OrganizationDialogProps {
     domain: string;
     admin_email: string;
     logo_url?: string;
+    environment_name?: string | null;
   } | null;
   onSubmit: (data: {
     name: string;
@@ -32,7 +38,8 @@ interface OrganizationDialogProps {
     domain: string;
     admin_email: string;
     logo_url?: string;
-  }) => void;
+    environment_name?: string | null;
+  }) => void | Promise<void>;
 }
 
 export function OrganizationDialog({
@@ -49,7 +56,15 @@ export function OrganizationDialog({
   });
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [environmentChoiceValue, setEnvironmentChoiceValue] = useState<'none' | 'Dev' | 'QA' | 'Prod' | 'custom'>('none');
+  const [customEnvironment, setCustomEnvironment] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+
+  const applyEnvironment = (value?: string | null) => {
+    const choice = environmentChoice(value);
+    setEnvironmentChoiceValue(choice);
+    setCustomEnvironment(choice === 'custom' ? (normalizeEnvironmentName(value) || '') : '');
+  };
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Sync form data when editingOrg changes or dialog opens
@@ -63,6 +78,7 @@ export function OrganizationDialog({
       });
       setLogoPreview(editingOrg?.logo_url || null);
       setLogoFile(null);
+      applyEnvironment(editingOrg?.environment_name);
     }
   }, [open, editingOrg]);
 
@@ -143,12 +159,13 @@ export function OrganizationDialog({
         logo_url = undefined;
       }
 
-      onSubmit({ ...formData, logo_url });
-      
-      // Reset form
-      setFormData({ name: '', description: '', domain: '', admin_email: '' });
-      setLogoFile(null);
-      setLogoPreview(null);
+      const environment_name = environmentChoiceValue === 'custom'
+        ? normalizeEnvironmentName(customEnvironment)
+        : environmentChoiceValue === 'none'
+          ? null
+          : environmentChoiceValue;
+
+      await onSubmit({ ...formData, logo_url, environment_name });
     } catch (error) {
       console.error('Error submitting organization:', error);
       toast({
@@ -171,10 +188,12 @@ export function OrganizationDialog({
       });
       setLogoPreview(editingOrg?.logo_url || null);
       setLogoFile(null);
+      applyEnvironment(editingOrg?.environment_name);
     } else {
       setFormData({ name: '', description: '', domain: '', admin_email: '' });
       setLogoFile(null);
       setLogoPreview(null);
+      applyEnvironment(null);
     }
     onOpenChange(newOpen);
   };
@@ -236,10 +255,55 @@ export function OrganizationDialog({
                     Upload Logo
                   </Button>
                   <p className="text-xs text-muted-foreground mt-1">
-                    PNG, JPG up to 5MB
+                    PNG, JPG up to 5MB. Shown in the sidebar.
                   </p>
                 </div>
               </div>
+            </div>
+
+            <div>
+              <Label>Environment name</Label>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={environmentChoiceValue === 'none' ? 'default' : 'outline'}
+                  onClick={() => setEnvironmentChoiceValue('none')}
+                >
+                  Not set
+                </Button>
+                {ENVIRONMENT_PRESETS.map((preset) => (
+                  <Button
+                    key={preset}
+                    type="button"
+                    size="sm"
+                    variant={environmentChoiceValue === preset ? 'default' : 'outline'}
+                    onClick={() => setEnvironmentChoiceValue(preset)}
+                  >
+                    {preset}
+                  </Button>
+                ))}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={environmentChoiceValue === 'custom' ? 'default' : 'outline'}
+                  onClick={() => setEnvironmentChoiceValue('custom')}
+                >
+                  Custom
+                </Button>
+              </div>
+              {environmentChoiceValue === 'custom' ? (
+                <Input
+                  className="mt-2"
+                  value={customEnvironment}
+                  maxLength={24}
+                  onChange={(e) => setCustomEnvironment(e.target.value)}
+                  placeholder="UAT, Staging"
+                />
+              ) : null}
+              <p className="text-xs text-muted-foreground mt-1">
+                Dev, QA, Prod, or a custom name. Shown under the organization name.
+              </p>
             </div>
 
             <div>

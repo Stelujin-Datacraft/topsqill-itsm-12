@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Check, ChevronsUpDown, Building2, Plus } from "lucide-react"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 import { useOrganization } from "@/contexts/OrganizationContext"
+import { normalizeEnvironmentName } from "@/lib/organizationEnvironment"
 import { useNavigate } from "react-router-dom"
 import {
   DropdownMenu,
@@ -46,7 +47,8 @@ export function TeamSwitcher({
     }
   }
 
-  const hasMultiple = organizations.length > 1
+  const environmentName = normalizeEnvironmentName(currentOrganization?.environment_name)
+  const subtitle = environmentName || activeTeam.plan
 
   return (
     <SidebarMenu>
@@ -55,7 +57,7 @@ export function TeamSwitcher({
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              tooltip={currentOrganization?.name || activeTeam.name}
+              tooltip={[currentOrganization?.name || activeTeam.name, environmentName].filter(Boolean).join(' · ')}
               className="cursor-pointer hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent"
             >
               <div className={`flex aspect-square size-8 items-center justify-center rounded-lg overflow-hidden flex-shrink-0 ${ currentOrganization?.logo_url ? 'bg-background border border-border' : 'bg-primary' }`} style={{ color: 'white' }}>
@@ -71,7 +73,7 @@ export function TeamSwitcher({
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">{currentOrganization?.name || activeTeam.name}</span>
-                <span className="truncate text-xs">{activeTeam.plan}</span>
+                <span className="truncate text-xs">{subtitle}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4 opacity-60" />
             </SidebarMenuButton>
@@ -115,7 +117,7 @@ export function TeamSwitcher({
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => navigate('/organizations')} className="gap-2">
               <Plus className="size-4 text-module-forms" />
-              <span>Manage organizations</span>
+              <span>Logo and environment</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

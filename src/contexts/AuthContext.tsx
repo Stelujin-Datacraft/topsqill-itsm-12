@@ -40,6 +40,7 @@ interface Organization {
   domain: string;
   description?: string;
   logo_url?: string;
+  environment_name?: string | null;
   admin_email: string;
   status: 'active' | 'suspended' | 'pending';
 }

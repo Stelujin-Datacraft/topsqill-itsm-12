@@ -20,6 +20,7 @@ const Organizations = () => {
     domain: string;
     admin_email: string;
     logo_url?: string;
+    environment_name?: string | null;
   }) => {
     if (!currentOrganization) return;
 
@@ -31,7 +32,8 @@ const Organizations = () => {
           description: data.description,
           domain: data.domain,
           admin_email: data.admin_email,
-          logo_url: data.logo_url,
+          logo_url: data.logo_url ?? null,
+          environment_name: data.environment_name ?? null,
           updated_at: new Date().toISOString()
         })
         .eq('id', currentOrganization.id);
@@ -43,7 +45,7 @@ const Organizations = () => {
         description: "Your organization settings have been saved.",
       });
       setIsEditOpen(false);
-      loadOrganizations();
+      await loadOrganizations();
     } catch (error: any) {
       console.error('Error saving organization:', error);
       toast({
@@ -51,6 +53,7 @@ const Organizations = () => {
         description: error.message || "Failed to save organization.",
         variant: "destructive",
       });
+      throw error;
     }
   };
 
@@ -104,6 +107,9 @@ const Organizations = () => {
                 <div className="flex items-center gap-2">
                   <CardTitle className="text-2xl">{currentOrganization.name}</CardTitle>
                   <Badge variant="default">{currentOrganization.status}</Badge>
+                  {currentOrganization.environment_name ? (
+                    <Badge variant="outline">{currentOrganization.environment_name}</Badge>
+                  ) : null}
                 </div>
                 <CardDescription className="text-base">
                   {currentOrganization.description || 'No description provided'}
@@ -132,6 +138,16 @@ const Organizations = () => {
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Admin Email</p>
                   <p className="text-sm">{currentOrganization.admin_email}</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-lg bg-muted">
+                  <Building2 className="icon-lg text-muted-foreground" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Environment</p>
+                  <p className="text-sm">{currentOrganization.environment_name || 'Not set'}</p>
                 </div>
               </div>
 

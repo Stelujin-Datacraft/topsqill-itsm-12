@@ -4111,6 +4111,7 @@ export type Database = {
           description: string | null
           domain: string
           id: string
+          environment_name: string | null
           logo_url: string | null
           name: string
           status: string
@@ -4121,6 +4122,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           domain: string
+          environment_name?: string | null
           id?: string
           logo_url?: string | null
           name: string
@@ -4132,6 +4134,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           domain?: string
+          environment_name?: string | null
           id?: string
           logo_url?: string | null
           name?: string

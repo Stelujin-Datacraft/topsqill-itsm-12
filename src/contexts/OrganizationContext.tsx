@@ -9,6 +9,7 @@ interface Organization {
   description: string;
   domain: string;
   logo_url?: string;
+  environment_name?: string | null;
   admin_email: string;
   status: string;
   created_at: string;
