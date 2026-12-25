@@ -168,7 +168,7 @@ export function ProjectsTable({
                   <div className="flex items-center gap-2 flex-wrap text-xs">
                     <div className="flex items-center gap-1">
                       {getStatusIcon(project.status)}
-                      <Badge variant={project.status === 'active' ? 'default' : 'secondary'} className="text-xs">{project.status}</Badge>
+                      <Badge variant={project.status === 'active' ? 'default' : 'secondary'} className="text-xs capitalize">{project.status}</Badge>
                     </div>
                     <span className="text-muted-foreground flex items-center gap-1">
                       <Calendar className="icon-xs" />
@@ -220,7 +220,7 @@ export function ProjectsTable({
                     <div className="flex items-center gap-2">
                       {getStatusIcon(project.status)}
                       <Badge variant={project.status === 'active' ? 'default' : 'secondary'}>
-                        {project.status}
+                        <span className="capitalize">{project.status}</span>
                       </Badge>
                     </div>
                   </TableCell>

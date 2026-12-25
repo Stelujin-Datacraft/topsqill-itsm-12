@@ -141,7 +141,7 @@ const Projects = () => {
             <Calendar className="h-3 w-3" />
             {format(new Date(project.created_at), 'MMM d, yyyy')}
           </span>
-          <Badge variant={project.status === 'active' ? 'default' : 'secondary'}>{project.status}</Badge>
+          <Badge variant={project.status === 'active' ? 'default' : 'secondary'} className="capitalize">{project.status}</Badge>
         </div>
         {(canManageAccess(project) || isAdmin) && (
           <div onClick={(event) => event.stopPropagation()}>
