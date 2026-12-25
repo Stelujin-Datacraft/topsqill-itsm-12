@@ -1092,14 +1092,14 @@ export function OptimizedFormDataTable({
             </TableHeader>
             <TableBody>
               {loading && !(isCrossReference && selectedRecords.length > 0) ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (isCrossReference ? (disabled ? 1 : 2) : 3)} className={isCrossReference ? "px-3 py-3 text-center" : "py-8 text-center"}>
-                    <div className="flex items-center justify-center gap-2">
+                  <TableCell colSpan={visibleColumns.length + (isCrossReference ? (disabled ? 1 : 2) : 3)} className={isCrossReference ? "px-3 py-3 text-left" : "py-8 text-center"}>
+                    <div className={`flex items-center gap-2 ${isCrossReference ? "justify-start" : "justify-center"}`}>
                       <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-primary"></div>
                       Loading...
                     </div>
                   </TableCell>
                 </TableRow> : displayData.length === 0 ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (isCrossReference ? (disabled ? 1 : 2) : 3)} className={isCrossReference ? "px-3 py-3 text-center text-gray-500" : "py-8 text-center text-gray-500"}>
+                  <TableCell colSpan={visibleColumns.length + (isCrossReference ? (disabled ? 1 : 2) : 3)} className={isCrossReference ? "sticky left-0 px-3 py-3 text-left text-gray-500" : "py-8 text-center text-gray-500"}>
                     {error ? 'Error loading data' : isCrossReference ? 'No records selected' : 'No submissions have been made yet!'}
                     {config.isParentReference && !error && !isCrossReference && <div className="mt-1 text-sm">
                         Parent form records will appear here when available
