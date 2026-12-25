@@ -6,6 +6,7 @@ import {
   contrastText,
   normalizeStatusKey,
   activeInactiveBadgeClass,
+  formDisplayStatus,
   semanticStatusClass,
   statusBadgeAppearance,
 } from '@/lib/statusBadge';
@@ -20,6 +21,11 @@ assert.match(semanticStatusClass('Inactive'), /bg-red-500/);
 assert.match(activeInactiveBadgeClass('active'), /emerald/);
 assert.match(activeInactiveBadgeClass('Inactive'), /red/);
 assert.match(activeInactiveBadgeClass('archived'), /secondary/);
+assert.equal(formDisplayStatus('active'), 'active');
+assert.equal(formDisplayStatus('draft'), 'active');
+assert.equal(formDisplayStatus('inactive'), 'inactive');
+assert.equal(formDisplayStatus('archived'), 'inactive');
+assert.equal(formDisplayStatus(null), 'active');
 assert.match(semanticStatusClass('Inprogress'), /amber/);
 assert.match(semanticStatusClass('In Progress'), /amber/);
 assert.match(semanticStatusClass('Pending'), /orange/);

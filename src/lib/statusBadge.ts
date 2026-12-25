@@ -58,6 +58,12 @@ function expandHex(color: string): string | null {
   return full ? full[1].toLowerCase() : null;
 }
 
+/** Form lists show only Active or Inactive. Draft and other stored states display as Active. */
+export function formDisplayStatus(status?: string | null): 'active' | 'inactive' {
+  const key = normalizeStatusKey(status || '');
+  return key === 'inactive' || key === 'archived' ? 'inactive' : 'active';
+}
+
 /** Solid Active / Inactive colors used on project, solution, and form lists. */
 export function activeInactiveBadgeClass(status: string): string {
   const key = normalizeStatusKey(status);

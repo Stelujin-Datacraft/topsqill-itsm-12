@@ -27,7 +27,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formOpenPath } from '@/lib/formOpenPath';
-import { activeInactiveBadgeClass } from '@/lib/statusBadge';
+import { activeInactiveBadgeClass, formDisplayStatus } from '@/lib/statusBadge';
 import { grcFoundationSortIndex, GRC_FOUNDATION_REFERENCE_IDS } from '@/lib/grc/foundationCatalog';
 import { REGULATORY_REGISTERS, regulatoryRegisterSortIndex } from '@/lib/regulatory/regulatoryFormAccess';
 import { ReorderButtons } from '@/components/shared/ReorderButtons';
@@ -60,8 +60,10 @@ export function FormsList() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
   const [query, setQuery] = useState('');
   const [copyingFormId, setCopyingFormId] = useState<string | null>(null);
-  const getStatusLabel = (status: string) =>
-    t(`forms.status.${status}`, status.replace('_', ' '));
+  const getStatusLabel = (status: string) => {
+    const displayStatus = formDisplayStatus(status);
+    return t(`forms.status.${displayStatus}`, displayStatus === 'inactive' ? 'Inactive' : 'Active');
+  };
 
   const formatFormDate = (value: string | undefined, pattern: string) => {
     if (!value) return '';
@@ -201,60 +203,10 @@ export function FormsList() {
       setCopyingFormId(null);
     }
   };
-  const getStatusBadgeProps = (status: string) => {
-    switch (status) {
-      case 'active':
-        return {
-          variant: 'default' as const,
-          className: activeInactiveBadgeClass('active')
-        };
-      case 'draft':
-        return {
-          variant: 'secondary' as const,
-          className: 'bg-amber-500 hover:bg-amber-600 text-white border-amber-400'
-        };
-      case 'completed':
-        return {
-          variant: 'default' as const,
-          className: 'bg-blue-500 hover:bg-blue-600 text-white border-blue-400'
-        };
-      case 'approved':
-        return {
-          variant: 'default' as const,
-          className: 'bg-green-500 hover:bg-green-600 text-white border-green-400'
-        };
-      case 'rejected':
-        return {
-          variant: 'destructive' as const,
-          className: 'bg-red-500 hover:bg-red-600 text-white border-red-400'
-        };
-      case 'pending_review':
-        return {
-          variant: 'secondary' as const,
-          className: 'bg-orange-500 hover:bg-orange-600 text-white border-orange-400'
-        };
-      case 'in_progress':
-        return {
-          variant: 'secondary' as const,
-          className: 'bg-purple-500 hover:bg-purple-600 text-white border-purple-400'
-        };
-      case 'inactive':
-        return {
-          variant: 'destructive' as const,
-          className: activeInactiveBadgeClass('inactive')
-        };
-      case 'archived':
-        return {
-          variant: 'outline' as const,
-          className: 'bg-gray-500 hover:bg-gray-600 text-white border-gray-400'
-        };
-      default:
-        return {
-          variant: 'secondary' as const,
-          className: 'bg-slate-500 hover:bg-slate-600 text-white border-slate-400'
-        };
-    }
-  };
+  const getStatusBadgeProps = (status: string) => ({
+    variant: 'default' as const,
+    className: activeInactiveBadgeClass(formDisplayStatus(status)),
+  });
   if (visibleForms.length === 0) {
     return <div className="space-y-6">
       <Card>
@@ -323,7 +275,7 @@ export function FormsList() {
                     onMoveDown={() => void moveForm(formIds, formIds.indexOf(form.id), 1)}
                   />
                 )}
-                <StatusDot status={form.status} />
+                <StatusDot status={formDisplayStatus(form.status)} />
                 <OpenLink to={formOpenPath(form.id)} className="break-words">{form.name}</OpenLink>
               </CardTitle>
               {form.description && <p className="line-clamp-2 text-sm text-muted-foreground">{form.description}</p>}
@@ -338,11 +290,6 @@ export function FormsList() {
                   <Badge {...statusBadgeProps}>
                     {getStatusLabel(form.status)}
                   </Badge>
-                  {form.isPublic && (
-                    <Badge variant="default" className="bg-cyan-500 hover:bg-cyan-600 text-white border-cyan-400">
-                      {t('forms.public')}
-                    </Badge>
-                  )}
                 </div>
               </div>
               <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
@@ -368,7 +315,7 @@ export function FormsList() {
                     onMoveDown={() => void moveForm(formIds, formIds.indexOf(form.id), 1)}
                   />
                 )}
-                <StatusDot status={form.status} className="mt-1.5" />
+                <StatusDot status={formDisplayStatus(form.status)} className="mt-1.5" />
                 <div className="min-w-0">
                   <OpenLink to={formOpenPath(form.id)} className="font-medium">{form.name}</OpenLink>
                   {form.description && (
@@ -419,7 +366,7 @@ export function FormsList() {
                   )}
                   <TableCell>
                     <div className="flex items-start gap-2">
-                      <StatusDot status={form.status} className="mt-1.5" />
+                      <StatusDot status={formDisplayStatus(form.status)} className="mt-1.5" />
                       <div>
                         <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
                         {form.description && (
@@ -431,11 +378,6 @@ export function FormsList() {
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Badge {...statusBadgeProps}>{getStatusLabel(form.status)}</Badge>
-                      {form.isPublic && (
-                        <Badge variant="default" className="bg-cyan-500 hover:bg-cyan-600 text-white border-cyan-400">
-                          {t('forms.public')}
-                        </Badge>
-                      )}
                     </div>
                   </TableCell>
                   <TableCell>

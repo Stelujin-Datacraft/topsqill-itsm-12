@@ -31,7 +31,7 @@ import { ListActionButton } from '@/components/shared/ListActionButton';
 import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 import { formOpenPath } from '@/lib/formOpenPath';
 import { copyText } from '@/lib/copyText';
-import { activeInactiveBadgeClass, semanticStatusClass } from '@/lib/statusBadge';
+import { activeInactiveBadgeClass, formDisplayStatus } from '@/lib/statusBadge';
 import {
   Table,
   TableBody,
@@ -125,7 +125,10 @@ const SolutionDetail = () => {
   const solutionFormIds = solutionForms.map((form) => form.id);
   const projectFormIds = forms.map((form) => form.id);
 
-  const statusLabel = (status: string) => t(`forms.status.${status}`, status.replace('_', ' '));
+  const statusLabel = (status: string) => {
+    const displayStatus = formDisplayStatus(status);
+    return t(`forms.status.${displayStatus}`, displayStatus === 'inactive' ? 'Inactive' : 'Active');
+  };
   const formatDate = (value?: string) => {
     const date = value ? new Date(value) : null;
     return date && !Number.isNaN(date.getTime()) ? format(date, 'MMM d, yyyy') : '';
@@ -236,7 +239,7 @@ const SolutionDetail = () => {
   );
 
   const statusBadge = (form: Form) => (
-    <Badge className={cn('capitalize', form.status === 'active' || form.status === 'inactive' ? activeInactiveBadgeClass(form.status) : semanticStatusClass(form.status))}>
+    <Badge className={cn('capitalize', activeInactiveBadgeClass(formDisplayStatus(form.status)))}>
       {statusLabel(form.status)}
     </Badge>
   );
@@ -256,7 +259,7 @@ const SolutionDetail = () => {
                   onMoveDown={() => void moveFormOrder(solutionFormIds, solutionFormIds.indexOf(form.id), 1, projectFormIds)}
                 />
               )}
-              <StatusDot status={form.status} className="mt-1.5" />
+              <StatusDot status={formDisplayStatus(form.status)} className="mt-1.5" />
               <div className="min-w-0">
                 <h3 className="text-lg font-semibold leading-snug">
                   <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
@@ -296,7 +299,7 @@ const SolutionDetail = () => {
                     onMoveDown={() => void moveFormOrder(solutionFormIds, solutionFormIds.indexOf(form.id), 1, projectFormIds)}
                   />
                 )}
-                <StatusDot status={form.status} className="mt-1.5" />
+                <StatusDot status={formDisplayStatus(form.status)} className="mt-1.5" />
                 <div className="min-w-0">
                   <OpenLink to={formOpenPath(form.id)} className="font-medium">{form.name}</OpenLink>
                   {form.description && <p className="line-clamp-2 text-xs text-muted-foreground">{form.description}</p>}
@@ -343,7 +346,7 @@ const SolutionDetail = () => {
                 )}
                 <TableCell>
                   <div className="flex items-start gap-2">
-                    <StatusDot status={form.status} className="mt-1.5" />
+                    <StatusDot status={formDisplayStatus(form.status)} className="mt-1.5" />
                     <div>
                       <OpenLink to={formOpenPath(form.id)}>{form.name}</OpenLink>
                       {form.description && <div className="text-sm text-muted-foreground">{form.description}</div>}

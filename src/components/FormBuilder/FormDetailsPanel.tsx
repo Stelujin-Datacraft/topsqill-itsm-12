@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { FormPagination } from '@/components/FormPagination';
 import { FieldLayoutRenderer } from './FieldLayoutRenderer';
 import { Form, FormPage, FormField } from '@/types/form';
-import { activeInactiveBadgeClass } from '@/lib/statusBadge';
+import { activeInactiveBadgeClass, formDisplayStatus } from '@/lib/statusBadge';
 import { FileStack, Settings2, Grid3X3, Calendar, Hash } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
 
@@ -142,10 +142,10 @@ function FormDetailsSection({
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">Current Status</span>
             <Badge
-              className={currentForm?.status === 'active' || currentForm?.status === 'inactive' ? `capitalize ${activeInactiveBadgeClass(currentForm.status)}` : 'capitalize'}
-              variant={currentForm?.status === 'active' || currentForm?.status === 'inactive' ? 'outline' : 'secondary'}
+              className={`capitalize ${activeInactiveBadgeClass(formDisplayStatus(currentForm?.status))}`}
+              variant="outline"
             >
-              {currentForm?.status || 'Draft'}
+              {formDisplayStatus(currentForm?.status) === 'inactive' ? 'Inactive' : 'Active'}
             </Badge>
           </div>
         </CardContent>
