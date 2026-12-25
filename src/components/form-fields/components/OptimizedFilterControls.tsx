@@ -140,7 +140,7 @@ export function OptimizedFilterControls({
         ))}
       </div>
       {filterOpen && (
-        <div className="rounded-lg border bg-background p-4">
+        <div className="min-w-[min(44rem,calc(100vw-4rem))] rounded-lg border bg-background p-4">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
               <h4 className="font-medium">Filters</h4>

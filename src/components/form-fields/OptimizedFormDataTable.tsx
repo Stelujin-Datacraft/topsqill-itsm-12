@@ -863,7 +863,7 @@ export function OptimizedFormDataTable({
                     Select Records
                   </Button>
                 </DialogTrigger>
-                <DialogContent className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : "z-[80] flex max-h-[92vh] w-fit min-w-[min(48rem,calc(100vw-2rem))] max-w-[min(80rem,calc(100vw-2rem))] flex-col overflow-hidden"}>
+                <DialogContent className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : "z-[80] flex max-h-[92vh] w-fit max-w-[min(80rem,calc(100vw-2rem))] flex-col overflow-hidden"}>
                   <DialogHeader className="rounded-md bg-primary/10 px-3 py-2">
                     <div className="flex items-center justify-between gap-3 pr-8">
                       <DialogTitle className="text-primary">Select Records from {targetForm?.name}</DialogTitle>
