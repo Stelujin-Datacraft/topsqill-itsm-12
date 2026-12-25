@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { FormField } from '@/types/form';
 import { Label } from '@/components/ui/label';
+import { FieldTypeLabel } from '@/components/FieldTypeLabel';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Bold, Italic, Underline, List, Link, Image, AlignLeft, Palette } from 'lucide-react';
@@ -91,7 +92,7 @@ export function RichTextField({ field, value = '', onChange, error, disabled }: 
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>{field.label}</Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={field.label} required={field.required} />
       
       {/* Toolbar */}
       <div className="flex flex-wrap gap-1 p-2 border rounded-t-md bg-gray-50">

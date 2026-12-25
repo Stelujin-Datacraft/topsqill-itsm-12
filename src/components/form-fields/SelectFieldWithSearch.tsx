@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { FormField } from '@/types/form';
-import { Label } from '@/components/ui/label';
+import { FieldTypeLabel } from '@/components/FieldTypeLabel';
 import { Input } from '@/components/ui/input';
 import { Check, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -51,10 +51,7 @@ export function SelectFieldWithSearch({
   return (
     <div className="space-y-2">
       <div className="flex items-center">
-        <Label htmlFor={field.id}>
-          {fieldState.label}
-          {required && <span className="text-red-500 ml-1">*</span>}
-        </Label>
+        <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={required} />
         <HelpTooltip content={field.tooltip || fieldState.tooltip} />
       </div>
 

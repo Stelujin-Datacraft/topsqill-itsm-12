@@ -72,6 +72,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { FieldTypeLabel } from '@/components/FieldTypeLabel';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
 import { HelpTooltip } from '@/components/ui/help-tooltip';
@@ -232,7 +233,12 @@ export function FormFieldsRenderer({
 
       // Enhanced Geographic Fields
       case 'address':
-        return <AddressField {...commonProps} />;
+        return (
+          <div className="space-y-2">
+            <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
+            <AddressField {...commonProps} />
+          </div>
+        );
 
       // Enhanced Input Fields
       case 'password':
@@ -245,10 +251,7 @@ export function FormFieldsRenderer({
         return (
           <div className="space-y-2">
             <div className="flex items-center">
-              <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>
+              <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
               <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             <UserPickerField
@@ -265,10 +268,7 @@ export function FormFieldsRenderer({
         return (
           <div className="space-y-2">
             <div className="flex items-center">
-              <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>
+              <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
               <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             <GroupPickerField
@@ -290,10 +290,7 @@ export function FormFieldsRenderer({
 case 'multi-select':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <MultiSelectField
         field={field}
         value={formData[field.id] || []}
@@ -308,10 +305,7 @@ case 'multi-select':
 case 'signature':
   return (
     <>
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <SignatureField
         field={field}
         value={formData[field.id] || ''}
@@ -325,10 +319,7 @@ case 'signature':
 case 'currency':
   return (
     <div className="space-y">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <CurrencyField
         field={field}
         value={
@@ -347,10 +338,7 @@ case 'currency':
 case 'country':
   return (
    <div className="space-y"> 
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <CountryField
         field={field}
         value={formData[field.id] || ''}
@@ -364,10 +352,7 @@ case 'country':
 case 'phone':
   return (
     <>
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <PhoneField
         field={field}
         value={formData[field.id] || ''}
@@ -381,10 +366,7 @@ case 'phone':
 case 'submission-access':
   return (
     <>
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <SubmissionAccessField
         field={field}
         value={
@@ -406,10 +388,7 @@ case 'submission-access':
         return (
           <div className="space-y-2">
             <div className="flex items-center">
-              <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>
+              <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
               <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             <Input
@@ -446,10 +425,7 @@ case 'submission-access':
         return (
           <div className="space-y-2">
             <div className="flex items-center">
-              <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>
+              <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
               <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             <Input
@@ -499,10 +475,7 @@ case 'submission-access':
         return (
           <div className="space-y-2">
             <div className="flex items-center">
- <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>              <HelpTooltip content={field.tooltip || fieldState.tooltip} />
+ <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />              <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             <Input
               id={field.id}
@@ -559,10 +532,7 @@ case 'submission-access':
         return (
           <div className="space-y-2">
             <div className="flex items-center">
-              <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>
+              <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
               <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             <Input
@@ -612,10 +582,7 @@ case 'submission-access':
         return (
           <div className="space-y-2">
             <div className="flex items-center">
-              <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>
+              <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
               <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             <Input
@@ -648,10 +615,7 @@ case 'submission-access':
         return (
           <div className="space-y-2">
             <div className="flex items-center">
-              <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>
+              <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
               <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             <Input
@@ -677,10 +641,7 @@ case 'text':
   return (
     <div className="space-y-2">
       <div className="flex items-center">
-        <Label htmlFor={field.id}>
-          {fieldState.label}
-          {isRequired && <span className="text-red-500 ml-1">*</span>}
-        </Label>
+        <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
         <HelpTooltip content={field.tooltip || fieldState.tooltip} />
       </div>
       <Input
@@ -719,10 +680,7 @@ case 'textarea':
   return (
     <div className="space-y-2">
       <div className="flex items-center">
-        <Label htmlFor={field.id}>
-          {fieldState.label}
-          {isRequired && <span className="text-red-500 ml-1">*</span>}
-        </Label>
+        <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
         <HelpTooltip content={field.tooltip || fieldState.tooltip} />
       </div>
       <Textarea
@@ -766,10 +724,7 @@ case 'textarea':
         return (
           <div className="space-y-2">
             <div className="flex items-center">
-              <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>
+              <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
               <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             <Input
@@ -816,10 +771,7 @@ case 'textarea':
     <div className="space-y-2">
       {/* Field Label */}
       <div className="flex items-center">
-        <Label htmlFor={field.id}>
-          {fieldState.label}
-          {isRequired && <span className="text-red-500 ml-1">*</span>}
-        </Label>
+        <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
         <HelpTooltip content={field.tooltip || fieldState.tooltip} />
       </div>
 
@@ -923,10 +875,7 @@ case 'radio':
       {/* Field Label */}
       <div className="flex items-center justify-between">
         <div className="flex items-center">
-          <Label htmlFor={field.id}>
-            {fieldState.label}
-            {isRequired && <span className="text-red-500 ml-1">*</span>}
-          </Label>
+          <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
           <HelpTooltip content={field.tooltip || fieldState.tooltip} />
         </div>
         {radioConfig.clearable !== false && formData[field.id] && fieldState.isEnabled && (
@@ -1001,10 +950,7 @@ case 'radio':
                 onCheckedChange={(checked) => onFieldChange(field.id, checked)}
                 disabled={!fieldState.isEnabled}
               />
- <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>              <HelpTooltip content={field.tooltip || fieldState.tooltip} />
+ <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />              <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             {errors[field.id] && (
               <p className="text-sm text-red-500">{errors[field.id]}</p>
@@ -1015,10 +961,7 @@ case 'radio':
         return (
           <div className="space-y-3">
             <div className="flex items-center">
- <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>              <HelpTooltip content={field.tooltip || fieldState.tooltip} />
+ <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />              <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             <Switch
               id={field.id}
@@ -1039,10 +982,7 @@ case 'radio':
         return (
           <div className="space-y-2">
             <div className="flex items-center">
-              <Label htmlFor={field.id}>
-                {fieldState.label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </Label>
+              <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
               <HelpTooltip content={field.tooltip || fieldState.tooltip} />
             </div>
             <div className="flex items-center gap-4">
@@ -1073,10 +1013,7 @@ case 'radio':
 case 'rating':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <RatingField {...commonProps} />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>
@@ -1087,10 +1024,7 @@ case 'rating':
 case 'record-table':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <RecordTableField {...commonProps} />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>
@@ -1101,10 +1035,7 @@ case 'record-table':
 case 'matrix-grid':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <MatrixGridField {...commonProps} />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>
@@ -1115,10 +1046,7 @@ case 'matrix-grid':
 case 'cross-reference':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <CrossReferenceField {...commonProps} formData={formData} isEditing={!!currentSubmissionId} />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>
@@ -1130,10 +1058,7 @@ case 'cross-reference':
 case 'barcode':
   return (
     <div className="space-y">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <BarcodeField {...commonProps} />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>
@@ -1144,10 +1069,7 @@ case 'barcode':
 case 'approval':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <ApprovalField 
         {...commonProps} 
         formData={formData} 
@@ -1162,10 +1084,7 @@ case 'approval':
 case 'dynamic-dropdown':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <DynamicDropdownField {...commonProps} formData={formData} />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>
@@ -1176,10 +1095,7 @@ case 'dynamic-dropdown':
 case 'calculated':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <CalculatedField {...commonProps} formData={formData} allFormFields={allFormFields} />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>
@@ -1190,10 +1106,7 @@ case 'calculated':
 case 'conditional-section':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <ConditionalSectionField {...commonProps} formData={formData} />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>
@@ -1204,10 +1117,7 @@ case 'conditional-section':
 case 'geo-location':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <GeoLocationField {...commonProps} />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>
@@ -1218,10 +1128,7 @@ case 'geo-location':
 case 'child-cross-reference':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <ChildCrossReferenceField
         {...commonProps}
         currentFormId={formId}
@@ -1236,10 +1143,7 @@ case 'child-cross-reference':
 case 'query-field':
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id}>
-        {fieldState.label}
-        {isRequired && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
       <QueryField
         field={field}
         value={formData[field.id]}

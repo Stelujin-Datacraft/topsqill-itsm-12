@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { FormField } from '@/types/form';
-import { Label } from '@/components/ui/label';
+import { FieldTypeLabel } from '@/components/FieldTypeLabel';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Eye, EyeOff } from 'lucide-react';
@@ -35,10 +35,7 @@ export function PasswordField({ field, value, onChange, error, disabled }: Passw
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id} className="block text-sm font-medium">
-        {field.label}
-        {field.required && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={field.label} required={field.required} className="text-sm font-medium" />
       
       <div className="relative">
         <Input
