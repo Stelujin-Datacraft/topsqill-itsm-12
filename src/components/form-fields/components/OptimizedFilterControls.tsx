@@ -157,7 +157,7 @@ export function OptimizedFilterControls({
             {activeFilters.map((filter, index) => {
               const field = availableFields.find(f => f.id === filter.field);
               return (
-                <div key={filter.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/15 bg-primary/5 p-2">
+                <div key={filter.id} className="flex flex-nowrap items-center gap-2 rounded-lg border border-primary/15 bg-primary/5 p-2">
                   <div className="flex w-24 shrink-0 items-center gap-1">
                     <span className="text-xs font-medium text-primary">{index + 1}</span>
                     {index > 0 && !filterLogic.trim() && (
