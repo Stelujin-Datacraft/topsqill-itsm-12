@@ -76,7 +76,7 @@ const Projects = () => {
   const handleSolutionsClick = (event: MouseEvent, project: Project) => {
     event.stopPropagation();
     if (!isAdmin) {
-      toast.error('Only administrators can add or remove solutions');
+      toast.error('Only administrators can select or remove solutions');
       return;
     }
     setSolutionsTarget(project);

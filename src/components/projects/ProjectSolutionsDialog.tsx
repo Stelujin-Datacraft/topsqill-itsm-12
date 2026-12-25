@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Boxes, Plus, Trash2 } from 'lucide-react';
+import { Boxes, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { backend } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,12 +11,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { SolutionDialog } from '@/components/solutions/SolutionDialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { DeleteSolutionDialog } from '@/components/solutions/DeleteSolutionDialog';
-import { solutionColor, solutionNameError, type Solution } from '@/lib/solutions/solutionBoard';
+import { solutionColor, type Solution } from '@/lib/solutions/solutionBoard';
 import { cn } from '@/lib/utils';
 import type { Project } from '@/types/project';
-import type { SolutionInput } from '@/hooks/useSolutions';
 
 interface ProjectSolutionsDialogProps {
   project: Project | null;
@@ -24,13 +29,15 @@ interface ProjectSolutionsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+type AvailableSolution = Solution & { projectName: string };
+
 function mutationError(error: unknown, fallback: string): string {
   if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
-    if (/solutions_project_name_key|duplicate key/i.test(error.message)) {
+    if (/solutions_project_name_key|duplicate key|already exists in this project/i.test(error.message)) {
       return 'A solution with this name already exists in this project.';
     }
-    if (/row-level security|permission denied|No rows were/i.test(error.message)) {
-      return 'Only administrators can add or remove solutions.';
+    if (/row-level security|permission denied|Only administrators|No rows were/i.test(error.message)) {
+      return 'Only administrators can select or remove solutions.';
     }
     return error.message;
   }
@@ -41,10 +48,12 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
   const { userProfile } = useAuth();
   const isAdmin = userProfile?.role === 'admin';
   const [solutions, setSolutions] = useState<Solution[]>([]);
+  const [available, setAvailable] = useState<AvailableSolution[]>([]);
   const [formCounts, setFormCounts] = useState<Record<string, number>>({});
+  const [selectedId, setSelectedId] = useState('');
+  const [assigning, setAssigning] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [createOpen, setCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Solution | null>(null);
 
   const load = useCallback(async () => {
@@ -52,13 +61,29 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
     setLoading(true);
     setError(null);
     try {
-      const { data, error: solutionsError } = await backend
-        .from('solutions')
-        .select('*')
-        .eq('project_id', project.id)
-        .order('name', { ascending: true });
+      const [{ data, error: solutionsError }, { data: projectRows, error: projectsError }] = await Promise.all([
+        backend
+          .from('solutions')
+          .select('*')
+          .eq('organization_id', project.organization_id)
+          .order('name', { ascending: true }),
+        backend
+          .from('projects')
+          .select('id, name')
+          .eq('organization_id', project.organization_id),
+      ]);
       if (solutionsError) throw solutionsError;
+      if (projectsError) throw projectsError;
+
+      const projectNames = new Map(
+        ((projectRows || []) as { id: string; name: string }[]).map((row) => [row.id, row.name]),
+      );
       const rows = (data || []) as Solution[];
+      const inProject = rows.filter((row) => row.project_id === project.id);
+      const elsewhere = rows
+        .filter((row) => row.project_id !== project.id)
+        .map((row) => ({ ...row, projectName: projectNames.get(row.project_id) || 'Another project' }));
+
       const counts: Record<string, number> = {};
       if (rows.length > 0) {
         const { data: links, error: linksError } = await backend
@@ -70,8 +95,11 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
           counts[link.solution_id] = (counts[link.solution_id] || 0) + 1;
         }
       }
-      setSolutions(rows);
+
+      setSolutions(inProject);
+      setAvailable(elsewhere);
       setFormCounts(counts);
+      setSelectedId((current) => (elsewhere.some((row) => row.id === current) ? current : ''));
     } catch (err) {
       setError(mutationError(err, 'Could not load solutions.'));
     } finally {
@@ -81,33 +109,35 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
 
   useEffect(() => {
     if (!open || !project) return;
+    setSelectedId('');
     void load();
   }, [open, project, load]);
 
   const requireAdmin = () => {
     if (isAdmin) return true;
-    toast.error('Only administrators can add or remove solutions');
+    toast.error('Only administrators can select or remove solutions');
     return false;
   };
 
-  const handleCreate = async (input: SolutionInput) => {
-    if (!project || !requireAdmin()) return;
-    const problem = solutionNameError(input.name, solutions);
-    if (problem) throw new Error(problem);
-    const { data, error: insertError } = await backend
-      .from('solutions')
-      .insert({
-        organization_id: project.organization_id,
-        project_id: project.id,
-        name: input.name.trim(),
-        description: input.description?.trim() || null,
-        color: input.color,
-      })
-      .select()
-      .single();
-    if (insertError || !data) throw new Error(mutationError(insertError, 'Could not create the solution.'));
-    toast.success(`Solution "${(data as Solution).name}" added`);
-    await load();
+  const handleSelect = async () => {
+    if (!project || !selectedId || !requireAdmin()) return;
+    const chosen = available.find((row) => row.id === selectedId);
+    if (!chosen) return;
+    setAssigning(true);
+    try {
+      const { error: assignError } = await backend.rpc('assign_solution_to_project', {
+        _solution_id: chosen.id,
+        _project_id: project.id,
+      });
+      if (assignError) throw assignError;
+      toast.success(`Solution "${chosen.name}" selected`);
+      setSelectedId('');
+      await load();
+    } catch (err) {
+      toast.error(mutationError(err, 'Could not select the solution.'));
+    } finally {
+      setAssigning(false);
+    }
   };
 
   const handleDelete = async () => {
@@ -126,15 +156,35 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
           <DialogHeader>
             <DialogTitle>Solutions</DialogTitle>
             <DialogDescription>
-              {project ? `Add or remove solutions in ${project.name}.` : 'Add or remove solutions in this project.'}
+              {project
+                ? `Select a solution from the existing list for ${project.name}.`
+                : 'Select a solution from the existing list.'}
             </DialogDescription>
           </DialogHeader>
           {isAdmin && (
-            <div className="flex justify-end">
-              <Button size="sm" onClick={() => setCreateOpen(true)}>
-                <Plus className="icon-md mr-2" />
-                Add solution
-              </Button>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Select value={selectedId || undefined} onValueChange={setSelectedId} disabled={loading || available.length === 0}>
+                  <SelectTrigger className="h-9" aria-label="Select solution">
+                    <SelectValue placeholder={available.length === 0 ? 'No other solutions to select' : 'Select solution'} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {available.map((solution) => (
+                      <SelectItem key={solution.id} value={solution.id}>
+                        {solution.name} · {solution.projectName}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button size="sm" onClick={() => void handleSelect()} disabled={!selectedId || assigning}>
+                  {assigning ? 'Selecting…' : 'Select solution'}
+                </Button>
+              </div>
+              {available.length === 0 && !loading && (
+                <p className="text-xs text-muted-foreground">
+                  Solutions from another project in this organisation appear in this list.
+                </p>
+              )}
             </div>
           )}
           {loading ? (
@@ -178,12 +228,6 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
           )}
         </DialogContent>
       </Dialog>
-      <SolutionDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        solutions={solutions}
-        onSave={handleCreate}
-      />
       <DeleteSolutionDialog
         solution={deleteTarget}
         formCount={deleteTarget ? formCounts[deleteTarget.id] || 0 : 0}
