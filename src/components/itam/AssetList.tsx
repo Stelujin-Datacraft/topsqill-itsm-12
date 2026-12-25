@@ -14,6 +14,7 @@ import { format } from 'date-fns';
 import { AssetDetailView } from './AssetDetailView';
 import { PageSearch } from '@/components/shared/PageSearch';
 import { PagePanel } from '@/components/shared/PagePanel';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { PageToolbar } from '@/components/shared/PageToolbar';
 
 const STATUS_VARIANTS: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
@@ -173,14 +174,14 @@ export const AssetList = forwardRef<AssetListHandle>(function AssetList(_, ref) 
                         </div>
                       </TableCell>
                       <TableCell><Badge variant="outline" className="text-xs">{asset.asset_type}</Badge></TableCell>
-                      <TableCell><Badge variant={STATUS_VARIANTS[asset.status] || 'secondary'}>{asset.status}</Badge></TableCell>
+                      <TableCell><Badge className={`capitalize ${asset.status === 'active' || asset.status === 'inactive' ? activeInactiveBadgeClass(asset.status) : ''}`} variant={asset.status === 'active' || asset.status === 'inactive' ? 'outline' : (STATUS_VARIANTS[asset.status] || 'secondary')}>{asset.status}</Badge></TableCell>
                       <TableCell className="text-xs font-mono">{asset.ip_address || '-'}</TableCell>
                       <TableCell className="text-xs">{asset.location || '-'}</TableCell>
                       <TableCell className="text-xs">{format(new Date(asset.created_at), 'MMM d, yyyy')}</TableCell>
                       <TableCell className="text-right" onClick={e => e.stopPropagation()}>
                         <div className="flex justify-end gap-1">
                           <Button variant="ghost" size="icon" onClick={() => openEditDialog(asset)}><Edit className="icon-md" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => deleteAsset(asset.id)}><Trash2 className="icon-md text-destructive" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => deleteAsset(asset.id)}><Trash2 className="icon-md" /></Button>
                         </div>
                       </TableCell>
                     </TableRow>

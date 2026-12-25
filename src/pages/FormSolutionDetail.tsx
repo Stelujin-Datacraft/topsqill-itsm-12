@@ -168,7 +168,7 @@ const SolutionDetail = () => {
   const formMenu = (form: Form, compact = false) => (
     <div className="flex items-center gap-2">
       <ListActionButton compact={compact} title="Copy Form ID" onClick={() => copyFormId(form.id)}>
-        <Copy className="icon-md text-module-relationship" />
+        <Copy className="icon-md" />
       </ListActionButton>
       <ListActionButton compact={compact} title={t('forms.addRecord', 'Add record')} onClick={() => navigate(`/form/${form.id}`)}>
         <Plus className="icon-md" />
@@ -178,7 +178,7 @@ const SolutionDetail = () => {
       </ListActionButton>
       {hasPermission('forms', 'update', form.id) && (
         <ListActionButton compact={compact} title={t('forms.editForm', 'Edit form')} onClick={() => navigate(`/form-builder/${form.id}`)}>
-          <Pencil className="icon-md text-module-reports" />
+          <Pencil className="icon-md" />
         </ListActionButton>
       )}
       {canManage && (
@@ -325,7 +325,7 @@ const SolutionDetail = () => {
             .catch(() => toast.error('Could not copy solution ID'));
         }}
       >
-        <Copy className="icon-md me-2 text-module-relationship" />
+        <Copy className="icon-md me-2" />
         Copy Solution ID
       </Button>
       {isOrgAdmin && (
@@ -344,7 +344,7 @@ const SolutionDetail = () => {
               .finally(() => setBusy(false));
           }}
         >
-          <Files className="icon-md me-2 text-module-knowledge" />
+          <Files className="icon-md me-2" />
           Duplicate
         </Button>
       )}
@@ -378,11 +378,11 @@ const SolutionDetail = () => {
                 .finally(() => setBusy(false));
             }}
           >
-            {solution.status === 'inactive' ? <Play className="icon-md me-2 text-module-workflows" /> : <Pause className="icon-md me-2 text-module-performance" />}
+            {solution.status === 'inactive' ? <Play className="icon-md me-2" /> : <Pause className="icon-md me-2" />}
             {solution.status === 'inactive' ? 'Activate' : 'Inactive'}
           </Button>
           {isOrgAdmin && (
-            <Button variant="outline" className="text-destructive" onClick={() => setDeleteOpen(true)}>
+            <Button variant="outline" onClick={() => setDeleteOpen(true)}>
               <Trash2 className="me-2 h-4 w-4" />
               {t('solutions.delete', 'Delete')}
             </Button>

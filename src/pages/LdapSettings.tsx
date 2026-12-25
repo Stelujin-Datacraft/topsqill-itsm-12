@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { activeInactiveBadgeClass } from "@/lib/statusBadge";
 import { Separator } from "@/components/ui/separator";
 import { 
   Dialog, 
@@ -909,9 +910,9 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-                      <span className="text-sm text-muted-foreground">
+                      <Badge className={activeInactiveBadgeClass(config.is_enabled ? 'active' : 'inactive')}>
                         {config.is_enabled ? 'Active' : 'Inactive'}
-                      </span>
+                      </Badge>
                       <Switch
                         checked={config.is_enabled}
                         onCheckedChange={(checked) => toggleEnabled(config.id, checked)}

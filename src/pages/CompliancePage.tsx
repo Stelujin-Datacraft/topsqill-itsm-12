@@ -10,6 +10,7 @@ import ControlDetailPanel from '@/components/compliance/ControlDetailPanel';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -136,7 +137,7 @@ const CompliancePage = () => {
                 </div>
                 <div className="flex items-center gap-3 mt-3 text-xs text-muted-foreground">
                   {fw.version && <Badge variant="secondary" className="text-xs">v{fw.version}</Badge>}
-                  <Badge variant={fw.status === 'active' ? 'default' : 'secondary'} className="text-xs">{fw.status}</Badge>
+                  <Badge className={`text-xs capitalize ${fw.status === 'active' || fw.status === 'inactive' ? activeInactiveBadgeClass(fw.status) : ''}`} variant={fw.status === 'active' || fw.status === 'inactive' ? 'outline' : 'secondary'}>{fw.status}</Badge>
                   <ChevronRight className="icon-md ml-auto" />
                 </div>
               </CardContent>

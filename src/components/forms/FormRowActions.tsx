@@ -43,13 +43,13 @@ export function FormRowActions({
   return (
     <div className="flex flex-nowrap items-center gap-2">
       <ListActionButton compact={compact} title="Copy Form ID" onClick={(event) => onCopyId(event, formId)}>
-        <Copy className="icon-md text-module-relationship" />
+        <Copy className="icon-md" />
       </ListActionButton>
       <ListActionButton compact={compact} title={duplicateTitle} disabled={copying} onClick={onDuplicate}>
-        <Files className="icon-md text-module-knowledge" />
+        <Files className="icon-md" />
       </ListActionButton>
       <ListActionButton compact={compact} title={editTitle} disabled={editDisabled} onClick={onEdit}>
-        <Pencil className="icon-md text-module-reports" />
+        <Pencil className="icon-md" />
       </ListActionButton>
       <ShareLinkButton
         assetType="form"
@@ -65,10 +65,10 @@ export function FormRowActions({
         disabled={statusDisabled || copying}
         onClick={onToggleStatus}
       >
-        {inactive ? <Play className="icon-md text-module-workflows" /> : <Pause className="icon-md text-module-performance" />}
+        {inactive ? <Play className="icon-md" /> : <Pause className="icon-md" />}
       </ListActionButton>
       <ListActionButton compact={compact} destructive title={deleteTitle} disabled={deleteDisabled} onClick={onDelete}>
-        <Trash2 className="icon-md text-module-compliance" />
+        <Trash2 className="icon-md" />
       </ListActionButton>
     </div>
   );

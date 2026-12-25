@@ -23,6 +23,7 @@ import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { useNavigate } from 'react-router-dom';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { backend as supabase } from '@/services/api';
 import {
@@ -214,7 +215,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                         onClick={() => handleCopyId(workflow.id)}
                         title="Copy Workflow ID"
                       >
-                        <Copy className="h-4 w-4 text-module-relationship" />
+                        <Copy className="h-4 w-4" />
                       </Button>
                       <ShareLinkButton 
                         assetType="workflow" 
@@ -232,7 +233,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                               onClick={() => handleEditClick(workflow)}
                               disabled={editButtonState.disabled}
                             >
-                              <Edit className="h-4 w-4 text-module-reports" />
+                              <Edit className="h-4 w-4" />
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent>
@@ -250,7 +251,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                               onClick={() => handleDeleteClick(workflow)}
                               disabled={deleteButtonState.disabled}
                             >
-                              <Trash2 className="h-4 w-4 text-module-compliance" />
+                              <Trash2 className="h-4 w-4" />
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent>
@@ -263,12 +264,10 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                 <CardContent>
                   <div className="flex items-center justify-between text-sm text-muted-foreground mb-3">
                     <div className="flex items-center space-x-1">
-                      <Calendar className="h-3 w-3 text-module-workflows" />
+                      <Calendar className="h-3 w-3" />
                       <span>{format(new Date(workflow.createdAt), 'MMM d, yyyy')}</span>
                     </div>
-                    <Badge 
-                      variant={workflow.status === 'active' ? 'default' : 'secondary'}
-                    >
+                    <Badge className={`capitalize ${workflow.status === 'active' || workflow.status === 'inactive' ? activeInactiveBadgeClass(workflow.status) : ''}`} variant={workflow.status === 'active' || workflow.status === 'inactive' ? 'outline' : 'secondary'}>
                       {workflow.status}
                     </Badge>
                   </div>
@@ -279,7 +278,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                       className="w-full"
                       onClick={() => handleActivateWorkflow(workflow)}
                     >
-                      <Play className="h-4 w-4 mr-2 text-module-workflows" />
+                      <Play className="h-4 w-4 mr-2" />
                       Activate Workflow
                     </Button>
                   )}
@@ -291,7 +290,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                       className="w-full"
                       onClick={() => handleDeactivateWorkflow(workflow)}
                     >
-                      <Pause className="h-4 w-4 mr-2 text-module-performance" />
+                      <Pause className="h-4 w-4 mr-2" />
                       Deactivate Workflow
                     </Button>
                   )}
@@ -302,7 +301,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
                       className="w-full"
                       onClick={() => handleActivateWorkflow(workflow)}
                     >
-                      <Play className="h-4 w-4 mr-2 text-module-workflows" />
+                      <Play className="h-4 w-4 mr-2" />
                       Reactivate Workflow
                     </Button>
                   )}
@@ -327,7 +326,7 @@ export function WorkflowsList({ workflows, onEdit, onDelete, getPermissions }: W
       />
       {workflows.length === 0 ? (
         <PageEmptyState
-          icon={<FileText className="h-12 w-12 text-module-workflows" />}
+          icon={<FileText className="h-12 w-12" />}
           title="No workflows yet"
           description="Create a workflow from the header to automate your processes."
         />

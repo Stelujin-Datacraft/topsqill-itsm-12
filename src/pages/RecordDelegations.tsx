@@ -22,6 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 
 type ScopeType = 'all' | 'form' | 'project' | 'submission';
 
@@ -446,7 +447,7 @@ export default function RecordDelegations() {
     const end = new Date(row.ends_at);
     if (!row.active || now > end) return <Badge variant="outline">Ended</Badge>;
     if (now < start) return <Badge variant="secondary">Scheduled</Badge>;
-    return <Badge className="bg-primary/15 text-primary border-primary/30">Active</Badge>;
+    return <Badge className={activeInactiveBadgeClass('active')}>Active</Badge>;
   };
 
   const scopeLabel = (row: DelegationRow) => {
@@ -516,15 +517,15 @@ export default function RecordDelegations() {
                   <div className="flex items-center justify-end gap-1">
                     {isLive && (
                       <Button size="sm" variant="ghost" onClick={() => openEdit(r)} title="Edit dates / scope">
-                        <Pencil className="icon-md text-module-reports" />
+                        <Pencil className="icon-md" />
                       </Button>
                     )}
                     {isLive && (
                       <Button size="sm" variant="ghost" onClick={() => handleEnd(r.id)} title="Revoke access now (keeps history)">
-                        <Power className="icon-md text-module-forms" />
+                        <Power className="icon-md" />
                       </Button>
                     )}
-                    <Button size="sm" variant="ghost" onClick={() => handleDelete(r.id)} title="Permanently delete this record" className="text-destructive hover:text-destructive">
+                    <Button size="sm" variant="ghost" onClick={() => handleDelete(r.id)} title="Permanently delete this record">
                       <Trash2 className="icon-md" />
                     </Button>
                   </div>

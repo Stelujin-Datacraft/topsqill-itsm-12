@@ -73,7 +73,7 @@ export function ShareLinkButton({
           title={`Share ${assetName}`}
           onClick={(event) => event.stopPropagation()}
         >
-          <Share2 className="icon-md text-module-relationship" />
+          <Share2 className="icon-md" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

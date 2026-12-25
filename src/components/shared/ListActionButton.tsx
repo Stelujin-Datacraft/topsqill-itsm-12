@@ -24,7 +24,7 @@ export function ListActionButton({
       type="button"
       size="sm"
       variant={compact ? 'ghost' : 'outline'}
-      className={cn(compact && 'h-8 px-2', destructive && 'text-primary hover:text-primary')}
+      className={cn(compact && 'h-8 px-2')}
       title={title}
       disabled={disabled}
       onClick={onClick}

@@ -2,6 +2,7 @@
  import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
  import { Button } from '@/components/ui/button';
  import { Badge } from '@/components/ui/badge';
+ import { activeInactiveBadgeClass } from '@/lib/statusBadge';
  import { Plus, Edit, Trash2, Clock, Building2 } from 'lucide-react';
  import { useSLATemplates, SLATemplate } from '@/hooks/useSLAManagement';
  import { SLATemplateDialog } from './SLATemplateDialog';
@@ -127,7 +128,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                        </CardDescription>
                      )}
                    </div>
-                   <Badge variant={template.is_active ? 'default' : 'secondary'}>
+                   <Badge className={activeInactiveBadgeClass(template.is_active ? 'active' : 'inactive')}>
                      {template.is_active ? 'Active' : 'Inactive'}
                    </Badge>
                  </div>

@@ -14,11 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Calendar,
-  CheckCircle,
-  AlertCircle,
-} from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -55,14 +51,6 @@ export function ProjectsTable({
     if (project.created_by === userProfile.id) return true;
     const permissions = userProjectPermissions[project.id] || [];
     return permissions.includes('admin') || permissions.includes('manage_access');
-  };
-
-  const getStatusIcon = (status: string) => {
-    return status === 'active' ? (
-      <CheckCircle className="icon-md text-success" />
-    ) : (
-      <AlertCircle className="icon-md text-destructive" />
-    );
   };
 
   const handleRowClick = (project: Project) => {
@@ -169,10 +157,7 @@ export function ProjectsTable({
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap text-xs">
-                    <div className="flex items-center gap-1">
-                      {getStatusIcon(project.status)}
-                      <Badge className={`text-xs capitalize ${activeInactiveBadgeClass(project.status)}`}>{project.status}</Badge>
-                    </div>
+                    <Badge className={`text-xs capitalize ${activeInactiveBadgeClass(project.status)}`}>{project.status}</Badge>
                     <span className="text-muted-foreground flex items-center gap-1">
                       <Calendar className="icon-xs" />
                       {format(new Date(project.created_at), 'MMM d, yyyy')}
@@ -220,12 +205,9 @@ export function ProjectsTable({
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
-                      {getStatusIcon(project.status)}
-                      <Badge className={activeInactiveBadgeClass(project.status)}>
-                        <span className="capitalize">{project.status}</span>
-                      </Badge>
-                    </div>
+                    <Badge className={activeInactiveBadgeClass(project.status)}>
+                      <span className="capitalize">{project.status}</span>
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">

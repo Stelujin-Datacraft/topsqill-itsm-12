@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Trash2, Plus, Mail, Server, TestTube, ChevronDown, BarChart2, CheckCircle, XCircle } from 'lucide-react';
 import { backend as supabase } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
@@ -309,9 +310,9 @@ export default function EmailConfigPage() {
                       {config.is_default && (
                         <Badge variant="default">Default</Badge>
                       )}
-                      {!config.is_active && (
-                        <Badge variant="secondary">Inactive</Badge>
-                      )}
+                      <Badge className={activeInactiveBadgeClass(config.is_active ? 'active' : 'inactive')}>
+                        {config.is_active ? 'Active' : 'Inactive'}
+                      </Badge>
                     </CardTitle>
                     <CardDescription>
                       {config.host}:{config.port} • {config.from_email}

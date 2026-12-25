@@ -39,13 +39,13 @@ export function ProjectRowActions({
     <div className="flex flex-nowrap items-center gap-2">
       {canManageAccess && (
         <ListActionButton compact={compact} title="Copy Project ID" onClick={(event) => onCopyId(event, project.id)}>
-          <Copy className="icon-md text-module-relationship" />
+          <Copy className="icon-md" />
         </ListActionButton>
       )}
       {isAdmin && (
         <>
           <ListActionButton compact={compact} title="Duplicate project" disabled={busy} onClick={(event) => onDuplicate(event, project)}>
-            <Files className="icon-md text-module-knowledge" />
+            <Files className="icon-md" />
           </ListActionButton>
           <ShareLinkButton
             assetType="project"
@@ -56,7 +56,7 @@ export function ProjectRowActions({
             className={compact ? 'h-8 px-2' : undefined}
           />
           <ListActionButton compact={compact} title="Rename Project" onClick={(event) => onRename(event, project)}>
-            <Pencil className="icon-md text-module-reports" />
+            <Pencil className="icon-md" />
           </ListActionButton>
           <ListActionButton compact={compact} title="Manage Solutions" onClick={(event) => onManageSolutions(event, project)}>
             <Boxes className="icon-md" />
@@ -67,10 +67,10 @@ export function ProjectRowActions({
             disabled={busy}
             onClick={(event) => onToggleStatus(event, project)}
           >
-            {inactive ? <Play className="icon-md text-module-workflows" /> : <Pause className="icon-md text-module-performance" />}
+            {inactive ? <Play className="icon-md" /> : <Pause className="icon-md" />}
           </ListActionButton>
           <ListActionButton compact={compact} destructive title="Delete Project" onClick={(event) => onDelete(event, project)}>
-            <Trash2 className="icon-md text-module-compliance" />
+            <Trash2 className="icon-md" />
           </ListActionButton>
         </>
       )}

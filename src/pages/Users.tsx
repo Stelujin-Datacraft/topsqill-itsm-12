@@ -360,7 +360,7 @@ const Users = () => {
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-muted/50">
                   <div className="flex items-center gap-2">
-                    <Shield className="icon-md text-module-compliance" />
+                    <Shield className="icon-md" />
                     <span className="text-sm">{t('users.admins')}</span>
                   </div>
                   <Badge variant="secondary" className="font-semibold bg-primary/10 text-primary">{adminUsers}</Badge>
@@ -371,7 +371,7 @@ const Users = () => {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
-                <Shield className="icon-md mr-2 text-module-compliance" />
+                <Shield className="icon-md mr-2" />
                 {t('users.administration')}
                 <ChevronDown className="icon-md ml-2" />
               </Button>
@@ -405,25 +405,25 @@ const Users = () => {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 bg-background border border-border shadow-lg z-50">
               <DropdownMenuItem onClick={() => setIsCreateOpen(true)} className="cursor-pointer">
-                <UserPlus className="icon-md mr-2 text-module-forms" />
+                <UserPlus className="icon-md mr-2" />
                 {t('users.createUser')}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setIsInviteOpen(true)} className="cursor-pointer">
-                <Mail className="icon-md mr-2 text-module-forms" />
+                <Mail className="icon-md mr-2" />
                 {t('users.inviteUser')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setIsImportOpen(true)} className="cursor-pointer">
-                <Upload className="icon-md mr-2 text-module-forms" />
+                <Upload className="icon-md mr-2" />
                 {t('users.importUsers')}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setIsUpdateOpen(true)} className="cursor-pointer">
-                <RefreshCw className="icon-md mr-2 text-module-forms" />
+                <RefreshCw className="icon-md mr-2" />
                 {t('users.updateUsers')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setIsRequestsOpen(true)} className="cursor-pointer">
-                <Clock className="icon-md mr-2 text-module-forms" />
+                <Clock className="icon-md mr-2" />
                 {t('users.pendingRequests')}
                 {requests.length > 0 && (
                   <Badge variant="secondary" className="ml-2 h-5 min-w-5 px-1.5 flex items-center justify-center text-xs bg-primary/10 text-primary border-0">
@@ -507,13 +507,13 @@ const Users = () => {
                       </Select>
                       <div className="flex items-center gap-1">
                         <Button variant="ghost" size="icon" className="size-8" onClick={() => { setSelectedUserForEdit(user); setEditDialogOpen(true); }} title={t('users.editUser')}>
-                          <Pencil className="icon-md text-module-reports" />
+                          <Pencil className="icon-md" />
                         </Button>
                         <Button variant="ghost" size="icon" className="size-8" onClick={() => { setSelectedUserForSecurity({ id: user.id, name: user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.email.split('@')[0], email: user.email }); setSecurityDialogOpen(true); }} title={t('users.security')}>
-                          <Shield className="icon-md text-module-compliance" />
+                          <Shield className="icon-md" />
                         </Button>
                         <Button variant="ghost" size="icon" className="size-8" onClick={() => confirmDelete(user.id, user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.email)}>
-                          <Trash2 className="icon-md text-module-compliance" />
+                          <Trash2 className="icon-md" />
                         </Button>
                       </div>
                     </div>
@@ -596,7 +596,7 @@ const Users = () => {
                               <Popover>
                                 <PopoverTrigger asChild>
                                   <Button variant="outline" size="sm" className="flex items-center gap-2">
-                                    <Shield className="icon-md text-module-compliance" />
+                                    <Shield className="icon-md" />
                                     {t('users.viewRoles', { count: assignedRoles.length })}
                                     <ChevronDown className="icon-md" />
                                   </Button>
@@ -608,7 +608,7 @@ const Users = () => {
                                         key={r.id}
                                         className="flex items-center gap-2 p-2 rounded border bg-background"
                                       >
-                                        <Shield className="icon-md text-module-compliance shrink-0" />
+                                        <Shield className="icon-md shrink-0" />
                                         <span className="text-sm font-medium truncate">{r.name}</span>
                                       </div>
                                     ))}
@@ -685,7 +685,7 @@ const Users = () => {
                               }}
                               title={t('users.editUser')}
                             >
-                              <Pencil className="icon-md text-module-reports" />
+                              <Pencil className="icon-md" />
                             </Button>
                             <Button 
                               variant="ghost" 
@@ -703,7 +703,7 @@ const Users = () => {
                               }}
                               title={t('users.securityParameters')}
                             >
-                              <Shield className="icon-md text-module-forms" />
+                              <Shield className="icon-md" />
                             </Button>
                             <Button 
                               variant="ghost" 
@@ -716,7 +716,7 @@ const Users = () => {
                                   : user.email
                               )}
                             >
-                              <Trash2 className="icon-md text-module-compliance" />
+                              <Trash2 className="icon-md" />
                             </Button>
                           </div>
                         </TableCell>

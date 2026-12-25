@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { useITAssets } from '@/hooks/useITAssets';
 import { Monitor, Server, Laptop, Smartphone, Wifi, WifiOff, AlertTriangle, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
@@ -185,7 +186,7 @@ export function AssetDashboard() {
                         <p className="text-xs text-muted-foreground">{asset.asset_tag} · {asset.asset_type} · {asset.ip_address || 'No IP'}</p>
                       </div>
                     </div>
-                    <Badge variant={asset.status === 'active' ? 'default' : 'secondary'}>{asset.status}</Badge>
+                    <Badge className={`capitalize ${asset.status === 'active' || asset.status === 'inactive' ? activeInactiveBadgeClass(asset.status) : ''}`} variant={asset.status === 'active' || asset.status === 'inactive' ? 'outline' : 'secondary'}>{asset.status}</Badge>
                   </div>
                 );
               })}

@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
@@ -274,10 +275,7 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
                           <Badge variant="secondary" className="text-xs">
                             {userAccess.role}
                           </Badge>
-                          <Badge 
-                            variant={userAccess.status === 'active' ? 'default' : 'secondary'} 
-                            className="text-xs"
-                          >
+                          <Badge className={`text-xs capitalize ${userAccess.status === 'active' ? activeInactiveBadgeClass('active') : ''}`} variant={userAccess.status === 'active' ? 'outline' : 'secondary'}>
                             {userAccess.status}
                           </Badge>
                         </div>

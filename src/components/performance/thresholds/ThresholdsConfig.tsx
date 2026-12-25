@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { type PerformanceThreshold } from '@/hooks/usePerformanceMonitoring';
@@ -368,7 +369,7 @@ export function ThresholdsConfig({ perfProjectId, thresholds, loading, createThr
                         {getRoleLabels(threshold.notify_role_ids).join(', ')}
                       </Badge>
                     )}
-                    <Badge variant={threshold.is_active ? 'default' : 'secondary'} className="text-xs">
+                    <Badge className={`text-xs ${activeInactiveBadgeClass(threshold.is_active ? 'active' : 'inactive')}`}>
                       {threshold.is_active ? 'Active' : 'Inactive'}
                     </Badge>
                     {threshold.data_limit && (

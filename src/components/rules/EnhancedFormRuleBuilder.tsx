@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Trash2, Plus, HelpCircle } from 'lucide-react';
@@ -243,7 +244,7 @@ export function EnhancedFormRuleBuilder({ fields, rules, onRulesChange }: Enhanc
           <Card key={rule.id} className="p-3">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2">
-                <Badge variant={rule.isActive ? 'default' : 'secondary'}>
+                <Badge className={activeInactiveBadgeClass(rule.isActive ? 'active' : 'inactive')}>
                   {rule.isActive ? 'Active' : 'Inactive'}
                 </Badge>
                 <span className="font-medium">{rule.name || 'Unnamed Rule'}</span>

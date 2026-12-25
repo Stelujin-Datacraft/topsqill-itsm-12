@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useProject } from '@/contexts/ProjectContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -451,7 +452,7 @@ export function DataSourceConfig({ perfProjectId, perfFormId }: DataSourceConfig
                           {(ds.linked_forms || []).length} linked form(s)
                         </Badge>
                       )}
-                      <Badge variant={ds.is_active ? 'default' : 'secondary'} className="text-xs">
+                      <Badge className={`text-xs ${activeInactiveBadgeClass(ds.is_active ? 'active' : 'inactive')}`}>
                         {ds.is_active ? 'Active' : 'Inactive'}
                       </Badge>
                     </div>

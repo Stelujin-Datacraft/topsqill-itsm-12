@@ -18,6 +18,7 @@ import { useWorkflowData } from '@/hooks/useWorkflowData';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { 
   Calendar, 
   Copy,
@@ -145,11 +146,11 @@ const WorkflowViewerPage = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'active':
-        return <Badge className="bg-green-100 text-green-800">Active</Badge>;
+        return <Badge className={activeInactiveBadgeClass('active')}>Active</Badge>;
       case 'draft':
         return <Badge variant="secondary">Draft</Badge>;
       case 'inactive':
-        return <Badge variant="outline">Inactive</Badge>;
+        return <Badge className={activeInactiveBadgeClass('inactive')}>Inactive</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }

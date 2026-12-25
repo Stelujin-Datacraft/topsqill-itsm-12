@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, User, Mail, Phone, Globe, Calendar, Edit, ArrowLeft, Shield, Clock } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 
@@ -306,10 +307,7 @@ const UserProfile = () => {
                     <Shield className="icon-xs mr-1" />
                     {userProfile.role}
                   </Badge>
-                  <Badge 
-                    variant={userProfile.status === 'active' ? 'default' : 'outline'} 
-                    className="w-fit capitalize"
-                  >
+                  <Badge className={`w-fit capitalize ${userProfile.status === 'active' ? activeInactiveBadgeClass('active') : ''}`} variant="outline">
                     {userProfile.status}
                   </Badge>
                 </div>

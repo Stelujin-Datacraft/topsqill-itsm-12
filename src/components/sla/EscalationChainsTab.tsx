@@ -2,6 +2,7 @@
  import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
  import { Button } from '@/components/ui/button';
  import { Badge } from '@/components/ui/badge';
+ import { activeInactiveBadgeClass } from '@/lib/statusBadge';
  import { Plus, Edit, Trash2, AlertTriangle, ArrowRight, Users, User } from 'lucide-react';
  import { useEscalationChains, EscalationChain } from '@/hooks/useSLAManagement';
  import { EscalationChainDialog } from './EscalationChainDialog';
@@ -117,7 +118,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                    <div>
                      <CardTitle className="text-base flex items-center gap-2">
                        {chain.name}
-                       <Badge variant={chain.is_active ? 'default' : 'secondary'}>
+                       <Badge className={activeInactiveBadgeClass(chain.is_active ? 'active' : 'inactive')}>
                          {chain.is_active ? 'Active' : 'Inactive'}
                        </Badge>
                      </CardTitle>
