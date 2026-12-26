@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -114,6 +114,8 @@ export function OptimizedFormDataTable({
   const [selectionExpanded, setSelectionExpanded] = useState(false);
   const [fieldExpanded, setFieldExpanded] = useState(false);
   const [selectionFiltersOpen, setSelectionFiltersOpen] = useState(false);
+  const [selectionDialogWidth, setSelectionDialogWidth] = useState<number | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   // Separate state for modal selection (temporary until confirmed)
   const [modalSelectedRecordIds, setModalSelectedRecordIds] = useState<Set<string>>(new Set());
@@ -460,13 +462,28 @@ export function OptimizedFormDataTable({
   }, [data, loading, dynamicMappingFilters, isCrossReference, config.dynamicFieldMappings, config.targetFormId, config.tableDisplayFields, config.tableDisplayField, hasInitialAutoSelection, isEditing]);
 
   // Initialize modal selection state when modal opens
+  const measureSelectionDialogWidth = () => {
+    const cardWidth = cardRef.current?.getBoundingClientRect().width ?? 0;
+    const maxWidth = Math.max(320, window.innerWidth - 32);
+    const nextWidth = Math.round(Math.min(Math.max(cardWidth, 0), maxWidth));
+    setSelectionDialogWidth(nextWidth > 0 ? nextWidth : null);
+  };
+
   const handleModalOpen = () => {
     console.log('🔍 Modal opening, initializing selection state with current selected records');
     const currentSelectedIds = selectedRecords.map(r => r.id);
     console.log('🔄 Setting modal selected IDs:', currentSelectedIds);
     setModalSelectedRecordIds(new Set(currentSelectedIds));
+    measureSelectionDialogWidth();
     setIsSelectionModalOpen(true);
   };
+
+  useEffect(() => {
+    if (!isSelectionModalOpen || selectionExpanded) return;
+    const onResize = () => measureSelectionDialogWidth();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [isSelectionModalOpen, selectionExpanded]);
 
   useEffect(() => {
     if (disabled || !pendingAction) return;
@@ -806,7 +823,7 @@ export function OptimizedFormDataTable({
   }
   return <>
     {fieldExpanded && <div className="fixed inset-0 z-[60] bg-slate-900/40" onClick={() => setFieldExpanded(false)} />}
-    <Card className={fieldExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-primary/30 bg-primary/[0.04] shadow-2xl" : isCrossReference ? "w-max min-w-full overflow-visible border-primary/25 border-l-4 border-l-primary bg-primary/[0.04] shadow-sm" : "w-full"}>
+    <Card ref={cardRef} className={fieldExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-primary/30 bg-primary/[0.04] shadow-2xl" : isCrossReference ? "w-max min-w-full overflow-visible border-primary/25 border-l-4 border-l-primary bg-primary/[0.04] shadow-sm" : "w-full"}>
       <CardHeader className={isCrossReference ? "bg-primary/10 px-3 py-3 sm:px-4 sm:py-3" : "pb-4"}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex shrink-0 items-center gap-2">
@@ -867,7 +884,10 @@ export function OptimizedFormDataTable({
                     Select Records
                   </Button>
                 </DialogTrigger>
-                <DialogContent className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : `z-[80] flex max-h-[92vh] w-max max-w-[calc(100vw-2rem)] flex-col overflow-hidden ${selectionFiltersOpen ? "min-w-[min(42rem,calc(100vw-2rem))]" : ""}`}>
+                <DialogContent
+                  className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : "z-[80] flex max-h-[92vh] max-w-[calc(100vw-2rem)] flex-col overflow-hidden"}
+                  style={!selectionExpanded && selectionDialogWidth ? { width: selectionDialogWidth, minWidth: Math.min(selectionDialogWidth, Math.max(320, window.innerWidth - 32)) } : undefined}
+                >
                   <DialogHeader className="rounded-md bg-primary/10 px-3 py-2">
                     <div className="flex items-center justify-between gap-3 pr-8">
                       <DialogTitle className="text-primary">Select Records from {targetForm?.name}</DialogTitle>
