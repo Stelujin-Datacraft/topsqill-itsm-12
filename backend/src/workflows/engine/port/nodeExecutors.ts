@@ -7,6 +7,7 @@ import { NodeConnections } from './nodeConnections';
 import { ActionExecutors } from './actionExecutors';
 import { RecordActionExecutors } from './recordActionExecutors';
 import { ConditionEvaluator } from './conditionEvaluator';
+import { prepareTypedConditions } from './typed-conditions';
 import { BranchDiscovery } from './branchDiscovery';
 import { ConditionEvaluationContext, IfConditionConfig } from './conditions';
 
@@ -228,6 +229,16 @@ export class NodeExecutors {
           };
 
           // Evaluate condition using the condition evaluator
+          const preparedConditions = await prepareTypedConditions(() => engineDb(), config.enhancedCondition, {
+            formData: evaluationContext.formData,
+            triggerData: context.triggerData,
+            submissionId: context.submissionId,
+            submitterId: context.submitterId,
+            workflowId: context.workflowId,
+            executionId: context.executionId,
+          });
+          if (preparedConditions) evaluationContext.preparedConditions = preparedConditions;
+
           const evaluationResult = ConditionEvaluator.evaluateCondition(
             wrappedCondition,
             evaluationContext
@@ -283,6 +294,16 @@ export class NodeExecutors {
           };
 
           // Evaluate legacy condition
+          const preparedConditions = await prepareTypedConditions(() => engineDb(), config.conditionConfig, {
+            formData: evaluationContext.formData,
+            triggerData: context.triggerData,
+            submissionId: context.submissionId,
+            submitterId: context.submitterId,
+            workflowId: context.workflowId,
+            executionId: context.executionId,
+          });
+          if (preparedConditions) evaluationContext.preparedConditions = preparedConditions;
+
           const evaluationResult = ConditionEvaluator.evaluateCondition(
             config.conditionConfig,
             evaluationContext

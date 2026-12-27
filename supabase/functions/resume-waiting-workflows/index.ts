@@ -1,3 +1,4 @@
+import { evaluateFallbackCondition, isTypedWorkflowCondition, prepareTypedConditions } from './typed-conditions.ts'
 import { filterNeedsContext, loadFilterIdentity } from './filter-identity.ts'
 import { hasRecordFilter, filterSourceRecords, updateFilteredRecords } from './action-record-filters.ts'
 import { compileLinkedRecordFilter } from './workflow-filters.ts'
@@ -1802,6 +1803,16 @@ Deno.serve(async (req) => {
                 }
               }
               
+              const preparedConditions = await prepareTypedConditions(() => supabase,
+                enhancedCondition ? { enhancedCondition } : { conditions: legacyConditions }, {
+                  formData: submissionData,
+                  triggerData,
+                  submissionId,
+                  submitterId: execution.submitter_id,
+                  workflowId: execution.workflow_id,
+                  executionId: execution.id,
+                })
+
               // Helper function to get field value from nested data
               const getFieldValue = (fieldPath: string, data: any): any => {
                 if (!fieldPath || !data) return undefined
@@ -2213,6 +2224,9 @@ Deno.serve(async (req) => {
                     return d >= today && d < new Date(today.getTime() + (n + 1) * 86400000)
                   }
                   default:
+                    if (isTypedWorkflowCondition({ operator })) {
+                      return evaluateFallbackCondition(left, right, operator)
+                    }
                     console.log(`⚠️ Unknown operator: ${operator}`)
                     return false
                 }
@@ -2247,6 +2261,8 @@ Deno.serve(async (req) => {
               
               // Evaluate a single legacy condition with waiting support
               const evaluateLegacyConditionWithWaiting = (condition: any): ConditionResult => {
+                const prepared = preparedConditions?.results.get(condition)
+                if (prepared) return prepared
                 const { field, operator, value } = condition
                 
                 // Try to get field value from submission data first, then trigger data
@@ -2287,6 +2303,9 @@ Deno.serve(async (req) => {
                   return { result: true, waiting: false }
                 }
                 
+                const prepared = preparedConditions?.results.get(flc)
+                if (prepared) return prepared
+
                 // Get field value from submission data using field ID
                 let actualValue = submissionData[fieldId]
                 
@@ -2315,7 +2334,9 @@ Deno.serve(async (req) => {
                 }
                 
                 // Use the unified compareValues function that handles arrays properly
-                const result = compareValues(actualValue, parsedExpected, operator)
+                const resolvedExpected = parsedExpected && typeof parsedExpected === 'object' && !Array.isArray(parsedExpected)
+                  && parsedExpected.__formFieldRef ? submissionData[parsedExpected.__formFieldRef] : parsedExpected
+                const result = compareValues(actualValue, resolvedExpected, operator)
                 console.log(`📊 Field-level condition result: ${result}`)
                 
                 return { result, waiting: false }
@@ -2354,7 +2375,7 @@ Deno.serve(async (req) => {
                     condResult = evaluateFieldLevelConditionWithWaiting(cond.fieldLevelCondition)
                   } else if (cond.fieldCondition) {
                     // Legacy field condition format
-                    condResult = evaluateLegacyConditionWithWaiting({
+                    condResult = preparedConditions?.results.get(cond.fieldCondition) || evaluateLegacyConditionWithWaiting({
                       field: cond.fieldCondition.fieldId,
                       operator: cond.fieldCondition.operator,
                       value: cond.fieldCondition.value

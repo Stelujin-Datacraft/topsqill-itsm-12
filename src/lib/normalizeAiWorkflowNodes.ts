@@ -311,11 +311,13 @@ function normalizeConditionConfig(
     flc.fieldLabel = flc.fieldLabel || flc.fieldName || flc.field || flc.fieldId || '';
     flc.fieldType = flc.fieldType || 'text';
     const operator = normalizeConditionOperator(flc.operator || '==');
-    const dateNorm = normalizeRelativeDateCondition(
-      flc.fieldType,
-      operator,
-      flc.value,
-    );
+    const dateNorm = flc.valueType === 'field'
+      ? { operator, value: flc.value }
+      : normalizeRelativeDateCondition(
+        flc.fieldType,
+        operator,
+        flc.value,
+      );
     flc.operator = dateNorm.operator;
     flc.value = dateNorm.value ?? '';
     flc.id = flc.id || `flc_${Date.now()}`;

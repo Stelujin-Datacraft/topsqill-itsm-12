@@ -622,11 +622,13 @@ const WorkflowDesignerPage = () => {
           const enhanced = config.enhancedCondition;
           const normalizeFlc = (flc: any) => {
             if (!flc) return flc;
-            const dateNorm = normalizeRelativeDateCondition(
-              flc.fieldType || config.fieldType || 'date',
-              flc.operator || '==',
-              flc.value,
-            );
+            const dateNorm = flc.valueType === 'field' || flc.typed === true
+              ? { operator: flc.operator || '==', value: flc.value }
+              : normalizeRelativeDateCondition(
+                flc.fieldType || config.fieldType || 'date',
+                flc.operator || '==',
+                flc.value,
+              );
             return {
               ...flc,
               formId: flc.formId || triggerForm?.id || config.formId || '',

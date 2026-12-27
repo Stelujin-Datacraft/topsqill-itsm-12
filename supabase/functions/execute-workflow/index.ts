@@ -1,3 +1,4 @@
+import { evaluateFallbackCondition, isTypedWorkflowCondition, prepareTypedConditions } from './typed-conditions.ts'
 import { filterNeedsContext, loadFilterIdentity } from './filter-identity.ts'
 import { hasRecordFilter, getLinkRecordFilter, loadFormRecords, prepareActionFilter, filterSourceRecords, updateFilteredRecords } from './action-record-filters.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
@@ -205,7 +206,7 @@ Deno.serve(async (req) => {
 
           case 'condition':
             console.log('🔍 Condition node - evaluating...')
-            const conditionResult = await evaluateCondition(supabase, currentNode, triggerData, submissionId)
+            const conditionResult = await evaluateCondition(supabase, currentNode, triggerData, submissionId, submitterId, workflowId, executionId)
             console.log(`📊 Condition evaluation result: ${conditionResult}`)
             outputData = { conditionResult, evaluated: true }
             
@@ -1826,7 +1827,7 @@ async function executeNotificationNode(supabase: any, node: WorkflowNode, execut
   return await executeNotification(supabase, config, triggerData, submitterId)
 }
 
-async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData: any, submissionId?: string): Promise<boolean> {
+async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData: any, submissionId?: string, submitterId?: string, workflowId?: string, executionId?: string): Promise<boolean> {
   const config = node.config as any
   const legacyConditions = config?.conditions || []
   const enhancedCondition = config?.enhancedCondition
@@ -1851,6 +1852,16 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
   }
 
   console.log(`📋 Submission data keys: ${Object.keys(submissionData).join(', ')}`)
+
+  const preparedConditions = await prepareTypedConditions(() => supabase,
+    enhancedCondition ? { enhancedCondition } : { conditions: legacyConditions }, {
+      formData: submissionData,
+      triggerData,
+      submissionId,
+      submitterId,
+      workflowId: workflowId || node.workflow_id,
+      executionId,
+    })
 
   // Helper: normalize a value for comparison
   const normalizeValue = (v: any): string => {
@@ -2004,9 +2015,21 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
       case 'not_exists':
         return left === undefined || left === null || left === ''
 
-      default:
+      default: {
+        const supportedFallback = [
+          'starts_with', 'ends_with', 'in', 'not_in',
+          'after', 'before', 'on_or_after', 'on_or_before', 'between',
+          'is_today', 'is_yesterday', 'is_tomorrow',
+          'is_current_week', 'is_last_week', 'is_next_week',
+          'is_current_month', 'is_last_month', 'is_next_month',
+          'is_current_year', 'is_last_year', 'last_n_days', 'next_n_days',
+        ]
+        if (supportedFallback.includes(operator) || isTypedWorkflowCondition({ operator })) {
+          return evaluateFallbackCondition(left, right, operator)
+        }
         console.log(`⚠️ Unknown operator: ${operator}`)
         return normalizeValue(left) === rightStr
+      }
     }
   }
 
@@ -2023,11 +2046,16 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
       return true
     }
     
+    const prepared = preparedConditions?.results.get(flc)
+    if (prepared) return prepared.result
+
     const actualValue = submissionData[fieldId]
     console.log(`📊 Evaluating field-level: fieldId=${fieldId}, operator=${operator}`)
     console.log(`   Expected: ${JSON.stringify(expectedValue)}, Actual: ${JSON.stringify(actualValue)}`)
     
-    const result = compareValues(actualValue, expectedValue, operator)
+    const resolvedExpected = expectedValue && typeof expectedValue === 'object' && !Array.isArray(expectedValue)
+      && expectedValue.__formFieldRef ? submissionData[expectedValue.__formFieldRef] : expectedValue
+    const result = compareValues(actualValue, resolvedExpected, operator)
     console.log(`   Result: ${result}`)
     return result
   }
@@ -2035,6 +2063,9 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
   // Evaluate against linked records via a cross-reference field on the source record.
   // Quantifiers: ANY (default) | ALL | NONE | COUNT_GTE
   const evaluateLinkedRecordsCondition = async (flc: any): Promise<boolean> => {
+    const prepared = preparedConditions?.results.get(flc)
+    if (prepared) return prepared.result
+
     const crossRefFieldId = flc?.crossRefFieldId
     const fieldId = flc?.fieldId
     const operator = flc?.operator
@@ -2151,8 +2182,10 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
           ? await evaluateLinkedRecordsCondition(flc)
           : evaluateFieldLevelConditionSync(flc)
       } else if (cond.fieldCondition) {
+        const prepared = preparedConditions?.results.get(cond.fieldCondition)
         const fieldValue = submissionData[cond.fieldCondition.fieldId]
-        condResult = compareValues(fieldValue, cond.fieldCondition.value, cond.fieldCondition.operator)
+        condResult = prepared ? prepared.result
+          : compareValues(fieldValue, cond.fieldCondition.value, cond.fieldCondition.operator)
       }
       console.log(`   Condition ${cond.id}: result=${condResult}`)
       results.push(condResult)
@@ -2186,6 +2219,8 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
 
   // Evaluate legacy condition
   const evaluateLegacyCondition = (condition: any): boolean => {
+    const prepared = preparedConditions?.results.get(condition)
+    if (prepared) return prepared.result
     const fieldValue = submissionData[condition.fieldId || condition.field]
     const targetValue = condition.value
     const operator = condition.operator || 'equals'
