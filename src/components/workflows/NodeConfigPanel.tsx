@@ -696,7 +696,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                 <SelectTrigger id="actionType" className="h-auto min-h-10 text-left [&>span]:line-clamp-none [&>span]:whitespace-normal">
                   <SelectValue placeholder="Choose what this action should do" />
                 </SelectTrigger>
-                <SelectContent className="bg-background z-50">
+                <SelectContent className="bg-background z-50 w-[440px] max-w-[calc(100vw-32px)]">
                   {Object.entries(WORKFLOW_ACTIONS).map(([value, action]) => (
                     <SelectPrimitive.Item
                       key={value}
