@@ -201,7 +201,7 @@ export function CreateCombinationRecordsConfig({
   return (
     <div className="space-y-4">
       <div className="text-xs text-fuchsia-700 bg-fuchsia-50 p-3 rounded border border-fuchsia-200 mb-4">
-        <strong>Create Combination Records</strong> creates records in a target form by combining linked records from cross-reference fields.
+        <strong>Create Records for Combinations</strong> creates records in a target form by combining linked records from cross-reference fields.
       </div>
 
       {/* Mode Selection */}

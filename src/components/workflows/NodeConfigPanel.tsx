@@ -10,6 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { X, Trash2, Save, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
 import { WorkflowNode } from '@/types/workflow';
+import * as SelectPrimitive from '@radix-ui/react-select';
+import { Check } from 'lucide-react';
+import { WORKFLOW_ACTIONS } from '@/lib/workflowActionLabels';
 import { FormSelector } from './FormSelector';
 import { UserSelector } from './UserSelector';
 import { EnhancedUserSelector } from './EnhancedUserSelector';
@@ -684,27 +687,35 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
       case 'action':
         return (
           <div className="space-y-4">
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="actionType">Action Type</Label>
-              <Select 
-                value={localConfig?.actionType || undefined} 
+              <Select
+                value={localConfig?.actionType || undefined}
                 onValueChange={handleActionTypeChange}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select action type" />
+                <SelectTrigger id="actionType" className="h-auto min-h-10 text-left [&>span]:line-clamp-none [&>span]:whitespace-normal">
+                  <SelectValue placeholder="Choose what this action should do" />
                 </SelectTrigger>
                 <SelectContent className="bg-background z-50">
-                  <SelectItem value="send_notification">Send Notification</SelectItem>
-                  <SelectItem value="change_field_value">Change Field Value</SelectItem>
-                  {/* <SelectItem value="change_record_status">Change Record Status</SelectItem> */}
-                  <SelectItem value="create_record">Create Record</SelectItem>
-                  <SelectItem value="create_linked_record">Create Linked Record</SelectItem>
-                  <SelectItem value="link_existing_record">Link Existing Record in Cross-Reference</SelectItem>
-                  <SelectItem value="update_linked_records">Update Linked Records</SelectItem>
-                  <SelectItem value="create_combination_records">Create Combination Records</SelectItem>
-                  <SelectItem value="trigger_automation">Trigger</SelectItem>
+                  {Object.entries(WORKFLOW_ACTIONS).map(([value, action]) => (
+                    <SelectPrimitive.Item
+                      key={value}
+                      value={value}
+                      textValue={action.label}
+                      className="relative flex w-full cursor-default flex-col rounded-sm py-2 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground"
+                    >
+                      <span className="absolute left-2 top-3 flex h-3.5 w-3.5 items-center justify-center">
+                        <SelectPrimitive.ItemIndicator><Check className="h-4 w-4" /></SelectPrimitive.ItemIndicator>
+                      </span>
+                      <SelectPrimitive.ItemText><span className="font-medium">{action.label}</span></SelectPrimitive.ItemText>
+                      <span className="mt-0.5 text-xs text-muted-foreground whitespace-normal">{action.description}</span>
+                    </SelectPrimitive.Item>
+                  ))}
                 </SelectContent>
               </Select>
+              {WORKFLOW_ACTIONS[localConfig?.actionType] && (
+                <p className="text-xs text-muted-foreground">{WORKFLOW_ACTIONS[localConfig.actionType].description}</p>
+              )}
             </div>
 
             {localConfig?.actionType === 'trigger_automation' && (
@@ -1097,7 +1108,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             {localConfig?.actionType === 'create_linked_record' && (
               <div className="space-y-4 border-t pt-4">
                 <div className="text-xs text-violet-700 bg-violet-50 p-3 rounded border border-violet-200 mb-4">
-                  <strong>Create Linked Record</strong> creates new record(s) in a child form and automatically links them back to the parent form's cross-reference field.
+                  <strong>Create and Link a New Record</strong> creates new record(s) in a child form and automatically links them back to the parent form's cross-reference field.
                 </div>
                 
                 <div className="text-xs text-amber-700 bg-amber-50 p-3 rounded border border-amber-200 mb-4">
@@ -1354,7 +1365,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             {localConfig?.actionType === 'link_existing_record' && (
               <div className="space-y-4 border-t pt-4">
                 <div className="text-xs text-sky-700 bg-sky-50 p-3 rounded border border-sky-200 mb-4">
-                  <strong>Link Existing Record in Cross-Reference</strong> finds an existing child
+                  <strong>Link an Existing Record</strong> finds an existing child
                   record by matching mapped Parent → Child field values, then adds it to the parent
                   cross-reference. It never creates a new child record, and will not add duplicates.
                 </div>
@@ -1506,7 +1517,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             {localConfig?.actionType === 'update_linked_records' && (
               <div className="space-y-4 border-t pt-4">
                 <div className="text-xs text-teal-700 bg-teal-50 p-3 rounded border border-teal-200 mb-4">
-                  <strong>Update Linked Records</strong> updates fields in records that are linked via a cross-reference field in the current form. The values from the trigger form's submission will be used to update the linked records.
+                  <strong>Copy Data to Linked Records</strong> updates fields in records that are linked via a cross-reference field in the current form. The values from the trigger form's submission will be used to update the linked records.
                 </div>
 
                 {!triggerFormId ? (
