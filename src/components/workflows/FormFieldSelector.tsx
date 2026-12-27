@@ -28,6 +28,7 @@ interface FormFieldSelectorProps {
    * Use for action targets / value updates. Default: false.
    */
   excludeNonInputFields?: boolean;
+  emptyMessage?: string;
 }
 
 export function FormFieldSelector({ 
@@ -39,6 +40,7 @@ export function FormFieldSelector({
   excludeStaticFields = true,
   targetFieldType,
   excludeNonInputFields = false,
+  emptyMessage,
 }: FormFieldSelectorProps) {
   const [fields, setFields] = useState<ExtendedFormField[]>([]);
   const [loading, setLoading] = useState(false);
@@ -123,9 +125,11 @@ export function FormFieldSelector({
   if (fields.length === 0) {
     return (
       <div className="text-sm text-muted-foreground p-2">
-        {filterTypes && filterTypes.length > 0 
-          ? `No ${filterTypes.join(' or ')} fields available in this form`
-          : 'No fields available in this form'}
+        {emptyMessage
+          ? emptyMessage
+          : filterTypes && filterTypes.length > 0
+            ? `No ${filterTypes.join(' or ')} fields available in this form`
+            : 'No fields available in this form'}
       </div>
     );
   }
