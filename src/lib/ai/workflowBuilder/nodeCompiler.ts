@@ -1,3 +1,4 @@
+import { getLinkRecordFilter } from '@/lib/action-record-filters';
 /**
  * Compile AIWorkflowDefinition → designer-compatible workflow nodes.
  * Uses existing runtime node types (start/action/condition/wait/end).
@@ -182,6 +183,7 @@ function buildActionNodeConfig(
       const isDynamic = action.valueType === 'dynamic' && Boolean(action.dynamicValuePath);
       return {
         ...base,
+        ...(action.recordFilter ? { recordFilter: action.recordFilter } : {}),
         targetFormId: formId,
         targetFormName: formName,
         valueType: isDynamic ? 'dynamic' : 'static',
@@ -289,7 +291,8 @@ function buildActionNodeConfig(
     }
     case 'link_existing_record': {
       const mappings = (action.createFieldMappings || [])
-        .filter((m) => (m.targetFieldId || m.targetFieldLabel) && (m.sourceFieldId || m.sourceFieldLabel))
+        .filter((m) => (m.targetFieldId || m.targetFieldLabel) && (m.sourceFieldId || m.sourceFieldLabel)
+          && m.sourceFieldId !== '__keep__' && m.targetFieldId !== '__keep__')
         .map((m) => {
           const target = findField(createLookupFields, m.targetFieldId, m.targetFieldLabel);
           const source = findField(formFields, m.sourceFieldId, m.sourceFieldLabel);
@@ -313,8 +316,8 @@ function buildActionNodeConfig(
         targetFormName: action.targetFormName || formName,
         crossReferenceFieldId: cleanXrId,
         crossReferenceFieldName: cleanXrName,
-        fieldMappings: mappings,
-        matchScope: action.matchScope === 'all' ? 'all' : 'first',
+        fieldMappings: [],
+        linkRecordFilter: mappings.length ? getLinkRecordFilter({ fieldMappings: mappings }) : getLinkRecordFilter(action),
       };
     }
     case 'update_linked_records': {
@@ -478,6 +481,8 @@ function buildActionNodeConfig(
       return {
         ...base,
         combinationMode: mode,
+        ...(action.sourceRecordFilter ? { sourceRecordFilter: action.sourceRecordFilter } : {}),
+        ...(mode === 'dual' && action.secondSourceRecordFilter ? { secondSourceRecordFilter: action.secondSourceRecordFilter } : {}),
         sourceCrossRefFieldId: sourceXrId,
         sourceCrossRefFieldName: sourceXrName,
         sourceLinkedFormId: sourceLinkedId,

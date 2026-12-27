@@ -30,6 +30,7 @@ import { UserAssignmentConfig } from './UserAssignmentConfig';
 import { getUserAssignment, validateUserAssignment, userAssignmentSummary } from './userAssignment';
 import { ChangeFieldValueConfig } from './ChangeFieldValueConfig';
 import { LinkedRecordFilterConfig } from './LinkedRecordFilterConfig';
+import { getLinkRecordFilter } from '@/lib/action-record-filters';
 import { validateLinkedRecordFilter } from '@/lib/workflow-filters';
 import { TriggerAutomationConfig, validateTriggerAutomation } from './automation/TriggerAutomationConfig';
 import { defaultSchedule, ScheduleTriggerConfig, validateScheduleConfig } from './automation/ScheduleTriggerConfig';
@@ -100,8 +101,9 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
       }
 
       if (action === 'link_existing_record') {
-        if (!result.matchScope) result.matchScope = 'first';
-        if (!Array.isArray(result.fieldMappings)) result.fieldMappings = [];
+        result.linkRecordFilter = getLinkRecordFilter(result);
+        result.fieldMappings = [];
+        delete result.matchScope;
       }
       
       if (action === 'create_combination_records') {
@@ -397,6 +399,17 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
     }
     if (node.type === 'action') {
       const actionType = localConfig?.actionType;
+      try {
+        if (actionType === 'change_field_value') validateLinkedRecordFilter(localConfig?.recordFilter);
+        if (actionType === 'create_combination_records') {
+          validateLinkedRecordFilter(localConfig?.sourceRecordFilter);
+          if (localConfig?.combinationMode === 'dual') validateLinkedRecordFilter(localConfig?.secondSourceRecordFilter);
+        }
+        if (actionType === 'link_existing_record') validateLinkedRecordFilter(getLinkRecordFilter(localConfig));
+      } catch (e) {
+        toast({ title: "Error", description: e instanceof Error ? e.message : 'Invalid record filter', variant: "destructive" });
+        return false;
+      }
       
       if (actionType === 'change_field_value') {
         if (!localConfig?.targetFormId) {
@@ -516,14 +529,8 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
           toast({ title: "Error", description: "Child form is required. Select a cross-reference field with a target form, or pick the child form manually.", variant: "destructive" });
           return false;
         }
-        const mappings = localConfig?.fieldMappings || [];
-        const complete = mappings.filter((m: any) => m.sourceFieldId && m.targetFieldId);
-        if (!complete.length) {
-          toast({ title: "Error", description: "Add at least one Parent → Child field mapping to find a matching record", variant: "destructive" });
-          return false;
-        }
-        if (mappings.some((m: any) => !m.sourceFieldId || !m.targetFieldId)) {
-          toast({ title: "Error", description: "Please complete all field mappings or remove incomplete ones", variant: "destructive" });
+        if (!getLinkRecordFilter(localConfig).conditions?.length) {
+          toast({ title: "Error", description: "Add at least one filter condition to find matching child records", variant: "destructive" });
           return false;
         }
       }
@@ -727,7 +734,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                 projectId={projectId}
                 triggerFormId={triggerFormId}
                 nodes={workflowNodes.filter(n => n.id !== node.id).map(n => ({
-                  id: n.id, label: n.label, type: n.type, actionType: n.data?.config?.actionType,
+                  id: n.id, label: n.label, type: n.type, actionType: n.data?.config?.actionType, targetFormId: n.data?.config?.targetFormId,
                 }))}
               />
             )}
@@ -1319,9 +1326,9 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             {localConfig?.actionType === 'link_existing_record' && (
               <div className="space-y-4 border-t pt-4">
                 <div className="text-xs text-sky-700 bg-sky-50 p-3 rounded border border-sky-200 mb-4">
-                  <strong>Link Existing Child Record to Parent</strong> finds an existing child
-                  record by matching mapped Parent → Child field values, then adds it to the parent
-                  cross-reference. It never creates a new child record, and will not add duplicates.
+                  <strong>Link Existing Child Record to Parent</strong> finds existing child
+                  records using your filters and links every matching record to the parent.
+                  It never creates a new child record, and will not add duplicates.
                 </div>
 
                 <div className="text-xs text-amber-700 bg-amber-50 p-3 rounded border border-amber-200 mb-4">
@@ -1355,15 +1362,19 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                           const targetFormName = isChildRef
                             ? (config?.parentFormName || config?.targetFormName)
                             : config?.targetFormName;
+                          const resolved = resolveCrossRefLinkedForm(config, fieldType);
+                          const nextTargetFormId = targetFormId || resolved.targetFormId || localConfig?.targetFormId;
 
                           handleFullConfigUpdate({
                             ...localConfig,
                             crossReferenceFieldId: fieldId,
                             crossReferenceFieldName: fieldName,
-                            targetFormId: targetFormId || localConfig?.targetFormId,
-                            targetFormName: targetFormName || localConfig?.targetFormName,
-                            fieldMappings: localConfig?.fieldMappings || [],
-                            matchScope: localConfig?.matchScope || 'first',
+                            targetFormId: nextTargetFormId,
+                            targetFormName: targetFormName || resolved.targetFormName || localConfig?.targetFormName,
+                            fieldMappings: [],
+                            linkRecordFilter: nextTargetFormId === localConfig?.targetFormId
+                              ? getLinkRecordFilter(localConfig)
+                              : { conditions: [], logic: '' },
                           });
                         }}
                         placeholder="Select cross-reference field"
@@ -1406,6 +1417,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                                   targetFormId: undefined,
                                   targetFormName: undefined,
                                   fieldMappings: [],
+                                  linkRecordFilter: { conditions: [], logic: '' },
                                 })}
                               >
                                 Change
@@ -1414,41 +1426,22 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                           )}
                         </div>
 
-                        <div>
-                          <Label>Match Scope</Label>
-                          <Select
-                            value={localConfig?.matchScope || 'first'}
-                            onValueChange={(value) => handleConfigUpdate('matchScope', value)}
-                          >
-                            <SelectTrigger className="h-9">
-                              <SelectValue placeholder="Select match scope" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-background z-50">
-                              <SelectItem value="first">First matching child record</SelectItem>
-                              <SelectItem value="all">All matching child records</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            How many matching child records to link when several match
-                          </p>
-                        </div>
-
                         {localConfig?.targetFormId && (
-                          <div>
-                            <Label>Match Fields (Parent → Child) *</Label>
-                            <p className="text-xs text-muted-foreground mb-2">
-                              Map one or more fields. An existing child record is linked only when
-                              all mapped values match the parent record.
-                            </p>
-                            <FieldMappingConfig
-                              triggerFormId={triggerFormId}
-                              targetFormId={localConfig.targetFormId}
-                              fieldMappings={localConfig?.fieldMappings || []}
-                              onFieldMappingsChange={(mappings) => handleConfigUpdate('fieldMappings', mappings)}
-                              sourceLabel="From Parent Form"
-                              targetLabel="To Child Form"
-                            />
-                          </div>
+                          <LinkedRecordFilterConfig
+                            key={localConfig.targetFormId}
+                            targetFormId={localConfig.targetFormId}
+                            targetFormName={localConfig.targetFormName}
+                            triggerFormId={triggerFormId}
+                            value={getLinkRecordFilter(localConfig)}
+                            onChange={linkRecordFilter => handleFullConfigUpdate({
+                              ...localConfig,
+                              linkRecordFilter,
+                              fieldMappings: [],
+                            })}
+                            label="Filter Child Records to Link *"
+                            description={`Search ${localConfig.targetFormName || 'the child form'} using its fields. Every matching record will be linked to the parent.`}
+                            emptyMessage="Add at least one condition to select the child records to link."
+                          />
                         )}
                       </>
                     )}
@@ -1456,9 +1449,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                     {localConfig?.crossReferenceFieldId && localConfig?.targetFormId && (
                       <div className="text-xs text-sky-700 bg-sky-50 p-3 rounded border border-sky-200">
                         <strong>Summary:</strong> Search "{localConfig.targetFormName || 'child form'}"
-                        using {(localConfig.fieldMappings || []).filter((m: any) => m.sourceFieldId && m.targetFieldId).length}
-                        {' '}match field(s), then link into "{localConfig.crossReferenceFieldName || 'cross-reference'}"
-                        ({localConfig.matchScope === 'all' ? 'all matches' : 'first match'}).
+                        {' '}using {getLinkRecordFilter(localConfig).conditions.length} filter condition(s), then link every matching record into "{localConfig.crossReferenceFieldName || 'cross-reference'}".
                         Existing links are not duplicated; no new child records are created.
                       </div>
                     )}

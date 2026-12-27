@@ -167,8 +167,8 @@ export const ActionNode = React.memo(function ActionNode({ data }: ActionNodePro
     if (actionType === 'link_existing_record') {
       const crossRefField = config.crossReferenceFieldName || 'cross-reference field';
       const targetForm = config.targetFormName || 'child form';
-      const mappingCount = config.fieldMappings?.length || 0;
-      return `Link existing ${targetForm} via ${crossRefField} (${mappingCount} match field${mappingCount !== 1 ? 's' : ''})`;
+      const filterCount = config.linkRecordFilter?.conditions?.length ?? config.fieldMappings?.length ?? 0;
+      return `Link existing ${targetForm} via ${crossRefField} (${filterCount} filter condition${filterCount !== 1 ? 's' : ''})`;
     }
     
     if (actionType === 'update_linked_records') {

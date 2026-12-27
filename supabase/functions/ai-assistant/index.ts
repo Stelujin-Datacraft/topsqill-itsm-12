@@ -1392,6 +1392,15 @@ For create_combination_records (creates Cartesian product records from cross-ref
   "setSubmittedBy": "trigger_submitter"
 }
 
+Record selection filters:
+- Use the same filter structure as linkedRecordFilter: { "conditions": [{ "field": "field_id", "operator": "equals", "value": "Active" }], "logic": "1" }. Combine numbered conditions with AND, OR, NOT, and parentheses.
+- To compare with the current/parent record, use { "field": "target_form_field_id", "operator": "equals", "valueType": "parent", "parentField": "trigger_form_field_id" }.
+- change_field_value: optional "recordFilter" selects records in targetFormId.
+- link_existing_record: required "linkRecordFilter" selects existing records in targetFormId. Every matching record is linked through crossReferenceFieldId.
+- create_combination_records: optional "sourceRecordFilter" uses fields from sourceLinkedFormId; optional "secondSourceRecordFilter" uses fields from secondSourceLinkedFormId.
+- trigger_automation with triggerRecordMode "linked" or "created": optional "triggerSelectionFilter" and the corresponding "triggerSelectionFormId".
+- Preserve existing filters when editing a workflow unless the user asks to change them.
+
 CONDITION NODE config:
 {
   "enhancedCondition": {

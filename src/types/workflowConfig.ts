@@ -17,6 +17,7 @@ export interface FieldValueUpdate {
 
 export interface ChangeFieldValueConfig {
   targetFormId: string;
+  recordFilter?: WorkflowFilter;
   targetFormName?: string;
   // Support for multiple field updates
   fieldUpdates?: FieldValueUpdate[];
@@ -97,13 +98,10 @@ export interface LinkExistingRecordConfig {
   /** Child form to search */
   targetFormId: string;
   targetFormName?: string;
-  /**
-   * Match keys: Parent (source) field value must equal Child (target) field value.
-   * At least one complete mapping is required.
-   */
-  fieldMappings: FieldMapping[];
-  /** Link the first match only, or every matching child record */
-  matchScope?: 'first' | 'all';
+  /** Filters selecting existing child records to link */
+  linkRecordFilter?: WorkflowFilter;
+  /** Legacy parent-to-child matching rules */
+  fieldMappings?: FieldMapping[];
 }
 
 export interface UpdateLinkedRecordsConfig {
@@ -141,6 +139,7 @@ export interface CreateCombinationRecordsConfig {
   // The form referenced by the first source cross-reference field (e.g., Entity form)
   sourceLinkedFormId: string;
   sourceLinkedFormName?: string;
+  sourceRecordFilter?: WorkflowFilter;
 
   // --- SECOND SOURCE CROSS-REFERENCE FIELD (for dual mode) ---
   // The second cross-reference field in the trigger form (e.g., Control Objective)
@@ -149,6 +148,7 @@ export interface CreateCombinationRecordsConfig {
   // The form referenced by the second source cross-reference field
   secondSourceLinkedFormId?: string;
   secondSourceLinkedFormName?: string;
+  secondSourceRecordFilter?: WorkflowFilter;
 
   // --- TARGET FORM ---
   // The target form where combination records will be created (e.g., Control form)

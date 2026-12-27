@@ -1,3 +1,4 @@
+import { hasRecordFilter, getLinkRecordFilter, loadFormRecords, prepareActionFilter, filterSourceRecords, updateFilteredRecords } from './action-record-filters.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { compileLinkedRecordFilter } from './workflow-filters.ts'
 
@@ -705,38 +706,25 @@ async function executeLinkExistingRecord(
   const targetFormId = config.targetFormId
   const triggerSubmissionId = triggerData?.submissionId || submissionId
   const triggerSubmissionData = triggerData?.submissionData || {}
-  const fieldMappings = (Array.isArray(config.fieldMappings) ? config.fieldMappings : [])
-    .filter((m: any) => m?.sourceFieldId && m?.targetFieldId)
-  const matchScope = config.matchScope === 'all' ? 'all' : 'first'
+  const linkFilter = getLinkRecordFilter(config)
 
   if (!crossRefFieldId || !targetFormId || !triggerSubmissionId) {
     return { success: false, error: 'Missing required configuration for link existing record' }
   }
-  if (!fieldMappings.length) {
-    return { success: false, error: 'At least one Parent → Child field mapping is required' }
+  if (!linkFilter.conditions?.length) {
+    return { success: false, error: 'Add at least one filter condition to find matching child records' }
   }
 
-  const { data: candidates, error: listError } = await supabase
-    .from('form_submissions')
-    .select('id, submission_ref_id, submission_data')
-    .eq('form_id', targetFormId)
-
-  if (listError) {
-    return { success: false, error: `Failed to search child records: ${listError.message}` }
-  }
-
-  const matches: any[] = []
-  for (const candidate of candidates || []) {
-    const childData = candidate.submission_data || {}
-    let ok = true
-    for (const m of fieldMappings) {
-      const parentVal = normalizeComparableValueEdge(triggerSubmissionData[m.sourceFieldId])
-      const childVal = normalizeComparableValueEdge(childData[m.targetFieldId])
-      if (!parentVal || parentVal !== childVal) { ok = false; break }
-    }
-    if (!ok) continue
-    matches.push(candidate)
-    if (matchScope === 'first') break
+  let matches: any[]
+  try {
+    const match = await prepareActionFilter(supabase, linkFilter, targetFormId, {
+      submissionId: triggerSubmissionId,
+      config: { ...config, actionType: 'link_existing_record' },
+      triggerData: { ...triggerData, submissionData: triggerSubmissionData },
+    })
+    matches = (await loadFormRecords(supabase, targetFormId)).filter(match)
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : String(error) }
   }
 
   if (!matches.length) {
@@ -1057,8 +1045,8 @@ async function executeCreateCombinationRecords(
     return []
   }
 
-  const firstSourceRefs = normalizeRefs(firstSourceRefsRaw)
-  const secondSourceRefs = combinationMode === 'dual'
+  let firstSourceRefs = normalizeRefs(firstSourceRefsRaw)
+  let secondSourceRefs = combinationMode === 'dual'
     ? normalizeRefs(secondSourceRefsRaw)
     : [{ submission_ref_id: '', form_id: undefined as string | undefined }]
 
@@ -1076,6 +1064,28 @@ async function executeCreateCombinationRecords(
       sourceCrossRefFieldId: config.sourceCrossRefFieldId,
       secondSourceCrossRefFieldId: config.secondSourceCrossRefFieldId,
     }
+  }
+
+  try {
+    const filterContext = {
+      submissionId: triggerSubmissionId,
+      config,
+      triggerData: { ...triggerData, submissionData: triggerSubmissionData },
+    }
+    const apply = async (refs: Array<{ submission_ref_id: string; form_id?: string }>, filter: any, formId: string) => {
+      if (!hasRecordFilter(filter)) return refs
+      const mapped = refs.map(r => ({ refId: r.submission_ref_id, formId: r.form_id || formId, original: r }))
+      return (await filterSourceRecords(supabase, mapped, filter, formId, filterContext)).map(r => r.original)
+    }
+    firstSourceRefs = await apply(firstSourceRefs, config.sourceRecordFilter, config.sourceLinkedFormId)
+    if (combinationMode === 'dual') {
+      secondSourceRefs = await apply(secondSourceRefs, config.secondSourceRecordFilter, config.secondSourceLinkedFormId)
+    }
+    if (!firstSourceRefs.length || (combinationMode === 'dual' && !secondSourceRefs.length)) {
+      return { success: true, createdCount: 0, message: 'No source records match the selected filters' }
+    }
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : String(error) }
   }
 
   // Pre-fetch linked-form submission data for field mappings
@@ -1453,6 +1463,19 @@ async function executeChangeFieldValue(supabase: any, config: any, triggerData: 
   const successfulUpdates = results.filter(r => r.success)
   if (successfulUpdates.length === 0) {
     return { success: false, error: `All field updates failed: ${results.map(r => r.error).join('; ')}` }
+  }
+
+  if (hasRecordFilter(config.recordFilter)) {
+    try {
+      const output = await updateFilteredRecords(supabase, config, fieldValueMap, {
+        submissionId: triggerSubmissionId,
+        config,
+        triggerData: { ...triggerData, formId: triggerFormId, submissionData: triggerSubmissionData },
+      })
+      return { ...output, fieldDetails: results }
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : String(error) }
+    }
   }
 
   const isTargetFormDifferent = config.targetFormId !== triggerFormId

@@ -3,6 +3,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { FormSelector } from './FormSelector';
+import { LinkedRecordFilterConfig } from './LinkedRecordFilterConfig';
 import { UserAssignmentConfig } from './UserAssignmentConfig';
 import { getUserAssignment } from './userAssignment';
 import { FormFieldSelector } from './FormFieldSelector';
@@ -165,6 +166,7 @@ export function CreateCombinationRecordsConfig({
         secondSourceLinkedFormId: undefined,
         secondSourceLinkedFormName: undefined,
         secondLinkedFormFieldMappings: undefined,
+        secondSourceRecordFilter: undefined,
         ...(config.userAssignment?.source === 'second_source' ? {
           userAssignment: { ...config.userAssignment, source: 'parent' as const, sourceFieldId: '' }
         } : {})
@@ -271,7 +273,8 @@ export function CreateCombinationRecordsConfig({
               sourceCrossRefFieldId: fieldId,
               sourceCrossRefFieldName: fieldName,
               sourceLinkedFormId: linked.targetFormId,
-              sourceLinkedFormName: linked.targetFormName
+              sourceLinkedFormName: linked.targetFormName,
+              sourceRecordFilter: linked.targetFormId === config.sourceLinkedFormId ? config.sourceRecordFilter : undefined,
             });
           }}
           placeholder="Select a Cross-Reference Lookup"
@@ -286,6 +289,20 @@ export function CreateCombinationRecordsConfig({
             ✓ Records come from: {config.sourceLinkedFormName || config.sourceLinkedFormId}
           </p>
         )}
+      {config.sourceCrossRefFieldId && config.sourceLinkedFormId && (
+        <LinkedRecordFilterConfig
+          key={`first-${config.sourceLinkedFormId}`}
+          targetFormId={config.sourceLinkedFormId}
+          targetFormName={config.sourceLinkedFormName}
+          triggerFormId={triggerFormId}
+          value={config.sourceRecordFilter}
+          onChange={sourceRecordFilter => onConfigChange({ ...config, sourceRecordFilter })}
+          label={combinationMode === 'dual' ? 'Filter First Source Records (Optional)' : 'Filter Source Records (Optional)'}
+          description={`Select records using fields from ${config.sourceLinkedFormName || 'the source form'}. Only matching records will be used to create child records.`}
+          emptyMessage="No filters. All records in this Cross-Reference Lookup will be used."
+        />
+      )}
+
       </div>
 
       {/* Second Source Cross-Reference Field (Dual Mode Only) */}
@@ -308,7 +325,8 @@ export function CreateCombinationRecordsConfig({
                 secondSourceCrossRefFieldId: fieldId,
                 secondSourceCrossRefFieldName: fieldName,
                 secondSourceLinkedFormId: linked.targetFormId,
-                secondSourceLinkedFormName: linked.targetFormName
+                secondSourceLinkedFormName: linked.targetFormName,
+                secondSourceRecordFilter: linked.targetFormId === config.secondSourceLinkedFormId ? config.secondSourceRecordFilter : undefined,
               });
             }}
             placeholder="Select a second Cross-Reference Lookup"
@@ -322,6 +340,19 @@ export function CreateCombinationRecordsConfig({
             <p className="text-xs text-green-600">
               ✓ Records come from: {config.secondSourceLinkedFormName || config.secondSourceLinkedFormId}
             </p>
+          )}
+          {config.secondSourceCrossRefFieldId && config.secondSourceLinkedFormId && (
+            <LinkedRecordFilterConfig
+              key={`second-${config.secondSourceLinkedFormId}`}
+              targetFormId={config.secondSourceLinkedFormId}
+              targetFormName={config.secondSourceLinkedFormName}
+              triggerFormId={triggerFormId}
+              value={config.secondSourceRecordFilter}
+              onChange={secondSourceRecordFilter => onConfigChange({ ...config, secondSourceRecordFilter })}
+              label="Filter Second Source Records (Optional)"
+              description={`Select records using fields from ${config.secondSourceLinkedFormName || 'the second source form'}. Only matching records will be used to create child records.`}
+              emptyMessage="No filters. All records in this Cross-Reference Lookup will be used."
+            />
           )}
         </div>
       )}

@@ -54,6 +54,9 @@ export function inferDesignerActionType(
     if (next.updateScope || next.linkedRecordFilter || (next.crossReferenceFieldId && /update/i.test(haystack))) {
       return 'update_linked_records';
     }
+    if (next.crossReferenceFieldId && next.linkRecordFilter) {
+      return 'link_existing_record';
+    }
     if (
       next.crossReferenceFieldId
       && Array.isArray(next.fieldMappings)

@@ -1,3 +1,4 @@
+import { getLinkRecordFilter } from '@/lib/action-record-filters';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -459,12 +460,12 @@ const WorkflowDesignerPage = () => {
           ) {
             config.actionType = config.updateScope || config.linkedRecordFilter
               ? 'update_linked_records'
-              : (config.matchScope && !config.autoLinkBack && !config.recordCount
+              : ((config.matchScope || config.linkRecordFilter) && !config.autoLinkBack && !config.recordCount
                 ? 'link_existing_record'
                 : 'create_linked_record');
           } else if (config.updateScope || config.linkedRecordFilter) {
             config.actionType = 'update_linked_records';
-          } else if (config.matchScope && config.crossReferenceFieldId) {
+          } else if ((config.matchScope || config.linkRecordFilter) && config.crossReferenceFieldId) {
             config.actionType = 'link_existing_record';
           } else if (
             config.targetFormId
@@ -549,8 +550,9 @@ const WorkflowDesignerPage = () => {
 
        // Normalize link_existing_record config
        if (config.actionType === 'link_existing_record') {
-         if (!config.matchScope) config.matchScope = 'first';
-         if (!Array.isArray(config.fieldMappings)) config.fieldMappings = [];
+         config.linkRecordFilter = getLinkRecordFilter(config);
+         config.fieldMappings = [];
+         delete config.matchScope;
          if (!config.targetFormName && config.targetFormId) config.targetFormName = 'Child Form';
        }
 

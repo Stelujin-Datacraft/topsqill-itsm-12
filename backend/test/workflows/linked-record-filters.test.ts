@@ -18,7 +18,7 @@ async function loadExecutor(file: string) {
       setup(b) {
         b.onResolve({ filter: /.*/ }, args => {
           if (args.kind === 'entry-point') return;
-          if (args.path.endsWith('/workflow-filters')) {
+          if (args.path.endsWith('/workflow-filters') || args.path.endsWith('/action-record-filters')) {
             return { path: path.resolve(args.resolveDir, args.path + '.ts') };
           }
           return { path: args.path, namespace: 'mock' };

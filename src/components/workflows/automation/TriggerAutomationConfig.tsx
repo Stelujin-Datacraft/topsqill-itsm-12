@@ -3,7 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { backend as supabase } from '@/services/api';
-import { compileFilter } from '@/lib/workflow-filters';
+import { compileFilter, validateLinkedRecordFilter, WorkflowFilterCondition } from '@/lib/workflow-filters';
+import { LinkedRecordFilterConfig } from '../LinkedRecordFilterConfig';
+import { resolveCrossRefLinkedForm } from '@/utils/crossRefConfig';
 import { Choice, useFormFieldList, WorkflowFilterEditor, workflowApi } from './common';
 
 const quote = (s: string) => `"${s.replace(/"/g, '""')}"`;
@@ -17,7 +19,17 @@ export function validateTriggerAutomation(c: any): string | null {
       if (mode === 'linked' && !c.triggerCrossReferenceFieldId) return 'Select a cross-reference field';
       if (mode === 'matching') {
         if (!c.triggerTargetFormId) return 'Select the form containing the records';
-        compileFilter(c.triggerFilter);
+        if (c.triggerFilter?.conditions?.some((condition: WorkflowFilterCondition) => condition.valueType === 'parent')) {
+          validateLinkedRecordFilter(c.triggerFilter);
+        } else {
+          compileFilter(c.triggerFilter);
+        }
+      }
+      if (mode === 'linked' || mode === 'created') {
+        validateLinkedRecordFilter(c.triggerSelectionFilter);
+        if (c.triggerSelectionFilter?.conditions?.length && !c.triggerSelectionFormId) {
+          return 'Select the form containing the records to filter';
+        }
       }
     } else if (target === 'data_feed') {
       if (!c.targetDataFeedId) return 'Select a data feed';
@@ -40,7 +52,7 @@ export function TriggerAutomationConfig({ config, onChange, workflowId, projectI
   workflowId?: string;
   projectId?: string;
   triggerFormId?: string;
-  nodes?: Array<{ id: string; label: string; type: string; actionType?: string }>;
+  nodes?: Array<{ id: string; label: string; type: string; actionType?: string; targetFormId?: string }>;
 }) {
   const [catalog, setCatalog] = useState<any>(null);
   const [error, setError] = useState('');
@@ -49,7 +61,6 @@ export function TriggerAutomationConfig({ config, onChange, workflowId, projectI
   const mode = config.triggerRecordMode || 'current';
   const selectedWorkflow = catalog?.workflows?.find((w: any) => w.id === config.targetWorkflowId);
   const currentFields = useFormFieldList(triggerFormId);
-  const matchingFields = useFormFieldList(config.triggerTargetFormId || selectedWorkflow?.formId);
   const sqlFields = useFormFieldList(sqlForm);
 
   useEffect(() => {
@@ -72,7 +83,42 @@ export function TriggerAutomationConfig({ config, onChange, workflowId, projectI
     return () => { cancelled = true; };
   }, [projectId, workflowId]);
 
+  const [linkedFilterForm, setLinkedFilterForm] = useState<{ fieldId?: string; formId?: string }>({});
+  useEffect(() => {
+    let cancelled = false;
+    const fieldId = config.triggerCrossReferenceFieldId;
+    if (mode !== 'linked' || !fieldId) {
+      setLinkedFilterForm({});
+      return;
+    }
+    void (async () => {
+      const { data } = await supabase.from('form_fields').select('custom_config, field_type').eq('id', fieldId).maybeSingle();
+      if (!cancelled) setLinkedFilterForm({
+        fieldId,
+        formId: data ? resolveCrossRefLinkedForm(data.custom_config, data.field_type).targetFormId : undefined,
+      });
+    })();
+    return () => { cancelled = true; };
+  }, [mode, config.triggerCrossReferenceFieldId]);
+
+  const creator = nodes.find(n => n.id === config.triggerCreatedByNodeId);
+  const creatorForms = [...new Set(nodes
+    .filter(n => ['create_record', 'create_linked_record', 'create_combination_records'].includes(n.actionType || ''))
+    .map(n => n.targetFormId).filter(Boolean))] as string[];
+  const selectionFormId = mode === 'linked'
+    ? (linkedFilterForm.fieldId === config.triggerCrossReferenceFieldId ? linkedFilterForm.formId : undefined)
+      || config.triggerSelectionFormId || selectedWorkflow?.formId || ''
+    : config.triggerSelectionFormId || creator?.targetFormId || selectedWorkflow?.formId
+      || (creatorForms.length === 1 ? creatorForms[0] : '');
+  const selectionFormName = catalog?.forms?.find((f: { id: string; name: string }) => f.id === selectionFormId)?.name;
+
   const set = (patch: Record<string, any>) => onChange({ ...config, triggerTarget: target, ...patch });
+
+  useEffect(() => {
+    if (target === 'workflow' && mode === 'matching' && !config.triggerTargetFormId && selectedWorkflow?.formId) {
+      onChange({ ...config, triggerTarget: target, triggerTargetFormId: selectedWorkflow.formId });
+    }
+  }, [target, mode, config, selectedWorkflow?.formId, onChange]);
   const crossFields = currentFields.filter(f => /cross|reference|lookup|relation/i.test(f.field_type || ''));
   const creators = nodes.filter(n => n.type === 'action' && (
     ['create_record', 'create_linked_record', 'create_combination_records'].includes(n.actionType || '')
@@ -123,11 +169,15 @@ export function TriggerAutomationConfig({ config, onChange, workflowId, projectI
                 triggerTargetName: w?.name || '',
                 triggerTargetFormId: w?.formId || '',
                 triggerFilter: { conditions: [], logic: '' },
+                triggerSelectionFilter: undefined,
+                triggerSelectionFormId: undefined,
                 ...(w && !w.formId ? { triggerRecordMode: 'none' } : mode === 'none' && w?.formId ? { triggerRecordMode: 'current' } : {}),
               });
             }} />
           <Choice label="Run for" value={mode} onChange={v => set({
             triggerRecordMode: v,
+            triggerSelectionFilter: undefined,
+            triggerSelectionFormId: undefined,
             ...(v === 'matching' ? { triggerTargetFormId: selectedWorkflow?.formId || config.triggerTargetFormId || '' } : {}),
           })} options={[
             { value: 'current', label: 'Current record' },
@@ -138,13 +188,42 @@ export function TriggerAutomationConfig({ config, onChange, workflowId, projectI
           ]} />
           {mode === 'linked' && (
             <Choice label="Cross-reference field" value={config.triggerCrossReferenceFieldId || ''} placeholder="Select a field"
-              onChange={v => set({ triggerCrossReferenceFieldId: v })}
+              onChange={v => set({ triggerCrossReferenceFieldId: v, triggerSelectionFilter: undefined, triggerSelectionFormId: undefined })}
               options={(crossFields.length ? crossFields : currentFields).map(f => ({ value: f.id, label: f.label }))} />
           )}
           {mode === 'created' && (
             <Choice label="Created by" value={config.triggerCreatedByNodeId || ''} placeholder="Any record creation action"
-              onChange={v => set({ triggerCreatedByNodeId: v })}
+              onChange={v => set({ triggerCreatedByNodeId: v, triggerSelectionFilter: undefined, triggerSelectionFormId: undefined })}
               options={creators.map(n => ({ value: n.id, label: n.label }))} />
+          )}
+          {((mode === 'linked' && config.triggerCrossReferenceFieldId) || mode === 'created') && (
+            <>
+              {mode === 'created' && (
+                <Choice label="Form for created record filters" value={selectionFormId} placeholder="Select a form"
+                  options={(catalog?.forms || []).map((f: { id: string; name: string }) => ({ value: f.id, label: f.name }))}
+                  onChange={v => set({ triggerSelectionFormId: v, triggerSelectionFilter: { conditions: [], logic: '' } })} />
+              )}
+              {mode === 'linked' && !selectionFormId && (
+                <Choice label="Form for linked record filters" value={selectionFormId} placeholder="Select a form"
+                  options={(catalog?.forms || []).map((f: { id: string; name: string }) => ({ value: f.id, label: f.name }))}
+                  onChange={v => set({ triggerSelectionFormId: v, triggerSelectionFilter: { conditions: [], logic: '' } })} />
+              )}
+              {selectionFormId && (
+                <LinkedRecordFilterConfig
+                  key={`${mode}-${selectionFormId}`}
+                  targetFormId={selectionFormId}
+                  targetFormName={selectionFormName}
+                  triggerFormId={triggerFormId}
+                  value={config.triggerSelectionFilter}
+                  onChange={triggerSelectionFilter => set({ triggerSelectionFilter, triggerSelectionFormId: selectionFormId })}
+                  label={mode === 'linked' ? 'Filter Linked Records (Optional)' : 'Filter Created Records (Optional)'}
+                  description={`Select records using fields from ${selectionFormName || 'the selected form'}. The workflow will run only for matching records.`}
+                  emptyMessage={mode === 'linked'
+                    ? 'No filters. The workflow will run for all linked records.'
+                    : 'No filters. The workflow will run for all created records.'}
+                />
+              )}
+            </>
           )}
           {mode === 'matching' && (
             <>
@@ -152,8 +231,22 @@ export function TriggerAutomationConfig({ config, onChange, workflowId, projectI
                 disabled={!!selectedWorkflow?.formId}
                 onChange={v => set({ triggerTargetFormId: v, triggerFilter: { conditions: [], logic: '' } })}
                 options={(catalog?.forms || []).map((f: any) => ({ value: f.id, label: f.name }))} />
-              <WorkflowFilterEditor value={config.triggerFilter} fields={matchingFields}
-                onChange={triggerFilter => set({ triggerFilter })} />
+              {(config.triggerTargetFormId || selectedWorkflow?.formId) ? (
+                <LinkedRecordFilterConfig
+                  key={config.triggerTargetFormId || selectedWorkflow?.formId}
+                  targetFormId={config.triggerTargetFormId || selectedWorkflow?.formId}
+                  targetFormName={catalog?.forms?.find((f: { id: string; name: string }) => f.id === (config.triggerTargetFormId || selectedWorkflow?.formId))?.name}
+                  triggerFormId={triggerFormId}
+                  value={config.triggerFilter}
+                  onChange={triggerFilter => set({ triggerFilter })}
+                  label="Filter Records (Optional)"
+                  description="Select records using fields from this form. The workflow will run for each matching record."
+                  emptyMessage="No filters. The workflow will run for all records in this form."
+                />
+              ) : (
+                <WorkflowFilterEditor value={config.triggerFilter} fields={[]}
+                  onChange={triggerFilter => set({ triggerFilter })} />
+              )}
             </>
           )}
           <p className="text-xs text-muted-foreground">
