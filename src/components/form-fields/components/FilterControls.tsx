@@ -6,6 +6,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Filter, Plus, X } from 'lucide-react';
 import { TableFilter } from '../types/tableTypes';
+import {
+  changeRecordFilterField, RecordFilterOperatorSelect, recordFilterFieldType, RecordFilterValueEditor,
+} from '@/components/filters/RecordFilterEditor';
 
 interface FilterControlsProps {
   activeFilters: TableFilter[];
@@ -57,50 +60,6 @@ export function FilterControls({
     return field?.type || 'text';
   };
 
-  // Get appropriate operators based on field type
-  const getOperatorsForField = (fieldId: string) => {
-    const fieldType = getFieldType(fieldId);
-    const allOperators = [
-      { value: '==', label: 'Equals' },
-      { value: '!=', label: 'Not Equal' },
-      { value: 'contains', label: 'Contains' },
-      { value: 'startsWith', label: 'Starts With' },
-      { value: 'endsWith', label: 'Ends With' },
-      { value: '>', label: 'Greater Than' },
-      { value: '<', label: 'Less Than' }
-    ];
-
-    // For number fields, prioritize numeric operators
-    if (fieldType === 'number') {
-      return [
-        { value: '==', label: 'Equals' },
-        { value: '!=', label: 'Not Equal' },
-        { value: '>', label: 'Greater Than' },
-        { value: '<', label: 'Less Than' },
-        { value: 'contains', label: 'Contains' }
-      ];
-    }
-
-    // For date fields, prioritize comparison operators
-    if (fieldType === 'date' || fieldType === 'datetime') {
-      return [
-        { value: '==', label: 'Equals' },
-        { value: '!=', label: 'Not Equal' },
-        { value: '>', label: 'After' },
-        { value: '<', label: 'Before' }
-      ];
-    }
-
-    // For text fields, prioritize text operators
-    return [
-      { value: '==', label: 'Equals' },
-      { value: '!=', label: 'Not Equal' },
-      { value: 'contains', label: 'Contains' },
-      { value: 'startsWith', label: 'Starts With' },
-      { value: 'endsWith', label: 'Ends With' }
-    ];
-  };
-
   return (
     <Popover open={filterOpen} onOpenChange={setFilterOpen}>
       <PopoverTrigger asChild>
@@ -109,7 +68,7 @@ export function FilterControls({
           Filters {activeFilters.length > 0 && `(${activeFilters.length})`}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-96" align="end">
+      <PopoverContent className="w-[32rem] max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto" align="end">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h4 className="font-medium">Advanced Filters</h4>
@@ -142,10 +101,10 @@ export function FilterControls({
                     </div>
                   )}
                   
-                  <div className="flex items-center space-x-2">
+                  <div className="flex flex-wrap items-start gap-2">
                     <Select
                       value={filter.field}
-                      onValueChange={(value) => updateFilter(filter.id, { field: value })}
+                      onValueChange={(value) => updateFilter(filter.id, changeRecordFilterField(value, targetFormFields))}
                     >
                       <SelectTrigger className="flex-1">
                         <SelectValue placeholder="Select Field" />
@@ -162,27 +121,26 @@ export function FilterControls({
                       </SelectContent>
                     </Select>
 
-                    <Select
-                      value={filter.operator}
-                      onValueChange={(value) => updateFilter(filter.id, { operator: value })}
-                    >
-                      <SelectTrigger className="w-32">
-                        <SelectValue placeholder="Operator" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {getOperatorsForField(filter.field).map((op) => (
-                          <SelectItem key={op.value} value={op.value}>
-                            {op.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <RecordFilterOperatorSelect
+                      filter={filter}
+                      fieldType={recordFilterFieldType(targetFormFields.find(f => f.id === filter.field), filter.field)}
+                      onChange={updates => updateFilter(filter.id, updates)}
+                      className="w-44"
+                      disabled={!filter.field}
+                    />
 
-                    <Input
-                      placeholder={`Enter ${filter.field ? getFieldLabel(filter.field) : 'value'}...`}
-                      value={filter.value}
-                      onChange={(e) => updateFilter(filter.id, { value: e.target.value })}
-                      className="flex-1"
+                    <RecordFilterValueEditor
+                      filter={filter}
+                      fields={targetFormFields}
+                      onChange={updates => updateFilter(filter.id, updates)}
+                      legacyInput={
+                        <Input
+                          placeholder={`Enter ${filter.field ? getFieldLabel(filter.field) : 'value'}...`}
+                          value={filter.value}
+                          onChange={(e) => updateFilter(filter.id, { value: e.target.value })}
+                          className="flex-1"
+                        />
+                      }
                     />
 
                     <Button

@@ -1,8 +1,12 @@
+import type { TypedConditionMetadata } from '@/types/formConditions';
+
+
+import type { RecordFilterOptions } from '@/lib/record-filters';
 
 export interface FormDataTableConfig {
   targetFormId: string;
   targetFormName: string;
-  filters?: Array<{
+  filters?: Array<RecordFilterOptions & {
     id: string;
     field: string;
     operator: string;
@@ -29,7 +33,7 @@ export interface FormDataTableProps {
   }>;
 }
 
-export interface TableFilter {
+export interface TableFilter extends TypedConditionMetadata, RecordFilterOptions {
   id: string;
   field: string;
   operator: string;

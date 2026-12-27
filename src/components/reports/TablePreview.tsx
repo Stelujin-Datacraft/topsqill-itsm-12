@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
+import { evaluateRecordFilter, isTypedRecordFilter, prepareRecordFilters } from '@/lib/record-filters';
 
 interface FormField {
   id: string;
@@ -52,7 +53,41 @@ export function TablePreview({ formId, selectedColumns, filters = [], pageSize =
         .order('submitted_at', { ascending: false })
         .limit(pageSize);
 
-      if (submissions) {
+      const typedFilters = (filters || []).flatMap((filter: any) =>
+        Array.isArray(filter?.conditions) ? filter.conditions : [filter]
+      ).filter(isTypedRecordFilter);
+      if (typedFilters.length > 0) {
+        await prepareRecordFilters(typedFilters);
+        const types: Record<string, string> = {};
+        (fieldsData || []).forEach(field => { types[field.id] = field.field_type; });
+        const matching: any[] = [];
+        for (let offset = 0; matching.length < pageSize; offset += 500) {
+          const { data: batch, error } = await supabase
+            .from('form_submissions')
+            .select('id, form_id, submitted_at, submitted_by, approval_status, submission_data, submission_ref_id')
+            .eq('form_id', formId)
+            .order('submitted_at', { ascending: false })
+            .order('id')
+            .range(offset, offset + 499);
+          if (error) throw error;
+          for (const submission of batch || []) {
+            const matches = (filters || []).every((filter: any) => {
+              if (Array.isArray(filter?.conditions)) {
+                const conditions = filter.conditions.filter(isTypedRecordFilter);
+                if (!conditions.length) return true;
+                const results = conditions.map((c: any) => evaluateRecordFilter(submission, c, { fieldType: types[c.field] }));
+                return filter.logic === 'OR' ? results.some(Boolean) : results.every(Boolean);
+              }
+              if (!filter?.field || !isTypedRecordFilter(filter)) return true;
+              return evaluateRecordFilter(submission, filter, { fieldType: types[filter.field] });
+            });
+            if (matches) matching.push(submission);
+            if (matching.length >= pageSize) break;
+          }
+          if (!batch || batch.length < 500) break;
+        }
+        setData(matching);
+      } else if (submissions) {
         setData(submissions);
       }
     } catch (error) {

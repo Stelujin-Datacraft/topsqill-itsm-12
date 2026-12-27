@@ -14,6 +14,12 @@ import { FormDataCell } from './FormDataCell';
 import { OpenLink } from '@/components/shared/OpenLink';
 import { evaluateFilterCondition, rowPassesSearch, extractComparableValue, valueContainsSearchWithConfig, extractNumericValue } from '@/utils/filterUtils';
 import { sortTableRows } from './utils/tableSort';
+import { evaluateRecordFilter, isTypedRecordFilter, type RecordFilterOptions } from '@/lib/record-filters';
+import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
+import {
+  changeRecordFilterField, RecordFilterOperatorSelect, recordFilterFieldType,
+  recordFilterOperatorLabel, recordFilterSummary, RecordFilterValueEditor,
+} from '@/components/filters/RecordFilterEditor';
 
 interface EnhancedTableConfig {
   title: string;
@@ -45,7 +51,7 @@ interface DrilldownFilter {
   label: string;
 }
 
-interface ActiveFilter {
+interface ActiveFilter extends RecordFilterOptions {
   field: string;
   operator: string;
   value: string;
@@ -102,6 +108,22 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
       return [] as { conditions: { field: string; operator: string; value: any }[]; logic?: 'AND' | 'OR'; logicExpression?: string }[];
     }
     
+    // Data table builder saves grouped filters.
+    const grouped = configuredFilters as unknown as Array<{
+      conditions?: Array<{ field: string; operator: string; value: any }>;
+      logic?: 'AND' | 'OR';
+      logicExpression?: string;
+    }>;
+    if (grouped.some(group => Array.isArray(group?.conditions) && group.conditions.some(isTypedRecordFilter))) {
+      return grouped
+        .filter(group => Array.isArray(group?.conditions))
+        .map(group => ({
+          conditions: group.conditions!.filter(c => c.field && c.field.trim() !== ''),
+          logic: group.logic,
+          logicExpression: group.logicExpression,
+        }));
+    }
+
     // Filter out any filters with empty field
     const validFilters = configuredFilters.filter(f => f.field && f.field.trim() !== '');
     
@@ -128,6 +150,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
     return [
       {
         conditions: validFilters.map(f => ({
+          ...f,
           field: f.field,
           operator: f.operator,
           value: f.value
@@ -147,7 +170,14 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
   );
 
   // Client-side filter evaluation
+  const filterIdentityVersion = useRecordFilterIdentity();
   const evaluateFilter = useCallback((row: any, filter: ActiveFilter): boolean => {
+    if (isTypedRecordFilter(filter)) {
+      const typedField = formFields.find(f => f.id === filter.field);
+      return evaluateRecordFilter(row, filter, {
+        fieldType: typedField ? recordFilterFieldType(typedField) : undefined,
+      });
+    }
     const value = getFieldValue(row, filter.field);
     const filterValue = filter.value;
     
@@ -156,7 +186,8 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
     const fieldType = (field as any)?.field_type || field?.type || '';
 
     return evaluateFilterCondition(value, filter.operator, filterValue, fieldType);
-  }, [formFields]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formFields, filterIdentityVersion]);
 
   // Evaluate all filters with logical operators
   const evaluateFilters = useCallback((row: any, filters: ActiveFilter[]): boolean => {
@@ -252,6 +283,7 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
         field: formFields[0].id,
         operator: 'equals',
         value: '',
+        ...changeRecordFilterField(formFields[0].id, formFields),
         logicalOperator: 'AND' as const
       }]);
     }
@@ -564,7 +596,9 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                   return (
                     <Badge key={index} variant="secondary" className="gap-1">
                       <span className="text-xs">
-                        {field?.label || filter.field} {filter.operator} "{filter.value}"
+                        {isTypedRecordFilter(filter)
+                          ? `${field?.label || filter.field} ${recordFilterOperatorLabel(filter, recordFilterFieldType(field, filter.field))} ${recordFilterSummary(filter, formFields)}`
+                          : <>{field?.label || filter.field} {filter.operator} "{filter.value}"</>}
                       </span>
                       <button
                         onClick={() => removeActiveFilter(index)}
@@ -583,10 +617,10 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
               <div className="border rounded-lg p-3 bg-muted/30 space-y-2">
                 {activeFilters.map((filter, index) => (
                   <div key={index} className="space-y-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-start gap-2">
                       <Select
                         value={filter.field}
-                        onValueChange={(value) => updateActiveFilter(index, { field: value })}
+                        onValueChange={(value) => updateActiveFilter(index, changeRecordFilterField(value, formFields))}
                       >
                         <SelectTrigger className="w-[160px] h-8 bg-background">
                           <SelectValue placeholder="Select field" />
@@ -598,32 +632,25 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
                         </SelectContent>
                       </Select>
 
-                      <Select
-                        value={filter.operator}
-                        onValueChange={(value) => updateActiveFilter(index, { operator: value })}
-                      >
-                        <SelectTrigger className="w-[120px] h-8 bg-background">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="bg-background z-50">
-                          <SelectItem value="equals">Equals</SelectItem>
-                          <SelectItem value="not_equals">Not equals</SelectItem>
-                          <SelectItem value="contains">Contains</SelectItem>
-                          <SelectItem value="starts_with">Starts with</SelectItem>
-                          <SelectItem value="ends_with">Ends with</SelectItem>
-                          <SelectItem value="greater_than">Greater than</SelectItem>
-                          <SelectItem value="less_than">Less than</SelectItem>
-                          <SelectItem value="is_empty">Is empty</SelectItem>
-                          <SelectItem value="is_not_empty">Is not empty</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <RecordFilterOperatorSelect
+                        filter={filter}
+                        fieldType={recordFilterFieldType(formFields.find(f => f.id === filter.field), filter.field)}
+                        onChange={updates => updateActiveFilter(index, updates)}
+                        className="w-[190px] bg-background"
+                      />
 
-                      <Input
-                        value={filter.value}
-                        onChange={(e) => updateActiveFilter(index, { value: e.target.value })}
-                        placeholder="Value..."
-                        className="flex-1 h-8"
-                        disabled={filter.operator === 'is_empty' || filter.operator === 'is_not_empty'}
+                      <RecordFilterValueEditor
+                        filter={filter}
+                        fields={formFields}
+                        onChange={updates => updateActiveFilter(index, updates)}
+                        legacyInput={
+                          <Input
+                            value={filter.value}
+                            onChange={(e) => updateActiveFilter(index, { value: e.target.value })}
+                            placeholder="Value..."
+                            className="flex-1 h-8"
+                          />
+                        }
                       />
 
                       <Button

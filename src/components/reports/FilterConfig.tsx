@@ -18,16 +18,23 @@ import { Switch } from '@/components/ui/switch';
 import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useUsersAndGroups } from '@/hooks/useUsersAndGroups';
+import type { RecordFilterOptions } from '@/lib/record-filters';
+import {
+  changeRecordFilterField, RecordFilterOperatorSelect,
+  RecordFilterValueEditor, recordFilterFieldType,
+} from '@/components/filters/RecordFilterEditor';
+
+type ReportFilter = RecordFilterOptions & {
+  field: string;
+  operator: string;
+  value: string;
+  label?: string;
+};
 
 interface FilterConfigProps {
   formFields: FormField[];
-  filters: Array<{
-    field: string;
-    operator: string;
-    value: string;
-    label?: string;
-  }>;
-  onFiltersChange: (filters: Array<{ field: string; operator: string; value: string; label?: string }>) => void;
+  filters: ReportFilter[];
+  onFiltersChange: (filters: ReportFilter[]) => void;
   logicExpression?: string;
   onLogicExpressionChange?: (expression: string) => void;
   useManualLogic?: boolean;
@@ -1547,11 +1554,7 @@ export function FilterConfig({
                       <Label>Field</Label>
                       <Select
                         value={filter.field}
-                        onValueChange={(value) => updateFilter(index, { 
-                          field: value, 
-                          operator: 'equals', 
-                          value: '' 
-                        })}
+                        onValueChange={(value) => updateFilter(index, changeRecordFilterField(value, formFields))}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select field" />
@@ -1568,29 +1571,24 @@ export function FilterConfig({
 
                     <div className="space-y-2">
                       <Label>Operator</Label>
-                      <Select
-                        value={filter.operator}
-                        onValueChange={(value) => updateFilter(index, { 
-                          operator: value, 
-                          value: '' 
-                        })}
+                      <RecordFilterOperatorSelect
+                        filter={filter}
+                        fieldType={recordFilterFieldType(formFields.find(f => f.id === filter.field), filter.field)}
+                        onChange={updates => updateFilter(index, updates)}
+                        className="w-full"
                         disabled={!filter.field}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select operator" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {getOperatorsForField(filter.field).map((op) => (
-                            <SelectItem key={op.value} value={op.value}>
-                              {op.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      />
                     </div>
 
                     <div>
-                      {renderValueInput(filter, index)}
+                      {filter.field ? (
+                        <RecordFilterValueEditor
+                          filter={filter}
+                          fields={formFields}
+                          onChange={updates => updateFilter(index, updates)}
+                          legacyInput={renderValueInput(filter, index)}
+                        />
+                      ) : renderValueInput(filter, index)}
                     </div>
                   </div>
                 </div>

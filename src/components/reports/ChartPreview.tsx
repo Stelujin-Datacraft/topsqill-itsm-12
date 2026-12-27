@@ -13,6 +13,10 @@ import { colorSchemes } from './ChartColorThemes';
 import { TableCellSubmissionsDialog } from './TableCellSubmissionsDialog';
 import { HeatmapCell } from './HeatmapCell';
 import { evaluateFilterCondition, evaluateSubmissionFilters } from '@/utils/filterUtils';
+import { evaluateRecordFilter, isTypedRecordFilter, prepareRecordFilters, rememberSubmission } from '@/lib/record-filters';
+import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
+import { filterNeedsIdentity } from '@/lib/typed-filters';
+import { aggregateFilteredDrilldown, evaluateChartFilters } from '@/lib/record-filter-charts';
 import { ChartExportButton } from './ChartExportButton';
 import { ChartFit } from './ChartFit';
 import { cartesianMargin, categoryAxisHeight, chartLegend, numericYAxisWidth, pieChartLayout, textYAxisWidth, xAxisTitle, yAxisTitle } from './chartAxis';
@@ -36,6 +40,8 @@ export function ChartPreview({
 }: ChartPreviewProps) {
   const navigate = useNavigate();
   const chartContainerRef = useRef<HTMLDivElement>(null);
+  const filterIdentityVersion = useRecordFilterIdentity();
+  const chartUsesIdentityFilters = Boolean(config.filters?.some(f => filterNeedsIdentity(f.operator)));
   const [chartData, setChartData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showFormFields, setShowFormFields] = useState(false);
@@ -1128,6 +1134,7 @@ export function ChartPreview({
       }
       
       try {
+        await prepareRecordFilters(config.filters || []);
 
         // Get drilldown levels - support both property names for compatibility
         const drilldownLevels = getNormalizedDrilldownLevels();
@@ -1147,7 +1154,21 @@ export function ChartPreview({
           const chartDimensions = [currentDimension];
           // Get aggregation from metricAggregations if available, otherwise use config.aggregation
           const effectiveAggregation = config.metricAggregations?.[0]?.aggregation || config.aggregation || 'count';
-          const serverData: any[] = await getChartData(config.formId, chartDimensions, config.metrics || [], effectiveAggregation, config.filters || [], drilldownLevels, drilldownState?.values || [], config.metricAggregations || [], config.groupByField);
+          let serverData: any[];
+          if (config.filters?.some(isTypedRecordFilter)) {
+            // The existing database aggregation only supports the original operators.
+            const rawSubmissions = await getFormSubmissionData(config.formId);
+            const types: Record<string, string> = {};
+            formFields.forEach((field: any) => {
+              const type = field.field_type || field.type;
+              if (field.id && type) types[field.id] = type;
+            });
+            serverData = aggregateFilteredDrilldown(
+              rawSubmissions || [], config, types, drilldownLevels, drilldownState?.values || [],
+            );
+          } else {
+            serverData = await getChartData(config.formId, chartDimensions, config.metrics || [], effectiveAggregation, config.filters || [], drilldownLevels, drilldownState?.values || [], config.metricAggregations || [], config.groupByField);
+          }
 
           // Check if request is still current after async operation
           if (currentLoadRequest !== loadRequestRef.current) return;
@@ -1238,6 +1259,7 @@ export function ChartPreview({
         } else {
           // Fallback to client-side processing for non-drilldown charts
           let submissions = await getFormSubmissionData(config.formId);
+          submissions?.forEach(rememberSubmission);
           
           // Check if request is still current after async operation
           if (currentLoadRequest !== loadRequestRef.current) return;
@@ -1248,6 +1270,15 @@ export function ChartPreview({
           if (config.crossRefConfig?.enabled && config.crossRefConfig?.crossRefFieldId) {
             console.log('📊 Processing cross-reference data');
             
+            if (config.filters?.some(isTypedRecordFilter)) {
+              const types: Record<string, string> = {};
+              formFields.forEach((field: any) => {
+                const type = field.field_type || field.type;
+                if (field.id && type) types[field.id] = type;
+              });
+              submissions = (submissions || []).filter(submission => evaluateChartFilters(submission, config, types));
+            }
+
             // Get cross-ref drilldown configuration
             const crossRefDrilldownLevels = config.crossRefConfig.drilldownLevels || [];
             const crossRefDrilldownEnabled = config.crossRefConfig.drilldownEnabled && crossRefDrilldownLevels.length > 0;
@@ -1331,7 +1362,7 @@ export function ChartPreview({
       }
     };
   // Use stable configDependencyKey instead of individual array/object dependencies
-  }, [configDependencyKey, getFormSubmissionData, getChartData]);
+  }, [configDependencyKey, getFormSubmissionData, getChartData, chartUsesIdentityFilters ? filterIdentityVersion : 0]);
   const processSubmissionData = (submissions: any[]) => {
     if (!submissions.length) {
       return [];
@@ -2135,8 +2166,11 @@ export function ChartPreview({
     
     // Default: AND logic for all filters with field type support
     return allFilters?.every(filter => {
-      const value = submissionData[filter.field];
       const fieldType = fieldTypesMap[filter.field] || '';
+      if (isTypedRecordFilter(filter)) {
+        return evaluateRecordFilter(submissionData, filter, { fieldType: fieldType || undefined });
+      }
+      const value = submissionData[filter.field];
       return evaluateFilterCondition(value, filter.operator, filter.value, fieldType);
     }) ?? true;
   };
@@ -6042,6 +6076,16 @@ export function ChartPreview({
         crossRefDisplayFields={cellSubmissionsDialog.crossRefDisplayFields}
         crossRefLinkedIds={cellSubmissionsDialog.crossRefLinkedIds}
         additionalFilters={cellSubmissionsDialog.additionalFilters}
+        reportFilterConfig={config.filters?.some(isTypedRecordFilter) ? {
+          filters: config.filters.map(filter => ({
+            ...filter,
+            ...(!isTypedRecordFilter(filter) ? {} : {
+              fieldType: fieldTypesMap[filter.field] || filter.fieldType,
+            }),
+          })),
+          useManualFilterLogic: config.useManualFilterLogic,
+          filterLogicExpression: config.filterLogicExpression,
+        } : undefined}
       />
     </div>;
 }

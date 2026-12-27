@@ -4,8 +4,13 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Filter, Plus, X } from 'lucide-react';
 import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
+import { isRecordFilterComplete, isTypedRecordFilter, type RecordFilterOptions } from '@/lib/record-filters';
+import {
+  changeRecordFilterField, RecordFilterOperatorSelect, recordFilterFieldType,
+  recordFilterOperatorLabel, recordFilterSummary, RecordFilterValueEditor,
+} from '@/components/filters/RecordFilterEditor';
 
-interface FilterCondition {
+interface FilterCondition extends RecordFilterOptions {
   id: string;
   field: string;
   operator: string;
@@ -17,6 +22,8 @@ interface FormField {
   id: string;
   label: string;
   field_type: string;
+  options?: unknown;
+  custom_config?: unknown;
 }
 
 interface OptimizedFilterControlsProps {
@@ -41,7 +48,7 @@ export function OptimizedFilterControls({
   const [filterOpen, setFilterOpen] = useState(false);
 
   const availableFields = formFields.filter(field => displayColumns.includes(field.id));
-  const appliedFilters = activeFilters.filter(filter => filter.field && filter.value);
+  const appliedFilters = activeFilters.filter(filter => isTypedRecordFilter(filter) ? isRecordFilterComplete(filter) : filter.field && filter.value);
 
   const addFilter = () => {
     const newFilter: FilterCondition = {
@@ -77,35 +84,6 @@ export function OptimizedFilterControls({
     onOpenChange?.(next);
   };
 
-  const getOperators = (fieldType: string) => {
-    const baseOperators = [
-      { value: '==', label: 'Equals' },
-      { value: '!=', label: 'Not Equal' }
-    ];
-
-    if (fieldType === 'text' || fieldType === 'textarea' || fieldType === 'email') {
-      return [
-        ...baseOperators,
-        { value: 'contains', label: 'Contains' },
-        { value: 'startsWith', label: 'Starts With' },
-        { value: 'endsWith', label: 'Ends With' }
-      ];
-    }
-
-    if (fieldType === 'number' || fieldType === 'currency') {
-      return [
-        ...baseOperators,
-        { value: '>', label: 'Greater Than' },
-        { value: '<', label: 'Less Than' }
-      ];
-    }
-
-    return [
-      ...baseOperators,
-      { value: 'contains', label: 'Contains' }
-    ];
-  };
-
   const logicStatus = useMemo(() => {
     const expression = filterLogic.trim();
     if (!expression) return { valid: true, error: '' };
@@ -122,9 +100,9 @@ export function OptimizedFilterControls({
   }, [filterLogic, activeFilters.length]);
 
   const fieldLabel = (fieldId: string) => formFields.find(field => field.id === fieldId)?.label || 'Field';
-  const operatorLabel = (fieldId: string, operator: string) => {
-    const field = formFields.find(item => item.id === fieldId);
-    return getOperators(field?.field_type || 'text').find(item => item.value === operator)?.label || operator;
+  const operatorLabel = (filter: FilterCondition) => {
+    const field = formFields.find(item => item.id === filter.field);
+    return recordFilterOperatorLabel(filter, recordFilterFieldType(field, filter.field));
   };
 
   return (
@@ -136,7 +114,7 @@ export function OptimizedFilterControls({
         </Button>
         {!filterOpen && appliedFilters.map((filter, index) => (
           <span key={filter.id} className="rounded-md border border-primary/20 bg-primary/5 px-2 py-1 text-xs text-foreground">
-            {index > 0 ? `${filter.logic || 'AND'} ` : ''}{fieldLabel(filter.field)} {operatorLabel(filter.field, filter.operator)} {filter.value}
+            {index > 0 ? `${filter.logic || 'AND'} ` : ''}{fieldLabel(filter.field)} {operatorLabel(filter)} {recordFilterSummary(filter, formFields)}
           </span>
         ))}
       </div>
@@ -157,7 +135,7 @@ export function OptimizedFilterControls({
             {activeFilters.map((filter, index) => {
               const field = availableFields.find(f => f.id === filter.field);
               return (
-                <div key={filter.id} className="flex flex-nowrap items-center gap-2 rounded-lg border border-primary/15 bg-primary/5 p-2">
+                <div key={filter.id} className="flex flex-wrap items-start gap-2 rounded-lg border border-primary/15 bg-primary/5 p-2">
                   <div className="flex w-24 shrink-0 items-center gap-1">
                     <span className="text-xs font-medium text-primary">{index + 1}</span>
                     {index > 0 && !filterLogic.trim() && (
@@ -179,7 +157,7 @@ export function OptimizedFilterControls({
                   <div className="min-w-[12rem] flex-1">
                   <Select
                     value={filter.field || undefined}
-                    onValueChange={(value) => updateFilter(filter.id, { field: value })}
+                    onValueChange={(value) => updateFilter(filter.id, changeRecordFilterField(value, formFields))}
                   >
                     <SelectTrigger className="h-9 w-full min-w-[12rem]">
                       <SelectValue placeholder="Field" />
@@ -194,27 +172,26 @@ export function OptimizedFilterControls({
                   </Select>
                   </div>
 
-                  <Select
-                    value={filter.operator}
-                    onValueChange={(value) => updateFilter(filter.id, { operator: value })}
-                  >
-                    <SelectTrigger className="h-9 w-40">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="z-[110]">
-                      {getOperators(field?.field_type || 'text').map((op) => (
-                        <SelectItem key={op.value} value={op.value}>
-                          {op.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <RecordFilterOperatorSelect
+                    filter={filter}
+                    fieldType={recordFilterFieldType(field || formFields.find(f => f.id === filter.field), filter.field)}
+                    onChange={updates => updateFilter(filter.id, updates)}
+                    className="h-9 w-44"
+                    disabled={!filter.field}
+                  />
 
-                  <Input
-                    placeholder="Value"
-                    value={filter.value}
-                    onChange={(e) => updateFilter(filter.id, { value: e.target.value })}
-                    className="h-9 min-w-[8rem] flex-1"
+                  <RecordFilterValueEditor
+                    filter={filter}
+                    fields={formFields}
+                    onChange={updates => updateFilter(filter.id, updates)}
+                    legacyInput={
+                      <Input
+                        placeholder="Value"
+                        value={filter.value}
+                        onChange={(e) => updateFilter(filter.id, { value: e.target.value })}
+                        className="h-9 min-w-[8rem] flex-1"
+                      />
+                    }
                   />
 
                   <Button

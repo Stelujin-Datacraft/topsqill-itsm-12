@@ -4,6 +4,16 @@ import { backend as supabase } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProject } from '@/contexts/ProjectContext';
 import { TableFilter, TableSort } from '@/components/form-fields/types/tableTypes';
+import { useFormConditionContext } from '@/components/form-fields/FormConditionContext';
+import { evaluateFormCondition, isTypedCondition, submissionFilterValue } from '@/lib/form-conditions';
+import { loadFormConditionIdentity } from '@/lib/form-condition-identity';
+import {
+  evaluateRecordFilter, getRecordFilterValue, isKnownTypedOperator, isRecordFilterComplete,
+  prepareRecordFilters, recordFilterNeedsNoValue,
+} from '@/lib/record-filters';
+import { evaluateFilterCondition } from '@/utils/filterUtils';
+import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
+import { filterNeedsIdentity } from '@/lib/typed-filters';
 
 interface FormSubmissionRecord {
   submission_id: string;
@@ -78,6 +88,10 @@ export function useFormSubmissionTableData({
 }: UseFormSubmissionTableDataProps) {
   const { userProfile } = useAuth();
   const { currentProject } = useProject();
+  const conditionContext = useFormConditionContext();
+  const filterIdentityVersion = useRecordFilterIdentity();
+  const identityDependency = [...(filters || []), ...(activeFilters || [])]
+    .some(f => f.filterScope === 'record' && filterNeedsIdentity(f.operator)) ? filterIdentityVersion : 0;
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [totalRecords, setTotalRecords] = useState(0);
@@ -167,6 +181,67 @@ export function useFormSubmissionTableData({
         console.error('useFormSubmissionTableData: Count query error:', countError);
       }
 
+      const typedFilters = allFilters.filter(f => isTypedCondition(f) && f.field);
+      if (typedFilters.length > 0) {
+        const formConditionFilters = typedFilters.filter(f => f.filterScope !== 'record');
+        const identity = formConditionFilters.length > 0
+          ? await loadFormConditionIdentity(formConditionFilters, userProfile.id, conditionContext.submissionId)
+          : {};
+        const hasRecordFilters = typedFilters.some(f => f.filterScope === 'record');
+        await prepareRecordFilters(allFilters.filter(f => f.filterScope === 'record'));
+        const evaluate = (submission: any, f: TableFilter): boolean => {
+          if (!f.field) return true;
+          if (f.filterScope === 'record') {
+            if (!isRecordFilterComplete(f)) return isKnownTypedOperator(f.operator);
+            const field = targetFormFields.find(item => item.id === f.field);
+            return evaluateRecordFilter(submission, f, {
+              fieldType: field?.type,
+              currentData: conditionContext.formData || {},
+            });
+          }
+          if (isTypedCondition(f)) {
+            return evaluateFormCondition(
+              f,
+              submissionFilterValue(submission, f.field),
+              conditionContext.formData || {},
+              { ...identity, recordSubmittedBy: submission.submitted_by || identity.recordSubmittedBy },
+            );
+          }
+          if (!f.value && !recordFilterNeedsNoValue(f.operator)) return true;
+          const field = targetFormFields.find(item => item.id === f.field);
+          return evaluateFilterCondition(
+            getRecordFilterValue(submission, f.field), f.operator, String(f.value ?? ''), field?.type,
+          );
+        };
+        const combine = (submission: any, list: TableFilter[]): boolean => list.reduce((result, f, index) => {
+          const matched = evaluate(submission, f);
+          if (index === 0) return matched;
+          return (f.logic || 'AND').toUpperCase() === 'OR' ? result || matched : result && matched;
+        }, true);
+        const matching: any[] = [];
+        for (let start = 0; ; start += 500) {
+          const result = await supabase
+            .from('form_submissions')
+            .select('id, submission_ref_id, submitted_at, submitted_by, approval_status, form_id, submission_data')
+            .eq('form_id', targetFormId)
+            .order('submitted_at', { ascending: false })
+            .order('id')
+            .range(start, start + 499);
+          if (result.error) throw result.error;
+          const batch = result.data || [];
+          for (const submission of batch) {
+            const matched = hasRecordFilters
+              ? combine(submission, filters || []) && combine(submission, activeFilters || [])
+              : typedFilters.every(f => evaluate(submission, f));
+            if (matched) matching.push(submission);
+          }
+          if (batch.length < 500) break;
+        }
+        setData(processSubmissionData(matching.slice(pageOffset, pageOffset + pageSize), displayColumns, targetFormFields));
+        setTotalRecords(matching.length);
+        return;
+      }
+
       // Process the data manually
       const processedData = processSubmissionData(
         submissions || [], 
@@ -223,6 +298,12 @@ export function useFormSubmissionTableData({
     });
   };
 
+  const typedSourceKey = JSON.stringify(
+    [...(filters || []), ...(activeFilters || [])].filter(isTypedCondition)
+      .flatMap(f => [f.compareToField, f.compareToFieldTo]).filter(Boolean)
+      .map(id => conditionContext.formData?.[id!]),
+  );
+
   // Trigger data fetch when dependencies change
   useEffect(() => {
     fetchData();
@@ -233,7 +314,10 @@ export function useFormSubmissionTableData({
     JSON.stringify(activeFilters),
     JSON.stringify(sortConditions),
     JSON.stringify(filters),
-    JSON.stringify(displayColumns)
+    JSON.stringify(displayColumns),
+    typedSourceKey,
+    conditionContext.submissionId,
+    identityDependency,
   ]);
 
   return {

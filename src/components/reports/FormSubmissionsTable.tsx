@@ -39,12 +39,16 @@ import { useFormSubmissionData } from '@/hooks/useFormSubmissionData';
 import { backend as supabase } from '@/services/api';
 import { FormDataCell } from './FormDataCell';
 import { rowPassesSearch, extractComparableValue } from '@/utils/filterUtils';
+import { evaluateRecordFilter, isRecordFilterComplete, isTypedRecordFilter, type RecordFilterOptions } from '@/lib/record-filters';
+import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
+import { FilterControls } from '@/components/form-fields/components/FilterControls';
+import type { TableFilter } from '@/components/form-fields/types/tableTypes';
 
 interface FormSubmissionsTableConfig {
   title?: string;
   formId?: string;
   selectedColumns?: string[];
-  filters?: Array<{ field: string; operator: string; value: any }>;
+  filters?: Array<RecordFilterOptions & { field: string; operator: string; value: any }>;
   showApprovalStatus?: boolean;
   pageSize?: number;
 }
@@ -72,6 +76,9 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [approvalFilter, setApprovalFilter] = useState<string>('all');
   const [formFields, setFormFields] = useState<FormField[]>([]);
+  const [activeFilters, setActiveFilters] = useState<TableFilter[]>([]);
+  const [filterOpen, setFilterOpen] = useState(false);
+  useRecordFilterIdentity();
   
   const { forms } = useReports();
   const { submissions, loading } = useFormSubmissionData(config.formId);
@@ -205,7 +212,27 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
       const matchesApprovalFilter = approvalFilter === 'all' || 
                                    submission.approval_status === approvalFilter;
       
-      return matchesSearch && matchesApprovalFilter;
+      const configured = Array.isArray(config.filters) ? config.filters : [];
+      const matchesConfigured = configured.every((filter: any) => {
+        if (Array.isArray(filter?.conditions)) {
+          const typed = filter.conditions.filter(isTypedRecordFilter);
+          if (!typed.length) return true;
+          const results = typed.map((c: any) => evaluateRecordFilter(submission, c, { fieldType: fieldTypeMap[c.field] }));
+          return filter.logic === 'OR' ? results.some(Boolean) : results.every(Boolean);
+        }
+        if (!filter?.field || !isTypedRecordFilter(filter)) return true;
+        return evaluateRecordFilter(submission, filter, { fieldType: fieldTypeMap[filter.field] });
+      });
+      const applied = activeFilters.filter(isRecordFilterComplete);
+      const matchesActive = applied.reduce((result, filter, index) => {
+        const matched = evaluateRecordFilter(submission, filter, {
+          fieldType: fieldTypeMap[filter.field] || filter.fieldType,
+        });
+        if (index === 0) return matched;
+        return filter.logic === 'OR' ? result || matched : result && matched;
+      }, true);
+
+      return matchesSearch && matchesApprovalFilter && matchesConfigured && matchesActive;
     })
     .sort((a, b) => {
       if (!sortColumn) return 0;
@@ -427,6 +454,20 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
             </SelectContent>
           </Select>
         )}
+        <FilterControls
+          activeFilters={activeFilters}
+          setActiveFilters={setActiveFilters}
+          filterOpen={filterOpen}
+          setFilterOpen={setFilterOpen}
+          targetFormFields={[
+            { id: 'submitted_at', label: 'Submitted At', type: 'datetime' },
+            { id: 'submitted_by', label: 'Submitted By', type: 'user-picker' },
+            ...formFields.map(f => ({
+              id: f.id, label: f.label, type: f.field_type || 'text',
+              options: f.options, custom_config: f.custom_config,
+            })),
+          ]}
+        />
       </div>
 
       {/* Table */}
