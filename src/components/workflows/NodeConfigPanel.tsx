@@ -27,6 +27,8 @@ import { DynamicValueInput } from './conditions/DynamicValueInput';
 import { CreateRecordFieldsConfig } from './CreateRecordFieldsConfig';
 import { FieldMappingConfig } from './FieldMappingConfig';
 import { CreateCombinationRecordsConfig } from './CreateCombinationRecordsConfig';
+import { UserAssignmentConfig } from './UserAssignmentConfig';
+import { getUserAssignment, validateUserAssignment, userAssignmentSummary } from './userAssignment';
 import { ChangeFieldValueConfig } from './ChangeFieldValueConfig';
 import { TriggerAutomationConfig, validateTriggerAutomation } from './automation/TriggerAutomationConfig';
 import { defaultSchedule, ScheduleTriggerConfig, validateScheduleConfig } from './automation/ScheduleTriggerConfig';
@@ -460,6 +462,12 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
           toast({ title: "Error", description: "Please select a new status", variant: "destructive" });
           return false;
         }
+      }
+
+      const assignmentError = validateUserAssignment(localConfig);
+      if (assignmentError) {
+        toast({ title: "Error", description: assignmentError, variant: "destructive" });
+        return false;
       }
 
       if (actionType === 'create_record') {
@@ -926,6 +934,18 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                 {localConfig?.targetFormId && (
                   <>
+                    <UserAssignmentConfig
+                        config={localConfig}
+                        triggerFormId={triggerFormId}
+                        triggerFormName={triggerFormName}
+                        onChange={(assignment) => handleFullConfigUpdate({
+                          ...localConfig,
+                          userAssignment: assignment,
+                          recordCount: localConfig.recordCount || 1,
+                        })}
+                      />
+
+                    {!getUserAssignment(localConfig)?.enabled && (
                     <div>
                       <Label>Number of Records *</Label>
                       <Input
@@ -955,6 +975,8 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                       />
                       <p className="text-xs text-muted-foreground mt-1">Maximum 100 records per action</p>
                     </div>
+
+                    )}
 
                     <div>
                       <Label>Initial Status</Label>
@@ -1069,7 +1091,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                 {localConfig?.targetFormId && (
                   <div className="text-xs text-cyan-700 bg-cyan-50 p-3 rounded border border-cyan-200">
-                    <strong>Summary:</strong> Will create {localConfig.recordCount || 1} record{(localConfig.recordCount || 1) > 1 ? 's' : ''} in "{localConfig.targetFormName}"
+                    <strong>Summary:</strong> Will create {getUserAssignment(localConfig)?.enabled ? userAssignmentSummary(localConfig) : <>{localConfig.recordCount || 1} record{(localConfig.recordCount || 1) > 1 ? 's' : ''}</>} in "{localConfig.targetFormName}"
                     {localConfig.fieldConfigMode === 'field_mapping' 
                       ? ` (mapping ${localConfig.fieldMappings?.length || 0} field${(localConfig.fieldMappings?.length || 0) !== 1 ? 's' : ''} from trigger form)`
                       : (localConfig.fieldValues?.length || 0) > 0 
@@ -1142,6 +1164,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                       />
                     </div>
 
+                    {!getUserAssignment(localConfig)?.enabled && (
                     <div>
                       <Label>Number of Records *</Label>
                       <Input
@@ -1159,6 +1182,8 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                         How many linked records to create (each will be linked to the parent)
                       </p>
                     </div>
+
+                    )}
 
                     {localConfig?.crossReferenceFieldId && (
                       <>
@@ -1190,6 +1215,19 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                             </div>
                           )}
                         </div>
+
+                    {localConfig?.targetFormId && (
+                      <UserAssignmentConfig
+                        config={localConfig}
+                        triggerFormId={triggerFormId}
+                        triggerFormName={triggerFormName}
+                        onChange={(assignment) => handleFullConfigUpdate({
+                          ...localConfig,
+                          userAssignment: assignment,
+                          recordCount: localConfig.recordCount || 1,
+                        })}
+                      />
+                    )}
 
                     <div>
                       <Label>Initial Status</Label>
@@ -1323,7 +1361,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                 {localConfig?.crossReferenceFieldId && localConfig?.targetFormId && (
                   <div className="text-xs text-violet-700 bg-violet-50 p-3 rounded border border-violet-200">
-                    <strong>Summary:</strong> Will create {localConfig.recordCount || 1} linked record{(localConfig.recordCount || 1) > 1 ? 's' : ''} in "{localConfig.targetFormName}" and update the "{localConfig.crossReferenceFieldName}" field in the parent form
+                    <strong>Summary:</strong> Will create {getUserAssignment(localConfig)?.enabled ? userAssignmentSummary(localConfig) : <>{localConfig.recordCount || 1} linked record{(localConfig.recordCount || 1) > 1 ? 's' : ''}</>} in "{localConfig.targetFormName}" and update the "{localConfig.crossReferenceFieldName}" field in the parent form
                     {localConfig.fieldConfigMode === 'field_mapping' 
                       ? ` (mapping ${localConfig.fieldMappings?.length || 0} field${(localConfig.fieldMappings?.length || 0) !== 1 ? 's' : ''})`
                       : localConfig.fieldConfigMode === 'field_values' && (localConfig.fieldValues?.length || 0) > 0 
