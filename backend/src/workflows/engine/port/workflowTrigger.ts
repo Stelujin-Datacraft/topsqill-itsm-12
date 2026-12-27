@@ -83,7 +83,7 @@ export class WorkflowTrigger {
           const boundFormId = resolveStartTriggerFormId(config);
           return isFormSubmissionTriggerType(config.triggerType)
             && (!boundFormId || boundFormId === formId);
-        }) || nodes[0];
+        }) || nodes.find((node) => parseNodeConfig(node.config).triggerType !== 'schedule');
       }
 
       if (matchingNode) {

@@ -39,7 +39,8 @@ export type ActionType =
   | 'create_linked_record'
   | 'link_existing_record'
   | 'update_linked_records'
-  | 'create_combination_records';
+  | 'create_combination_records'
+  | 'trigger_automation';
 
 export type ConditionOperator = '==' | '!=' | '<' | '>' | '<=' | '>=' | 'contains' | 'in' | 'not_in' | 'exists' | 'not_exists';
 

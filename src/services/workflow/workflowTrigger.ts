@@ -91,7 +91,7 @@ export class WorkflowTrigger {
           // Accept empty or matching form id; skip if bound to a different form
           return isFormSubmissionTriggerType(config.triggerType)
             && (!boundFormId || boundFormId === formId);
-        }) || nodes[0];
+        }) || nodes.find((node) => parseNodeConfig(node.config).triggerType !== 'schedule');
         console.log(
           '[WorkflowTrigger] Matched via workflow_triggers fallback',
           { workflowId: workflow.id, formId },

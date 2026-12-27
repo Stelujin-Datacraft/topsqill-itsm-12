@@ -25,6 +25,8 @@ import { CreateRecordFieldsConfig } from './CreateRecordFieldsConfig';
 import { FieldMappingConfig } from './FieldMappingConfig';
 import { CreateCombinationRecordsConfig } from './CreateCombinationRecordsConfig';
 import { ChangeFieldValueConfig } from './ChangeFieldValueConfig';
+import { TriggerAutomationConfig, validateTriggerAutomation } from './automation/TriggerAutomationConfig';
+import { defaultSchedule, ScheduleTriggerConfig, validateScheduleConfig } from './automation/ScheduleTriggerConfig';
 import { useOrganizationUsers } from '@/hooks/useOrganizationUsers';
 import { useTriggerManagement } from '@/hooks/useTriggerManagement';
 import { useToast } from '@/hooks/use-toast';
@@ -46,9 +48,10 @@ interface NodeConfigPanelProps {
   onDelete: () => void;
   onClose: () => void;
   onSave: () => void;
+  workflowNodes?: WorkflowNode[];
 }
 
-export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, triggerFormName, formFields = [], onConfigChange, onDelete, onClose, onSave }: NodeConfigPanelProps) {
+export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, triggerFormName, formFields = [], onConfigChange, onDelete, onClose, onSave, workflowNodes = [] }: NodeConfigPanelProps) {
   const { createTrigger, deleteTrigger, loading } = useTriggerManagement();
   const { users: organizationUsers, loading: loadingUsers } = useOrganizationUsers();
   const { roles, loading: loadingRoles } = useRoles();
@@ -297,6 +300,16 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
   }, [localConfig, node.type, workflowId, syncToParent]);
 
   const handleTriggerTypeChange = useCallback((triggerType: string) => {
+    if (triggerType === 'schedule') {
+      const formId = localConfig?.triggerFormId || localConfig?.formId || localConfig?.sourceFormId;
+      handleFullConfigUpdate({
+        ...localConfig,
+        triggerType,
+        schedule: localConfig?.schedule || defaultSchedule(),
+        scheduleRunMode: localConfig?.scheduleRunMode || (formId ? 'records' : 'once'),
+      });
+      return;
+    }
     handleConfigUpdate('triggerType', triggerType);
 
     // Auto-create trigger if form is already selected
@@ -369,6 +382,16 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
   };
 
   const validateActionConfig = useCallback(() => {
+    const automationError =
+      node.type === 'start' && localConfig?.triggerType === 'schedule'
+        ? validateScheduleConfig(localConfig)
+        : node.type === 'action' && localConfig?.actionType === 'trigger_automation'
+          ? validateTriggerAutomation(localConfig)
+          : null;
+    if (automationError) {
+      toast({ title: "Error", description: automationError, variant: "destructive" });
+      return false;
+    }
     if (node.type === 'action') {
       const actionType = localConfig?.actionType;
       
@@ -573,6 +596,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                   <SelectItem value="rule_success">Rule Success</SelectItem>
                   <SelectItem value="rule_failure">Rule Failure</SelectItem>
                   <SelectItem value="manual">Manual</SelectItem>
+                  <SelectItem value="schedule">Schedule</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -639,6 +663,10 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
               </>
             )}
 
+            {localConfig?.triggerType === 'schedule' && (
+              <ScheduleTriggerConfig config={localConfig} onChange={handleFullConfigUpdate} projectId={projectId} />
+            )}
+
             {/* Manual trigger */}
             {localConfig?.triggerType === 'manual' && (
               <div className="p-3 bg-blue-50 rounded-md">
@@ -674,9 +702,23 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                   <SelectItem value="link_existing_record">Link Existing Record in Cross-Reference</SelectItem>
                   <SelectItem value="update_linked_records">Update Linked Records</SelectItem>
                   <SelectItem value="create_combination_records">Create Combination Records</SelectItem>
+                  <SelectItem value="trigger_automation">Trigger</SelectItem>
                 </SelectContent>
               </Select>
             </div>
+
+            {localConfig?.actionType === 'trigger_automation' && (
+              <TriggerAutomationConfig
+                config={localConfig}
+                onChange={handleFullConfigUpdate}
+                workflowId={workflowId}
+                projectId={projectId}
+                triggerFormId={triggerFormId}
+                nodes={workflowNodes.filter(n => n.id !== node.id).map(n => ({
+                  id: n.id, label: n.label, type: n.type, actionType: n.data?.config?.actionType,
+                }))}
+              />
+            )}
 
 
             {/* Send Notification Configuration */}

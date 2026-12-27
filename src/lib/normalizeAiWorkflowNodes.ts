@@ -39,6 +39,7 @@ const DESIGNER_ACTION_TYPES = new Set([
   'link_existing_record',
   'update_linked_records',
   'create_combination_records',
+  'trigger_automation',
 ]);
 
 const CHANGE_FIELD_ALIASES = new Set([
