@@ -203,6 +203,18 @@ export interface CreateCombinationRecordsConfig {
   // When enabled, instead of creating ONE record per source, create ONE record
   // per user resolved from the source record's submission-access (or group-picker) field.
   perUserExpansion?: PerUserExpansionConfig;
+  userAssignment?: UserAssignmentConfig;
+}
+
+export interface UserAssignmentConfig {
+  enabled: boolean;
+  source?: 'parent' | 'first_source' | 'second_source';
+  sourceFieldId: string;
+  mode: 'shared' | 'per_user';
+  targetFieldId: string;
+  targetFormId?: string;
+  alsoSubmittedBy?: boolean;
+  preventDuplicates?: boolean;
 }
 
 export interface PerUserExpansionConfig {

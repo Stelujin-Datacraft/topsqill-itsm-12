@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { engineDb, workflowDb } from './workflow-db';
+import { Assignment, RecordAssignment } from './recordAssignment';
 import { NodeExecutionContext } from '../nodeActions';
 import { ActionExecutionResult } from './actionExecutors';
 import { logRecordFieldChanges, detectRecordChanges } from './recordHistoryLogger';
@@ -513,7 +514,17 @@ export class RecordActionExecutors {
         };
       }
 
-      const recordCount = Math.min(Math.max(config.recordCount || 1, 1), 100);
+      const assignment = await RecordAssignment.load(context);
+      const assignments = assignment ? await assignment.resolve() : [];
+      if (assignment && assignments.length === 0) {
+        return {
+          success: true,
+          output: { createdRecordIds: [], recordCount: 0, targetFormId: config.targetFormId, message: 'No users or groups were selected for assignment.' },
+          actionDetails
+        };
+      }
+      if (assignment) await assignment.prepare(assignments.map(a => ({ assignment: a })));
+      const recordCount = assignment ? assignments.length : Math.min(Math.max(config.recordCount || 1, 1), 100);
       const fieldValues = config.fieldValues || [];
       const createdRecords: string[] = [];
 
@@ -564,6 +575,7 @@ export class RecordActionExecutors {
       const changedBy = formatWorkflowChangedBy(creatorId);
 
       const rowsToInsert: Array<{
+        id?: string;
         form_id: string;
         submission_data: Record<string, unknown>;
         submitted_by: string | null;
@@ -635,6 +647,17 @@ export class RecordActionExecutors {
         }
 
         console.log(`📝 Prepared record ${i + 1}/${recordCount} with data:`, submissionData);
+        if (assignment) {
+          const id = assignment.reserve(assignments[i]);
+          if (!id) continue;
+          rowsToInsert.push({
+            id,
+            form_id: config.targetFormId,
+            ...assignment.apply(submissionData, assignments[i], submittedBy),
+            approval_status: initialStatus,
+          });
+          continue;
+        }
         rowsToInsert.push({
           form_id: config.targetFormId,
           submission_data: submissionData,
@@ -714,6 +737,7 @@ export class RecordActionExecutors {
         output: {
           createdRecordIds: createdRecords,
           recordCount: createdRecords.length,
+          ...(assignment ? { skippedDuplicates: assignment.skippedDuplicates } : {}),
           targetFormId: config.targetFormId,
           createdAt: new Date().toISOString()
         },
@@ -822,7 +846,7 @@ export class RecordActionExecutors {
     console.log('📋 Context:', JSON.stringify(context, null, 2));
 
     const config = context.config;
-    const recordCount = Math.min(Math.max(config.recordCount || 1, 1), 100);
+    let recordCount = Math.min(Math.max(config.recordCount || 1, 1), 100);
     const actionDetails = {
       actionType: 'create_linked_record',
       crossReferenceFieldId: config.crossReferenceFieldId,
@@ -907,20 +931,42 @@ export class RecordActionExecutors {
 
       // Create multiple child records
       const createdRecords: Array<{ id: string; submission_ref_id: string }> = [];
+      const assignment = await RecordAssignment.load(context);
+      const assignments = assignment ? await assignment.resolve() : [];
+      if (assignment) {
+        recordCount = assignments.length;
+        actionDetails.recordCount = recordCount;
+        if (assignments.length === 0) {
+          return {
+            success: true,
+            output: { createdCount: 0, requestedCount: 0, childRecords: [], parentUpdated: false, message: 'No users or groups were selected for assignment.' },
+            actionDetails
+          };
+        }
+        await assignment.prepare(assignments.map(a => ({ assignment: a })));
+      }
+      let assignmentInsertError: string | null = null;
       
       for (let i = 0; i < recordCount; i++) {
+        let row: any = {
+          form_id: config.targetFormId,
+          submission_data: childSubmissionData,
+          submitted_by: submittedBy,
+          approval_status: initialStatus
+        };
+        if (assignment) {
+          const id = assignment.reserve(assignments[i]);
+          if (!id) continue;
+          row = { ...row, id, ...assignment.apply(childSubmissionData, assignments[i], submittedBy) };
+        }
         const { data: newSubmission, error: createError } = await engineDb()
           .from('form_submissions')
-          .insert({
-            form_id: config.targetFormId,
-            submission_data: childSubmissionData,
-            submitted_by: submittedBy,
-            approval_status: initialStatus
-          })
+          .insert(row)
           .select('id, submission_ref_id')
           .single();
 
         if (createError || !newSubmission) {
+          if (assignment) assignmentInsertError = createError?.message || 'Failed to create child record';
           console.error(`❌ Error creating child record ${i + 1}/${recordCount}:`, createError);
           // Continue trying to create remaining records
           continue;
@@ -931,6 +977,14 @@ export class RecordActionExecutors {
           id: newSubmission.id,
           submission_ref_id: newSubmission.submission_ref_id || ''
         });
+      }
+
+      if (assignment && createdRecords.length === 0 && assignment.skippedDuplicates > 0 && !assignmentInsertError) {
+        return {
+          success: true,
+          output: { createdCount: 0, requestedCount: recordCount, childRecords: [], skippedDuplicates: assignment.skippedDuplicates, parentUpdated: false },
+          actionDetails
+        };
       }
 
       if (createdRecords.length === 0) {
@@ -955,9 +1009,11 @@ export class RecordActionExecutors {
         if (fetchError || !parentSubmission) {
           console.error('⚠️ Could not fetch parent submission to update cross-reference:', fetchError);
           return {
-            success: true,
+            success: !assignmentInsertError,
+            ...(assignmentInsertError ? { error: `Failed to create some assigned child records: ${assignmentInsertError}` } : {}),
             output: {
               createdCount: createdRecords.length,
+              ...(assignment ? { skippedDuplicates: assignment.skippedDuplicates } : {}),
               requestedCount: recordCount,
               childRecords: createdRecords,
               parentUpdated: false,
@@ -1002,9 +1058,11 @@ export class RecordActionExecutors {
         if (updateError) {
           console.error('⚠️ Error updating parent cross-reference field:', updateError);
           return {
-            success: true,
+            success: !assignmentInsertError,
+            ...(assignmentInsertError ? { error: `Failed to create some assigned child records: ${assignmentInsertError}` } : {}),
             output: {
               createdCount: createdRecords.length,
+              ...(assignment ? { skippedDuplicates: assignment.skippedDuplicates } : {}),
               requestedCount: recordCount,
               childRecords: createdRecords,
               parentUpdated: false,
@@ -1017,9 +1075,11 @@ export class RecordActionExecutors {
         console.log(`✅ Parent cross-reference field updated with ${createdRecords.length} new child refs`);
 
         return {
-          success: true,
+          success: !assignmentInsertError,
+          ...(assignmentInsertError ? { error: `Failed to create some assigned child records: ${assignmentInsertError}` } : {}),
           output: {
             createdCount: createdRecords.length,
+            ...(assignment ? { skippedDuplicates: assignment.skippedDuplicates } : {}),
             requestedCount: recordCount,
             childRecords: createdRecords,
             parentSubmissionId: triggerSubmissionId,
@@ -1714,9 +1774,34 @@ export class RecordActionExecutors {
         combinations = firstSourceRecords.map(first => ({ first }));
       }
 
+      const assignment = await RecordAssignment.load(context);
+      interface AssignedCombination extends CombinationPair {
+        assignment?: Assignment;
+      }
+      let assignedCombinations: AssignedCombination[] = combinations;
+      if (assignment) {
+        assignedCombinations = [];
+        for (const baseCombo of combinations) {
+          for (const item of await assignment.resolve(baseCombo)) {
+            assignedCombinations.push({ ...baseCombo, assignment: item });
+            if (assignedCombinations.length > 1000) {
+              throw new Error('This action would create more than 1,000 assigned records. Reduce the number of users or linked records.');
+            }
+          }
+        }
+        if (assignedCombinations.length === 0) {
+          return {
+            success: true,
+            output: { createdCount: 0, requestedCount: 0, message: 'No users or groups were selected for assignment.' },
+            actionDetails
+          };
+        }
+        await assignment.prepare(assignedCombinations.map(c => ({ assignment: c.assignment, combination: c })));
+      }
+
       // === CHECK FOR DUPLICATES ===
       let existingCombinations: Set<string> = new Set();
-      if (preventDuplicates && config.targetLinkFields && config.targetLinkFields.length > 0) {
+      if (!assignment && preventDuplicates && config.targetLinkFields && config.targetLinkFields.length > 0) {
         console.log('🔍 Checking for existing combinations...');
 
         let offset = 0;
@@ -1786,16 +1871,26 @@ export class RecordActionExecutors {
       }
 
       // === CREATE COMBINATION RECORDS ===
+      let assignmentInsertError: string | null = null;
       const createdRecords: Array<{ id: string; submission_ref_id: string; firstRefId: string; secondRefId?: string }> = [];
       const skippedDuplicates: string[] = [];
 
-      for (const combo of combinations) {
+      for (const combo of assignedCombinations) {
         // Build combination key for duplicate check
         const keyParts = [combo.first.refId];
         if (combo.second) keyParts.push(combo.second.refId);
         const combinationKey = keyParts.sort().join('|');
 
-        if (preventDuplicates && existingCombinations.has(combinationKey)) {
+        let assignedRecordId: string | null = null;
+        if (assignment) {
+          assignedRecordId = assignment.reserve(combo.assignment, combo);
+          if (!assignedRecordId) {
+            skippedDuplicates.push(combinationKey);
+            continue;
+          }
+        }
+
+        if (!assignment && preventDuplicates && existingCombinations.has(combinationKey)) {
           console.log(`⏭️ Skipping duplicate combination: ${combinationKey}`);
           skippedDuplicates.push(combinationKey);
           continue;
@@ -1889,9 +1984,11 @@ export class RecordActionExecutors {
         const { data: newSubmission, error: createError } = await engineDb()
           .from('form_submissions')
           .insert({
+            ...(assignment ? { id: assignedRecordId } : {}),
             form_id: config.targetFormId,
-            submission_data: combinationSubmissionData,
-            submitted_by: submittedBy,
+            ...(assignment
+              ? assignment.apply(combinationSubmissionData, combo.assignment, submittedBy)
+              : { submission_data: combinationSubmissionData, submitted_by: submittedBy }),
             approval_status: initialStatus
           })
           .select('id, submission_ref_id')
@@ -1899,6 +1996,7 @@ export class RecordActionExecutors {
 
         if (createError || !newSubmission) {
           console.error('❌ Error creating combination record:', createError);
+          if (assignment) assignmentInsertError = createError?.message || 'Failed to create assigned record';
           continue;
         }
 
@@ -1986,10 +2084,11 @@ export class RecordActionExecutors {
       }
 
       return {
-        success: true,
+        success: !assignmentInsertError,
+        ...(assignmentInsertError ? { error: `Failed to create some assigned records: ${assignmentInsertError}` } : {}),
         output: {
           createdCount: createdRecords.length,
-          requestedCount: combinations.length,
+          requestedCount: assignedCombinations.length,
           skippedDuplicates: skippedDuplicates.length,
           createdRecords,
           combinationMode,

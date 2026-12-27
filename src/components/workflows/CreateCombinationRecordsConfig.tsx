@@ -3,6 +3,8 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { FormSelector } from './FormSelector';
+import { UserAssignmentConfig } from './UserAssignmentConfig';
+import { getUserAssignment } from './userAssignment';
 import { FormFieldSelector } from './FormFieldSelector';
 import { FieldMappingConfig } from './FieldMappingConfig';
 import { backend as supabase } from '@/services/api';
@@ -162,7 +164,18 @@ export function CreateCombinationRecordsConfig({
         secondSourceCrossRefFieldName: undefined,
         secondSourceLinkedFormId: undefined,
         secondSourceLinkedFormName: undefined,
-        secondLinkedFormFieldMappings: undefined
+        secondLinkedFormFieldMappings: undefined,
+        ...(config.userAssignment?.source === 'second_source' ? {
+          userAssignment: { ...config.userAssignment, source: 'parent' as const, sourceFieldId: '' }
+        } : {}),
+        ...(config.perUserExpansion?.enabled && config.perUserExpansion.source === 'second_source' ? {
+          userAssignment: {
+            ...getUserAssignment({ ...config, actionType: 'create_combination_records' })!,
+            source: 'parent' as const,
+            sourceFieldId: ''
+          },
+          perUserExpansion: { ...config.perUserExpansion, enabled: false }
+        } : {})
       } : {})
     });
   };
@@ -347,6 +360,19 @@ export function CreateCombinationRecordsConfig({
           projectId={projectId}
         />
       </div>
+
+      {config.targetFormId && (
+        <UserAssignmentConfig
+          config={{ ...config, actionType: 'create_combination_records' }}
+          triggerFormId={triggerFormId}
+          triggerFormName={triggerFormName}
+          onChange={(assignment) => onConfigChange({
+            ...config,
+            userAssignment: assignment,
+            ...(config.perUserExpansion ? { perUserExpansion: { ...config.perUserExpansion, enabled: false } } : {}),
+          })}
+        />
+      )}
 
       {config.targetFormId && (
         <>
@@ -542,132 +568,6 @@ export function CreateCombinationRecordsConfig({
                 />
               </div>
 
-              {/* Per-User Expansion */}
-              <div className="border-t pt-4 space-y-3">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="perUserExpansion"
-                    checked={config.perUserExpansion?.enabled ?? false}
-                    onCheckedChange={(checked) => onConfigChange({
-                      ...config,
-                      perUserExpansion: {
-                        ...(config.perUserExpansion || { source: 'first_source', assignTo: 'both' }),
-                        enabled: !!checked,
-                      } as any
-                    })}
-                  />
-                  <Label htmlFor="perUserExpansion" className="text-sm font-normal">
-                    Create one child record per user in a source record's access group
-                  </Label>
-                </div>
-
-                {config.perUserExpansion?.enabled && (
-                  <div className="space-y-3 pl-6 border-l-2 border-fuchsia-200">
-                    <p className="text-xs text-muted-foreground">
-                      For each source record, read its access-control group (or group-picker field),
-                      resolve members, and create one child record per user.
-                      Source records without a group will be skipped.
-                    </p>
-
-                    <div>
-                      <Label className="text-xs">Cross-Reference Lookup to Read User Groups From *</Label>
-                      <Select
-                        value={config.perUserExpansion?.source || 'first_source'}
-                        onValueChange={(v) => onConfigChange({
-                          ...config,
-                          perUserExpansion: { ...(config.perUserExpansion as any), source: v as any }
-                        })}
-                      >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="first_source">
-                            First Cross-Reference Lookup ({config.sourceLinkedFormName || 'first linked form'})
-                          </SelectItem>
-                          {combinationMode === 'dual' && (
-                            <SelectItem value="second_source">
-                              Second Cross-Reference Lookup ({config.secondSourceLinkedFormName || 'second linked form'})
-                            </SelectItem>
-                          )}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div>
-                      <Label className="text-xs">
-                        Source field holding the group (Optional)
-                      </Label>
-                      <p className="text-[11px] text-muted-foreground mb-1">
-                        Leave blank to auto-detect the first submission-access (or group-picker) field
-                      </p>
-                      {(() => {
-                        const sourceFormId = config.perUserExpansion?.source === 'second_source'
-                          ? config.secondSourceLinkedFormId
-                          : config.sourceLinkedFormId;
-                        return sourceFormId ? (
-                          <FormFieldSelector
-                            formId={sourceFormId}
-                            value={config.perUserExpansion?.sourceAccessFieldId || ''}
-                            onValueChange={(fieldId, fieldName) => onConfigChange({
-                              ...config,
-                              perUserExpansion: {
-                                ...(config.perUserExpansion as any),
-                                sourceAccessFieldId: fieldId,
-                                sourceAccessFieldName: fieldName,
-                              }
-                            })}
-                            placeholder="Auto-detect"
-                            filterTypes={['submission-access', 'group-picker']}
-                          />
-                        ) : (
-                          <p className="text-xs text-amber-600">Select the Cross-Reference Lookup first.</p>
-                        );
-                      })()}
-                    </div>
-
-                    <div>
-                      <Label className="text-xs">Assign user to *</Label>
-                      <Select
-                        value={config.perUserExpansion?.assignTo || 'both'}
-                        onValueChange={(v) => onConfigChange({
-                          ...config,
-                          perUserExpansion: { ...(config.perUserExpansion as any), assignTo: v as any }
-                        })}
-                      >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="submitted_by">Submitted By only</SelectItem>
-                          <SelectItem value="field">A user-picker field in the child form</SelectItem>
-                          <SelectItem value="both">Both (Submitted By + field)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {(config.perUserExpansion?.assignTo === 'field' || config.perUserExpansion?.assignTo === 'both') && (
-                      <div>
-                        <Label className="text-xs">Child Form User Field *</Label>
-                        {config.targetFormId ? (
-                          <FormFieldSelector
-                            formId={config.targetFormId}
-                            value={config.perUserExpansion?.userFieldId || ''}
-                            onValueChange={(fieldId, fieldName) => onConfigChange({
-                              ...config,
-                              perUserExpansion: {
-                                ...(config.perUserExpansion as any),
-                                userFieldId: fieldId,
-                                userFieldName: fieldName,
-                              }
-                            })}
-                            placeholder="Select user field on target form"
-                            filterTypes={['user-picker', 'assignee', 'submission-access']}
-                          />
-                        ) : (
-                          <p className="text-xs text-amber-600">Select the child form first.</p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
             </div>
           </details>
 
@@ -685,6 +585,11 @@ export function CreateCombinationRecordsConfig({
                 For each record in "{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}), 
                 create a child record in "{config.targetFormName}".
               </>
+            )}
+            {getUserAssignment({ ...config, actionType: 'create_combination_records' })?.enabled && (
+              getUserAssignment({ ...config, actionType: 'create_combination_records' })?.mode === 'shared'
+                ? ' Assign one shared child record to all selected users and groups.'
+                : ' Create a separate child record for each selected user or group member.'
             )}
             {(config.targetLinkFields?.length || 0) > 0 && ` Auto-link ${config.targetLinkFields?.length} field(s).`}
             {(config.linkedFormFieldMappings?.length || 0) > 0 && ` Map ${config.linkedFormFieldMappings?.length} field(s) from first Cross-Reference Lookup.`}
