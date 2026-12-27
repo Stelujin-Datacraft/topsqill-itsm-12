@@ -252,8 +252,9 @@ export function LinkedRecordFilterConfig({
             onClick={() => onChange({
               ...filter,
               conditions: [...conditions, {
-                field: initialField.id,
                 ...typedFilterPatch(initialField.field_type, defaultFilterOperator(initialField.field_type)),
+                field: initialField.id,
+                operator: defaultFilterOperator(initialField.field_type),
                 value: '',
               }],
             })}>
