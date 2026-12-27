@@ -619,7 +619,7 @@ export function evaluateTypedFilter(
 
   const tz = c.timezone;
   const now = calendarFromDate(identity.now || new Date(), tz)!;
-  if (DATE_PERIOD_OPERATORS.some(o => o.value === operator) || /^(is_(today|yesterday|tomorrow|current_|last_|next_)|last_day$|last_n_days$|next_n_days$)/.test(operator)) {
+  if (DATE_PERIOD_OPERATORS.some(o => o.value === operator) || /^(is_(today|yesterday|tomorrow|(current|last|next)_(week|month|year))|last_day|last_n_days|next_n_days)$/.test(operator)) {
     const date = calendar(actual, tz);
     if (!date) return false;
     if (operator === 'in_past') return date.day < now.day;
