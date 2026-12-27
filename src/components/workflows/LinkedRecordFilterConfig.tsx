@@ -133,16 +133,14 @@ export function LinkedRecordFilterConfig({ targetFormId, targetFormName, trigger
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Choice label={`Condition ${i + 1} field`} value={c.field}
-                    onChange={next => update(i, { field: next, value: '' })}
-                    options={missing ? [...options, { value: c.field, label: 'Unavailable field' }] : options}
-                    placeholder="Select field" />
-                  <Choice label={`Condition ${i + 1} operator`} value={c.operator}
-                    onChange={operator => update(i, { operator })} options={FILTER_OPERATORS} />
-                </div>
+                <Choice label={`Condition ${i + 1} field`} value={c.field}
+                  onChange={next => update(i, { field: next, value: '' })}
+                  options={missing ? [...options, { value: c.field, label: 'Unavailable field' }] : options}
+                  placeholder="Select field" />
+                <Choice label={`Condition ${i + 1} operator`} value={c.operator}
+                  onChange={operator => update(i, { operator })} options={FILTER_OPERATORS} />
                 {needsValue && (
-                  <div className="grid grid-cols-2 gap-2">
+                  <>
                     <Choice label={`Condition ${i + 1} compare with`} value={c.valueType || 'static'}
                       onChange={next => update(i, {
                         valueType: next === 'parent' ? 'parent' : 'static',
@@ -175,7 +173,7 @@ export function LinkedRecordFilterConfig({ targetFormId, targetFormName, trigger
                           onChange={e => update(i, { value: e.target.value })} />
                       </div>
                     )}
-                  </div>
+                  </>
                 )}
               </div>
             );
