@@ -13,6 +13,8 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PublicHeader } from './PublicHeader';
 import { RuleProcessor, RuleProcessingContext } from '@/utils/ruleProcessor';
+import { useFormConditionIdentity } from './form-fields/FormConditionContext';
+import { loadFormConditionIdentity } from '@/lib/form-condition-identity';
 import { parseFormFields } from '@/utils/fieldReferenceParser';
 import { useUniqueFieldValidation } from '@/hooks/useUniqueFieldValidation';
 import { useEmailTemplates } from '@/hooks/useEmailTemplates';
@@ -22,7 +24,7 @@ import {
   collectMandatoryFieldIssues,
   type MandatoryFieldIssue,
 } from '@/lib/formMandatoryValidation';
-import { getLifecycleFields } from '@/lib/lifecycleVisibility';
+import { useLifecycleFields } from '@/hooks/useLifecycleFields';
 import { collectFoundationValueErrors, collectHttpUrlErrors, collectSingleParentReferenceErrors, prepareSubmissionData } from '@/lib/formSubmitChecks';
 
 
@@ -78,16 +80,17 @@ export function FormViewLayoutRenderer({
   const [mandatoryDialogOpen, setMandatoryDialogOpen] = useState(false);
   const [mandatoryIssues, setMandatoryIssues] = useState<MandatoryFieldIssue[]>([]);
   const { sendTemplateEmail } = useEmailTemplates();
+  const { version: conditionIdentityVersion } = useFormConditionIdentity(
+    [...(Array.isArray(form.fieldRules) ? form.fieldRules : []), ...(Array.isArray(form.formRules) ? form.formRules : [])],
+    user?.id,
+  );
 
   // Initialize pages with proper type checking
   const pages = Array.isArray(form.pages) && form.pages.length > 0 
     ? form.pages 
     : [{ id: 'default', name: 'Page 1', order: 0, fields: form.fields?.map(f => f.id) || [] }];
 
-  const lifecycleFields = useMemo(
-    () => getLifecycleFields(Array.isArray(form.fields) ? form.fields : [], formData),
-    [form.fields, formData],
-  );
+  const lifecycleFields = useLifecycleFields(form.fields, formData);
 
   useEffect(() => {
     if (pages.length > 0 && !currentPageId) {
@@ -227,7 +230,7 @@ export function FormViewLayoutRenderer({
 
     // NOTE: Form rules are NO LONGER processed here - they trigger on submit only
     // See FormRuleWorkflowTrigger.evaluateAndTriggerWorkflows
-  }, [formData, form.fieldRules, form.fields, user?.id]);
+  }, [formData, form.fieldRules, form.fields, user?.id, conditionIdentityVersion]);
 
   const handleFieldChange = (fieldId: string, value: any) => {
     setFormData(prev => ({
@@ -352,7 +355,12 @@ export function FormViewLayoutRenderer({
       return;
     }
 
-    const blocks = RuleProcessor.preventSubmitMessages(form.formRules, prepared, fields);
+    const conditionIdentity = await loadFormConditionIdentity(
+      (Array.isArray(form.formRules) ? form.formRules : []).filter(r => r?.isActive && r.action === 'preventSubmit'),
+      user?.id,
+    );
+    const blocks = RuleProcessor.preventSubmitMessages(form.formRules, prepared, fields,
+      conditionIdentity.userId ? conditionIdentity : undefined);
     if (blocks.length > 0) {
       const blockErrors: Record<string, string> = {};
       blocks.forEach((block) => {

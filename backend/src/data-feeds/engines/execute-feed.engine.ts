@@ -1,10 +1,15 @@
 // @ts-nocheck
 import { SupabaseClient } from '@supabase/supabase-js';
+import {
+  evaluateTypedFeedFilter, feedFilterUsesTarget, isTypedFeedFilter, loadFeedFilterContext,
+} from './feed-typed-filters';
+import type { FeedFilterContext, FeedTypedFilter } from './feed-typed-filters';
 import * as XLSX from 'xlsx';
 import { Client as FtpClient } from 'basic-ftp';
 import { Client as PgClient } from 'pg';
 
 export type ExecuteFeedOptions = {
+  actorId?: string;
   notifyFailure?: (body: Record<string, unknown>) => Promise<unknown>;
 };
 
@@ -43,7 +48,7 @@ interface MatchingRule {
   targetFieldId: string;
 }
 
-interface SourceFilter {
+interface SourceFilter extends FeedTypedFilter {
   id?: string;
   fieldId: string;
   fieldName?: string;
@@ -277,7 +282,17 @@ function evaluateLogicExpression(expression: string, context: Record<string, boo
 }
 
 // Evaluate a single source filter condition
-function evaluateSourceFilter(filter: SourceFilter, sourceData: Record<string, any>): boolean {
+interface FeedFilterEvaluation {
+  context: FeedFilterContext;
+  record: any;
+  target?: any;
+}
+
+function evaluateSourceFilter(filter: SourceFilter, sourceData: Record<string, any>, evaluation?: FeedFilterEvaluation): boolean {
+  if (isTypedFeedFilter(filter)) {
+    if (!evaluation) return false;
+    return evaluateTypedFeedFilter(filter, sourceData, evaluation.record, evaluation.context, evaluation.target);
+  }
   const fieldValue = sourceData[filter.fieldId];
   const compareValue = filter.value;
   
@@ -387,7 +402,8 @@ function evaluateSourceFilter(filter: SourceFilter, sourceData: Record<string, a
 function passesSourceFilters(
   sourceData: Record<string, any>,
   filters: SourceFilter[],
-  filterLogic: string
+  filterLogic: string,
+  evaluation?: FeedFilterEvaluation,
 ): boolean {
   if (!filters || filters.length === 0) {
     return true; // No filters = pass all
@@ -397,7 +413,7 @@ function passesSourceFilters(
   
   filters.forEach((filter, idx) => {
     const filterId = filter.id || String(idx + 1);
-    const result = evaluateSourceFilter(filter, sourceData);
+    const result = evaluateSourceFilter(filter, sourceData, evaluation);
     console.log(`🔍 Filter ${filterId}: ${filter.fieldId} ${filter.operator} "${filter.value}" = ${result}`);
     filterResults[filterId] = result;
   });
@@ -1167,6 +1183,8 @@ export async function executeDataFeed(supabase: SupabaseClient, params: Record<s
          totalSourceRecords = externalRecords!.length;
        }
  
+       const feedFilterContext = await loadFeedFilterContext(supabase, feed, options?.actorId);
+
        // OPTIMIZATION: Build target index for O(1) lookups instead of O(N) filtering
        // Fetch target submissions in batches and build index
        const targetIndex = new Map<string, any>();
@@ -1177,7 +1195,7 @@ export async function executeDataFeed(supabase: SupabaseClient, params: Record<s
        while (true) {
          const { data: targetBatch, error: targetError } = await supabase
            .from('form_submissions')
-           .select('id, submission_data, submission_ref_id')
+           .select(feedFilterContext ? 'id, submission_data, submission_ref_id, submitted_at, submitted_by, approval_status' : 'id, submission_data, submission_ref_id')
            .eq('form_id', feed.target_form_id)
            .range(targetOffset, targetOffset + TARGET_BATCH_SIZE - 1);
  
@@ -1336,6 +1354,39 @@ export async function executeDataFeed(supabase: SupabaseClient, params: Record<s
         // (timePart appended by caller if datetime field)
       };
 
+      if (feedFilterContext) {
+        feedFilterContext.normalizeDate = (raw: any, fieldId: string, type: string) => {
+          if (raw === null || raw === undefined || raw === '') return raw;
+          if (raw instanceof Date || type === 'time') return raw;
+          const mapping = fieldMappings.find(m => m.sourceFieldId === fieldId && m.sourceDateFormat);
+          const fmt = mapping?.sourceDateFormat || globalSourceDateFormat || 'auto';
+          if (fmt !== 'auto') {
+            const iso = parseDateWithFormat(raw, fmt);
+            if (iso) {
+              if (['datetime', 'datetime-local', 'date-time', 'timestamp', 'timestamptz'].includes(type)) {
+                if (fmt === 'unix_seconds' || fmt === 'unix_ms') {
+                  const n = Number(raw) * (fmt === 'unix_seconds' ? 1000 : 1);
+                  if (Number.isFinite(n) && !Number.isNaN(new Date(n).getTime())) return new Date(n).toISOString();
+                }
+                const tm = String(raw).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+                if (tm) return `${iso}T${pad2(+tm[1])}:${tm[2]}:${tm[3] || '00'}`;
+              }
+              return iso;
+            }
+          }
+          if (fmt === 'auto' && typeof raw === 'string' && raw.trim()
+              && !/^\d{4}-\d{2}-\d{2}/.test(raw.trim())
+              && !/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(raw.trim())
+              && /[a-z]/i.test(raw)) {
+            const d = new Date(raw);
+            if (!Number.isNaN(d.getTime())) {
+              return type === 'date' ? d.toISOString().slice(0, 10) : d.toISOString();
+            }
+          }
+          return raw;
+        };
+      }
+
       const coerceForTargetField = (targetFieldId: string, raw: any, mapping?: any): any => {
         const meta = targetFieldMeta[targetFieldId];
         if (!meta) return raw;
@@ -1464,7 +1515,7 @@ export async function executeDataFeed(supabase: SupabaseClient, params: Record<s
          if (sourceType === 'form') {
            const { data: fetched, error: sourceError } = await supabase
              .from('form_submissions')
-             .select('id, submission_data, submission_ref_id')
+              .select(feedFilterContext ? 'id, submission_data, submission_ref_id, submitted_at, submitted_by, approval_status' : 'id, submission_data, submission_ref_id')
              .eq('form_id', feed.source_form_id)
              .range(sourceOffset, sourceOffset + SOURCE_BATCH_SIZE - 1);
            if (sourceError) {
@@ -1483,8 +1534,13 @@ export async function executeDataFeed(supabase: SupabaseClient, params: Record<s
            const sourceData = sourceSubmission.submission_data as Record<string, any>;
  
            try {
+          const filterEvaluation: FeedFilterEvaluation | undefined = feedFilterContext
+            ? { context: feedFilterContext, record: sourceSubmission }
+            : undefined;
+          const deferredTargetFilters = sourceFilters.some(feedFilterUsesTarget);
+
           // Apply source filters first
-          if (!passesSourceFilters(sourceData, sourceFilters, sourceFilterLogic || '')) {
+          if (!deferredTargetFilters && !passesSourceFilters(sourceData, sourceFilters, sourceFilterLogic || '', filterEvaluation)) {
             stats.recordsFiltered++;
             runLog.push({ 
               type: 'info', 
@@ -1622,6 +1678,26 @@ export async function executeDataFeed(supabase: SupabaseClient, params: Record<s
             }
           }
 
+          if (deferredTargetFilters) {
+            const passingTargets = matchedTargets.filter(target =>
+              passesSourceFilters(sourceData, sourceFilters, sourceFilterLogic || '', {
+                ...filterEvaluation!,
+                target,
+              }));
+            const passesWithoutTarget = matchedTargets.length === 0
+              && passesSourceFilters(sourceData, sourceFilters, sourceFilterLogic || '', filterEvaluation);
+            if (passingTargets.length === 0 && !passesWithoutTarget) {
+              stats.recordsFiltered++;
+              runLog.push({
+                type: 'info',
+                message: `Filtered source ${sourceSubmission.submission_ref_id || sourceSubmission.id} - did not match target comparison filters`,
+                timestamp: new Date().toISOString(),
+              });
+              continue;
+            }
+            matchedTargets = passingTargets;
+          }
+
           console.log(`📎 Found ${matchedTargets.length} matching target(s) for source ${sourceSubmission.submission_ref_id || sourceSubmission.id}`);
 
           if (matchedTargets.length > 0) {
@@ -1637,7 +1713,8 @@ export async function executeDataFeed(supabase: SupabaseClient, params: Record<s
                 const passes = passesSourceFilters(
                   sourceData,
                   richFilters,
-                  feed.conditional_delete_filter_logic || ''
+                  feed.conditional_delete_filter_logic || '',
+                  filterEvaluation ? { ...filterEvaluation, target: matchedTargets[0] } : undefined,
                 );
                 perRecordAction = passes ? 'delete' : 'update';
               } else {

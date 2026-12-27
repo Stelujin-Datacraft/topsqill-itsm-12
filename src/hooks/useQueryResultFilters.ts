@@ -1,13 +1,27 @@
 import { useState, useMemo } from 'react';
+import { useFormConditionContext, useFormConditionIdentity } from '@/components/form-fields/FormConditionContext';
+import { evaluateQueryCondition, inferQueryColumnType, queryColumnOptions } from '@/lib/query-result-filters';
+import type { QueryResultCondition } from '@/lib/query-result-filters';
+import { isConditionField } from '@/lib/form-conditions';
 
 interface UseQueryResultFiltersProps {
   rows: any[][];
   columns: string[];
+  formData?: Record<string, any>;
+  submissionId?: string;
 }
 
 export type AggregationType = 'none' | 'count' | 'sum' | 'avg' | 'min' | 'max';
 
-export function useQueryResultFilters({ rows, columns }: UseQueryResultFiltersProps) {
+export function useQueryResultFilters({ rows, columns, formData, submissionId }: UseQueryResultFiltersProps) {
+  const [typedFilters, setTypedFilters] = useState<QueryResultCondition[]>([]);
+  const [typedFilterLogic, setTypedFilterLogic] = useState<'and' | 'or'>('and');
+  const context = useFormConditionContext();
+  const currentData = formData || context.formData;
+  const { identity: loadedIdentity } = useFormConditionIdentity(
+    typedFilters, undefined, submissionId || context.submissionId,
+  );
+  const recordId = submissionId || context.submissionId;
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [filterColumn, setFilterColumn] = useState<string | null>(null);
@@ -34,6 +48,21 @@ export function useQueryResultFilters({ rows, columns }: UseQueryResultFiltersPr
       data = data.filter(item => {
         const cellValue = String(item[filterColumn] ?? '').toLowerCase();
         return cellValue.includes(filterValue.toLowerCase());
+      });
+    }
+
+    // Apply field-type-specific filters to the original query values.
+    if (typedFilters.length > 0) {
+      const identity = {
+        ...loadedIdentity,
+        recordId: recordId || loadedIdentity?.recordId,
+      };
+      data = data.filter((item, rowIndex) => {
+        const raw: Record<string, any> = {};
+        columns.forEach((col, idx) => { raw[col] = rows[rowIndex]?.[idx]; });
+        const matches = (filter: QueryResultCondition) =>
+          evaluateQueryCondition(filter, raw, currentData || {}, identity);
+        return typedFilterLogic === 'or' ? typedFilters.some(matches) : typedFilters.every(matches);
       });
     }
 
@@ -98,7 +127,30 @@ export function useQueryResultFilters({ rows, columns }: UseQueryResultFiltersPr
     }
 
     return data;
-  }, [rows, columns, filterColumn, filterValue, sortColumn, sortDirection, groupByColumn, groupByValue, aggregateColumn, aggregationType]);
+  }, [rows, columns, filterColumn, filterValue, sortColumn, sortDirection, groupByColumn, groupByValue, aggregateColumn, aggregationType, typedFilters, typedFilterLogic, currentData, loadedIdentity, recordId]);
+
+  const queryFilterFields = useMemo(() => {
+    const resultColumns = columns.map(col => {
+      const index = columns.indexOf(col);
+      const values = rows.map(row => row[index]);
+      return {
+        id: col,
+        label: col,
+        field_type: inferQueryColumnType(col, values),
+        options: queryColumnOptions(values),
+      };
+    });
+    return resultColumns;
+  }, [rows, columns]);
+
+  const queryFormFields = useMemo(() => (context.fields || [])
+    .filter(isConditionField)
+    .filter(f => f.id)
+    .map(f => ({
+      id: `form:${f.id}`,
+      label: `Current form: ${f.label}`,
+      field_type: String((f as any).field_type || (f as any).type || 'text'),
+    })), [context.fields]);
 
   // Get unique values for group by column
   const groupByValues = useMemo(() => {
@@ -127,6 +179,12 @@ export function useQueryResultFilters({ rows, columns }: UseQueryResultFiltersPr
   }, [processedData, displayColumns]);
 
   return {
+    typedFilters,
+    setTypedFilters,
+    typedFilterLogic,
+    setTypedFilterLogic,
+    queryFilterFields,
+    queryFormFields,
     sortColumn,
     setSortColumn,
     sortDirection,

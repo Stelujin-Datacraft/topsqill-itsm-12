@@ -306,6 +306,8 @@ export function QueryField({
         sortDirection: filterState.sortDirection,
         filterColumn: filterState.filterColumn,
         filterValue: filterState.filterValue,
+        typedFilters: filterState.typedFilters,
+        typedFilterLogic: filterState.typedFilterLogic,
         groupByColumn: filterState.groupByColumn,
         groupByValue: filterState.groupByValue,
         aggregateColumn: filterState.aggregateColumn,
@@ -347,6 +349,8 @@ export function QueryField({
   const filterState = useQueryResultFilters({
     rows: queryResult?.rows || [],
     columns: queryResult?.columns || [],
+    formData,
+    submissionId: currentSubmissionId,
   });
 
   // Load saved results on mount
@@ -364,13 +368,17 @@ export function QueryField({
         filterState.setSortDirection(settings.sortDirection || 'asc');
         filterState.setFilterColumn(settings.filterColumn || '');
         filterState.setFilterValue(settings.filterValue || '');
+        filterState.setTypedFilters(Array.isArray(settings.typedFilters) ? settings.typedFilters : []);
+        filterState.setTypedFilterLogic(settings.typedFilterLogic === 'or' ? 'or' : 'and');
         filterState.setGroupByColumn(settings.groupByColumn || '');
         filterState.setGroupByValue(settings.groupByValue || '');
         filterState.setAggregateColumn(settings.aggregateColumn || '');
         filterState.setAggregationType(settings.aggregationType || 'sum');
       }
     }
-  }, [value, filterState]);
+    // Restore only when the saved value changes; filter state setters are stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
 
   const renderDataDisplay = () => {
     if (!showResults) return null;
@@ -495,6 +503,14 @@ export function QueryField({
                   aggregationType={filterState.aggregationType}
                   setAggregationType={filterState.setAggregationType}
                   disabled={disabled}
+                  typedFilters={{
+                    filters: filterState.typedFilters,
+                    onChange: filterState.setTypedFilters,
+                    logic: filterState.typedFilterLogic,
+                    onLogicChange: filterState.setTypedFilterLogic,
+                    fields: filterState.queryFilterFields,
+                    formFields: filterState.queryFormFields,
+                  }}
                 />
               )}
 

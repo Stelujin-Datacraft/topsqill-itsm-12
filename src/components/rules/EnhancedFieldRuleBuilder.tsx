@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,6 +13,8 @@ import { Trash2, Plus, HelpCircle } from 'lucide-react';
 import { FormField } from '@/types/form';
 import { FieldRule, FieldRuleAction, FieldOperator, FieldRuleCondition, FieldRuleActionItem } from '@/types/rules';
 import { RuleDynamicValueInput } from './RuleDynamicValueInput';
+import { FormConditionOperator, FormConditionValue } from './FormConditionEditor';
+import { formConditionError, isConditionField, isTypedCondition, typedConditionPatch } from '@/lib/form-conditions';
 import { ActionValueInput } from './ActionValueInput';
 import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -102,9 +105,7 @@ export function EnhancedFieldRuleBuilder({ fields, rules, onRulesChange }: Enhan
   const [expressionError, setExpressionError] = useState<string>('');
 
   // Filter fields that can be used for conditions
-  const conditionFields = fields.filter(field => 
-    CONDITION_COMPATIBLE_TYPES.includes(field.type)
-  );
+  const conditionFields = fields.filter(field => isConditionField(field));
 
   const createNewRule = (): FieldRule => ({
     id: `rule-${Date.now()}`,
@@ -142,6 +143,13 @@ export function EnhancedFieldRuleBuilder({ fields, rules, onRulesChange }: Enhan
     const validation = ExpressionEvaluator.validate(editingRule.logicExpression);
     if (!validation.valid) {
       setExpressionError(validation.error || 'Invalid expression');
+      return;
+    }
+
+    const conditionError = formConditionError(editingRule.conditions, fields);
+    if (conditionError) {
+      setExpressionError(conditionError);
+      toast.error(conditionError);
       return;
     }
 
@@ -503,9 +511,8 @@ export function EnhancedFieldRuleBuilder({ fields, rules, onRulesChange }: Enhan
                             value={condition.fieldId || ''}
                             onValueChange={(value) => updateCondition(condition.id, { 
                               fieldId: value,
-                              operator: '==',
-                              value: '',
-                              compareToField: undefined
+                              ...typedConditionPatch(fields.find(f => f.id === value)?.type),
+                              operator: typedConditionPatch(fields.find(f => f.id === value)?.type).operator as FieldOperator,
                             })}
                           >
                             <SelectTrigger>
@@ -523,26 +530,25 @@ export function EnhancedFieldRuleBuilder({ fields, rules, onRulesChange }: Enhan
 
                         <div>
                           <Label>Operator</Label>
-                          <Select
-                            value={condition.operator || '=='}
-                            onValueChange={(value: FieldOperator) => updateCondition(condition.id, { operator: value })}
-                            disabled={!condition.fieldId}
-                          >
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {getAvailableOperators(condition.fieldId || '').map((op) => (
-                                <SelectItem key={op.value} value={op.value}>
-                                  {op.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <FormConditionOperator
+                            condition={condition}
+                            field={fields.find(f => f.id === condition.fieldId)}
+                            legacyOperators={fieldOperators}
+                            onChange={(patch) => updateCondition(condition.id, patch as Partial<FieldRuleCondition>)}
+                          />
                         </div>
 
                         <div>
                           <Label>Value</Label>
+                          {isTypedCondition(condition) ? (
+                            <FormConditionValue
+                              key={`${condition.id}:${condition.fieldId}:${condition.operator}`}
+                              condition={condition}
+                              field={fields.find(f => f.id === condition.fieldId)}
+                              sourceFields={conditionFields}
+                              onChange={(patch) => updateCondition(condition.id, patch as Partial<FieldRuleCondition>)}
+                            />
+                          ) : (
                           <div className="space-y-2">
                             <div className="flex items-center space-x-2">
                               <Switch
@@ -578,6 +584,7 @@ export function EnhancedFieldRuleBuilder({ fields, rules, onRulesChange }: Enhan
                               />
                             )}
                           </div>
+                          )}
                         </div>
                       </div>
                     </div>

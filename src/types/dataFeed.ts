@@ -1,4 +1,5 @@
 import { SourceType, ExternalSourceConfig, DiscoveredField } from './externalDataSource';
+import type { TypedConditionMetadata, TypedConditionOperator } from './formConditions';
 
 export type { SourceType, ExternalSourceConfig, DiscoveredField };
 
@@ -55,15 +56,17 @@ export type FilterOperator =
   | 'is_false'
   // Selection operators
   | 'in'
-  | 'not_in';
+  | 'not_in'
+  | TypedConditionOperator;
 
-export interface SourceFilter {
+export interface SourceFilter extends TypedConditionMetadata {
   id?: string; // Unique ID for logic expressions
   fieldId: string;
   fieldName?: string;
   fieldType?: string; // Track field type for operator/input selection
   operator: FilterOperator;
   value: string; // Static value to compare against
+  compareSource?: 'source' | 'target';
 }
 
 export interface FieldMapping {

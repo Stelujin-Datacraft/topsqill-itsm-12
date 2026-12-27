@@ -16,6 +16,8 @@ import { EmbeddedChartConfig } from '@/types/reports';
 import { useCurrentFormFields } from '@/hooks/useCurrentFormFields';
 import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
 import { cn } from '@/lib/utils';
+import { FormConditionOperator, FormConditionValue } from '@/components/rules/FormConditionEditor';
+import { conditionOperatorLabel, isConditionField, isTypedCondition, typedConditionPatch } from '@/lib/form-conditions';
 
 interface DynamicFieldMapping {
   id: string;
@@ -317,6 +319,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
   const { getFormOptions, loading } = useFormAccess();
   const { currentForm } = useCurrentFormFields();
   const [selectedFormFields, setSelectedFormFields] = useState<FormField[]>([]);
+  const [allFilterTargetFields, setAllFilterTargetFields] = useState<Array<FormField & { options?: unknown; custom_config?: unknown }>>([]);
   const [loadingFields, setLoadingFields] = useState(false);
 
   // Get parent form fields (fields from the form containing this cross-reference field)
@@ -347,6 +350,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
     if (!formId) {
       console.log('No form ID provided, clearing fields');
       setSelectedFormFields([]);
+      setAllFilterTargetFields([]);
       return;
     }
 
@@ -356,16 +360,18 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
     try {
       const { data: fields, error } = await supabase
         .from('form_fields')
-        .select('id, label, field_type')
+        .select('id, label, field_type, options, custom_config')
         .eq('form_id', formId)
         .order('field_order', { ascending: true });
 
       if (error) {
         console.error('Error fetching form fields:', error);
         setSelectedFormFields([]);
+        setAllFilterTargetFields([]);
       } else {
         console.log('Successfully fetched form fields:', fields);
         setSelectedFormFields((fields || []).filter(f => isInputField(f.field_type)));
+        setAllFilterTargetFields((fields || []).filter(f => isConditionField(f)));
       }
     } catch (error) {
       console.error('Exception while fetching form fields:', error);
@@ -510,6 +516,10 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
   }, [selectedFormFields, includeMetadata]);
 
   const availableFilterFields = getAvailableFilterFields();
+  const typedFilterFields = [
+    ...allFilterTargetFields,
+    ...availableFilterFields.filter(f => !allFilterTargetFields.some(x => x.id === f.id)),
+  ].map(f => f.id === 'metadata_submitted_by' ? { ...f, field_type: 'user-picker' } : f);
 
   return (
     <div className="space-y-6">
@@ -1049,14 +1059,20 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
         <CardContent className="space-y-4">
           <div className="p-2 bg-white dark:bg-gray-900 rounded border">
             <p className="text-xs text-muted-foreground">
-              <strong>Static filters</strong> to narrow down which records are shown in this cross-reference.
+              <strong>Filters</strong> to narrow down which records are shown, using fixed values or fields from the current form.
               Use the logical expression below to combine conditions with AND, OR, NOT operators.
             </p>
           </div>
           
           <div className="space-y-3">
-            {(config.customConfig?.filters || []).map((filter: any, index: number) => (
-              <div key={filter.id} className="relative flex items-center space-x-2 p-3 border rounded-lg bg-white dark:bg-gray-900">
+            {(config.customConfig?.filters || []).map((filter: any, index: number) => {
+              const selectedField = typedFilterFields.find(f => f.id === filter.field);
+              const patchFilter = (patch: Record<string, any>) => {
+                const currentFilters = config.customConfig?.filters || [];
+                updateCustomConfig('filters', currentFilters.map((f: any, i: number) => i === index ? { ...f, ...patch } : f));
+              };
+              return (
+              <div key={filter.id} className="relative flex flex-wrap items-start gap-2 p-3 border rounded-lg bg-white dark:bg-gray-900">
                 {/* Condition Number Badge */}
                 <div className="absolute -left-3 -top-2">
                   <Badge className="bg-blue-600 text-white font-mono text-xs h-5 w-5 p-0 flex items-center justify-center rounded-full">
@@ -1066,48 +1082,59 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
                 
                 <Select
                   value={filter.field}
-                  onValueChange={(value) => updateFilter(index, 'field', value)}
+                  onValueChange={(value) => patchFilter({
+                    field: value,
+                    ...typedConditionPatch(typedFilterFields.find(f => f.id === value)?.field_type),
+                  })}
                 >
-                  <SelectTrigger className="flex-1 ml-2">
+                  <SelectTrigger className="flex-1 min-w-[140px] ml-2">
                     <SelectValue placeholder="Select field" />
                   </SelectTrigger>
                   <SelectContent>
-                    {availableFilterFields.map((field) => (
+                    {typedFilterFields.map((field) => (
                       <SelectItem key={field.id} value={field.id}>
                         {field.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                <Select
-                  value={filter.operator}
-                  onValueChange={(value) => updateFilter(index, 'operator', value)}
-                >
-                  <SelectTrigger className="w-36">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="==">=</SelectItem>
-                    <SelectItem value="!=">≠</SelectItem>
-                    <SelectItem value="<">&lt;</SelectItem>
-                    <SelectItem value=">">&gt;</SelectItem>
-                    <SelectItem value="<=">&le;</SelectItem>
-                    <SelectItem value=">=">&ge;</SelectItem>
-                    <SelectItem value="contains">Contains</SelectItem>
-                    <SelectItem value="not_contains">Not Contains</SelectItem>
-                    <SelectItem value="starts_with">Starts With</SelectItem>
-                    <SelectItem value="ends_with">Ends With</SelectItem>
-                    <SelectItem value="exists">Exists</SelectItem>
-                    <SelectItem value="not_exists">Not Exists</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Input
-                  placeholder="Value"
-                  value={filter.value}
-                  onChange={(e) => updateFilter(index, 'value', e.target.value)}
-                  className="flex-1"
-                  disabled={filter.operator === 'exists' || filter.operator === 'not_exists'}
+                <FormConditionOperator
+                  condition={filter}
+                  field={selectedField}
+                  onChange={patchFilter}
+                  legacyOperators={[
+                    { value: '==', label: '=' }, { value: '!=', label: '≠' },
+                    { value: '<', label: '<' }, { value: '>', label: '>' },
+                    { value: '<=', label: '≤' }, { value: '>=', label: '≥' },
+                    { value: 'contains', label: 'Contains' },
+                    { value: 'not_contains', label: 'Not Contains' },
+                    { value: 'starts_with', label: 'Starts With' },
+                    { value: 'ends_with', label: 'Ends With' },
+                    { value: 'exists', label: 'Exists' },
+                    { value: 'not_exists', label: 'Not Exists' },
+                  ]}
                 />
+                {isTypedCondition(filter) ? (
+                  <FormConditionValue
+                    key={`${filter.field}:${filter.operator}`}
+                    condition={filter}
+                    field={selectedField}
+                    sourceFields={currentForm?.fields || []}
+                    sourceLabel="Field in current form"
+                    excludeSelf={false}
+                    allowCurrentRecord
+                    onChange={patchFilter}
+                    className="flex-1 min-w-[160px]"
+                  />
+                ) : (
+                  <Input
+                    placeholder="Value"
+                    value={filter.value}
+                    onChange={(e) => updateFilter(index, 'value', e.target.value)}
+                    className="flex-1"
+                    disabled={filter.operator === 'exists' || filter.operator === 'not_exists'}
+                  />
+                )}
                 <Button
                   type="button"
                   variant="ghost"
@@ -1118,7 +1145,8 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
                   <X className="h-4 w-4" />
                 </Button>
               </div>
-            ))}
+              );
+            })}
             
             {(!config.customConfig?.filters || config.customConfig.filters.length === 0) && (
               <div className="text-center py-6 text-gray-500 bg-white dark:bg-gray-900 rounded-lg border-2 border-dashed">
@@ -1136,7 +1164,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
               onChange={(expr) => updateCustomConfig('filterLogic', expr)}
               conditionCount={config.customConfig.filters.length}
               filters={config.customConfig.filters}
-              formFields={availableFilterFields}
+              formFields={typedFilterFields}
             />
           )}
 
@@ -1148,11 +1176,13 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
               </p>
               <div className="flex flex-wrap gap-2">
                 {config.customConfig.filters.map((filter: any, index: number) => {
-                  const fieldLabel = availableFilterFields.find(f => f.id === filter.field)?.label || filter.field;
+                  const fieldLabel = typedFilterFields.find(f => f.id === filter.field)?.label || filter.field;
                   return (
                     <Badge key={filter.id || index} variant="secondary" className="text-xs">
                       <span className="font-mono mr-1 text-blue-600">[{index + 1}]</span>
-                      {fieldLabel} {filter.operator} {filter.value || '(any)'}
+                      {fieldLabel} {filter.typed ? conditionOperatorLabel(filter.operator) : filter.operator} {filter.typed && filter.compareToField
+                        ? (currentForm?.fields?.find(f => f.id === filter.compareToField)?.label || (filter.compareToField === '__current_record__' ? 'Current record' : filter.compareToField))
+                        : filter.typed ? filter.value : (filter.value || '(any)')}{filter.typed && filter.valueTo ? ` – ${filter.valueTo}` : ''}
                     </Badge>
                   );
                 })}

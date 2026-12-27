@@ -1,5 +1,7 @@
+import type { TypedConditionMetadata, TypedConditionOperator } from './formConditions';
 
-export type FieldOperator = 
+
+export type FieldOperator = TypedConditionOperator 
   | '==' 
   | '!=' 
   | '<' 
@@ -69,7 +71,7 @@ export type FormAction =
 export type FieldRuleAction = FieldAction;
 export type FormRuleAction = FormAction;
 
-export interface FieldRuleCondition {
+export interface FieldRuleCondition extends TypedConditionMetadata {
   id: string;
   fieldId: string;
   operator: FieldOperator;
@@ -102,7 +104,7 @@ export interface FieldRuleActionItem {
   actionValue?: string | string[] | number | boolean;
 }
 
-export interface FormRuleCondition {
+export interface FormRuleCondition extends TypedConditionMetadata {
   id: string;
   type: 'single' | 'group';
   fieldId?: string;

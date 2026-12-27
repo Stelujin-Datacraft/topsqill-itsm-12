@@ -9,6 +9,10 @@ import { Search, Filter, ArrowUpDown, Edit, Trash2 } from 'lucide-react';
 import { backend as supabase } from '@/services/api';
 import { FormField } from '@/types/form';
 import { OpenLink } from '@/components/shared/OpenLink';
+import { useFormConditionContext } from './FormConditionContext';
+import { evaluateFormCondition, isTypedCondition, submissionFilterValue } from '@/lib/form-conditions';
+import { loadFormConditionIdentity } from '@/lib/form-condition-identity';
+import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
 
 interface RecordTableFieldProps {
   field: FormField;
@@ -34,6 +38,7 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const conditionContext = useFormConditionContext();
 
   // Parse customConfig safely
   let config = {};
@@ -67,12 +72,22 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
     }
   }, [targetFormId]);
 
+  const typedFilters = (filters as any[]).filter(isTypedCondition);
+  const typedFilterKey = typedFilters.length ? JSON.stringify({
+    filters,
+    filterLogic: (config as any).filterLogic,
+    currentPage,
+    submissionId: conditionContext.submissionId,
+    source: typedFilters.flatMap(f => [f.compareToField, f.compareToFieldTo])
+      .filter(Boolean).map(id => conditionContext.formData?.[id]),
+  }) : '';
+
   // Load records when targetFormId changes or search term changes
   useEffect(() => {
     if (targetFormId && displayColumns.length > 0) {
       loadRecords();
     }
-  }, [targetFormId, searchTerm]); // React to search term changes
+  }, [targetFormId, searchTerm, typedFilterKey]); // React to search term changes
 
   const loadTargetFormFields = async () => {
     if (!targetFormId) return;
@@ -115,20 +130,41 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
       // Apply pagination
       const from = (currentPage - 1) * pageSize;
       const to = from + pageSize - 1;
-      query = query.range(from, to);
-
-      const { data: submissions, error } = await query;
-
-      if (error) {
-        console.error('Error loading records:', error);
-        return;
+      let submissions: any[] | null;
+      const hasTypedFilters = typedFilters.length > 0;
+      if (hasTypedFilters) {
+        submissions = [];
+        for (let start = 0; ; start += 500) {
+          const result = await supabase.from('form_submissions').select('*')
+            .eq('form_id', targetFormId).order('id').range(start, start + 499);
+          if (result.error) {
+            console.error('Error loading records:', result.error);
+            return;
+          }
+          submissions.push(...(result.data || []));
+          if (!result.data || result.data.length < 500) break;
+        }
+      } else {
+        query = query.range(from, to);
+        const result = await query;
+        if (result.error) {
+          console.error('Error loading records:', result.error);
+          return;
+        }
+        submissions = result.data;
       }
+      const identity = hasTypedFilters
+        ? await loadFormConditionIdentity(typedFilters, undefined, conditionContext.submissionId)
+        : {};
+      const submissionByRecord = new WeakMap<object, any>();
 
       // Transform submissions to records
       const transformedRecords = (submissions || []).map(submission => {
         const record: FormRecord = {
           id: submission.id,
         };
+
+        submissionByRecord.set(record, submission);
 
         // Add submission data
         if (submission.submission_data && typeof submission.submission_data === 'object') {
@@ -159,7 +195,17 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
       // Apply custom filters
       if (filters.length > 0) {
         filteredRecords = filteredRecords.filter(record => {
-          return filters.every((filter: any) => {
+          const evaluate = (filter: any) => {
+            if (isTypedCondition(filter)) {
+              if (!filter.field) return true;
+              const submission = submissionByRecord.get(record);
+              return evaluateFormCondition(
+                filter,
+                submissionFilterValue(submission, filter.field),
+                conditionContext.formData || {},
+                { ...identity, recordSubmittedBy: submission?.submitted_by || identity.recordSubmittedBy },
+              );
+            }
             const fieldValue = record[filter.field];
             const filterValue = filter.value;
 
@@ -177,11 +223,22 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
               default:
                 return true;
             }
-          });
+          };
+          const logic = String((config as any).filterLogic || '').trim();
+          if (hasTypedFilters && logic) {
+            try {
+              const context: Record<string, boolean> = {};
+              filters.forEach((filter: any, index: number) => { context[String(index + 1)] = evaluate(filter); });
+              return ExpressionEvaluator.evaluate(logic, context);
+            } catch {
+              // Fall back to requiring every filter.
+            }
+          }
+          return filters.every(evaluate);
         });
       }
 
-      setRecords(filteredRecords);
+      setRecords(hasTypedFilters ? filteredRecords.slice(from, to + 1) : filteredRecords);
     } catch (error) {
       console.error('Exception loading records:', error);
     } finally {

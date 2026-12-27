@@ -32,9 +32,10 @@ import {
   type MandatoryFieldIssue,
 } from '@/lib/formMandatoryValidation';
 import { collectFoundationValueErrors, collectHttpUrlErrors, collectSingleParentReferenceErrors, prepareSubmissionData } from '@/lib/formSubmitChecks';
-import { getLifecycleFields } from '@/lib/lifecycleVisibility';
+import { useLifecycleFields } from '@/hooks/useLifecycleFields';
 import { useUniqueFieldValidation } from '@/hooks/useUniqueFieldValidation';
 import { RuleProcessor } from '@/utils/ruleProcessor';
+import { loadFormConditionIdentity } from '@/lib/form-condition-identity';
 
 interface SubmissionFormViewProps {
   submissionId: string;
@@ -85,10 +86,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
   const { validateUniqueFields, isValidating } = useUniqueFieldValidation();
 
   // Lifecycle/Status fields — visible immediately when the record form opens
-  const lifecycleFields = useMemo(
-    () => getLifecycleFields(form?.fields, formData),
-    [form?.fields, formData],
-  );
+  const lifecycleFields = useLifecycleFields(form?.fields, formData, submissionId);
 
   // Load submission and form data
   const loadSubmissionAndForm = async () => {
@@ -438,7 +436,12 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         ...collectSingleParentReferenceErrors(fields, prepared),
         ...collectFoundationValueErrors(fields, prepared),
       };
-      const blocks = RuleProcessor.preventSubmitMessages(form.formRules, prepared, fields);
+      const conditionIdentity = await loadFormConditionIdentity(
+        (Array.isArray(form.formRules) ? form.formRules : []).filter(r => r?.isActive && r.action === 'preventSubmit'),
+        userProfile?.id,
+        submissionId,
+      );
+      const blocks = RuleProcessor.preventSubmitMessages(form.formRules, prepared, fields, conditionIdentity);
       const blockErrors: Record<string, string> = {};
       blocks.forEach((block) => {
         if (block.fieldId) blockErrors[block.fieldId] = block.message;

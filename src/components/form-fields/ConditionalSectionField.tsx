@@ -3,6 +3,9 @@ import { FormField } from '@/types/form';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Eye, EyeOff } from 'lucide-react';
+import { useFormConditionContext, useFormConditionIdentity } from './FormConditionContext';
+import { evaluateFormCondition, isTypedCondition } from '@/lib/form-conditions';
+import { getFormConditionIdentity } from '@/lib/form-condition-identity';
 
 interface ConditionalSectionFieldProps {
   field: FormField;
@@ -24,6 +27,8 @@ export function ConditionalSectionField({
   const [conditionsMatch, setConditionsMatch] = useState(false);
   const [displayValue, setDisplayValue] = useState('');
   const config = (field.customConfig as any) || {};
+  const context = useFormConditionContext();
+  const { version } = useFormConditionIdentity(config.conditions);
 
   useEffect(() => {
     const match = evaluateConditions();
@@ -35,7 +40,7 @@ export function ConditionalSectionField({
     if (onChange) {
       onChange(newValue);
     }
-  }, [formData, config.conditions, config.logic, config.trueValue, config.falseValue]);
+  }, [formData, config.conditions, config.logic, config.trueValue, config.falseValue, version]);
 
   const evaluateConditions = (): boolean => {
     const conditions = config.conditions || [];
@@ -44,6 +49,17 @@ export function ConditionalSectionField({
     const results = conditions.map((condition: any) => {
       const fieldValue = formData[condition.field];
       const conditionValue = condition.value;
+
+      if (isTypedCondition(condition)) {
+        const source = context.fields?.find(f => f.id === condition.field);
+        return evaluateFormCondition(
+          condition,
+          fieldValue,
+          formData,
+          getFormConditionIdentity(config.conditions, undefined, context.submissionId),
+          source?.type || condition.fieldType,
+        );
+      }
 
       switch (condition.operator) {
         case '==':
