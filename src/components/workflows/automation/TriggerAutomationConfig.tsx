@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { backend as supabase } from '@/services/api';
-import { compileFilter, validateLinkedRecordFilter } from '@/lib/workflow-filters';
+import { compileFilter, validateLinkedRecordFilter, WorkflowFilterCondition } from '@/lib/workflow-filters';
 import { LinkedRecordFilterConfig } from '../LinkedRecordFilterConfig';
 import { resolveCrossRefLinkedForm } from '@/utils/crossRefConfig';
 import { Choice, useFormFieldList, WorkflowFilterEditor, workflowApi } from './common';
@@ -19,7 +19,11 @@ export function validateTriggerAutomation(c: any): string | null {
       if (mode === 'linked' && !c.triggerCrossReferenceFieldId) return 'Select a cross-reference field';
       if (mode === 'matching') {
         if (!c.triggerTargetFormId) return 'Select the form containing the records';
-        compileFilter(c.triggerFilter);
+        if (c.triggerFilter?.conditions?.some((condition: WorkflowFilterCondition) => condition.valueType === 'parent')) {
+          validateLinkedRecordFilter(c.triggerFilter);
+        } else {
+          compileFilter(c.triggerFilter);
+        }
       }
       if (mode === 'linked' || mode === 'created') {
         validateLinkedRecordFilter(c.triggerSelectionFilter);
@@ -109,6 +113,12 @@ export function TriggerAutomationConfig({ config, onChange, workflowId, projectI
   const selectionFormName = catalog?.forms?.find((f: { id: string; name: string }) => f.id === selectionFormId)?.name;
 
   const set = (patch: Record<string, any>) => onChange({ ...config, triggerTarget: target, ...patch });
+
+  useEffect(() => {
+    if (target === 'workflow' && mode === 'matching' && !config.triggerTargetFormId && selectedWorkflow?.formId) {
+      onChange({ ...config, triggerTarget: target, triggerTargetFormId: selectedWorkflow.formId });
+    }
+  }, [target, mode, config, selectedWorkflow?.formId, onChange]);
   const crossFields = currentFields.filter(f => /cross|reference|lookup|relation/i.test(f.field_type || ''));
   const creators = nodes.filter(n => n.type === 'action' && (
     ['create_record', 'create_linked_record', 'create_combination_records'].includes(n.actionType || '')
