@@ -51,7 +51,7 @@ export function inferDesignerActionType(
   if (DESIGNER_ACTION_TYPES.has(rawAction)) return rawAction;
   if (NOTIFICATION_ALIASES.has(rawAction)) return 'send_notification';
   if (!rawAction) {
-    if (next.updateScope || (next.crossReferenceFieldId && /update/i.test(haystack))) {
+    if (next.updateScope || next.linkedRecordFilter || (next.crossReferenceFieldId && /update/i.test(haystack))) {
       return 'update_linked_records';
     }
     if (

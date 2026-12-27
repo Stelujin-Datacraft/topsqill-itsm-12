@@ -106,7 +106,7 @@ export function inferDesignerActionType(
   }
   // Config shape (when actionType missing) — linked before plain create
   if (!rawAction) {
-    if (next.updateScope || (next.crossReferenceFieldId && /update/i.test(haystack))) {
+    if (next.updateScope || next.linkedRecordFilter || (next.crossReferenceFieldId && /update/i.test(haystack))) {
       return 'update_linked_records';
     }
     if (

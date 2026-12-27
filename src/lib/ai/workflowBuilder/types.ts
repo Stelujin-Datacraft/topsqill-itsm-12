@@ -152,7 +152,7 @@ export interface WorkflowActionSpec {
   sourceLinkedFormId?: string;
   sourceLinkedFormName?: string;
   recordCount?: number;
-  updateScope?: 'all' | 'first' | 'last';
+  linkedRecordFilter?: import('@/lib/workflow-filters').WorkflowFilter;
   /** link_existing_record: link first match or all matches */
   matchScope?: 'first' | 'all';
   combinationMode?: 'single' | 'dual';

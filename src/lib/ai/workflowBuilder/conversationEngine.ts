@@ -102,8 +102,8 @@ function seedActionFromCanvasSnapshot(
       action.targetFormId = snap.targetFormId;
       action.targetFormName = snap.targetFormName || action.targetFormName;
     }
-    if (type === 'update_linked_records' && snap.updateScope) {
-      action.updateScope = snap.updateScope;
+    if (type === 'update_linked_records' && snap.linkedRecordFilter) {
+      action.linkedRecordFilter = snap.linkedRecordFilter;
     }
     if (type === 'link_existing_record') {
       action.matchScope = snap.matchScope === 'all' ? 'all' : 'first';

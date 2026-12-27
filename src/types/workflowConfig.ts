@@ -1,4 +1,5 @@
 // Configuration interfaces for new workflow action types
+import type { WorkflowFilter } from '@/lib/workflow-filters';
 
 // Single field-value pair for change field value action
 export interface FieldValueUpdate {
@@ -112,8 +113,8 @@ export interface UpdateLinkedRecordsConfig {
   // The linked (child) form where records will be updated
   targetFormId: string;
   targetFormName?: string;
-  // Update scope - how to handle multiple linked records
-  updateScope: 'all' | 'first' | 'last';
+  // Filter linked child records by target form fields
+  linkedRecordFilter?: WorkflowFilter;
   // How to configure the fields to update:
   // - 'field_mapping' (default): copy values from trigger form fields
   // - 'field_values': set static / dynamic values directly

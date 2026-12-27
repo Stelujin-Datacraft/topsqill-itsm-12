@@ -369,7 +369,7 @@ function buildActionNodeConfig(
         targetFormName: action.targetFormName || formName,
         crossReferenceFieldId: cleanXrId,
         crossReferenceFieldName: cleanXrName,
-        updateScope: action.updateScope || 'all',
+        linkedRecordFilter: action.linkedRecordFilter,
         fieldConfigMode,
         fieldMappings: mappings,
         fieldValues: values,

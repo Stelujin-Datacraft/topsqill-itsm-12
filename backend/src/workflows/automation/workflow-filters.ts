@@ -2,6 +2,8 @@ export interface WorkflowFilterCondition {
   field: string;
   operator: string;
   value?: string;
+  valueType?: 'static' | 'parent';
+  parentField?: string;
 }
 
 export interface WorkflowFilter {
@@ -166,4 +168,37 @@ export function compileFilter(filter?: WorkflowFilter | null): (record: any) => 
       default: return false;
     }
   }));
+}
+
+export function validateLinkedRecordFilter(filter?: WorkflowFilter | null): void {
+  compileFilter(filter);
+  for (const [i, c] of (filter?.conditions || []).entries()) {
+    if (c.operator === 'is_empty' || c.operator === 'is_not_empty') continue;
+    if (c.valueType === 'parent') {
+      if (!c.parentField) throw new Error(`Select a parent field for filter condition ${i + 1}`);
+    } else if (c.value === undefined || c.value === null || String(c.value).trim() === '') {
+      throw new Error(`Enter a value for filter condition ${i + 1}, or use "Is empty"`);
+    }
+  }
+}
+
+export function compileLinkedRecordFilter(
+  filter: WorkflowFilter | null | undefined,
+  parentData: Record<string, unknown> = {},
+  parent: { id?: string; submission_ref_id?: string } = {},
+): ReturnType<typeof compileFilter> {
+  validateLinkedRecordFilter(filter);
+  if (!filter) return () => true;
+  const conditions = (filter.conditions || []).map((c, i) => {
+    if (c.valueType !== 'parent' || c.operator === 'is_empty' || c.operator === 'is_not_empty') return c;
+    if (!c.parentField) throw new Error(`Select a parent field for filter condition ${i + 1}`);
+    const value = c.parentField === '__id' ? parent.id
+      : c.parentField === '__ref' ? parent.submission_ref_id
+      : parentData?.[c.parentField];
+    if (value === undefined) {
+      throw new Error(`Could not find the parent field value for filter condition ${i + 1}`);
+    }
+    return { ...c, value: display(value) };
+  });
+  return compileFilter({ ...filter, conditions });
 }

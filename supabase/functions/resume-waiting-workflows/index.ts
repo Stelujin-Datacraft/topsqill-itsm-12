@@ -1,3 +1,4 @@
+import { compileLinkedRecordFilter } from './workflow-filters.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
@@ -1565,28 +1566,35 @@ Deno.serve(async (req) => {
                   
                   console.log(`📋 Found ${linkedRefIds.length} linked records to potentially update`)
                   
-                  // Apply update scope
-                  let targetRefIds = linkedRefIds
-                  if (config.updateScope === 'first' && linkedRefIds.length > 0) {
-                    targetRefIds = [linkedRefIds[0]]
-                  } else if (config.updateScope === 'last' && linkedRefIds.length > 0) {
-                    targetRefIds = [linkedRefIds[linkedRefIds.length - 1]]
+                  const filter = config.linkedRecordFilter
+                  const hasFilter = Boolean(filter && (filter.conditions?.length || filter.logic?.trim()))
+                  let parentRef = execution.trigger_data?.submission_ref_id
+                  if (hasFilter && triggerSubmissionId && !parentRef && (filter.conditions || []).some((c: any) => c.valueType === 'parent' && c.parentField === '__ref')) {
+                    const { data: parent, error: parentError } = await supabase.from('form_submissions')
+                      .select('submission_ref_id').eq('id', triggerSubmissionId).maybeSingle()
+                    if (parentError) throw new Error(parentError.message)
+                    parentRef = parent?.submission_ref_id
                   }
-                  
-                  console.log(`📋 Updating ${targetRefIds.length} records (scope: ${config.updateScope || 'all'})`)
-                  
+                  const matchesFilter = compileLinkedRecordFilter(filter, triggerSubmissionData, {
+                    id: triggerSubmissionId,
+                    submission_ref_id: parentRef,
+                  })
+
                   // Get linked submissions
-                  const { data: linkedSubmissions, error: fetchError } = await supabase
+                  let linkedQuery = supabase
                     .from('form_submissions')
-                    .select('id, submission_data')
-                    .in('submission_ref_id', targetRefIds)
-                  
+                    .select('id, submission_ref_id, submission_data, form_id, approval_status, submitted_at, submitted_by')
+                    .in('submission_ref_id', linkedRefIds)
+                  if (hasFilter && config.targetFormId) linkedQuery = linkedQuery.eq('form_id', config.targetFormId)
+                  const { data: linkedSubmissions, error: fetchError } = await linkedQuery
+
                   if (fetchError) {
                     throw new Error(`Failed to fetch linked submissions: ${fetchError.message}`)
                   }
                   
                   let updatedCount = 0
                   for (const linkedSub of linkedSubmissions || []) {
+                    if (hasFilter && !matchesFilter(linkedSub)) continue
                     const currentData = linkedSub.submission_data || {}
                     const updatedData = { ...(typeof currentData === 'object' ? currentData : {}) }
                     
@@ -1638,7 +1646,6 @@ Deno.serve(async (req) => {
                   nodeOutputData = {
                     updatedCount,
                     totalLinked: linkedRefIds.length,
-                    updateScope: config.updateScope || 'all',
                     success: true
                   }
                 }

@@ -1225,7 +1225,12 @@ For update_linked_records (updates existing records in a linked form via cross-r
   "crossReferenceFieldName": "Cross Ref Field Label",
   "targetFormId": "linked_form_id",
   "targetFormName": "Linked Form Name",
-  "updateScope": "all" | "first" | "last",
+  "linkedRecordFilter": {
+    "conditions": [
+      { "field": "target_form_field_id", "operator": "equals", "value": "Active" }
+    ],
+    "logic": "1"
+  },
   "fieldMappings": [
     { "sourceFieldId": "trigger_field_id", "targetFieldId": "linked_field_id" }
   ]

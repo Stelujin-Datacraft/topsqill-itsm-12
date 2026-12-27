@@ -29,6 +29,8 @@ import { CreateCombinationRecordsConfig } from './CreateCombinationRecordsConfig
 import { UserAssignmentConfig } from './UserAssignmentConfig';
 import { getUserAssignment, validateUserAssignment, userAssignmentSummary } from './userAssignment';
 import { ChangeFieldValueConfig } from './ChangeFieldValueConfig';
+import { LinkedRecordFilterConfig } from './LinkedRecordFilterConfig';
+import { validateLinkedRecordFilter } from '@/lib/workflow-filters';
 import { TriggerAutomationConfig, validateTriggerAutomation } from './automation/TriggerAutomationConfig';
 import { defaultSchedule, ScheduleTriggerConfig, validateScheduleConfig } from './automation/ScheduleTriggerConfig';
 import { useOrganizationUsers } from '@/hooks/useOrganizationUsers';
@@ -108,9 +110,6 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
         if (result.preventDuplicates == null) result.preventDuplicates = true;
       }
       
-      if (action === 'update_linked_records') {
-        if (!result.updateScope) result.updateScope = 'all';
-      }
     }
     
     return result;
@@ -530,6 +529,12 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
       }
 
       if (actionType === 'update_linked_records') {
+        try {
+          validateLinkedRecordFilter(localConfig?.linkedRecordFilter);
+        } catch (e) {
+          toast({ title: "Error", description: e instanceof Error ? e.message : 'Invalid child record filter', variant: "destructive" });
+          return false;
+        }
         if (!localConfig?.crossReferenceFieldId) {
           toast({ title: "Error", description: "Please select a cross-reference field", variant: "destructive" });
           return false;
@@ -1496,14 +1501,15 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                             ? (config?.parentFormName || config?.targetFormName)
                             : config?.targetFormName;
                           
-                          console.log('🔗 Cross-ref field selected (update):', { fieldId, fieldType, isChildRef, targetFormId, targetFormName, config });
-                          
+                          const resolved = resolveCrossRefLinkedForm(config, fieldType);
+                          const nextTargetFormId = targetFormId || resolved.targetFormId || localConfig?.targetFormId;
                           handleFullConfigUpdate({
                             ...localConfig,
                             crossReferenceFieldId: fieldId,
                             crossReferenceFieldName: fieldName,
-                            targetFormId: targetFormId || localConfig?.targetFormId,
-                            targetFormName: targetFormName || localConfig?.targetFormName,
+                            targetFormId: nextTargetFormId,
+                            targetFormName: targetFormName || resolved.targetFormName || localConfig?.targetFormName,
+                            ...(nextTargetFormId !== localConfig?.targetFormId ? { linkedRecordFilter: { conditions: [], logic: '' } } : {}),
                             fieldMappings: []
                           });
                         }}
@@ -1544,25 +1550,20 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                           )}
                         </div>
 
-                        <div>
-                          <Label>Update Scope *</Label>
-                          <Select
-                            value={localConfig?.updateScope || 'all'}
-                            onValueChange={(value) => handleConfigUpdate('updateScope', value)}
-                          >
-                            <SelectTrigger className="h-9">
-                              <SelectValue placeholder="Select update scope" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-background z-50">
-                              <SelectItem value="all">All Linked Records</SelectItem>
-                              <SelectItem value="first">First Linked Record Only</SelectItem>
-                              <SelectItem value="last">Last Linked Record Only</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Choose which linked records to update when there are multiple
-                          </p>
-                        </div>
+                        {localConfig?.targetFormId && (
+                          <LinkedRecordFilterConfig
+                            key={localConfig.targetFormId}
+                            targetFormId={localConfig.targetFormId}
+                            targetFormName={localConfig.targetFormName}
+                            triggerFormId={triggerFormId}
+                            value={localConfig.linkedRecordFilter}
+                            onChange={(filter) => handleFullConfigUpdate({
+                              ...localConfig,
+                              linkedRecordFilter: filter,
+                              updateScope: undefined,
+                            })}
+                          />
+                        )}
 
                         {localConfig?.targetFormId && (
                           <div>
@@ -1627,7 +1628,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                     {localConfig?.crossReferenceFieldId && localConfig?.targetFormId && ((localConfig?.fieldMappings?.length || 0) > 0 || (localConfig?.fieldValues?.length || 0) > 0) && (
                       <div className="text-xs text-teal-700 bg-teal-50 p-3 rounded border border-teal-200">
-                        <strong>Summary:</strong> Will update {localConfig.updateScope === 'all' ? 'all' : localConfig.updateScope === 'first' ? 'the first' : 'the last'} linked record{localConfig.updateScope === 'all' ? 's' : ''} in "{localConfig.targetFormName}"
+                        <strong>Summary:</strong> Will update {localConfig.linkedRecordFilter?.conditions?.length ? 'matching' : 'all'} linked records in "{localConfig.targetFormName}"
                         {(localConfig?.fieldMappings?.length || 0) > 0 && ` using ${localConfig.fieldMappings.length} field mapping${localConfig.fieldMappings.length !== 1 ? 's' : ''} from the trigger form`}
                         {(localConfig?.fieldMappings?.length || 0) > 0 && (localConfig?.fieldValues?.length || 0) > 0 && ' and'}
                         {(localConfig?.fieldValues?.length || 0) > 0 && ` ${localConfig.fieldValues.length} static/dynamic value${localConfig.fieldValues.length !== 1 ? 's' : ''}`}
