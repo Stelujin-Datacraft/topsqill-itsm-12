@@ -9,6 +9,11 @@ import { duration, formatDate, formatDuration, humanize, sourceLabel, StatusBadg
 
 export type JobRef = { queueId?: string; executionId?: string };
 
+function branchLabel(c: any): string {
+  const branch = [c.condition_type, c.source_handle].find(v => v && v !== 'default');
+  return branch ? humanize(branch) : '';
+}
+
 function scrollIntoView(element: HTMLDivElement | null) {
   element?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -294,14 +299,14 @@ export function WorkflowJobDetails({ initial, onClose, onChanged }: {
                               {nodeStatus ? <StatusBadge status={nodeStatus} /> : <span className="text-xs text-muted-foreground">{markedSkip ? 'Will be skipped' : 'Not executed'}</span>}
                             </div>
                           </div>
-                          {incoming.length > 0 && (incoming.length > 1 || incoming[0].source_node_id !== nodes[index - 1]?.id || incoming.some(c => c.condition_type)) && (
+                          {incoming.length > 0 && (incoming.length > 1 || incoming[0].source_node_id !== nodes[index - 1]?.id || incoming.some(c => branchLabel(c))) && (
                             <p className="mt-1 text-xs text-muted-foreground">
-                              From: {incoming.map(c => `${nodeName(c.source_node_id)}${c.condition_type ? ` (${c.condition_type})` : ''}`).join(', ')}
+                              From: {incoming.map(c => `${nodeName(c.source_node_id)}${branchLabel(c) ? ` (${branchLabel(c)})` : ''}`).join(', ')}
                             </p>
                           )}
-                          {outgoing.length > 1 || outgoing.some(c => c.condition_type) ? (
+                          {outgoing.length > 1 || outgoing.some(c => branchLabel(c)) ? (
                             <p className="mt-1 text-xs text-muted-foreground">
-                              Next: {outgoing.map(c => `${c.condition_type ? `${humanize(c.condition_type)} → ` : ''}${nodeName(c.target_node_id)}`).join(', ')}
+                              Next: {outgoing.map(c => `${branchLabel(c) ? `${branchLabel(c)} → ` : ''}${nodeName(c.target_node_id)}`).join(', ')}
                             </p>
                           ) : null}
                           {last?.error_message && <p className="mt-2 text-xs text-destructive break-words">{last.error_message}</p>}

@@ -51,7 +51,7 @@ export function ScheduleTriggerConfig({ config, onChange, projectId }: {
     const supported = (Intl as any).supportedValuesOf?.('timeZone') as string[] | undefined;
     const list = new Set(['UTC', ...(supported || ['Asia/Kolkata', 'Asia/Calcutta', 'Europe/London', 'America/New_York'])]);
     if (schedule.timezone) list.add(schedule.timezone);
-    return [...list].sort().map(tz => ({ value: tz, label: tz.replace(/_/g, ' ') }));
+    return [...list].sort().map(tz => ({ value: tz, label: tz === 'Asia/Calcutta' ? 'Asia/Kolkata (India)' : tz.replace(/_/g, ' ') }));
   }, [schedule.timezone]);
 
   const preview = useMemo(() => {

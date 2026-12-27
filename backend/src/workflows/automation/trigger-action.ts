@@ -196,7 +196,17 @@ export async function executeTriggerAction(context: any): Promise<any> {
         const id = context.submissionId || context.triggerData?.submissionId;
         if (!id) throw new Error('This workflow has no current record to send to the integration');
         const { record } = await loadRecord(db, id, workflow.project_id);
-        opts.sourceRecords = [{ ...record.submission_data, id: record.id, submission_ref_id: record.submission_ref_id }];
+        const fields = await fetchAllRows(() => db.from('form_fields').select('id, label').eq('form_id', record.form_id).order('id'));
+        const source: Record<string, any> = { ...(record.submission_data || {}) };
+        for (const field of fields) {
+          const value = record.submission_data?.[field.id];
+          if (value === undefined || !field.label) continue;
+          const label = String(field.label);
+          const normalized = label.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+          if (!(label in source)) source[label] = value;
+          if (normalized && !(normalized in source)) source[normalized] = value;
+        }
+        opts.sourceRecords = [{ ...source, id: record.id, submission_ref_id: record.submission_ref_id }];
       }
       const result = await integrationService.createExecution(cfg.targetIntegrationId, opts);
       const status = String(result?.status || '').toUpperCase();
