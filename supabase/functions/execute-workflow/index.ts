@@ -1107,7 +1107,7 @@ async function executeCreateCombinationRecords(
   }
 
   // Build duplicate-prevention set
-  const preventDuplicates = !!config.preventDuplicates
+  const preventDuplicates = config.preventDuplicates !== false
   const existingCombinations = new Set<string>()
   if (preventDuplicates && Array.isArray(config.targetLinkFields) && config.targetLinkFields.length > 0) {
     const { data: existingRecords } = await supabase

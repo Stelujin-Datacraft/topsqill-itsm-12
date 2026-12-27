@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { workflowDb } from './workflow-db';
+import { engineDb, workflowDb } from './workflow-db';
 import { NodeExecutionContext } from './nodeExecutionContext';
 import { RecordActionExecutors } from './recordActionExecutors';
 
