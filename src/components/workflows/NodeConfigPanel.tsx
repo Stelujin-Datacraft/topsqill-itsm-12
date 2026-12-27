@@ -696,7 +696,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                 <SelectTrigger id="actionType" className="h-auto min-h-10 text-left [&>span]:line-clamp-none [&>span]:whitespace-normal">
                   <SelectValue placeholder="Choose what this action should do" />
                 </SelectTrigger>
-                <SelectContent className="bg-background z-50">
+                <SelectContent className="bg-background z-50 w-[440px] max-w-[calc(100vw-32px)]">
                   {Object.entries(WORKFLOW_ACTIONS).map(([value, action]) => (
                     <SelectPrimitive.Item
                       key={value}
@@ -1091,7 +1091,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             {localConfig?.actionType === 'create_linked_record' && (
               <div className="space-y-4 border-t pt-4">
                 <div className="text-xs text-violet-700 bg-violet-50 p-3 rounded border border-violet-200 mb-4">
-                  <strong>Create and Link a New Record</strong> creates new record(s) in a child form and automatically links them back to the parent form's cross-reference field.
+                  <strong>Create New Child Record for Parent</strong> creates new record(s) in a child form and automatically links them back to the parent form's cross-reference field.
                 </div>
                 
                 <div className="text-xs text-amber-700 bg-amber-50 p-3 rounded border border-amber-200 mb-4">
@@ -1348,7 +1348,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             {localConfig?.actionType === 'link_existing_record' && (
               <div className="space-y-4 border-t pt-4">
                 <div className="text-xs text-sky-700 bg-sky-50 p-3 rounded border border-sky-200 mb-4">
-                  <strong>Link an Existing Record</strong> finds an existing child
+                  <strong>Link Existing Child Record to Parent</strong> finds an existing child
                   record by matching mapped Parent → Child field values, then adds it to the parent
                   cross-reference. It never creates a new child record, and will not add duplicates.
                 </div>
@@ -1500,7 +1500,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             {localConfig?.actionType === 'update_linked_records' && (
               <div className="space-y-4 border-t pt-4">
                 <div className="text-xs text-teal-700 bg-teal-50 p-3 rounded border border-teal-200 mb-4">
-                  <strong>Copy Data to Linked Records</strong> updates fields in records that are linked via a cross-reference field in the current form. The values from the trigger form's submission will be used to update the linked records.
+                  <strong>Update Child Records from Parent</strong> updates fields in records that are linked via a cross-reference field in the current form. The values from the trigger form's submission will be used to update the linked records.
                 </div>
 
                 {!triggerFormId ? (
