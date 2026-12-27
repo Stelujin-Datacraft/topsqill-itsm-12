@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import { Handle, Position } from '@xyflow/react';
+import { WORKFLOW_ACTIONS } from '@/lib/workflowActionLabels';
 import { Settings, CheckCircle, XCircle, Mail, MessageSquare, Webhook, FileText, Edit, Activity, Bell, RefreshCw, Edit3, FileCheck, Link2, RefreshCcw, GitMerge } from 'lucide-react';
 
 interface ActionNodeProps {
@@ -87,24 +88,17 @@ const getActionColor = (actionType: string) => {
 };
 
 const getActionLabel = (actionType: string) => {
+  if (WORKFLOW_ACTIONS[actionType]) return WORKFLOW_ACTIONS[actionType].label;
   switch (actionType) {
     case 'assign_form': return 'Assign Form';
     case 'send_email': return 'Send Email';
-    case 'send_notification': return 'Send Notification';
     case 'send_sms': return 'Send SMS';
     case 'trigger_webhook': return 'Trigger Webhook';
     case 'set_field_values': return 'Set Field Values';
     case 'log_event': return 'Log Event';
     case 'update_workflow_variable': return 'Update Variable';
     case 'wait_for_completion': return 'Wait for Completion';
-    case 'change_field_value': return 'Change Field';
     case 'change_record_status': return 'Change Status';
-    case 'create_record': return 'Create Record';
-    case 'create_linked_record': return 'Create Linked Record';
-    case 'link_existing_record': return 'Link Existing Record';
-    case 'update_linked_records': return 'Update Linked Records';
-    case 'create_combination_records': return 'Create Combinations';
-    case 'trigger_automation': return 'Trigger';
     default: return 'Action';
   }
 };
@@ -121,7 +115,8 @@ export const ActionNode = React.memo(function ActionNode({ data }: ActionNodePro
     if (actionType === 'trigger_automation') {
       const names: Record<string, string> = { workflow: 'Workflow', data_feed: 'Data feed', integration: 'Integration', sql: 'SQL query' };
       const target = names[config?.triggerTarget || 'workflow'] || 'Automation';
-      return config?.triggerTargetName ? `${target}: ${config.triggerTargetName}` : `Trigger ${target.toLowerCase()}`;
+      const runName = (config?.triggerTarget || 'workflow') === 'workflow' ? 'another workflow' : (config?.triggerTarget === 'sql' ? 'SQL query' : target.toLowerCase());
+      return config?.triggerTargetName ? `${target}: ${config.triggerTargetName}` : `Run ${runName}`;
     }
     
     if (config?.targetFormName) {

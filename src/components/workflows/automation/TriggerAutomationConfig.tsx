@@ -101,7 +101,7 @@ export function TriggerAutomationConfig({ config, onChange, workflowId, projectI
     <div className="space-y-4">
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {!catalog && !error && <p className="text-sm text-muted-foreground">Loading available actions…</p>}
-      <Choice label="Trigger" value={target}
+      <Choice label="What do you want to run?" value={target}
         onChange={v => set({ triggerTarget: v, triggerTargetName: '' })}
         options={[
           { value: 'workflow', label: 'Another workflow' },

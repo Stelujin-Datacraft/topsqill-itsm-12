@@ -1,3 +1,4 @@
+import { WORKFLOW_ACTIONS } from '@/lib/workflowActionLabels';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, Ban, CheckCircle2, Circle, Clock, Loader2, RotateCcw, SkipForward, Undo2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -289,7 +290,7 @@ export function WorkflowJobDetails({ initial, onClose, onChanged }: {
                                   {isCurrent && <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary">{['waiting', 'running', 'pending', 'failed'].includes(status) ? 'Current' : 'Last executed'}</span>}
                                 </div>
                                 <p className="text-xs text-muted-foreground">
-                                  {humanize(n.node_type)}{n.actionType ? ` · ${humanize(n.actionType === 'trigger_automation' ? 'trigger' : n.actionType)}` : ''}
+                                  {humanize(n.node_type)}{n.actionType ? ` · ${WORKFLOW_ACTIONS[n.actionType]?.label || humanize(n.actionType)}` : ''}
                                   {last?.duration_ms != null ? ` · ${formatDuration(last.duration_ms)}` : ''}
                                   {last?.started_at ? ` · ${formatDate(last.started_at)}` : ''}
                                 </p>

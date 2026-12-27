@@ -1,3 +1,4 @@
+import { WORKFLOW_ACTIONS } from '@/lib/workflowActionLabels';
 
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -177,7 +178,7 @@ export function ExecutionNodeAccordion({ executionId, workflowId, currentNodeId 
             {resolvedActionType || detailsObj ? (
               <>
                 {resolvedActionType && (
-                  <div><strong>Action Type:</strong> {resolvedActionType}</div>
+                  <div><strong>Action Type:</strong> {WORKFLOW_ACTIONS[resolvedActionType]?.label || resolvedActionType}</div>
                 )}
                 {detailsObj?.targetFormName && (
                   <div><strong>Target Form:</strong> {detailsObj.targetFormName}</div>
