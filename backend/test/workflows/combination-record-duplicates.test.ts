@@ -31,6 +31,7 @@ async function loadExecutor(file: string) {
             export const appendCrossRefLink = () => {};
             export const findMatchingChildRecords = () => [];
             export class ActionExecutors {}
+            export class RecordAssignment { static async load() { return null; } }
           `,
           loader: 'js',
         }));

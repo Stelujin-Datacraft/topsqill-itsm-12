@@ -22,8 +22,6 @@ export type TriggerType =
   | 'schedule';
 
 export type ActionType = 
-  | 'approve_form'
-  | 'disapprove_form'
   | 'send_email'
   | 'send_notification'
   | 'send_sms'
@@ -34,7 +32,6 @@ export type ActionType =
   | 'update_workflow_variable'
   | 'wait_for_completion'
   | 'change_field_value'
-  | 'change_record_status'
   | 'create_record'
   | 'create_linked_record'
   | 'link_existing_record'

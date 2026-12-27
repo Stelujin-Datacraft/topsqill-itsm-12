@@ -9,8 +9,6 @@ export interface Assignment {
   userId?: string;
 }
 
-const USER_TYPES = ['user-picker', 'assignee'];
-const SOURCE_TYPES = [...USER_TYPES, 'group-picker', 'submission-access'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function parse(value: any): any {
@@ -36,7 +34,7 @@ function list(value: any): any[] {
   return Array.isArray(value) ? value : [value];
 }
 
-export function parseAssignees(raw: any, type: string): { users: string[]; groups: string[] } {
+export function parseAssignees(raw: any): { users: string[]; groups: string[] } {
   const value = parse(raw);
   const users = new Set<string>();
   const groups = new Set<string>();
@@ -51,28 +49,12 @@ export function parseAssignees(raw: any, type: string): { users: string[]; group
   if (value && typeof value === 'object' && !Array.isArray(value) && ('users' in value || 'groups' in value)) {
     list(value.users).forEach(v => add(v, 'user'));
     list(value.groups).forEach(v => add(v, 'group'));
-  } else {
-    list(value).forEach(v => add(v, type === 'group-picker' ? 'group' : 'user'));
   }
   return { users: [...users], groups: [...groups] };
 }
 
 export function getAssignmentConfig(config: any): any {
-  if (config?.userAssignment) return config.userAssignment;
-  const legacy = config?.perUserExpansion;
-  if (config?.actionType === 'create_combination_records' && legacy?.enabled) {
-    return {
-      enabled: true,
-      source: legacy.source || 'first_source',
-      sourceFieldId: legacy.sourceAccessFieldId,
-      mode: 'per_user',
-      targetFieldId: legacy.assignTo === 'submitted_by' ? '__submitted_by__' : legacy.userFieldId,
-      alsoSubmittedBy: !legacy.assignTo || legacy.assignTo === 'both',
-      legacy: true,
-      preventDuplicates: config.preventDuplicates !== false,
-    };
-  }
-  return null;
+  return config?.userAssignment || null;
 }
 
 function deterministicId(value: any): string {
@@ -150,27 +132,9 @@ export class RecordAssignment {
     }
     this.parentFormId = parentFormId;
 
-    if (this.settings.targetFieldId === '__submitted_by__') {
-      this.target = { field_type: '__submitted_by__', label: 'Submitted By' };
-      if (this.settings.mode === 'shared') {
-        throw new Error('Choose a user, group, or access field in the new record to save a shared assignment.');
-      }
-    } else {
-      this.target = await this.field(this.settings.targetFieldId, config.targetFormId);
-      if (!SOURCE_TYPES.includes(this.target.field_type)) {
-        throw new Error('The assignment must be saved in a user, group, or access field.');
-      }
-    }
-
-    if (this.settings.legacy && !this.settings.sourceFieldId) {
-      const formId = this.settings.source === 'second_source' ? config.secondSourceLinkedFormId : config.sourceLinkedFormId;
-      const { data, error: fieldsError } = await db.from('form_fields')
-        .select('id, field_type').eq('form_id', formId)
-        .in('field_type', ['submission-access', 'group-picker']).order('field_order');
-      if (fieldsError) throw new Error(fieldsError.message);
-      const found = (data || []).find(f => f.field_type === 'submission-access') || (data || [])[0];
-      if (!found) throw new Error('No user or group field was found in the linked form.');
-      this.settings = { ...this.settings, sourceFieldId: found.id };
+    this.target = await this.field(this.settings.targetFieldId, config.targetFormId);
+    if (this.target.field_type !== 'submission-access') {
+      throw new Error('The assignment must be saved in a Submission Access Control field.');
     }
   }
 
@@ -230,39 +194,17 @@ export class RecordAssignment {
   private format(users: string[], groups: string[]): any {
     const target = this.target;
     const cfg = parse(target.custom_config) || {};
-    if (target.field_type === '__submitted_by__') return undefined;
+    const allowedUsers = cfg.allowedUsers || [];
+    const allowedGroups = cfg.allowedGroups || [];
+    if ((allowedUsers.length && users.some(u => !allowedUsers.includes(u))) ||
+        (allowedGroups.length && groups.some(g => !allowedGroups.includes(g)))) {
+      throw new Error(`Some selected users or groups are not allowed in "${target.label}".`);
+    }
+    if (cfg.allowMultiple === false && users.length + groups.length > 1) {
+      throw new Error(`"${target.label}" allows only one user or group. Choose a field that allows multiple selections or create a separate record for each user.`);
+    }
+    return { users, groups };
 
-    if (target.field_type === 'submission-access') {
-      const allowedUsers = cfg.allowedUsers || [];
-      const allowedGroups = cfg.allowedGroups || [];
-      if ((allowedUsers.length && users.some(u => !allowedUsers.includes(u))) ||
-          (allowedGroups.length && groups.some(g => !allowedGroups.includes(g)))) {
-        throw new Error(`Some selected users or groups are not allowed in "${target.label}".`);
-      }
-      if (cfg.allowMultiple === false && users.length + groups.length > 1) {
-        throw new Error(`"${target.label}" allows only one user or group. Choose a field that allows multiple selections or create a separate record for each user.`);
-      }
-      return { users, groups };
-    }
-
-    if (target.field_type === 'group-picker') {
-      if (users.length || groups.length !== 1) {
-        throw new Error(`"${target.label}" stores one group. Choose a user field or an access field for these assignments.`);
-      }
-      return groups[0];
-    }
-
-    const multiple = Boolean(cfg.allowMultiple || (cfg.maxSelections || 1) > 1);
-    if (!multiple && users.length > 1) {
-      throw new Error(`"${target.label}" allows only one user. Enable multiple users for this field or choose to create a separate record for each user.`);
-    }
-    if (multiple && cfg.maxSelections && users.length > cfg.maxSelections) {
-      throw new Error(`"${target.label}" allows a maximum of ${cfg.maxSelections} users.`);
-    }
-    if (Array.isArray(cfg.allowedUsers) && cfg.allowedUsers.length && users.some(u => !cfg.allowedUsers.includes(u))) {
-      throw new Error(`Some selected users are not allowed in "${target.label}".`);
-    }
-    return multiple ? users : users[0];
   }
 
   async resolve(combination?: { first: any; second?: any }): Promise<Assignment[]> {
@@ -307,10 +249,10 @@ export class RecordAssignment {
 
   private async resolveData(data: any, formId: string): Promise<Assignment[]> {
     const sourceField = await this.field(this.settings.sourceFieldId, formId);
-    if (!SOURCE_TYPES.includes(sourceField.field_type)) {
-      throw new Error('Select a user, group, or access field to read the assignment from.');
+    if (sourceField.field_type !== 'submission-access') {
+      throw new Error('Select a Submission Access Control field to read the assignment from.');
     }
-    const parsed = parseAssignees(data?.[sourceField.id], sourceField.field_type);
+    const parsed = parseAssignees(data?.[sourceField.id]);
     const users = await this.normalizeUsers(parsed.users);
     const groups = parsed.groups;
     if (!users.length && !groups.length) return [];
@@ -321,14 +263,7 @@ export class RecordAssignment {
       for (const group of groups) {
         for (const user of await this.groupUsers(group)) expanded.add(user);
       }
-      let value: any;
-      if (USER_TYPES.includes(this.target.field_type)) {
-        if (!expanded.size) return [];
-        value = this.format([...expanded], []);
-      } else {
-        value = this.format(users, groups);
-      }
-      return [{ key: 'shared', value }];
+      return [{ key: 'shared', value: this.format(users, groups) }];
     }
 
     const expanded = new Set(users);
@@ -382,15 +317,9 @@ export class RecordAssignment {
   }
 
   apply(data: Record<string, any>, assignment: Assignment, submittedBy: string | null) {
-    const result = { ...data };
-    if (this.settings.targetFieldId !== '__submitted_by__') {
-      result[this.settings.targetFieldId] = assignment.value;
-    }
-    const assignSubmitter = this.settings.targetFieldId === '__submitted_by__' ||
-      (this.settings.alsoSubmittedBy && assignment.userId);
     return {
-      submission_data: result,
-      submitted_by: assignSubmitter ? assignment.userId : submittedBy,
+      submission_data: { ...data, [this.settings.targetFieldId]: assignment.value },
+      submitted_by: submittedBy,
     };
   }
 }

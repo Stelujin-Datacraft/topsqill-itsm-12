@@ -47,7 +47,6 @@ export function ChangeFieldValueConfig({
         staticValue: config.staticValue,
         dynamicValuePath: config.dynamicValuePath,
         dynamicFieldName: config.dynamicFieldName,
-        dynamicSourceForm: config.dynamicSourceForm,
         dynamicFieldType: config.dynamicFieldType
       }];
     }
@@ -368,14 +367,12 @@ function FieldUpdateItem({
             <Label className="text-xs">Source Field</Label>
             <DynamicFieldSelector
               triggerFormId={triggerFormId}
-              targetFormId={targetFormId}
               targetFieldType={update.targetFieldType}
               value={update.dynamicValuePath || ''}
-              onValueChange={(fieldId, fieldName, sourceForm, fieldType) => {
+              onValueChange={(fieldId, fieldName, _sourceForm, fieldType) => {
                 onUpdate(index, {
                   dynamicValuePath: fieldId,
                   dynamicFieldName: fieldName,
-                  dynamicSourceForm: sourceForm,
                   dynamicFieldType: fieldType
                 });
               }}

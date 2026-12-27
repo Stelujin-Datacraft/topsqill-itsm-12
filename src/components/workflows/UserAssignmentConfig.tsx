@@ -7,20 +7,12 @@ import { backend as supabase } from '@/services/api';
 import type { UserAssignmentConfig as AssignmentConfig } from '@/types/workflowConfig';
 import { getUserAssignment, type AssignmentActionConfig } from './userAssignment';
 
-const ASSIGNMENT_TYPES = ['user-picker', 'assignee', 'group-picker', 'submission-access'];
+const ASSIGNMENT_TYPES = ['submission-access'];
 
 interface Field {
   id: string;
   label: string;
   field_type: string;
-  custom_config?: Record<string, unknown> | string | null;
-}
-
-function parseConfig(value: Field['custom_config']): { allowMultiple?: boolean; maxSelections?: number } {
-  if (typeof value === 'string') {
-    try { return JSON.parse(value) || {}; } catch { return {}; }
-  }
-  return value || {};
 }
 
 function useAssignmentFields(formId?: string) {
@@ -35,7 +27,7 @@ function useAssignmentFields(formId?: string) {
     }
     setState({ formId, fields: [], loading: true });
     Promise.resolve(supabase.from('form_fields')
-      .select('id, label, field_type, custom_config')
+      .select('id, label, field_type')
       .eq('form_id', formId)
       .in('field_type', ASSIGNMENT_TYPES)
       .order('field_order'))
@@ -93,10 +85,6 @@ export function UserAssignmentConfig({ config, triggerFormId, triggerFormName, o
   const targetValue = targetMismatch ? '' : current.targetFieldId;
   const selectedTarget = targets.fields.find(f => f.id === targetValue);
   const selectedSource = sources.fields.find(f => f.id === current.sourceFieldId);
-  const targetConfig = parseConfig(selectedTarget?.custom_config);
-  const singleUserTarget = selectedTarget &&
-    ['user-picker', 'assignee'].includes(selectedTarget.field_type) &&
-    !(targetConfig.allowMultiple || (targetConfig.maxSelections || 1) > 1);
 
   return (
     <div className="space-y-3 rounded border p-3">
@@ -136,7 +124,7 @@ export function UserAssignmentConfig({ config, triggerFormId, triggerFormName, o
 
           <div className="space-y-1">
             <Label htmlFor={`${id}-source`}>
-              {source === 'parent' ? 'Parent User or Group Field *' : 'Linked Record User or Group Field *'}
+              {source === 'parent' ? 'Parent Submission Access Control Field *' : 'Linked Record Submission Access Control Field *'}
             </Label>
             {!sourceFormId ? (
               <p className="text-xs text-amber-600">
@@ -147,10 +135,10 @@ export function UserAssignmentConfig({ config, triggerFormId, triggerFormName, o
             ) : sources.error ? (
               <p className="text-xs text-destructive">Could not load fields: {sources.error}</p>
             ) : sources.fields.length === 0 ? (
-              <p className="text-xs text-amber-600">Add a user, group, or Submission Access Control field to this form in Form Builder.</p>
+              <p className="text-xs text-amber-600">Add a Submission Access Control field to this form in Form Builder.</p>
             ) : (
               <Select value={selectedSource ? current.sourceFieldId : ''} onValueChange={(value) => update({ sourceFieldId: value })}>
-                <SelectTrigger id={`${id}-source`}><SelectValue placeholder="Select user or group field" /></SelectTrigger>
+                <SelectTrigger id={`${id}-source`}><SelectValue placeholder="Select Submission Access Control field" /></SelectTrigger>
                 <SelectContent className="bg-background">
                   {sources.fields.map(f => <SelectItem key={f.id} value={f.id}>{f.label}</SelectItem>)}
                 </SelectContent>
@@ -162,11 +150,7 @@ export function UserAssignmentConfig({ config, triggerFormId, triggerFormName, o
             <Label>How Should Records Be Created? *</Label>
             <RadioGroup
               value={current.mode}
-              onValueChange={(mode) => update({
-                mode: mode as AssignmentConfig['mode'],
-                ...(mode === 'shared' && current.targetFieldId === '__submitted_by__' ? { targetFieldId: '' } : {}),
-                ...(mode === 'shared' ? { alsoSubmittedBy: false } : {}),
-              })}
+              onValueChange={(mode) => update({ mode: mode as AssignmentConfig['mode'] })}
               className="flex flex-col gap-2"
             >
               <div className="flex items-start gap-2">
@@ -200,25 +184,19 @@ export function UserAssignmentConfig({ config, triggerFormId, triggerFormName, o
               <p className="text-xs text-destructive">Could not load fields: {targets.error}</p>
             ) : (
               <Select
-                value={targetValue}
+                value={selectedTarget ? targetValue : ''}
                 onValueChange={(value) => update({ targetFieldId: value, targetFormId: config.targetFormId })}
               >
-                <SelectTrigger id={`${id}-target`}><SelectValue placeholder="Select assignment field" /></SelectTrigger>
+                <SelectTrigger id={`${id}-target`}><SelectValue placeholder="Select Submission Access Control field" /></SelectTrigger>
                 <SelectContent className="bg-background">
-                  {targets.fields
-                    .filter(f => current.mode === 'shared' || f.field_type !== 'group-picker')
-                    .map(f => <SelectItem key={f.id} value={f.id}>{f.label}</SelectItem>)}
-                  {current.mode === 'per_user' && <SelectItem value="__submitted_by__">Submitted By</SelectItem>}
+                  {targets.fields.map(f => <SelectItem key={f.id} value={f.id}>{f.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             )}
             {!targets.loading && targets.fields.length === 0 && (
               <p className="text-xs text-amber-600">
-                Add a user, group, or Submission Access Control field to the form for new records in Form Builder.
+                Add a Submission Access Control field to the form for new records in Form Builder.
               </p>
-            )}
-            {current.mode === 'shared' && singleUserTarget && (
-              <p className="text-xs text-amber-600">This field allows only one user. Enable multiple users for a shared assignment.</p>
             )}
             <p className="text-xs text-muted-foreground">This assignment overrides any other value copied or set for the same field.</p>
           </div>

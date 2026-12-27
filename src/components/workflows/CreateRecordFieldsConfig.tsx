@@ -177,7 +177,6 @@ export function CreateRecordFieldsConfig({
               <Label className="text-xs">Source Field</Label>
               <DynamicFieldSelector
                 triggerFormId={triggerFormId}
-                targetFormId={targetFormId}
                 targetFieldType={fieldValue.fieldType}
                 value={fieldValue.dynamicValuePath || ''}
                 onValueChange={(fieldId, fieldName) => {

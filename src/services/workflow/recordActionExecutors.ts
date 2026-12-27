@@ -361,135 +361,6 @@ export class RecordActionExecutors {
     }
   }
 
-  static async executeChangeRecordStatusAction(context: NodeExecutionContext): Promise<ActionExecutionResult> {
-    console.log('🔄 EXECUTING CHANGE RECORD STATUS ACTION');
-    console.log('📋 Context:', JSON.stringify(context, null, 2));
-
-    const config = context.config;
-    const actionDetails = {
-      actionType: 'change_record_status',
-      targetFormId: config.targetFormId,
-      newStatus: config.newStatus,
-      timestamp: new Date().toISOString()
-    };
-
-    try {
-      // Validate configuration
-      if (!config.targetFormId || !config.newStatus) {
-        return {
-          success: false,
-          error: 'Missing required configuration for status change',
-          actionDetails
-        };
-      }
-
-      // Determine submission ID to update
-      const submissionId = context.submissionId;
-      
-      if (!submissionId) {
-        return {
-          success: false,
-          error: 'No submission ID available to update',
-          actionDetails
-        };
-      }
-
-      // Fetch current submission
-      const { data: submission, error: fetchError } = await workflowDb()
-        .from('form_submissions')
-        .select('form_id, approval_status')
-        .eq('id', submissionId)
-        .single();
-
-      if (fetchError || !submission) {
-        return {
-          success: false,
-          error: `Failed to fetch submission: ${fetchError?.message}`,
-          actionDetails
-        };
-      }
-
-      // Note: We no longer enforce strict form ID matching since Change Record Status
-      // always operates on the trigger submission. The targetFormId in config is used
-      // for UI display purposes only.
-      console.log('📋 Submission form:', submission.form_id, 'Config target form:', config.targetFormId);
-
-      // Update the approval status
-      const updateData: any = {
-        approval_status: config.newStatus,
-        approval_timestamp: new Date().toISOString()
-      };
-
-      if (config.statusNotes) {
-        updateData.approval_notes = config.statusNotes;
-      }
-
-      // Set approved_by if available
-      if (context.submitterId) {
-        updateData.approved_by = context.submitterId;
-      }
-
-      const { error: updateError } = await workflowDb()
-        .from('form_submissions')
-        .update(updateData)
-        .eq('id', submissionId);
-
-      if (updateError) {
-        return {
-          success: false,
-          error: `Failed to update status: ${updateError.message}`,
-          actionDetails
-        };
-      }
-
-      console.log('✅ Record status updated successfully');
-
-      // Send notification to submitter (optional)
-      const { data: submitterData } = await workflowDb()
-        .from('form_submissions')
-        .select('submitted_by')
-        .eq('id', submissionId)
-        .single();
-
-      if (submitterData?.submitted_by) {
-        await workflowDb()
-          .from('notifications')
-          .insert({
-            user_id: submitterData.submitted_by,
-            title: `Submission Status Updated`,
-            message: `Your submission status has been changed to: ${config.newStatus}`,
-            type: 'workflow',
-            metadata: {
-              submissionId,
-              oldStatus: submission.approval_status,
-              newStatus: config.newStatus,
-              notes: config.statusNotes
-            }
-          });
-      }
-
-      return {
-        success: true,
-        output: {
-          submissionId,
-          oldStatus: submission.approval_status,
-          newStatus: config.newStatus,
-          notes: config.statusNotes,
-          updatedAt: new Date().toISOString()
-        },
-        actionDetails
-      };
-
-    } catch (error) {
-      console.error('❌ Error in change record status action:', error);
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
-        actionDetails
-      };
-    }
-  }
-
   static async executeCreateRecordAction(context: NodeExecutionContext): Promise<ActionExecutionResult> {
     console.log('➕ EXECUTING CREATE RECORD ACTION');
     console.log('📋 Context:', JSON.stringify(context, null, 2));
@@ -1591,7 +1462,6 @@ export class RecordActionExecutors {
         || context.triggerData
         || {};
       const triggerSubmissionId = context.submissionId;
-      const triggerFormId = context.triggerData?.formId;
 
       // Fetch the trigger submission's submission_ref_id
       const { data: triggerSubmission, error: triggerFetchError } = await workflowDb()
@@ -1836,20 +1706,6 @@ export class RecordActionExecutors {
               }];
             }
           }
-        }
-
-        // === LEGACY LINK FIELDS (backward compatibility) ===
-        if (config.targetTriggerCrossRefFieldId) {
-          combinationSubmissionData[config.targetTriggerCrossRefFieldId] = [{
-            submission_ref_id: triggerSubmission.submission_ref_id,
-            form_id: triggerFormId
-          }];
-        }
-        if (config.targetLinkedCrossRefFieldId) {
-          combinationSubmissionData[config.targetLinkedCrossRefFieldId] = [{
-            submission_ref_id: combo.first.refId,
-            form_id: combo.first.formId
-          }];
         }
 
         // === APPLY FIELD MAPPINGS FROM TRIGGER FORM ===
