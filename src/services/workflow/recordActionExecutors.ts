@@ -1,7 +1,7 @@
 import { workflowDb } from './db';
 import { NodeExecutionContext } from '../nodeActions';
 import { ActionExecutionResult } from './actionExecutors';
-import { compileLinkedRecordFilter, WorkflowFilterCondition } from '@/lib/workflow-filters';
+import { compileLinkedRecordFilter, WorkflowFilterCondition } from '../../lib/workflow-filters';
 import { logRecordFieldChanges, detectRecordChanges } from '@/utils/recordHistoryLogger';
 import {
   appendCrossRefLink,
