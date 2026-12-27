@@ -1,5 +1,6 @@
 import { parseNodeConfig } from '../engine/port/utils';
 import { compileFilter } from './workflow-filters';
+import { filterNeedsContext, loadFilterIdentity } from './filter-identity';
 import { nextScheduleRun, validateSchedule, describeSchedule } from './workflow-schedule';
 import { fetchAllRows } from './workflow-sql';
 import { addJobHistory, check, enrollmentAllowed, getWorkflow, queueWorkflow, workflowFormId } from './workflow-runtime';
@@ -94,7 +95,10 @@ export async function runScheduledWorkflow(db: any, workflow: any, node: any, sc
     if (!formId) throw new Error('Select a form for this scheduled workflow');
     const form = check(await db.from('forms').select('id, name, project_id, created_by').eq('id', formId).maybeSingle());
     if (!form || form.project_id !== workflow.project_id) throw new Error('Scheduled form does not belong to this project');
-    const match = compileFilter(config.scheduleFilter);
+    const identity = filterNeedsContext(config.scheduleFilter)
+      ? await loadFilterIdentity(db, config.scheduleFilter, { workflowId: workflow.id }, actorId || workflow.created_by)
+      : {};
+    const match = compileFilter(config.scheduleFilter, identity);
     const records = await fetchAllRows(() => db.from('form_submissions')
       .select('id, form_id, submission_data, submitted_by, submitted_at, approval_status, submission_ref_id')
       .eq('form_id', formId).order('id'));

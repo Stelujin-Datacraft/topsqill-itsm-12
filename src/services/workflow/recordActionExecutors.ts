@@ -2,6 +2,7 @@ import { workflowDb } from './db';
 import { NodeExecutionContext } from '../nodeActions';
 import { ActionExecutionResult } from './actionExecutors';
 import { hasRecordFilter, getLinkRecordFilter, loadFormRecords, prepareActionFilter, filterSourceRecords } from '../../lib/action-record-filters';
+import { filterNeedsContext, loadFilterIdentity } from '../../lib/filter-identity';
 import { compileLinkedRecordFilter, WorkflowFilterCondition } from '../../lib/workflow-filters';
 import { logRecordFieldChanges, detectRecordChanges } from '@/utils/recordHistoryLogger';
 import {
@@ -1314,9 +1315,13 @@ export class RecordActionExecutors {
         }
         parentRef = parent.submission_ref_id;
       }
+      const filterIdentity = hasFilter && filterNeedsContext(filter)
+        ? await loadFilterIdentity(workflowDb(), filter, context)
+        : {};
       const matchesFilter = compileLinkedRecordFilter(filter, triggerSubmissionData, {
+        ...filterIdentity,
         id: triggerSubmissionId,
-        submission_ref_id: parentRef,
+        submission_ref_id: parentRef || filterIdentity.submission_ref_id,
       });
 
       if (hasFilter) {

@@ -4,7 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { backend as supabase } from '@/services/api';
-import { compileFilter, FILTER_OPERATORS, WorkflowFilter } from '@/lib/workflow-filters';
+import { compileFilter, FILTER_OPERATORS, WorkflowFilter, WorkflowFilterCondition } from '@/lib/workflow-filters';
+import {
+  EXTRA_FILTER_OPERATORS, filterCategory, filterNeedsNoValue, isLayoutFieldType,
+  localFilterTimezone, operatorsForFieldType, validateTypedFilter,
+} from '@/lib/typed-filters';
+import { TypedFilterValueInput } from '@/components/filters/TypedFilterValueInput';
 
 export async function workflowApi<T = any>(operation: string, body: Record<string, any> = {}): Promise<T> {
   const { data, error } = await supabase.functions.invoke('manage-workflows', {
@@ -20,6 +25,8 @@ export interface FilterField {
   id: string;
   label: string;
   field_type?: string;
+  options?: unknown;
+  custom_config?: unknown;
 }
 
 export function useFormFieldList(formId?: string | null) {
@@ -30,7 +37,7 @@ export function useFormFieldList(formId?: string | null) {
     if (!formId) return;
     void (async () => {
       const { data } = await supabase.from('form_fields')
-        .select('id, label, field_type').eq('form_id', formId).order('field_order');
+        .select('id, label, field_type, options, custom_config').eq('form_id', formId).order('field_order');
       if (!cancelled) setFields((data || []) as FilterField[]);
     })();
     return () => { cancelled = true; };
@@ -76,26 +83,47 @@ export function WorkflowFilterEditor({ value, onChange, fields, includeJobStatus
   const conditions = filter.conditions || [];
   const logicId = useId();
   const error = useMemo(() => {
-    try { compileFilter(filter); return ''; }
+    try {
+      compileFilter(filter);
+      (filter.conditions || []).forEach((c, i) => { if (c.fieldType) validateTypedFilter(c, i, false); });
+      return '';
     catch (e) { return e instanceof Error ? e.message : String(e); }
   }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const update = (index: number, patch: Record<string, string>) => {
+  const update = (index: number, patch: Partial<WorkflowFilterCondition>) => {
     onChange({ ...filter, conditions: conditions.map((c, i) => i === index ? { ...c, ...patch } : c) });
   };
-  const options = [
-    { value: '__ref', label: 'Record ID' },
-    ...fields.map(f => ({ value: f.id, label: f.label })),
-    { value: '__approval', label: 'Approval status' },
-    { value: '__submitted_at', label: 'Submitted at' },
-    { value: '__submitted_by', label: 'Submitted by (user ID)' },
-    ...(includeJobStatus ? [{ value: '__job_status', label: 'Latest workflow status' }] : []),
+  const allFields: FilterField[] = [
+    { id: '__ref', label: 'Record ID', field_type: 'text' },
+    ...fields.filter(f => !isLayoutFieldType(f.field_type)),
+    { id: '__approval', label: 'Approval status', field_type: 'approval', options: [
+      { value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' },
+      { value: 'rejected', label: 'Rejected' }, { value: 'in_review', label: 'In review' },
+    ] },
+    { id: '__submitted_at', label: 'Submitted at', field_type: 'datetime' },
+    { id: '__submitted_by', label: 'Submitted by', field_type: 'user-picker' },
+    ...(includeJobStatus ? [{
+      id: '__job_status', label: 'Latest workflow status', field_type: 'select',
+      options: ['completed', 'failed', 'waiting', 'running', 'paused', 'cancelled', 'never_run'].map(s => ({ value: s, label: humanize(s) })),
+    }] : []),
   ];
+  const options = allFields.map(f => ({ value: f.id, label: f.label }));
+  const initialField = fields.find(f => !isLayoutFieldType(f.field_type)) || allFields[0];
 
   return (
     <div className="space-y-2">
       {conditions.length === 0 && <p className="text-xs text-muted-foreground">No filters. All records match.</p>}
-      {conditions.map((c, i) => (
+      {conditions.map((c, i) => {
+        const field = allFields.find(f => f.id === c.field);
+        const fieldType = field?.field_type || c.fieldType || 'text';
+        const operators = operatorsForFieldType(fieldType)
+          .filter(o => o.value !== 'is_current_record' && o.value !== 'is_not_current_record');
+        if (!operators.some(o => o.value === c.operator)) {
+          const previous = [...FILTER_OPERATORS, ...EXTRA_FILTER_OPERATORS].find(o => o.value === c.operator);
+          operators.push({ value: c.operator, label: previous?.label || c.operator });
+        }
+        const timezone = ['date', 'datetime'].includes(filterCategory(fieldType)) ? localFilterTimezone() : undefined;
+        return (
         <div key={i} className="rounded-md border bg-background p-2 space-y-2">
           <div className="flex items-center justify-between">
             <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-primary/10 px-1 text-xs font-semibold text-primary">{i + 1}</span>
@@ -106,31 +134,32 @@ export function WorkflowFilterEditor({ value, onChange, fields, includeJobStatus
           </div>
           <div className="flex flex-wrap gap-2">
             <Choice className="flex-1 min-w-[120px]" label={`Condition ${i + 1} field`} value={c.field}
-              onChange={field => update(i, { field })} options={options} placeholder="Select field" />
+              onChange={next => {
+                const type = allFields.find(f => f.id === next)?.field_type || 'text';
+                update(i, {
+                  field: next, operator: 'equals', value: '', valueTo: undefined, fieldType: type,
+                  timezone: ['date', 'datetime'].includes(filterCategory(type)) ? localFilterTimezone() : undefined,
+                });
+              }} options={options} placeholder="Select field" />
             <Choice className="flex-1 min-w-[120px]" label={`Condition ${i + 1} operator`} value={c.operator}
-              onChange={operator => update(i, { operator })} options={FILTER_OPERATORS} />
-            {!['is_empty', 'is_not_empty'].includes(c.operator) && (
-              <div className="flex-1 min-w-[120px] space-y-1">
-                <Label htmlFor={`${logicId}-${i}`} className="text-xs font-medium">Condition {i + 1} value</Label>
-                {c.field === '__job_status' && ['equals', 'not_equals'].includes(c.operator) ? (
-                  <select id={`${logicId}-${i}`} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
-                    value={c.value || ''} onChange={e => update(i, { value: e.target.value })}>
-                    <option value="">Select status</option>
-                    {['completed', 'failed', 'waiting', 'running', 'paused', 'cancelled', 'never_run'].map(s =>
-                      <option key={s} value={s}>{humanize(s)}</option>)}
-                  </select>
-                ) : (
-                  <Input id={`${logicId}-${i}`} className="h-9" value={c.value || ''}
-                    placeholder={c.operator === 'in' ? 'Comma-separated values' : 'Value'}
-                    onChange={e => update(i, { value: e.target.value })} />
-                )}
+              onChange={operator => update(i, { operator, value: '', valueTo: undefined, fieldType, timezone })} options={operators} />
+            {!filterNeedsNoValue(c.operator) && (
+              <div className="flex-1 min-w-[120px]">
+                <TypedFilterValueInput label={`Condition ${i + 1} value`} field={field || { field_type: fieldType }}
+                  operator={c.operator} value={c.value || ''} valueTo={c.valueTo || ''}
+                  onChange={next => update(i, { value: next, fieldType })}
+                  onChangeTo={next => update(i, { valueTo: next, fieldType })} />
               </div>
             )}
           </div>
+          {['is_current_user', 'is_not_current_user', 'in_current_user_groups', 'not_in_current_user_groups'].includes(c.operator) && (
+            <p className="text-xs text-muted-foreground">The current user is the person running this action. Scheduled workflows use the workflow creator.</p>
+          )}
         </div>
-      ))}
+        );
+      })}
       <Button type="button" variant="outline" size="sm" disabled={conditions.length >= 30}
-        onClick={() => onChange({ ...filter, conditions: [...conditions, { field: fields[0]?.id || '__ref', operator: 'equals', value: '' }] })}>
+        onClick={() => onChange({ ...filter, conditions: [...conditions, { field: initialField.id, operator: 'equals', value: '', fieldType: initialField.field_type || 'text' }] })}>
         <Plus className="h-3.5 w-3.5 mr-1" /> Add condition
       </Button>
       {conditions.length > 0 && (

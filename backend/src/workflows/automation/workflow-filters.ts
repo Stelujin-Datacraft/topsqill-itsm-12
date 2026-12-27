@@ -1,9 +1,18 @@
+import {
+  EXTRA_FILTER_OPERATORS, evaluateTypedFilter, filterNeedsNoValue, filterIsRange,
+  filterSupportsSource, validateTypedFilter, FilterIdentity,
+} from './typed-filters';
+
 export interface WorkflowFilterCondition {
   field: string;
   operator: string;
   value?: string;
   valueType?: 'static' | 'parent';
   parentField?: string;
+  valueTo?: string;
+  parentFieldTo?: string;
+  fieldType?: string;
+  timezone?: string;
 }
 
 export interface WorkflowFilter {
@@ -25,6 +34,8 @@ export const FILTER_OPERATORS = [
   { value: 'is_empty', label: 'Is empty' },
   { value: 'is_not_empty', label: 'Is not empty' },
 ];
+
+const ALL_FILTER_OPERATORS = new Set([...FILTER_OPERATORS, ...EXTRA_FILTER_OPERATORS].map(o => o.value));
 
 export function compileLogic(expression: string, count: number): (values: boolean[]) => boolean {
   const text = expression.trim();
@@ -122,7 +133,7 @@ export function recordValue(record: any, field: string): any {
   }
 }
 
-export function compileFilter(filter?: WorkflowFilter | null): (record: any) => boolean {
+export function compileFilter(filter?: WorkflowFilter | null, identity: FilterIdentity = {}): (record: any) => boolean {
   if (!filter) return () => true;
   const conditions = filter.conditions || [];
   if (!Array.isArray(conditions)) throw new Error('Invalid filter conditions');
@@ -133,12 +144,22 @@ export function compileFilter(filter?: WorkflowFilter | null): (record: any) => 
   }
   for (const c of conditions) {
     if (!c || !c.field) throw new Error('Select a field for every filter condition');
-    if (!FILTER_OPERATORS.some(o => o.value === c.operator)) throw new Error(`Unknown filter operator: ${c.operator}`);
+    if (!ALL_FILTER_OPERATORS.has(c.operator)) throw new Error(`Unknown filter operator: ${c.operator}`);
+    if (c.fieldType || !FILTER_OPERATORS.some(o => o.value === c.operator)) {
+      const index = conditions.indexOf(c);
+      if (c.valueType !== 'parent') validateTypedFilter(c, index, false);
+    }
   }
   const expression = filter.logic?.trim() || conditions.map((_, i) => i + 1).join(' AND ');
   const logic = compileLogic(expression, conditions.length);
   return record => logic(conditions.map(c => {
     const raw = recordValue(record, c.field);
+    if (c.fieldType || !FILTER_OPERATORS.some(o => o.value === c.operator)) {
+      return evaluateTypedFilter(raw, c, {
+        ...identity,
+        recordSubmittedBy: record?.submitted_by || identity.recordSubmittedBy,
+      });
+    }
     const actual = display(raw);
     const expected = String(c.value ?? '');
     const a = actual.toLowerCase();
@@ -173,7 +194,11 @@ export function compileFilter(filter?: WorkflowFilter | null): (record: any) => 
 export function validateLinkedRecordFilter(filter?: WorkflowFilter | null): void {
   compileFilter(filter);
   for (const [i, c] of (filter?.conditions || []).entries()) {
-    if (c.operator === 'is_empty' || c.operator === 'is_not_empty') continue;
+    if (filterNeedsNoValue(c.operator)) continue;
+    if (c.fieldType || !FILTER_OPERATORS.some(o => o.value === c.operator)) {
+      validateTypedFilter(c, i, true);
+      continue;
+    }
     if (c.valueType === 'parent') {
       if (!c.parentField) throw new Error(`Select a parent field for filter condition ${i + 1}`);
     } else if (c.value === undefined || c.value === null || String(c.value).trim() === '') {
@@ -182,23 +207,61 @@ export function validateLinkedRecordFilter(filter?: WorkflowFilter | null): void
   }
 }
 
+export interface WorkflowFilterParent extends FilterIdentity {
+  id?: string;
+  submission_ref_id?: string;
+  submitted_by?: string;
+  submitted_at?: string;
+  approval_status?: string;
+}
+
 export function compileLinkedRecordFilter(
   filter: WorkflowFilter | null | undefined,
   parentData: Record<string, unknown> = {},
-  parent: { id?: string; submission_ref_id?: string } = {},
+  parent: WorkflowFilterParent = {},
 ): ReturnType<typeof compileFilter> {
   validateLinkedRecordFilter(filter);
   if (!filter) return () => true;
-  const conditions = (filter.conditions || []).map((c, i) => {
-    if (c.valueType !== 'parent' || c.operator === 'is_empty' || c.operator === 'is_not_empty') return c;
-    if (!c.parentField) throw new Error(`Select a parent field for filter condition ${i + 1}`);
-    const value = c.parentField === '__id' ? parent.id
-      : c.parentField === '__ref' ? parent.submission_ref_id
-      : parentData?.[c.parentField];
+  const read = (field: string | undefined, i: number): unknown => {
+    if (!field) throw new Error(`Select a parent field for filter condition ${i + 1}`);
+    let value: unknown;
+    switch (field) {
+      case '__id': value = parent.id; break;
+      case '__ref': value = parent.submission_ref_id; break;
+      case '__submitted_by': value = parent.submitted_by; break;
+      case '__submitted_at': value = parent.submitted_at; break;
+      case '__approval': value = parent.approval_status; break;
+      default: value = parentData?.[field];
+    }
     if (value === undefined) {
       throw new Error(`Could not find the parent field value for filter condition ${i + 1}`);
     }
+    return value;
+  };
+  const conditions = (filter.conditions || []).map((c, i) => {
+    if (c.valueType !== 'parent' || filterNeedsNoValue(c.operator) || !filterSupportsSource(c.operator)) return c;
+    const value = read(c.parentField, i);
+    if (c.fieldType || !FILTER_OPERATORS.some(o => o.value === c.operator)) {
+      return {
+        ...c,
+        value: value as string,
+        ...(filterIsRange(c.operator) ? { valueTo: read(c.parentFieldTo, i) as string } : {}),
+      };
+    }
     return { ...c, value: display(value) };
   });
-  return compileFilter({ ...filter, conditions });
+  return compileFilter({ ...filter, conditions }, {
+    ...parent,
+    recordId: parent.id,
+    recordRef: parent.submission_ref_id,
+  });
+}
+
+export function validateWorkflowFilter(filter?: WorkflowFilter | null): void {
+  compileFilter(filter);
+  (filter?.conditions || []).forEach((c, i) => {
+    if (c.fieldType || !FILTER_OPERATORS.some(o => o.value === c.operator)) {
+      validateTypedFilter(c, i, true);
+    }
+  });
 }

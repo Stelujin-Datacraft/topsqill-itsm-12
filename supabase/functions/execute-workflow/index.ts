@@ -1,3 +1,4 @@
+import { filterNeedsContext, loadFilterIdentity } from './filter-identity.ts'
 import { hasRecordFilter, getLinkRecordFilter, loadFormRecords, prepareActionFilter, filterSourceRecords, updateFilteredRecords } from './action-record-filters.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { compileLinkedRecordFilter } from './workflow-filters.ts'
@@ -892,7 +893,10 @@ async function executeUpdateLinkedRecords(
       if (error) throw new Error(error.message)
       parentRef = parent?.submission_ref_id
     }
-    matchesFilter = compileLinkedRecordFilter(filter, triggerSubmissionData, { id: parentId, submission_ref_id: parentRef })
+    const filterIdentity = hasFilter && filterNeedsContext(filter)
+      ? await loadFilterIdentity(supabase, filter, { submissionId: parentId, triggerData })
+      : {}
+    matchesFilter = compileLinkedRecordFilter(filter, triggerSubmissionData, { ...filterIdentity, id: parentId, submission_ref_id: parentRef || filterIdentity.submission_ref_id })
   } catch (error) {
     return { success: false, error: error instanceof Error ? error.message : 'Invalid child record filter' }
   }

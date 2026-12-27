@@ -97,7 +97,7 @@ async function load(file: string) {
       setup(b) {
         b.onResolve({ filter: /.*/ }, args => {
           if (args.kind === 'entry-point') return;
-          if (args.path.endsWith('/workflow-filters') || args.path.endsWith('/action-record-filters') || args.path.endsWith('/crossRefLinkHelpers')) {
+          if (args.path.endsWith('/workflow-filters') || args.path.endsWith('/typed-filters') || args.path.endsWith('/filter-identity') || args.path.endsWith('/action-record-filters') || args.path.endsWith('/crossRefLinkHelpers')) {
             return { path: path.resolve(args.resolveDir, args.path + '.ts') };
           }
           return { path: args.path, namespace: 'mock' };

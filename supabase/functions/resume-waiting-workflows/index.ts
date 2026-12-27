@@ -1,3 +1,4 @@
+import { filterNeedsContext, loadFilterIdentity } from './filter-identity.ts'
 import { hasRecordFilter, filterSourceRecords, updateFilteredRecords } from './action-record-filters.ts'
 import { compileLinkedRecordFilter } from './workflow-filters.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
@@ -1612,9 +1613,13 @@ Deno.serve(async (req) => {
                     if (parentError) throw new Error(parentError.message)
                     parentRef = parent?.submission_ref_id
                   }
+                  const filterIdentity = hasFilter && filterNeedsContext(filter)
+                    ? await loadFilterIdentity(supabase, filter, { submissionId: triggerSubmissionId, workflowId: execution.workflow_id, triggerData: execution.trigger_data })
+                    : {}
                   const matchesFilter = compileLinkedRecordFilter(filter, triggerSubmissionData, {
+                    ...filterIdentity,
                     id: triggerSubmissionId,
-                    submission_ref_id: parentRef,
+                    submission_ref_id: parentRef || filterIdentity.submission_ref_id,
                   })
 
                   // Get linked submissions

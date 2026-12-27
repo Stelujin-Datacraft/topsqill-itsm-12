@@ -5,6 +5,7 @@ import { SupabaseService } from '../../supabase/supabase.service';
 import { VisService } from '../../vis/integrations/vis.service';
 import { parseNodeConfig } from '../engine/port/utils';
 import { compileFilter } from './workflow-filters';
+import { filterNeedsContext, loadFilterIdentity } from './filter-identity';
 import { nextScheduleRun } from './workflow-schedule';
 import { fetchAllRows } from './workflow-sql';
 import { integrationAllowed, isProjectAdmin, canManageWorkflow, setWorkflowIntegrationService } from './trigger-action';
@@ -236,7 +237,10 @@ export class WorkflowManagementService implements OnModuleInit {
       const id = e.form_submission_id || e.trigger_submission_id;
       if (id && !latest.has(id)) latest.set(id, e);
     }
-    const match = compileFilter(body.filter);
+    const identity = filterNeedsContext(body.filter)
+      ? await loadFilterIdentity(this.db, body.filter, { workflowId: workflow.id }, userId)
+      : {};
+    const match = compileFilter(body.filter, identity);
     const search = String(body.search || '').trim().toLowerCase();
     const filtered = records.map(r => ({
       ...r,
