@@ -784,6 +784,7 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
         <NodeConfigPanel
           key={selectedNode.id}
           node={selectedNode}
+          workflowNodes={workflowNodes}
           workflowId={workflowId}
           projectId={projectId}
           triggerFormId={triggerFormId}

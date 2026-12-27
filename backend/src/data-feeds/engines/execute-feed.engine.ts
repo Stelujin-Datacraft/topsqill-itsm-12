@@ -1065,11 +1065,8 @@ async function loadExternalRecords(
 export async function executeDataFeed(supabase: SupabaseClient, params: Record<string, unknown>, options?: ExecuteFeedOptions) {
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    const { feedId, triggeredBy = 'manual' } = await req.json();
+    const { feedId, triggeredBy = 'manual' } = params;
+    const notifyFailure = options?.notifyFailure;
 
     if (!feedId) {
       return { success: false, error: 'feedId is required' };

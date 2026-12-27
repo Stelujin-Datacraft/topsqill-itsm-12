@@ -6,6 +6,7 @@ import { NodeExecutors } from './nodeExecutors';
 import { WorkflowExecutionContext } from './types';
 import { notifyWorkflowFailure } from './notifyFailure';
 import { WorkflowGraph } from './workflowGraph';
+import { NodeConnections } from './nodeConnections';
 
 export class WorkflowOrchestrator {
   static async executeWorkflow(
@@ -268,8 +269,28 @@ export class WorkflowOrchestrator {
       let result;
 
       try {
-        console.log(`🎯 Executing ${node.node_type} node using NodeExecutors`);
-        result = await NodeExecutors.executeNodeByType(node, context);
+        const skipNodeIds: string[] = Array.isArray(context.triggerData?.skipNodeIds)
+          ? context.triggerData.skipNodeIds : [];
+        if (skipNodeIds.includes(nodeId) && node.node_type !== 'start' && node.node_type !== 'end') {
+          let nextNodeIds: string[];
+          if (node.node_type === 'condition') {
+            const branch = context.triggerData?.skipBranches?.[nodeId];
+            if (branch !== 'true' && branch !== 'false') {
+              throw new Error(`Select a branch before skipping condition "${node.label || nodeId}"`);
+            }
+            nextNodeIds = await NodeConnections.getNextNodes(context.workflowId, nodeId, branch, context.graph);
+          } else {
+            nextNodeIds = await NodeConnections.getNextNodes(context.workflowId, nodeId, undefined, context.graph);
+          }
+          result = {
+            success: true,
+            output: { skipped: true, message: 'Node skipped by user' },
+            nextNodeIds,
+          };
+        } else {
+          console.log(`🎯 Executing ${node.node_type} node using NodeExecutors`);
+          result = await NodeExecutors.executeNodeByType(node, context);
+        }
       } catch (executionError) {
         console.error(`❌ Error executing node ${nodeId}:`, executionError);
         result = {
@@ -310,7 +331,7 @@ export class WorkflowOrchestrator {
           await engineDb()
             .from('workflow_instance_logs')
             .update({
-              status: result.success ? 'completed' : 'failed',
+              status: result.output?.skipped ? 'skipped' : result.success ? 'completed' : 'failed',
               output_data: { ...result.output || {}, ...conditionalInfo },
               completed_at: new Date().toISOString(),
               duration_ms: duration,
@@ -361,6 +382,9 @@ export class WorkflowOrchestrator {
         console.log(`➡️ Executing ${result.nextNodeIds.length} next nodes`);
         for (const nextNodeId of result.nextNodeIds) {
           const childResult = await this.executeNode(executionId, nextNodeId, result.output || inputData, context);
+          if (!childResult.success) {
+            return childResult;
+          }
           // If any child returns terminal, propagate it
           if (childResult.isTerminal) {
             return { success: true, isTerminal: true };

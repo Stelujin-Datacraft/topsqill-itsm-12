@@ -89,6 +89,11 @@ export class NodeExecutors {
           console.log('🔄 CALLING RecordActionExecutors.executeUpdateLinkedRecordsAction');
           actionResult = await RecordActionExecutors.executeUpdateLinkedRecordsAction(nodeContext);
           break;
+        case 'trigger_automation': {
+          const { executeTriggerAction } = await import('../../automation/trigger-action');
+          actionResult = await executeTriggerAction(nodeContext);
+          break;
+        }
         case 'create_combination_records':
           console.log('🔗✨ CALLING RecordActionExecutors.executeCreateCombinationRecordsAction');
           actionResult = await RecordActionExecutors.executeCreateCombinationRecordsAction(nodeContext);

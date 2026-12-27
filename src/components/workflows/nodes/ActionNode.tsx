@@ -43,6 +43,8 @@ const getActionIcon = (actionType: string) => {
       return Link2;
     case 'update_linked_records':
       return RefreshCcw;
+    case 'trigger_automation':
+      return Webhook;
     case 'create_combination_records':
       return GitMerge;
     default:
@@ -102,6 +104,7 @@ const getActionLabel = (actionType: string) => {
     case 'link_existing_record': return 'Link Existing Record';
     case 'update_linked_records': return 'Update Linked Records';
     case 'create_combination_records': return 'Create Combinations';
+    case 'trigger_automation': return 'Trigger';
     default: return 'Action';
   }
 };
@@ -114,6 +117,12 @@ export const ActionNode = React.memo(function ActionNode({ data }: ActionNodePro
 
   const getDisplayText = () => {
     const config = data.config;
+
+    if (actionType === 'trigger_automation') {
+      const names: Record<string, string> = { workflow: 'Workflow', data_feed: 'Data feed', integration: 'Integration', sql: 'SQL query' };
+      const target = names[config?.triggerTarget || 'workflow'] || 'Automation';
+      return config?.triggerTargetName ? `${target}: ${config.triggerTargetName}` : `Trigger ${target.toLowerCase()}`;
+    }
     
     if (config?.targetFormName) {
       return `${actionLabel}: ${config.targetFormName}`;
