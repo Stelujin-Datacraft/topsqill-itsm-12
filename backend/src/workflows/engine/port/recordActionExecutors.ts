@@ -3,6 +3,7 @@ import { engineDb, workflowDb } from './workflow-db';
 import { Assignment, RecordAssignment } from './recordAssignment';
 import { NodeExecutionContext } from '../nodeActions';
 import { ActionExecutionResult } from './actionExecutors';
+import { compileLinkedRecordFilter } from '../../automation/workflow-filters';
 import { logRecordFieldChanges, detectRecordChanges } from './recordHistoryLogger';
 import {
   appendCrossRefLink,
@@ -1187,7 +1188,6 @@ export class RecordActionExecutors {
       actionType: 'update_linked_records',
       crossReferenceFieldId: config.crossReferenceFieldId,
       targetFormId: config.targetFormId,
-      updateScope: config.updateScope || 'all',
       timestamp: new Date().toISOString()
     };
 
@@ -1298,19 +1298,41 @@ export class RecordActionExecutors {
 
       console.log(`📋 Found ${linkedRecords.length} linked records:`, linkedRecords);
 
-      // Apply update scope filter
-      const updateScope = config.updateScope || 'all';
-      let recordsToUpdate: LinkedRecord[];
-      
-      if (updateScope === 'first') {
-        recordsToUpdate = [linkedRecords[0]];
-      } else if (updateScope === 'last') {
-        recordsToUpdate = [linkedRecords[linkedRecords.length - 1]];
-      } else {
-        recordsToUpdate = linkedRecords;
+      // Evaluate filters against the child records before applying any updates.
+      const filter = config.linkedRecordFilter;
+      const hasFilter = Boolean(filter && (filter.conditions?.length || filter.logic?.trim()));
+      let parentRef: string | undefined;
+      if (hasFilter && (filter.conditions || []).some((c: any) =>
+        c.valueType === 'parent' && c.parentField === '__ref' &&
+        c.operator !== 'is_empty' && c.operator !== 'is_not_empty')) {
+        const { data: parent, error: parentError } = await engineDb()
+          .from('form_submissions').select('submission_ref_id')
+          .eq('id', triggerSubmissionId).maybeSingle();
+        if (parentError || !parent) {
+          throw new Error(parentError?.message || 'Could not load the parent record for the child record filter.');
+        }
+        parentRef = parent.submission_ref_id;
       }
+      const matchesFilter = compileLinkedRecordFilter(filter, triggerSubmissionData, {
+        id: triggerSubmissionId,
+        submission_ref_id: parentRef,
+      });
 
-      console.log(`📋 Will update ${recordsToUpdate.length} records (scope: ${updateScope})`);
+      if (hasFilter) {
+        const { data: targetFields, error: fieldsError } = await engineDb()
+          .from('form_fields').select('id').eq('form_id', config.targetFormId);
+        if (fieldsError) throw new Error(`Failed to load child record filter fields: ${fieldsError.message}`);
+        const allowed = new Set([
+          ...(targetFields || []).map((field: any) => field.id),
+          '__id', '__ref', '__approval', '__submitted_at', '__submitted_by',
+        ]);
+        for (const condition of filter.conditions || []) {
+          if (!allowed.has(condition.field)) {
+            throw new Error('A filter field was not found in the target form. Select the child record filters again.');
+          }
+        }
+      }
+      const recordsToUpdate: LinkedRecord[] = linkedRecords;
 
       // Build the update data from field mappings
       const updateData: Record<string, any> = {};
@@ -1355,15 +1377,20 @@ export class RecordActionExecutors {
       // Find and update the linked submissions
       const updatedRecordsList: Array<{ id: string; submission_ref_id: string }> = [];
       const errors: string[] = [];
+      let skippedCount = 0;
 
       const refIds = [...new Set(recordsToUpdate.map((r) => r.refId))];
       const formIds = [...new Set(recordsToUpdate.map((r) => r.formId))];
 
-      const { data: linkedSubmissions } = await engineDb()
+      const { data: linkedSubmissions, error: linkedError } = await engineDb()
         .from('form_submissions')
-        .select('id, submission_ref_id, submission_data, form_id')
+        .select('id, submission_ref_id, submission_data, form_id, approval_status, submitted_at, submitted_by')
         .in('submission_ref_id', refIds)
         .in('form_id', formIds);
+
+      if (linkedError) {
+        throw new Error(`Failed to load linked child records: ${linkedError.message}`);
+      }
 
       const submissionMap = new Map(
         (linkedSubmissions || []).map((s) => [`${s.form_id}:${s.submission_ref_id}`, s]),
@@ -1375,6 +1402,11 @@ export class RecordActionExecutors {
 
         if (!linkedSubmission) {
           errors.push(`Submission ${linkedRec.refId} not found in form ${targetFormId}`);
+          continue;
+        }
+
+        if (hasFilter && (linkedSubmission.form_id !== config.targetFormId || !matchesFilter(linkedSubmission))) {
+          skippedCount++;
           continue;
         }
 
@@ -1423,9 +1455,9 @@ export class RecordActionExecutors {
         success: true,
         output: {
           updatedCount: updatedRecordsList.length,
-          requestedCount: recordsToUpdate.length,
+          requestedCount: recordsToUpdate.length - skippedCount,
+          skippedCount,
           updatedRecords: updatedRecordsList,
-          updateScope,
           fieldMappingsApplied: fieldMappings.length,
           fieldValuesApplied: fieldValues.length,
           errors: errors.length > 0 ? errors : undefined,

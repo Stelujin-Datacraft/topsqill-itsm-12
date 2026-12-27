@@ -457,12 +457,12 @@ const WorkflowDesignerPage = () => {
             || config.crossReferenceFieldName
             || config.autoLinkBack
           ) {
-            config.actionType = config.updateScope
+            config.actionType = config.updateScope || config.linkedRecordFilter
               ? 'update_linked_records'
               : (config.matchScope && !config.autoLinkBack && !config.recordCount
                 ? 'link_existing_record'
                 : 'create_linked_record');
-          } else if (config.updateScope) {
+          } else if (config.updateScope || config.linkedRecordFilter) {
             config.actionType = 'update_linked_records';
           } else if (config.matchScope && config.crossReferenceFieldId) {
             config.actionType = 'link_existing_record';
@@ -556,7 +556,6 @@ const WorkflowDesignerPage = () => {
 
        // Normalize update_linked_records config
        if (config.actionType === 'update_linked_records') {
-         if (!config.updateScope) config.updateScope = 'all';
          if (!config.targetFormName && config.targetFormId) config.targetFormName = 'Linked Form';
        }
 

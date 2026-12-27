@@ -132,7 +132,7 @@ export function analyzeExistingWorkflowGraph(
           fieldValues: c.fieldValues,
           fieldMappings: c.fieldMappings,
           fieldConfigMode: c.fieldConfigMode,
-          updateScope: c.updateScope,
+          linkedRecordFilter: c.linkedRecordFilter,
           autoLinkBack: c.autoLinkBack,
           recordCount: c.recordCount,
           targetFieldId: c.targetFieldId,

@@ -175,8 +175,8 @@ export const ActionNode = React.memo(function ActionNode({ data }: ActionNodePro
       const crossRefField = config.crossReferenceFieldName || 'cross-reference field';
       const targetForm = config.targetFormName || 'linked form';
       const mappingCount = config.fieldMappings?.length || 0;
-      const scope = config.updateScope || 'all';
-      return `Update ${scope === 'all' ? 'all' : scope} linked records in ${targetForm} (${mappingCount} field${mappingCount !== 1 ? 's' : ''})`;
+      const scope = config.linkedRecordFilter?.conditions?.length ? 'matching' : 'all';
+      return `Update ${scope} linked records in ${targetForm} (${mappingCount} field${mappingCount !== 1 ? 's' : ''})`;
     }
     
     return 'Click to configure';

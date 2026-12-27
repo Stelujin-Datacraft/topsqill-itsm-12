@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { compileLinkedRecordFilter } from './workflow-filters.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -891,17 +892,29 @@ async function executeUpdateLinkedRecords(
     linkedRefIds = [crossRefValue.submission_ref_id]
   }
 
-  let targetRefIds = linkedRefIds
-  if (config.updateScope === 'first' && linkedRefIds.length > 0) {
-    targetRefIds = [linkedRefIds[0]]
-  } else if (config.updateScope === 'last' && linkedRefIds.length > 0) {
-    targetRefIds = [linkedRefIds[linkedRefIds.length - 1]]
+  const filter = config.linkedRecordFilter
+  const hasFilter = Boolean(filter && (filter.conditions?.length || filter.logic?.trim()))
+  let matchesFilter: (record: any) => boolean
+  try {
+    const parentId = triggerData?.submissionId || triggerData?.submission_id
+    let parentRef = triggerData?.submission_ref_id
+    if (hasFilter && parentId && !parentRef && (filter.conditions || []).some((c: any) => c.valueType === 'parent' && c.parentField === '__ref')) {
+      const { data: parent, error } = await supabase.from('form_submissions')
+        .select('submission_ref_id').eq('id', parentId).maybeSingle()
+      if (error) throw new Error(error.message)
+      parentRef = parent?.submission_ref_id
+    }
+    matchesFilter = compileLinkedRecordFilter(filter, triggerSubmissionData, { id: parentId, submission_ref_id: parentRef })
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : 'Invalid child record filter' }
   }
 
-  const { data: linkedSubmissions, error: fetchError } = await supabase
+  let linkedQuery = supabase
     .from('form_submissions')
-    .select('id, submission_data')
-    .in('submission_ref_id', targetRefIds)
+    .select('id, submission_ref_id, submission_data, form_id, approval_status, submitted_at, submitted_by')
+    .in('submission_ref_id', linkedRefIds)
+  if (hasFilter && config.targetFormId) linkedQuery = linkedQuery.eq('form_id', config.targetFormId)
+  const { data: linkedSubmissions, error: fetchError } = await linkedQuery
 
   if (fetchError) {
     return { success: false, error: `Failed to fetch linked submissions: ${fetchError.message}` }
@@ -909,6 +922,7 @@ async function executeUpdateLinkedRecords(
 
   let updatedCount = 0
   for (const linkedSub of linkedSubmissions || []) {
+    if (hasFilter && !matchesFilter(linkedSub)) continue
     const currentData = linkedSub.submission_data || {}
     const updatedData = { ...(typeof currentData === 'object' ? currentData : {}) }
 
@@ -955,8 +969,7 @@ async function executeUpdateLinkedRecords(
   return {
     success: true,
     updatedCount,
-    totalLinked: linkedRefIds.length,
-    updateScope: config.updateScope || 'all'
+    totalLinked: linkedRefIds.length
   }
 }
 
