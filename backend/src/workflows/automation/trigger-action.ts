@@ -1,5 +1,6 @@
 import { engineDb } from '../engine/port/workflow-db';
 import { compileFilter } from './workflow-filters';
+import { filterNeedsContext } from './filter-identity';
 import { hasRecordFilter, prepareActionFilter } from './action-record-filters';
 import { executeWorkflowSql, fetchAllRows } from './workflow-sql';
 import {
@@ -82,7 +83,7 @@ async function resolveRecords(db: any, workflow: any, context: any, target: any,
     if (!formId) throw new Error('Select the form containing the records to run');
     const form = check(await db.from('forms').select('id, project_id').eq('id', formId).maybeSingle());
     if (!form || form.project_id !== workflow.project_id) throw new Error('Selected form does not belong to this project');
-    const match = (cfg.triggerFilter?.conditions || []).some((c: { valueType?: string }) => c.valueType === 'parent')
+    const match = (cfg.triggerFilter?.conditions || []).some((c: { valueType?: string }) => c.valueType === 'parent') || filterNeedsContext(cfg.triggerFilter)
       ? await prepareActionFilter(db, cfg.triggerFilter, formId, context)
       : compileFilter(cfg.triggerFilter);
     const rows = await fetchAllRows(() => db.from('form_submissions')

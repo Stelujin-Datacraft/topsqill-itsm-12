@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { FormSelector } from '../FormSelector';
 import { describeSchedule, nextScheduleRun, SCHEDULE_FREQUENCIES, validateSchedule, WorkflowSchedule } from '@/lib/workflow-schedule';
-import { compileFilter } from '@/lib/workflow-filters';
+import { validateWorkflowFilter } from '@/lib/workflow-filters';
 import { Choice, formatDate, useFormFieldList, WorkflowFilterEditor } from './common';
 
 export function defaultSchedule(): WorkflowSchedule {
@@ -27,7 +27,7 @@ export function validateScheduleConfig(c: any): string | null {
     }
     if (c.scheduleRunMode !== 'once') {
       if (!(c.triggerFormId || c.formId || c.sourceFormId)) return 'Select a form, or choose to run the workflow once without a record';
-      compileFilter(c.scheduleFilter);
+      validateWorkflowFilter(c.scheduleFilter);
     }
     return null;
   } catch (e) {

@@ -147,7 +147,7 @@ export function useConditionFormData() {
   };
 }
 
-export function useFormFields(formId: string | undefined) {
+export function useFormFields(formId: string | undefined, includeAllConditionFields = false) {
   const [fields, setFields] = useState<FormFieldOption[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -183,7 +183,10 @@ export function useFormFields(formId: string | undefined) {
         ] as const;
 
         const dataFields = data.filter(
-          field => !conditionExclusions.includes(field.field_type as any)
+          field => includeAllConditionFields
+            ? !STATIC_LAYOUT_FIELD_TYPES.includes(field.field_type as any)
+              && !['conditional-section', 'horizontal-line', 'password'].includes(field.field_type)
+            : !conditionExclusions.includes(field.field_type as any)
         );
 
         const formattedFields: FormFieldOption[] = dataFields.map(field => {
@@ -260,7 +263,7 @@ export function useFormFields(formId: string | undefined) {
     };
 
     fetchFields();
-  }, [formId]);
+  }, [formId, includeAllConditionFields]);
 
   return { fields, loading };
 }

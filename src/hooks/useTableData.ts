@@ -1,6 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { backend as supabase } from '@/services/api';
 import { evaluateFilterCondition, extractComparableValue } from '@/utils/filterUtils';
+import { evaluateRecordFilter, isTypedRecordFilter, prepareRecordFilters, type RecordFilterOptions } from '@/lib/record-filters';
+import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
+import { filterNeedsIdentity } from '@/lib/typed-filters';
 
 interface SubmissionRow {
   id: string;
@@ -14,7 +17,7 @@ interface SubmissionRow {
   approval_timestamp?: string;
 }
 
-interface FilterCondition {
+interface FilterCondition extends RecordFilterOptions {
   field: string;
   operator: string;
   value: any;
@@ -127,9 +130,23 @@ export function useTableData(
       }));
 
       // Apply configured filters (from builder / Add Table UI)
+      await prepareRecordFilters(currentFilters);
+      const hasTypedFilters = Boolean(currentFilters?.some(group => group.conditions?.some(isTypedRecordFilter)));
+      const typedFieldTypes: Record<string, string> = {};
+      if (hasTypedFilters) {
+        const { data: fields, error: fieldsError } = await supabase
+          .from('form_fields')
+          .select('id, field_type')
+          .eq('form_id', formId);
+        if (fieldsError) console.error('Error loading field types for filters:', fieldsError);
+        (fields || []).forEach(field => { typedFieldTypes[field.id] = field.field_type; });
+      }
       if (currentFilters && currentFilters.length > 0) {
         const matchesCondition = (row: SubmissionRow, condition: FilterCondition): boolean => {
           if (!condition.field) return true;
+          if (isTypedRecordFilter(condition)) {
+            return evaluateRecordFilter(row, condition, { fieldType: typedFieldTypes[condition.field] });
+          }
 
           const rawValue = row.submission_data?.[condition.field];
           const target = condition.value;
@@ -569,6 +586,17 @@ export function useTableData(
       supabase.removeChannel(channel);
     };
   }, [formId, loadData]);
+
+  const filterIdentityVersion = useRecordFilterIdentity();
+  const previousIdentityVersion = useRef(filterIdentityVersion);
+  useEffect(() => {
+    if (previousIdentityVersion.current === filterIdentityVersion) return;
+    previousIdentityVersion.current = filterIdentityVersion;
+    if (formId && filters?.some(group => group.conditions?.some(c => filterNeedsIdentity(c.operator)))) {
+      loadData(filters, drilldownFilters, joinConfig);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterIdentityVersion]);
 
   return {
     data,

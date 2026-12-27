@@ -40,6 +40,8 @@ import { ComplexFilter, FilterGroup, FilterCondition } from '@/components/ui/com
 import { SavedFiltersManager } from './SavedFiltersManager';
 import { ExpressionEvaluator, EvaluationContext } from '@/utils/expressionEvaluator';
 import { evaluateFilterCondition } from '@/utils/filterUtils';
+import { evaluateRecordFilter, isTypedRecordFilter } from '@/lib/record-filters';
+import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
 import { InlineEditDialog } from './InlineEditDialog';
 import { MultiLineEditDialog } from './MultiLineEditDialog';
 import { BulkActionsBar } from './BulkActionsBar';
@@ -198,8 +200,13 @@ export function DynamicTable({
   const { hasWorkflows, executing: workflowExecuting, triggerWorkflowsForRecords } = useBulkWorkflowTrigger(config.formId);
 
   // Helper function to evaluate filter conditions using proper type-aware evaluation
+  const filterIdentityVersion = useRecordFilterIdentity();
   const evaluateCondition = useCallback((row: any, condition: any) => {
     if (!condition.field || !condition.operator) return true;
+    if (isTypedRecordFilter(condition)) {
+      const typedField = formFields.find(f => f.id === condition.field);
+      return evaluateRecordFilter(row, condition, { fieldType: typedField?.field_type || undefined });
+    }
     const value = row.submission_data?.[condition.field];
     const filterValue = condition.value?.toString() || '';
     
@@ -209,7 +216,9 @@ export function DynamicTable({
     
     // Use the comprehensive evaluateFilterCondition from filterUtils
     return evaluateFilterCondition(value, condition.operator, filterValue, fieldType);
-  }, [formFields]);
+    // The identity version invalidates cached results when user or group data loads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formFields, filterIdentityVersion]);
 
   // All useMemo hooks
   const displayFields = useMemo(() => {
@@ -631,7 +640,9 @@ export function DynamicTable({
     return formFields.map(field => ({
       id: field.id,
       label: field.label,
-      type: field.field_type || 'text'
+      type: field.field_type || 'text',
+      options: field.options,
+      custom_config: field.custom_config
     }));
   }, [formFields]);
 

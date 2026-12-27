@@ -16,6 +16,11 @@ import {
 } from '@/types/conditions';
 import { ExpressionEvaluator, EvaluationContext } from '@/utils/expressionEvaluator';
 
+import {
+  evaluateTypedConditionSync, isNewConditionOperator, isTypedWorkflowCondition,
+  evaluateTypedConditionValue, toTypedConditionOperator,
+} from './typed-conditions';
+
 // Internal result type that tracks waiting state
 interface InternalConditionResult {
   result: boolean;
@@ -267,6 +272,10 @@ export class ConditionEvaluator {
       return { result: true, waiting: false };
     }
 
+    if (isTypedWorkflowCondition(condition)) {
+      return evaluateTypedConditionSync(condition, context);
+    }
+
     // Get the field value from form data
     const fieldValue = context.formData[condition.fieldId];
     
@@ -362,6 +371,27 @@ export class ConditionEvaluator {
     condition: SimpleCondition, 
     context: ConditionEvaluationContext
   ): InternalConditionResult {
+    if (isTypedWorkflowCondition(condition)) {
+      const prepared = context.preparedConditions?.results.get(condition);
+      if (prepared) return prepared;
+      const left = this.resolveFieldPath(condition.leftOperand, context);
+      const right = condition.rightOperand;
+      const dynamic = right && typeof right === 'object' && right.type !== 'static' && 'path' in right;
+      const value = dynamic ? this.resolveFieldPath(right as FieldPath, context)
+        : right && typeof right === 'object' && 'value' in right ? right.value : right;
+      const identity = context.filterIdentity || {
+        userId: context.systemData?.currentUserId || context.userProperties?.id,
+        recordId: context.systemData?.submissionId,
+      };
+      return {
+        result: evaluateTypedConditionValue(left, {
+          ...condition,
+          valueType: dynamic ? 'field' : 'static',
+        }, identity, dynamic ? { value } : undefined),
+        waiting: false,
+      };
+    }
+
     const leftValue = this.resolveFieldPath(condition.leftOperand, context);
     
     // Check if left operand is from form data and is empty
@@ -593,6 +623,13 @@ export class ConditionEvaluator {
   }
 
   private static compareValues(left: any, right: any, operator: ComparisonOperator): boolean {
+    if (isNewConditionOperator(operator)) {
+      return evaluateTypedConditionValue(left, {
+        operator,
+        value: right,
+        fieldType: /quarter|year|month|week|days|past|future|current_day|yesterday|tomorrow/.test(operator) ? 'date' : undefined,
+      });
+    }
     // Handle null/undefined cases
     if (left === null || left === undefined) {
       switch (operator) {

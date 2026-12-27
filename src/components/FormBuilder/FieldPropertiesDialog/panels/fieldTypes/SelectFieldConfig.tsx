@@ -12,6 +12,8 @@ import { ChevronDown, ChevronRight, Plus, Settings2, Activity, MessageSquare, Al
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { backend as supabase } from '@/services/api';
+import { FormConditionOperator, FormConditionValue } from '@/components/rules/FormConditionEditor';
+import { isConditionField, typedConditionPatch } from '@/lib/form-conditions';
 
 interface SelectFieldConfigProps {
   config: FieldConfiguration;
@@ -26,7 +28,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
   const [visibilityOpen, setVisibilityOpen] = useState(false);
   const [transitionFrom, setTransitionFrom] = useState('');
   const [transitionTo, setTransitionTo] = useState('');
-  const [siblingFields, setSiblingFields] = useState<Array<{ id: string; label: string; type: string; options?: any[] }>>([]);
+  const [siblingFields, setSiblingFields] = useState<Array<{ id: string; label: string; type: string; options?: any[]; custom_config?: unknown }>>([]);
 
   const ensureOptionsArray = (opts: any): any[] => {
     if (Array.isArray(opts)) return opts;
@@ -53,11 +55,11 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
       if (!formId || !displayAsLifecycle) return;
       const { data } = await supabase
         .from('form_fields')
-        .select('id, label, field_type, options')
+        .select('id, label, field_type, options, custom_config')
         .eq('form_id', formId)
         .order('field_order');
       if (data) {
-        setSiblingFields(data.map(f => ({ id: f.id, label: f.label, type: f.field_type, options: f.options as any[] })));
+        setSiblingFields(data.map(f => ({ id: f.id, label: f.label, type: f.field_type, options: f.options as any[], custom_config: f.custom_config })));
       }
     };
     fetchSiblingFields();
@@ -400,7 +402,8 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
                       <Select
                         value={visibilityCondition?.fieldId || ''}
                         onValueChange={(val) => {
-                          const newCondition = { ...visibilityCondition, fieldId: val, operator: visibilityCondition?.operator || '==', value: '' };
+                          const selected = siblingFields.find(f => f.id === val);
+                          const newCondition = { fieldId: val, ...typedConditionPatch(selected?.type) };
                           onUpdate({ customConfig: { ...customConfig, lifecycleVisibilityCondition: newCondition } });
                         }}
                       >
@@ -409,7 +412,7 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
                         </SelectTrigger>
                         <SelectContent>
                           {siblingFields
-                            .filter(f => !['header', 'description', 'section-break', 'horizontal-line'].includes(f.type))
+                            .filter(f => isConditionField(f) || f.id === visibilityCondition?.fieldId)
                             .map(f => (
                               <SelectItem key={f.id} value={f.id}>{f.label}</SelectItem>
                             ))}
@@ -423,28 +426,47 @@ export function SelectFieldConfig({ config, onUpdate, errors, fieldType, formId 
                     {/* Operator */}
                     <div className="space-y-2">
                       <Label className="text-xs">Operator <span className="text-destructive">*</span></Label>
-                      <Select
-                        value={visibilityCondition?.operator || '=='}
-                        onValueChange={(val) => {
-                          const newCondition = { ...visibilityCondition, operator: val };
-                          onUpdate({ customConfig: { ...customConfig, lifecycleVisibilityCondition: newCondition } });
-                        }}
-                      >
-                        <SelectTrigger className="h-8 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="==">Equals</SelectItem>
-                          <SelectItem value="!=">Not Equals</SelectItem>
-                          <SelectItem value="contains">Contains</SelectItem>
-                          <SelectItem value="not_empty">Is Not Empty</SelectItem>
-                          <SelectItem value="empty">Is Empty</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <FormConditionOperator
+                        condition={{ ...visibilityCondition, operator: visibilityCondition?.operator || '==' }}
+                        field={siblingFields.find(f => f.id === visibilityCondition?.fieldId)}
+                        legacyOperators={[
+                          { value: '==', label: 'Equals' },
+                          { value: '!=', label: 'Not Equals' },
+                          { value: 'contains', label: 'Contains' },
+                          { value: 'not_empty', label: 'Is Not Empty' },
+                          { value: 'empty', label: 'Is Empty' },
+                        ]}
+                        className="h-8 text-xs"
+                        onChange={patch => onUpdate({
+                          customConfig: {
+                            ...customConfig,
+                            lifecycleVisibilityCondition: { fieldId: visibilityCondition?.fieldId, ...visibilityCondition, ...patch },
+                          },
+                        })}
+                      />
                     </div>
 
+                    {visibilityCondition?.typed && (
+                      <div className="space-y-2">
+                        <Label className="text-xs">Value</Label>
+                        <FormConditionValue
+                          key={`${visibilityCondition.fieldId}:${visibilityCondition.operator}`}
+                          condition={visibilityCondition}
+                          field={siblingFields.find(f => f.id === visibilityCondition.fieldId)}
+                          sourceFields={siblingFields}
+                          allowCurrentRecord
+                          onChange={patch => onUpdate({
+                            customConfig: {
+                              ...customConfig,
+                              lifecycleVisibilityCondition: { ...visibilityCondition, ...patch },
+                            },
+                          })}
+                        />
+                      </div>
+                    )}
+
                     {/* Value */}
-                    {visibilityCondition?.operator !== 'not_empty' && visibilityCondition?.operator !== 'empty' && (
+                    {!visibilityCondition?.typed && visibilityCondition?.operator !== 'not_empty' && visibilityCondition?.operator !== 'empty' && (
                       <div className="space-y-2">
                         <Label className="text-xs">Value <span className="text-destructive">*</span></Label>
                         {(() => {

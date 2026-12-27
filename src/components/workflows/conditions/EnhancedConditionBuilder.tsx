@@ -15,7 +15,8 @@ import {
   EnhancedCondition,
   ComparisonOperator,
   LogicalOperator,
-  ConditionItem
+  ConditionItem,
+  ConditionComparisonField
 } from '@/types/conditions';
 import { useConditionFormData, useFormFields } from '@/hooks/useConditionFormData';
 import { useCrossReferenceFields } from '@/hooks/useCrossReferenceFields';
@@ -29,11 +30,16 @@ import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
 import {
   coerceOperatorForFieldType,
   getOperatorsForFieldType,
+  getOperatorsForSavedCondition,
   isNoValueConditionOperator,
+  toTypedFilterOperator,
   normalizeConditionOperator,
   normalizeRelativeDateCondition,
 } from '@/utils/conditionOperators';
 import { bindConditionToFormFields } from '@/lib/bindConditionToFormFields';
+import { ConditionComparisonInput, comparisonFieldLabel, ComparisonFieldGroup } from './ConditionComparisonInput';
+import { filterCategory, filterIsRange, filterIsRelativeAmount, filterSupportsSource, localFilterTimezone } from '@/lib/typed-filters';
+import { isNewConditionOperator } from '@/services/workflow/typed-conditions';
 
 // Phone country codes
 const PHONE_COUNTRY_CODES = [
@@ -1398,7 +1404,36 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
   const [operator, setOperator] = useState<ComparisonOperator>(
     coerceOperatorForFieldType(condition?.fieldType, initialBound.operator),
   );
-  const [value, setValue] = useState(String(initialBound.value ?? ''));
+  const initialReference = condition?.value && typeof condition.value === 'object'
+    && !Array.isArray(condition.value) && condition.value.__formFieldRef
+    ? condition.value as { __formFieldRef: string; fieldLabel?: string }
+    : undefined;
+  const [value, setValue] = useState(
+    condition?.valueTo !== undefined && condition?.valueTo !== null && filterIsRange(condition.operator)
+      ? `${condition.value ?? ''},${condition.valueTo}`
+      : condition?.typed || condition?.valueType === 'field'
+      ? (Array.isArray(condition.value) || (condition.value && typeof condition.value === 'object')
+        ? JSON.stringify(condition.value) : String(condition.value ?? ''))
+      : String(initialBound.value ?? ''),
+  );
+  const [typed, setTyped] = useState(Boolean(
+    condition?.typed || condition?.valueType === 'field' || initialReference
+    || (condition?.operator && isNewConditionOperator(condition.operator)),
+  ));
+  const [valueType, setValueType] = useState<'static' | 'field'>(
+    condition?.valueType === 'field' || initialReference ? 'field' : 'static',
+  );
+  const [compareField, setCompareField] = useState<ConditionComparisonField | undefined>(
+    condition?.compareField || (initialReference ? {
+      fieldId: initialReference.__formFieldRef,
+      source: 'current',
+      label: initialReference.fieldLabel,
+    } : undefined),
+  );
+  const [compareFieldTo, setCompareFieldTo] = useState<ConditionComparisonField | undefined>(condition?.compareFieldTo);
+  const [timezone, setTimezone] = useState<string | undefined>(condition?.timezone);
+  const savedOperatorRef = React.useRef<ComparisonOperator | undefined>(condition?.operator);
+  const savedFieldRef = React.useRef<string | undefined>(condition?.fieldId);
   const fieldBindDoneRef = React.useRef(false);
 
   // Linked-records state
@@ -1414,7 +1449,11 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
   );
   // Fields available for the predicate: linked form when in linkedRecords mode, else current form.
   const targetFieldsFormId = source === 'linkedRecords' ? linkedFormId : selectedForm;
-  const { fields, loading } = useFormFields(targetFieldsFormId);
+  const { fields, loading } = useFormFields(targetFieldsFormId, true);
+  const currentComparisonFormId = triggerFormId || selectedForm;
+  const { fields: currentComparisonFields } = useFormFields(currentComparisonFormId, true);
+  const linkedSourceFormId = source === 'linkedRecords' && selectedForm !== currentComparisonFormId ? selectedForm : undefined;
+  const { fields: linkedSourceFields } = useFormFields(linkedSourceFormId, true);
 
   // Use ref to store latest onChange to avoid infinite loops
   const onChangeRef = React.useRef(onChange);
@@ -1456,7 +1495,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
       fieldBindDoneRef.current = true;
       if (bound.fieldId !== selectedField) setSelectedField(bound.fieldId);
       if (bound.operator !== operator) setOperator(bound.operator);
-      if (String(bound.value) !== String(value)) setValue(bound.value);
+      if (!typed && String(bound.value) !== String(value)) setValue(bound.value);
       if (bound.formId && bound.formId !== selectedForm && !overrideForm) {
         setSelectedForm(bound.formId);
       }
@@ -1493,7 +1532,14 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
           selectedFieldData?.type || condition?.fieldType,
           normalizeConditionOperator(operator),
         ),
-        value,
+        value: valueType === 'field' ? '' : value,
+        ...(typed ? { typed: true } : {}),
+        ...(valueType === 'field' ? {
+          valueType: 'field' as const,
+          compareField,
+          ...(filterIsRange(operator) ? { compareFieldTo } : {}),
+        } : {}),
+        ...(timezone ? { timezone } : {}),
         source,
         crossRefFieldId: source === 'linkedRecords' ? crossRefFieldId : undefined,
         crossRefFieldLabel: source === 'linkedRecords'
@@ -1508,7 +1554,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
       onChangeRef.current(updatedCondition);
     }, 300);
     return () => clearTimeout(timeoutId);
-  }, [selectedForm, selectedField, operator, value, fields, loading, condition?.id, source, crossRefFieldId, linkedFormId, linkedFormName, quantifier, quantifierCount, crossRefFields, conditionFieldLabel]);
+  }, [typed, valueType, compareField, compareFieldTo, timezone, selectedForm, selectedField, operator, value, fields, loading, condition?.id, source, crossRefFieldId, linkedFormId, linkedFormName, quantifier, quantifierCount, crossRefFields, conditionFieldLabel]);
 
   const selectedFieldData = useMemo(() => {
     return fields.find(f => f.id === selectedField);
@@ -1516,13 +1562,24 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
 
   // Get operators based on selected field type
   const availableOperators = useMemo(() => {
-    return getOperatorsForFieldType(selectedFieldData?.type || 'text');
-  }, [selectedFieldData?.type]);
+    const type = selectedFieldData?.type || condition?.fieldType || 'text';
+    const preserve = !savedFieldRef.current || savedFieldRef.current === selectedField
+      || savedFieldRef.current === selectedFieldData?.label;
+    return preserve
+      ? getOperatorsForSavedCondition(type, savedOperatorRef.current)
+      : getOperatorsForFieldType(type);
+  }, [selectedFieldData?.type, selectedFieldData?.label, selectedField, condition?.fieldType]);
   
   // Reset operator if it's not valid for the new field type
   React.useEffect(() => {
     if (selectedFieldData) {
-      const validOperators = getOperatorsForFieldType(selectedFieldData.type || 'text');
+      const validOperators = availableOperators;
+      if (typed || valueType === 'field') {
+        if (!validOperators.some(op => op.value === operator) && validOperators.length > 0) {
+          setOperator(validOperators[0].value);
+        }
+        return;
+      }
       // Fix AI leftovers like Equals + "today" / ">" on dates once the real field type is known
       const dateNorm = normalizeRelativeDateCondition(selectedFieldData.type, operator, value);
       if (dateNorm.operator !== operator || String(dateNorm.value ?? '') !== String(value ?? '')) {
@@ -1613,13 +1670,57 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
     return null;
   }, [selectedFieldData]);
 
+  const markTyped = (type = selectedFieldData?.type || condition?.fieldType || 'text') => {
+    setTyped(true);
+    const category = filterCategory(type);
+    if (category === 'date' || category === 'datetime') {
+      setTimezone(previous => previous || localFilterTimezone());
+    }
+  };
+
+  const comparisonGroups = useMemo((): ComparisonFieldGroup[] => {
+    const name = (id?: string) => forms.find(f => f.id === id)?.name || '';
+    const currentName = triggerFormName || name(currentComparisonFormId);
+    const groups: ComparisonFieldGroup[] = [{
+      key: 'current',
+      label: `Current record${currentName ? ` (${currentName})` : ''}`,
+      source: 'current',
+      fields: currentComparisonFields,
+    }];
+    if (source === 'linkedRecords' || (targetFieldsFormId && targetFieldsFormId !== currentComparisonFormId)) {
+      const targetName = source === 'linkedRecords' ? linkedFormName || name(linkedFormId) : name(targetFieldsFormId);
+      groups.push({
+        key: 'target',
+        label: `${source === 'linkedRecords' ? 'Linked record' : 'Evaluated record'}${targetName ? ` (${targetName})` : ''}`,
+        source: 'target',
+        fields,
+      });
+    }
+    if (linkedSourceFormId) {
+      groups.push({
+        key: `form:${linkedSourceFormId}`,
+        label: `Source record (${name(linkedSourceFormId) || 'source form'})`,
+        source: 'form',
+        formId: linkedSourceFormId,
+        fields: linkedSourceFields,
+      });
+    }
+    return groups;
+  }, [forms, triggerFormName, currentComparisonFormId, currentComparisonFields, source,
+    targetFieldsFormId, linkedFormName, linkedFormId, fields, linkedSourceFormId, linkedSourceFields]);
+
+  const resetComparison = () => {
+    setCompareField(undefined);
+    setCompareFieldTo(undefined);
+  };
+
   return (
     <div className="space-y-2">
       {/* Evaluation source toggle */}
       <div className="flex items-center gap-1 p-1 bg-muted/40 rounded border border-border/50">
         <button
           type="button"
-          onClick={() => setSource('current')}
+          onClick={() => { if (source !== 'current') resetComparison(); setSource('current'); }}
           className={cn(
             'flex-1 h-6 text-[10px] font-medium rounded transition-colors',
             source === 'current' ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
@@ -1629,7 +1730,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
         </button>
         <button
           type="button"
-          onClick={() => setSource('linkedRecords')}
+          onClick={() => { if (source !== 'linkedRecords') resetComparison(); setSource('linkedRecords'); }}
           className={cn(
             'flex-1 h-6 text-[10px] font-medium rounded transition-colors',
             source === 'linkedRecords' ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
@@ -1652,6 +1753,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
                 setLinkedFormName(f?.targetFormName || '');
                 setSelectedField('');
                 setValue('');
+                resetComparison();
               }}
               disabled={!selectedForm || crossRefLoading}
             >
@@ -1712,6 +1814,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
                   setSelectedForm(triggerFormId);
                   setSelectedField('');
                   setValue('');
+                  resetComparison();
                 }
               }}
               className="text-[10px] text-primary hover:underline"
@@ -1736,7 +1839,7 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
             Configure the Start node trigger form first.
           </div>
         ) : (
-          <Select value={selectedForm} onValueChange={(v) => { setSelectedForm(v); setSelectedField(''); setValue(''); }}>
+          <Select value={selectedForm} onValueChange={(v) => { setSelectedForm(v); setSelectedField(''); setValue(''); resetComparison(); }}>
             <SelectTrigger className="h-8 text-xs">
               <SelectValue placeholder="Select form" />
             </SelectTrigger>
@@ -1759,8 +1862,18 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
           value={fields.some((f) => f.id === selectedField) ? selectedField : undefined}
           onValueChange={(v) => {
             fieldBindDoneRef.current = true;
+            savedOperatorRef.current = undefined;
+            savedFieldRef.current = v;
             setSelectedField(v);
             setValue('');
+            resetComparison();
+            const nextType = fields.find(f => f.id === v)?.type || 'text';
+            markTyped(nextType);
+            const nextOperators = getOperatorsForFieldType(nextType);
+            const nextOperator = nextOperators.some(op => op.value === operator)
+              ? operator : nextOperators[0]?.value || '==';
+            setOperator(nextOperator);
+            if (!filterSupportsSource(toTypedFilterOperator(nextOperator))) setValueType('static');
           }}
           disabled={(source === 'linkedRecords' ? !linkedFormId : !selectedForm) || loading}
         >
@@ -1781,7 +1894,38 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
         <Label className="text-xs text-muted-foreground mb-1 block">Operator</Label>
         <Select
           value={availableOperators.some((op) => op.value === operator) ? operator : undefined}
-          onValueChange={(v) => { setOperator(v as ComparisonOperator); if (isNoValueOperator(v as ComparisonOperator)) setValue(''); }}
+          onValueChange={(v) => {
+            const next = v as ComparisonOperator;
+            setOperator(next);
+            markTyped();
+            if (isNoValueOperator(next)) {
+              setValue('');
+              setValueType('static');
+              resetComparison();
+            } else {
+              const previous = toTypedFilterOperator(operator);
+              const following = toTypedFilterOperator(next);
+              const category = filterCategory(selectedFieldData?.type);
+              if (
+                filterIsRange(previous) !== filterIsRange(following)
+                || filterIsRelativeAmount(previous) !== filterIsRelativeAmount(following)
+                || previous.startsWith('count_') !== following.startsWith('count_')
+                || ['user_in_group', 'user_not_in_group', 'group_contains_user'].includes(previous)
+                || ['user_in_group', 'user_not_in_group', 'group_contains_user'].includes(following)
+                || (['user', 'group', 'access', 'reference', 'multi'].includes(category) && !typed)
+              ) {
+                setValue('');
+                if (['user_in_group', 'user_not_in_group', 'group_contains_user'].includes(previous)
+                  || ['user_in_group', 'user_not_in_group', 'group_contains_user'].includes(following)) {
+                  resetComparison();
+                }
+              }
+              if (!filterSupportsSource(following)) {
+                setValueType('static');
+                resetComparison();
+              }
+            }
+          }}
         >
           <SelectTrigger className="h-8 text-xs">
             <SelectValue />
@@ -1796,13 +1940,35 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
         </Select>
       </div>
 
-      <FieldValueInput 
-        fieldType={selectedFieldData?.type || ''}
-        value={value}
-        onChange={setValue}
-        valueOptions={valueOptions}
-        selectedFieldData={selectedFieldData}
+      <ConditionComparisonInput
+        field={selectedFieldData}
+        fieldType={selectedFieldData?.type || condition?.fieldType || ''}
         operator={operator}
+        value={value}
+        valueType={valueType}
+        compareField={compareField}
+        compareFieldTo={compareFieldTo}
+        groups={comparisonGroups}
+        onValueChange={(v) => { setValue(v); markTyped(); }}
+        onValueTypeChange={(type) => {
+          setValueType(type);
+          markTyped();
+          setValue('');
+          resetComparison();
+        }}
+        onCompareFieldChange={setCompareField}
+        onCompareFieldToChange={setCompareFieldTo}
+        legacyInput={!typed && !['user', 'group', 'access', 'reference'].includes(filterCategory(selectedFieldData?.type))
+          ? (
+            <FieldValueInput
+              fieldType={selectedFieldData?.type || ''}
+              value={value}
+              onChange={(v) => { setValue(v); markTyped(); }}
+              valueOptions={valueOptions}
+              selectedFieldData={selectedFieldData}
+              operator={operator}
+            />
+          ) : undefined}
       />
 
       {selectedForm && selectedField && (
@@ -1811,7 +1977,14 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
           <span>
             <strong>{selectedFieldData?.label || 'Field'}</strong>
             {' '}{availableOperators.find(op => op.value === operator)?.label || operator}{' '}
-            {!isNoValueOperator(operator) && <strong>"{value}"</strong>}
+            {!isNoValueOperator(operator) && (
+              valueType === 'field'
+                ? <strong>
+                    {comparisonFieldLabel(compareField, comparisonGroups)}
+                    {filterIsRange(operator) ? ` and ${comparisonFieldLabel(compareFieldTo, comparisonGroups)}` : ''}
+                  </strong>
+                : <strong>"{value}"</strong>
+            )}
           </span>
         </div>
       )}

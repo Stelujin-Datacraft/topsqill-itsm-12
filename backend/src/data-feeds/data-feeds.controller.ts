@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Req, UseGuards } from '@nestjs/common';
 import { DataFeedsService } from './data-feeds.service';
 import { SupabaseAuthGuard } from '../common/guards/supabase-auth.guard';
 import { Public } from '../common/decorators/public.decorator';
@@ -9,8 +9,8 @@ export class DataFeedsController {
 
   @UseGuards(SupabaseAuthGuard)
   @Post('execute')
-  execute(@Body() body: { feedId: string }) {
-    return this.dataFeedsService.executeFeed(body);
+  execute(@Body() body: { feedId: string }, @Req() req: { user?: { id?: string } }) {
+    return this.dataFeedsService.executeFeed(body, req.user?.id);
   }
 
   @UseGuards(SupabaseAuthGuard)

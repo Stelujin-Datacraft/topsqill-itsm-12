@@ -1,3 +1,5 @@
+import type { TypedConditionMetadata, TypedConditionOperator } from './formConditions';
+
 export interface ValidationRule {
   id: string;
   rule: 'required' | 'minLength' | 'maxLength' | 'pattern' | 'email' | 'number';
@@ -5,10 +7,10 @@ export interface ValidationRule {
   message?: string;
 }
 
-export interface FieldRuleCondition {
+export interface FieldRuleCondition extends TypedConditionMetadata {
   id: string;
   fieldId: string;
-  operator: '==' | '!=' | '<' | '>' | '<=' | '>=' | 'contains' | 'not contains' | 'startsWith' | 'endsWith' | 'in' | 'isEmpty' | 'isNotEmpty';
+  operator: TypedConditionOperator | '==' | '!=' | '<' | '>' | '<=' | '>=' | 'contains' | 'not contains' | 'startsWith' | 'endsWith' | 'in' | 'isEmpty' | 'isNotEmpty';
   value: string | number | boolean | string[];
   compareToField?: string;
 }
@@ -26,11 +28,11 @@ export interface FieldRule {
   isActive: boolean;
 }
 
-export interface FormRuleCondition {
+export interface FormRuleCondition extends TypedConditionMetadata {
   id: string;
   type: 'single' | 'group';
   fieldId?: string;
-  operator?: '==' | '!=' | '<' | '>' | '<=' | '>=' | 'contains' | 'not contains' | 'startsWith' | 'endsWith' | 'in' | 'isEmpty' | 'isNotEmpty';
+  operator?: TypedConditionOperator | '==' | '!=' | '<' | '>' | '<=' | '>=' | 'contains' | 'not contains' | 'startsWith' | 'endsWith' | 'in' | 'isEmpty' | 'isNotEmpty';
   value?: string | number | boolean | string[];
   compareToField?: string;
   logic?: 'AND' | 'OR';
@@ -112,11 +114,11 @@ export interface FormField {
     requireCommentOnChange?: boolean;
     slaWarningHours?: number | null;
     transitionRules?: Record<string, string[]>;
-    lifecycleVisibilityCondition?: {
+    lifecycleVisibilityCondition?: (TypedConditionMetadata & {
       fieldId?: string;
       operator?: string;
       value?: string;
-    } | null;
+    }) | null;
     // Header specific
     level?: 'h1' | 'h2' | 'h3' | 'h4';
     alignment?: 'left' | 'center' | 'right';
@@ -266,7 +268,7 @@ export interface FormField {
     // Matrix Grid, Record Table, Cross Reference specific
     targetFormId?: string;
     targetFormName?: string;
-    filters?: Array<{
+    filters?: Array<TypedConditionMetadata & {
       id: string;
       field: string;
       operator: string;
@@ -310,7 +312,7 @@ export interface FormField {
     decimalPlaces?: number;
     
     // Conditional Section specific
-    conditions?: Array<{
+    conditions?: Array<TypedConditionMetadata & {
       id: string;
       field: string;
       operator: string;

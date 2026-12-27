@@ -13,8 +13,12 @@ import { SaveFilterDialog } from '@/components/reports/SaveFilterDialog';
 import { useSavedFilters } from '@/hooks/useSavedFilters';
 import { useToast } from '@/hooks/use-toast';
 import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
+import { isRecordFilterComplete, isTypedRecordFilter, type RecordFilterOptions } from '@/lib/record-filters';
+import {
+  changeRecordFilterField, RecordFilterOperatorSelect, RecordFilterValueEditor, recordFilterFieldType,
+} from '@/components/filters/RecordFilterEditor';
 
-export interface FilterCondition {
+export interface FilterCondition extends RecordFilterOptions {
   id: string;
   field: string;
   operator: string;
@@ -33,7 +37,7 @@ export interface FilterGroup {
 interface ComplexFilterProps {
   filters: FilterGroup[];
   onFiltersChange: (filters: FilterGroup[]) => void;
-  availableFields: Array<{ id: string; label: string; type: string }>;
+  availableFields: Array<{ id: string; label: string; type: string; options?: unknown; custom_config?: unknown }>;
   className?: string;
   formId?: string;
   onApplyFilters?: () => void;
@@ -155,7 +159,7 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
 
   const getActiveFilterCount = () => {
     return filters.reduce((count, group) => {
-      return count + group.conditions.filter(c => c.field && c.value).length;
+      return count + group.conditions.filter(c => isTypedRecordFilter(c) ? isRecordFilterComplete(c) : c.field && c.value).length;
     }, 0);
   };
 
@@ -207,7 +211,7 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
             )}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[800px] p-0" align="start" side="bottom">
+        <PopoverContent className="w-[800px] max-w-[calc(100vw-2rem)] p-0" align="start" side="bottom">
           <Card className="border-0 shadow-none">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
@@ -260,11 +264,11 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
 
                       <div className="space-y-3">
                         {group.conditions.map((condition, conditionIndex) => (
-                          <div key={condition.id} className="flex items-center gap-2">
+                          <div key={condition.id} className="flex flex-wrap items-start gap-2">
                             <Select
                               value={condition.field}
                               onValueChange={(value) =>
-                                updateCondition(group.id, condition.id, { field: value })
+                                updateCondition(group.id, condition.id, changeRecordFilterField(value, availableFields))
                               }
                             >
                               <SelectTrigger className="w-[180px]">
@@ -279,34 +283,29 @@ export function ComplexFilter({ filters, onFiltersChange, availableFields, class
                               </SelectContent>
                             </Select>
 
-                            <Select
-                              value={condition.operator}
-                              onValueChange={(value) =>
-                                updateCondition(group.id, condition.id, { operator: value })
-                              }
-                            >
-                              <SelectTrigger className="w-[150px]">
-                                <SelectValue placeholder="Operator" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {getOperatorsForField(condition.field).map((op) => (
-                                  <SelectItem key={op.value} value={op.value}>
-                                    {op.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <RecordFilterOperatorSelect
+                              filter={condition}
+                              fieldType={recordFilterFieldType(availableFields.find(f => f.id === condition.field), condition.field)}
+                              onChange={updates => updateCondition(group.id, condition.id, updates)}
+                              className="w-[190px]"
+                              disabled={!condition.field}
+                            />
 
-                            {!['is_empty', 'is_not_empty'].includes(condition.operator) && (
-                              <Input
-                                value={condition.value}
-                                onChange={(e) =>
-                                  updateCondition(group.id, condition.id, { value: e.target.value })
-                                }
-                                placeholder="Value"
-                                className="flex-1"
-                              />
-                            )}
+                            <RecordFilterValueEditor
+                              filter={condition}
+                              fields={availableFields}
+                              onChange={updates => updateCondition(group.id, condition.id, updates)}
+                              legacyInput={
+                                <Input
+                                  value={condition.value}
+                                  onChange={(e) =>
+                                    updateCondition(group.id, condition.id, { value: e.target.value })
+                                  }
+                                  placeholder="Value"
+                                  className="flex-1"
+                                />
+                              }
+                            />
 
                             <Button
                               variant="ghost"

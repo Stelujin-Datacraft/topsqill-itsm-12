@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RuleProcessor, RuleProcessingContext } from '@/utils/ruleProcessor';
+import { useFormConditionIdentity } from './form-fields/FormConditionContext';
 import { Button } from '@/components/ui/button';
 import { Form, FormField } from '@/types/form';
 import { FormFieldsRenderer } from './FormFieldsRenderer';
@@ -11,7 +12,7 @@ import { AIAutoFillInput } from './form-fields/AIAutoFillInput';
 import { Separator } from '@/components/ui/separator';
 import { validateFieldValue } from '@/utils/fieldValidation';
 import { LifecycleStatusBar } from './LifecycleStatusBar';
-import { getLifecycleFields } from '@/lib/lifecycleVisibility';
+import { useLifecycleFields } from '@/hooks/useLifecycleFields';
 
 interface FormPreviewProps {
   form: Form;
@@ -35,6 +36,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
   }>>({});
   const [formLocked, setFormLocked] = useState(false);
   const [submitAllowed, setSubmitAllowed] = useState(true);
+  const { version: conditionIdentityVersion } = useFormConditionIdentity(form.fieldRules);
 
   // Initialize pages and current page with proper array checks
   const formFields = Array.isArray(form.fields) ? form.fields : [];
@@ -43,10 +45,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
     : [{ id: 'default', name: 'Form', order: 0, fields: formFields.map(f => f.id) }];
   const currentPageIndex = Array.isArray(pages) ? pages.findIndex(p => p.id === currentPageId) : -1;
 
-  const lifecycleFields = useMemo(
-    () => getLifecycleFields(formFields, formData),
-    [formFields, formData],
-  );
+  const lifecycleFields = useLifecycleFields(form.fields, formData);
 
   useEffect(() => {
     if (pages.length > 0 && !currentPageId) {
@@ -245,7 +244,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
     });
 
     setFieldStates(newFieldStates);
-  }, [formData, form.fieldRules, form.fields]);
+  }, [formData, form.fieldRules, form.fields, conditionIdentityVersion]);
 
   const handleFieldChange = (fieldId: string, value: any) => {
     setFormData(prev => ({

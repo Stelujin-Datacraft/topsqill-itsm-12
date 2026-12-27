@@ -1,5 +1,6 @@
 
 import { Json } from '@/integrations/supabase/types';
+import type { RecordFilterOptions } from '@/lib/record-filters';
 
 export interface Report {
   id: string;
@@ -48,7 +49,7 @@ export interface ChartConfig {
   groupByField?: string;
   colorTheme: 'default' | 'vibrant' | 'pastel' | 'monochrome' | 'custom';
   customColors?: string[];
-  filters?: Array<{
+  filters?: Array<RecordFilterOptions & {
     field: string;
     operator: string;
     value: any;
@@ -132,7 +133,7 @@ export interface TableConfig {
   selectedColumns: string[];
   showMetadata: boolean;
   tableTheme: 'default' | 'striped' | 'bordered' | 'compact';
-  filters?: Array<{
+  filters?: Array<RecordFilterOptions & {
     field: string;
     operator: string;
     value: any;
@@ -161,7 +162,7 @@ export interface DynamicTableConfig {
   enableSorting: boolean;
   enableFiltering: boolean;
   enableExport: boolean;
-  filters: Array<{
+  filters: Array<RecordFilterOptions & {
     field: string;
     operator: string;
     value: any;
@@ -196,7 +197,7 @@ export interface MetricConfig {
   format?: 'number' | 'currency' | 'percentage';
   icon?: string;
   color?: string;
-  filters?: Array<{
+  filters?: Array<RecordFilterOptions & {
     field: string;
     operator: string;
     value: any;

@@ -1,3 +1,4 @@
+import { FormConditionContext } from './form-fields/FormConditionContext';
 
 import React, { useState, useEffect } from 'react';
 import { FormField } from '@/types/form';
@@ -145,7 +146,7 @@ interface FormFieldsRendererProps {
   onRequestEdit?: () => void;
 }
 
-export function FormFieldsRenderer({
+function FormFieldsRendererContent({
   fields,
   formData,
   errors,
@@ -1227,5 +1228,22 @@ case 'query-field':
         </div>
       )}
     </form>
+  );
+}
+
+export function FormFieldsRenderer(props: FormFieldsRendererProps) {
+  const parent = React.useContext(FormConditionContext);
+  const fields = Array.isArray(props.fields) ? props.fields : [];
+  const all = (props.allFormFields || []).map(f => f?.originalField).filter(Boolean) as FormField[];
+  const merged = [...all.filter(f => f && f.id && !fields.some(x => x.id === f.id)), ...fields];
+  const value = {
+    fields: merged,
+    formData: props.formData,
+    submissionId: props.currentSubmissionId || (props.formId ? undefined : parent.submissionId),
+  };
+  return (
+    <FormConditionContext.Provider value={value}>
+      <FormFieldsRendererContent {...props} />
+    </FormConditionContext.Provider>
   );
 }

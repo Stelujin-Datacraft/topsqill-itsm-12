@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { isTypedRecordFilter, prepareRecordFilters } from '@/lib/record-filters';
+import { evaluateChartFilters } from '@/lib/record-filter-charts';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -36,6 +38,11 @@ interface TableCellSubmissionsDialogProps {
   // Used when opening the dialog from a drilled-in chart so that previously
   // applied drill-down filters are honored.
   additionalFilters?: Array<{ field: string; value: string }>;
+  reportFilterConfig?: {
+    filters?: any[];
+    useManualFilterLogic?: boolean;
+    filterLogicExpression?: string;
+  };
 }
 
 interface SubmissionRecord {
@@ -60,7 +67,8 @@ export function TableCellSubmissionsDialog({
   crossRefTargetFormId,
   crossRefDisplayFields,
   crossRefLinkedIds,
-  additionalFilters = []
+  additionalFilters = [],
+  reportFilterConfig
 }: TableCellSubmissionsDialogProps) {
   const { toast } = useToast();
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
@@ -237,19 +245,41 @@ export function TableCellSubmissionsDialog({
       // Fetch all submissions for the form, then filter client-side
       // This is necessary because dimension values may be processed/stringified
       // and the DB contains raw values (numbers, objects, etc.)
-      const { data, error } = await supabase
-        .from('form_submissions')
-        .select('id, submission_ref_id, submission_data')
-        .eq('form_id', formId)
-        .order('submitted_at', { ascending: false });
-
-      if (error) throw error;
+      let data: any[] | null;
+      if (reportFilterConfig?.filters?.some(isTypedRecordFilter)) {
+        await prepareRecordFilters(reportFilterConfig.filters);
+        data = [];
+        for (let offset = 0; ; offset += 1000) {
+          const result = await supabase
+            .from('form_submissions')
+            .select('id, submission_ref_id, submission_data, submitted_at, submitted_by, approval_status')
+            .eq('form_id', formId)
+            .order('submitted_at', { ascending: false })
+            .order('id')
+            .range(offset, offset + 999);
+          if (result.error) throw result.error;
+          data.push(...(result.data || []));
+          if (!result.data || result.data.length < 1000) break;
+        }
+      } else {
+        const result = await supabase
+          .from('form_submissions')
+          .select('id, submission_ref_id, submission_data')
+          .eq('form_id', formId)
+          .order('submitted_at', { ascending: false });
+        if (result.error) throw result.error;
+        data = result.data;
+      }
       
       // Filter submissions client-side using the same dimension extraction logic as charts
       let filteredData = data?.map(d => ({
         ...d,
         submission_data: (d.submission_data as Record<string, any>) || {}
       })) || [];
+
+      if (reportFilterConfig?.filters?.some(isTypedRecordFilter)) {
+        filteredData = filteredData.filter(submission => evaluateChartFilters(submission, reportFilterConfig, {}));
+      }
 
       console.log('📊 Dialog filtering - Total submissions:', filteredData.length);
       console.log('📊 Dimension filter:', { dimensionField, dimensionValue });

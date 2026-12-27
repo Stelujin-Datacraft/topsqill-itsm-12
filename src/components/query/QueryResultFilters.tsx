@@ -3,6 +3,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button';
 import { ArrowUpDown, ArrowUp, ArrowDown, Filter, X, Group, Calculator } from 'lucide-react';
 import { AggregationType } from '@/hooks/useQueryResultFilters';
+import { QueryTypedFilters } from './QueryTypedFilters';
+import type { QueryTypedFiltersProps } from './QueryTypedFilters';
 
 interface QueryResultFiltersProps {
   columns: string[];
@@ -26,6 +28,7 @@ interface QueryResultFiltersProps {
   aggregationType?: AggregationType;
   setAggregationType?: (value: AggregationType) => void;
   disabled?: boolean;
+  typedFilters?: QueryTypedFiltersProps;
 }
 
 const AGGREGATION_OPTIONS: { value: AggregationType; label: string }[] = [
@@ -58,9 +61,11 @@ export function QueryResultFilters({
   aggregationType = 'count',
   setAggregationType,
   disabled = false,
+  typedFilters,
 }: QueryResultFiltersProps) {
   const clearFilters = () => {
     setFilterColumn(null);
+    typedFilters?.onChange([]);
     setFilterValue('');
     setSortColumn(null);
     setSortDirection('asc');
@@ -70,7 +75,7 @@ export function QueryResultFilters({
     setAggregationType?.('count');
   };
 
-  const hasActiveFilters = filterColumn || sortColumn || groupByColumn;
+  const hasActiveFilters = filterColumn || sortColumn || groupByColumn || Boolean(typedFilters?.filters.length);
 
   const SortIcon = ({ column }: { column: string }) => {
     if (sortColumn !== column) return <ArrowUpDown className="h-3 w-3 text-muted-foreground" />;
@@ -134,6 +139,12 @@ export function QueryResultFilters({
           {filteredCount} of {totalCount} records
         </span>
       </div>
+
+      {typedFilters && (
+        <fieldset disabled={disabled} className="min-w-0">
+          <QueryTypedFilters {...typedFilters} />
+        </fieldset>
+      )}
 
       {/* Row 2: Group By and Aggregation */}
       {setGroupByColumn && (

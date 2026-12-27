@@ -1399,6 +1399,10 @@ Record selection filters:
 - link_existing_record: required "linkRecordFilter" selects existing records in targetFormId. Every matching record is linked through crossReferenceFieldId.
 - create_combination_records: optional "sourceRecordFilter" uses fields from sourceLinkedFormId; optional "secondSourceRecordFilter" uses fields from secondSourceLinkedFormId.
 - trigger_automation with triggerRecordMode "linked" or "created": optional "triggerSelectionFilter" and the corresponding "triggerSelectionFormId".
+- Include "fieldType" (the target field's type) in each record filter condition and use operators appropriate to that type.
+- Date and datetime operators: equals, not_equals, less_than (before), less_or_equal, greater_than (after), greater_or_equal, between and not_between (with "value" and "valueTo"), current_day, yesterday, tomorrow, current_week, last_week, next_week, current_month, last_month, next_month, current_quarter, last_quarter, next_quarter, current_year, last_year, next_year, last_days, last_weeks, last_months, last_years, next_days, next_weeks, next_months, next_years (value is a positive number), more_than_days_ago, in_past, in_future, same_month, same_year.
+- User, group, submission-access, cross-reference, and multi-select operators include contains_any, contains_all, contains_none (comma-separated values). User and access fields also support is_current_user, is_not_current_user, is_record_submitter, user_in_group, user_not_in_group, and in_current_user_groups. Group fields support group_contains_user and in_current_user_groups. Cross-reference fields support is_current_record and is_not_current_record.
+- Other operators: not_in, ends_with, is_true, is_false, count_equals, count_greater_than, count_less_than, file_extension, email_domain, url_domain. For a between condition comparing source fields, set "parentField" and "parentFieldTo".
 - Preserve existing filters when editing a workflow unless the user asks to change them.
 
 CONDITION NODE config:

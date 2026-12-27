@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { compileFilter, WorkflowFilter } from '@/lib/workflow-filters';
+import { compileFilter, validateWorkflowFilter, WorkflowFilter } from '@/lib/workflow-filters';
 import { Choice, displayValue, StatusBadge, WorkflowFilterEditor, workflowApi } from './common';
 
 export interface RestartInitial {
@@ -45,7 +45,7 @@ export function RestartWorkflowDialog({ initial, workflows, onClose, onDone }: {
     setLoading(true);
     setError('');
     try {
-      compileFilter(f);
+      validateWorkflowFilter(f);
       const response = await workflowApi('records', { workflowId: id, filter: f, search: s });
       setData(response);
       setApplied(JSON.stringify({ workflowId: id, filter: f, search: s }));

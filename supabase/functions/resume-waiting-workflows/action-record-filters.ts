@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Database client shared by workflow runtimes. */
 import { compileLinkedRecordFilter, compileLogic, validateLinkedRecordFilter, WorkflowFilter } from './workflow-filters.ts';
+import { filterNeedsNoValue, filterSupportsSource } from './typed-filters.ts';
+import { filterNeedsContext, loadFilterIdentity } from './filter-identity.ts';
 
 export const RECORD_COLUMNS = 'id, form_id, submission_ref_id, submission_data, approval_status, submitted_at, submitted_by';
 
@@ -79,16 +81,29 @@ export async function prepareActionFilter(
   }
   if (!parentData && !parentId) parentData = context.triggerData || {};
 
+  const identity = filterNeedsContext(filter) ? await loadFilterIdentity(db, filter, context) : {};
+  const parentInfo = {
+    ...identity,
+    id: parentId,
+    submission_ref_id: parentRef || identity.submission_ref_id,
+  };
+
   // Linking must not match records merely because both compared values are empty.
   if (context.config?.actionType === 'link_existing_record') {
     const missing = new Set<number>();
     const resolved = { ...(parentData || {}) };
+    const read = (field?: string): any => {
+      if (field === '__ref') return parentInfo.submission_ref_id;
+      if (field === '__id') return parentId;
+      if (field === '__submitted_by') return parentInfo.submitted_by;
+      if (field === '__submitted_at') return parentInfo.submitted_at;
+      if (field === '__approval') return parentInfo.approval_status;
+      return resolved[field || ''];
+    };
+    const isMissing = (value: any) => value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
     (filter.conditions || []).forEach((c, i) => {
-      if (c.valueType !== 'parent' || c.operator === 'is_empty' || c.operator === 'is_not_empty') return;
-      const value = c.parentField === '__ref' ? parentRef
-        : c.parentField === '__id' ? parentId
-        : resolved[c.parentField || ''];
-      if (value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)) {
+      if (c.valueType !== 'parent' || filterNeedsNoValue(c.operator) || !filterSupportsSource(c.operator)) return;
+      if (isMissing(read(c.parentField)) || (c.parentFieldTo && isMissing(read(c.parentFieldTo)))) {
         missing.add(i);
       }
     });
@@ -96,14 +111,14 @@ export async function prepareActionFilter(
       // Evaluate each condition independently so OR and NOT retain their meaning.
       const values = (filter.conditions || []).map((c, i) => missing.has(i)
         ? () => false
-        : compileLinkedRecordFilter({ conditions: [c], logic: '' }, resolved, { id: parentId, submission_ref_id: parentRef }));
+        : compileLinkedRecordFilter({ conditions: [c], logic: '' }, resolved, parentInfo));
       const logic = filter.logic?.trim() || values.map((_, i) => i + 1).join(' AND ');
       const evaluate = compileLogic(logic, values.length);
       return record => record?.form_id === formId && evaluate(values.map(v => v(record)));
     }
   }
 
-  const match = compileLinkedRecordFilter(filter, parentData || {}, { id: parentId, submission_ref_id: parentRef });
+  const match = compileLinkedRecordFilter(filter, parentData || {}, parentInfo);
   return record => record?.form_id === formId && match(record);
 }
 

@@ -1,5 +1,9 @@
 
 import React, { useState, useEffect } from 'react';
+import { evaluateRecordFilter, isTypedRecordFilter, prepareRecordFilters, type RecordFilterOptions } from '@/lib/record-filters';
+import { evaluateFilterCondition } from '@/utils/filterUtils';
+import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
+import { filterNeedsIdentity } from '@/lib/typed-filters';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -36,7 +40,7 @@ interface MetricCardConfig {
   formId?: string;
   field?: string;
   aggregation?: 'count' | 'sum' | 'avg' | 'min' | 'max';
-  filters?: Array<{ field: string; operator: string; value: any }>;
+  filters?: Array<RecordFilterOptions & { field: string; operator: string; value: any }>;
   layout?: { w: number; h: number };
 }
 
@@ -66,6 +70,7 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
   const [formFields, setFormFields] = useState<FormFieldData[]>([]);
   
   const { getFormSubmissionData, forms } = useReports();
+  const filterIdentityVersion = useRecordFilterIdentity();
 
   // Fetch form fields directly from Supabase
   useEffect(() => {
@@ -95,7 +100,8 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
 
   useEffect(() => {
     loadMetricData();
-  }, [config.formId, config.field, config.aggregation, JSON.stringify(config.filters), formFields]);
+  }, [config.formId, config.field, config.aggregation, JSON.stringify(config.filters), formFields,
+    config.filters?.some(f => filterNeedsIdentity(f.operator)) ? filterIdentityVersion : 0]);
 
   // Extract numeric value from field data based on field type
   const extractNumericValue = (rawValue: any, fieldType?: string): number => {
@@ -143,9 +149,14 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
       const selectedField = formFields.find(f => f.id === config.field);
       const fieldType = selectedField?.field_type;
       
+      await prepareRecordFilters(config.filters || []);
       const filteredSubmissions = submissions.filter(submission => {
-        const submissionData = submission.submission_data;
+        const submissionData = submission.submission_data as Record<string, any>;
         return config.filters?.every(filter => {
+          const filterFieldType = formFields.find(f => f.id === filter.field)?.field_type;
+          if (isTypedRecordFilter(filter)) {
+            return evaluateRecordFilter(submission, filter, { fieldType: filterFieldType });
+          }
           const value = submissionData[filter.field];
           switch (filter.operator) {
             case 'equals':
@@ -157,7 +168,11 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
             case 'less_than':
               return Number(value) < Number(filter.value);
             default:
-              return true;
+              return evaluateFilterCondition(
+                value, filter.operator,
+                filter.value === undefined || filter.value === null ? '' : String(filter.value),
+                filterFieldType,
+              );
           }
         }) ?? true;
       });

@@ -17,7 +17,27 @@ export type ComparisonOperator =
   | 'is_current_week' | 'is_last_week' | 'is_next_week'
   | 'is_current_month' | 'is_last_month' | 'is_next_month'
   | 'is_current_year' | 'is_last_year'
-  | 'last_n_days' | 'next_n_days';
+  | 'last_n_days' | 'next_n_days'
+  | 'not_between'
+  | 'current_day' | 'yesterday' | 'tomorrow'
+  | 'current_week' | 'last_week' | 'next_week'
+  | 'current_month' | 'last_month' | 'next_month'
+  | 'current_quarter' | 'last_quarter' | 'next_quarter'
+  | 'current_year' | 'last_year' | 'next_year'
+  | 'last_days' | 'last_weeks' | 'last_months' | 'last_years'
+  | 'next_days' | 'next_weeks' | 'next_months' | 'next_years'
+  | 'more_than_days_ago' | 'in_past' | 'in_future'
+  | 'same_month' | 'same_year'
+  | 'count_equals' | 'count_greater_than' | 'count_less_than'
+  | 'contains_any' | 'contains_all' | 'contains_none'
+  | 'is_true' | 'is_false'
+  | 'is_current_user' | 'is_not_current_user' | 'is_record_submitter'
+  | 'user_in_group' | 'user_not_in_group'
+  | 'in_current_user_groups' | 'not_in_current_user_groups'
+  | 'group_contains_user'
+  | 'is_current_record' | 'is_not_current_record'
+  | 'file_extension' | 'email_domain' | 'url_domain'
+  | 'is_empty' | 'is_not_empty';
 
 export type LogicalOperator = 'AND' | 'OR';
 
@@ -39,6 +59,14 @@ export interface FormLevelCondition {
   value: string | FormStatusType | FormSubmissionStatusType;
 }
 
+export interface ConditionComparisonField {
+  fieldId: string;
+  /** current: workflow's triggering record; target: record being evaluated */
+  source: 'current' | 'target' | 'form';
+  formId?: string;
+  label?: string;
+}
+
 // Field-level condition types
 export interface FieldLevelCondition {
   id: string;
@@ -57,6 +85,13 @@ export interface FieldLevelCondition {
   linkedFormId?: string;
   linkedFormName?: string;
   quantifier?: 'ALL' | 'ANY' | 'NONE' | 'COUNT_GTE';
+  // Saved conditions without these properties retain their original evaluation.
+  typed?: boolean;
+  valueType?: 'static' | 'field';
+  valueTo?: any;
+  compareField?: ConditionComparisonField;
+  compareFieldTo?: ConditionComparisonField;
+  timezone?: string;
   quantifierCount?: number;
 }
 
@@ -65,6 +100,11 @@ export interface SimpleCondition {
   leftOperand: FieldPath;
   operator: ComparisonOperator;
   rightOperand: FieldPath | { type: 'static'; value: any };
+  compareFieldTo?: ConditionComparisonField;
+  fieldType?: string;
+  typed?: boolean;
+  valueTo?: any;
+  timezone?: string;
 }
 
 export interface LogicalGroup {
@@ -124,6 +164,19 @@ export interface ConditionNodeData {
 }
 
 export interface ConditionEvaluationContext {
+  preparedConditions?: {
+    results: Map<object, { result: boolean; waiting: boolean; waitingField?: string }>;
+  };
+  filterIdentity?: {
+    userId?: string;
+    groups?: string[];
+    recordId?: string;
+    recordRef?: string;
+    recordSubmittedBy?: string;
+    groupMembers?: Record<string, string[]>;
+    userGroups?: Record<string, string[]>;
+    now?: Date;
+  };
   formData: Record<string, any>;
   userProperties: Record<string, any>;
   systemData: {

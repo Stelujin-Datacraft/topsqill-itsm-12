@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { backend as supabase } from '@/services/api';
-import { compileFilter, validateLinkedRecordFilter, WorkflowFilterCondition } from '@/lib/workflow-filters';
+import { validateWorkflowFilter, validateLinkedRecordFilter, WorkflowFilterCondition } from '@/lib/workflow-filters';
 import { LinkedRecordFilterConfig } from '../LinkedRecordFilterConfig';
 import { resolveCrossRefLinkedForm } from '@/utils/crossRefConfig';
 import { Choice, useFormFieldList, WorkflowFilterEditor, workflowApi } from './common';
@@ -22,7 +22,7 @@ export function validateTriggerAutomation(c: any): string | null {
         if (c.triggerFilter?.conditions?.some((condition: WorkflowFilterCondition) => condition.valueType === 'parent')) {
           validateLinkedRecordFilter(c.triggerFilter);
         } else {
-          compileFilter(c.triggerFilter);
+          validateWorkflowFilter(c.triggerFilter);
         }
       }
       if (mode === 'linked' || mode === 'created') {

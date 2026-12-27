@@ -5,6 +5,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { backend as supabase } from '@/services/api';
 import { compileFilter, FILTER_OPERATORS, WorkflowFilter, WorkflowFilterCondition } from '@/lib/workflow-filters';
+import {
+  areFilterFieldsCompatible, EXTRA_FILTER_OPERATORS, filterCategory, filterIsRange,
+  filterNeedsIdentity, filterNeedsNoValue, filterSupportsSource, isLayoutFieldType,
+  localFilterTimezone, operatorsForFieldType,
+} from '@/lib/typed-filters';
+import { TypedFilterValueInput } from '@/components/filters/TypedFilterValueInput';
 import { Choice } from './automation/common';
 
 interface Field {
@@ -12,6 +18,7 @@ interface Field {
   label: string;
   field_type: string;
   options?: unknown;
+  custom_config?: unknown;
 }
 
 function useFields(formId?: string) {
@@ -26,7 +33,7 @@ function useFields(formId?: string) {
     }
     setState({ formId, fields: [], loading: true });
     Promise.resolve(supabase.from('form_fields')
-      .select('id, label, field_type, options')
+      .select('id, label, field_type, options, custom_config')
       .eq('form_id', formId)
       .order('field_order'))
       .then(({ data, error }) => {
@@ -41,33 +48,57 @@ function useFields(formId?: string) {
   return state;
 }
 
-function fieldOptions(field?: Field): Array<{ value: string; label: string }> {
-  if (!field) return [];
-  let raw = field.options;
-  if (typeof raw === 'string') {
-    try { raw = JSON.parse(raw); } catch { return []; }
-  }
-  if (!Array.isArray(raw)) return [];
-  const result: Array<{ value: string; label: string }> = [];
-  for (const option of raw) {
-    if (typeof option === 'string' || typeof option === 'number') {
-      result.push({ value: String(option), label: String(option) });
-    } else if (option && typeof option === 'object') {
-      const value = option.value ?? option.label;
-      if (value !== undefined && value !== null) {
-        result.push({ value: String(value), label: String(option.label ?? value) });
-      }
-    }
-  }
-  return result.filter((o, i) => result.findIndex(x => x.value === o.value) === i);
+const APPROVAL_OPTIONS = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'in_review', label: 'In review' },
+];
+
+const SYSTEM_FIELDS: Field[] = [
+  { id: '__ref', label: 'Record ID', field_type: 'text' },
+  { id: '__approval', label: 'Approval status', field_type: 'approval', options: APPROVAL_OPTIONS },
+  { id: '__submitted_at', label: 'Submitted at', field_type: 'datetime' },
+  { id: '__submitted_by', label: 'Submitted by', field_type: 'user-picker' },
+];
+
+function defaultFilterOperator(fieldType?: string): string {
+  const operators = operatorsForFieldType(fieldType);
+  return operators.some(o => o.value === 'equals') ? 'equals' : operators[0].value;
 }
 
-const SYSTEM_FIELDS = [
-  { value: '__ref', label: 'Record ID' },
-  { value: '__approval', label: 'Approval status' },
-  { value: '__submitted_at', label: 'Submitted at' },
-  { value: '__submitted_by', label: 'Submitted by (user ID)' },
-];
+export function typedFilterPatch(fieldType: string | undefined, operator: string): Partial<WorkflowFilterCondition> {
+  return {
+    operator,
+    fieldType: fieldType || 'text',
+    value: '',
+    valueTo: undefined,
+    parentField: undefined,
+    parentFieldTo: undefined,
+    valueType: 'static',
+    timezone: ['date', 'datetime'].includes(filterCategory(fieldType)) ? localFilterTimezone() : undefined,
+  };
+}
+
+export function filterOperatorOptions(fieldType: string | undefined, current: string) {
+  const options = operatorsForFieldType(fieldType);
+  if (current && !options.some(o => o.value === current)) {
+    const previous = [...FILTER_OPERATORS, ...EXTRA_FILTER_OPERATORS].find(o => o.value === current);
+    return [...options, { value: current, label: previous?.label || current }];
+  }
+  return options;
+}
+
+export function filterIdentityHint(operator: string): string | null {
+  if (!filterNeedsIdentity(operator)) return null;
+  if (operator === 'is_current_record' || operator === 'is_not_current_record') {
+    return 'The current record is the record that started this workflow.';
+  }
+  if (['is_current_user', 'is_not_current_user', 'in_current_user_groups', 'not_in_current_user_groups'].includes(operator)) {
+    return 'The current user is the person who started this workflow. Scheduled workflows use the workflow creator.';
+  }
+  return null;
+}
 
 export function LinkedRecordFilterConfig({
   targetFormId, targetFormName, triggerFormId, value, onChange,
@@ -95,10 +126,9 @@ export function LinkedRecordFilterConfig({
   const update = (index: number, patch: Partial<WorkflowFilterCondition>) => {
     onChange({ ...filter, conditions: conditions.map((c, i) => i === index ? { ...c, ...patch } : c) });
   };
-  const options = [
-    ...target.fields.map(f => ({ value: f.id, label: f.label })),
-    ...SYSTEM_FIELDS,
-  ];
+  const allFields = [...target.fields, ...SYSTEM_FIELDS];
+  const options = allFields.filter(f => !isLayoutFieldType(f.field_type)).map(f => ({ value: f.id, label: f.label }));
+  const initialField = target.fields.find(f => !isLayoutFieldType(f.field_type)) || SYSTEM_FIELDS[0];
 
   return (
     <div className="space-y-2">
@@ -116,20 +146,35 @@ export function LinkedRecordFilterConfig({
             <p className="text-xs text-muted-foreground">{emptyMessage}</p>
           )}
           {conditions.map((c, i) => {
-            const field = target.fields.find(f => f.id === c.field);
-            const choices = c.field === '__approval'
-              ? [
-                  { value: 'pending', label: 'Pending' },
-                  { value: 'approved', label: 'Approved' },
-                  { value: 'rejected', label: 'Rejected' },
-                  { value: 'in_review', label: 'In Review' },
-                ]
-              : fieldOptions(field);
-            const missing = Boolean(c.field && !options.some(o => o.value === c.field));
-            const needsValue = !['is_empty', 'is_not_empty'].includes(c.operator);
-            const inputType = ['number', 'currency'].includes(field?.field_type || '') && c.operator !== 'in'
-              ? 'number'
-              : field?.field_type === 'date' && c.operator !== 'in' ? 'date' : 'text';
+            const field = allFields.find(f => f.id === c.field);
+            const fieldType = field?.field_type || c.fieldType;
+            const missing = Boolean(c.field && !allFields.some(f => f.id === c.field));
+            const needsValue = !filterNeedsNoValue(c.operator);
+            const supportsSource = filterSupportsSource(c.operator);
+            const category = filterCategory(fieldType);
+            const sourceFields: Field[] = [
+              ...parent.fields.filter(f => !isLayoutFieldType(f.field_type)),
+              { id: '__ref', label: 'Parent Record ID', field_type: category === 'reference' ? 'cross-reference' : 'text' },
+              { id: '__submitted_by', label: 'Parent record submitter', field_type: 'user-picker' },
+              { id: '__submitted_at', label: 'Parent record submission date', field_type: 'datetime' },
+              { id: '__approval', label: 'Parent record approval status', field_type: 'approval' },
+            ];
+            const sourceOptions = (selected?: string) => {
+              const compatible = sourceFields.filter(f => {
+                if (c.operator === 'user_in_group' || c.operator === 'user_not_in_group') return filterCategory(f.field_type) === 'group';
+                if (c.operator === 'group_contains_user') return filterCategory(f.field_type) === 'user';
+                if (['contains', 'not_contains', 'starts_with', 'ends_with', 'file_extension', 'email_domain', 'url_domain'].includes(c.operator)
+                  && ['text', 'email'].includes(filterCategory(f.field_type))) return true;
+                return areFilterFieldsCompatible(fieldType, f.field_type);
+              });
+              const result = compatible.map(f => ({ value: f.id, label: f.label }));
+              if (selected && !result.some(o => o.value === selected)) {
+                const existing = sourceFields.find(f => f.id === selected);
+                result.push({ value: selected, label: existing?.label || (selected === '__id' ? 'Parent record internal ID' : 'Unavailable field') });
+              }
+              return result;
+            };
+            const hint = filterIdentityHint(c.operator);
             return (
               <div key={i} className="rounded-md border bg-background p-2 space-y-2">
                 <div className="flex items-center justify-between">
@@ -140,54 +185,78 @@ export function LinkedRecordFilterConfig({
                   </Button>
                 </div>
                 <Choice label={`Condition ${i + 1} field`} value={c.field}
-                  onChange={next => update(i, { field: next, value: '' })}
+                  onChange={next => {
+                    const type = allFields.find(f => f.id === next)?.field_type;
+                    update(i, { field: next, ...typedFilterPatch(type, defaultFilterOperator(type)) });
+                  }}
                   options={missing ? [...options, { value: c.field, label: 'Unavailable field' }] : options}
                   placeholder="Select field" />
                 <Choice label={`Condition ${i + 1} operator`} value={c.operator}
-                  onChange={operator => update(i, { operator })} options={FILTER_OPERATORS} />
-                {needsValue && (
+                  onChange={operator => {
+                    const patch = typedFilterPatch(fieldType, operator);
+                    if (c.valueType === 'parent' && filterSupportsSource(operator)) {
+                      patch.valueType = 'parent';
+                      const special = (o: string) => ['user_in_group', 'user_not_in_group'].includes(o) ? 'group' : o === 'group_contains_user' ? 'user' : '';
+                      if (special(c.operator) === special(operator)) {
+                        patch.parentField = c.parentField;
+                        if (filterIsRange(operator) && filterIsRange(c.operator)) patch.parentFieldTo = c.parentFieldTo;
+                      }
+                    }
+                    update(i, patch);
+                  }}
+                  options={filterOperatorOptions(fieldType, c.operator)} />
+                {needsValue && supportsSource && (
+                  <Choice label={`Condition ${i + 1} compare with`} value={c.valueType || 'static'}
+                    onChange={next => update(i, {
+                      valueType: next === 'parent' ? 'parent' : 'static',
+                      parentField: undefined,
+                      parentFieldTo: undefined,
+                      value: '',
+                      valueTo: undefined,
+                      fieldType: fieldType || 'text',
+                    })}
+                    options={[
+                      { value: 'static', label: 'Fixed value' },
+                      { value: 'parent', label: label === 'Filter Child Records (Optional)' ? 'Value from parent record' : 'Value from current record' },
+                    ]} />
+                )}
+                {needsValue && (supportsSource && c.valueType === 'parent' ? (
                   <>
-                    <Choice label={`Condition ${i + 1} compare with`} value={c.valueType || 'static'}
-                      onChange={next => update(i, {
-                        valueType: next === 'parent' ? 'parent' : 'static',
-                        parentField: undefined,
-                        value: '',
-                      })}
-                      options={[
-                        { value: 'static', label: 'Fixed value' },
-                        { value: 'parent', label: label === 'Filter Child Records (Optional)' ? 'Value from parent record' : 'Value from current record' },
-                      ]} />
-                    {c.valueType === 'parent' ? (
-                      <Choice label={`Condition ${i + 1} parent field`} value={c.parentField || ''}
-                        onChange={parentField => update(i, { parentField })}
-                        options={[
-                          ...parent.fields.map(f => ({ value: f.id, label: f.label })),
-                          { value: '__ref', label: 'Parent Record ID' },
-                        ]}
-                        placeholder="Select parent field" />
-                    ) : choices.length > 0 && ['equals', 'not_equals'].includes(c.operator) ? (
-                      <Choice label={`Condition ${i + 1} value`} value={c.value || ''}
-                        onChange={next => update(i, { value: next })}
-                        options={c.value && !choices.some(o => o.value === c.value)
-                          ? [...choices, { value: c.value, label: c.value }] : choices}
-                        placeholder="Select value" />
-                    ) : (
-                      <div className="space-y-1">
-                        <Label htmlFor={`${id}-${i}`} className="text-xs font-medium">Condition {i + 1} value</Label>
-                        <Input id={`${id}-${i}`} type={inputType} className="h-9" value={c.value || ''}
-                          placeholder={c.operator === 'in' ? 'Comma-separated values' : 'Value'}
-                          onChange={e => update(i, { value: e.target.value })} />
-                      </div>
+                    <Choice label={`Condition ${i + 1} parent field`} value={c.parentField || ''}
+                      onChange={parentField => update(i, { parentField, fieldType: fieldType || 'text' })}
+                      options={sourceOptions(c.parentField)}
+                      placeholder={filterIsRange(c.operator) ? 'Select source field for start' : 'Select parent field'} />
+                    {filterIsRange(c.operator) && (
+                      <Choice label={`Condition ${i + 1} parent field to`} value={c.parentFieldTo || ''}
+                        onChange={parentFieldTo => update(i, { parentFieldTo })}
+                        options={sourceOptions(c.parentFieldTo)}
+                        placeholder="Select source field for end" />
                     )}
                   </>
-                )}
+                ) : (
+                  <TypedFilterValueInput
+                    label={`Condition ${i + 1} value`}
+                    field={field}
+                    operator={c.operator}
+                    value={c.value || ''}
+                    valueTo={c.valueTo || ''}
+                    onChange={next => update(i, { value: next, fieldType: fieldType || 'text' })}
+                    onChangeTo={next => update(i, { valueTo: next, fieldType: fieldType || 'text' })}
+                  />
+                ))}
+                {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
               </div>
             );
           })}
           <Button type="button" variant="outline" size="sm" disabled={conditions.length >= 30}
             onClick={() => onChange({
               ...filter,
-              conditions: [...conditions, { field: target.fields[0]?.id || '__ref', operator: 'equals', value: '' }],
+              conditions: [...conditions, {
+                ...typedFilterPatch(initialField.field_type, defaultFilterOperator(initialField.field_type)),
+                field: initialField.id,
+                operator: defaultFilterOperator(initialField.field_type),
+                value: '',
+              }],
             })}>
             <Plus className="h-3.5 w-3.5 mr-1" /> Add condition
           </Button>

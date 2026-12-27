@@ -16,7 +16,10 @@ import { useUsersAndGroups } from '@/hooks/useUsersAndGroups';
 import { backend as supabase } from '@/services/api';
 import { OpenLink } from '@/components/shared/OpenLink';
 import { formatSubmissionRefId } from '@/lib/submissionRef';
-interface FilterCondition {
+import type { TypedConditionMetadata } from '@/types/formConditions';
+import { useFormConditionContext } from './FormConditionContext';
+import { conditionOperatorLabel } from '@/lib/form-conditions';
+interface FilterCondition extends TypedConditionMetadata {
   id: string;
   field: string;
   operator: string;
@@ -38,7 +41,7 @@ interface DynamicFieldMapping {
 interface FormDataTableConfig {
   targetFormId: string;
   targetFormName?: string;
-  filters?: Array<{
+  filters?: Array<TypedConditionMetadata & {
     field: string;
     operator: string;
     value: string;
@@ -103,6 +106,7 @@ export function OptimizedFormDataTable({
   onPendingActionHandled,
 }: OptimizedFormDataTableProps) {
   const actionsAvailable = !disabled || Boolean(onRequestEdit);
+  const conditionContext = useFormConditionContext();
   const { getUserDisplayName, getGroupDisplayName } = useUsersAndGroups();
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -149,6 +153,14 @@ export function OptimizedFormDataTable({
 
   // Convert config filters to the format expected by the hook
   const configFilters = (config.filters || []).map(filter => ({
+    ...(filter.typed ? {
+      typed: true,
+      fieldType: filter.fieldType,
+      valueTo: filter.valueTo,
+      compareToField: filter.compareToField,
+      compareToFieldTo: filter.compareToFieldTo,
+      timezone: filter.timezone,
+    } : {}),
     field: filter.field,
     operator: filter.operator,
     value: filter.value,
@@ -230,7 +242,9 @@ export function OptimizedFormDataTable({
     searchTerm,
     sortConditions,
     currentPage,
-    pageSize
+    pageSize,
+    currentFormData: Object.keys(currentFormData).length ? currentFormData : (conditionContext.formData || currentFormData),
+    currentSubmissionId: conditionContext.submissionId,
   });
 
   // Filter out cross-reference fields and non-existent fields from visible columns for child-cross-reference field type
@@ -1044,7 +1058,7 @@ export function OptimizedFormDataTable({
             </div>
             <div className="flex flex-wrap gap-2">
               {config.filters.map((filter, index) => <Badge key={index} variant="outline" className="text-xs">
-                  {getFieldLabel(filter.field)} {filter.operator} {filter.value}
+                  {getFieldLabel(filter.field)} {filter.typed ? conditionOperatorLabel(filter.operator) : filter.operator} {filter.typed && filter.compareToField ? (conditionContext.fields?.find(f => f.id === filter.compareToField)?.label || filter.compareToField) : filter.value}{filter.typed && filter.valueTo ? ` – ${filter.valueTo}` : ''}
                 </Badge>)}
             </div>
           </div>}
