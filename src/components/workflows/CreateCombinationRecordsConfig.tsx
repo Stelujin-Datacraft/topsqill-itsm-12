@@ -201,49 +201,60 @@ export function CreateCombinationRecordsConfig({
   return (
     <div className="space-y-4">
       <div className="text-xs text-fuchsia-700 bg-fuchsia-50 p-3 rounded border border-fuchsia-200 mb-4">
-        <strong>Create Multiple Child Records from Parent Links</strong> creates several child records using the records linked to the parent. The parent is the record that started this workflow.
+        <strong>Create Child Records from One or Two Lists</strong> reads the records selected in the current record and uses them to create new child records. The current record is the one that started this workflow.
       </div>
 
       {/* Mode Selection */}
       <div className="space-y-2">
         <Label className="flex items-center gap-2">
           <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">1</span>
-          Choose how to create child records
+          How Many Lists Should Be Used? *
         </Label>
         <RadioGroup
           value={combinationMode}
           onValueChange={(v) => handleModeChange(v as 'single' | 'dual')}
-          className="flex flex-wrap gap-4"
+          className="flex flex-col gap-2"
         >
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="single" id="mode-single" />
-            <Label htmlFor="mode-single" className="font-normal text-sm">
-              Use one parent field
+          <div className="flex items-start space-x-2 rounded border p-2">
+            <RadioGroupItem value="single" id="mode-single" className="mt-0.5" />
+            <Label htmlFor="mode-single" className="font-normal text-sm cursor-pointer">
+              <span className="block font-medium">One list</span>
+              <span className="block mt-1 text-xs text-muted-foreground">Create one child record for each record in the list.</span>
             </Label>
           </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="dual" id="mode-dual" />
-            <Label htmlFor="mode-dual" className="font-normal text-sm">
-              Use two parent fields
+          <div className="flex items-start space-x-2 rounded border p-2">
+            <RadioGroupItem value="dual" id="mode-dual" className="mt-0.5" />
+            <Label htmlFor="mode-dual" className="font-normal text-sm cursor-pointer">
+              <span className="block font-medium">Two lists</span>
+              <span className="block mt-1 text-xs text-muted-foreground">Create one child record for every pair, taking one record from each list.</span>
             </Label>
           </div>
         </RadioGroup>
-        <p className="text-xs text-muted-foreground">
-          {combinationMode === 'single' 
-            ? 'Creates one child record for each record linked in the selected parent field. For example, a parent with 3 devices creates 3 child records.'
-            : 'Creates one child record for every pair of records from two parent fields. For example, a parent with 2 users and 3 devices creates 6 child records.'
-          }
-        </p>
+        <div className="rounded bg-muted/50 p-2 text-xs text-muted-foreground space-y-1">
+          <p className="font-medium text-foreground">Example</p>
+          {combinationMode === 'single' ? (
+            <>
+              <p>Current record has Devices: Laptop, Phone.</p>
+              <p>Creates 2 child records: Laptop and Phone.</p>
+            </>
+          ) : (
+            <>
+              <p>Current record has Users: User A, User B.</p>
+              <p>The same record has Devices: Laptop, Phone.</p>
+              <p>Creates 4 child records: User A + Laptop, User A + Phone, User B + Laptop, and User B + Phone.</p>
+            </>
+          )}
+        </div>
       </div>
 
       {/* First Source Cross-Reference Field */}
       <div className="space-y-2">
         <Label className="flex items-center gap-2">
           <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">2</span>
-          {combinationMode === 'dual' ? 'First Parent Field' : 'Parent Field'} *
+          {combinationMode === 'dual' ? 'First List of Records' : 'List of Records'} *
         </Label>
         <p className="text-xs text-muted-foreground">
-          Select the field in {triggerFormName || 'the parent form'} that contains the linked records
+          Choose a cross-reference field in {triggerFormName || 'the current form'}. This field lists the records selected in the current record.
         </p>
         <FormFieldSelector
           formId={triggerFormId}
@@ -258,15 +269,16 @@ export function CreateCombinationRecordsConfig({
               sourceLinkedFormName: linked.targetFormName
             });
           }}
-          placeholder="Select cross-reference field"
+          placeholder="Select a list of records"
           filterTypes={['cross-reference', 'child-cross-reference']}
+          emptyMessage={`Add a Cross-Reference field to ${triggerFormName || 'the current form'} in Form Builder to select the records used to create child records.`}
         />
         {linkedFormLoading && (
           <p className="text-xs text-blue-600">Loading linked form...</p>
         )}
         {config.sourceLinkedFormId && (
           <p className="text-xs text-green-600">
-            ✓ Linked to: {config.sourceLinkedFormName || config.sourceLinkedFormId}
+            ✓ Records come from: {config.sourceLinkedFormName || config.sourceLinkedFormId}
           </p>
         )}
       </div>
@@ -276,10 +288,10 @@ export function CreateCombinationRecordsConfig({
         <div className="space-y-2">
           <Label className="flex items-center gap-2">
             <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">3</span>
-            Second Parent Field *
+            Second List of Records *
           </Label>
           <p className="text-xs text-muted-foreground">
-            Select the second parent field containing linked records
+            Choose another cross-reference field in {triggerFormName || 'the current form'}.
           </p>
           <FormFieldSelector
             formId={triggerFormId}
@@ -294,15 +306,16 @@ export function CreateCombinationRecordsConfig({
                 secondSourceLinkedFormName: linked.targetFormName
               });
             }}
-            placeholder="Select second cross-reference field"
+            placeholder="Select a second list of records"
             filterTypes={['cross-reference', 'child-cross-reference']}
+            emptyMessage={`Add a Cross-Reference field to ${triggerFormName || 'the current form'} in Form Builder to select the records used to create child records.`}
           />
           {secondLinkedFormLoading && (
             <p className="text-xs text-blue-600">Loading linked form...</p>
           )}
           {config.secondSourceLinkedFormId && (
             <p className="text-xs text-green-600">
-              ✓ Linked to: {config.secondSourceLinkedFormName || config.secondSourceLinkedFormId}
+              ✓ Records come from: {config.secondSourceLinkedFormName || config.secondSourceLinkedFormId}
             </p>
           )}
         </div>
@@ -312,10 +325,10 @@ export function CreateCombinationRecordsConfig({
       <div className="space-y-2">
         <Label className="flex items-center gap-2">
           <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">{combinationMode === 'dual' ? '4' : '3'}</span>
-          Child Form *
+          Form for New Child Records *
         </Label>
         <p className="text-xs text-muted-foreground">
-          The form where the new child records will be created
+          Choose where to save the new child records
         </p>
         <FormSelector
           value={config.targetFormId || ''}
@@ -330,7 +343,7 @@ export function CreateCombinationRecordsConfig({
               secondLinkedFormFieldMappings: []
             });
           }}
-          placeholder="Select target form"
+          placeholder="Select child form"
           projectId={projectId}
         />
       </div>
@@ -342,10 +355,10 @@ export function CreateCombinationRecordsConfig({
             <Label className="flex items-center gap-2">
               <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">{combinationMode === 'dual' ? '5' : '4'}</span>
               <Link className="h-4 w-4" />
-              Auto-Link Target Cross-Reference Fields
+              Link Each New Child Record to Its Source Records
             </Label>
             <p className="text-xs text-muted-foreground">
-              Select which cross-reference fields in the target form should be automatically linked to source records
+              Choose fields in the child form to store links to the records used to create each child.
             </p>
 
             {(config.targetLinkFields || []).map((linkField, index) => (
@@ -362,7 +375,7 @@ export function CreateCombinationRecordsConfig({
                     }}
                   >
                     <SelectTrigger className="h-8">
-                      <SelectValue placeholder="Select target cross-ref field" />
+                      <SelectValue placeholder="Select child form field" />
                     </SelectTrigger>
                     <SelectContent>
                       {targetFormCrossRefFields.map(field => (
@@ -414,7 +427,7 @@ export function CreateCombinationRecordsConfig({
 
             {targetFormCrossRefFields.length === 0 && (
               <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded border border-amber-200">
-                No cross-reference fields found in target form. Links will be skipped.
+                The child form has no cross-reference fields for linking to source records.
               </p>
             )}
           </div>
@@ -424,10 +437,10 @@ export function CreateCombinationRecordsConfig({
             <div className="space-y-2 border-t pt-4">
               <Label className="flex items-center gap-2">
                 <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">5</span>
-                Map Fields from {triggerFormName || 'Trigger Form'} (Optional)
+                Copy Data from Current Record (Optional)
               </Label>
               <p className="text-xs text-muted-foreground">
-                Copy values from the trigger form to the new records
+                Copy values from {triggerFormName || 'the current form'} to each new child record
               </p>
               <FieldMappingConfig
                 triggerFormId={triggerFormId}
@@ -444,10 +457,10 @@ export function CreateCombinationRecordsConfig({
           <div className="space-y-2 border-t pt-4">
             <Label className="flex items-center gap-2">
               <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">{combinationMode === 'dual' ? '6' : '6'}</span>
-              Map Fields from {config.sourceLinkedFormName || 'First Linked Form'} (Optional)
+              Copy Data from First List{config.sourceLinkedFormName ? ` (${config.sourceLinkedFormName})` : ''} (Optional)
             </Label>
             <p className="text-xs text-muted-foreground">
-              Copy values from each linked record to the new records
+              Copy values from each record in the first list to its new child records
             </p>
             {config.sourceLinkedFormId ? (
               <FieldMappingConfig
@@ -460,7 +473,7 @@ export function CreateCombinationRecordsConfig({
               />
             ) : (
               <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded border border-amber-200">
-                Select the first source cross-reference field to enable mapping.
+                Select the first list of records to copy its data.
               </p>
             )}
           </div>
@@ -470,10 +483,10 @@ export function CreateCombinationRecordsConfig({
             <div className="space-y-2 border-t pt-4">
               <Label className="flex items-center gap-2">
                 <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">7</span>
-                Map Fields from {config.secondSourceLinkedFormName || 'Second Linked Form'} (Optional)
+                Copy Data from Second List{config.secondSourceLinkedFormName ? ` (${config.secondSourceLinkedFormName})` : ''} (Optional)
               </Label>
               <p className="text-xs text-muted-foreground">
-                Copy values from each second linked record to the new records
+                Copy values from each record in the second list to its new child records
               </p>
               {config.secondSourceLinkedFormId ? (
                 <FieldMappingConfig
@@ -486,7 +499,7 @@ export function CreateCombinationRecordsConfig({
                 />
               ) : (
                 <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded border border-amber-200">
-                  Select the second source cross-reference field to enable mapping.
+                  Select the second list of records to copy its data.
                 </p>
               )}
             </div>
@@ -505,14 +518,14 @@ export function CreateCombinationRecordsConfig({
                   onCheckedChange={(checked) => onConfigChange({ ...config, preventDuplicates: !!checked })}
                 />
                 <Label htmlFor="preventDuplicates" className="text-sm font-normal">
-                  Prevent duplicate combinations
+                  Skip child records that already exist
                 </Label>
               </div>
 
               <div>
-                <Label>Link New Child Records to Parent (Optional)</Label>
+                <Label>Link New Child Records to Current Record (Optional)</Label>
                 <p className="text-xs text-muted-foreground mb-2">
-                  Update a cross-reference field in {triggerFormName || 'trigger form'} with created records
+                  Choose a cross-reference field in {triggerFormName || 'the current form'} to store links to the new child records
                 </p>
                 <FormFieldSelector
                   formId={triggerFormId}
@@ -544,7 +557,7 @@ export function CreateCombinationRecordsConfig({
                     })}
                   />
                   <Label htmlFor="perUserExpansion" className="text-sm font-normal">
-                    Create one record per user in the source record's access group
+                    Create one child record per user in a source record's access group
                   </Label>
                 </div>
 
@@ -552,12 +565,12 @@ export function CreateCombinationRecordsConfig({
                   <div className="space-y-3 pl-6 border-l-2 border-fuchsia-200">
                     <p className="text-xs text-muted-foreground">
                       For each source record, read its access-control group (or group-picker field),
-                      resolve members, and create one target record per user.
+                      resolve members, and create one child record per user.
                       Source records without a group will be skipped.
                     </p>
 
                     <div>
-                      <Label className="text-xs">Expansion Source *</Label>
+                      <Label className="text-xs">List to Read User Groups From *</Label>
                       <Select
                         value={config.perUserExpansion?.source || 'first_source'}
                         onValueChange={(v) => onConfigChange({
@@ -568,11 +581,11 @@ export function CreateCombinationRecordsConfig({
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="first_source">
-                            First source ({config.sourceLinkedFormName || 'first linked form'})
+                            First list ({config.sourceLinkedFormName || 'first linked form'})
                           </SelectItem>
                           {combinationMode === 'dual' && (
                             <SelectItem value="second_source">
-                              Second source ({config.secondSourceLinkedFormName || 'second linked form'})
+                              Second list ({config.secondSourceLinkedFormName || 'second linked form'})
                             </SelectItem>
                           )}
                         </SelectContent>
@@ -606,7 +619,7 @@ export function CreateCombinationRecordsConfig({
                             filterTypes={['submission-access', 'group-picker']}
                           />
                         ) : (
-                          <p className="text-xs text-amber-600">Select the source cross-reference field first.</p>
+                          <p className="text-xs text-amber-600">Select the list of records first.</p>
                         );
                       })()}
                     </div>
@@ -623,7 +636,7 @@ export function CreateCombinationRecordsConfig({
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="submitted_by">Submitted By only</SelectItem>
-                          <SelectItem value="field">A user-picker field on target form</SelectItem>
+                          <SelectItem value="field">A user-picker field in the child form</SelectItem>
                           <SelectItem value="both">Both (Submitted By + field)</SelectItem>
                         </SelectContent>
                       </Select>
@@ -631,7 +644,7 @@ export function CreateCombinationRecordsConfig({
 
                     {(config.perUserExpansion?.assignTo === 'field' || config.perUserExpansion?.assignTo === 'both') && (
                       <div>
-                        <Label className="text-xs">Target user-picker field *</Label>
+                        <Label className="text-xs">Child Form User Field *</Label>
                         {config.targetFormId ? (
                           <FormFieldSelector
                             formId={config.targetFormId}
@@ -648,7 +661,7 @@ export function CreateCombinationRecordsConfig({
                             filterTypes={['user-picker', 'assignee', 'submission-access']}
                           />
                         ) : (
-                          <p className="text-xs text-amber-600">Select the target form first.</p>
+                          <p className="text-xs text-amber-600">Select the child form first.</p>
                         )}
                       </div>
                     )}
