@@ -291,7 +291,8 @@ function buildActionNodeConfig(
     }
     case 'link_existing_record': {
       const mappings = (action.createFieldMappings || [])
-        .filter((m) => (m.targetFieldId || m.targetFieldLabel) && (m.sourceFieldId || m.sourceFieldLabel))
+        .filter((m) => (m.targetFieldId || m.targetFieldLabel) && (m.sourceFieldId || m.sourceFieldLabel)
+          && m.sourceFieldId !== '__keep__' && m.targetFieldId !== '__keep__')
         .map((m) => {
           const target = findField(createLookupFields, m.targetFieldId, m.targetFieldLabel);
           const source = findField(formFields, m.sourceFieldId, m.sourceFieldLabel);
