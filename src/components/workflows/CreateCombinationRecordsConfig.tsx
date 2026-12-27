@@ -201,37 +201,37 @@ export function CreateCombinationRecordsConfig({
   return (
     <div className="space-y-4">
       <div className="text-xs text-fuchsia-700 bg-fuchsia-50 p-3 rounded border border-fuchsia-200 mb-4">
-        <strong>Create Records for Combinations</strong> creates records in a target form by combining linked records from cross-reference fields.
+        <strong>Create Multiple Child Records from Parent Links</strong> creates several child records using the records linked to the parent. The parent is the record that started this workflow.
       </div>
 
       {/* Mode Selection */}
       <div className="space-y-2">
         <Label className="flex items-center gap-2">
           <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">1</span>
-          Combination Mode
+          Choose how to create child records
         </Label>
         <RadioGroup
           value={combinationMode}
           onValueChange={(v) => handleModeChange(v as 'single' | 'dual')}
-          className="flex gap-4"
+          className="flex flex-wrap gap-4"
         >
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="single" id="mode-single" />
             <Label htmlFor="mode-single" className="font-normal text-sm">
-              Single — exactly 1 cross-ref
+              Use one parent field
             </Label>
           </div>
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="dual" id="mode-dual" />
             <Label htmlFor="mode-dual" className="font-normal text-sm">
-              Dual — exactly 2 cross-refs
+              Use two parent fields
             </Label>
           </div>
         </RadioGroup>
         <p className="text-xs text-muted-foreground">
           {combinationMode === 'single' 
-            ? 'One new record for each linked item in a single cross-reference field (trigger × that XR).'
-            : 'One new record for every pair from exactly two cross-reference fields (XR₁ × XR₂). Not more than two.'
+            ? 'Creates one child record for each record linked in the selected parent field. For example, a parent with 3 devices creates 3 child records.'
+            : 'Creates one child record for every pair of records from two parent fields. For example, a parent with 2 users and 3 devices creates 6 child records.'
           }
         </p>
       </div>
@@ -240,10 +240,10 @@ export function CreateCombinationRecordsConfig({
       <div className="space-y-2">
         <Label className="flex items-center gap-2">
           <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">2</span>
-          {combinationMode === 'dual' ? 'First' : ''} Source Cross-Reference Field *
+          {combinationMode === 'dual' ? 'First Parent Field' : 'Parent Field'} *
         </Label>
         <p className="text-xs text-muted-foreground">
-          Select the cross-reference field in {triggerFormName || 'trigger form'}
+          Select the field in {triggerFormName || 'the parent form'} that contains the linked records
         </p>
         <FormFieldSelector
           formId={triggerFormId}
@@ -276,10 +276,10 @@ export function CreateCombinationRecordsConfig({
         <div className="space-y-2">
           <Label className="flex items-center gap-2">
             <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">3</span>
-            Second Source Cross-Reference Field *
+            Second Parent Field *
           </Label>
           <p className="text-xs text-muted-foreground">
-            Select the second cross-reference field to combine with
+            Select the second parent field containing linked records
           </p>
           <FormFieldSelector
             formId={triggerFormId}
@@ -312,10 +312,10 @@ export function CreateCombinationRecordsConfig({
       <div className="space-y-2">
         <Label className="flex items-center gap-2">
           <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">{combinationMode === 'dual' ? '4' : '3'}</span>
-          Target Form *
+          Child Form *
         </Label>
         <p className="text-xs text-muted-foreground">
-          The form where new records will be created
+          The form where the new child records will be created
         </p>
         <FormSelector
           value={config.targetFormId || ''}
@@ -510,7 +510,7 @@ export function CreateCombinationRecordsConfig({
               </div>
 
               <div>
-                <Label>Auto-Link Back to Trigger Form (Optional)</Label>
+                <Label>Link New Child Records to Parent (Optional)</Label>
                 <p className="text-xs text-muted-foreground mb-2">
                   Update a cross-reference field in {triggerFormName || 'trigger form'} with created records
                 </p>
@@ -663,14 +663,14 @@ export function CreateCombinationRecordsConfig({
             <strong>Summary:</strong>{' '}
             {combinationMode === 'dual' ? (
               <>
-                For each combination of "{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}) 
-                × "{config.secondSourceCrossRefFieldName}" ({config.secondSourceLinkedFormName}), 
-                create a record in "{config.targetFormName}".
+                For each pair from "{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}) 
+                and "{config.secondSourceCrossRefFieldName}" ({config.secondSourceLinkedFormName}), 
+                create a child record in "{config.targetFormName}".
               </>
             ) : (
               <>
                 For each record in "{config.sourceCrossRefFieldName}" ({config.sourceLinkedFormName}), 
-                create a record in "{config.targetFormName}".
+                create a child record in "{config.targetFormName}".
               </>
             )}
             {(config.targetLinkFields?.length || 0) > 0 && ` Auto-link ${config.targetLinkFields?.length} field(s).`}
