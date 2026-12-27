@@ -62,6 +62,11 @@ const SYSTEM_FIELDS: Field[] = [
   { id: '__submitted_by', label: 'Submitted by', field_type: 'user-picker' },
 ];
 
+function defaultFilterOperator(fieldType?: string): string {
+  const operators = operatorsForFieldType(fieldType);
+  return operators.some(o => o.value === 'equals') ? 'equals' : operators[0].value;
+}
+
 export function typedFilterPatch(fieldType: string | undefined, operator: string): Partial<WorkflowFilterCondition> {
   return {
     operator,
@@ -155,7 +160,13 @@ export function LinkedRecordFilterConfig({
               { id: '__approval', label: 'Parent record approval status', field_type: 'approval' },
             ];
             const sourceOptions = (selected?: string) => {
-              const compatible = sourceFields.filter(f => areFilterFieldsCompatible(fieldType, f.field_type));
+              const compatible = sourceFields.filter(f => {
+                if (c.operator === 'user_in_group' || c.operator === 'user_not_in_group') return filterCategory(f.field_type) === 'group';
+                if (c.operator === 'group_contains_user') return filterCategory(f.field_type) === 'user';
+                if (['contains', 'not_contains', 'starts_with', 'ends_with', 'file_extension', 'email_domain', 'url_domain'].includes(c.operator)
+                  && ['text', 'email'].includes(filterCategory(f.field_type))) return true;
+                return areFilterFieldsCompatible(fieldType, f.field_type);
+              });
               const result = compatible.map(f => ({ value: f.id, label: f.label }));
               if (selected && !result.some(o => o.value === selected)) {
                 const existing = sourceFields.find(f => f.id === selected);
@@ -174,7 +185,10 @@ export function LinkedRecordFilterConfig({
                   </Button>
                 </div>
                 <Choice label={`Condition ${i + 1} field`} value={c.field}
-                  onChange={next => update(i, { field: next, ...typedFilterPatch(allFields.find(f => f.id === next)?.field_type, 'equals') })}
+                  onChange={next => {
+                    const type = allFields.find(f => f.id === next)?.field_type;
+                    update(i, { field: next, ...typedFilterPatch(type, defaultFilterOperator(type)) });
+                  }}
                   options={missing ? [...options, { value: c.field, label: 'Unavailable field' }] : options}
                   placeholder="Select field" />
                 <Choice label={`Condition ${i + 1} operator`} value={c.operator}
@@ -182,7 +196,11 @@ export function LinkedRecordFilterConfig({
                     const patch = typedFilterPatch(fieldType, operator);
                     if (c.valueType === 'parent' && filterSupportsSource(operator)) {
                       patch.valueType = 'parent';
-                      patch.parentField = c.parentField;
+                      const special = (o: string) => ['user_in_group', 'user_not_in_group'].includes(o) ? 'group' : o === 'group_contains_user' ? 'user' : '';
+                      if (special(c.operator) === special(operator)) {
+                        patch.parentField = c.parentField;
+                        if (filterIsRange(operator) && filterIsRange(c.operator)) patch.parentFieldTo = c.parentFieldTo;
+                      }
                     }
                     update(i, patch);
                   }}
@@ -235,9 +253,8 @@ export function LinkedRecordFilterConfig({
               ...filter,
               conditions: [...conditions, {
                 field: initialField.id,
-                operator: 'equals',
+                ...typedFilterPatch(initialField.field_type, defaultFilterOperator(initialField.field_type)),
                 value: '',
-                fieldType: initialField.field_type || 'text',
               }],
             })}>
             <Plus className="h-3.5 w-3.5 mr-1" /> Add condition
