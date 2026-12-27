@@ -3,7 +3,7 @@ import { engineDb, workflowDb } from './workflow-db';
 import { Assignment, RecordAssignment } from './recordAssignment';
 import { NodeExecutionContext } from '../nodeActions';
 import { ActionExecutionResult } from './actionExecutors';
-import { compileLinkedRecordFilter } from '../../automation/workflow-filters';
+import { compileLinkedRecordFilter, WorkflowFilterCondition } from '../../automation/workflow-filters';
 import { logRecordFieldChanges, detectRecordChanges } from './recordHistoryLogger';
 import {
   appendCrossRefLink,
@@ -1302,7 +1302,7 @@ export class RecordActionExecutors {
       const filter = config.linkedRecordFilter;
       const hasFilter = Boolean(filter && (filter.conditions?.length || filter.logic?.trim()));
       let parentRef: string | undefined;
-      if (hasFilter && (filter.conditions || []).some((c: any) =>
+      if (hasFilter && (filter.conditions || []).some((c: WorkflowFilterCondition) =>
         c.valueType === 'parent' && c.parentField === '__ref' &&
         c.operator !== 'is_empty' && c.operator !== 'is_not_empty')) {
         const { data: parent, error: parentError } = await engineDb()
@@ -1323,7 +1323,7 @@ export class RecordActionExecutors {
           .from('form_fields').select('id').eq('form_id', config.targetFormId);
         if (fieldsError) throw new Error(`Failed to load child record filter fields: ${fieldsError.message}`);
         const allowed = new Set([
-          ...(targetFields || []).map((field: any) => field.id),
+          ...(targetFields || []).map((field: { id: string }) => field.id),
           '__id', '__ref', '__approval', '__submitted_at', '__submitted_by',
         ]);
         for (const condition of filter.conditions || []) {

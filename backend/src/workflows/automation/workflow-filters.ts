@@ -184,10 +184,10 @@ export function validateLinkedRecordFilter(filter?: WorkflowFilter | null): void
 
 export function compileLinkedRecordFilter(
   filter: WorkflowFilter | null | undefined,
-  parentData: Record<string, any> = {},
+  parentData: Record<string, unknown> = {},
   parent: { id?: string; submission_ref_id?: string } = {},
-): (record: any) => boolean {
-  compileFilter(filter);
+): ReturnType<typeof compileFilter> {
+  validateLinkedRecordFilter(filter);
   if (!filter) return () => true;
   const conditions = (filter.conditions || []).map((c, i) => {
     if (c.valueType !== 'parent' || c.operator === 'is_empty' || c.operator === 'is_not_empty') return c;

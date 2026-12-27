@@ -137,8 +137,8 @@ async function main() {
   assert.equal(result.success, false);
   assert.deepEqual(updated(), []);
 
-  console.log('Passed 7 linked child record filter scenarios.');
 }
+
 
 const originalLog = console.log;
 const originalError = console.error;
@@ -148,7 +148,10 @@ const restore = () => {
   console.log = originalLog;
   console.error = originalError;
 };
-main().then(restore).catch(error => {
+main().then(() => {
+  restore();
+  console.log('Passed 7 linked child record filter scenarios.');
+}).catch(error => {
   restore();
   console.error(error);
   process.exit(1);
