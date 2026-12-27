@@ -48,18 +48,6 @@ export class NodeExecutors {
       };
 
       switch (config.actionType) {
-        case 'assign_form':
-          console.log('📝 CALLING ActionExecutors.executeAssignFormAction');
-          actionResult = await ActionExecutors.executeAssignFormAction(nodeContext);
-          break;
-        case 'approve_form':
-          console.log('✅ CALLING ActionExecutors.executeApproveFormAction');
-          actionResult = await ActionExecutors.executeApproveFormAction(nodeContext);
-          break;
-        case 'update_form_lifecycle_status':
-          console.log('🔄 CALLING ActionExecutors.executeUpdateFormLifecycleStatusAction');
-          actionResult = await ActionExecutors.executeUpdateFormLifecycleStatusAction(nodeContext);
-          break;
         case 'send_notification':
           console.log('🔔 CALLING ActionExecutors.executeSendNotificationAction');
           actionResult = await ActionExecutors.executeSendNotificationAction(nodeContext);
@@ -67,10 +55,6 @@ export class NodeExecutors {
         case 'change_field_value':
           console.log('🔧 CALLING RecordActionExecutors.executeChangeFieldValueAction');
           actionResult = await RecordActionExecutors.executeChangeFieldValueAction(nodeContext);
-          break;
-        case 'change_record_status':
-          console.log('🔄 CALLING RecordActionExecutors.executeChangeRecordStatusAction');
-          actionResult = await RecordActionExecutors.executeChangeRecordStatusAction(nodeContext);
           break;
         case 'create_record':
           console.log('➕ CALLING RecordActionExecutors.executeCreateRecordAction');

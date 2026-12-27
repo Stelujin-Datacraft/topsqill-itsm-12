@@ -12,30 +12,21 @@ import {
 
 interface DynamicFieldSelectorProps {
   triggerFormId?: string;
-  targetFormId?: string;
   targetFieldType?: string;
   value: string;
-  onValueChange: (fieldId: string, fieldName: string, sourceForm: 'trigger' | 'target', fieldType?: string) => void;
+  onValueChange: (fieldId: string, fieldName: string, sourceForm: 'trigger', fieldType?: string) => void;
   placeholder?: string;
-}
-
-interface FieldWithSource extends FormField {
-  sourceForm: 'trigger' | 'target';
-  formName: string;
 }
 
 export function DynamicFieldSelector({ 
   triggerFormId, 
-  targetFormId, 
   targetFieldType,
   value, 
   onValueChange, 
   placeholder = "Select source field" 
 }: DynamicFieldSelectorProps) {
   const [triggerFields, setTriggerFields] = useState<FormField[]>([]);
-  const [targetFields, setTargetFields] = useState<FormField[]>([]);
   const [triggerFormName, setTriggerFormName] = useState<string>('');
-  const [targetFormName, setTargetFormName] = useState<string>('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -44,8 +35,6 @@ export function DynamicFieldSelector({
       if (!triggerFormId) {
         setTriggerFields([]);
         setTriggerFormName('');
-        setTargetFields([]);
-        setTargetFormName('');
         return;
       }
       
@@ -82,40 +71,6 @@ export function DynamicFieldSelector({
           setTriggerFormName(triggerFormData.name);
         }
 
-        // Fetch target form fields (if different from trigger)
-        if (targetFormId && targetFormId !== triggerFormId) {
-          const { data: targetFieldsData, error: targetFieldsError } = await supabase
-            .from('form_fields')
-            .select('*')
-            .eq('form_id', targetFormId)
-            .order('field_order', { ascending: true });
-
-          if (!targetFieldsError && targetFieldsData) {
-            // Use centralized static field filtering
-            const dataFields = targetFieldsData
-              .filter(field => !WORKFLOW_VALUE_FIELD_EXCLUSIONS.includes(field.field_type as any))
-              .map(field => ({
-                id: field.id,
-                type: field.field_type,
-                label: field.label,
-                options: field.options || [],
-              } as FormField));
-            setTargetFields(dataFields);
-          }
-
-          const { data: targetFormData } = await supabase
-            .from('forms')
-            .select('name')
-            .eq('id', targetFormId)
-            .single();
-
-          if (targetFormData) {
-            setTargetFormName(targetFormData.name);
-          }
-        } else {
-          setTargetFields([]);
-          setTargetFormName('');
-        }
       } catch (error) {
         console.error('Error loading fields:', error);
       } finally {
@@ -124,57 +79,13 @@ export function DynamicFieldSelector({
     };
 
     fetchFields();
-  }, [triggerFormId, targetFormId]);
+  }, [triggerFormId]);
 
-  // Filter and combine fields based on compatibility
+  // Filter fields from the form that started the workflow
   const compatibleFields = useMemo(() => {
     const compatibleTypes = getCompatibleTypes(targetFieldType || '');
-    const result: FieldWithSource[] = [];
-
-    // Add compatible trigger form fields
-    triggerFields.forEach(field => {
-      if (compatibleTypes.includes(field.type.toLowerCase())) {
-        result.push({
-          ...field,
-          sourceForm: 'trigger',
-          formName: triggerFormName || 'Trigger Form'
-        });
-      }
-    });
-
-    // Add compatible target form fields (if different from trigger)
-    if (targetFormId !== triggerFormId) {
-      targetFields.forEach(field => {
-        if (compatibleTypes.includes(field.type.toLowerCase())) {
-          result.push({
-            ...field,
-            sourceForm: 'target',
-            formName: targetFormName || 'Target Form'
-          });
-        }
-      });
-    }
-
-    return result;
-  }, [triggerFields, targetFields, targetFieldType, triggerFormId, targetFormId, triggerFormName, targetFormName]);
-
-  // Group fields by source form
-  const groupedFields = useMemo(() => {
-    const groups: { trigger: FieldWithSource[]; target: FieldWithSource[] } = {
-      trigger: [],
-      target: []
-    };
-
-    compatibleFields.forEach(field => {
-      if (field.sourceForm === 'trigger') {
-        groups.trigger.push(field);
-      } else {
-        groups.target.push(field);
-      }
-    });
-
-    return groups;
-  }, [compatibleFields]);
+    return triggerFields.filter(field => compatibleTypes.includes(field.type.toLowerCase()));
+  }, [triggerFields, targetFieldType]);
 
   // Show message if no trigger form is configured
   if (!triggerFormId) {
@@ -208,7 +119,7 @@ export function DynamicFieldSelector({
         onValueChange={(fieldId) => {
           const selectedField = compatibleFields.find(f => f.id === fieldId);
           if (selectedField) {
-            onValueChange(fieldId, selectedField.label, selectedField.sourceForm, selectedField.type);
+            onValueChange(fieldId, selectedField.label, 'trigger', selectedField.type);
           }
         }}
       >
@@ -222,39 +133,17 @@ export function DynamicFieldSelector({
             </div>
           ) : (
             <>
-              {/* Trigger Form Fields */}
-              {groupedFields.trigger.length > 0 && (
-                <>
-                  <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground bg-muted/50">
-                    📥 From Trigger Form ({triggerFormName})
+              <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground bg-muted/50">
+                📥 From Trigger Form ({triggerFormName})
+              </div>
+              {compatibleFields.map((field) => (
+                <SelectItem key={`trigger-${field.id}`} value={field.id}>
+                  <div className="flex items-center gap-2">
+                    <span>{field.label}</span>
+                    <span className="text-xs text-muted-foreground">({field.type})</span>
                   </div>
-                  {groupedFields.trigger.map((field) => (
-                    <SelectItem key={`trigger-${field.id}`} value={field.id}>
-                      <div className="flex items-center gap-2">
-                        <span>{field.label}</span>
-                        <span className="text-xs text-muted-foreground">({field.type})</span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </>
-              )}
-
-              {/* Target Form Fields */}
-              {groupedFields.target.length > 0 && (
-                <>
-                  <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground bg-muted/50 mt-1">
-                    📤 From Target Form ({targetFormName})
-                  </div>
-                  {groupedFields.target.map((field) => (
-                    <SelectItem key={`target-${field.id}`} value={field.id}>
-                      <div className="flex items-center gap-2">
-                        <span>{field.label}</span>
-                        <span className="text-xs text-muted-foreground">({field.type})</span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </>
-              )}
+                </SelectItem>
+              ))}
             </>
           )}
         </SelectContent>

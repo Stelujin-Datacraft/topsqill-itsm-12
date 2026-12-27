@@ -167,14 +167,6 @@ export function CreateCombinationRecordsConfig({
         secondLinkedFormFieldMappings: undefined,
         ...(config.userAssignment?.source === 'second_source' ? {
           userAssignment: { ...config.userAssignment, source: 'parent' as const, sourceFieldId: '' }
-        } : {}),
-        ...(config.perUserExpansion?.enabled && config.perUserExpansion.source === 'second_source' ? {
-          userAssignment: {
-            ...getUserAssignment({ ...config, actionType: 'create_combination_records' })!,
-            source: 'parent' as const,
-            sourceFieldId: ''
-          },
-          perUserExpansion: { ...config.perUserExpansion, enabled: false }
         } : {})
       } : {})
     });
@@ -369,7 +361,6 @@ export function CreateCombinationRecordsConfig({
           onChange={(assignment) => onConfigChange({
             ...config,
             userAssignment: assignment,
-            ...(config.perUserExpansion ? { perUserExpansion: { ...config.perUserExpansion, enabled: false } } : {}),
           })}
         />
       )}

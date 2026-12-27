@@ -18,7 +18,6 @@ import { UserSelector } from './UserSelector';
 import { EnhancedUserSelector } from './EnhancedUserSelector';
 import { FormStatusSelector } from './FormStatusSelector';
 import { FormFieldSelector } from './FormFieldSelector';
-import { DynamicFieldSelector } from './DynamicFieldSelector';
 import { WorkflowEmailTemplateSelector } from './WorkflowEmailTemplateSelector';
 import { EnhancedConditionBuilder } from './conditions/EnhancedConditionBuilder';
 import { resolveCrossRefLinkedForm } from '@/utils/crossRefConfig';
@@ -453,17 +452,6 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
         }
       }
       
-      if (actionType === 'change_record_status') {
-        if (!localConfig?.targetFormId) {
-          toast({ title: "Error", description: "Please select a target form", variant: "destructive" });
-          return false;
-        }
-        if (!localConfig?.newStatus) {
-          toast({ title: "Error", description: "Please select a new status", variant: "destructive" });
-          return false;
-        }
-      }
-
       const assignmentError = validateUserAssignment(localConfig);
       if (assignmentError) {
         toast({ title: "Error", description: assignmentError, variant: "destructive" });
@@ -848,66 +836,6 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                 triggerFormId={triggerFormId}
                 onConfigChange={handleFullConfigUpdate}
               />
-            )}
-
-            {/* Change Record Status Configuration */}
-            {localConfig?.actionType === 'change_record_status' && (
-              <div className="space-y-4">
-                <div>
-                  <Label>Target Form *</Label>
-                  <FormSelector
-                    value={localConfig?.targetFormId || ''}
-                    onValueChange={(formId, formName) => {
-                      handleFullConfigUpdate({ 
-                        ...localConfig, 
-                        targetFormId: formId,
-                        targetFormName: formName
-                      });
-                    }}
-                    placeholder="Select form"
-                    projectId={projectId}
-                  />
-                </div>
-
-                {localConfig?.targetFormId && (
-                  <div>
-                    <Label>New Status *</Label>
-                    <Select 
-                      value={localConfig?.newStatus || 'pending'} 
-                      onValueChange={(value) => handleConfigUpdate('newStatus', value)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select status" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-background z-50">
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="approved">Approved</SelectItem>
-                        <SelectItem value="rejected">Rejected</SelectItem>
-                        <SelectItem value="in_review">In Review</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-
-                {localConfig?.targetFormId && (
-                  <div>
-                    <Label>Status Notes (Optional)</Label>
-                    <Textarea
-                      value={localConfig?.statusNotes || ''}
-                      onChange={(e) => handleConfigUpdate('statusNotes', e.target.value)}
-                      placeholder="Add notes about this status change..."
-                      rows={3}
-                    />
-                  </div>
-                )}
-
-                {localConfig?.targetFormId && localConfig?.newStatus && (
-                  <div className="text-xs text-blue-600 bg-blue-50 p-3 rounded">
-                    <strong>Configuration:</strong> Will change the status of submissions in "{localConfig.targetFormName}" to "{localConfig.newStatus}"
-                    {localConfig.statusNotes && ` with notes: "${localConfig.statusNotes}"`}
-                  </div>
-                )}
-              </div>
             )}
 
             {/* Create Record Configuration */}

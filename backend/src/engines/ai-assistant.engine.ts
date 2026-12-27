@@ -417,7 +417,7 @@ Your job for create_workflow:
 7. Every Action node MUST set actionType to a designer value:
    - Review / verify / approve / assign / notify / HR / manager levels → "send_notification" (with notificationConfig).
    - Set / change / update a field value → "change_field_value" (with fieldUpdates + staticValue).
-   - Never leave actionType empty. Do NOT use approve_form (not in the Action Type dropdown).
+   - Never leave actionType empty. Use only supported Action Type values: send_notification, change_field_value, create_record, create_linked_record, link_existing_record, update_linked_records, create_combination_records, trigger_automation.
 
 Condition node config shape:
 {

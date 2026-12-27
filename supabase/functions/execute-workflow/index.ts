@@ -385,8 +385,6 @@ async function executeActionNode(
       return await executeNotification(supabase, config, triggerData, submitterId)
     case 'change_field_value':
       return await executeChangeFieldValue(supabase, config, triggerData, submissionId)
-    case 'change_record_status':
-      return await executeChangeRecordStatus(supabase, config, triggerData, submissionId)
     case 'create_record':
       return await executeCreateRecord(supabase, config, triggerData, submissionId, submitterId)
     case 'create_linked_record':
@@ -974,7 +972,6 @@ async function executeCreateCombinationRecords(
   const combinationMode = config.combinationMode || 'single'
   const triggerSubmissionData = triggerData?.submissionData || triggerData?.submission_data || {}
   const triggerSubmissionId = triggerData?.submissionId || submissionId
-  const triggerFormId = triggerData?.formId
 
   if (!config.targetFormId || !config.sourceCrossRefFieldId) {
     return { success: false, error: 'Missing required configuration for combination records (targetFormId / sourceCrossRefFieldId)' }
@@ -1022,17 +1019,6 @@ async function executeCreateCombinationRecords(
       config.secondSourceLinkedFormName = resolved.targetFormName || config.secondSourceLinkedFormName
       console.log('✅ Resolved secondSourceLinkedFormId at runtime:', config.secondSourceLinkedFormId)
     }
-  }
-
-  // Fetch trigger submission_ref_id (needed for legacy targetTriggerCrossRefFieldId link)
-  let triggerSubmissionRefId: string | null = null
-  if (triggerSubmissionId) {
-    const { data: trig } = await supabase
-      .from('form_submissions')
-      .select('submission_ref_id')
-      .eq('id', triggerSubmissionId)
-      .single()
-    triggerSubmissionRefId = trig?.submission_ref_id || null
   }
 
   const firstSourceRefsRaw = triggerSubmissionData[config.sourceCrossRefFieldId]
@@ -1137,182 +1123,12 @@ async function executeCreateCombinationRecords(
   const initialStatus = config.initialStatus || 'pending'
   const fieldMappings = Array.isArray(config.fieldMappings) ? config.fieldMappings : []
 
-  // ---- PER-USER EXPANSION SETUP ----
-  const perUserCfg = config.perUserExpansion
-  const perUserEnabled = !!perUserCfg?.enabled
-  const expansionSource: 'first_source' | 'second_source' = perUserCfg?.source || 'first_source'
-  const assignTo: 'submitted_by' | 'field' | 'both' = perUserCfg?.assignTo || 'both'
-
-  // Ensure source records' submission data is fetched (for reading the access field)
-  // and resolve the access field id if not explicitly provided.
-  const expansionUsersByRef = new Map<string, string[]>()
-  let perUserSkippedSources = 0
-
-  // Detect if the per-user target field is a submission-access field so we can
-  // write the correct value shape ({ users, groups } vs raw user id).
-  let perUserTargetIsAccessField = false
-  if (perUserEnabled && perUserCfg?.userFieldId && config.targetFormId) {
-    const { data: tf } = await supabase
-      .from('form_fields')
-      .select('field_type')
-      .eq('id', perUserCfg.userFieldId)
-      .maybeSingle()
-    if (tf?.field_type === 'submission-access') perUserTargetIsAccessField = true
-  }
-
-  // When per-user expansion is enabled, any field mapping that targets a
-  // submission-access field on the target form must be skipped — otherwise
-  // the mapping would copy the full group/users list into the access field
-  // and every per-user record would be visible to all users in the group,
-  // defeating the point of expansion. Per-user expansion is authoritative.
-  const targetAccessFieldIds = new Set<string>()
-  if (perUserEnabled && config.targetFormId) {
-    const { data: accessFields } = await supabase
-      .from('form_fields')
-      .select('id')
-      .eq('form_id', config.targetFormId)
-      .eq('field_type', 'submission-access')
-    for (const f of accessFields || []) targetAccessFieldIds.add(f.id)
-  }
-  const isSkippedAccessTarget = (targetFieldId: string) =>
-    perUserEnabled && targetAccessFieldIds.has(targetFieldId)
-  let perUserSkippedMappings = 0
-
-  if (perUserEnabled) {
-    const sourceRefs = expansionSource === 'second_source' ? secondSourceRefs : firstSourceRefs
-    const sourceFormId = expansionSource === 'second_source' ? config.secondSourceLinkedFormId : config.sourceLinkedFormId
-    const sourceRefIds = sourceRefs.map(r => r.submission_ref_id).filter(Boolean)
-
-    // Resolve access field id (auto-detect when not provided)
-    let accessFieldId: string | null = perUserCfg?.sourceAccessFieldId || null
-    let accessFieldType: string | null = null
-    if (sourceFormId) {
-      if (!accessFieldId) {
-        const { data: fields } = await supabase
-          .from('form_fields')
-          .select('id, field_type')
-          .eq('form_id', sourceFormId)
-          .in('field_type', ['submission-access', 'group-picker'])
-        if (fields && fields.length > 0) {
-          const accessFirst = fields.find((f: any) => f.field_type === 'submission-access') || fields[0]
-          accessFieldId = accessFirst.id
-          accessFieldType = accessFirst.field_type
-        }
-      } else {
-        const { data: f } = await supabase
-          .from('form_fields')
-          .select('field_type')
-          .eq('id', accessFieldId)
-          .maybeSingle()
-        accessFieldType = f?.field_type || null
-      }
-    }
-
-    // Fetch source submissions if missing from cache
-    const missing = sourceRefIds.filter(rid => !linkedRecordsDataMap.has(rid))
-    if (missing.length > 0) {
-      const { data: extraSubs } = await supabase
-        .from('form_submissions')
-        .select('submission_ref_id, submission_data')
-        .in('submission_ref_id', missing)
-      if (extraSubs) {
-        for (const sub of extraSubs) {
-          if (sub.submission_ref_id) linkedRecordsDataMap.set(sub.submission_ref_id, (sub.submission_data || {}) as Record<string, any>)
-        }
-      }
-    }
-
-    // Parse value into { users, groups }
-    const parseAccessValue = (raw: any): { users: string[]; groups: string[] } => {
-      const users: string[] = []
-      const groups: string[] = []
-      if (!raw) return { users, groups }
-      let v: any = raw
-      if (typeof v === 'string') {
-        try { v = JSON.parse(v) } catch { /* leave as string */ }
-      }
-      if (Array.isArray(v)) {
-        for (const item of v) {
-          if (typeof item === 'string') {
-            if (item.startsWith('user:')) users.push(item.slice(5))
-            else if (item.startsWith('group:')) groups.push(item.slice(6))
-            else groups.push(item) // group-picker often stores raw IDs
-          } else if (item && typeof item === 'object') {
-            if (item.id) groups.push(item.id)
-          }
-        }
-      } else if (v && typeof v === 'object') {
-        if (Array.isArray(v.users)) users.push(...v.users)
-        if (Array.isArray(v.groups)) groups.push(...v.groups)
-      } else if (typeof v === 'string') {
-        groups.push(v)
-      }
-      return { users, groups }
-    }
-
-    // Resolve group members in one batched call
-    for (const rid of sourceRefIds) {
-      const subData = linkedRecordsDataMap.get(rid) || {}
-      let parsed = { users: [] as string[], groups: [] as string[] }
-      if (accessFieldId) parsed = parseAccessValue(subData[accessFieldId])
-
-      // Primary source: access field. If empty, fall back to scanning for any submission-access/group-picker value in the record.
-      if (parsed.users.length === 0 && parsed.groups.length === 0) {
-        for (const [, val] of Object.entries(subData)) {
-          const tryParsed = parseAccessValue(val)
-          if (tryParsed.users.length || tryParsed.groups.length) {
-            // Only accept object-shaped access values (avoid false positives from arrays of refs)
-            if (val && typeof val === 'object' && !Array.isArray(val) && ((val as any).users || (val as any).groups)) {
-              parsed = tryParsed
-              break
-            }
-          }
-        }
-      }
-
-      const userSet = new Set<string>(parsed.users)
-      if (parsed.groups.length > 0) {
-        const { data: members } = await supabase
-          .from('group_memberships')
-          .select('member_id, member_type')
-          .in('group_id', parsed.groups)
-          .eq('member_type', 'user')
-        if (members) {
-          for (const m of members) if (m.member_id) userSet.add(m.member_id)
-        }
-      }
-
-      const userList = Array.from(userSet)
-      if (userList.length === 0) {
-        perUserSkippedSources++
-      } else {
-        expansionUsersByRef.set(rid, userList)
-      }
-    }
-
-    console.log(`👥 Per-user expansion: ${expansionUsersByRef.size} source(s) with users, ${perUserSkippedSources} skipped`)
-  }
-
   for (const firstRef of firstSourceRefs) {
     for (const secondRef of secondSourceRefs) {
-      // Resolve users for this iteration (per-user expansion)
-      let userIterList: Array<string | null> = [null]
-      if (perUserEnabled) {
-        const expRef = expansionSource === 'second_source' ? secondRef.submission_ref_id : firstRef.submission_ref_id
-        const users = expRef ? expansionUsersByRef.get(expRef) : undefined
-        if (!users || users.length === 0) {
-          // Skip — fallback policy: do NOT create record when no users
-          continue
-        }
-        userIterList = users
-      }
-
-      for (const assignedUserId of userIterList) {
-        // Duplicate check key (includes user when expanding)
+        // Duplicate check key
         if (preventDuplicates) {
           const keyParts = [firstRef.submission_ref_id]
           if (combinationMode === 'dual' && secondRef.submission_ref_id) keyParts.push(secondRef.submission_ref_id)
-          if (perUserEnabled && assignedUserId) keyParts.push(`u:${assignedUserId}`)
           const k = keyParts.sort().join('|')
           if (existingCombinations.has(k)) { skippedDuplicates++; continue }
           existingCombinations.add(k)
@@ -1339,24 +1155,10 @@ async function executeCreateCombinationRecords(
         }
       }
 
-      // Legacy link fields (backward compatibility)
-      if (config.targetLinkedCrossRefFieldId) {
-        submissionData[config.targetLinkedCrossRefFieldId] = [{
-          submission_ref_id: firstRef.submission_ref_id,
-          form_id: firstRef.form_id || config.sourceLinkedFormId
-        }]
-      }
-      if (config.targetTriggerCrossRefFieldId && triggerSubmissionRefId) {
-        submissionData[config.targetTriggerCrossRefFieldId] = [{
-          submission_ref_id: triggerSubmissionRefId,
-          form_id: triggerFormId
-        }]
-      }
-
       // Field mappings from TRIGGER form
       for (const mapping of fieldMappings) {
         if (!mapping.sourceFieldId || !mapping.targetFieldId) continue
-        if (isSkippedAccessTarget(mapping.targetFieldId)) { perUserSkippedMappings++; continue }
+
         const value = triggerSubmissionData?.[mapping.sourceFieldId]
         if (value !== undefined && value !== null && value !== '') {
           submissionData[mapping.targetFieldId] = value
@@ -1368,7 +1170,7 @@ async function executeCreateCombinationRecords(
         const linkedData = linkedRecordsDataMap.get(firstRef.submission_ref_id)
         if (linkedData) {
           for (const mapping of linkedFormFieldMappings) {
-            if (isSkippedAccessTarget(mapping.targetFieldId)) { perUserSkippedMappings++; continue }
+
             const value = linkedData[mapping.sourceFieldId]
             if (value !== undefined && value !== null && value !== '') {
               submissionData[mapping.targetFieldId] = value
@@ -1382,7 +1184,7 @@ async function executeCreateCombinationRecords(
         const secondLinkedData = linkedRecordsDataMap.get(secondRef.submission_ref_id)
         if (secondLinkedData) {
           for (const mapping of secondLinkedFormFieldMappings) {
-            if (isSkippedAccessTarget(mapping.targetFieldId)) { perUserSkippedMappings++; continue }
+
             const value = secondLinkedData[mapping.sourceFieldId]
             if (value !== undefined && value !== null && value !== '') {
               submissionData[mapping.targetFieldId] = value
@@ -1391,22 +1193,7 @@ async function executeCreateCombinationRecords(
         }
       }
 
-        // Per-user assignment
-        let recordSubmittedBy: string | null = submitterId || triggerData?.submitterId || null
-        if (perUserEnabled && assignedUserId) {
-          if (assignTo === 'submitted_by' || assignTo === 'both') {
-            recordSubmittedBy = assignedUserId
-          }
-          if ((assignTo === 'field' || assignTo === 'both') && perUserCfg?.userFieldId) {
-            // If the target field is a submission-access field, write the structured
-            // { users, groups } shape it expects; otherwise write the raw user id.
-            if (perUserTargetIsAccessField) {
-              submissionData[perUserCfg.userFieldId] = { users: [assignedUserId], groups: [] }
-            } else {
-              submissionData[perUserCfg.userFieldId] = assignedUserId
-            }
-          }
-        }
+        const recordSubmittedBy: string | null = submitterId || triggerData?.submitterId || null
 
         const { data: created, error: createError } = await supabase
           .from('form_submissions')
@@ -1426,7 +1213,6 @@ async function executeCreateCombinationRecords(
 
         createdRecordIds.push(created.id)
         createdRecords.push({ id: created.id, submission_ref_id: created.submission_ref_id || '' })
-      }
     }
   }
 
@@ -1473,9 +1259,6 @@ async function executeCreateCombinationRecords(
     createdCount: createdRecordIds.length,
     createdRecordIds,
     skippedDuplicates,
-    perUserExpansion: perUserEnabled,
-    perUserSkippedSources,
-    perUserSkippedMappings,
     updatedTriggerCrossRef,
     targetFormId: config.targetFormId,
     combinationMode
@@ -1700,45 +1483,6 @@ async function executeChangeFieldValue(supabase: any, config: any, triggerData: 
 
     console.log(`✅ Updated ${successfulUpdates.length} field(s) in submission ${triggerSubmissionId}`)
     return { submissionId: triggerSubmissionId, fieldsUpdated: successfulUpdates.length, fieldDetails: results, success: true }
-  }
-}
-
-async function executeChangeRecordStatus(supabase: any, config: any, triggerData: any, submissionId?: string): Promise<any> {
-  console.log('🔧 Executing change_record_status action')
-  
-  const targetFormId = config?.targetFormId
-  const newStatus = config?.newStatus
-  const statusNotes = config?.statusNotes || ''
-  const triggerSubmissionId = triggerData?.submissionId || submissionId
-
-  if (!targetFormId || !newStatus) {
-    return { success: false, error: 'Missing targetFormId or newStatus' }
-  }
-
-  const triggerFormId = triggerData?.formId
-  const isTargetFormDifferent = targetFormId !== triggerFormId
-
-  if (isTargetFormDifferent) {
-    const { data, error } = await supabase
-      .from('form_submissions')
-      .update({ status: newStatus })
-      .eq('form_id', targetFormId)
-      .select('id')
-
-    if (error) return { success: false, error: error.message }
-    console.log(`✅ Updated status to "${newStatus}" for ${data?.length || 0} records`)
-    return { success: true, updatedCount: data?.length || 0, newStatus }
-  } else {
-    if (!triggerSubmissionId) return { success: false, error: 'No submission ID for status update' }
-
-    const { error } = await supabase
-      .from('form_submissions')
-      .update({ status: newStatus })
-      .eq('id', triggerSubmissionId)
-
-    if (error) return { success: false, error: error.message }
-    console.log(`✅ Updated status to "${newStatus}" for submission ${triggerSubmissionId}`)
-    return { success: true, submissionId: triggerSubmissionId, newStatus }
   }
 }
 

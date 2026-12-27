@@ -188,11 +188,11 @@ export const WORKFLOW_EXAMPLES = {
         connections: [{ to: "Notify Employee" }]
       },
       {
-        type: "action",
+        type: "approval",
         label: "Auto-Approve",
         description: "Automatically approve the leave request",
         config: {
-          actionType: "approve_form"
+          approvalAction: "approve"
         },
         connections: [{ to: "Notify Employee" }]
       },
