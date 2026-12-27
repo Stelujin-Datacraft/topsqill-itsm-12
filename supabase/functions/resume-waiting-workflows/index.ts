@@ -1,3 +1,4 @@
+import { hasRecordFilter, filterSourceRecords, updateFilteredRecords } from './action-record-filters.ts'
 import { compileLinkedRecordFilter } from './workflow-filters.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
@@ -607,7 +608,7 @@ Deno.serve(async (req) => {
                 }
 
                 // Extract linked records from first source
-                const firstSourceRecords = extractLinkedRecords(
+                let firstSourceRecords = extractLinkedRecords(
                   triggerSubmissionData[config.sourceCrossRefFieldId],
                   config.sourceLinkedFormId
                 )
@@ -621,6 +622,31 @@ Deno.serve(async (req) => {
                     config.secondSourceLinkedFormId
                   )
                   console.log(`📋 Second source records: ${secondSourceRecords.length}`)
+                }
+
+                const filterContext = {
+                  submissionId: triggerSubmissionId || execution.submission_id,
+                  config,
+                  triggerData: execution.trigger_data || {},
+                }
+                const sourceForm = async (fieldId: string, configured?: string) => {
+                  if (configured) return configured
+                  const { data, error } = await supabase.from('form_fields')
+                    .select('custom_config, field_type').eq('id', fieldId).maybeSingle()
+                  if (error) throw new Error(error.message)
+                  let cfg = data?.custom_config || {}
+                  if (typeof cfg === 'string') cfg = JSON.parse(cfg)
+                  const nested = cfg.crossRefConfig || cfg.cross_ref_config || cfg
+                  return nested.targetFormId || nested.target_form_id || cfg.targetFormId || cfg.target_form_id
+                    || (data?.field_type === 'child-cross-reference' ? nested.parentFormId || cfg.parentFormId : undefined)
+                }
+                if (hasRecordFilter(config.sourceRecordFilter)) {
+                  firstSourceRecords = await filterSourceRecords(supabase, firstSourceRecords, config.sourceRecordFilter,
+                    await sourceForm(config.sourceCrossRefFieldId, config.sourceLinkedFormId), filterContext)
+                }
+                if (combinationMode === 'dual' && hasRecordFilter(config.secondSourceRecordFilter)) {
+                  secondSourceRecords = await filterSourceRecords(supabase, secondSourceRecords, config.secondSourceRecordFilter,
+                    await sourceForm(config.secondSourceCrossRefFieldId, config.secondSourceLinkedFormId), filterContext)
                 }
 
                 if (firstSourceRecords.length === 0) {
@@ -1100,7 +1126,18 @@ Deno.serve(async (req) => {
                 const isTargetFormDifferent = config.targetFormId !== triggerFormId
                 console.log('📋 Trigger form:', triggerFormId, 'Target form:', config.targetFormId, 'Is different:', isTargetFormDifferent)
                 
-                if (isTargetFormDifferent) {
+                if (hasRecordFilter(config.recordFilter)) {
+                  const output = await updateFilteredRecords(supabase, config, fieldValueMap, {
+                    submissionId: triggerSubmissionId,
+                    config,
+                    triggerData: {
+                      ...execution.trigger_data,
+                      formId: triggerFormId,
+                      submissionData: execution.trigger_data?.submissionData || {},
+                    },
+                  })
+                  nodeOutputData = { ...output, fieldDetails: results }
+                } else if (isTargetFormDifferent) {
                   // Bulk update all submissions in target form for each field
                   console.log('🔄 Performing bulk update on target form:', config.targetFormId)
                   

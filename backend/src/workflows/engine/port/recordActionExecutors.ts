@@ -3,11 +3,11 @@ import { engineDb, workflowDb } from './workflow-db';
 import { Assignment, RecordAssignment } from './recordAssignment';
 import { NodeExecutionContext } from '../nodeActions';
 import { ActionExecutionResult } from './actionExecutors';
+import { hasRecordFilter, getLinkRecordFilter, loadFormRecords, prepareActionFilter, filterSourceRecords } from '../../automation/action-record-filters';
 import { compileLinkedRecordFilter, WorkflowFilterCondition } from '../../automation/workflow-filters';
 import { logRecordFieldChanges, detectRecordChanges } from './recordHistoryLogger';
 import {
   appendCrossRefLink,
-  findMatchingChildRecords,
 } from './crossRefLinkHelpers';
 
 // Helper to get workflow creator ID for history logging
@@ -209,6 +209,77 @@ export class RecordActionExecutors {
           error: `All field updates failed: ${results.map(r => r.error).join('; ')}`,
           actionDetails
         };
+      }
+
+      if (hasRecordFilter(config.recordFilter)) {
+        const match = await prepareActionFilter(engineDb(), config.recordFilter, config.targetFormId, {
+          ...context,
+          triggerData: {
+            ...context.triggerData,
+            submissionData,
+          },
+        });
+        let candidates: any[];
+        if (isTargetFormDifferent) {
+          candidates = await loadFormRecords(engineDb(), config.targetFormId);
+        } else {
+          if (!context.submissionId) throw new Error('No submission ID available to update');
+          const { data, error } = await engineDb().from('form_submissions')
+            .select('id, form_id, submission_ref_id, submission_data, approval_status, submitted_at, submitted_by')
+            .eq('id', context.submissionId).maybeSingle();
+          if (error || !data) throw new Error(error?.message || 'Could not load the current record to update');
+          candidates = [data];
+        }
+
+        // Select every record before changing any of the values used by the filter.
+        const selected = candidates.filter(match);
+        const updatedRecords: Array<{ id: string; submission_ref_id?: string }> = [];
+        const updateErrors: string[] = [];
+        const patch = Object.fromEntries(Object.entries(fieldValueMap).map(([key, value]) => [key, value ?? null]));
+        const fieldLabels: Record<string, string> = {};
+        for (const update of fieldUpdates) {
+          fieldLabels[update.targetFieldId] = update.targetFieldName || update.targetFieldId;
+        }
+        let changedBy: string | undefined;
+        for (const record of selected) {
+          const current = record.submission_data && typeof record.submission_data === 'object' ? record.submission_data : {};
+          const updated = { ...current, ...patch };
+          const { data, error } = await engineDb().from('form_submissions')
+            .update({ submission_data: updated })
+            .eq('id', record.id)
+            .eq('form_id', config.targetFormId)
+            .select('id');
+          if (error || !data?.length) {
+            updateErrors.push(`Failed to update ${record.submission_ref_id || record.id}: ${error?.message || 'record not writable or no longer exists'}`);
+            continue;
+          }
+          updatedRecords.push({ id: record.id, submission_ref_id: record.submission_ref_id });
+          try {
+            const changes = detectRecordChanges(current, updated, fieldLabels);
+            if (changes.length) {
+              if (changedBy === undefined) changedBy = formatWorkflowChangedBy(await getWorkflowCreatorId(context.workflowId));
+              await logRecordFieldChanges({ submissionId: record.id, changes, changedBy, changeType: 'updated' });
+            }
+          } catch (historyError) {
+            console.error('Failed to log filtered record update history:', historyError);
+          }
+        }
+        const output = {
+          ...(!isTargetFormDifferent ? { submissionId: context.submissionId } : {}),
+          targetFormId: config.targetFormId,
+          fieldsUpdated: updatedRecords.length ? successfulUpdates.length : 0,
+          fieldDetails: results,
+          updatedCount: updatedRecords.length,
+          skippedCount: candidates.length - selected.length,
+          updatedRecords,
+          bulkUpdate: isTargetFormDifferent,
+          updatedAt: new Date().toISOString(),
+          errors: updateErrors.length ? updateErrors : undefined,
+        };
+        if (updateErrors.length) {
+          return { success: false, error: updateErrors.join(', '), output, actionDetails };
+        }
+        return { success: true, output, actionDetails };
       }
 
       if (isTargetFormDifferent) {
@@ -1017,12 +1088,11 @@ export class RecordActionExecutors {
         };
       }
 
-      const fieldMappings = (Array.isArray(config.fieldMappings) ? config.fieldMappings : [])
-        .filter((m: any) => m?.sourceFieldId && m?.targetFieldId);
-      if (!fieldMappings.length) {
+      const linkFilter = getLinkRecordFilter(config);
+      if (!linkFilter.conditions?.length) {
         return {
           success: false,
-          error: 'At least one Parent → Child field mapping is required to find a matching record',
+          error: 'Add at least one filter condition to find matching child records',
           actionDetails,
         };
       }
@@ -1037,28 +1107,13 @@ export class RecordActionExecutors {
       }
 
       const triggerSubmissionData = context.triggerData?.submissionData || context.triggerData || {};
-      const matchScope: 'first' | 'all' = config.matchScope === 'all' ? 'all' : 'first';
-
-      // Load child candidates for the target form
-      const { data: candidates, error: listError } = await workflowDb()
-        .from('form_submissions')
-        .select('id, submission_ref_id, submission_data')
-        .eq('form_id', config.targetFormId);
-
-      if (listError) {
-        return {
-          success: false,
-          error: `Failed to search child form records: ${listError.message}`,
-          actionDetails,
-        };
-      }
-
-      const matches = findMatchingChildRecords(
-        triggerSubmissionData,
-        candidates || [],
-        fieldMappings,
-        matchScope,
-      );
+      const match = await prepareActionFilter(workflowDb(), linkFilter, config.targetFormId, {
+        ...context,
+        config: { ...config, actionType: 'link_existing_record' },
+        triggerData: { ...context.triggerData, submissionData: triggerSubmissionData },
+      });
+      const candidates = await loadFormRecords(workflowDb(), config.targetFormId);
+      const matches = candidates.filter(match);
 
       if (!matches.length) {
         return {
@@ -1067,7 +1122,7 @@ export class RecordActionExecutors {
             linked: false,
             alreadyLinked: false,
             matchedCount: 0,
-            message: 'No matching child record found for the mapped field values',
+            message: 'No matching child record found for the selected filters',
             crossReferenceFieldId: config.crossReferenceFieldId,
             targetFormId: config.targetFormId,
           },
@@ -1606,7 +1661,7 @@ export class RecordActionExecutors {
         return [];
       };
 
-      const firstSourceRecords = extractLinkedRecords(
+      let firstSourceRecords = extractLinkedRecords(
         triggerSubmissionData[config.sourceCrossRefFieldId],
         config.sourceLinkedFormId
       );
@@ -1643,6 +1698,27 @@ export class RecordActionExecutors {
             actionDetails
           };
         }
+      }
+
+      // Filter each source before building combinations or creating records.
+      const filterContext = {
+        ...context,
+        triggerData: { ...context.triggerData, submissionData: triggerSubmissionData },
+      };
+      firstSourceRecords = await filterSourceRecords(
+        engineDb(), firstSourceRecords, config.sourceRecordFilter, config.sourceLinkedFormId, filterContext,
+      );
+      if (combinationMode === 'dual') {
+        secondSourceRecords = await filterSourceRecords(
+          engineDb(), secondSourceRecords, config.secondSourceRecordFilter, config.secondSourceLinkedFormId, filterContext,
+        );
+      }
+      if (firstSourceRecords.length === 0 || (combinationMode === 'dual' && secondSourceRecords.length === 0)) {
+        return {
+          success: true,
+          output: { createdCount: 0, message: 'No source records match the selected filters' },
+          actionDetails,
+        };
       }
 
       // Determine submitter

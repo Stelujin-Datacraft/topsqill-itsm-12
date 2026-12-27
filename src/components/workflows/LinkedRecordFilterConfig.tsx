@@ -69,12 +69,18 @@ const SYSTEM_FIELDS = [
   { value: '__submitted_by', label: 'Submitted by (user ID)' },
 ];
 
-export function LinkedRecordFilterConfig({ targetFormId, targetFormName, triggerFormId, value, onChange }: {
+export function LinkedRecordFilterConfig({
+  targetFormId, targetFormName, triggerFormId, value, onChange,
+  label = 'Filter Child Records (Optional)', description, emptyMessage = '{emptyMessage}',
+}: {
   targetFormId: string;
   targetFormName?: string;
   triggerFormId?: string;
   value?: WorkflowFilter | null;
   onChange: (filter: WorkflowFilter) => void;
+  label?: string;
+  description?: string;
+  emptyMessage?: string;
 }) {
   const id = useId();
   const target = useFields(targetFormId);
@@ -96,9 +102,9 @@ export function LinkedRecordFilterConfig({ targetFormId, targetFormName, trigger
 
   return (
     <div className="space-y-2">
-      <Label>Filter Child Records (Optional)</Label>
+      <Label>{label}</Label>
       <p className="text-xs text-muted-foreground">
-        Select linked records using fields from {targetFormName || 'the target form'}. Only linked child records that match will be updated.
+        {description || <>Select linked records using fields from {targetFormName || 'the target form'}. Only linked child records that match will be updated.</>}
       </p>
       {target.loading ? (
         <p className="text-xs text-muted-foreground">Loading fields...</p>
@@ -107,7 +113,7 @@ export function LinkedRecordFilterConfig({ targetFormId, targetFormName, trigger
       ) : (
         <>
           {conditions.length === 0 && (
-            <p className="text-xs text-muted-foreground">No filters. All linked child records will be updated.</p>
+            <p className="text-xs text-muted-foreground">{emptyMessage}</p>
           )}
           {conditions.map((c, i) => {
             const field = target.fields.find(f => f.id === c.field);
@@ -149,7 +155,7 @@ export function LinkedRecordFilterConfig({ targetFormId, targetFormName, trigger
                       })}
                       options={[
                         { value: 'static', label: 'Fixed value' },
-                        { value: 'parent', label: 'Value from parent record' },
+                        { value: 'parent', label: label === 'Filter Child Records (Optional)' ? 'Value from parent record' : 'Value from current record' },
                       ]} />
                     {c.valueType === 'parent' ? (
                       <Choice label={`Condition ${i + 1} parent field`} value={c.parentField || ''}

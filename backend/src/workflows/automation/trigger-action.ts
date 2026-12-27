@@ -1,5 +1,6 @@
 import { engineDb } from '../engine/port/workflow-db';
 import { compileFilter } from './workflow-filters';
+import { hasRecordFilter, prepareActionFilter } from './action-record-filters';
 import { executeWorkflowSql, fetchAllRows } from './workflow-sql';
 import {
   addJobHistory, check, chooseStart, enrollmentAllowed, getStartNodes,
@@ -81,7 +82,9 @@ async function resolveRecords(db: any, workflow: any, context: any, target: any,
     if (!formId) throw new Error('Select the form containing the records to run');
     const form = check(await db.from('forms').select('id, project_id').eq('id', formId).maybeSingle());
     if (!form || form.project_id !== workflow.project_id) throw new Error('Selected form does not belong to this project');
-    const match = compileFilter(cfg.triggerFilter);
+    const match = (cfg.triggerFilter?.conditions || []).some((c: any) => c.valueType === 'parent')
+      ? await prepareActionFilter(db, cfg.triggerFilter, formId, context)
+      : compileFilter(cfg.triggerFilter);
     const rows = await fetchAllRows(() => db.from('form_submissions')
       .select('id, form_id, submission_data, submitted_by, submitted_at, approval_status, submission_ref_id')
       .eq('form_id', formId).order('id'));
@@ -112,8 +115,17 @@ async function resolveRecords(db: any, workflow: any, context: any, target: any,
     }
     result.push(loaded);
   }
-  if (result.length > 1000) throw new Error('A trigger action can start at most 1000 workflows at once');
-  return result;
+  let selected = result;
+  if ((mode === 'linked' || mode === 'created') && hasRecordFilter(cfg.triggerSelectionFilter)) {
+    const formId = cfg.triggerSelectionFormId;
+    if (!formId) throw new Error('Select the form containing the records to filter');
+    const form = check(await db.from('forms').select('id, project_id').eq('id', formId).maybeSingle());
+    if (!form || form.project_id !== workflow.project_id) throw new Error('Selected form does not belong to this project');
+    const match = await prepareActionFilter(db, cfg.triggerSelectionFilter, formId, context);
+    selected = result.filter(item => match(item.record));
+  }
+  if (selected.length > 1000) throw new Error('A trigger action can start at most 1000 workflows at once');
+  return selected;
 }
 
 export async function executeTriggerAction(context: any): Promise<any> {

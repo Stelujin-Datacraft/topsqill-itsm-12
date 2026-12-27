@@ -5,7 +5,7 @@ export const WORKFLOW_ACTIONS: Record<string, { label: string; description: stri
   },
   change_field_value: {
     label: 'Update Fields in Parent or Other Records',
-    description: 'Update fields in the parent record that started this workflow. If you choose another form, this updates every record in that form.',
+    description: 'Update fields in the parent record that started this workflow or in another form. Use filters to select which records to update.',
   },
   create_record: {
     label: 'Create Independent Record (No Parent Link)',
@@ -17,7 +17,7 @@ export const WORKFLOW_ACTIONS: Record<string, { label: string; description: stri
   },
   link_existing_record: {
     label: 'Link Existing Child Record to Parent',
-    description: 'Find a matching child record that already exists and link it to the parent record.',
+    description: 'Find existing child records using filters and link every matching record to the parent record.',
   },
   update_linked_records: {
     label: 'Update Child Records from Parent',

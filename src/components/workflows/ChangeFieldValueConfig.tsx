@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent } from '@/components/ui/card';
 import { Plus, Trash2 } from 'lucide-react';
 import { FormSelector } from './FormSelector';
+import { LinkedRecordFilterConfig } from './LinkedRecordFilterConfig';
 import { FormFieldSelector } from './FormFieldSelector';
 import { DynamicFieldSelector } from './DynamicFieldSelector';
 import { DynamicValueInput } from './conditions/DynamicValueInput';
@@ -61,6 +62,7 @@ export function ChangeFieldValueConfig({
       targetFormId: formId,
       targetFormName: formName,
       fieldUpdates: [], // Reset field updates when form changes
+      recordFilter: formId === config.targetFormId ? config.recordFilter : undefined,
       // Clear legacy fields
       targetFieldId: undefined,
       targetFieldName: undefined,
@@ -112,6 +114,24 @@ export function ChangeFieldValueConfig({
           projectId={projectId}
         />
       </div>
+
+      {config?.targetFormId && (
+        <LinkedRecordFilterConfig
+          key={config.targetFormId}
+          targetFormId={config.targetFormId}
+          targetFormName={config.targetFormName}
+          triggerFormId={triggerFormId}
+          value={config.recordFilter}
+          onChange={recordFilter => onConfigChange({ ...config, recordFilter })}
+          label="Filter Records to Update (Optional)"
+          description={config.targetFormId !== triggerFormId
+            ? `Select records using fields from ${config.targetFormName || 'the target form'}. Only matching records will be updated.`
+            : 'Update the current record only if it matches these conditions.'}
+          emptyMessage={config.targetFormId !== triggerFormId
+            ? 'No filters. Every record in the target form will be updated.'
+            : 'No filters. The current record will be updated.'}
+        />
+      )}
 
       {config?.targetFormId && (
         <div className="space-y-3">
