@@ -119,19 +119,16 @@ export class RecordActionExecutors {
             continue;
           }
 
-          // Normalize numeric values
+          // Preserve copied values unless the destination field is numeric.
           const numericTypes = ['number', 'currency', 'slider', 'rating'];
-          const sourceFieldType = update.dynamicFieldType?.toLowerCase() || '';
-          
-          if (numericTypes.includes(sourceFieldType) || typeof newValue === 'string') {
-            if (typeof newValue === 'string' && newValue.trim() !== '') {
-              const cleanedValue = newValue.replace(/[,$€£¥₹\s]/g, '').trim();
-              const parsedNumber = parseFloat(cleanedValue);
-              
-              if (!isNaN(parsedNumber)) {
-                newValue = parsedNumber;
-                console.log(`🔢 Normalized string to number: ${newValue}`);
-              }
+          const configuredTargetType = (
+            fieldMap.get(update.targetFieldId)?.field_type || update.targetFieldType || ''
+          ).toLowerCase();
+          if (numericTypes.includes(configuredTargetType) && typeof newValue === 'string' && newValue.trim() !== '') {
+            const cleanedValue = newValue.replace(/[,$€£¥₹\s]/g, '').trim();
+            const parsedNumber = parseFloat(cleanedValue);
+            if (!isNaN(parsedNumber)) {
+              newValue = parsedNumber;
             }
           }
         }
@@ -217,19 +214,29 @@ export class RecordActionExecutors {
         console.log('🔄 Bulk updating ALL submissions in target form:', config.targetFormId);
         
         let totalUpdated = 0;
+        const bulkErrors: string[] = [];
         for (const [fieldId, newValue] of Object.entries(fieldValueMap)) {
           const { data: updatedCount, error: bulkError } = await engineDb()
             .rpc('bulk_update_submission_field', {
               _form_id: config.targetFormId,
               _field_id: fieldId,
-              _new_value: JSON.stringify(newValue)
+              _new_value: newValue ?? null
             });
 
           if (bulkError) {
             console.error('❌ Bulk update failed for field:', fieldId, bulkError);
+            bulkErrors.push(`${fieldId}: ${bulkError.message}`);
           } else {
             totalUpdated = Math.max(totalUpdated, updatedCount || 0);
           }
+        }
+
+        if (bulkErrors.length > 0) {
+          return {
+            success: false,
+            error: `Failed to update fields: ${bulkErrors.join('; ')}`,
+            actionDetails
+          };
         }
 
         console.log(`✅ Successfully bulk updated ${totalUpdated} submissions with ${successfulUpdates.length} field(s)`);
