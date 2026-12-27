@@ -566,4 +566,3 @@ export function evaluateTypedConditionSync(
   }
   return { result, waiting: false };
 }
-

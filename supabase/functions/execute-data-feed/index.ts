@@ -1202,7 +1202,7 @@ Deno.serve(async (req) => {
                // Scheduled and service calls use the feed creator.
              }
            }
-       
+
        }
        const feedFilterContext = await loadFeedFilterContext(supabase, feed, edgeFilterActorId);
 

@@ -1,7 +1,7 @@
 import type { TypedConditionMetadata, TypedConditionOperator } from './formConditions';
 
 
-export type FieldOperator = TypedConditionOperator 
+export type FieldOperator = TypedConditionOperator
   | '==' 
   | '!=' 
   | '<' 
