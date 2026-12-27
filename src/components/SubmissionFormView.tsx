@@ -580,13 +580,6 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
     }
   };
 
-  const handleCancel = () => {
-    if (submission) {
-      setFormData(submission.submission_data || {});
-    }
-    setIsEditing(false);
-  };
-
   const handleSubmit = async (formData: Record<string, any>) => {
     // Handle form submission - for now just log
     console.log('Form submitted with data:', formData);
@@ -695,36 +688,13 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
 
           {/* Action Buttons */}
           <div className='flex items-center gap-2 shrink-0'>
-            {isEditing ? (
-              <>
-              <Button variant="outline"
-              size="icon"
-              className="h-8 w-8"
-              onClick={handleCancel}
-              disabled={saving}
-              >
-                <X className='h-4 w-4'/>
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => handleSave('pending')}
-                  disabled={saving}
-                >
-                  <Send className="h-4 w-4 mr-1" />
-                  {saving ? 'Submitting...' : 'Submit'}
-                </Button>
-
-              </>
-               ) : (
-                <>
-          {submission && form && (
-            <ManualWorkflowTrigger
-              formId={form.id}
-              submissionId={submission.id}
-              submissionData={formData}
-              submissionRefId={submission.submission_ref_id}
-            />
-            
+            {!isEditing && submission && form && (
+              <ManualWorkflowTrigger
+                formId={form.id}
+                submissionId={submission.id}
+                submissionData={formData}
+                submissionRefId={submission.submission_ref_id}
+              />
             )}
 
             <Button
@@ -748,18 +718,42 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
             )}
 
             <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowRecordHistory(true)}
-           > <History className="h-4 w-4 mr-1 text-module-reports" />
-            History
+              variant="outline"
+              size="sm"
+              onClick={() => setShowRecordHistory(true)}
+            >
+              <History className="h-4 w-4 mr-1 text-module-reports" />
+              History
             </Button>
-            <Button size="sm" onClick={() => setIsEditing(true)}>
-            <Edit className="h-4 w-4 mr-1" />
-            Edit
-          </Button>
-          </>
-      )}
+
+            {isEditing ? (
+              <Button
+                size="sm"
+                onClick={() => handleSave('pending')}
+                disabled={saving}
+              >
+                <Send className="h-4 w-4 mr-1" />
+                {saving ? 'Submitting...' : 'Submit'}
+              </Button>
+            ) : (
+              <Button size="sm" onClick={() => setIsEditing(true)}>
+                <Edit className="h-4 w-4 mr-1" />
+                Edit
+              </Button>
+            )}
+
+            {onBack && (
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8"
+                onClick={onBack}
+                disabled={saving}
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            )}
           </div>
 
         </div>
