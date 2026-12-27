@@ -24,8 +24,8 @@ export const WORKFLOW_ACTIONS: Record<string, { label: string; description: stri
     description: 'Update the child records linked to the parent using the parent\'s values or values you specify.',
   },
   create_combination_records: {
-    label: 'Create Child Records from One or Two Lists',
-    description: "Use records selected in the current record to create child records. Choose one list to create a child for each record, or two lists to create a child for every pair.",
+    label: 'Create Child Records from One or Two Cross-Reference Lookups',
+    description: "Use records selected in the current record to create child records. Choose one Cross-Reference Lookup to create a child for each record, or two Cross-Reference Lookups to create a child for every pair.",
   },
   trigger_automation: {
     label: 'Run Workflow or Automation',

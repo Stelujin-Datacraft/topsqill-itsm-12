@@ -201,14 +201,14 @@ export function CreateCombinationRecordsConfig({
   return (
     <div className="space-y-4">
       <div className="text-xs text-fuchsia-700 bg-fuchsia-50 p-3 rounded border border-fuchsia-200 mb-4">
-        <strong>Create Child Records from One or Two Lists</strong> reads the records selected in the current record and uses them to create new child records. The current record is the one that started this workflow.
+        <strong>Create Child Records from One or Two Cross-Reference Lookups</strong> reads the records selected in the current record and uses them to create new child records. The current record is the one that started this workflow.
       </div>
 
       {/* Mode Selection */}
       <div className="space-y-2">
         <Label className="flex items-center gap-2">
           <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">1</span>
-          How Many Lists Should Be Used? *
+          How Many Cross-Reference Lookups Should Be Used? *
         </Label>
         <RadioGroup
           value={combinationMode}
@@ -218,15 +218,15 @@ export function CreateCombinationRecordsConfig({
           <div className="flex items-start space-x-2 rounded border p-2">
             <RadioGroupItem value="single" id="mode-single" className="mt-0.5" />
             <Label htmlFor="mode-single" className="font-normal text-sm cursor-pointer">
-              <span className="block font-medium">One list</span>
-              <span className="block mt-1 text-xs text-muted-foreground">Create one child record for each record in the list.</span>
+              <span className="block font-medium">One Cross-Reference Lookup</span>
+              <span className="block mt-1 text-xs text-muted-foreground">Create one child record for each record in the Cross-Reference Lookup.</span>
             </Label>
           </div>
           <div className="flex items-start space-x-2 rounded border p-2">
             <RadioGroupItem value="dual" id="mode-dual" className="mt-0.5" />
             <Label htmlFor="mode-dual" className="font-normal text-sm cursor-pointer">
-              <span className="block font-medium">Two lists</span>
-              <span className="block mt-1 text-xs text-muted-foreground">Create one child record for every pair, taking one record from each list.</span>
+              <span className="block font-medium">Two Cross-Reference Lookups</span>
+              <span className="block mt-1 text-xs text-muted-foreground">Create one child record for every pair, taking one record from each Cross-Reference Lookup.</span>
             </Label>
           </div>
         </RadioGroup>
@@ -234,13 +234,13 @@ export function CreateCombinationRecordsConfig({
           <p className="font-medium text-foreground">Example</p>
           {combinationMode === 'single' ? (
             <>
-              <p>Current record has Devices: Laptop, Phone.</p>
+              <p>Current record's Devices Cross-Reference Lookup: Laptop, Phone.</p>
               <p>Creates 2 child records: Laptop and Phone.</p>
             </>
           ) : (
             <>
-              <p>Current record has Users: User A, User B.</p>
-              <p>The same record has Devices: Laptop, Phone.</p>
+              <p>Current record's Users Cross-Reference Lookup: User A, User B.</p>
+              <p>The same record's Devices Cross-Reference Lookup: Laptop, Phone.</p>
               <p>Creates 4 child records: User A + Laptop, User A + Phone, User B + Laptop, and User B + Phone.</p>
             </>
           )}
@@ -251,10 +251,10 @@ export function CreateCombinationRecordsConfig({
       <div className="space-y-2">
         <Label className="flex items-center gap-2">
           <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">2</span>
-          {combinationMode === 'dual' ? 'First List of Records' : 'List of Records'} *
+          {combinationMode === 'dual' ? 'First Cross-Reference Lookup' : 'Cross-Reference Lookup'} *
         </Label>
         <p className="text-xs text-muted-foreground">
-          Choose a cross-reference field in {triggerFormName || 'the current form'}. This field lists the records selected in the current record.
+          Choose a Cross-Reference Lookup in {triggerFormName || 'the current form'}. This field contains the records selected in the current record.
         </p>
         <FormFieldSelector
           formId={triggerFormId}
@@ -269,9 +269,9 @@ export function CreateCombinationRecordsConfig({
               sourceLinkedFormName: linked.targetFormName
             });
           }}
-          placeholder="Select a list of records"
+          placeholder="Select a Cross-Reference Lookup"
           filterTypes={['cross-reference', 'child-cross-reference']}
-          emptyMessage={`Add a Cross-Reference field to ${triggerFormName || 'the current form'} in Form Builder to select the records used to create child records.`}
+          emptyMessage={`Add a Cross-Reference Lookup to ${triggerFormName || 'the current form'} in Form Builder to select the records used to create child records.`}
         />
         {linkedFormLoading && (
           <p className="text-xs text-blue-600">Loading linked form...</p>
@@ -288,10 +288,10 @@ export function CreateCombinationRecordsConfig({
         <div className="space-y-2">
           <Label className="flex items-center gap-2">
             <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">3</span>
-            Second List of Records *
+            Second Cross-Reference Lookup *
           </Label>
           <p className="text-xs text-muted-foreground">
-            Choose another cross-reference field in {triggerFormName || 'the current form'}.
+            Choose another Cross-Reference Lookup in {triggerFormName || 'the current form'}.
           </p>
           <FormFieldSelector
             formId={triggerFormId}
@@ -306,9 +306,9 @@ export function CreateCombinationRecordsConfig({
                 secondSourceLinkedFormName: linked.targetFormName
               });
             }}
-            placeholder="Select a second list of records"
+            placeholder="Select a second Cross-Reference Lookup"
             filterTypes={['cross-reference', 'child-cross-reference']}
-            emptyMessage={`Add a Cross-Reference field to ${triggerFormName || 'the current form'} in Form Builder to select the records used to create child records.`}
+            emptyMessage={`Add a Cross-Reference Lookup to ${triggerFormName || 'the current form'} in Form Builder to select the records used to create child records.`}
           />
           {secondLinkedFormLoading && (
             <p className="text-xs text-blue-600">Loading linked form...</p>
@@ -394,11 +394,11 @@ export function CreateCombinationRecordsConfig({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="first_source">
-                        Link to: {config.sourceLinkedFormName || 'First Source'}
+                        Link to: {config.sourceLinkedFormName || 'First Cross-Reference Lookup'}
                       </SelectItem>
                       {combinationMode === 'dual' && (
                         <SelectItem value="second_source">
-                          Link to: {config.secondSourceLinkedFormName || 'Second Source'}
+                          Link to: {config.secondSourceLinkedFormName || 'Second Cross-Reference Lookup'}
                         </SelectItem>
                       )}
                     </SelectContent>
@@ -427,7 +427,7 @@ export function CreateCombinationRecordsConfig({
 
             {targetFormCrossRefFields.length === 0 && (
               <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded border border-amber-200">
-                The child form has no cross-reference fields for linking to source records.
+                The child form has no Cross-Reference Lookups for linking to source records.
               </p>
             )}
           </div>
@@ -457,10 +457,10 @@ export function CreateCombinationRecordsConfig({
           <div className="space-y-2 border-t pt-4">
             <Label className="flex items-center gap-2">
               <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">{combinationMode === 'dual' ? '6' : '6'}</span>
-              Copy Data from First List{config.sourceLinkedFormName ? ` (${config.sourceLinkedFormName})` : ''} (Optional)
+              Copy Data from First Cross-Reference Lookup{config.sourceLinkedFormName ? ` (${config.sourceLinkedFormName})` : ''} (Optional)
             </Label>
             <p className="text-xs text-muted-foreground">
-              Copy values from each record in the first list to its new child records
+              Copy values from each record in the first Cross-Reference Lookup to its new child records
             </p>
             {config.sourceLinkedFormId ? (
               <FieldMappingConfig
@@ -473,7 +473,7 @@ export function CreateCombinationRecordsConfig({
               />
             ) : (
               <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded border border-amber-200">
-                Select the first list of records to copy its data.
+                Select the first Cross-Reference Lookup to copy its data.
               </p>
             )}
           </div>
@@ -483,10 +483,10 @@ export function CreateCombinationRecordsConfig({
             <div className="space-y-2 border-t pt-4">
               <Label className="flex items-center gap-2">
                 <span className="bg-fuchsia-600 text-white text-xs px-2 py-0.5 rounded">7</span>
-                Copy Data from Second List{config.secondSourceLinkedFormName ? ` (${config.secondSourceLinkedFormName})` : ''} (Optional)
+                Copy Data from Second Cross-Reference Lookup{config.secondSourceLinkedFormName ? ` (${config.secondSourceLinkedFormName})` : ''} (Optional)
               </Label>
               <p className="text-xs text-muted-foreground">
-                Copy values from each record in the second list to its new child records
+                Copy values from each record in the second Cross-Reference Lookup to its new child records
               </p>
               {config.secondSourceLinkedFormId ? (
                 <FieldMappingConfig
@@ -499,7 +499,7 @@ export function CreateCombinationRecordsConfig({
                 />
               ) : (
                 <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded border border-amber-200">
-                  Select the second list of records to copy its data.
+                  Select the second Cross-Reference Lookup to copy its data.
                 </p>
               )}
             </div>
@@ -525,7 +525,7 @@ export function CreateCombinationRecordsConfig({
               <div>
                 <Label>Link New Child Records to Current Record (Optional)</Label>
                 <p className="text-xs text-muted-foreground mb-2">
-                  Choose a cross-reference field in {triggerFormName || 'the current form'} to store links to the new child records
+                  Choose a Cross-Reference Lookup in {triggerFormName || 'the current form'} to store links to the new child records
                 </p>
                 <FormFieldSelector
                   formId={triggerFormId}
@@ -537,7 +537,7 @@ export function CreateCombinationRecordsConfig({
                       updateTriggerCrossRefFieldName: fieldName
                     });
                   }}
-                  placeholder="Select cross-reference field (optional)"
+                  placeholder="Select Cross-Reference Lookup (optional)"
                   filterTypes={['cross-reference', 'child-cross-reference']}
                 />
               </div>
@@ -570,7 +570,7 @@ export function CreateCombinationRecordsConfig({
                     </p>
 
                     <div>
-                      <Label className="text-xs">List to Read User Groups From *</Label>
+                      <Label className="text-xs">Cross-Reference Lookup to Read User Groups From *</Label>
                       <Select
                         value={config.perUserExpansion?.source || 'first_source'}
                         onValueChange={(v) => onConfigChange({
@@ -581,11 +581,11 @@ export function CreateCombinationRecordsConfig({
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="first_source">
-                            First list ({config.sourceLinkedFormName || 'first linked form'})
+                            First Cross-Reference Lookup ({config.sourceLinkedFormName || 'first linked form'})
                           </SelectItem>
                           {combinationMode === 'dual' && (
                             <SelectItem value="second_source">
-                              Second list ({config.secondSourceLinkedFormName || 'second linked form'})
+                              Second Cross-Reference Lookup ({config.secondSourceLinkedFormName || 'second linked form'})
                             </SelectItem>
                           )}
                         </SelectContent>
@@ -619,7 +619,7 @@ export function CreateCombinationRecordsConfig({
                             filterTypes={['submission-access', 'group-picker']}
                           />
                         ) : (
-                          <p className="text-xs text-amber-600">Select the list of records first.</p>
+                          <p className="text-xs text-amber-600">Select the Cross-Reference Lookup first.</p>
                         );
                       })()}
                     </div>
@@ -687,8 +687,8 @@ export function CreateCombinationRecordsConfig({
               </>
             )}
             {(config.targetLinkFields?.length || 0) > 0 && ` Auto-link ${config.targetLinkFields?.length} field(s).`}
-            {(config.linkedFormFieldMappings?.length || 0) > 0 && ` Map ${config.linkedFormFieldMappings?.length} field(s) from first source.`}
-            {(config.secondLinkedFormFieldMappings?.length || 0) > 0 && ` Map ${config.secondLinkedFormFieldMappings?.length} field(s) from second source.`}
+            {(config.linkedFormFieldMappings?.length || 0) > 0 && ` Map ${config.linkedFormFieldMappings?.length} field(s) from first Cross-Reference Lookup.`}
+            {(config.secondLinkedFormFieldMappings?.length || 0) > 0 && ` Map ${config.secondLinkedFormFieldMappings?.length} field(s) from second Cross-Reference Lookup.`}
             {(config.preventDuplicates ?? true) && ' Skip duplicates.'}
           </div>
         </>
