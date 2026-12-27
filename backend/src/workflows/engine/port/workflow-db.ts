@@ -32,3 +32,6 @@ export function engineDb() {
     },
   };
 }
+
+/** Alias used by the ported frontend workflow engine (`workflowDb()`). */
+export const workflowDb = engineDb;

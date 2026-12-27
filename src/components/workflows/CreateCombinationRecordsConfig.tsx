@@ -676,7 +676,7 @@ export function CreateCombinationRecordsConfig({
             {(config.targetLinkFields?.length || 0) > 0 && ` Auto-link ${config.targetLinkFields?.length} field(s).`}
             {(config.linkedFormFieldMappings?.length || 0) > 0 && ` Map ${config.linkedFormFieldMappings?.length} field(s) from first source.`}
             {(config.secondLinkedFormFieldMappings?.length || 0) > 0 && ` Map ${config.secondLinkedFormFieldMappings?.length} field(s) from second source.`}
-            {config.preventDuplicates && ' Skip duplicates.'}
+            {(config.preventDuplicates ?? true) && ' Skip duplicates.'}
           </div>
         </>
       )}

@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import { workflowDb } from './workflow-db';
+import { engineDb, workflowDb } from './workflow-db';
 import { WorkflowExecutionContext, NodeExecutionResult } from './types';
 import { parseNodeConfig } from './utils';
 import { NodeConnections } from './nodeConnections';

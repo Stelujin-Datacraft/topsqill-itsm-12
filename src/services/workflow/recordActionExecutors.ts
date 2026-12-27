@@ -1518,6 +1518,8 @@ export class RecordActionExecutors {
 
     const config = { ...context.config };
     const combinationMode = config.combinationMode || 'single';
+    // Match the enabled-by-default setting shown in Workflow Designer.
+    const preventDuplicates = config.preventDuplicates !== false;
     const actionDetails = {
       actionType: 'create_combination_records',
       combinationMode,
@@ -1723,54 +1725,41 @@ export class RecordActionExecutors {
 
       // === CHECK FOR DUPLICATES ===
       let existingCombinations: Set<string> = new Set();
-      if (config.preventDuplicates && config.targetLinkFields && config.targetLinkFields.length > 0) {
+      if (preventDuplicates && config.targetLinkFields && config.targetLinkFields.length > 0) {
         console.log('🔍 Checking for existing combinations...');
 
-        const fieldIds = config.targetLinkFields.map((f: { targetFieldId: string }) => f.targetFieldId);
         let offset = 0;
         const pageSize = 500;
 
+        // Read stored cross-reference values directly so all supported formats
+        // are recognized, including before the database migration is applied.
         while (true) {
-          const { data: keys, error: keysError } = await workflowDb().rpc('get_form_combination_keys', {
-            p_form_id: config.targetFormId,
-            p_field_ids: fieldIds,
-            p_limit: pageSize,
-            p_offset: offset,
-          });
+          const { data: page, error: pageError } = await workflowDb()
+            .from('form_submissions')
+            .select('submission_data')
+            .eq('form_id', config.targetFormId)
+            .order('id', { ascending: true })
+            .range(offset, offset + pageSize - 1);
 
-          if (keysError) {
-            console.warn('RPC get_form_combination_keys unavailable, using paginated fallback:', keysError.message);
-            const { data: page } = await workflowDb()
-              .from('form_submissions')
-              .select('submission_data')
-              .eq('form_id', config.targetFormId)
-              .range(offset, offset + pageSize - 1);
+          if (pageError) {
+            throw new Error(`Failed to check existing combination records: ${pageError.message}`);
+          }
+          if (!page?.length) break;
 
-            if (!page?.length) break;
-
-            for (const record of page) {
-              const data = record.submission_data as Record<string, any>;
-              const keyParts: string[] = [];
-              for (const linkField of config.targetLinkFields) {
-                const refId = this.extractSubmissionRefId(data[linkField.targetFieldId]);
-                if (refId) keyParts.push(refId);
-              }
-              if (keyParts.length > 0) {
-                existingCombinations.add(keyParts.sort().join('|'));
-              }
+          for (const record of page) {
+            const data = (record.submission_data || {}) as Record<string, any>;
+            const keyParts: string[] = [];
+            for (const linkField of config.targetLinkFields) {
+              const refId = this.extractSubmissionRefId(data[linkField.targetFieldId]);
+              if (refId) keyParts.push(refId);
             }
-
-            if (page.length < pageSize) break;
-            offset += pageSize;
-            continue;
+            if (keyParts.length > 0) {
+              existingCombinations.add(keyParts.sort().join('|'));
+            }
           }
 
-          if (!keys?.length) break;
-          for (const row of keys as Array<{ combo_key: string }>) {
-            if (row.combo_key) existingCombinations.add(row.combo_key);
-          }
-          if (keys.length < pageSize) break;
-          offset += pageSize;
+          // Continue until empty in case the API returns fewer rows than requested.
+          offset += page.length;
         }
 
         console.log(`📋 Found ${existingCombinations.size} existing combinations`);
@@ -1815,7 +1804,7 @@ export class RecordActionExecutors {
         if (combo.second) keyParts.push(combo.second.refId);
         const combinationKey = keyParts.sort().join('|');
 
-        if (config.preventDuplicates && existingCombinations.has(combinationKey)) {
+        if (preventDuplicates && existingCombinations.has(combinationKey)) {
           console.log(`⏭️ Skipping duplicate combination: ${combinationKey}`);
           skippedDuplicates.push(combinationKey);
           continue;
@@ -1931,7 +1920,7 @@ export class RecordActionExecutors {
         });
 
         // Add to existing combinations set to prevent duplicates within same execution
-        if (config.preventDuplicates) {
+        if (preventDuplicates) {
           existingCombinations.add(combinationKey);
         }
       }

@@ -98,6 +98,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
       if (action === 'create_combination_records') {
         if (!result.combinationMode) result.combinationMode = 'single';
         if (!result.setSubmittedBy) result.setSubmittedBy = 'trigger_submitter';
+        if (result.preventDuplicates == null) result.preventDuplicates = true;
       }
       
       if (action === 'update_linked_records') {
