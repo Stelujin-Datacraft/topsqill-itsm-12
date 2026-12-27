@@ -87,7 +87,7 @@ export function WorkflowFilterEditor({ value, onChange, fields, includeJobStatus
       compileFilter(filter);
       (filter.conditions || []).forEach((c, i) => { if (c.fieldType) validateTypedFilter(c, i, false); });
       return '';
-    catch (e) { return e instanceof Error ? e.message : String(e); }
+    } catch (e) { return e instanceof Error ? e.message : String(e); }
   }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const update = (index: number, patch: Partial<WorkflowFilterCondition>) => {
@@ -137,7 +137,8 @@ export function WorkflowFilterEditor({ value, onChange, fields, includeJobStatus
               onChange={next => {
                 const type = allFields.find(f => f.id === next)?.field_type || 'text';
                 update(i, {
-                  field: next, operator: 'equals', value: '', valueTo: undefined, fieldType: type,
+                  field: next, operator: operatorsForFieldType(type).some(o => o.value === 'equals') ? 'equals' : operatorsForFieldType(type)[0].value,
+                  value: '', valueTo: undefined, fieldType: type,
                   timezone: ['date', 'datetime'].includes(filterCategory(type)) ? localFilterTimezone() : undefined,
                 });
               }} options={options} placeholder="Select field" />
@@ -159,7 +160,15 @@ export function WorkflowFilterEditor({ value, onChange, fields, includeJobStatus
         );
       })}
       <Button type="button" variant="outline" size="sm" disabled={conditions.length >= 30}
-        onClick={() => onChange({ ...filter, conditions: [...conditions, { field: initialField.id, operator: 'equals', value: '', fieldType: initialField.field_type || 'text' }] })}>
+        onClick={() => {
+        const type = initialField.field_type || 'text';
+        const available = operatorsForFieldType(type);
+        const operator = available.some(o => o.value === 'equals') ? 'equals' : available[0].value;
+        onChange({ ...filter, conditions: [...conditions, {
+          field: initialField.id, operator, value: '', fieldType: type,
+          timezone: ['date', 'datetime'].includes(filterCategory(type)) ? localFilterTimezone() : undefined,
+        }] });
+      }}>
         <Plus className="h-3.5 w-3.5 mr-1" /> Add condition
       </Button>
       {conditions.length > 0 && (

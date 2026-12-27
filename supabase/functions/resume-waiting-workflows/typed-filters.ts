@@ -91,6 +91,8 @@ export const DATE_PERIOD_OPERATORS: FilterOperatorOption[] = [
   op('in_future', 'After current date'),
 ];
 
+const DATE_PERIOD_OPERATOR_SET = new Set(DATE_PERIOD_OPERATORS.map(o => o.value));
+
 const EMPTY = [op('is_empty', 'Is empty'), op('is_not_empty', 'Is not empty')];
 const EQ = [op('equals', 'Equals'), op('not_equals', 'Does not equal')];
 const TEXT = [
@@ -405,14 +407,28 @@ export function localFilterTimezone(): string {
   catch { return 'UTC'; }
 }
 
-function validTimezone(tz?: string): string | undefined {
-  if (!tz) return undefined;
+const timezoneFormatters = new Map<string, Intl.DateTimeFormat | null>();
+
+function timezoneFormatter(tz?: string): Intl.DateTimeFormat | null {
+  if (!tz) return null;
+  const cached = timezoneFormatters.get(tz);
+  if (cached !== undefined) return cached;
+  let formatter: Intl.DateTimeFormat | null = null;
   try {
-    new Intl.DateTimeFormat('en-US', { timeZone: tz });
-    return tz;
+    formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+    });
   } catch {
-    return undefined;
+    formatter = null;
   }
+  if (timezoneFormatters.size >= 100) timezoneFormatters.clear();
+  timezoneFormatters.set(tz, formatter);
+  return formatter;
+}
+
+function validTimezone(tz?: string): string | undefined {
+  return timezoneFormatter(tz) ? tz : undefined;
 }
 
 interface CalendarValue {
@@ -432,10 +448,7 @@ function calendarFromDate(date: Date, timezone?: string): CalendarValue | null {
       dateOnly: false,
     };
   }
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
-  }).formatToParts(date);
+  const parts = timezoneFormatter(tz)!.formatToParts(date);
   const get = (name: string) => Number(parts.find(p => p.type === name)?.value || 0);
   const day = Date.UTC(get('year'), get('month') - 1, get('day'));
   return {
@@ -460,7 +473,8 @@ function calendar(input: any, timezone?: string): CalendarValue | null {
     if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
     if (!m[4]) return { day, time: day, dateOnly: true };
     if (m[8]) return calendarFromDate(new Date(s.replace(' ', 'T')), timezone);
-    const ms = ((Number(m[4]) * 60 + Number(m[5])) * 60 + Number(m[6] || 0)) * 1000;
+    const ms = ((Number(m[4]) * 60 + Number(m[5])) * 60 + Number(m[6] || 0)) * 1000
+      + (m[7] ? Number(m[7].slice(0, 3).padEnd(3, '0')) : 0);
     return { day, time: day + ms, dateOnly: false };
   }
   const dmy = s.match(/^(\d{1,2})[/](\d{1,2})[/](\d{4})$/);
@@ -618,8 +632,8 @@ export function evaluateTypedFilter(
   }
 
   const tz = c.timezone;
-  const now = calendarFromDate(identity.now || new Date(), tz)!;
-  if (DATE_PERIOD_OPERATORS.some(o => o.value === operator) || /^(is_(today|yesterday|tomorrow|(current|last|next)_(week|month|year))|last_day|last_n_days|next_n_days)$/.test(operator)) {
+  if (DATE_PERIOD_OPERATOR_SET.has(operator) || /^(is_(today|yesterday|tomorrow|(current|last|next)_(week|month|year))|last_day|last_n_days|next_n_days)$/.test(operator)) {
+    const now = calendarFromDate(identity.now || new Date(), tz)!;
     const date = calendar(actual, tz);
     if (!date) return false;
     if (operator === 'in_past') return date.day < now.day;
