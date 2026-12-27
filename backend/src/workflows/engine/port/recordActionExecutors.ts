@@ -219,7 +219,7 @@ export class RecordActionExecutors {
             submissionData,
           },
         });
-        let candidates: any[];
+        let candidates: Array<{ id: string; form_id: string; submission_ref_id: string; submission_data: Record<string, unknown>; }>;
         if (isTargetFormDifferent) {
           candidates = await loadFormRecords(engineDb(), config.targetFormId);
         } else {

@@ -106,7 +106,7 @@ export function TriggerAutomationConfig({ config, onChange, workflowId, projectI
       || config.triggerSelectionFormId || selectedWorkflow?.formId || ''
     : config.triggerSelectionFormId || creator?.targetFormId || selectedWorkflow?.formId
       || (creatorForms.length === 1 ? creatorForms[0] : '');
-  const selectionFormName = catalog?.forms?.find((f: any) => f.id === selectionFormId)?.name;
+  const selectionFormName = catalog?.forms?.find((f: { id: string; name: string }) => f.id === selectionFormId)?.name;
 
   const set = (patch: Record<string, any>) => onChange({ ...config, triggerTarget: target, ...patch });
   const crossFields = currentFields.filter(f => /cross|reference|lookup|relation/i.test(f.field_type || ''));
@@ -190,12 +190,12 @@ export function TriggerAutomationConfig({ config, onChange, workflowId, projectI
             <>
               {mode === 'created' && (
                 <Choice label="Form for created record filters" value={selectionFormId} placeholder="Select a form"
-                  options={(catalog?.forms || []).map((f: any) => ({ value: f.id, label: f.name }))}
+                  options={(catalog?.forms || []).map((f: { id: string; name: string }) => ({ value: f.id, label: f.name }))}
                   onChange={v => set({ triggerSelectionFormId: v, triggerSelectionFilter: { conditions: [], logic: '' } })} />
               )}
               {mode === 'linked' && !selectionFormId && (
                 <Choice label="Form for linked record filters" value={selectionFormId} placeholder="Select a form"
-                  options={(catalog?.forms || []).map((f: any) => ({ value: f.id, label: f.name }))}
+                  options={(catalog?.forms || []).map((f: { id: string; name: string }) => ({ value: f.id, label: f.name }))}
                   onChange={v => set({ triggerSelectionFormId: v, triggerSelectionFilter: { conditions: [], logic: '' } })} />
               )}
               {selectionFormId && (
@@ -225,7 +225,7 @@ export function TriggerAutomationConfig({ config, onChange, workflowId, projectI
                 <LinkedRecordFilterConfig
                   key={config.triggerTargetFormId || selectedWorkflow?.formId}
                   targetFormId={config.triggerTargetFormId || selectedWorkflow?.formId}
-                  targetFormName={catalog?.forms?.find((f: any) => f.id === (config.triggerTargetFormId || selectedWorkflow?.formId))?.name}
+                  targetFormName={catalog?.forms?.find((f: { id: string; name: string }) => f.id === (config.triggerTargetFormId || selectedWorkflow?.formId))?.name}
                   triggerFormId={triggerFormId}
                   value={config.triggerFilter}
                   onChange={triggerFilter => set({ triggerFilter })}

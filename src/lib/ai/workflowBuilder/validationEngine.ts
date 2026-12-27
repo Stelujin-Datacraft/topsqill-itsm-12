@@ -124,7 +124,8 @@ export function validateWorkflowDefinition(
         }
         if (action.actionType === 'link_existing_record') {
           const hasMaps = (action.createFieldMappings || []).length > 0;
-          if (!action.createFieldsDone || !hasMaps) {
+          const hasFilters = Boolean(action.linkRecordFilter?.conditions?.length);
+          if (!hasFilters && (!action.createFieldsDone || !hasMaps)) {
             issues.push({
               severity: 'error',
               code: 'MISSING_MATCH_MAPPINGS',

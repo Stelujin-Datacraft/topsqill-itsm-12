@@ -1326,9 +1326,9 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             {localConfig?.actionType === 'link_existing_record' && (
               <div className="space-y-4 border-t pt-4">
                 <div className="text-xs text-sky-700 bg-sky-50 p-3 rounded border border-sky-200 mb-4">
-                  <strong>Link Existing Child Record to Parent</strong> finds an existing child
-                  record by matching mapped Parent → Child field values, then adds it to the parent
-                  cross-reference. It never creates a new child record, and will not add duplicates.
+                  <strong>Link Existing Child Record to Parent</strong> finds existing child
+                  records using your filters and links every matching record to the parent.
+                  It never creates a new child record, and will not add duplicates.
                 </div>
 
                 <div className="text-xs text-amber-700 bg-amber-50 p-3 rounded border border-amber-200 mb-4">
