@@ -71,7 +71,7 @@ const SYSTEM_FIELDS = [
 
 export function LinkedRecordFilterConfig({
   targetFormId, targetFormName, triggerFormId, value, onChange,
-  label = 'Filter Child Records (Optional)', description, emptyMessage = '{emptyMessage}',
+  label = 'Filter Child Records (Optional)', description, emptyMessage = 'No filters. All linked child records will be updated.',
 }: {
   targetFormId: string;
   targetFormName?: string;
