@@ -1,3 +1,4 @@
+import { notifyRecordChanged } from '@/lib/calculations/runtime';
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FormViewLayoutRenderer } from '@/components/FormViewLayoutRenderer';
@@ -50,6 +51,7 @@ export function CreateRecordDialog({
       if (error) throw error;
 
       toast.success('Record created successfully');
+      if (data) notifyRecordChanged(data as any);
       
       // Call the callback to refresh the parent table
       if (onRecordCreated) {

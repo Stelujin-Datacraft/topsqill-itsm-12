@@ -1,4 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Form values vary by field type. */
 import { useCallback, useEffect, useState } from 'react';
+import { CalculationNotes, reviewCalculations } from './CalculationSequence';
+import { canCalculate, fieldCache, toCalcFields } from '@/lib/calculations/runtime';
 import { Check, Database, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -18,6 +21,9 @@ interface FieldQueryBuilderDialogProps {
   scope: FieldQueryScope;
   loading?: boolean;
   fieldLabel?: string;
+  fieldId?: string;
+  formFields?: any[];
+  fieldConfig?: Record<string, any>;
   query: string;
   savedQueryId?: string;
   onApply: (query: string, savedQueryId: string) => void;
@@ -26,7 +32,7 @@ interface FieldQueryBuilderDialogProps {
 const NO_RECORD = 'none';
 
 export function FieldQueryBuilderDialog({
-  open, onOpenChange, scope, loading, fieldLabel, query, savedQueryId, onApply,
+  open, onOpenChange, scope, loading, fieldLabel, fieldId = 'draft-query-field', formFields, fieldConfig, query, savedQueryId, onApply,
 }: FieldQueryBuilderDialogProps) {
   const { savedQueries } = useSavedQueries();
   const [records, setRecords] = useState<Array<{ id: string; label: string }>>([]);
@@ -63,6 +69,11 @@ export function FieldQueryBuilderDialog({
     const error = scopeError(sql);
     if (error) return { columns: [], rows: [], errors: [error] };
     const submissionId = sampleId === NO_RECORD ? undefined : sampleId;
+    if (canCalculate(sql)) {
+      // Preview only: the sample record is left unchanged.
+      if (formFields?.length) fieldCache.set(formId, toCalcFields(formId, formFields));
+      return executeUserQuery(sql, undefined, { currentRecord: { formId, submissionId, values: {} }, dryRun: true });
+    }
     const processed = extractQueryVariables(sql).length
       ? await replaceQueryVariables(sql, { formId, submissionId })
       : sql;
@@ -70,7 +81,16 @@ export function FieldQueryBuilderDialog({
     return executeUserQuery(processed, undefined, {
       currentRecord: usesSample ? { formId, submissionId, values: {} } : undefined,
     });
-  }, [scopeError, sampleId, formId]);
+  }, [scopeError, sampleId, formId, formFields]);
+
+  const reviewFor = useCallback((sql: string) => formFields
+    ? reviewCalculations(formId, formFields, { id: fieldId, label: fieldLabel || 'Query', config: { ...fieldConfig, query: sql } })
+    : null, [formFields, formId, fieldId, fieldLabel, fieldConfig]);
+  const renderNotes = (sql: string) => {
+    const review = reviewFor(sql);
+    if (!review || (!review.errors.length && !review.warnings.length)) return null;
+    return <div className="border-b border-border px-3 py-1.5"><CalculationNotes review={review} /></div>;
+  };
 
   const renderActions = (tab: QueryTab) => {
     const error = scopeError(tab.query);
@@ -99,7 +119,7 @@ export function FieldQueryBuilderDialog({
     );
   };
 
-  const options = { scope, loading, initialQuery: query, initialSavedQueryId: savedQueryId, execute, renderActions };
+  const options = { scope, loading, initialQuery: query, initialSavedQueryId: savedQueryId, execute, renderActions, renderNotes };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

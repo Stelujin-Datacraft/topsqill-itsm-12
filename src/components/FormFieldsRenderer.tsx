@@ -92,6 +92,7 @@ import {
   MatrixGridField
 } from './form-fields/enhanced';
 import { QueryField } from './form-fields/QueryField';
+import type { CalculationCoordinator } from '@/lib/calculations/coordinator';
 import { BarcodeField } from './form-fields/BarcodeField';
 import { ApprovalField } from './form-fields/ApprovalField';
 import { DynamicDropdownField } from './form-fields/DynamicDropdownField';
@@ -140,6 +141,7 @@ interface FormFieldsRendererProps {
   highlightedFieldId?: string | null;
   formId?: string;
   currentSubmissionId?: string;
+  calculations?: CalculationCoordinator | null;
   formName?: string;
   formDescription?: string;
   showAIAutoFill?: boolean;
@@ -160,6 +162,7 @@ function FormFieldsRendererContent({
   highlightedFieldId,
   formId,
   currentSubmissionId,
+  calculations,
   formName,
   formDescription,
   showAIAutoFill = true,
@@ -1158,6 +1161,7 @@ case 'query-field':
         onFieldChange={onFieldChange}
         currentFormId={formId}
         currentSubmissionId={currentSubmissionId}
+        calculations={calculations}
       />
       {errors[field.id] && (
         <p className="text-sm text-red-500">{errors[field.id]}</p>

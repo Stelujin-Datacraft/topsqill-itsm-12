@@ -551,7 +551,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
 
       // Query Field
       case 'query-field':
-        return <QueryFieldConfig {...props} />;
+        return <QueryFieldConfig {...props} fieldId={fieldForConfig.id} />;
 
       // Text Fields
       case 'text':
