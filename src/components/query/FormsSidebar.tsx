@@ -483,20 +483,18 @@ const FormItem = memo(function FormItem({
               onAddCondition={(condition) => onAddCondition(form.id, field.id, condition)}
             >
               {(toggle) => (
-            <div className="flex items-center justify-between p-2 rounded-md hover:bg-muted/30 group">
-              <div className="flex items-center gap-2 flex-1 min-w-0">
+            <div className="flex items-center justify-between px-1.5 py-2 rounded-md hover:bg-muted/30 group">
+              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                {toggle}
                 <FieldTypeIcon type={field.type} className="h-3 w-3" />
-                <span className="text-xs truncate">{field.label}</span>
+                <span data-field-label className="text-xs truncate min-w-[3rem]" title={field.label}>{field.label}</span>
                 <Badge variant="secondary" className={`text-xs px-1 py-0 ${getTypeColor(field.type)} flex-shrink-0`}>
                   {field.type}
                 </Badge>
                 {field.required && (
-                  <Badge variant="destructive" className="text-xs px-1 py-0">
-                    Required
-                  </Badge>
+                  <span className="text-xs text-destructive flex-shrink-0" title="Required">*</span>
                 )}
               </div>
-              {toggle}
               <ActionButtons 
                 type="field" 
                 itemId={field.id} 

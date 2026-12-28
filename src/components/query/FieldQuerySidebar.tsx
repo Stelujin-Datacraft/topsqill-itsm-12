@@ -60,12 +60,13 @@ function Section({ title, icon, count, children, defaultOpen = true, scroll = fa
   );
 }
 
-function Row({ icon, label, type, children }: { icon: ReactNode; label: string; type?: string; children: ReactNode }) {
+function Row({ icon, label, type, children, lead }: { icon: ReactNode; label: string; type?: string; children: ReactNode; lead?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-1 px-2 py-1.5 rounded-md hover:bg-muted/30">
       <div className="flex items-center gap-2 flex-1 min-w-0" title={label}>
+        {lead}
         {icon}
-        <span className="text-xs truncate">{label}</span>
+        <span data-field-label className="text-xs truncate">{label}</span>
         {type && <Badge variant="secondary" className="text-[10px] px-1 py-0 flex-shrink-0">{type}</Badge>}
       </div>
       <div className="flex gap-0.5 flex-shrink-0">{children}</div>
@@ -105,8 +106,7 @@ export const FieldQuerySidebar = memo(function FieldQuerySidebar({
       onAddCondition={(condition) => onAddCondition(form.id, field.id, condition)}
     >
       {(toggle) => (
-        <Row icon={<FieldTypeIcon type={field.type} className="h-3 w-3" />} label={field.label} type={field.type}>
-          {toggle}
+        <Row lead={toggle} icon={<FieldTypeIcon type={field.type} className="h-3 w-3" />} label={field.label} type={field.type}>
           {!via && (
             <IconAction title={`Insert this record's ${field.label}`} onClick={() => onInsertText(currentRef(field.id))}>
               <Crosshair className="h-3 w-3 text-module-workflows" />

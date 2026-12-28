@@ -352,7 +352,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
       <div className={field ? "h-full min-h-0 flex overflow-hidden" : "h-[calc(100vh-8rem)] flex overflow-hidden"}>
         <ResizablePanelGroup direction="horizontal" className="w-full">
           {/* Forms Sidebar */}
-          <ResizablePanel defaultSize={field ? 28 : 22} minSize={12} maxSize={45} collapsible>
+          <ResizablePanel defaultSize={field ? 28 : 26} minSize={12} maxSize={45} collapsible>
             {field ? (
               <FieldQuerySidebar
                 scope={field.scope}
@@ -387,7 +387,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
           )}
           
           {/* Main Query Area */}
-          <ResizablePanel defaultSize={field ? (showHistory ? 57 : 72) : (showHistory ? 63 : 78)}>
+          <ResizablePanel defaultSize={field ? (showHistory ? 57 : 72) : (showHistory ? 59 : 74)}>
             <div className="h-full flex flex-col">
               {/* Query Tabs with History Toggle */}
               <div className="flex items-center justify-between border-b border-border">

@@ -1,8 +1,12 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { ChevronDown, Copy, ListChecks, Filter, Plus, User, Users } from 'lucide-react';
+import { ChevronDown, ChevronRight, Copy, Filter, Plus, User, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { useQuery } from '@tanstack/react-query';
+import { useProject } from '@/contexts/ProjectContext';
+import { useProjectMembership } from '@/hooks/useProjectMembership';
+import { backend as supabase } from '@/services/api';
 import { useGroups } from '@/hooks/useGroups';
 import { useOrganizationUsers } from '@/hooks/useOrganizationUsers';
 import type { FieldDefinition } from '@/services/schemaCache';
@@ -45,37 +49,56 @@ export function FieldValuePicker(props: FieldValuePickerProps) {
   return kind ? <IdentityPicker {...props} kind={kind} /> : null;
 }
 
-function allowed(list: unknown, kind: QueryValueKind): string[] | null {
-  if (!Array.isArray(list)) return null;
-  // Submission access treats an empty list as nobody; pickers treat it as everyone.
-  if (!list.length && kind !== 'access') return null;
-  return list.map(String);
+type Person = { id: string; email: string; first_name?: string; last_name?: string; role?: string };
+
+function allowed(list: unknown): string[] | null {
+  return Array.isArray(list) ? list.map(String) : null;
 }
 
 function IdentityPicker({ kind, ...props }: FieldValuePickerProps & { kind: QueryValueKind }) {
   const { users, loading: usersLoading } = useOrganizationUsers();
   const { groups, loading: groupsLoading } = useGroups();
+  const { currentProject } = useProject();
+  const { projectMembers, loading: membersLoading } = useProjectMembership(kind === 'user' ? currentProject?.id || '' : '');
   const cfg = (props.field.customConfig || {}) as Record<string, unknown>;
+  const allowedUsers = allowed(cfg.allowedUsers);
+  const allowedKey = allowedUsers?.join(',') ?? '';
+  const { data: extraUsers = [] } = useQuery({
+    queryKey: ['query-builder-users', allowedKey],
+    enabled: !!allowedKey,
+    queryFn: async () => {
+      const { data } = await supabase.from('user_profiles').select('id, email, first_name, last_name').in('id', allowedKey.split(','));
+      return (data || []) as Person[];
+    },
+  });
+
   const choices = useMemo(() => {
     const out: Choice[] = [];
     if (kind === 'user' || kind === 'access') {
-      const only = allowed(cfg.allowedUsers, kind);
-      for (const u of users || []) {
-        if (only && !only.includes(u.id)) continue;
+      const members: Person[] = (projectMembers || []).map(m => ({ id: m.user_id, email: m.email, first_name: m.first_name, last_name: m.last_name, role: m.role }));
+      const base: Person[] = kind === 'user' && members.length ? members : users || [];
+      const only = allowed(cfg.allowedUsers);
+      let people = base;
+      if (only) {
+        const known = new Map([...extraUsers, ...(users || []), ...base].map(u => [u.id, u]));
+        people = only.map(id => known.get(id)).filter((u): u is Person => !!u);
+      }
+      if (kind === 'user' && cfg.roleFilter) people = people.filter(u => u.role === cfg.roleFilter);
+      for (const u of people) {
         const name = [u.first_name, u.last_name].filter(Boolean).join(' ');
         out.push({ key: `user:${u.id}`, id: u.id, label: name || u.email, detail: name ? u.email : undefined, ref: userRef(u.id), group: 'Users' });
       }
     }
     if (kind === 'group' || kind === 'access') {
-      const only = allowed(cfg.allowedGroups, kind);
+      const only = kind === 'access' ? allowed(cfg.allowedGroups) : null;
       for (const g of groups || []) {
         if (only && !only.includes(g.id)) continue;
         out.push({ key: `group:${g.id}`, id: g.id, label: g.name, ref: groupRef(g.id), group: 'Groups' });
       }
     }
     return out;
-  }, [users, groups, kind, cfg.allowedUsers, cfg.allowedGroups]);
-  return <ChoiceList {...props} choices={choices} kind={kind} loading={usersLoading || groupsLoading} />;
+  }, [users, groups, projectMembers, extraUsers, kind, cfg.allowedUsers, cfg.allowedGroups, cfg.roleFilter]);
+  return <ChoiceList {...props} choices={choices} kind={kind} loading={usersLoading || groupsLoading || (kind === 'user' && membersLoading)} />;
 }
 
 function ChoiceList({ field, choices, kind, loading, onInsert, onAddCondition }: FieldValuePickerProps & {
@@ -87,7 +110,7 @@ function ChoiceList({ field, choices, kind, loading, onInsert, onAddCondition }:
   const term = search.trim().toLowerCase();
   const visible = choices.filter(c => !term || `${c.label} ${c.detail || ''} ${c.id}`.toLowerCase().includes(term));
   const groups = [...new Set(visible.map(c => c.group))];
-  const multiple = kind === 'access' || /multi|checkbox|tags/i.test(field.type);
+  const multiple = kind === 'access' || /multi|checkbox|tags/i.test(field.type) || !!field.customConfig?.allowMultiple;
   const toggle = (key: string) => setSelected(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]);
 
   const apply = () => {
@@ -158,21 +181,26 @@ export function ExpandableFieldRow({ field, children, onInsert, onAddCondition }
   onAddCondition: (condition: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  if (!hasQueryValues(field)) return <>{children(null)}</>;
+  if (!hasQueryValues(field)) return <>{children(<span className="-ml-1 -mr-1 w-3.5 shrink-0" />)}</>;
   const toggle = (
     <button
       type="button"
-      className="flex h-6 w-6 shrink-0 items-center justify-center rounded hover:bg-primary/10"
+      className="-ml-1 -mr-1 flex h-5 w-3.5 shrink-0 items-center justify-center rounded hover:bg-primary/10"
       aria-expanded={open}
       aria-label={`Show values for ${field.label}`}
       title="Show values"
       onClick={() => setOpen(o => !o)}
     >
-      {open ? <ChevronDown className="h-3.5 w-3.5 text-module-overview" /> : <ListChecks className="h-3.5 w-3.5 text-module-reports" />}
+      {open ? <ChevronDown className="h-3.5 w-3.5 text-module-overview" /> : <ChevronRight className="h-3.5 w-3.5 text-module-overview" />}
     </button>
   );
   return (
-    <div>
+    <div
+      onClick={(e) => {
+        const target = e.target as HTMLElement;
+        if (target.closest('[data-field-label]')) setOpen(o => !o);
+      }}
+    >
       {children(toggle)}
       {open && <FieldValuePicker field={field} onInsert={onInsert} onAddCondition={onAddCondition} />}
     </div>
