@@ -180,7 +180,7 @@ export function QueryTemplates({ onSelectTemplate, currentFormId, scope }: Query
     onSelectTemplate(query);
     toast({
       title: "Template Applied",
-      description: `"${template.name}" has been added to your query editor. Adjust the field IDs as needed.`,
+      description: `"${template.name}" has been added to your query editor. Adjust the fields as needed.`,
     });
   };
 
@@ -305,22 +305,22 @@ export function QueryTemplates({ onSelectTemplate, currentFormId, scope }: Query
           <div className="space-y-1">
             <p className="font-semibold text-foreground">Basic Syntax:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
-              <li><code className="bg-muted px-1 rounded">SELECT FIELD("{'{field_id}'}") FROM "{'{form_id}'}"</code> - Get specific field values</li>
-              <li><code className="bg-muted px-1 rounded">WHERE FIELD("{'{field_id}'}") = 'value'</code> - Filter by exact match</li>
-              <li><code className="bg-muted px-1 rounded">WHERE FIELD("{'{field_id}'}") LIKE '%text%'</code> - Search text (case-insensitive)</li>
-              <li><code className="bg-muted px-1 rounded">ORDER BY FIELD("{'{field_id}'}") DESC</code> - Sort results</li>
+              <li><code className="bg-muted px-1 rounded">SELECT FIELD("Field Name") FROM "Form Name"</code> - Get specific field values</li>
+              <li><code className="bg-muted px-1 rounded">WHERE FIELD("Field Name") = 'value'</code> - Filter by exact match</li>
+              <li><code className="bg-muted px-1 rounded">WHERE FIELD("Field Name") LIKE '%text%'</code> - Search text (case-insensitive)</li>
+              <li><code className="bg-muted px-1 rounded">ORDER BY FIELD("Field Name") DESC</code> - Sort results</li>
               <li><code className="bg-muted px-1 rounded">LIMIT 10</code> - Limit number of results</li>
-              <li><code className="bg-muted px-1 rounded">CURRENT("{'{field_id}'}")</code> - Value of a field on the open record</li>
-              <li><code className="bg-muted px-1 rounded">WHERE LINKED("{'{cross_ref_field_id}'}")</code> - Records linked to the open record</li>
+              <li><code className="bg-muted px-1 rounded">CURRENT("Field Name")</code> - Value of a field on the open record</li>
+              <li><code className="bg-muted px-1 rounded">WHERE LINKED("Cross-reference")</code> - Records linked to the open record</li>
             </ul>
           </div>
           <div className="space-y-1">
             <p className="font-semibold text-foreground">Aggregations:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
               <li><code className="bg-muted px-1 rounded">COUNT(*)</code> - Count submissions</li>
-              <li><code className="bg-muted px-1 rounded">SUM(FIELD("{'{field_id}'}"))</code> - Sum numeric values</li>
-              <li><code className="bg-muted px-1 rounded">AVG(FIELD("{'{field_id}'}"))</code> - Average of values</li>
-              <li><code className="bg-muted px-1 rounded">GROUP BY FIELD("{'{field_id}'}")</code> - Group results</li>
+              <li><code className="bg-muted px-1 rounded">SUM(FIELD("Field Name"))</code> - Sum numeric values</li>
+              <li><code className="bg-muted px-1 rounded">AVG(FIELD("Field Name"))</code> - Average of values</li>
+              <li><code className="bg-muted px-1 rounded">GROUP BY FIELD("Field Name")</code> - Group results</li>
             </ul>
           </div>
         </CardContent>

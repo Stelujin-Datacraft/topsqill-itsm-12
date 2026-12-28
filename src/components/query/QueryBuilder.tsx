@@ -16,6 +16,8 @@ import {
   type FieldQueryScope, type QueryScopeCrossRef,
 } from '@/lib/field-query-scope';
 import { useQueryHistory } from '@/hooks/useQueryHistory';
+import { useQueryNameCatalog } from '@/hooks/useQueryNameCatalog';
+import { readableMessage, resolveQueryNames } from '@/lib/query-names';
 import { QueryHistory } from '@/components/query/QueryHistory';
 import { Button } from '@/components/ui/button';
 import { History } from 'lucide-react';
@@ -67,6 +69,11 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
   // PERFORMANCE FIX: Memoize activeTab to prevent recalculation
   const activeTab = useMemo(() => tabs.find(tab => tab.id === activeTabId), [tabs, activeTabId]);
   const currentQuery = activeTab?.query || '';
+  const catalog = useQueryNameCatalog(field?.scope, currentQuery);
+  const catalogRef = useRef(catalog);
+  catalogRef.current = catalog;
+  const storedQuery = useCallback((tabId: string) =>
+    resolveQueryNames(tabsRef.current.find(t => t.id === tabId)?.query || '', catalogRef.current), []);
 
   // Active tab's result + execution time (defaults to empty when tab has no result yet)
   const activeTabResult = tabResults[activeTabId];
@@ -100,7 +107,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
       const startTime = performance.now();
       
       try {
-        const currentTabQuery = tabsRef.current.find(t => t.id === execTabId)?.query || '';
+        const currentTabQuery = storedQuery(execTabId);
         
         await new Promise(resolve => setTimeout(resolve, 0));
         
@@ -124,7 +131,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
         if (result.errors.length > 0) {
           toast({
             title: "Query Failed",
-            description: result.errors[0],
+            description: readableMessage(result.errors[0], catalogRef.current),
             variant: "destructive",
           });
         } else {
@@ -158,14 +165,14 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
         
         toast({
           title: "Query Failed",
-          description: errorMessage,
+          description: readableMessage(errorMessage, catalogRef.current),
           variant: "destructive",
         });
       } finally {
         setIsExecuting(false);
       }
     });
-  }, [activeTabId, addToHistory, toast]);
+  }, [activeTabId, addToHistory, toast, storedQuery]);
 
   // Helper: find the smallest unused "Query N" number
   const getNextQueryNumber = useCallback((existing: QueryTab[]) => {
@@ -223,7 +230,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
 
   // CRITICAL FIX: Use ref instead of tabs dependency
   const handleSaveQuery = useCallback(async (name: string) => {
-    const currentTabQuery = tabsRef.current.find(t => t.id === activeTabId)?.query || '';
+    const currentTabQuery = storedQuery(activeTabId);
     const savedQuery = await saveQuery(name, currentTabQuery);
     if (savedQuery) {
       // Mark the current tab as saved and not dirty
@@ -233,7 +240,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
           : tab
       ));
     }
-  }, [saveQuery, activeTabId]); // Removed tabs dependency
+  }, [saveQuery, activeTabId, storedQuery]); // Removed tabs dependency
 
   // CRITICAL FIX: Use ref-based insertion to avoid dependency on currentQuery
   // This prevents FormsSidebar from re-rendering on every keystroke
@@ -330,8 +337,8 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
   }, [queryResult.columns, queryResult.rows]);
 
   const resultsError = useMemo(() => 
-    queryResult.errors.length > 0 ? queryResult.errors[0] : null,
-    [queryResult.errors]
+    queryResult.errors.length > 0 ? readableMessage(queryResult.errors[0], catalog) : null,
+    [queryResult.errors, catalog]
   );
 
   // CRITICAL FIX: Memoize queryStats to prevent object recreation on every render
@@ -376,6 +383,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
               <ResizablePanel defaultSize={15} minSize={12} maxSize={30}>
                 <QueryHistory
                   history={visibleHistory}
+                  catalog={catalog}
                   onSelectQuery={handleSelectQuery}
                   onRemove={removeFromHistory}
                   onClear={clearHistory}
@@ -399,7 +407,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
                   onNewTab={handleNewTab}
                 />
                 <div className="flex items-center gap-2">
-                {field && activeTab && field.renderActions(activeTab)}
+                {field && activeTab && field.renderActions({ ...activeTab, query: resolveQueryNames(activeTab.query, catalog) })}
                 <Button
                   variant={showHistory ? "secondary" : "ghost"}
                   size="sm"
@@ -424,6 +432,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
                       onChange={updateTabQuery}
                       onSave={handleOpenSaveDialog}
                       scope={field?.scope}
+                      catalog={catalog}
                     />
                   </div>
                 </ResizablePanel>

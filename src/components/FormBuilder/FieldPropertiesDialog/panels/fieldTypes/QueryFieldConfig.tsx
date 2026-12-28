@@ -14,9 +14,11 @@ import { useCurrentFormFields } from '@/hooks/useCurrentFormFields';
 import { QueryTemplates } from '@/components/query/QueryTemplates';
 import { schemaCache, type FormDefinition } from '@/services/schemaCache';
 import { buildFieldQueryScope, isQueryInScope } from '@/lib/field-query-scope';
-import { scopedSql } from '@/lib/field-query-autocomplete';
+import { namedSql } from '@/lib/field-query-autocomplete';
+import { queryNameEditor } from '@/lib/query-name-editor';
+import { useQueryNameCatalog } from '@/hooks/useQueryNameCatalog';
+import { resolveQueryNames } from '@/lib/query-names';
 import CodeMirror from '@uiw/react-codemirror';
-import { sql } from '@codemirror/lang-sql';
 import { Database, FileText, Eye, RefreshCw, Code2, HelpCircle, BarChart3, ExternalLink } from 'lucide-react';
 import { EditorView } from '@codemirror/view';
 import {
@@ -61,7 +63,8 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
     return buildFieldQueryScope({ id: currentForm.id, name: currentForm.name || 'Current form', fields }, schemaForms);
   }, [currentForm?.id, currentForm?.name, currentForm?.fields, currentForm?.pages, schemaForms]);
 
-  const editorExtensions = useMemo(() => [scope ? scopedSql(scope) : sql(), EditorView.lineWrapping], [scope]);
+  const catalog = useQueryNameCatalog(scope, customConfig.query || '');
+  const editorExtensions = useMemo(() => [namedSql(catalog, scope || undefined), queryNameEditor(catalog), EditorView.lineWrapping], [catalog, scope]);
 
   const scopedSavedQueries = useMemo(() => scope
     ? savedQueries.filter(q => q.id === customConfig.savedQueryId || isQueryInScope(q.query, scope))
@@ -215,7 +218,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                       if (value === (customConfig.query || '')) return;
                       onUpdate({ customConfig: { ...customConfig, query: value, savedQueryId: '' } });
                     }}
-                    placeholder={'SELECT FIELD("field-id") FROM "form-id" WHERE...'}
+                    placeholder={'SELECT FIELD("Field Name") FROM "Form Name" WHERE...'}
                     basicSetup={{
                       lineNumbers: true,
                       highlightActiveLineGutter: false,
@@ -507,7 +510,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
             scope={scope}
             loading={schemaLoading}
             fieldLabel={config.label}
-            query={customConfig.query || ''}
+            query={resolveQueryNames(customConfig.query || '', catalog)}
             savedQueryId={customConfig.savedQueryId || ''}
             onApply={(query, savedQueryId) => onUpdate({ customConfig: { ...customConfig, query, savedQueryId } })}
           />

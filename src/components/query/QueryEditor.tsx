@@ -11,12 +11,13 @@ import { formatSQL } from '@/utils/queryFormatter';
 import { KeyboardShortcutsDialog } from './KeyboardShortcutsDialog';
 import { useToast } from '@/hooks/use-toast';
 import { AIFormulaBuilder } from '@/components/ai/AIFormulaBuilder';
-import { scopedSql } from '@/lib/field-query-autocomplete';
+import { namedSql } from '@/lib/field-query-autocomplete';
+import { queryNameEditor } from '@/lib/query-name-editor';
+import { readableMessage, readableQuery, resolveQueryNames, type QueryNameCatalog } from '@/lib/query-names';
 import { crossRefJoin, currentRef, fieldRef, linkedRecordsQuery, queryableFields, type FieldQueryScope } from '@/lib/field-query-scope';
 
 // Import CodeMirror editor
 import CodeMirror from '@uiw/react-codemirror';
-import { sql } from '@codemirror/lang-sql';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { EditorView } from '@codemirror/view';
 
@@ -28,6 +29,7 @@ interface QueryEditorProps {
   onSave: () => void;
   /** When set, suggestions and examples are limited to this form and its cross-referenced forms. */
   scope?: FieldQueryScope;
+  catalog: QueryNameCatalog;
 }
 
 export interface QueryEditorRef {
@@ -41,7 +43,8 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
   value,
   onChange,
   onSave,
-  scope
+  scope,
+  catalog
 }, ref) => {
   const editorViewRef = useRef<EditorView | null>(null);
   const [parseResult, setParseResult] = useState<ParseResult>({
@@ -55,6 +58,7 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
   const [copied, setCopied] = useState(false);
   const [examplesOpen, setExamplesOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [showIds, setShowIds] = useState(false);
   const { toast } = useToast();
 
   // Expose insertAtCursor method via ref
@@ -84,7 +88,7 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
 
     setIsValidating(true);
     try {
-      const result = parseUserQuery(input);
+      const result = parseUserQuery(resolveQueryNames(input, catalog));
       setParseResult(result);
     } catch (error) {
       console.error('Validation error:', error);
@@ -94,7 +98,7 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
     } finally {
       setIsValidating(false);
     }
-  }, []);
+  }, [catalog]);
 
   // CRITICAL FIX: Skip validation while executing to prevent re-render cascade
   // This stops the freeze when Execute button is clicked
@@ -120,17 +124,19 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
 
   const handleCopy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(value);
+      const stored = resolveQueryNames(value, catalog);
+      const readable = readableQuery(stored, catalog);
+      await navigator.clipboard.writeText(!showIds && resolveQueryNames(readable, catalog) === stored ? readable : stored);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy text: ', err);
     }
-  }, [value]);
+  }, [value, catalog, showIds]);
 
   const handleFormat = useCallback(() => {
     try {
-      const formatted = formatSQL(value);
+      const formatted = formatSQL(resolveQueryNames(value, catalog));
       onChange(formatted);
       toast({
         title: "Query formatted",
@@ -143,7 +149,7 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
         variant: "destructive"
       });
     }
-  }, [value, onChange, toast]);
+  }, [value, onChange, toast, catalog]);
 
   // PERFORMANCE FIX: Memoize keyboard handler to prevent constant listener churn
   // Cross-platform: support both Ctrl (Windows/Linux) and Cmd/Meta (Mac)
@@ -184,7 +190,7 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
   }, [handleKeyDown]);
 
   // PERFORMANCE FIX: Memoize CodeMirror extensions to prevent recreation on every render
-  const editorExtensions = useMemo(() => [scope ? scopedSql(scope) : sql(), EditorView.lineWrapping], [scope]);
+  const editorExtensions = useMemo(() => [namedSql(catalog, scope), queryNameEditor(catalog, { showNames: !showIds }), EditorView.lineWrapping], [catalog, scope, showIds]);
   const allowedForms = useMemo(() => scope
     ? [scope.currentForm, ...scope.linkedForms.filter(f => f.id !== scope.currentForm.id)].map(form => ({
         id: form.id,
@@ -272,6 +278,16 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
             buttonSize="sm"
           />
           
+          <Button
+            onClick={() => setShowIds(v => !v)}
+            size="sm"
+            variant="outline"
+            aria-pressed={showIds}
+            title={showIds ? 'Show form, field, and value names' : 'Show the IDs stored behind the names'}
+          >
+            {showIds ? 'Show names' : 'Show IDs'}
+          </Button>
+
           <Button 
             onClick={handleFormat}
             size="sm"
@@ -346,7 +362,7 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
                 {parseResult.errors.map((error, index) => (
                   <Alert key={index} variant="destructive">
                     <AlertDescription className="text-sm">
-                      <span className="font-medium">Parse Error:</span> {error}
+                      <span className="font-medium">Parse Error:</span> {readableMessage(error, catalog)}
                     </AlertDescription>
                   </Alert>
                 ))}
@@ -374,90 +390,90 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
                             onClick={() => onChange(example.query)}
                           >
                             <span className="block font-sans font-medium text-foreground">{example.label}</span>
-                            <span className="block whitespace-pre-wrap break-all">{example.query}</span>
+                            <span className="block whitespace-pre-wrap break-all">{showIds ? example.query : readableQuery(example.query, catalog)}</span>
                           </button>
                         ))}
                       </div>
                     )}
                     <div className="font-semibold mt-2">SELECT queries - Basic:</div>
-                    <div>SELECT FIELD("field-uuid") FROM "form-uuid"</div>
-                    <div>SELECT FIELD("name-field"), FIELD("email-field") FROM "form-uuid" WHERE FIELD("status") = 'active'</div>
-                    <div>SELECT FIELD("price") FROM "form-uuid" ORDER BY FIELD("price") DESC LIMIT 10</div>
-                    <div>SELECT DISTINCT FIELD("category") FROM "form-uuid"</div>
+                    <div>SELECT FIELD("Field Name") FROM "Form Name"</div>
+                    <div>SELECT FIELD("name-field"), FIELD("email-field") FROM "Form Name" WHERE FIELD("status") = 'active'</div>
+                    <div>SELECT FIELD("price") FROM "Form Name" ORDER BY FIELD("price") DESC LIMIT 10</div>
+                    <div>SELECT DISTINCT FIELD("category") FROM "Form Name"</div>
                     
                     <div className="font-semibold mt-2">Aggregate Functions:</div>
-                    <div>SELECT COUNT(FIELD("field-uuid")) FROM "form-uuid"</div>
-                    <div>SELECT SUM(FIELD("amount")), AVG(FIELD("rating")) FROM "form-uuid"</div>
-                    <div>SELECT MIN(FIELD("price")), MAX(FIELD("price")) FROM "form-uuid"</div>
-                    <div>SELECT FIELD("category"), COUNT(FIELD("id")) FROM "form-uuid" GROUP BY FIELD("category")</div>
-                    <div>SELECT FIELD("status"), AVG(FIELD("score")) FROM "form-uuid" GROUP BY FIELD("status") HAVING AVG(FIELD("score")) &gt; 70</div>
+                    <div>SELECT COUNT(FIELD("Field Name")) FROM "Form Name"</div>
+                    <div>SELECT SUM(FIELD("amount")), AVG(FIELD("rating")) FROM "Form Name"</div>
+                    <div>SELECT MIN(FIELD("price")), MAX(FIELD("price")) FROM "Form Name"</div>
+                    <div>SELECT FIELD("category"), COUNT(FIELD("id")) FROM "Form Name" GROUP BY FIELD("category")</div>
+                    <div>SELECT FIELD("status"), AVG(FIELD("score")) FROM "Form Name" GROUP BY FIELD("status") HAVING AVG(FIELD("score")) &gt; 70</div>
                     
                     <div className="font-semibold mt-2">String Functions:</div>
-                    <div>SELECT UPPER(FIELD("name")) FROM "form-uuid"</div>
-                    <div>SELECT CONCAT(FIELD("first-name"), ' ', FIELD("last-name")) AS full_name FROM "form-uuid"</div>
-                    <div>SELECT LENGTH(FIELD("description")), TRIM(FIELD("title")) FROM "form-uuid"</div>
-                    <div>SELECT SUBSTRING(FIELD("code"), 1, 5) AS short_code FROM "form-uuid"</div>
-                    <div>SELECT REPLACE(FIELD("text"), 'old', 'new') FROM "form-uuid"</div>
-                    <div>SELECT LEFT(FIELD("email"), 3), RIGHT(FIELD("phone"), 4) FROM "form-uuid"</div>
+                    <div>SELECT UPPER(FIELD("name")) FROM "Form Name"</div>
+                    <div>SELECT CONCAT(FIELD("first-name"), ' ', FIELD("last-name")) AS full_name FROM "Form Name"</div>
+                    <div>SELECT LENGTH(FIELD("description")), TRIM(FIELD("title")) FROM "Form Name"</div>
+                    <div>SELECT SUBSTRING(FIELD("code"), 1, 5) AS short_code FROM "Form Name"</div>
+                    <div>SELECT REPLACE(FIELD("text"), 'old', 'new') FROM "Form Name"</div>
+                    <div>SELECT LEFT(FIELD("email"), 3), RIGHT(FIELD("phone"), 4) FROM "Form Name"</div>
                     
                     <div className="font-semibold mt-2">Math Functions:</div>
-                    <div>SELECT ROUND(FIELD("price"), 2), ABS(FIELD("balance")) FROM "form-uuid"</div>
-                    <div>SELECT CEIL(FIELD("value")), FLOOR(FIELD("amount")) FROM "form-uuid"</div>
-                    <div>SELECT MOD(FIELD("quantity"), 10) FROM "form-uuid"</div>
-                    <div>SELECT SQRT(FIELD("area")), POWER(FIELD("base"), 2) FROM "form-uuid"</div>
+                    <div>SELECT ROUND(FIELD("price"), 2), ABS(FIELD("balance")) FROM "Form Name"</div>
+                    <div>SELECT CEIL(FIELD("value")), FLOOR(FIELD("amount")) FROM "Form Name"</div>
+                    <div>SELECT MOD(FIELD("quantity"), 10) FROM "Form Name"</div>
+                    <div>SELECT SQRT(FIELD("area")), POWER(FIELD("base"), 2) FROM "Form Name"</div>
                     
                     <div className="font-semibold mt-2">Date Functions:</div>
-                    <div>SELECT NOW(), FIELD("created-date") FROM "form-uuid"</div>
-                    <div>SELECT YEAR(FIELD("date")), MONTH(FIELD("date")), DAY(FIELD("date")) FROM "form-uuid"</div>
-                    <div>SELECT DATEDIFF(NOW(), FIELD("start-date")) AS days_elapsed FROM "form-uuid"</div>
+                    <div>SELECT NOW(), FIELD("created-date") FROM "Form Name"</div>
+                    <div>SELECT YEAR(FIELD("date")), MONTH(FIELD("date")), DAY(FIELD("date")) FROM "Form Name"</div>
+                    <div>SELECT DATEDIFF(NOW(), FIELD("start-date")) AS days_elapsed FROM "Form Name"</div>
                     
                     <div className="font-semibold mt-2">Conditional Functions:</div>
-                    <div>SELECT IF(FIELD("score") &gt; 70, 'Pass', 'Fail') AS result FROM "form-uuid"</div>
-                    <div>SELECT COALESCE(FIELD("nickname"), FIELD("full-name"), 'Anonymous') AS display_name FROM "form-uuid"</div>
-                    <div>SELECT IFNULL(FIELD("middle-name"), 'N/A') AS middle FROM "form-uuid"</div>
-                    <div>SELECT CASE WHEN FIELD("score") &gt;= 90 THEN 'A' WHEN FIELD("score") &gt;= 80 THEN 'B' WHEN FIELD("score") &gt;= 70 THEN 'C' ELSE 'F' END AS grade FROM "form-uuid"</div>
+                    <div>SELECT IF(FIELD("score") &gt; 70, 'Pass', 'Fail') AS result FROM "Form Name"</div>
+                    <div>SELECT COALESCE(FIELD("nickname"), FIELD("full-name"), 'Anonymous') AS display_name FROM "Form Name"</div>
+                    <div>SELECT IFNULL(FIELD("middle-name"), 'N/A') AS middle FROM "Form Name"</div>
+                    <div>SELECT CASE WHEN FIELD("score") &gt;= 90 THEN 'A' WHEN FIELD("score") &gt;= 80 THEN 'B' WHEN FIELD("score") &gt;= 70 THEN 'C' ELSE 'F' END AS grade FROM "Form Name"</div>
                     
                     <div className="font-semibold mt-2">Advanced WHERE Operators:</div>
-                    <div>SELECT * FROM "form-uuid" WHERE FIELD("status") IN ('active', 'pending', 'approved')</div>
-                    <div>SELECT * FROM "form-uuid" WHERE FIELD("age") BETWEEN 18 AND 65</div>
-                    <div>SELECT * FROM "form-uuid" WHERE FIELD("email") IS NOT NULL</div>
-                    <div>SELECT * FROM "form-uuid" WHERE FIELD("deleted-at") IS NULL</div>
-                    <div>SELECT * FROM "form-uuid" WHERE FIELD("name") LIKE '%John%'</div>
-                    <div>SELECT * FROM "form-uuid" WHERE FIELD("category") NOT IN ('archived', 'deleted')</div>
-                    <div>SELECT * FROM "form-uuid" WHERE NOT (FIELD("status") = 'inactive')</div>
-                    <div>SELECT * FROM "form-uuid" WHERE FIELD("name") NOT LIKE '%test%'</div>
+                    <div>SELECT * FROM "Form Name" WHERE FIELD("status") IN ('active', 'pending', 'approved')</div>
+                    <div>SELECT * FROM "Form Name" WHERE FIELD("age") BETWEEN 18 AND 65</div>
+                    <div>SELECT * FROM "Form Name" WHERE FIELD("email") IS NOT NULL</div>
+                    <div>SELECT * FROM "Form Name" WHERE FIELD("deleted-at") IS NULL</div>
+                    <div>SELECT * FROM "Form Name" WHERE FIELD("name") LIKE '%John%'</div>
+                    <div>SELECT * FROM "Form Name" WHERE FIELD("category") NOT IN ('archived', 'deleted')</div>
+                    <div>SELECT * FROM "Form Name" WHERE NOT (FIELD("status") = 'inactive')</div>
+                    <div>SELECT * FROM "Form Name" WHERE FIELD("name") NOT LIKE '%test%'</div>
                     
                     <div className="font-semibold mt-2">Dropdown, User, and Group Values:</div>
-                    <div>SELECT * FROM "form-uuid" WHERE FIELD("status") = OPTION("status", "option-id")</div>
-                    <div>SELECT * FROM "form-uuid" WHERE FIELD("status") IN (OPTION("status", "option-1"), OPTION("status", "option-2"))</div>
-                    <div>SELECT * FROM "form-uuid" WHERE FIELD("access") IN (USER("user-id"), GROUP("group-id"))</div>
+                    <div>SELECT * FROM "Form Name" WHERE FIELD("status") = OPTION("status", "Active")</div>
+                    <div>SELECT * FROM "Form Name" WHERE FIELD("status") IN (OPTION("status", "Active"), OPTION("status", "Pending"))</div>
+                    <div>SELECT * FROM "Form Name" WHERE FIELD("access") IN (USER("User Name"), GROUP("Group Name"))</div>
 
                     <div className="font-semibold mt-2">System Columns:</div>
-                    <div>SELECT submission_id, submitted_by, submitted_at, FIELD("response") FROM "form-uuid"</div>
+                    <div>SELECT submission_id, submitted_by, submitted_at, FIELD("response") FROM "Form Name"</div>
                     
                     <div className="font-semibold mt-2">UPDATE queries - Single Record:</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("field-uuid") = 'new-value' WHERE submission_id = "submission-uuid"</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("Field Name") = 'new-value' WHERE submission_id = "submission-uuid"</div>
                     
                     <div className="font-semibold mt-2">UPDATE queries - Bulk Update:</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("status") = 'approved' WHERE FIELD("status") = 'pending'</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("target") = FIELD("source") WHERE FIELD("category") = 'active'</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("discount") = '10%' WHERE FIELD("price") &gt; "100"</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("status") = 'approved' WHERE FIELD("status") = 'pending'</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("target") = FIELD("source") WHERE FIELD("category") = 'active'</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("discount") = '10%' WHERE FIELD("price") &gt; "100"</div>
                     
                     <div className="font-semibold mt-2">UPDATE with Functions:</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("name") = UPPER(FIELD("name")) WHERE FIELD("type") = 'company'</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("full-name") = CONCAT(FIELD("first"), ' ', FIELD("last")) WHERE submission_id = "uuid"</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("code") = LEFT(FIELD("original-code"), 5) WHERE FIELD("status") = 'active'</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("price") = ROUND(FIELD("price"), 2) WHERE FIELD("category") = 'products'</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("updated-at") = NOW() WHERE FIELD("modified") = 'true'</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("name") = UPPER(FIELD("name")) WHERE FIELD("type") = 'company'</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("full-name") = CONCAT(FIELD("first"), ' ', FIELD("last")) WHERE submission_id = "uuid"</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("code") = LEFT(FIELD("original-code"), 5) WHERE FIELD("status") = 'active'</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("price") = ROUND(FIELD("price"), 2) WHERE FIELD("category") = 'products'</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("updated-at") = NOW() WHERE FIELD("modified") = 'true'</div>
                     
                     <div className="font-semibold mt-2">UPDATE with Arithmetic:</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("price") = FIELD("price") * 1.1 WHERE FIELD("category") = 'premium'</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("quantity") = FIELD("quantity") + 10 WHERE FIELD("stock-low") = 'true'</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("discount") = FIELD("price") * 0.2 WHERE FIELD("member") = 'vip'</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("price") = FIELD("price") * 1.1 WHERE FIELD("category") = 'premium'</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("quantity") = FIELD("quantity") + 10 WHERE FIELD("stock-low") = 'true'</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("discount") = FIELD("price") * 0.2 WHERE FIELD("member") = 'vip'</div>
                     
                     <div className="font-semibold mt-2">UPDATE with CASE WHEN:</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("grade") = CASE WHEN FIELD("score") &gt;= 90 THEN 'A' WHEN FIELD("score") &gt;= 80 THEN 'B' ELSE 'C' END WHERE submission_id = "uuid"</div>
-                    <div>UPDATE FORM "form-uuid" SET FIELD("status") = CASE WHEN FIELD("paid") = 'true' THEN 'active' ELSE 'inactive' END WHERE FIELD("user-type") = 'customer'</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("grade") = CASE WHEN FIELD("score") &gt;= 90 THEN 'A' WHEN FIELD("score") &gt;= 80 THEN 'B' ELSE 'C' END WHERE submission_id = "uuid"</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("status") = CASE WHEN FIELD("paid") = 'true' THEN 'active' ELSE 'inactive' END WHERE FIELD("user-type") = 'customer'</div>
                     
                     {!scope && (<>
                     <div className="font-semibold mt-2">Internal Database Queries - Users:</div>
