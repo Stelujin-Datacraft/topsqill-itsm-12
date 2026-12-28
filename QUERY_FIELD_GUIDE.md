@@ -286,11 +286,14 @@ Use the "Execute" button to test your query before setting it to auto-execute.
 
 ## Helper Tools
 
-### Query Helper Panel
-The configuration interface includes helpers to insert IDs:
+### Query Builder
+Click **Open Query Builder** in the field configuration to build and test the query:
 
-1. **Current Form ID**: Click + to insert the current form's ID
-2. **Insert Field ID**: Select a field from the dropdown and click + to insert its ID
+1. Pick fields from the current form, its cross-references, and the forms they link to
+2. Run the query against a sample record
+3. Click **Use this query** to apply it to the field
+
+The **SQL Query** box shows the applied query and suggests fields as you type.
 
 ### Query Templates
 The "Templates & Guide" tab provides:
