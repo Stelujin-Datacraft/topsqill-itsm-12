@@ -482,7 +482,12 @@ An `UPDATE FORM ... WHERE submission_id = @submission_id` query is a calculation
 - `LINKED()` subqueries load only the linked records, and queries that read the same form share one request.
 - Dependent calculations run in order. Only the calculations affected by a change run again, and their results are saved together.
 - Results are checked against the target field type. If a value does not fit, the field keeps its current value and the error names the field.
-- **When Linked Records Change** recalculates a record when one of its linked records is saved.
+- When a SQL query, workflow, data feed, the API or another user changes a record, its calculations and the records that read it are recalculated within about a second. Queries set to **Manual** or **On Submit** and queries that use the current user are not.
+- A query that is not limited with `LINKED()` can be affected by any record, so it is recalculated after every change only on forms with up to 2,000 records. Larger forms use a schedule, the Recalculate button, or update when shown.
+- One change recalculates up to 20,000 linked records. A schedule or the Recalculate button updates the rest.
+- Workflow steps wait for these calculations, so a later step reads the new values.
+- Record lists and report tables show saved values first, then recalculate the rows on screen and save what changed.
+- **Recalculate** on a list recalculates every record of the form. Form owners and administrators can use it.
 - **Refresh Daily** recalculates a date-based value once a day. Form Details > Calculations schedules a full recalculation of the form.
 
 | Function | Result |
@@ -495,4 +500,5 @@ An `UPDATE FORM ... WHERE submission_id = @submission_id` query is a calculation
 | `STRING_AGG(field, ', ')` | Values from a subquery joined as text |
 
 Background runs need the `20261228100000_form_calculation_schedules.sql` migration to keep run history.
+Recalculation after outside changes needs the `20261228150000_form_calculation_queue.sql` migration.
 The calculation engine in `src/lib/calculations/core` is copied to `backend/src/calculations/core` with `node scripts/sync-calculations.mjs`.
