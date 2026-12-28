@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { analyzeCalculation, calculationWarnings, CalcRunner, changingDateWindow, type CalcRecord, type CalcSource } from './core/engine';
 import { toCalcField, type CalcField } from './core/fields';
-import { buildPlan, isAutomatic, runPlan, stepsForChanges, stepsOnOpen } from './core/plan';
+import { buildPlan, isAutomatic, runPlan, stepsForChanges, stepsForWrite, stepsOnOpen } from './core/plan';
 import { coerceValue } from './core/validate';
 import { nextCalculationRun, readSchedule, staggeredTime } from './core/schedule';
 import { GRC_FOUNDATION_CALCULATIONS, resolveCalculationQuery } from '@/lib/grc/assetScoring';
@@ -111,6 +111,14 @@ async function main() {
   const res = await runPlan(plan, pr, rec({ [a.id]: 1 }), { start, follow: isAutomatic });
   assert.deepEqual(res.changes, { [b.id]: 2, [c.id]: 4, [d.id]: 5 });
   assert.deepEqual([...stepsOnOpen(plan, { [b.id]: 2, [c.id]: 4, [d.id]: 5 })], [sb.id]);
+
+  // Records written outside the form.
+  assert.deepEqual([...stepsForWrite(plan, {}, { [a.id]: 1 }, false)], [sb.id]);
+  assert.deepEqual([...stepsForWrite(plan, {}, { [b.id]: 1 }, false)], [sc.id]);
+  assert.deepEqual([...stepsForWrite(plan, {}, { [b.id]: 1, [c.id]: 1 }, false)], [sd.id], 'a result saved with its input is kept');
+  assert.deepEqual([...stepsForWrite(plan, {}, { [b.id]: 2, [c.id]: 1 }, false)], [sd.id, sc.id].sort((x, y) => plan.steps.findIndex(s => s.id === x) - plan.steps.findIndex(s => s.id === y)));
+  assert.deepEqual([...stepsForWrite(plan, {}, { [full.id]: 1 }, false)], []);
+  assert.deepEqual(new Set(stepsForWrite(plan, { [d.id]: 9 }, {}, true)), new Set([sb.id, sc.id]));
 
   // A failure stops its dependents.
   planFields.delete(sb.id);

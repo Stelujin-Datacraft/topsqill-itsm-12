@@ -4,9 +4,10 @@ import { CalcRunner, narrowOf, tryAnalyze, type CalcClock, type CalcRecord } fro
 import { parseSelect, UUID_RE, type Select } from './core/parser';
 import { reverseFieldOf, toCalcField, type CalcField } from './core/fields';
 import { IdentityResolver } from './core/identities';
-import { calculateLinkedFirst, clearDependencyCache, loadFormPlan, propagateChanges } from './core/linked';
+import { calculateLinkedFirst, clearDependencyCache, loadFormPlan, propagateChanges, type WriteChanges } from './core/linked';
 import { isAutomatic, isCalculationQuery, runPlan } from './core/plan';
-import { DbSource, FieldCache, RECORD_COLUMNS } from './core/source';
+import { serverRecalculates } from './server';
+import { DbSource, FieldCache, mapLimit, RECORD_COLUMNS } from './core/source';
 import { coerceValue } from './core/validate';
 import { isBlank, refIds, sameValue, text } from './core/values';
 
@@ -71,6 +72,10 @@ export async function writeChanges(id: string, formId: string, changes: Record<s
   invalidateRecords();
 }
 
+const saveAll: WriteChanges = async items => {
+  await mapLimit(items, 8, i => writeChanges(i.record.id!, i.record.form_id!, {}, i.values));
+};
+
 /** Refresh records that depend on a saved record. Runs in the background. */
 export function notifyRecordChanged(record: CalcRecord, previous?: Record<string, any>) {
   const changed: CalcRecord[] = [record];
@@ -93,9 +98,10 @@ function propagate(changed: CalcRecord[]) {
   if (!changed.length) return;
   void (async () => {
     try {
+      if (await serverRecalculates()) return;
       const clock = await browserClock();
       const res = await propagateChanges(db, fieldCache, changed, clock,
-        (r, _changes, values) => writeChanges(r.id!, r.form_id!, {}, values),
+        saveAll,
         { identities: identityResolver() });
       if (res.errors.length) console.warn('Linked calculations:', res.errors);
     } catch (err) {
@@ -166,6 +172,7 @@ export function notifyRecordsEdited(ids: string[], previous: Record<string, Reco
   if (!ids.length) return;
   void (async () => {
     try {
+      if (await serverRecalculates()) return;
       const records: CalcRecord[] = [];
       for (let i = 0; i < ids.length; i += 100) {
         const { data, error } = await db.from('form_submissions').select(RECORD_COLUMNS).in('id', ids.slice(i, i + 100));
@@ -188,6 +195,7 @@ export function notifyRecordsWritten(rows: unknown) {
 }
 
 async function recalculate(records: CalcRecord[], previous: Record<string, Record<string, any>>) {
+  if (await serverRecalculates()) return;
   const clock = await browserClock();
   const changed: CalcRecord[] = [];
   const byForm = new Map<string, CalcRecord[]>();
@@ -219,7 +227,7 @@ async function recalculate(records: CalcRecord[], previous: Record<string, Recor
     }
   }
   await propagateChanges(db, fieldCache, changed, clock,
-    (r, _c, values) => writeChanges(r.id!, r.form_id!, {}, values), { identities: identityResolver() });
+    saveAll, { identities: identityResolver() });
 }
 
 /** Fetch only the records a SELECT can match, and share recent reads between queries. */

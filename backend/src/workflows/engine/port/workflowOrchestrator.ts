@@ -7,6 +7,7 @@ import { WorkflowExecutionContext } from './types';
 import { notifyWorkflowFailure } from './notifyFailure';
 import { WorkflowGraph } from './workflowGraph';
 import { NodeConnections } from './nodeConnections';
+import { settleCalculations } from '../../../calculations/settle';
 
 export class WorkflowOrchestrator {
   static async executeWorkflow(
@@ -290,6 +291,9 @@ export class WorkflowOrchestrator {
         } else {
           console.log(`🎯 Executing ${node.node_type} node using NodeExecutors`);
           result = await NodeExecutors.executeNodeByType(node, context);
+          // The next step may read fields that depend on what was just saved.
+          if (node.node_type === 'start' && context.submissionId) await settleCalculations(context, nodeStartTime - 60_000, true);
+          else if (node.node_type === 'action') await settleCalculations(context, nodeStartTime - 2_000);
         }
       } catch (executionError) {
         console.error(`❌ Error executing node ${nodeId}:`, executionError);

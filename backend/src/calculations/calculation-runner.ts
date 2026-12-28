@@ -2,7 +2,7 @@
 import { CalcRunner, changingDateWindow, localDate, type CalcClock, type CalcRecord } from './core/engine';
 import { toCalcField } from './core/fields';
 import { IdentityResolver } from './core/identities';
-import { loadFormPlan, propagateChanges } from './core/linked';
+import { loadFormPlan, propagateChanges, type RecordChanges } from './core/linked';
 import { buildPlan, cycleMessage, isAutomatic, runPlan, withDependents, type CalcPlan, type CalcStep } from './core/plan';
 import { readSchedule, staggeredTime, validateCalculationSchedule, type CalculationSchedule } from './core/schedule';
 import { DbSource, FieldCache, mapLimit, RECORD_COLUMNS } from './core/source';
@@ -53,12 +53,35 @@ export function effectiveSchedule(formId: string, schedule: CalculationSchedule,
   return null;
 }
 
-export async function applyChanges(db: any, formId: string, items: Array<{ record: CalcRecord; changes: Record<string, any>; values: Record<string, any> }>, state: { rpc: boolean }) {
+/** Query fields can read forms of the same project, or of the same organization when there is no project. */
+export function formScope(db: any, form: any) {
+  const allowed = new Map<string, Promise<boolean>>([[form.id, Promise.resolve(true)]]);
+  return (id: string) => {
+    let p = allowed.get(id);
+    if (!p) {
+      p = (async () => {
+        const other = check(await db.from('forms').select('id, project_id, organization_id').eq('id', id).maybeSingle());
+        if (!other) return false;
+        return form.project_id ? other.project_id === form.project_id : other.organization_id === form.organization_id;
+      })();
+      allowed.set(id, p);
+    }
+    return p;
+  };
+}
+
+export type RecordChange = RecordChanges;
+
+export async function applyChanges(db: any, formId: string, items: RecordChange[], state: { rpc: boolean }) {
   if (!items.length) return;
   if (state.rpc) {
     const { error } = await db.rpc('apply_form_calculations', {
       p_form_id: formId,
-      p_changes: items.map(i => ({ id: i.record.id, changes: i.changes })),
+      p_changes: items.map(i => ({
+        id: i.record.id,
+        changes: i.changes,
+        was: Object.fromEntries(Object.keys(i.changes).map(k => [k, i.record.submission_data[k] ?? null])),
+      })),
     });
     if (!error) return;
     if (!isMissingSchema(error)) throw new Error(error.message);
@@ -93,19 +116,7 @@ export async function runFormCalculations(db: any, form: any, run: CalculationRu
   const clock: CalcClock = { now: new Date(), timezone };
   const identities = new IdentityResolver(db, form.organization_id);
 
-  const allowed = new Map<string, Promise<boolean>>([[formId, Promise.resolve(true)]]);
-  const allowForm = (id: string) => {
-    let p = allowed.get(id);
-    if (!p) {
-      p = (async () => {
-        const other = check(await db.from('forms').select('id, project_id, organization_id').eq('id', id).maybeSingle());
-        if (!other) return false;
-        return form.project_id ? other.project_id === form.project_id : other.organization_id === form.organization_id;
-      })();
-      allowed.set(id, p);
-    }
-    return p;
-  };
+  const allowForm = formScope(db, form);
 
   const filter = opts.schedule.filter;
   validateWorkflowFilter(filter as any);
@@ -173,7 +184,7 @@ export async function runFormCalculations(db: any, form: any, run: CalculationRu
       const runner = new CalcRunner(source, clock);
       await runner.loadForm(formId);
       try { await runner.prefetch(queries, batch); } catch { /* each record reports its own error */ }
-      const changed: Array<{ record: CalcRecord; changes: Record<string, any>; values: Record<string, any> }> = [];
+      const changed: RecordChange[] = [];
       await mapLimit(batch, 8, async record => {
         run.processed++;
         try {
@@ -206,8 +217,8 @@ export async function runFormCalculations(db: any, form: any, run: CalculationRu
         }
         try {
           const res = await propagateChanges(db, cache, updated, clock,
-            (r, changes, values) => applyChanges(db, r.form_id!, [{ record: r, changes, values }], rpc),
-            { allowForm, identities });
+            items => applyChanges(db, items[0].record.form_id!, items, rpc),
+            { allowForm, identities, maxRecords: 20_000 });
           res.errors.forEach(fail);
         } catch (err) {
           fail(`Linked records: ${err instanceof Error ? err.message : String(err)}`);
