@@ -22,6 +22,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { ChartPreview } from '@/components/reports/ChartPreview';
 import { MetricCard } from '@/components/reports/MetricCard';
+import { QueryChartComponent } from '@/components/reports/QueryChartComponent';
 import { DynamicTable } from '@/components/reports/DynamicTable';
 import { FormSubmissionsTable } from '@/components/reports/FormSubmissionsTable';
 import { EnhancedDynamicTable } from '@/components/reports/EnhancedDynamicTable';
@@ -159,6 +160,14 @@ const ReportViewerPage = () => {
             config={component.config as any}
             onDrilldown={(level, value) => handleDrilldown(component.id, level, value)}
             drilldownState={drilldownStates[component.id]}
+          />
+        );
+      
+      case 'query-chart':
+        return (
+          <QueryChartComponent
+            key={component.id}
+            config={component.config as any}
           />
         );
       
