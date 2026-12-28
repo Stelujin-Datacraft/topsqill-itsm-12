@@ -10,6 +10,7 @@ import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/componen
 import { useSavedQueries } from '@/hooks/useSavedQueries';
 import { QueryTab, SavedQuery } from '@/types/queries';
 import { FieldQuerySidebar } from '@/components/query/FieldQuerySidebar';
+import { addWhereCondition } from '@/lib/query-field-values';
 import {
   addFieldToQuery, crossRefJoin, insertJoinClause, isQueryInScope, nextJoinAlias, selectFieldQuery,
   type FieldQueryScope, type QueryScopeCrossRef,
@@ -302,6 +303,13 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
     updateTabQuery(insertJoinClause(current, crossRefJoin(ref, nextJoinAlias(current)), scope.currentForm.id));
   }, [activeTabId, handleSelectQuery, updateTabQuery]);
 
+  const handleAddCondition = useCallback((formId: string, fieldId: string, condition: string) => {
+    const current = tabsRef.current.find(t => t.id === activeTabId)?.query || '';
+    const next = addWhereCondition(current, condition, formId, fieldId);
+    if (current.trim() && next === addWhereCondition('', condition, formId, fieldId)) handleSelectQuery(next);
+    else updateTabQuery(next);
+  }, [activeTabId, handleSelectQuery, updateTabQuery]);
+
   const scope = field?.scope;
   const visibleHistory = useMemo(
     () => scope ? history.filter(h => isQueryInScope(h.query, scope)) : history,
@@ -344,7 +352,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
       <div className={field ? "h-full min-h-0 flex overflow-hidden" : "h-[calc(100vh-8rem)] flex overflow-hidden"}>
         <ResizablePanelGroup direction="horizontal" className="w-full">
           {/* Forms Sidebar */}
-          <ResizablePanel defaultSize={field ? 28 : 15} minSize={12} maxSize={field ? 45 : 30} collapsible>
+          <ResizablePanel defaultSize={field ? 28 : 22} minSize={12} maxSize={45} collapsible>
             {field ? (
               <FieldQuerySidebar
                 scope={field.scope}
@@ -353,9 +361,10 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
                 onSelectQuery={handleSelectQuery}
                 onAddField={handleAddField}
                 onJoin={handleJoin}
+                onAddCondition={handleAddCondition}
               />
             ) : (
-              <FormsSidebar onInsertText={insertText} onSelectQuery={handleSelectQuery} />
+              <FormsSidebar onInsertText={insertText} onSelectQuery={handleSelectQuery} onAddCondition={handleAddCondition} />
             )}
           </ResizablePanel>
           
@@ -378,7 +387,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
           )}
           
           {/* Main Query Area */}
-          <ResizablePanel defaultSize={field ? (showHistory ? 57 : 72) : (showHistory ? 70 : 85)}>
+          <ResizablePanel defaultSize={field ? (showHistory ? 57 : 72) : (showHistory ? 63 : 78)}>
             <div className="h-full flex flex-col">
               {/* Query Tabs with History Toggle */}
               <div className="flex items-center justify-between border-b border-border">

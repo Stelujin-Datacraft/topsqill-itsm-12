@@ -15,6 +15,7 @@ import { QueryTemplates } from '@/components/query/QueryTemplates';
 import { schemaCache, type FormDefinition } from '@/services/schemaCache';
 import { buildFieldQueryScope, currentRef, fieldRef, isQueryInScope, linkedRef, queryableFields } from '@/lib/field-query-scope';
 import { scopedSql } from '@/lib/field-query-autocomplete';
+import { FieldTypeIcon } from '@/components/FieldTypeLabel';
 import CodeMirror from '@uiw/react-codemirror';
 import { sql } from '@codemirror/lang-sql';
 import { Database, FileText, Eye, RefreshCw, Plus, Code2, HelpCircle, BookOpen, BarChart3, Search, Check, ExternalLink } from 'lucide-react';
@@ -74,28 +75,28 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
     : savedQueries, [savedQueries, scope, customConfig.savedQueryId]);
 
   const helperGroups = useMemo(() => {
-    if (!scope) return [{ heading: 'Fields', items: formFieldOptions.map(f => ({ value: f.value, label: f.label, insert: fieldRef(f.value) })) }];
+    if (!scope) return [{ heading: 'Fields', items: formFieldOptions.map(f => ({ value: f.value, label: f.label, insert: fieldRef(f.value), type: f.type as string | undefined })) }];
     return [
       {
         heading: `${scope.currentForm.name} fields`,
-        items: scope.fields.map(f => ({ value: f.id, label: f.label, insert: fieldRef(f.id) })),
+        items: scope.fields.map(f => ({ value: f.id, label: f.label, insert: fieldRef(f.id), type: f.type })),
       },
       {
         heading: 'Value on the open record',
-        items: scope.fields.map(f => ({ value: `current:${f.id}`, label: `${f.label} (this record)`, insert: currentRef(f.id) })),
+        items: scope.fields.map(f => ({ value: `current:${f.id}`, label: `${f.label} (this record)`, insert: currentRef(f.id), type: f.type })),
       },
       {
         heading: 'Cross-references',
         items: scope.crossRefs.flatMap(ref => [
-          { value: ref.field.id, label: ref.field.label, insert: fieldRef(ref.field.id) },
-          ...(ref.linkedForm ? [{ value: `linked:${ref.field.id}`, label: `${ref.field.label} (linked records filter)`, insert: linkedRef(ref.field.id) }] : []),
+          { value: ref.field.id, label: ref.field.label, insert: fieldRef(ref.field.id), type: ref.field.type },
+          ...(ref.linkedForm ? [{ value: `linked:${ref.field.id}`, label: `${ref.field.label} (linked records filter)`, insert: linkedRef(ref.field.id), type: ref.field.type }] : []),
         ]),
       },
       ...scope.linkedForms.filter(form => form.id !== scope.currentForm.id).map(form => ({
         heading: `Linked form: ${form.name}`,
         items: [
-          { value: `form:${form.id}`, label: `${form.name} (form ID)`, insert: `"${form.id}"` },
-          ...queryableFields(form).map(f => ({ value: f.id, label: `${form.name}: ${f.label}`, insert: fieldRef(f.id) })),
+          { value: `form:${form.id}`, label: `${form.name} (form ID)`, insert: `"${form.id}"`, type: undefined as string | undefined },
+          ...queryableFields(form).map(f => ({ value: f.id, label: `${form.name}: ${f.label}`, insert: fieldRef(f.id), type: f.type })),
         ],
       })),
     ].filter(g => g.items.length);
@@ -343,6 +344,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                                   }}
                                   className="flex items-center justify-between"
                                 >
+                                  {field.type && <FieldTypeIcon type={field.type} className="mr-2" />}
                                   <div className="flex flex-col min-w-0 flex-1">
                                     <span className="font-medium truncate">{field.label}</span>
                                     <span className="text-xs text-muted-foreground font-mono truncate">{field.insert}</span>

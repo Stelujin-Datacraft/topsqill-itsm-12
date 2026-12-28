@@ -1,5 +1,5 @@
 import { memo, useMemo, useState, type ReactNode } from 'react';
-import { ChevronDown, ChevronRight, Copy, Crosshair, Database, GitMerge, Link2, Plus, Search, Settings, Table, Type } from 'lucide-react';
+import { ChevronDown, ChevronRight, Copy, Crosshair, Database, GitMerge, Link2, Plus, Search, Settings, Table } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -12,6 +12,8 @@ import {
   type FieldQueryScope, type QueryScopeCrossRef,
 } from '@/lib/field-query-scope';
 import { SavedQueriesSection } from './SavedQueriesSection';
+import { FieldTypeIcon } from '@/components/FieldTypeLabel';
+import { ExpandableFieldRow } from './FieldValuePicker';
 
 interface FieldQuerySidebarProps {
   scope: FieldQueryScope;
@@ -20,6 +22,7 @@ interface FieldQuerySidebarProps {
   onSelectQuery: (query: string, saved?: SavedQuery) => void;
   onAddField: (formId: string, fieldId: string, via?: QueryScopeCrossRef) => void;
   onJoin: (ref: QueryScopeCrossRef) => void;
+  onAddCondition: (formId: string, fieldId: string, condition: string) => void;
 }
 
 function IconAction({ title, onClick, children }: { title: string; onClick: () => void; children: ReactNode }) {
@@ -71,7 +74,7 @@ function Row({ icon, label, type, children }: { icon: ReactNode; label: string; 
 }
 
 export const FieldQuerySidebar = memo(function FieldQuerySidebar({
-  scope, loading, onInsertText, onSelectQuery, onAddField, onJoin,
+  scope, loading, onInsertText, onSelectQuery, onAddField, onJoin, onAddCondition,
 }: FieldQuerySidebarProps) {
   const { savedQueries, isLoading, deleteQuery } = useSavedQueries();
   const [search, setSearch] = useState('');
@@ -95,19 +98,29 @@ export const FieldQuerySidebar = memo(function FieldQuerySidebar({
   ));
 
   const fieldRow = (form: FormDefinition, field: FieldDefinition, via?: QueryScopeCrossRef) => (
-    <Row key={field.id} icon={<Type className="h-3 w-3 text-primary flex-shrink-0" />} label={field.label} type={field.type}>
-      {!via && (
-        <IconAction title={`Insert this record's ${field.label}`} onClick={() => onInsertText(currentRef(field.id))}>
-          <Crosshair className="h-3 w-3 text-module-workflows" />
-        </IconAction>
+    <ExpandableFieldRow
+      key={field.id}
+      field={field}
+      onInsert={onInsertText}
+      onAddCondition={(condition) => onAddCondition(form.id, field.id, condition)}
+    >
+      {(toggle) => (
+        <Row icon={<FieldTypeIcon type={field.type} className="h-3 w-3" />} label={field.label} type={field.type}>
+          {toggle}
+          {!via && (
+            <IconAction title={`Insert this record's ${field.label}`} onClick={() => onInsertText(currentRef(field.id))}>
+              <Crosshair className="h-3 w-3 text-module-workflows" />
+            </IconAction>
+          )}
+          <IconAction title={`Insert ${field.label}`} onClick={() => onInsertText(fieldRef(field.id))}>
+            <Plus className="h-3 w-3 text-module-forms" />
+          </IconAction>
+          <IconAction title={`Add ${field.label} to SELECT`} onClick={() => onAddField(form.id, field.id, via)}>
+            <Database className="h-3 w-3 text-module-query" />
+          </IconAction>
+        </Row>
       )}
-      <IconAction title={`Insert ${field.label}`} onClick={() => onInsertText(fieldRef(field.id))}>
-        <Plus className="h-3 w-3 text-module-forms" />
-      </IconAction>
-      <IconAction title={`Add ${field.label} to SELECT`} onClick={() => onAddField(form.id, field.id, via)}>
-        <Database className="h-3 w-3 text-module-query" />
-      </IconAction>
-    </Row>
+    </ExpandableFieldRow>
   );
 
   const currentFields = scope.fields.filter(f => matches(f.label));
@@ -149,7 +162,7 @@ export const FieldQuerySidebar = memo(function FieldQuerySidebar({
           {crossRefs.map(ref => (
             <div key={ref.field.id} className="rounded-md border border-border/60 p-2 space-y-1.5">
               <div className="flex items-center gap-2 min-w-0">
-                <Link2 className="h-3 w-3 text-module-relationship flex-shrink-0" />
+                <FieldTypeIcon type={ref.field.type} className="h-3 w-3" />
                 <span className="text-xs font-medium truncate" title={ref.field.label}>{ref.field.label}</span>
                 <span className="ml-auto flex gap-0.5">
                   <IconAction title={`Insert ${ref.field.label}`} onClick={() => onInsertText(fieldRef(ref.field.id))}>

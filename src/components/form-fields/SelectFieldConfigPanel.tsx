@@ -49,7 +49,7 @@ export function SelectFieldConfigPanel({ field, onConfigChange }: SelectFieldCon
 
   const handleAddOption = () => {
     const newOption = {
-      id: `option-${Date.now()}`,
+      id: `option-${crypto.randomUUID()}`,
       value: '',
       label: ''
     };

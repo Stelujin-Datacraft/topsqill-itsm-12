@@ -76,7 +76,7 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
   const addOption = () => {
     const nextIndex = options.length + 1;
     const newOptions = [...options, { 
-      id: `option-${Date.now()}`, 
+      id: `option-${crypto.randomUUID()}`, 
       value: `option_${nextIndex}`, 
       label: `Option ${nextIndex}`, 
       color: generateRandomColor() 
@@ -98,7 +98,7 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
     const newOptions = [...options];
     newOptions.splice(index + 1, 0, {
       ...optionToDuplicate,
-      id: `option-${Date.now()}`,
+      id: `option-${crypto.randomUUID()}`,
       value: `${optionToDuplicate.value}_copy`,
       label: `${optionToDuplicate.label} (Copy)`
     });

@@ -1,5 +1,6 @@
 import { sql } from '@codemirror/lang-sql';
 import type { Completion, CompletionContext } from '@codemirror/autocomplete';
+import { optionRef, queryOptions, queryValueKind } from '@/lib/query-field-values';
 import { currentRef, fieldRef, linkedRef, queryableFields, type FieldQueryScope } from '@/lib/field-query-scope';
 
 /** SQL language support whose suggestions are limited to the field's query scope. */
@@ -21,6 +22,12 @@ export function scopedSql(scope: FieldQueryScope) {
     if (form.id === scope.currentForm.id) continue;
     add(form.name, `"${form.id}"`, 'Linked form', 'class');
     for (const f of queryableFields(form)) add(`${form.name}.${f.label}`, fieldRef(f.id), form.name);
+  }
+  for (const form of [scope.currentForm, ...scope.linkedForms.filter(f => f.id !== scope.currentForm.id)]) {
+    for (const f of queryableFields(form)) {
+      if (queryValueKind(f.type) !== 'option') continue;
+      for (const o of queryOptions(f.options)) add(`${f.label}: ${o.label}`, optionRef(f.id, o.id), o.id, 'constant');
+    }
   }
   for (const col of Object.keys(scope.currentForm.systemColumns)) add(col, col, 'System column');
 

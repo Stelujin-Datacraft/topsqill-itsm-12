@@ -14,10 +14,13 @@ import { useSavedQueries } from '@/hooks/useSavedQueries';
 import { SavedQuery } from '@/types/queries';
 import { backend as supabase } from '@/services/api';
 import { sortBySavedOrder } from '@/lib/savedOrder';
+import { FieldTypeIcon } from '@/components/FieldTypeLabel';
+import { ExpandableFieldRow } from './FieldValuePicker';
 
 interface FormsSidebarProps {
   onInsertText: (text: string) => void;
   onSelectQuery: (query: string) => void;
+  onAddCondition: (formId: string, fieldId: string, condition: string) => void;
 }
 
 interface ActionButtonsProps {
@@ -141,7 +144,8 @@ const ActionButtons = memo(function ActionButtons({
 
 export const FormsSidebar = memo(function FormsSidebar({
   onInsertText,
-  onSelectQuery
+  onSelectQuery,
+  onAddCondition
 }: FormsSidebarProps) {
   const [forms, setForms] = useState<Record<string, FormDefinition>>({});
   const [openForms, setOpenForms] = useState<Set<string>>(new Set());
@@ -338,6 +342,7 @@ export const FormsSidebar = memo(function FormsSidebar({
                   onCopy={handleCopy}
                   onInsert={handleInsert}
                   getTypeColor={getTypeColor}
+                  onAddCondition={onAddCondition}
                 />
               ))}
               
@@ -398,6 +403,7 @@ interface FormItemProps {
   onCopy: (text: string, label: string) => void;
   onInsert: (text: string, label: string) => void;
   getTypeColor: (type: string) => string;
+  onAddCondition: (formId: string, fieldId: string, condition: string) => void;
 }
 
 const FormItem = memo(function FormItem({ 
@@ -406,7 +412,8 @@ const FormItem = memo(function FormItem({
   onToggle, 
   onCopy, 
   onInsert,
-  getTypeColor 
+  getTypeColor,
+  onAddCondition
 }: FormItemProps) {
   const handleToggle = useCallback(() => {
     onToggle(form.id);
@@ -415,7 +422,7 @@ const FormItem = memo(function FormItem({
   return (
     <Collapsible open={isOpen} onOpenChange={handleToggle}>
       {/* CRITICAL FIX: Use div with onClick instead of CollapsibleTrigger to avoid button nesting */}
-      <div className="flex items-center justify-between w-full p-2 rounded-md hover:bg-muted/50 group ml-4">
+      <div className="flex items-center justify-between p-2 rounded-md hover:bg-muted/50 group ml-2">
         <div 
           className="flex items-center gap-2 flex-1 cursor-pointer"
           onClick={handleToggle}
@@ -433,7 +440,7 @@ const FormItem = memo(function FormItem({
         />
       </div>
       
-      <CollapsibleContent className="ml-10 space-y-1">
+      <CollapsibleContent className="ml-3 space-y-1">
         {/* System Columns Section */}
         <div className="mt-2">
           <div className="flex items-center gap-2 px-2 py-1">
@@ -469,9 +476,16 @@ const FormItem = memo(function FormItem({
             <span className="text-xs font-medium text-muted-foreground">Form Fields</span>
           </div>
           {Object.values(form.fields).map(field => (
-            <div key={field.id} className="flex items-center justify-between p-2 rounded-md hover:bg-muted/30 group">
+            <ExpandableFieldRow
+              key={field.id}
+              field={field}
+              onInsert={(text) => onInsert(text, field.label)}
+              onAddCondition={(condition) => onAddCondition(form.id, field.id, condition)}
+            >
+              {(toggle) => (
+            <div className="flex items-center justify-between p-2 rounded-md hover:bg-muted/30 group">
               <div className="flex items-center gap-2 flex-1 min-w-0">
-                <Type className="h-3 w-3 text-primary flex-shrink-0" />
+                <FieldTypeIcon type={field.type} className="h-3 w-3" />
                 <span className="text-xs truncate">{field.label}</span>
                 <Badge variant="secondary" className={`text-xs px-1 py-0 ${getTypeColor(field.type)} flex-shrink-0`}>
                   {field.type}
@@ -482,6 +496,7 @@ const FormItem = memo(function FormItem({
                   </Badge>
                 )}
               </div>
+              {toggle}
               <ActionButtons 
                 type="field" 
                 itemId={field.id} 
@@ -490,6 +505,8 @@ const FormItem = memo(function FormItem({
                 onInsert={onInsert} 
               />
             </div>
+              )}
+            </ExpandableFieldRow>
           ))}
         </div>
       </CollapsibleContent>

@@ -18,6 +18,7 @@ import {
   serializeFieldValue,
 } from './sqlRowExpressions';
 import { parseUpdateFormQuery } from './sqlUpdateFormParser';
+import { normalizeOptionValue, optionFieldIds, queryOptions, resolveMultiValueConditions, resolveValueRefs, type QueryOption } from '@/lib/query-field-values';
 import {
   crossRefIds, currentKey, currentRecordRefs, currentValue, linkedKey,
   rewriteCurrentRecordRefs, rowIsReferenced, usesCurrentRecord,
@@ -907,6 +908,20 @@ export async function executeUserQuery(
     loopContext = createLoopContext();
   }
 
+  if (/^\s*UPDATE\s+FORM\s/i.test(userInput) && /\b(OPTION|USER|GROUP)\s*\(/i.test(userInput)) {
+    const ids = optionFieldIds(userInput);
+    const optionsByField: Record<string, QueryOption[]> = {};
+    if (ids.length) {
+      const { data } = await supabase.from('form_fields').select('id, options').in('id', ids);
+      (data || []).forEach(f => { optionsByField[f.id] = queryOptions(f.options); });
+    }
+    try {
+      userInput = resolveValueRefs(userInput, optionsByField);
+    } catch (err) {
+      return { columns: [], rows: [], errors: [err instanceof Error ? err.message : String(err)] };
+    }
+  }
+
   const { sql, errors: parseErrors } = parseUserQuery(userInput)
   if (parseErrors.length) {
     return { columns: [], rows: [], errors: parseErrors }
@@ -1328,6 +1343,16 @@ export async function executeUserQuery(
       });
     }
 
+    const optionIds = optionFieldIds(userInput);
+    const optionsByField: Record<string, QueryOption[]> = {};
+    if (optionIds.length) {
+      const { data: optionFields } = await supabase.from('form_fields').select('id, options').in('id', optionIds);
+      (optionFields || []).forEach(f => { optionsByField[f.id] = queryOptions(f.options); });
+    }
+    expandedSelectExpr = resolveValueRefs(expandedSelectExpr, optionsByField);
+    whereExpr = resolveValueRefs(whereExpr, optionsByField);
+    havingExpr = resolveValueRefs(havingExpr, optionsByField);
+
     // Apply WHERE filter
     if (whereExpr) {
       // Check if WHERE contains a subquery
@@ -1354,17 +1379,23 @@ export async function executeUserQuery(
         rows = rows.filter(row => {
           try {
             let subject = row;
+            let whereCondition = whereExpr;
             if (comparedFields.length) {
               subject = { ...row };
               for (const id of comparedFields) {
-                const raw = row[id];
+                const baseId = id.slice(-36);
+                if (optionsByField[baseId]) subject[id] = normalizeOptionValue(row[id], optionsByField[baseId]);
+              }
+              whereCondition = resolveMultiValueConditions(whereExpr, subject);
+              for (const id of comparedFields) {
+                const raw = subject[id];
                 const v = raw !== null && typeof raw === 'object' ? currentValue(raw) : raw ?? null;
                 // An empty current value should not equal other empty values.
                 const emptyCheck = new RegExp(`FIELD\\("${id}"\\)\\s+IS\\s`, 'i').test(whereExpr);
                 subject[id] = v === null && id.startsWith('__current_') && !emptyCheck ? '__no_current_value__' : v;
               }
             }
-            const condition = evaluateWhereCondition(whereExpr, subject, true);
+            const condition = evaluateWhereCondition(whereCondition, subject, true);
             return Boolean(condition);
           } catch (e) {
             console.error('WHERE evaluation error:', e);

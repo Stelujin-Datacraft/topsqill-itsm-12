@@ -373,7 +373,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
   const addOption = () => {
     const options = ensureOptionsArray(localConfig.options);
     options.push({
-      id: `option-${Date.now()}`,
+      id: `option-${crypto.randomUUID()}`,
       value: `option_${options.length + 1}`,
       label: `Option ${options.length + 1}`,
     });

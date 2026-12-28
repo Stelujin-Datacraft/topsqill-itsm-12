@@ -1,5 +1,6 @@
 
 import { backend as supabase } from '@/services/api';
+import { parseOptionList } from '@/lib/query-field-values';
 
 export interface FieldDefinition {
   id: string;
@@ -133,7 +134,7 @@ class SchemaCacheService {
               label: field.label || 'Untitled Field',
               type: field.field_type || 'text',
               required: field.required || false,
-              options: Array.isArray(field.options) ? field.options : [],
+              options: parseOptionList(field.options),
               customConfig: customConfig
             };
           }

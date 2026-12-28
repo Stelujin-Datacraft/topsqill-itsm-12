@@ -1,12 +1,14 @@
 import type { FieldDefinition, FormDefinition } from '@/services/schemaCache';
 import { resolveCrossRefLinkedForm } from '@/utils/crossRefConfig';
 import { isLayoutFieldType } from '@/lib/typed-filters';
+import { parseOptionList } from '@/lib/query-field-values';
 
 export interface QueryScopeField {
   id: string;
   label: string;
   type: string;
   required?: boolean;
+  options?: unknown;
   customConfig?: unknown;
 }
 
@@ -58,6 +60,7 @@ export function buildFieldQueryScope(
       label: f.label || 'Untitled Field',
       type: f.type,
       required: f.required,
+      options: parseOptionList(f.options),
       customConfig: configOf(f.customConfig),
     };
   }

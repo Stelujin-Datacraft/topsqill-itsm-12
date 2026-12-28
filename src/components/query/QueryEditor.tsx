@@ -427,6 +427,11 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
                     <div>SELECT * FROM "form-uuid" WHERE NOT (FIELD("status") = 'inactive')</div>
                     <div>SELECT * FROM "form-uuid" WHERE FIELD("name") NOT LIKE '%test%'</div>
                     
+                    <div className="font-semibold mt-2">Dropdown, User, and Group Values:</div>
+                    <div>SELECT * FROM "form-uuid" WHERE FIELD("status") = OPTION("status", "option-id")</div>
+                    <div>SELECT * FROM "form-uuid" WHERE FIELD("status") IN (OPTION("status", "option-1"), OPTION("status", "option-2"))</div>
+                    <div>SELECT * FROM "form-uuid" WHERE FIELD("access") IN (USER("user-id"), GROUP("group-id"))</div>
+
                     <div className="font-semibold mt-2">System Columns:</div>
                     <div>SELECT submission_id, submitted_by, submitted_at, FIELD("response") FROM "form-uuid"</div>
                     
