@@ -1,10 +1,10 @@
 import { sql } from '@codemirror/lang-sql';
 import type { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
-import type { EditorView } from '@codemirror/view';
+import type { EditorView } from '@uiw/react-codemirror';
 import { groupRef, optionRef, queryValueKind, userRef } from '@/lib/query-field-values';
 import { currentRef, fieldRef, linkedRef, type FieldQueryScope } from '@/lib/field-query-scope';
 import {
-  catalogFields, fieldForms, queryContext, resolveQueryNames,
+  catalogFields, fieldForms, queryContext, queryRefs, resolveQueryNames,
   type QueryNameCatalog, type QueryRefKind,
 } from '@/lib/query-names';
 
@@ -50,14 +50,19 @@ export function namedSql(catalog: QueryNameCatalog, scope?: FieldQueryScope) {
 
     const formsFor = (kind: QueryRefKind, alias?: string) => {
       const near = fieldForms(kind, qctx, catalog, alias);
+      if (!near.length) {
+        const used = queryRefs(doc).map(r => catalog.fields.get(r.value)?.form).find(f => f && catalog.writable.includes(f));
+        if (used) return [used, ...catalog.writable.filter(f => f !== used)];
+      }
       if (alias && qctx.aliases.has(alias)) return near.slice(0, 1);
       if ((kind === 'current' || kind === 'linked') && catalog.currentFormId) return near.slice(0, 1);
       if (scope) return [...near, ...catalog.writable.filter(f => !near.includes(f))];
       return near.length ? near : catalog.writable;
     };
     const fieldsFor = (kind: QueryRefKind, alias?: string) => formsFor(kind, alias).flatMap(f => catalogFields(f, catalog, kind));
+    const rank = new Map(catalog.writable.map((f, i) => [f.id, i]));
     const fieldOption = (f: NamedField, apply: Completion['apply'], boost = 10): Completion =>
-      ({ label: f.name, detail: formName(f.form.id), type: 'property', apply, boost });
+      ({ label: f.name, detail: formName(f.form.id), type: 'property', apply, boost: boost * 3 - Math.min(rank.get(f.form.id) || 0, 20) });
     const identityOptions = (kind: 'user' | 'group', apply: (id: string) => Completion['apply']): Completion[] =>
       [...(kind === 'user' ? catalog.users : catalog.groups).values()].map(i => ({
         label: i.label, detail: i.email && i.email !== i.label ? i.email : kind === 'user' ? 'User' : 'Group',

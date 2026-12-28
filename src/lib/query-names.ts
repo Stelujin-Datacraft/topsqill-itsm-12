@@ -98,8 +98,8 @@ export function buildQueryNameCatalog(input: {
 }
 
 const UUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
-const CALL = /(?:\b(\w+)\.)?\b(FIELD|CURRENT|LINKED|USER|GROUP)\s*\(\s*(["'])([^"'\n]*)\3\s*\)/gi;
-const OPTION = /\bOPTION\s*\(\s*(["'])([^"'\n]*)\1\s*,\s*(["'])([^"'\n]*)\3\s*\)/gi;
+const CALL = /(?:\b(\w+)\.)?\b(FIELD|CURRENT|LINKED|USER|GROUP)\s*\(\s*(["'])([^"'\n]*)\3/gi;
+const OPTION = /\bOPTION\s*\(\s*(["'])([^"'\n]*)\1\s*,\s*(["'])([^"'\n]*)\3/gi;
 const SOURCE = /\b(FROM|JOIN|UPDATE\s+FORM|INSERT(?:\s+INTO)?(?:\s+FORM)?)\s+(?:(["'])([^"'\n]+)\2|([0-9a-fA-F-]{36}))/gi;
 const ALIAS = /^\s+(?:AS\s+)?(?!(?:WHERE|GROUP|HAVING|ORDER|LIMIT|OFFSET|JOIN|INNER|LEFT|RIGHT|FULL|CROSS|OUTER|ON|SET|VALUES|SELECT|AS)\b)(\w+)/i;
 
@@ -138,6 +138,13 @@ export function queryRefs(query: string, catalog?: QueryNameCatalog): QueryRef[]
   }
   if (catalog) {
     const taken = new Set(refs.map(r => r.from));
+    for (const m of query.matchAll(/(?:\b(\w+)\.)?\b(FIELD|CURRENT|LINKED|USER|GROUP|OPTION)\s*\(\s*(["'])([^"'\n]+)\3/gi)) {
+      const start = m.index! + m[0].length - m[4].length - 2;
+      if (taken.has(start)) continue;
+      const fn = m[2].toUpperCase();
+      refs.push({ ...quoted(start, m[3], m[4], fn === 'OPTION' ? 'option-field' : CALL_KIND[fn]), alias: m[1]?.toLowerCase() });
+      taken.add(start);
+    }
     for (const m of query.matchAll(/"([0-9a-fA-F-]{36})"/g)) {
       if (!taken.has(m.index!) && catalog.forms.has(m[1])) refs.push(quoted(m.index!, '"', m[1], 'form'));
     }
@@ -313,7 +320,7 @@ export function readableQuery(query: string, catalog: QueryNameCatalog): string 
 
 /** Replace known IDs inside a message with their names. */
 export function readableMessage(message: string, catalog: QueryNameCatalog): string {
-  return message.replace(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g, id =>
+  return message.replace(/"form_uuid"/g, '"Form Name"').replace(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g, id =>
     catalog.formNames.get(id) || catalog.fields.get(id)?.name || catalog.users.get(id)?.label || catalog.groups.get(id)?.label || id);
 }
 

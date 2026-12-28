@@ -5,6 +5,7 @@ import { schemaCache, type FormDefinition } from '@/services/schemaCache';
 import { useProject } from '@/contexts/ProjectContext';
 import { useOrganization } from '@/contexts/OrganizationContext';
 import { useOrganizationUsers } from '@/hooks/useOrganizationUsers';
+import { sortBySavedOrder } from '@/lib/savedOrder';
 import type { FieldQueryScope } from '@/lib/field-query-scope';
 import { buildQueryNameCatalog, identityIds, type QueryIdentity, type QueryNameCatalog } from '@/lib/query-names';
 
@@ -33,13 +34,13 @@ export function useQueryNameCatalog(scope: FieldQueryScope | null | undefined, q
     return () => { cancelled = true; };
   }, []);
 
-  const { data: projectFormIds } = useQuery({
+  const { data: projectForms } = useQuery({
     queryKey: ['query-name-project-forms', projectId],
     enabled: !scope && !!projectId,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data } = await supabase.from('forms').select('id').eq('project_id', projectId!).neq('status', 'deleted');
-      return (data || []).map(f => f.id as string);
+      const { data } = await supabase.from('forms').select('id, sort_order').eq('project_id', projectId!).neq('status', 'deleted');
+      return (data || []).map(f => ({ id: f.id as string, sort_order: typeof f.sort_order === 'number' ? f.sort_order : null }));
     },
   });
 
@@ -47,9 +48,12 @@ export function useQueryNameCatalog(scope: FieldQueryScope | null | undefined, q
     if (scope) return [scope.currentForm, ...scope.linkedForms.filter(f => f.id !== scope.currentForm.id)];
     const all = Object.values(forms);
     if (!projectId) return all;
-    const allowed = new Set(projectFormIds || EMPTY);
-    return all.filter(f => allowed.has(f.id));
-  }, [scope, forms, projectId, projectFormIds]);
+    const order = new Map((projectForms || EMPTY).map(f => [f.id, f.sort_order]));
+    return sortBySavedOrder(
+      all.filter(f => order.has(f.id)).map(form => ({ form, sort_order: order.get(form.id) ?? null })),
+      (a, b) => a.form.name.localeCompare(b.form.name),
+    ).map(entry => entry.form);
+  }, [scope, forms, projectId, projectForms]);
 
   const { data: members = EMPTY } = useQuery({
     queryKey: ['query-name-project-users', projectId],

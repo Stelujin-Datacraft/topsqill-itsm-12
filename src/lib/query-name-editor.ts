@@ -1,5 +1,7 @@
-import { EditorState, type Extension, type Range } from '@codemirror/state';
-import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
+import {
+  Decoration, EditorState, EditorView, Prec, ViewPlugin, WidgetType, keymap,
+  type DecorationSet, type Extension, type Range, type ViewUpdate,
+} from '@uiw/react-codemirror';
 import { queryNameChanges, queryNameLabels, type QueryNameCatalog } from '@/lib/query-names';
 
 class NameWidget extends WidgetType {
@@ -22,6 +24,7 @@ function decorate(doc: string, catalog: QueryNameCatalog): DecorationSet {
 }
 
 const theme = EditorView.baseTheme({
+  '.cm-tooltip-autocomplete .cm-completionDetail': { marginLeft: '0.75em', opacity: '0.7' },
   '.cm-query-name': { color: '#c2410c', backgroundColor: 'rgba(234, 88, 12, 0.08)', borderRadius: '3px' },
   '.cm-query-name-form': { color: '#1d4ed8', backgroundColor: 'rgba(37, 99, 235, 0.08)' },
   '.cm-query-name-option, .cm-query-name-user, .cm-query-name-group': { color: '#047857', backgroundColor: 'rgba(5, 150, 105, 0.08)' },
@@ -40,7 +43,20 @@ export function queryNameEditor(catalog: QueryNameCatalog, options: { showNames?
         if (update.docChanged) this.decorations = decorate(update.state.doc.toString(), catalog);
       }
     }, { decorations: v => v.decorations });
-    extensions.push(plugin, EditorView.atomicRanges.of(view => view.plugin(plugin)?.decorations || Decoration.none));
+    const removeToken = (forward: boolean) => (view: EditorView) => {
+      const sel = view.state.selection.main;
+      if (!sel.empty || view.state.readOnly) return false;
+      const token = queryNameLabels(view.state.doc.toString(), catalog)
+        .find(l => forward ? l.from === sel.head : l.to === sel.head);
+      if (!token) return false;
+      view.dispatch({ changes: { from: token.from, to: token.to }, selection: { anchor: token.from }, userEvent: forward ? 'delete.forward' : 'delete.backward' });
+      return true;
+    };
+    extensions.push(
+      plugin,
+      EditorView.atomicRanges.of(view => view.plugin(plugin)?.decorations || Decoration.none),
+      Prec.highest(keymap.of([{ key: 'Backspace', run: removeToken(false) }, { key: 'Delete', run: removeToken(true) }])),
+    );
   }
 
   if (resolve) {
