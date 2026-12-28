@@ -169,7 +169,7 @@ export function evaluateCaseExpression(caseExpr: string, row: any): any {
 /**
  * Evaluate WHERE/HAVING condition with enhanced operator support
  */
-export function evaluateWhereCondition(condition: string, row: any): boolean {
+export function evaluateWhereCondition(condition: string, row: any, allowNull = false): boolean {
   // Replace FIELD() with actual values - support straight and curly quotes
   // Pattern supports: FIELD("uuid"), FIELD('uuid'), FIELD("uuid"), FIELD('uuid')
   let processedCondition = condition.replace(/FIELD\s*\(\s*(['""''])([^'""'']+)(['""''])\s*\)/gi, (match, openQuote, fieldId) => {
@@ -201,17 +201,6 @@ export function evaluateWhereCondition(condition: string, row: any): boolean {
       return value === null || value === undefined ? 'true' : 'false';
     });
     
-    // Handle IN operator
-    processedCondition = processedCondition.replace(/(\w+|'[^']+')\s+IN\s*\(([^)]+)\)/gi, (match, field, list) => {
-      const cleanField = field.replace(/'/g, '');
-      const fieldValue = field.startsWith("'") ? field.slice(1, -1) : row[cleanField];
-      const values = list.split(',').map((v: string) => {
-        const trimmed = v.trim();
-        return trimmed.startsWith("'") && trimmed.endsWith("'") ? trimmed.slice(1, -1) : trimmed;
-      });
-      return values.includes(String(fieldValue)) ? 'true' : 'false';
-    });
-    
     // Handle NOT IN operator
     processedCondition = processedCondition.replace(/(\w+|'[^']+')\s+NOT\s+IN\s*\(([^)]+)\)/gi, (match, field, list) => {
       const cleanField = field.replace(/'/g, '');
@@ -223,6 +212,17 @@ export function evaluateWhereCondition(condition: string, row: any): boolean {
       return !values.includes(String(fieldValue)) ? 'true' : 'false';
     });
     
+    // Handle IN operator
+    processedCondition = processedCondition.replace(/(\w+|'[^']+')\s+IN\s*\(([^)]+)\)/gi, (match, field, list) => {
+      const cleanField = field.replace(/'/g, '');
+      const fieldValue = field.startsWith("'") ? field.slice(1, -1) : row[cleanField];
+      const values = list.split(',').map((v: string) => {
+        const trimmed = v.trim();
+        return trimmed.startsWith("'") && trimmed.endsWith("'") ? trimmed.slice(1, -1) : trimmed;
+      });
+      return values.includes(String(fieldValue)) ? 'true' : 'false';
+    });
+    
     // Handle BETWEEN operator
     processedCondition = processedCondition.replace(/(\w+|'[^']+'|\d+)\s+BETWEEN\s+([^\s]+)\s+AND\s+([^\s]+)/gi, (match, field, min, max) => {
       const cleanField = field.replace(/'/g, '');
@@ -232,20 +232,15 @@ export function evaluateWhereCondition(condition: string, row: any): boolean {
       return (fieldValue >= minVal && fieldValue <= maxVal) ? 'true' : 'false';
     });
     
-    // Handle LIKE operator
-    processedCondition = processedCondition.replace(/([^\s]+)\s+LIKE\s+'([^']+)'/gi, (match, field, pattern) => {
-      const fieldValue = String(row[field] ?? '');
-      const regexPattern = pattern.replace(/%/g, '.*').replace(/_/g, '.');
-      const regex = new RegExp('^' + regexPattern + '$', 'i');
-      return regex.test(fieldValue) ? 'true' : 'false';
-    });
-    
-    // Handle NOT LIKE operator
-    processedCondition = processedCondition.replace(/([^\s]+)\s+NOT\s+LIKE\s+'([^']+)'/gi, (match, field, pattern) => {
-      const fieldValue = String(row[field] ?? '');
-      const regexPattern = pattern.replace(/%/g, '.*').replace(/_/g, '.');
-      const regex = new RegExp('^' + regexPattern + '$', 'i');
-      return !regex.test(fieldValue) ? 'true' : 'false';
+    // Handle LIKE and NOT LIKE operators
+    processedCondition = processedCondition.replace(/('(?:[^'\\]|\\.)*'|[^\s()]+)\s+(NOT\s+)?LIKE\s+'([^']*)'/gi, (match, field, negated, pattern) => {
+      const fieldValue = field.startsWith("'") ? field.slice(1, -1).replace(/\\'/g, "'") : String(row[field] ?? '');
+      const regexPattern = pattern
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/%/g, '.*')
+        .replace(/_/g, '.');
+      const matched = new RegExp('^' + regexPattern + '$', 'is').test(fieldValue);
+      return (negated ? !matched : matched) ? 'true' : 'false';
     });
     
     // Handle NOT operator (before converting other operators)
@@ -259,7 +254,9 @@ export function evaluateWhereCondition(condition: string, row: any): boolean {
     processedCondition = processedCondition.replace(/\s*(?<![<>!=])=(?!=)\s*/g, ' === ');
     
     // Safely evaluate
-    const result = new Function('return ' + processedCondition)();
+    const result = allowNull
+      ? new Function('NULL', 'return ' + processedCondition)(null)
+      : new Function('return ' + processedCondition)();
     return result;
   } catch (e) {
     console.error('Condition evaluation error:', e, 'Condition:', processedCondition);

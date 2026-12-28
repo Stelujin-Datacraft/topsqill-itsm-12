@@ -18,6 +18,11 @@ import {
   serializeFieldValue,
 } from './sqlRowExpressions';
 import { parseUpdateFormQuery } from './sqlUpdateFormParser';
+import { normalizeOptionValue, optionFieldIds, queryOptions, resolveMultiValueConditions, resolveValueRefs, type QueryOption } from '@/lib/query-field-values';
+import {
+  crossRefIds, currentKey, currentRecordRefs, currentValue, linkedKey,
+  rewriteCurrentRecordRefs, rowIsReferenced, usesCurrentRecord,
+} from '@/lib/field-query-scope';
 
 export { parseUpdateFormQuery };
 
@@ -203,7 +208,7 @@ export function parseUserQuery(input: string): ParseResult {
   const selectExpr = distinctMatch[2].trim();
   
   // Extract form UUID from afterFrom using simple pattern (non-greedy is safe here since it's anchored)
-  const formUuidMatch = afterFrom.match(/^['""]?([0-9a-fA-F\-]{36})['""]?(?:\s+(?:AS\s+)?(\w+))?(.*)$/is);
+  const formUuidMatch = afterFrom.match(/^['""]?([0-9a-fA-F\-]{36})['""]?(?:\s+(?:AS\s+)?(?!(?:WHERE|GROUP|HAVING|ORDER|LIMIT|OFFSET|JOIN|INNER|LEFT|RIGHT|FULL|CROSS|OUTER)\b)(\w+))?(.*)$/is);
   if (!formUuidMatch) {
     errors.push('Invalid syntax. Expected: SELECT [DISTINCT] … FROM "form_uuid" [JOIN ...] [WHERE …] [GROUP BY …] [ORDER BY …] [LIMIT …]')
     return { errors }
@@ -322,14 +327,14 @@ export function parseUserQuery(input: string): ParseResult {
   }
   
   // Build cleanedRestOfQuery by removing JOIN clauses
-  let cleanedRestOfQuery = restOfQuery;
-  // Remove JOINs from back to front to preserve indices
-  const joinPositions = clausePositions.filter(p => p.keyword.includes('JOIN'));
-  for (let i = joinPositions.length - 1; i >= 0; i--) {
-    const startIdx = joinPositions[i].index;
-    const endIdx = clausePositions.find(p => p.index > startIdx && !p.keyword.includes('JOIN'))?.index ?? restOfQuery.length;
-    cleanedRestOfQuery = cleanedRestOfQuery.substring(0, startIdx) + ' ' + cleanedRestOfQuery.substring(endIdx);
-  }
+  let cleanedRestOfQuery = '';
+  let cursor = 0;
+  clausePositions.forEach((pos, i) => {
+    if (!pos.keyword.includes('JOIN')) return;
+    cleanedRestOfQuery += restOfQuery.substring(cursor, pos.index) + ' ';
+    cursor = clausePositions[i + 1]?.index ?? restOfQuery.length;
+  });
+  cleanedRestOfQuery += restOfQuery.substring(cursor);
   
   // Re-find clause positions in cleaned query
   const cleanedPositions = findClausePositions(cleanedRestOfQuery);
@@ -903,6 +908,20 @@ export async function executeUserQuery(
     loopContext = createLoopContext();
   }
 
+  if (/^\s*UPDATE\s+FORM\s/i.test(userInput) && /\b(OPTION|USER|GROUP)\s*\(/i.test(userInput)) {
+    const ids = optionFieldIds(userInput);
+    const optionsByField: Record<string, QueryOption[]> = {};
+    if (ids.length) {
+      const { data } = await supabase.from('form_fields').select('id, options').in('id', ids);
+      (data || []).forEach(f => { optionsByField[f.id] = queryOptions(f.options); });
+    }
+    try {
+      userInput = resolveValueRefs(userInput, optionsByField);
+    } catch (err) {
+      return { columns: [], rows: [], errors: [err instanceof Error ? err.message : String(err)] };
+    }
+  }
+
   const { sql, errors: parseErrors } = parseUserQuery(userInput)
   if (parseErrors.length) {
     return { columns: [], rows: [], errors: parseErrors }
@@ -1070,7 +1089,46 @@ export async function executeUserQuery(
     }
     
     const metadata = JSON.parse(metadataMatch[1]);
-    const { formUuid, tableAlias, selectExpr, whereExpr, groupByExpr, havingExpr, orderByExpr, limitExpr, offsetExpr, isDistinct, joins } = metadata;
+    const { formUuid, tableAlias, limitExpr, offsetExpr, isDistinct, joins } = metadata;
+    let { selectExpr, whereExpr, groupByExpr, havingExpr, orderByExpr } = metadata;
+
+    const recordRefs = currentRecordRefs(userInput);
+    let recordContext: Awaited<ReturnType<typeof loadCurrentRecordRow>> | null = null;
+    const linkedFields: Record<string, { reverseFieldId?: string; ids: Set<string> }> = {};
+    if (usesCurrentRecord(userInput)) {
+      if (!options.currentRecord) {
+        return { columns: [], rows: [], errors: ['CURRENT() and LINKED() can only be used in a form\'s SQL Query Field.'] };
+      }
+      recordContext = await loadCurrentRecordRow(options.currentRecord);
+      if (recordRefs.linked.length) {
+        const { data: refFields } = await supabase
+          .from('form_fields')
+          .select('id, field_type, custom_config')
+          .in('id', recordRefs.linked);
+        for (const id of recordRefs.linked) {
+          const ref = (refFields || []).find(f => f.id === id);
+          let cfg: any = ref?.custom_config || {};
+          if (typeof cfg === 'string') { try { cfg = JSON.parse(cfg); } catch { cfg = {}; } }
+          linkedFields[id] = {
+            reverseFieldId: ref?.field_type === 'child-cross-reference' ? cfg.parentFieldId : undefined,
+            ids: crossRefIds(recordContext.submission_data[id]),
+          };
+        }
+      }
+      selectExpr = rewriteCurrentRecordRefs(selectExpr);
+      whereExpr = rewriteCurrentRecordRefs(whereExpr);
+      groupByExpr = rewriteCurrentRecordRefs(groupByExpr);
+      havingExpr = rewriteCurrentRecordRefs(havingExpr);
+      orderByExpr = rewriteCurrentRecordRefs(orderByExpr);
+    }
+
+    // submission_id in rows is the readable reference, so map a stored record UUID onto it.
+    if (options.currentRecord?.submissionId && whereExpr.includes(options.currentRecord.submissionId)) {
+      recordContext = recordContext || await loadCurrentRecordRow(options.currentRecord);
+      if (recordContext.submission_ref_id) {
+        whereExpr = whereExpr.split(`'${options.currentRecord.submissionId}'`).join(`'${recordContext.submission_ref_id}'`);
+      }
+    }
     
     // Fetch all submissions for the primary form
     const { data: submissions, error: submissionsError } = await supabase
@@ -1206,6 +1264,14 @@ export async function executeUserQuery(
             continue;
           }
           
+          const { data: joinedFields } = await supabase
+            .from('form_fields')
+            .select('id, label')
+            .eq('form_id', join.formUuid);
+          (joinedFields || []).forEach(field => {
+            if (!fieldMetadata[field.id]) fieldMetadata[field.id] = { label: field.label, weightage: 1 };
+          });
+
           // Transform joined submissions
           const joinAlias = join.alias || join.formUuid.substring(0, 8);
           const joinedRows = joinedSubmissions.map(sub => ({
@@ -1222,7 +1288,7 @@ export async function executeUserQuery(
           const onCondition = join.onCondition;
           
           // Execute the join based on type
-          rows = executeJoin(rows, joinedRows, join.joinType, onCondition, joinAlias, fieldMetadata);
+          rows = executeJoin(rows, joinedRows, join.joinType, onCondition, joinAlias, fieldMetadata, join.formUuid !== formUuid);
           
         } catch (err) {
           console.error('Error executing JOIN:', err);
@@ -1230,6 +1296,63 @@ export async function executeUserQuery(
       }
     }
     
+    if (recordContext && usesCurrentRecord(userInput)) {
+      const ctx = recordContext;
+      rows = rows.map(row => {
+        const next = { ...row };
+        for (const id of recordRefs.current) {
+          next[currentKey(id)] = currentValue(ctx.submission_data[id]);
+          if (fieldMetadata[id]) fieldMetadata[currentKey(id)] = fieldMetadata[id];
+        }
+        for (const id of recordRefs.linked) {
+          const link = linkedFields[id];
+          const matched = link.reverseFieldId
+            ? rowIsReferenced(crossRefIds(row[link.reverseFieldId]), { id: ctx.id, submission_ref_id: ctx.submission_ref_id })
+            : rowIsReferenced(link.ids, row);
+          next[linkedKey(id)] = matched ? 'true' : 'false';
+        }
+        return next;
+      });
+      const missing = recordRefs.current.filter(id => !fieldMetadata[id]);
+      if (missing.length) {
+        const { data: labels } = await supabase.from('form_fields').select('id, label').in('id', missing);
+        (labels || []).forEach(f => { fieldMetadata[currentKey(f.id)] = { label: f.label, weightage: 1 }; });
+      }
+    }
+
+    if (joins?.length) {
+      const aliases = new Set<string>([...joins.map((j: any) => j.alias || j.formUuid.substring(0, 8)), ...(tableAlias ? [tableAlias] : [])]);
+      const qualify = (expr: string) => expr.replace(/\b(\w+)\.FIELD\s*\(\s*['"]([^'"]+)['"]\s*\)/gi, (match, alias, id) => {
+        if (!aliases.has(alias)) return match;
+        const key = `${alias}__${id}`;
+        if (fieldMetadata[id]) fieldMetadata[key] = fieldMetadata[id];
+        return `FIELD("${key}")`;
+      });
+      expandedSelectExpr = qualify(expandedSelectExpr);
+      whereExpr = qualify(whereExpr);
+      groupByExpr = qualify(groupByExpr);
+      havingExpr = qualify(havingExpr);
+      orderByExpr = qualify(orderByExpr);
+      rows = rows.map(row => {
+        const next = { ...row };
+        for (const key of Object.keys(row)) {
+          const dot = key.indexOf('.');
+          if (dot > 0 && aliases.has(key.slice(0, dot))) next[`${key.slice(0, dot)}__${key.slice(dot + 1)}`] = row[key];
+        }
+        return next;
+      });
+    }
+
+    const optionIds = optionFieldIds(userInput);
+    const optionsByField: Record<string, QueryOption[]> = {};
+    if (optionIds.length) {
+      const { data: optionFields } = await supabase.from('form_fields').select('id, options').in('id', optionIds);
+      (optionFields || []).forEach(f => { optionsByField[f.id] = queryOptions(f.options); });
+    }
+    expandedSelectExpr = resolveValueRefs(expandedSelectExpr, optionsByField);
+    whereExpr = resolveValueRefs(whereExpr, optionsByField);
+    havingExpr = resolveValueRefs(havingExpr, optionsByField);
+
     // Apply WHERE filter
     if (whereExpr) {
       // Check if WHERE contains a subquery
@@ -1252,9 +1375,27 @@ export async function executeUserQuery(
         }
       } else {
         // Regular WHERE evaluation
+        const comparedFields = [...whereExpr.matchAll(/FIELD\s*\(\s*['"]([^'"]+)['"]\s*\)/gi)].map(m => m[1]);
         rows = rows.filter(row => {
           try {
-            const condition = evaluateWhereCondition(whereExpr, row);
+            let subject = row;
+            let whereCondition = whereExpr;
+            if (comparedFields.length) {
+              subject = { ...row };
+              for (const id of comparedFields) {
+                const baseId = id.slice(-36);
+                if (optionsByField[baseId]) subject[id] = normalizeOptionValue(row[id], optionsByField[baseId]);
+              }
+              whereCondition = resolveMultiValueConditions(whereExpr, subject);
+              for (const id of comparedFields) {
+                const raw = subject[id];
+                const v = raw !== null && typeof raw === 'object' ? currentValue(raw) : raw ?? null;
+                // An empty current value should not equal other empty values.
+                const emptyCheck = new RegExp(`FIELD\\("${id}"\\)\\s+IS\\s`, 'i').test(whereExpr);
+                subject[id] = v === null && id.startsWith('__current_') && !emptyCheck ? '__no_current_value__' : v;
+              }
+            }
+            const condition = evaluateWhereCondition(whereCondition, subject, true);
             return Boolean(condition);
           } catch (e) {
             console.error('WHERE evaluation error:', e);
@@ -1273,7 +1414,7 @@ export async function executeUserQuery(
       // Check if the alias is a field ID (UUID format)
       const isFieldId = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(part.alias);
       
-      if (isFieldId && fieldMetadata[part.alias]) {
+      if ((isFieldId || part.alias.includes('__')) && fieldMetadata[part.alias]) {
         // Replace field ID with field label
         return fieldMetadata[part.alias].label;
       }
@@ -1594,7 +1735,8 @@ function executeJoin(
   joinType: string,
   onCondition: string,
   rightAlias: string,
-  fieldMetadata: Record<string, any>
+  fieldMetadata: Record<string, any>,
+  exposeFields = false
 ): any[] {
   const result: any[] = [];
   
@@ -1619,7 +1761,22 @@ function executeJoin(
     return null;
   };
   
-  const fields = parseConditionFields(onCondition);
+  // Cross-reference joins: FIELD("xref") = alias.submission_id or submission_id = alias.FIELD("xref")
+  const refField = `FIELD\\s*\\(\\s*['"]([^'"]+)['"]\\s*\\)`;
+  const refId = `(?:\\w+\\.)?submission(?:_ref)?_id`;
+  const forwardRef = onCondition.match(new RegExp(`^(?:\\w+\\.)?${refField}\\s*=\\s*${refId}$`, 'i'));
+  const reverseRef = onCondition.match(new RegExp(`^${refId}\\s*=\\s*(?:\\w+\\.)?${refField}$`, 'i'));
+  const isUuid = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(key);
+  const mergeRow = (leftRow: any, rightRow: any) => {
+    const merged = { ...leftRow };
+    Object.keys(rightRow).forEach(key => {
+      merged[`${rightAlias}.${key}`] = rightRow[key];
+      if (exposeFields && isUuid(key) && !(key in leftRow)) merged[key] = rightRow[key];
+    });
+    return merged;
+  };
+
+  const fields = forwardRef || reverseRef ? { leftField: '', rightField: '' } : parseConditionFields(onCondition);
   if (!fields) {
     console.error('Could not parse JOIN ON condition:', onCondition);
     return leftRows; // Return original rows if can't parse condition
@@ -1631,7 +1788,10 @@ function executeJoin(
   // For each left row, find matching right rows
   leftRows.forEach(leftRow => {
     const leftValue = String(leftRow[leftField] ?? '').toLowerCase();
+    const leftRefs = forwardRef ? crossRefIds(leftRow[forwardRef[1]]) : null;
     const matchingRight = rightRows.filter(rightRow => {
+      if (leftRefs) return rowIsReferenced(leftRefs, rightRow);
+      if (reverseRef) return rowIsReferenced(crossRefIds(rightRow[reverseRef[1]]), leftRow);
       const rightValue = String(rightRow[rightField] ?? '').toLowerCase();
       return leftValue === rightValue && leftValue !== '';
     });
@@ -1640,11 +1800,7 @@ function executeJoin(
       matchingRight.forEach(rightRow => {
         matchedRightIds.add(rightRow.id);
         // Merge rows with alias prefix for right table
-        const merged = { ...leftRow };
-        Object.keys(rightRow).forEach(key => {
-          merged[`${rightAlias}.${key}`] = rightRow[key];
-        });
-        result.push(merged);
+        result.push(mergeRow(leftRow, rightRow));
       });
     } else if (joinType === 'left' || joinType === 'full') {
       // LEFT/FULL JOIN: include left row even without match
