@@ -21,7 +21,7 @@ import { Database, FileText, Eye, RefreshCw, Plus, Code2, HelpCircle, BookOpen, 
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import type { EditorView } from '@codemirror/view';
+import { EditorView } from '@codemirror/view';
 import {
   Tooltip,
   TooltipContent,
@@ -57,11 +57,17 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
     return () => { cancelled = true; };
   }, []);
 
-  const scope = useMemo(() => currentForm?.id
-    ? buildFieldQueryScope({ id: currentForm.id, name: currentForm.name || 'Current form', fields: currentForm.fields || [] }, schemaForms)
-    : null, [currentForm?.id, currentForm?.name, currentForm?.fields, schemaForms]);
+  const scope = useMemo(() => {
+    if (!currentForm?.id) return null;
+    const order = new Map<string, number>();
+    [...(currentForm.pages || [])].sort((a, b) => a.order - b.order)
+      .forEach(page => (page.fields || []).forEach(id => order.set(id, order.size)));
+    const rank = (id: string) => order.get(id) ?? Number.MAX_SAFE_INTEGER;
+    const fields = [...(currentForm.fields || [])].sort((a, b) => rank(a.id) - rank(b.id));
+    return buildFieldQueryScope({ id: currentForm.id, name: currentForm.name || 'Current form', fields }, schemaForms);
+  }, [currentForm?.id, currentForm?.name, currentForm?.fields, currentForm?.pages, schemaForms]);
 
-  const editorExtensions = useMemo(() => [scope ? scopedSql(scope) : sql()], [scope]);
+  const editorExtensions = useMemo(() => [scope ? scopedSql(scope) : sql(), EditorView.lineWrapping], [scope]);
 
   const scopedSavedQueries = useMemo(() => scope
     ? savedQueries.filter(q => q.id === customConfig.savedQueryId || isQueryInScope(q.query, scope))
@@ -163,7 +169,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0 max-w-full">
       <Card className="bg-primary/5 border-primary/20">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm flex items-center gap-2">
@@ -374,7 +380,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
 
               <div className="space-y-2">
                 <Label className="text-sm font-medium">SQL Query</Label>
-                <div className="border rounded-md">
+                <div className="border rounded-md overflow-hidden min-w-0">
                   <CodeMirror
                     value={customConfig.query || ''}
                     height="200px"

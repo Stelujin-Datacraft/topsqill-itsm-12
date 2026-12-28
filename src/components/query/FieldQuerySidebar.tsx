@@ -38,8 +38,8 @@ function IconAction({ title, onClick, children }: { title: string; onClick: () =
   );
 }
 
-function Section({ title, icon, count, children, defaultOpen = true }: {
-  title: string; icon: ReactNode; count: number; children: ReactNode; defaultOpen?: boolean;
+function Section({ title, icon, count, children, defaultOpen = true, scroll = false }: {
+  title: string; icon: ReactNode; count: number; children: ReactNode; defaultOpen?: boolean; scroll?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
@@ -52,7 +52,7 @@ function Section({ title, icon, count, children, defaultOpen = true }: {
           <span className="ml-auto text-xs text-muted-foreground">({count})</span>
         </div>
       </CollapsibleTrigger>
-      <CollapsibleContent className="mt-1 space-y-0.5">{children}</CollapsibleContent>
+      <CollapsibleContent className={`mt-1 space-y-0.5 ${scroll ? 'max-h-[38vh] overflow-y-auto' : ''}`}>{children}</CollapsibleContent>
     </Collapsible>
   );
 }
@@ -133,7 +133,7 @@ export const FieldQuerySidebar = memo(function FieldQuerySidebar({
           onDeleteQuery={deleteQuery}
         />
 
-        <Section title={`Current Form: ${scope.currentForm.name}`} icon={<Table className="h-4 w-4 text-module-reports flex-shrink-0" />} count={scope.fields.length}>
+        <Section title={`Current Form: ${scope.currentForm.name}`} icon={<Table className="h-4 w-4 text-module-reports flex-shrink-0" />} count={scope.fields.length} scroll>
           <Row icon={<Table className="h-3 w-3 text-module-reports flex-shrink-0" />} label={scope.currentForm.name} type="form">
             <IconAction title="Copy form ID" onClick={() => copy(scope.currentForm.id)}><Copy className="h-3 w-3 text-module-relationship" /></IconAction>
             <IconAction title="Insert form ID" onClick={() => onInsertText(`"${scope.currentForm.id}"`)}><Plus className="h-3 w-3 text-module-forms" /></IconAction>

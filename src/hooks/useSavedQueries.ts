@@ -53,6 +53,7 @@ export function useSavedQueries() {
       return data as SavedQuery;
     },
     onSuccess: (data) => {
+      queryClient.setQueryData<SavedQuery[]>(['saved-queries'], prev => [data, ...(prev || []).filter(q => q.id !== data.id)]);
       queryClient.invalidateQueries({ queryKey: ['saved-queries'] });
       toast({ title: "Query Saved", description: `Query "${data.name}" has been saved` });
     },

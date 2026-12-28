@@ -76,7 +76,8 @@ export function FieldQueryBuilderDialog({
     const error = scopeError(tab.query);
     const apply = () => {
       const saved = savedQueries.find(q => q.id === tab.savedQueryId);
-      onApply(tab.query, saved && saved.query.trim() === tab.query.trim() ? saved.id : '');
+      const unchanged = saved ? saved.query.trim() === tab.query.trim() : !!tab.savedQueryId && !tab.isDirty;
+      onApply(tab.query, unchanged ? tab.savedQueryId! : '');
       onOpenChange(false);
     };
     return (
