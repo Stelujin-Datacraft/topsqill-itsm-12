@@ -7,33 +7,34 @@ import {
   Post,
   Put,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import { Public } from '../../common/decorators/public.decorator';
+import { VisAccessGuard, VisCallerParam, type VisCaller } from '../security/vis-caller';
 import { VisService } from './vis.service';
 
 /**
  * Versatile Integration Studio APIs.
  * Mounted at /api/vis/*
- * Phase 1: @Public for demo/tests; tighten auth in later phase.
+ * Signed-in users only; VisAccessGuard keeps each organization to its own records.
  */
-@Public()
+@UseGuards(VisAccessGuard)
 @Controller('vis')
 export class VisController {
   constructor(private readonly vis: VisService) {}
 
   @Get('dashboard')
-  dashboard() {
-    return this.vis.getDashboard();
+  dashboard(@VisCallerParam() caller: VisCaller) {
+    return this.vis.getDashboard(caller.organizationId);
   }
 
   @Get('integrations')
-  listIntegrations() {
-    return this.vis.listIntegrations();
+  listIntegrations(@VisCallerParam() caller: VisCaller) {
+    return this.vis.visible(this.vis.listIntegrations(), caller.organizationId);
   }
 
   @Post('integrations')
-  createIntegration(@Body() body: Record<string, unknown>) {
-    return this.vis.createIntegration(body as any);
+  createIntegration(@VisCallerParam() caller: VisCaller, @Body() body: Record<string, unknown>) {
+    return this.vis.createIntegration({ ...body, organizationId: caller.organizationId } as any);
   }
 
   @Get('integrations/:id')
@@ -104,18 +105,20 @@ export class VisController {
 
   @Post('integrations/:id/discover-schema')
   discoverSchema(
+    @VisCallerParam() caller: VisCaller,
     @Param('id') id: string,
     @Body() body: { connectionId: string; formId: string },
   ) {
-    return this.vis.discoverSchema(id, body);
+    return this.vis.discoverSchema(id, body, caller);
   }
 
   @Post('integrations/:id/refresh-schema')
   refreshSchema(
+    @VisCallerParam() caller: VisCaller,
     @Param('id') id: string,
     @Body() body: { connectionId: string; formId: string },
   ) {
-    return this.vis.refreshSchema(id, body);
+    return this.vis.refreshSchema(id, body, caller);
   }
 
   @Get('integrations/:id/mappings')
@@ -166,10 +169,11 @@ export class VisController {
 
   @Post('integrations/:id/executions')
   createExecution(
+    @VisCallerParam() caller: VisCaller,
     @Param('id') id: string,
     @Body() body?: { awaitCompletion?: boolean; maxPages?: number; workers?: number; concurrency?: number },
   ) {
-    return this.vis.createExecution(id, body || {});
+    return this.vis.createExecution(id, body || {}, caller);
   }
 
   @Post('executions/:id/cancel')
@@ -189,10 +193,11 @@ export class VisController {
 
   @Get('dead-letters')
   listDeadLetters(
+    @VisCallerParam() caller: VisCaller,
     @Query('executionId') executionId?: string,
     @Query('integrationId') integrationId?: string,
   ) {
-    return this.vis.listDeadLetters({ executionId, integrationId });
+    return this.vis.visible(this.vis.listDeadLetters({ executionId, integrationId }), caller.organizationId);
   }
 
   @Post('dead-letters/:id/ignore')
@@ -201,13 +206,13 @@ export class VisController {
   }
 
   @Get('connections')
-  listConnections() {
-    return this.vis.listConnections();
+  listConnections(@VisCallerParam() caller: VisCaller) {
+    return this.vis.visible(this.vis.listConnections(), caller.organizationId);
   }
 
   @Post('connections')
-  createConnection(@Body() body: Record<string, unknown>) {
-    return this.vis.createConnection(body);
+  createConnection(@VisCallerParam() caller: VisCaller, @Body() body: Record<string, unknown>) {
+    return this.vis.createConnection({ ...body, organizationId: caller.organizationId });
   }
 
   @Delete('connections/:id')
@@ -216,26 +221,27 @@ export class VisController {
   }
 
   @Post('connections/:id/test')
-  testConnection(@Param('id') id: string) {
-    return this.vis.testConnection(id);
+  testConnection(@VisCallerParam() caller: VisCaller, @Param('id') id: string) {
+    return this.vis.testConnection(id, caller);
   }
 
   @Get('connections/:id/forms')
   discoverForms(
+    @VisCallerParam() caller: VisCaller,
     @Param('id') id: string,
     @Query('baseUrl') baseUrl?: string,
   ) {
-    return this.vis.discoverForms(id, baseUrl);
+    return this.vis.discoverForms(id, baseUrl, caller);
   }
 
   @Get('schema-cache')
-  schemaCache(@Query('connectionId') connectionId?: string) {
-    return this.vis.getSchemaCache(connectionId);
+  schemaCache(@VisCallerParam() caller: VisCaller, @Query('connectionId') connectionId?: string) {
+    return this.vis.getSchemaCache(connectionId, caller.organizationId);
   }
 
   @Get('executions')
-  listExecutions(@Query('integrationId') integrationId?: string) {
-    return this.vis.listExecutions(integrationId);
+  listExecutions(@VisCallerParam() caller: VisCaller, @Query('integrationId') integrationId?: string) {
+    return this.vis.visible(this.vis.listExecutions(integrationId), caller.organizationId);
   }
 
   @Get('executions/:id')
@@ -245,15 +251,16 @@ export class VisController {
 
   @Get('logs')
   listLogs(
+    @VisCallerParam() caller: VisCaller,
     @Query('executionId') executionId?: string,
     @Query('level') level?: string,
   ) {
-    return this.vis.listLogs({ executionId, level });
+    return this.vis.visible(this.vis.listLogs({ executionId, level }), caller.organizationId);
   }
 
   @Get('audit')
-  listAudit(@Query('integrationId') integrationId?: string) {
-    return this.vis.listAudit(integrationId);
+  listAudit(@VisCallerParam() caller: VisCaller, @Query('integrationId') integrationId?: string) {
+    return this.vis.visible(this.vis.listAudit(integrationId), caller.organizationId);
   }
 
   /** @deprecated Built-in demo seeding disabled — returns empty create result. */
@@ -264,7 +271,7 @@ export class VisController {
 
   /** Remove lab/demo stub connections left from earlier internal testing. */
   @Post('demo/purge')
-  purgeDemo() {
-    return this.vis.purgeLabConnections();
+  purgeDemo(@VisCallerParam() caller: VisCaller) {
+    return this.vis.purgeLabConnections(caller.organizationId);
   }
 }

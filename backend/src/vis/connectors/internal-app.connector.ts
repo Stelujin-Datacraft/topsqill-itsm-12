@@ -26,6 +26,16 @@ function unwrapFormApiBody(body: unknown): unknown {
   return cur;
 }
 
+/** The Form API's own explanation when it refuses a request, otherwise the plain HTTP status. */
+export function formApiErrorMessage(res: ConnectorResult): string | undefined {
+  const body = res.data as any;
+  const reason = body?.error?.message || body?.message;
+  if (res.status === 401) {
+    return `The Form API needs a sign-in or an API key${reason ? `: ${reason}` : ''}`;
+  }
+  return res.status === 403 && reason ? String(reason) : res.error;
+}
+
 function normalizeChoices(raw: unknown): Array<{ label: string; value: string }> | undefined {
   if (raw == null) return undefined;
   const list = Array.isArray(raw)
@@ -90,8 +100,12 @@ export class InternalApplicationConnector implements IInternalApplicationConnect
     return this.rest
       .request('GET', (this.config.paths as any)?.healthPath || '/health', {}, ctx)
       .then(async (res) => {
-        if (res.ok || (res.status !== undefined && res.status < 500)) return res;
-        return this.rest.request('GET', this.config.paths.formsPath || '/forms', {}, ctx);
+        // Health is open to everyone, so also check that this connection may list forms.
+        const forms = await this.rest.request('GET', this.config.paths.formsPath || '/forms', { query: { limit: 1 } }, ctx);
+        if (forms.status === 401 || forms.status === 403) {
+          return { ...forms, ok: false, error: formApiErrorMessage(forms) };
+        }
+        return res.ok || (res.status !== undefined && res.status < 500) ? res : forms;
       });
   }
   read(options: ReadOptions, ctx: ConnectorContext) {
@@ -171,7 +185,7 @@ export class InternalApplicationConnector implements IInternalApplicationConnect
         name: (formObj as any).name || formId,
         fields: normalizedFields,
       },
-      error: formRes.error || fields.error,
+      error: formRes.ok ? formApiErrorMessage(fields) : formApiErrorMessage(formRes),
     };
   }
 

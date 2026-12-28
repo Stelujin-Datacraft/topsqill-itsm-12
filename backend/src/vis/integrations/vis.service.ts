@@ -4,8 +4,9 @@ import { createHash } from 'crypto';
 import { getVisStore, VisStore, VisRecord } from '../store/vis.store';
 import { VisAssistant, MockAIProvider } from '../ai/vis-assistant';
 import { RestConnector } from '../connectors/rest.connector';
-import { InternalApplicationConnector } from '../connectors/internal-app.connector';
+import { formApiErrorMessage, InternalApplicationConnector } from '../connectors/internal-app.connector';
 import { maskSecrets } from '../core/security/index';
+import { formApiAuth, ownedBy, visibleTo, type VisCaller } from '../security/vis-caller';
 import type {
   ClarificationAnswers,
   DirectionConfig,
@@ -59,9 +60,15 @@ export class VisService {
   }
 
   // ── Dashboard ──────────────────────────────────────────────────────────
-  getDashboard() {
-    const integrations = this.store.list('integrations');
-    const executions = this.store.list('executions');
+  /** Keep only the rows this organization may see. */
+  visible<T extends VisRecord>(rows: T[], organizationId: string): T[] {
+    return rows.filter((row) => visibleTo(this.store, row, organizationId));
+  }
+
+  getDashboard(organizationId?: string) {
+    const mine = (rows: VisRecord[]) => (organizationId ? this.visible(rows, organizationId) : rows);
+    const integrations = mine(this.store.list('integrations'));
+    const executions = mine(this.store.list('executions'));
     return {
       totalIntegrations: integrations.length,
       active: integrations.filter((i) => i.status === 'ACTIVE').length,
@@ -70,8 +77,7 @@ export class VisService {
       successful: executions.filter((e) => e.status === 'SUCCESS').length,
       failed: executions.filter((e) => e.status === 'FAILED').length,
       recentExecutions: executions.slice(-10).reverse(),
-      recentErrors: this.store
-        .list('logs')
+      recentErrors: mine(this.store.list('logs'))
         .filter((l) => l.level === 'ERROR')
         .slice(-10)
         .reverse(),
@@ -89,9 +95,10 @@ export class VisService {
     return this.hydrateIntegration(row);
   }
 
-  createIntegration(body: { name?: string; promptText?: string; description?: string; environment?: string }) {
+  createIntegration(body: { organizationId?: string; name?: string; promptText?: string; description?: string; environment?: string }) {
     const name = body.name || 'Untitled Integration';
     const integration = this.store.create('integrations', {
+      organizationId: body.organizationId || null,
       name,
       description: body.description || null,
       status: 'DRAFT',
@@ -136,12 +143,13 @@ export class VisService {
   }
 
   deleteIntegration(id: string) {
+    const owner = this.store.get('integrations', id)?.organizationId;
     const ok = this.store.remove('integrations', id);
     if (!ok) throw new NotFoundException('Integration not found');
     for (const v of this.store.list('versions').filter((x) => x.integrationId === id)) {
       this.store.remove('versions', v.id);
     }
-    this.audit(id, null, 'INTEGRATION_DELETED', {});
+    this.audit(id, null, 'INTEGRATION_DELETED', {}, owner);
     return { ok: true };
   }
 
@@ -349,7 +357,7 @@ export class VisService {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     });
-    this.audit(null, null, 'CONNECTION_CREATED', { id: row.id, name: row.name });
+    this.audit(null, null, 'CONNECTION_CREATED', { id: row.id, name: row.name }, row.organizationId);
     return this.maskConnection(row);
   }
 
@@ -369,13 +377,13 @@ export class VisService {
     const existing = this.store.get('connections', id);
     if (!existing) throw new NotFoundException('Connection not found');
     this.store.remove('connections', id);
-    this.audit(null, null, 'CONNECTION_DELETED', { id, name: existing.name });
+    this.audit(null, null, 'CONNECTION_DELETED', { id, name: existing.name }, existing.organizationId);
     return { ok: true, id };
   }
 
   /** Remove lab/demo stub connections (mocks + client:// style). */
-  purgeLabConnections() {
-    const all = this.store.list('connections');
+  purgeLabConnections(organizationId?: string) {
+    const all = this.store.list('connections').filter((c) => !organizationId || ownedBy(c, organizationId));
     const removed: string[] = [];
     for (const c of all) {
       const base = String(c.baseUrl || '');
@@ -391,10 +399,10 @@ export class VisService {
       }
     }
     this.audit(null, null, 'LAB_CONNECTIONS_PURGED', { removed: removed.length });
-    return { ok: true, removed: removed.length, connections: this.listConnections() };
+    return { ok: true, removed: removed.length, connections: this.listConnections().filter((c) => !organizationId || ownedBy(c, organizationId)) };
   }
 
-  async testConnection(id: string) {
+  async testConnection(id: string, caller?: VisCaller) {
     const conn = this.store.get('connections', id);
     if (!conn) throw new NotFoundException('Connection not found');
     const ctx = { correlationId: randomUUID() };
@@ -415,8 +423,7 @@ export class VisService {
         },
         { allowPrivateNetwork: allowPrivate },
       );
-      await connector.connect(ctx);
-      // Attach bearer if stored (opaque handle resolution is client-side only in pilot)
+      await this.signIn(connector, conn, String(conn.baseUrl || ''), ctx, caller);
       return connector.testConnection(ctx);
     }
     const cfg = (conn.config || {}) as any;
@@ -438,7 +445,7 @@ export class VisService {
   }
 
   // ── Schema discovery ───────────────────────────────────────────────────
-  async discoverForms(connectionId: string, baseUrlOverride?: string) {
+  async discoverForms(connectionId: string, baseUrlOverride?: string, caller?: VisCaller) {
     const conn = this.store.get('connections', connectionId);
     if (!conn && !baseUrlOverride) throw new NotFoundException('Connection not found');
     const baseUrl = baseUrlOverride || String(conn?.baseUrl || '');
@@ -454,10 +461,10 @@ export class VisService {
       { allowPrivateNetwork: Boolean(conn?.allowPrivateNetwork) || /localhost|127\.0\.0\.1/.test(baseUrl) },
     );
     const ctx = { correlationId: randomUUID() };
-    await connector.connect(ctx);
+    await this.signIn(connector, conn, baseUrl, ctx, caller);
     const result = await connector.discoverForms(ctx);
     if (!result.ok) {
-      throw new BadRequestException(result.error || 'Form discovery failed');
+      throw new BadRequestException(formApiErrorMessage(result) || 'Form discovery failed');
     }
     // Always return { items: [...] } for the Studio UI
     const data = result.data as any;
@@ -467,7 +474,7 @@ export class VisService {
     return { items: [] };
   }
 
-  async discoverSchema(integrationId: string, body: { connectionId: string; formId: string }) {
+  async discoverSchema(integrationId: string, body: { connectionId: string; formId: string }, caller?: VisCaller) {
     const integration = this.store.get('integrations', integrationId);
     if (!integration) throw new NotFoundException('Integration not found');
     const conn = this.store.get('connections', body.connectionId);
@@ -484,7 +491,7 @@ export class VisService {
       { allowPrivateNetwork: Boolean(conn.allowPrivateNetwork) || /localhost|127\.0\.0\.1/.test(String(conn.baseUrl)) },
     );
     const ctx = { correlationId: randomUUID(), integrationId };
-    await connector.connect(ctx);
+    await this.signIn(connector, conn, String(conn.baseUrl), ctx, caller);
     const schema = await connector.getFormSchema(body.formId, ctx);
     if (!schema.ok) throw new BadRequestException(schema.error || 'Schema discovery failed');
     const rawFields = (schema.data as any)?.fields;
@@ -542,12 +549,14 @@ export class VisService {
     return { ...payload, id: row.id, changed: false, schemaDiff };
   }
 
-  async refreshSchema(integrationId: string, body: { connectionId: string; formId: string }) {
-    return this.discoverSchema(integrationId, body);
+  async refreshSchema(integrationId: string, body: { connectionId: string; formId: string }, caller?: VisCaller) {
+    return this.discoverSchema(integrationId, body, caller);
   }
 
-  getSchemaCache(connectionId?: string) {
-    const all = this.store.list('schemaCache');
+  getSchemaCache(connectionId?: string, organizationId?: string) {
+    const all = this.store.list('schemaCache').filter(
+      (s) => !organizationId || ownedBy(this.store.get('connections', String(s.connectionId)), organizationId),
+    );
     return connectionId ? all.filter((s) => s.connectionId === connectionId) : all;
   }
 
@@ -969,6 +978,7 @@ export class VisService {
       batchSize?: number;
       rateLimitPerMinute?: number | null;
     },
+    caller?: VisCaller,
   ) {
     const hydrated = this.getIntegration(integrationId);
     if (!hydrated.design) throw new BadRequestException('Integration has no design — analyze first');
@@ -1055,6 +1065,15 @@ export class VisService {
           formId,
           matchFields,
           allowPrivateNetwork: Boolean(targetConn.allowPrivateNetwork || targetConn.allowPrivateNet),
+          auth: targetConn.kind === 'INTERNAL_APPLICATION_API'
+            ? formApiAuth(
+              this.store,
+              targetConn,
+              String(targetConn.baseUrl),
+              caller?.organizationId || (this.store.get('integrations', integrationId)?.organizationId as string | null),
+              caller,
+            )
+            : undefined,
           paths: targetConn.kind === 'INTERNAL_APPLICATION_API'
             ? {
               formsPath: '/api/forms',
@@ -1604,6 +1623,18 @@ export class VisService {
     });
   }
 
+  private async signIn(
+    connector: InternalApplicationConnector,
+    conn: VisRecord | null,
+    baseUrl: string,
+    ctx: { correlationId: string },
+    caller?: VisCaller,
+  ) {
+    await connector.connect(ctx);
+    const auth = formApiAuth(this.store, conn, baseUrl, caller?.organizationId, caller);
+    if (auth) await connector.authenticate(auth, ctx);
+  }
+
   private maskConnection(conn: VisRecord) {
     return {
       ...conn,
@@ -1612,9 +1643,11 @@ export class VisService {
     };
   }
 
-  private audit(integrationId: string | null, versionId: string | null, action: string, detail: unknown) {
+  private audit(integrationId: string | null, versionId: string | null, action: string, detail: unknown, organizationId?: unknown) {
     this.store.create('audits', {
-      organizationId: null,
+      organizationId: organizationId
+        || (integrationId && this.store.get('integrations', integrationId)?.organizationId)
+        || null,
       integrationId,
       versionId,
       actorId: null,
