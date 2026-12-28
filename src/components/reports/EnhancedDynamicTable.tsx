@@ -1,3 +1,5 @@
+import { useFreshCalculations } from '@/hooks/useFreshCalculations';
+import { RecalculateButton } from './RecalculateButton';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -161,13 +163,15 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
     ];
   }, [config]);
 
-  const { data, loading, totalCount, refetch } = useTableData(
+  const { data, applyChanges, loading, refetch } = useTableData(
     config.formId,
     filterGroups,
     50,
     drilldownFiltersForQuery,
     joinConfigForQuery
   );
+
+  const fresh = useFreshCalculations(config.formId, data, applyChanges);
 
   // Client-side filter evaluation
   const filterIdentityVersion = useRecordFilterIdentity();
@@ -505,12 +509,15 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
               <Badge variant="secondary" className="text-xs">Joined</Badge>
             )}
           </CardTitle>
-          {onEdit && (
-            <Button variant="outline" size="sm" onClick={onEdit}>
-              <Eye className="icon-md mr-2 text-module-overview" />
-              Configure
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            <RecalculateButton formId={config.formId} fresh={fresh} onDone={refetch} />
+            {onEdit && (
+              <Button variant="outline" size="sm" onClick={onEdit}>
+                <Eye className="icon-md mr-2 text-module-overview" />
+                Configure
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Active Drilldown Filters - Breadcrumb style */}

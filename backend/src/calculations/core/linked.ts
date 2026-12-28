@@ -21,17 +21,20 @@ interface Dependency {
   forward?: string;
   /** Cross-reference on the child pointing at the parent. */
   backward?: string;
+  /** The query is not limited by a link, so any record of the parent form may use the child. */
+  whole?: boolean;
   steps: string[];
 }
 
+const DEPENDENCY_TTL = 15_000;
 const dependencyCache = new Map<string, { at: number; p: Promise<Dependency[]> }>();
 
 export function clearDependencyCache() { dependencyCache.clear(); }
 
-/** Find forms whose calculations are set to refresh when a linked record of this form changes. */
+/** Find calculations that read records of this form, including ones on the form itself. */
 export function dependenciesOf(db: any, cache: FieldCache, childFormId: string): Promise<Dependency[]> {
   const hit = dependencyCache.get(childFormId);
-  if (hit && Date.now() - hit.at < 60_000) return hit.p;
+  if (hit && Date.now() - hit.at < DEPENDENCY_TTL) return hit.p;
   const p = (async () => {
     const { data: form, error: formError } = await db.from('forms').select('id, project_id, organization_id').eq('id', childFormId).maybeSingle();
     if (formError) throw new Error(formError.message);
@@ -40,7 +43,7 @@ export function dependenciesOf(db: any, cache: FieldCache, childFormId: string):
     scope = form.project_id ? scope.eq('project_id', form.project_id) : scope.eq('organization_id', form.organization_id);
     const { data: siblings, error: sibError } = await scope.limit(1000);
     if (sibError) throw new Error(sibError.message);
-    const formIds: string[] = (siblings || []).map((f: any) => f.id).filter((id: string) => id !== childFormId);
+    const formIds: string[] = (siblings || []).map((f: any) => f.id);
     const candidates = new Set<string>();
     const parts: string[][] = [];
     for (let i = 0; i < formIds.length; i += 100) parts.push(formIds.slice(i, i + 100));
@@ -49,7 +52,9 @@ export function dependenciesOf(db: any, cache: FieldCache, childFormId: string):
       if (error) throw new Error(error.message);
       for (const r of data || []) {
         const f = toCalcField(r);
-        if (f.config.executeOn === 'linked-change' && String(f.config.query || '').includes(childFormId)) candidates.add(f.formId);
+        if (f.config.executeOn === 'manual' || f.config.executeOn === 'submit') continue;
+        const query = String(f.config.query || '');
+        if (f.formId === childFormId ? query.split(childFormId).length > 2 : query.includes(childFormId)) candidates.add(f.formId);
       }
     });
 
@@ -58,7 +63,13 @@ export function dependenciesOf(db: any, cache: FieldCache, childFormId: string):
       const { plan, fields } = await loadFormPlan(cache, parentFormId);
       const byLink = new Map<string, Dependency>();
       for (const s of plan.steps) {
-        if (s.executeOn !== 'linked-change') continue;
+        if (!isAutomatic(s) || !s.info.sources.includes(childFormId)) continue;
+        if (!s.info.links.some(l => l.formId === childFormId && fields.has(l.fieldId))) {
+          const d = byLink.get('') || { parentFormId, whole: true, steps: [] };
+          d.steps.push(s.id);
+          byLink.set('', d);
+          continue;
+        }
         for (const { fieldId: linkId, formId } of s.info.links) {
           const link = fields.get(linkId);
           if (!link || formId !== childFormId) continue;
@@ -80,7 +91,20 @@ export function dependenciesOf(db: any, cache: FieldCache, childFormId: string):
   return p;
 }
 
-export type WriteChanges = (record: CalcRecord, changes: Record<string, any>, values: Record<string, any>) => Promise<void>;
+export interface RecordChanges { record: CalcRecord; changes: Record<string, any>; values: Record<string, any> }
+/** Saves changes to records of one form. */
+export type WriteChanges = (items: RecordChanges[]) => Promise<void>;
+
+export interface PropagateOptions {
+  maxDepth?: number;
+  maxRecords?: number;
+  /** Largest form whose records are all recalculated when a query is not limited by a link. Off by default. */
+  maxWholeForm?: number;
+  allowForm?: (formId: string) => Promise<boolean>;
+  identities?: IdentityResolver;
+}
+
+const PARENT_BATCH = 200;
 
 /**
  * Recalculate records that depend on the changed ones. Each level finishes before the next,
@@ -88,10 +112,11 @@ export type WriteChanges = (record: CalcRecord, changes: Record<string, any>, va
  */
 export async function propagateChanges(
   db: any, cache: FieldCache, changed: CalcRecord[], clock: CalcClock, write: WriteChanges,
-  opts: { maxDepth?: number; maxRecords?: number; allowForm?: (formId: string) => Promise<boolean>; identities?: IdentityResolver } = {},
+  opts: PropagateOptions = {},
 ): Promise<{ updated: number; errors: string[] }> {
   const maxDepth = opts.maxDepth ?? 5, maxRecords = opts.maxRecords ?? 500;
   const errors: string[] = [];
+  const fail = (message: string) => { if (errors.length < 20 && !errors.includes(message)) errors.push(message); };
   let updated = 0;
   const seen = new Set<string>();
   let frontier = changed;
@@ -112,7 +137,14 @@ export async function propagateChanges(
     for (const [childFormId, children] of byForm) {
       for (const d of await dependenciesOf(db, cache, childFormId)) {
         if (opts.allowForm && !(await opts.allowForm(d.parentFormId))) continue;
-        if (d.forward) {
+        if (d.whole) {
+          if (!opts.maxWholeForm) continue;
+          const { data, error } = await db.from('form_submissions').select('id').eq('form_id', d.parentFormId).order('id').limit(opts.maxWholeForm + 1);
+          if (error) throw new Error(error.message);
+          const ids: string[] = (data || []).map((x: any) => x.id);
+          if (ids.length > opts.maxWholeForm) fail('A form is too large to recalculate after every change. Use LINKED() in its query, or a schedule.');
+          else add(d.parentFormId, await source.byIds(d.parentFormId, ids), d.steps);
+        } else if (d.forward) {
           add(d.parentFormId, await findReferencing(db, d.parentFormId, d.forward, [...new Set(children.map(c => c.id!))]), d.steps);
         } else if (d.backward) {
           const ids = new Set<string>();
@@ -124,24 +156,31 @@ export async function propagateChanges(
 
     const next: CalcRecord[] = [];
     for (const [formId, w] of work) {
-      const records = [...w.records.values()].slice(0, maxRecords);
-      if (!records.length) continue;
+      const all = [...w.records.values()];
+      if (!all.length) continue;
+      if (all.length > maxRecords) fail(`Only the first ${maxRecords} of ${all.length} linked records were recalculated`);
       const { plan } = await loadFormPlan(cache, formId);
       const runner = new CalcRunner(source, clock);
       await runner.loadForm(formId);
       const involved = withDependents(plan, w.steps);
-      await runner.prefetch(plan.steps.filter(s => involved.has(s.id)).map(s => s.query), records);
+      const queries = plan.steps.filter(s => involved.has(s.id)).map(s => s.query);
       const usable = (s: CalcStep) => !s.info.usesUser || !!clock.userId;
       const start = new Set([...w.steps].filter(id => usable(plan.byId.get(id)!)));
-      await mapLimit(records, 8, async r => {
-        seen.add(r.id!);
-        const res = await runPlan(plan, runner, r, { start, follow: s => isAutomatic(s) && usable(s), identities: opts.identities });
-        for (const x of res.results) if (x.error && !x.skipped && errors.length < 20) errors.push(`${r.submission_ref_id || r.id}: ${x.error}`);
-        if (!Object.keys(res.changes).length) return;
-        await write(r, res.changes, res.values);
-        updated++;
-        next.push({ ...r, submission_data: res.values });
-      });
+      for (let i = 0; i < Math.min(all.length, maxRecords); i += PARENT_BATCH) {
+        const records = all.slice(i, Math.min(i + PARENT_BATCH, maxRecords));
+        try { await runner.prefetch(queries, records); } catch { /* each record reports its own error */ }
+        const items: RecordChanges[] = [];
+        await mapLimit(records, 8, async r => {
+          seen.add(r.id!);
+          const res = await runPlan(plan, runner, r, { start, follow: s => isAutomatic(s) && usable(s), identities: opts.identities });
+          for (const x of res.results) if (x.error && !x.skipped) fail(`${r.submission_ref_id || r.id}: ${x.error}`);
+          if (Object.keys(res.changes).length) items.push({ record: r, changes: res.changes, values: res.values });
+        });
+        if (!items.length) continue;
+        await write(items);
+        updated += items.length;
+        for (const x of items) next.push({ ...x.record, submission_data: x.values });
+      }
     }
     frontier = next;
   }
@@ -152,7 +191,7 @@ export async function propagateChanges(
  * Calculate linked records in memory before a parent reads them, so the parent uses current values.
  * Only forms with automatic calculations are touched, and each form is visited once.
  */
-export function calculateLinkedFirst(source: DbSource, db: any, cache: FieldCache, clock: CalcClock, rootFormId: string, identities?: IdentityResolver) {
+export function calculateLinkedFirst(source: DbSource, db: any, cache: FieldCache, clock: CalcClock, rootFormId: string, identities?: IdentityResolver, allowForm?: (formId: string) => Promise<boolean>) {
   const attach = (src: DbSource, path: Set<string>) => {
     if (path.size > 3) return;
     src.prepareRecords = async (formId, records) => {
@@ -161,7 +200,7 @@ export function calculateLinkedFirst(source: DbSource, db: any, cache: FieldCach
       const usable = (s: CalcStep) => !s.info.usesUser || !!clock.userId;
       const start = new Set(plan.steps.filter(s => (s.executeOn === 'load' || s.executeOn === 'linked-change') && usable(s)).map(s => s.id));
       if (!start.size) return;
-      const inner = new DbSource(db, { cache });
+      const inner = new DbSource(db, { cache, allowForm });
       attach(inner, new Set([...path, formId]));
       const runner = new CalcRunner(inner, clock);
       await runner.loadForm(formId);

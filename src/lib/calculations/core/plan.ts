@@ -222,4 +222,25 @@ export function stepsForChanges(plan: CalcPlan, changedFields: Iterable<string>)
   return out;
 }
 
+/** Record columns a query can read besides form fields. */
+const COLUMNS = ['approval_status', 'submitted_by', 'submitted_at', 'submission_ref_id'];
+
+/**
+ * Steps to run after a record was written outside its form. `changed` maps each changed field or
+ * column to when it changed. A result that was typed in at the same time as its inputs is kept
+ * for calculations that only run when a field changes.
+ */
+export function stepsForWrite(plan: CalcPlan, values: Record<string, any>, changed: Record<string, number>, isNew: boolean): Set<string> {
+  const out = isNew ? stepsOnOpen(plan, values) : new Set<string>();
+  for (const s of plan.steps) {
+    if (!isAutomatic(s) || out.has(s.id)) continue;
+    const times = s.inputs.filter(i => i in changed).map(i => changed[i]);
+    for (const c of COLUMNS) if (c in changed && s.query.includes(c)) times.push(changed[c]);
+    if (!times.length) continue;
+    if (s.executeOn === 'field-change' && s.target in changed && changed[s.target] >= Math.max(...times)) continue;
+    out.add(s.id);
+  }
+  return out;
+}
+
 export const isAutomatic = (s: CalcStep) => s.executeOn === 'load' || s.executeOn === 'field-change' || s.executeOn === 'linked-change';

@@ -63,6 +63,8 @@ import { BulkWorkflowTriggerDialog } from './BulkWorkflowTriggerDialog';
 import { PolicyGeneratorDialog } from './PolicyGeneratorDialog';
 import { RecordLinkageMap } from './RecordLinkageMap';
 import { toast } from 'sonner';
+import { RecalculateButton } from './RecalculateButton';
+import { patchRows, useFreshCalculations } from '@/hooks/useFreshCalculations';
 import { AIQueryInput } from './AIQueryInput';
 import { ColumnTextFilter, ColumnValueFilter, formatFilterCell, usesColumnValueListFilter } from './ColumnValueFilter';
 interface TableConfig {
@@ -584,6 +586,7 @@ export function DynamicTable({
     const endIndex = startIndex + pageSize;
     return filteredAndSortedData.slice(startIndex, endIndex);
   }, [filteredAndSortedData, currentPage, pageSize]);
+  const fresh = useFreshCalculations(config.formId, paginatedData, changes => setData(prev => patchRows(prev, changes)), true);
   const exportData = useMemo(() => {
     // Include Submission ID as the first column
     const headers = ['Submission ID', ...displayFields.map(field => field.label)];
@@ -1025,9 +1028,9 @@ export function DynamicTable({
       console.error('Error loading form fields:', error);
     }
   };
-  const loadData = async () => {
+  const loadData = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       console.log('🔍 Loading data for form ID:', config.formId);
       
       // Optimized query - fetch submissions without join first
@@ -1405,12 +1408,13 @@ export function DynamicTable({
               <div className={`flex items-center space-x-1 bg-muted/30 rounded-md border ${compactChrome ? 'px-1.5 py-1 h-7' : 'px-2 py-1 h-8'}`} title="Auto refresh">
                 <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
                 {!compactChrome && <span className="text-xs text-muted-foreground">Auto</span>}
-                <Button variant="ghost" size="sm" onClick={loadData} className="icon-lg p-0" aria-label="Refresh">
+                <Button variant="ghost" size="sm" onClick={() => { void loadData(); fresh.recheck(); }} className="icon-lg p-0" aria-label="Refresh">
                   <svg className="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                   </svg>
                 </Button>
               </div>
+              <RecalculateButton formId={config.formId} fresh={fresh} onDone={() => void loadData(true)} />
               {compactChrome && (
                 <Button
                   variant="outline"

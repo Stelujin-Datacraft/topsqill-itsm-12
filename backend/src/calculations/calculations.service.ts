@@ -8,12 +8,15 @@ import { validateWorkflowFilter } from '../workflows/automation/workflow-filters
 import { loadFormPlan } from './core/linked';
 import { nextCalculationRun, readSchedule, validateCalculationSchedule, type CalculationSchedule } from './core/schedule';
 import { FieldCache } from './core/source';
+import { CalculationQueueService } from './calculation-queue.service';
 import { effectiveSchedule, isMissingSchema, runFormCalculations, scheduledForms, scheduleKey, type CalculationRun } from './calculation-runner';
 
 interface State { form_id: string; schedule_key: string; next_run_at: string | null; last_run_at: string | null; last_status: string | null; running_since: string | null }
 
 const STALE_RUN_MS = 6 * 3600_000;
 const DISCOVERY_MS = 5 * 60_000;
+const REFRESH_TTL_MS = 15_000;
+const MAX_REFRESH = 500;
 
 @Injectable()
 export class CalculationsService {
@@ -26,7 +29,7 @@ export class CalculationsService {
   private discovered: Awaited<ReturnType<typeof scheduledForms>> = [];
   private discoveredAt = 0;
 
-  constructor(private readonly supabaseService: SupabaseService) {}
+  constructor(private readonly supabaseService: SupabaseService, private readonly queue: CalculationQueueService) {}
   private get db(): any { return this.supabaseService.getServiceClient(); }
 
   private async hasStorage(): Promise<boolean> {
@@ -128,15 +131,67 @@ export class CalculationsService {
     return run;
   }
 
-  async handle(userId: string, body: Record<string, any>) {
+  /** Records refreshed recently, so moving between pages or opening several lists does not repeat the work. */
+  private refreshed = new Map<string, { at: number; job: Promise<Record<string, Record<string, any>>> }>();
+
+  /** Update the calculated values of records a user is looking at. */
+  private async refresh(userId: string, body: Record<string, any>, authHeader?: string) {
+    const formId = body.formId;
+    const requested: string[] = [...new Set((Array.isArray(body.ids) ? body.ids : []).filter(isUuid))].slice(0, MAX_REFRESH) as string[];
+    // Reading through the user's own access decides which records they may refresh.
+    const mine = this.supabaseService.getClientForUser(authHeader);
+    const form = check(await this.db.from('forms').select('id, name, project_id, organization_id, created_by, status, layout').eq('id', formId).maybeSingle());
+    if (!form) return { success: true, calculated: false, changes: {} };
+    if (!(await this.queue.processor.hasCalculations(formId))) return { success: true, calculated: false, changes: {} };
+
+    const visible: string[] = [];
+    for (let i = 0; i < requested.length; i += 100) {
+      const rows: any[] = check(await mine.from('form_submissions').select('id').eq('form_id', formId).in('id', requested.slice(i, i + 100))) || [];
+      rows.forEach(r => visible.push(r.id));
+    }
+    const now = Date.now();
+    if (this.refreshed.size > 50_000) this.refreshed.clear();
+    const recent = visible.filter(id => now - (this.refreshed.get(id)?.at || 0) <= REFRESH_TTL_MS);
+    const known = new Set(recent);
+    const due = visible.filter(id => !known.has(id));
+    const jobs = new Set(recent.map(id => this.refreshed.get(id)!.job));
+    let changes: Record<string, Record<string, any>> = {};
+    if (due.length) {
+      const job = this.queue.processor.refresh(form, due, body.timezone).then(res => {
+        if (res.followUp) void res.followUp().catch(err => this.logger.warn(`Linked records were not refreshed: ${err instanceof Error ? err.message : err}`));
+        return res.changes;
+      });
+      due.forEach(id => this.refreshed.set(id, { at: now, job }));
+      try { changes = await job; }
+      catch (err) { due.forEach(id => this.refreshed.delete(id)); throw err; }
+    }
+    // The caller may have loaded these rows before the earlier refresh saved them.
+    const earlier: Record<string, Record<string, any>> = {};
+    for (const job of jobs) Object.assign(earlier, await job.catch(() => ({})));
+    const reread = recent.filter(id => earlier[id]);
+    for (let i = 0; i < reread.length; i += 100) {
+      const rows: any[] = check(await this.db.from('form_submissions').select('id, submission_data').eq('form_id', formId).in('id', reread.slice(i, i + 100))) || [];
+      for (const r of rows) changes[r.id] = Object.fromEntries(Object.keys(earlier[r.id]).map(k => [k, r.submission_data?.[k] ?? null]));
+    }
+    const canRun = await this.canManage(userId, form);
+    const state = canRun ? (await this.states(formId)).get(formId) : undefined;
+    return { success: true, calculated: true, changes, canRun, running: canRun && this.isRunning(formId, state) };
+  }
+
+  private async canManage(userId: string, form: any): Promise<boolean> {
+    const profile = check(await this.db.from('user_profiles').select('organization_id, role').eq('id', userId).maybeSingle());
+    if (!profile || profile.organization_id !== form.organization_id) return false;
+    return form.created_by === userId || profile.role === 'admin' || (!!form.project_id && await isProjectAdmin(this.db, userId, form.project_id));
+  }
+
+  async handle(userId: string, body: Record<string, any>, authHeader?: string) {
+    if (body.operation === 'capabilities') return { success: true, automatic: await this.queue.isAvailable() };
     const formId = body.formId;
     if (!isUuid(formId)) throw new Error('Select a valid form');
+    if (body.operation === 'refresh') return this.refresh(userId, body, authHeader);
     const form = check(await this.db.from('forms').select('id, name, project_id, organization_id, created_by, status, layout').eq('id', formId).maybeSingle());
     if (!form) throw new Error('Save the form before running its calculations');
-    const profile = check(await this.db.from('user_profiles').select('organization_id, role').eq('id', userId).maybeSingle());
-    if (!profile || profile.organization_id !== form.organization_id) throw new Error('You do not have access to this form');
-    const allowed = form.created_by === userId || profile.role === 'admin' || (!!form.project_id && await isProjectAdmin(this.db, userId, form.project_id));
-    if (!allowed) throw new Error('Only the form owner or an administrator can manage scheduled calculations');
+    if (!(await this.canManage(userId, form))) throw new Error('Only the form owner or an administrator can recalculate every record of this form');
 
     const state = (await this.states(formId)).get(formId);
     switch (body.operation) {
@@ -164,6 +219,7 @@ export class CalculationsService {
       case 'run': {
         if (this.isRunning(formId, state)) throw new Error('Calculations are already running for this form');
         const schedule = readSchedule(body.schedule ? { calculationSchedule: body.schedule } : form.layout, formId);
+        if (body.scope === 'all') { schedule.filter = null; schedule.triggerWorkflows = false; }
         validateCalculationSchedule(schedule);
         validateWorkflowFilter(schedule.filter as any);
         const { plan } = await loadFormPlan(new FieldCache(this.db), formId);
