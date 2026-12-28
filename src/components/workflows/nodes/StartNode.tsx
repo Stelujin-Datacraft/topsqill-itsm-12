@@ -37,6 +37,12 @@ export const StartNode = React.memo(function StartNode({ data }: StartNodeProps)
       <div className="text-xs text-green-600 mt-1">
         {getDisplayText()}
       </div>
+      {data.config?.scheduleEnabled && data.config?.triggerType !== 'schedule' && (
+        <div className="mt-1 flex items-start gap-1 text-xs text-green-700">
+          <CalendarClock className="h-3 w-3 mt-0.5 shrink-0" />
+          <span>{describeSchedule(data.config.schedule)}</span>
+        </div>
+      )}
       {data.config?.description && (
         <div className="text-xs text-green-500 mt-1 italic line-clamp-2 break-words w-full whitespace-normal">
           {data.config.description}

@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { nextScheduleRun, WorkflowSchedule } from '../../src/workflows/automation/workflow-schedule';
+import { hasWorkflowSchedule, nextScheduleRun, withoutWorkflowSchedule, WorkflowSchedule } from '../../src/workflows/automation/workflow-schedule';
 import { compileFilter } from '../../src/workflows/automation/workflow-filters';
 import { executeWorkflowSql } from '../../src/workflows/automation/workflow-sql';
 
@@ -19,6 +19,13 @@ for (const [schedule, expected] of cases) {
 assert.equal(nextScheduleRun({ frequency: 'once', date: '2020-01-01', time: '09:00' }, after), null);
 assert.equal(nextScheduleRun({ frequency: 'daily', time: '09:00', endDate: '2026-12-01' }, after), null);
 assert.throws(() => nextScheduleRun({ frequency: 'minutely', interval: 0 }, after));
+
+assert(hasWorkflowSchedule({ triggerType: 'schedule' }));
+assert(hasWorkflowSchedule({ triggerType: 'form_submission', scheduleEnabled: true }));
+assert(!hasWorkflowSchedule({ triggerType: 'form_submission', schedule: cases[0][0] }));
+assert.deepEqual(withoutWorkflowSchedule({ triggerType: 'form_submission', triggerFormId: 'f', scheduleEnabled: true, schedule: cases[0][0], scheduleRunMode: 'records', scheduleFilter: {} }),
+  { triggerType: 'form_submission', triggerFormId: 'f' });
+assert.deepEqual(withoutWorkflowSchedule({ triggerType: 'schedule', schedule: cases[0][0] }), { triggerType: 'manual' });
 
 const conditions = [
   { field: 'dept', operator: 'equals', value: 'IT' },

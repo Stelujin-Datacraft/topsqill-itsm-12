@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CalendarClock, Download, History, Inbox, Loader2, Pause, Play, RefreshCw, RotateCcw } from 'lucide-react';
+import { CalendarClock, Download, History, Inbox, Loader2, Pause, Pencil, Play, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { describeSchedule } from '@/lib/workflow-schedule';
 import { Choice, duration, formatDate, humanize, SOURCE_OPTIONS, sourceLabel, StatusBadge, workflowApi } from './automation/common';
 import { RestartInitial, RestartWorkflowDialog } from './automation/RestartWorkflowDialog';
+import { ScheduleInitial, ScheduleWorkflowDialog } from './automation/ScheduleWorkflowDialog';
 import { HistoryDetails, JobRef, WorkflowJobDetails } from './automation/WorkflowJobDetails';
 
 const PAGE_SIZE = 50;
@@ -58,6 +59,8 @@ export function WorkflowQueueMonitor() {
   const [detail, setDetail] = useState<JobRef | null>(null);
   const [busy, setBusy] = useState(false);
   const [bulk, setBulk] = useState<'restart' | 'cancel' | null>(null);
+  const [scheduleDialog, setScheduleDialog] = useState<ScheduleInitial | null>(null);
+  const [removing, setRemoving] = useState<string | null>(null);
 
   const [history, setHistory] = useState<any>({ items: [], total: 0 });
   const [historyPage, setHistoryPage] = useState(0);
@@ -84,6 +87,8 @@ export function WorkflowQueueMonitor() {
     setWorkflowId('');
     setDetail(null);
     setRestart(null);
+    setScheduleDialog(null);
+    setRemoving(null);
   }, [projectId]);
 
   const load = useCallback(async (silent = false) => {
@@ -190,18 +195,19 @@ export function WorkflowQueueMonitor() {
     }
   };
 
-  const scheduleAction = async (s: any, action: 'pause' | 'resume' | 'run') => {
+  const scheduleAction = async (s: any, action: 'pause' | 'resume' | 'run' | 'remove') => {
     setBusy(true);
     try {
       const result = await workflowApi('schedule', { workflowId: s.workflow_id, startNodeId: s.start_node_id, action });
       toast({
-        title: action === 'pause' ? 'Schedule paused' : action === 'resume' ? 'Schedule resumed' : 'Scheduled workflow queued',
+        title: action === 'pause' ? 'Schedule paused' : action === 'resume' ? 'Schedule resumed' : action === 'remove' ? 'Schedule removed' : 'Scheduled workflow queued',
         description: action === 'run' ? `${result.queued} job(s) queued, ${result.skipped} skipped.` : s.workflow_name,
       });
     } catch (e) {
       toast({ title: 'Schedule action failed', description: e instanceof Error ? e.message : String(e), variant: 'destructive' });
     } finally {
       setBusy(false);
+      setRemoving(null);
       refresh();
     }
   };
@@ -236,6 +242,7 @@ export function WorkflowQueueMonitor() {
   if (!currentProject) return null;
 
   const schedules = (overview?.schedules || []).filter((s: any) => !workflowId || s.workflow_id === workflowId);
+  const openSchedule = () => setScheduleDialog({ workflowId: workflowId || undefined });
 
   return (
     <div className="space-y-4">
@@ -283,6 +290,11 @@ export function WorkflowQueueMonitor() {
             <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               <Choice label="Workflow" value={workflowId} onChange={setWorkflowId} placeholder="All workflows"
                 options={workflows.map(w => ({ value: w.id, label: w.name }))} />
+              {tab === 'schedules' && schedules.length > 0 && (
+                <div className="flex items-end sm:justify-end lg:col-span-3">
+                  <Button size="sm" onClick={openSchedule}><Plus className="h-4 w-4 mr-1" /> Schedule workflow</Button>
+                </div>
+              )}
               {tab !== 'schedules' && (
                 <div className="space-y-1">
                   <Label htmlFor="queue-record-search" className="text-xs font-medium">Record</Label>
@@ -304,7 +316,7 @@ export function WorkflowQueueMonitor() {
                       'queued', 'processing', 'requeued', 'queue_completed', 'queue_failed', 'queue_cancelled',
                       'execution_running', 'execution_waiting', 'execution_completed', 'execution_failed', 'execution_cancelled',
                       'triggered_workflow', 'triggered_data_feed', 'triggered_integration', 'triggered_sql',
-                      'schedule_triggered', 'schedule_run_manually', 'schedule_paused', 'schedule_resumed', 'schedule_error',
+                      'schedule_created', 'schedule_updated', 'schedule_removed', 'schedule_triggered', 'schedule_run_manually', 'schedule_paused', 'schedule_resumed', 'schedule_error',
                       'manual_restart', 'job_restarted', 'moved_to_node', 'node_skipped_by_user', 'node_marked_skipped', 'cancelled_by_user',
                     ].map(s => ({ value: s, label: humanize(s) }))]} />
                   <Choice label="Event status" value={historyStatus} onChange={v => { setHistoryStatus(v); setHistoryPage(0); }}
@@ -419,8 +431,15 @@ export function WorkflowQueueMonitor() {
               {schedules.length === 0 ? (
                 <div className="py-10 text-center text-sm text-muted-foreground">
                   <CalendarClock className="mx-auto mb-3 h-10 w-10 opacity-50" />
-                  <p>No scheduled workflows.</p>
-                  <p className="mt-1">Select Schedule as the trigger type in a workflow's Start Node.</p>
+                  <p>{workflowId ? 'This workflow is not scheduled.' : 'No scheduled workflows.'}</p>
+                  {workflows.length > 0 ? (
+                    <>
+                      <p className="mt-1">Create a schedule to run a workflow automatically at the times you choose.</p>
+                      <Button size="sm" className="mt-4" onClick={openSchedule}><Plus className="h-4 w-4 mr-1" /> Schedule workflow</Button>
+                    </>
+                  ) : (
+                    <p className="mt-1">{overview ? 'Create a workflow first, then come back here to schedule it.' : 'Loading schedules…'}</p>
+                  )}
                 </div>
               ) : (
                 <div className="overflow-x-auto rounded-md border">
@@ -438,7 +457,12 @@ export function WorkflowQueueMonitor() {
                     <tbody>
                       {schedules.map((s: any) => (
                         <tr key={s.start_node_id} className="border-t align-top">
-                          <td className="p-2 font-medium">{s.workflow_name}</td>
+                          <td className="p-2 font-medium">
+                            {s.workflow_name}
+                            {s.trigger_type && s.trigger_type !== 'schedule' && (
+                              <div className="text-xs font-normal text-muted-foreground">Keeps {humanize(s.trigger_type)} trigger</div>
+                            )}
+                          </td>
                           <td className="p-2">{describeSchedule(s.schedule)}</td>
                           <td className="p-2">
                             <StatusBadge status={s.workflow_status !== 'active' ? s.workflow_status : s.paused ? 'paused' : 'active'} />
@@ -450,7 +474,22 @@ export function WorkflowQueueMonitor() {
                             {s.last_error && <p className="mt-1 max-w-[240px] text-destructive">{s.last_error}</p>}
                           </td>
                           <td className="p-2">
+                            {removing === s.start_node_id ? (
+                              <div className="space-y-1 text-xs">
+                                <p>{s.trigger_type === 'schedule' ? 'Remove this schedule? The workflow trigger will become Manual.' : 'Remove this schedule?'}</p>
+                                <div className="flex gap-1">
+                                  <Button size="sm" variant="destructive" className="h-7 px-2 text-xs" disabled={busy}
+                                    onClick={() => void scheduleAction(s, 'remove')}>Confirm remove</Button>
+                                  <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={busy}
+                                    onClick={() => setRemoving(null)}>Back</Button>
+                                </div>
+                              </div>
+                            ) : (
                             <div className="flex flex-wrap gap-1">
+                              <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={busy}
+                                onClick={() => setScheduleDialog({ workflowId: s.workflow_id, startNodeId: s.start_node_id })}>
+                                <Pencil className="h-3 w-3 mr-1" /> Edit
+                              </Button>
                               <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={busy}
                                 onClick={() => void scheduleAction(s, s.paused ? 'resume' : 'pause')}>
                                 {s.paused ? <Play className="h-3 w-3 mr-1" /> : <Pause className="h-3 w-3 mr-1" />}
@@ -460,7 +499,12 @@ export function WorkflowQueueMonitor() {
                                 disabled={busy || s.workflow_status !== 'active'} onClick={() => void scheduleAction(s, 'run')}>
                                 Run now
                               </Button>
+                              <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={busy}
+                                onClick={() => setRemoving(s.start_node_id)}>
+                                <Trash2 className="h-3 w-3 mr-1" /> Remove
+                              </Button>
                             </div>
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -527,6 +571,14 @@ export function WorkflowQueueMonitor() {
           onClose={() => setRestart(null)} onDone={() => {
             refresh();
             toast({ title: 'Restart requested', description: 'New jobs were added to the workflow queue.' });
+          }} />
+      )}
+      {scheduleDialog && (
+        <ScheduleWorkflowDialog initial={scheduleDialog} workflows={workflows} projectId={currentProject.id}
+          onClose={() => setScheduleDialog(null)} onDone={existing => {
+            setScheduleDialog(null);
+            refresh();
+            toast({ title: existing ? 'Schedule updated' : 'Schedule created' });
           }} />
       )}
       {detail && <WorkflowJobDetails initial={detail} onClose={() => setDetail(null)} onChanged={refresh} />}

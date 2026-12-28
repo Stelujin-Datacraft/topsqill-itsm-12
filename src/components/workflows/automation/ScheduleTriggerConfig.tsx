@@ -37,10 +37,12 @@ export function validateScheduleConfig(c: any): string | null {
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-export function ScheduleTriggerConfig({ config, onChange, projectId }: {
+export function ScheduleTriggerConfig({ config, onChange, projectId, lockForm = false, note }: {
   config: any;
   onChange: (config: any) => void;
   projectId?: string;
+  lockForm?: boolean;
+  note?: string;
 }) {
   const schedule: WorkflowSchedule = config.schedule || defaultSchedule();
   const formId = config.triggerFormId || config.formId || config.sourceFormId || '';
@@ -160,12 +162,16 @@ export function ScheduleTriggerConfig({ config, onChange, projectId }: {
         <>
           <div className="space-y-1">
             <Label className="text-xs">Form</Label>
-            <FormSelector value={formId} projectId={projectId} placeholder="Select a form"
-              onValueChange={(id, name) => onChange({
-                ...config, schedule, scheduleRunMode: 'records',
-                triggerFormId: id, formId: id, sourceFormId: id, triggerFormName: name,
-                scheduleFilter: { conditions: [], logic: '' },
-              })} />
+            {lockForm ? (
+              <p className="rounded-md border bg-muted/40 px-2 py-2 text-sm">{config.triggerFormName || 'Workflow form'}</p>
+            ) : (
+              <FormSelector value={formId} projectId={projectId} placeholder="Select a form"
+                onValueChange={(id, name) => onChange({
+                  ...config, schedule, scheduleRunMode: 'records',
+                  triggerFormId: id, formId: id, sourceFormId: id, triggerFormName: name,
+                  scheduleFilter: { conditions: [], logic: '' },
+                })} />
+            )}
           </div>
           {formId && (
             <div className="space-y-2">
@@ -176,7 +182,7 @@ export function ScheduleTriggerConfig({ config, onChange, projectId }: {
           )}
         </>
       )}
-      <p className="text-xs text-muted-foreground">Save and activate the workflow to start its schedule.</p>
+      <p className="text-xs text-muted-foreground">{note || 'Save and activate the workflow to start its schedule.'}</p>
     </div>
   );
 }

@@ -4,12 +4,12 @@ import { randomUUID } from 'crypto';
 import { SupabaseService } from '../../supabase/supabase.service';
 import { VisService } from '../../vis/integrations/vis.service';
 import { parseNodeConfig } from '../engine/port/utils';
-import { compileFilter } from './workflow-filters';
+import { compileFilter, validateWorkflowFilter } from './workflow-filters';
 import { filterNeedsContext, loadFilterIdentity } from './filter-identity';
-import { nextScheduleRun } from './workflow-schedule';
+import { describeSchedule, hasWorkflowSchedule, nextScheduleRun, validateSchedule, withoutWorkflowSchedule, WorkflowSchedule } from './workflow-schedule';
 import { fetchAllRows } from './workflow-sql';
 import { integrationAllowed, isProjectAdmin, canManageWorkflow, setWorkflowIntegrationService } from './trigger-action';
-import { runScheduledWorkflow, syncWorkflowSchedules } from './workflow-scheduler';
+import { findScheduledStartNodes, runScheduledWorkflow, syncWorkflowSchedules } from './workflow-scheduler';
 import {
   addJobHistory, check, chooseStart, getStartNodes, getWorkflow,
   isUuid, loadRecord, queueWorkflow, workflowFormId,
@@ -189,7 +189,7 @@ export class WorkflowManagementService implements OnModuleInit {
     for (let i = 0; i < workflows.length; i += 100) {
       const ids = workflows.slice(i, i + 100).map((w: any) => w.id);
       schedules.push(...(check(await this.db.from('workflow_schedules').select('*').in('workflow_id', ids)) || []));
-      nodes.push(...(check(await this.db.from('workflow_nodes').select('id, workflow_id, config').eq('node_type', 'start').eq('config->>triggerType', 'schedule').in('workflow_id', ids)) || []));
+      nodes.push(...(await findScheduledStartNodes(this.db, ids)));
     }
     return {
       counts,
@@ -205,6 +205,7 @@ export class WorkflowManagementService implements OnModuleInit {
           workflow_status: w?.status,
           start_node_id: n.id,
           schedule: parseNodeConfig(n.config).schedule,
+          trigger_type: parseNodeConfig(n.config).triggerType || 'form_submission',
           next_run_at: state?.next_run_at || null,
           last_run_at: state?.last_run_at || null,
           last_status: state?.last_status || null,
@@ -702,6 +703,7 @@ export class WorkflowManagementService implements OnModuleInit {
 
   private async schedule(userId: string, body: any) {
     const { workflow } = await this.workflowAccess(userId, body.workflowId);
+    if (['get', 'save', 'remove'].includes(body.action)) return this.configureSchedule(userId, workflow, body);
     const schedules = await syncWorkflowSchedules(this.db, workflow.id);
     const state = schedules.find(s => s.start_node_id === body.startNodeId);
     if (!state) throw new Error('Schedule not found. Save the workflow first.');
@@ -724,6 +726,87 @@ export class WorkflowManagementService implements OnModuleInit {
       return { success: true, ...result };
     }
     throw new Error('Unknown schedule action');
+  }
+
+  private async configureSchedule(userId: string, workflow: any, body: any) {
+    const starts = await getStartNodes(this.db, workflow.id);
+    if (!starts.length) throw new Error('This workflow has no Start Node. Add one in the workflow designer first.');
+    const start = body.startNodeId
+      ? starts.find((n: any) => n.id === body.startNodeId)
+      : starts.find((n: any) => hasWorkflowSchedule(n.config)) || starts[0];
+    if (!start) throw new Error('The Start Node changed. Refresh and try again.');
+    const config = start.config;
+    const existing = hasWorkflowSchedule(config);
+    const triggerType = config.triggerType || 'form_submission';
+    const boundFormId = workflowFormId(workflow, start);
+    const formLocked = triggerType !== 'schedule' && Boolean(boundFormId);
+
+    if (body.action === 'get') {
+      const form = boundFormId
+        ? check(await this.db.from('forms').select('id, name').eq('id', boundFormId).maybeSingle())
+        : null;
+      return {
+        success: true,
+        startNodeId: start.id,
+        existing,
+        triggerType,
+        formLocked,
+        workflowStatus: workflow.status,
+        config: {
+          triggerFormId: boundFormId || '',
+          triggerFormName: form?.name || config.triggerFormName || '',
+          schedule: existing ? config.schedule : undefined,
+          scheduleRunMode: existing ? config.scheduleRunMode : undefined,
+          scheduleFilter: existing ? config.scheduleFilter : undefined,
+        },
+      };
+    }
+
+    let next: any;
+    if (body.action === 'remove') {
+      if (!existing) throw new Error('Schedule not found');
+      next = withoutWorkflowSchedule(config);
+    } else {
+      const input = body.config || {};
+      const schedule = {} as WorkflowSchedule;
+      for (const key of ['frequency', 'interval', 'time', 'minute', 'dayOfMonth', 'month', 'quarterMonth', 'date', 'timezone', 'startDate', 'endDate'] as const) {
+        if (input.schedule?.[key] !== undefined && input.schedule[key] !== null && input.schedule[key] !== '') {
+          (schedule as any)[key] = input.schedule[key];
+        }
+      }
+      validateSchedule(schedule);
+      if (!nextScheduleRun(schedule)) throw new Error('This schedule has no upcoming runs. Choose a future date.');
+      const mode = input.scheduleRunMode;
+      if (mode !== 'records' && mode !== 'once') throw new Error('Select how the scheduled workflow should run');
+
+      next = { ...config, schedule, scheduleRunMode: mode };
+      if (triggerType !== 'schedule') next.scheduleEnabled = true;
+      if (mode === 'records') {
+        const formId = formLocked ? boundFormId : input.triggerFormId;
+        if (!isUuid(formId)) throw new Error('Select a form, or choose to run the workflow once without a record');
+        const form = check(await this.db.from('forms').select('id, name, project_id').eq('id', formId).maybeSingle());
+        if (!form || form.project_id !== workflow.project_id) throw new Error('Scheduled form does not belong to this project');
+        const filter = input.scheduleFilter || { conditions: [], logic: '' };
+        validateWorkflowFilter(filter);
+        next.scheduleFilter = filter;
+        if (!formLocked || !(config.triggerFormId || config.formId || config.sourceFormId)) {
+          Object.assign(next, { triggerFormId: form.id, formId: form.id, sourceFormId: form.id, triggerFormName: form.name });
+        }
+      } else {
+        delete next.scheduleFilter;
+      }
+    }
+
+    const updated = check(await this.db.from('workflow_nodes').update({ config: next })
+      .eq('id', start.id).eq('workflow_id', workflow.id).select('id').maybeSingle());
+    if (!updated) throw new Error('The workflow changed. Refresh and try again.');
+    await syncWorkflowSchedules(this.db, workflow.id);
+    const removed = body.action === 'remove';
+    await addJobHistory(this.db, workflow, removed ? 'schedule_removed' : existing ? 'schedule_updated' : 'schedule_created', {
+      actorId: userId,
+      message: removed ? 'Schedule removed' : describeSchedule(next.schedule),
+    });
+    return { success: true, startNodeId: start.id };
   }
 }
 
