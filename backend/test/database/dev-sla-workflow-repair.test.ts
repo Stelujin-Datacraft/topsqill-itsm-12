@@ -35,6 +35,8 @@ const WF = 'backend/src/workflows/workflows.service.ts';
 const WFC = 'backend/src/workflows/workflows.controller.ts';
 const AI = 'backend/src/engines/ai-copilot-action.engine.ts';
 const MONITOR = 'src/components/workflows/WorkflowQueueMonitor.tsx';
+const MANAGE = 'backend/src/workflows/automation/workflow-management.controller.ts';
+const MANAGE_SERVICE = 'backend/src/workflows/automation/workflow-management.service.ts';
 const API = 'src/services/api/apiClient.ts';
 const PROMO = 'backend/src/promotion/promotion-access.ts';
 
@@ -167,7 +169,12 @@ console.log('dev-sla-workflow-repair static review');
   const monitor = load(MONITOR);
   const api = load(API);
   assertContains(api, 'retry-workflow-queue-item', 'apiClient maps retry function');
-  assertContains(monitor, 'retry-workflow-queue-item', 'UI calls Nest retry');
+  assertContains(monitor, "workflowApi('control'", 'UI retries through workflow management');
+  assertContains(load(MANAGE), '@UseGuards(SupabaseAuthGuard)', 'workflow management requires auth');
+  assert(
+    /async control\([^)]*\) \{\s*const [^;]*= await this\.loadJob\(userId, body, true\)/.test(load(MANAGE_SERVICE)),
+    'retry requires permission to manage the workflow',
+  );
   assert(
     !/\.from\('workflow_queue'\)[\s\S]{0,200}\.update\(/.test(monitor),
     'UI must not direct-update workflow_queue for retry',
