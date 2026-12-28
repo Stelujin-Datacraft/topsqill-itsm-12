@@ -6,6 +6,9 @@ services:
     # Loads /opt/topsqill/topsqill-itsm-12/.env for ${VAR} substitution and container env.
     env_file:
       - .env
+    extra_hosts:
+      # Reach Caddy + self-hosted Postgres on the VM from inside this container.
+      - "host.docker.internal:host-gateway"
     ports:
       # BACKEND_BIND=127.0.0.1 in .env keeps Nest private when a host proxy (Caddy) fronts the app.
       - "${BACKEND_BIND:-0.0.0.0}:3001:3001"
@@ -16,7 +19,9 @@ services:
       # Deployment identity: development (Dev) | production (Prod). Required for ITAM/VIS gates.
       - ENVIRONMENT=${ENVIRONMENT:-development}
       - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:8080}
-      - SUPABASE_URL=${SUPABASE_URL:?Set SUPABASE_URL in .env}
+      # Browser uses SUPABASE_URL (public). Nest uses BACKEND_SUPABASE_URL when set
+      # (host.docker.internal on a VPS that self-hosts the DB).
+      - SUPABASE_URL=${BACKEND_SUPABASE_URL:-${SUPABASE_URL:?Set SUPABASE_URL in .env}}
       - SUPABASE_ANON_KEY=${SUPABASE_PUBLISHABLE_KEY:?Set SUPABASE_PUBLISHABLE_KEY (anon) in .env}
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:?Set SUPABASE_SERVICE_ROLE_KEY in .env}
       - VIS_PERSISTENCE=supabase

@@ -1,0 +1,4 @@
+# Host ports are pinned to 127.0.0.1 in docker-compose.yml by selfhost-db.sh
+# (api-gw 8000, supavisor 5432/6543). Do not publish them on 0.0.0.0 —
+# Docker-published ports bypass ufw.
+
