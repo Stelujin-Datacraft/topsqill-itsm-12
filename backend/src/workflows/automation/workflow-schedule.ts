@@ -215,3 +215,16 @@ export function describeSchedule(s?: WorkflowSchedule | null): string {
     default: return 'Schedule';
   }
 }
+
+/** A Start Node runs on a schedule when Schedule is its trigger or a schedule was added alongside its trigger. */
+export function hasWorkflowSchedule(config?: Record<string, unknown> | null): boolean {
+  return config?.triggerType === 'schedule' || config?.scheduleEnabled === true;
+}
+
+/** Remove schedule settings from a Start Node. A schedule-only trigger becomes manual. */
+export function withoutWorkflowSchedule<T extends Record<string, unknown>>(config: T): T {
+  const rest: Record<string, unknown> = { ...(config || {}) };
+  for (const key of ['schedule', 'scheduleEnabled', 'scheduleRunMode', 'scheduleFilter']) delete rest[key];
+  if (rest.triggerType === 'schedule') rest.triggerType = 'manual';
+  return rest as T;
+}

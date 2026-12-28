@@ -34,6 +34,7 @@ import { getLinkRecordFilter } from '@/lib/action-record-filters';
 import { validateLinkedRecordFilter } from '@/lib/workflow-filters';
 import { TriggerAutomationConfig, validateTriggerAutomation } from './automation/TriggerAutomationConfig';
 import { defaultSchedule, ScheduleTriggerConfig, validateScheduleConfig } from './automation/ScheduleTriggerConfig';
+import { hasWorkflowSchedule, withoutWorkflowSchedule } from '@/lib/workflow-schedule';
 import { useOrganizationUsers } from '@/hooks/useOrganizationUsers';
 import { useTriggerManagement } from '@/hooks/useTriggerManagement';
 import { useToast } from '@/hooks/use-toast';
@@ -293,7 +294,9 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
       ...localConfig, 
       triggerFormId: formId,
       triggerFormName: formName,
-      triggerType: triggerType
+      triggerType: triggerType,
+      ...(localConfig?.scheduleEnabled && localConfig?.triggerFormId !== formId
+        ? { scheduleFilter: { conditions: [], logic: '' } } : {}),
     };
     setLocalConfig(newConfig);
     syncToParent(newConfig);
@@ -310,6 +313,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
       handleFullConfigUpdate({
         ...localConfig,
         triggerType,
+        scheduleEnabled: undefined,
         schedule: localConfig?.schedule || defaultSchedule(),
         scheduleRunMode: localConfig?.scheduleRunMode || (formId ? 'records' : 'once'),
       });
@@ -388,7 +392,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
   const validateActionConfig = useCallback(() => {
     const automationError =
-      node.type === 'start' && localConfig?.triggerType === 'schedule'
+      node.type === 'start' && hasWorkflowSchedule(localConfig)
         ? validateScheduleConfig(localConfig)
         : node.type === 'action' && localConfig?.actionType === 'trigger_automation'
           ? validateTriggerAutomation(localConfig)
@@ -642,7 +646,9 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                         triggerFormId: formId,
                         triggerFormName: formName,
                         ruleId: '', // Reset rule when form changes
-                        ruleName: ''
+                        ruleName: '',
+                        ...(localConfig?.scheduleEnabled && localConfig?.triggerFormId !== formId
+                          ? { scheduleFilter: { conditions: [], logic: '' } } : {}),
                       });
                     }}
                     placeholder="Select a form with rules"
@@ -687,6 +693,20 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                 <p className="text-xs text-blue-600 mt-1">
                   This workflow will be triggered manually using the "Run Workflow" button in the workflow designer.
                 </p>
+              </div>
+            )}
+
+            {localConfig?.scheduleEnabled && localConfig?.triggerType !== 'schedule' && (
+              <div className="space-y-3 rounded-md border p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <Label>Additional Schedule</Label>
+                  <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs"
+                    onClick={() => handleFullConfigUpdate(withoutWorkflowSchedule(localConfig))}>
+                    Remove schedule
+                  </Button>
+                </div>
+                <ScheduleTriggerConfig config={localConfig} onChange={handleFullConfigUpdate} projectId={projectId}
+                  lockForm={Boolean(localConfig.triggerFormId || localConfig.formId || localConfig.sourceFormId)} />
               </div>
             )}
           </div>

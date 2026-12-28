@@ -1,7 +1,7 @@
 import { parseNodeConfig } from '../engine/port/utils';
 import { compileFilter } from './workflow-filters';
 import { filterNeedsContext, loadFilterIdentity } from './filter-identity';
-import { nextScheduleRun, validateSchedule, describeSchedule } from './workflow-schedule';
+import { nextScheduleRun, validateSchedule, describeSchedule, hasWorkflowSchedule } from './workflow-schedule';
 import { fetchAllRows } from './workflow-sql';
 import { addJobHistory, check, enrollmentAllowed, getWorkflow, queueWorkflow, workflowFormId } from './workflow-runtime';
 
@@ -9,13 +9,21 @@ export function scheduleKey(config: any): string {
   return JSON.stringify(config?.schedule || null);
 }
 
+export async function findScheduledStartNodes(db: any, workflowIds?: string[]): Promise<any[]> {
+  const nodes = new Map<string, any>();
+  for (const [column, value] of [['config->>triggerType', 'schedule'], ['config->>scheduleEnabled', 'true']]) {
+    const rows = await fetchAllRows(() => {
+      let q = db.from('workflow_nodes').select('id, workflow_id, config').eq('node_type', 'start').eq(column, value);
+      if (workflowIds) q = q.in('workflow_id', workflowIds);
+      return q.order('id');
+    });
+    rows.forEach((n: any) => nodes.set(n.id, n));
+  }
+  return [...nodes.values()];
+}
+
 export async function syncWorkflowSchedules(db: any, workflowId?: string) {
-  let query = () => {
-    let q = db.from('workflow_nodes').select('id, workflow_id, config').eq('node_type', 'start').eq('config->>triggerType', 'schedule');
-    if (workflowId) q = q.eq('workflow_id', workflowId);
-    return q.order('id');
-  };
-  const nodes = await fetchAllRows(query);
+  const nodes = await findScheduledStartNodes(db, workflowId ? [workflowId] : undefined);
   const existing = await fetchAllRows(() => {
     let q = db.from('workflow_schedules').select('*');
     if (workflowId) q = q.eq('workflow_id', workflowId);
@@ -72,7 +80,7 @@ export async function syncWorkflowSchedules(db: any, workflowId?: string) {
         .eq('workflow_id', state.workflow_id)) || [];
       if (!remaining.length) continue;
       const node = remaining.find((n: any) => n.id === state.start_node_id);
-      if (node && node.node_type === 'start' && parseNodeConfig(node.config).triggerType === 'schedule') continue;
+      if (node && node.node_type === 'start' && hasWorkflowSchedule(parseNodeConfig(node.config))) continue;
       check(await db.from('workflow_schedules').delete().eq('id', state.id));
     }
   }
