@@ -22,7 +22,7 @@ import { backend as supabase } from '@/services/api';
 import { toast } from '@/hooks/use-toast';
 import { WorkflowExecutionService } from '@/services/workflowExecution';
 import { useFormCalculations } from '@/hooks/useFormCalculations';
-import { notifyRecordChanged } from '@/lib/calculations/runtime';
+import { notifyRecordChanged, notifyRecordsWritten } from '@/lib/calculations/runtime';
 import { FormRuleWorkflowTrigger } from '@/services/formRuleWorkflowTrigger';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDelegation } from '@/contexts/DelegationContext';
@@ -330,7 +330,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         updateData.approved_by = null;
       }
 
-      const { error } = await supabase
+      const { data: updatedRows, error } = await supabase
         .from('form_submissions')
         .update(updateData)
         .eq('id', submission.id);
@@ -341,6 +341,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
       }
 
       console.log('Approval status updated successfully');
+      notifyRecordsWritten(updatedRows);
       
       toast({
         title: "Success",

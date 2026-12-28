@@ -36,6 +36,8 @@ export class CalculationCoordinator {
   private watched: string[];
   private intervals: Array<ReturnType<typeof setInterval>> = [];
   private needsUser: boolean;
+  /** Results applied to the form that it has not rendered yet. */
+  private unseen = new Map<string, { before: any; after: any }>();
 
   constructor(
     readonly formId: string,
@@ -53,6 +55,11 @@ export class CalculationCoordinator {
       const error = cycleMessage(cycle, fields);
       for (const s of cycle) this.states.set(s.id, { running: false, result: { stepId: s.id, fieldId: s.target, error } });
     }
+    for (const id of this.plan.blocked) {
+      if (this.states.has(id)) continue;
+      const s = this.plan.byId.get(id)!;
+      this.states.set(id, { running: false, result: { stepId: id, fieldId: s.target, skipped: true, error: 'Skipped because it depends on a circular calculation' } });
+    }
   }
 
   handles(fieldId: string) { return this.plan.byId.has(fieldId); }
@@ -63,6 +70,16 @@ export class CalculationCoordinator {
 
   /** Called whenever the form values change. */
   observe(values: Record<string, any>) {
+    if (this.unseen.size) {
+      let merged = values;
+      for (const [k, u] of this.unseen) {
+        if (sameValue(values[k], u.before)) {
+          if (merged === values) merged = { ...values };
+          merged[k] = u.after;
+        } else this.unseen.delete(k);
+      }
+      values = merged;
+    }
     this.values = values;
     if (this.disposed) return;
     if (!this.opened) {
@@ -136,7 +153,13 @@ export class CalculationCoordinator {
       const keys = Object.keys(res.changes);
       if (!keys.length) return;
       // Remember our own writes so they are not treated as new input.
-      for (const k of keys) if (k in this.seen || this.watched.includes(k)) this.seen[k] = res.changes[k];
+      for (const k of keys) {
+        if (k in this.seen || this.watched.includes(k)) this.seen[k] = res.changes[k];
+        const prior = this.unseen.get(k);
+        const before = prior ? prior.before : this.values[k];
+        if (sameValue(before, res.changes[k])) this.unseen.delete(k);
+        else this.unseen.set(k, { before, after: res.changes[k] });
+      }
       this.values = { ...this.values, ...res.changes };
       this.host.apply(res.changes);
       if (this.record.id && this.host.persist()) {
@@ -156,14 +179,23 @@ export class CalculationCoordinator {
   /** Finish pending work and run submit calculations. Returns the values to save. */
   async beforeSave(values: Record<string, any>): Promise<Record<string, any>> {
     this.observe(values);
-    this.flushPending();
+    await this.settle();
     const submit = new Set(this.plan.steps.filter(s => s.executeOn === 'submit').map(s => s.id));
     if (submit.size) {
       const next = this.queue.then(() => this.execute(submit, s => isAutomatic(s) || s.executeOn === 'submit'));
       this.queue = next.catch(() => undefined);
+      await this.settle();
     }
-    await this.queue;
     return this.values;
+  }
+
+  private async settle() {
+    do {
+      this.flushPending();
+      const q = this.queue;
+      await q;
+      if (q === this.queue && !this.pending.size) return;
+    } while (!this.disposed);
   }
 
   dispose() {
@@ -181,5 +213,6 @@ export class CalculationCoordinator {
     this.disposed = false;
     this.opened = false;
     this.pending.clear();
+    this.unseen.clear();
   }
 }

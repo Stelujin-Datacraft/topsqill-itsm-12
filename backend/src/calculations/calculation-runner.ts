@@ -8,8 +8,9 @@ import { readSchedule, staggeredTime, validateCalculationSchedule, type Calculat
 import { DbSource, FieldCache, mapLimit, RECORD_COLUMNS } from './core/source';
 import { compileFilter, validateWorkflowFilter } from '../workflows/automation/workflow-filters';
 import { filterNeedsContext, loadFilterIdentity } from '../workflows/automation/filter-identity';
-import { check, enrollmentAllowed, getStartNodes, queueWorkflow } from '../workflows/automation/workflow-runtime';
-import { startNodeMatchesFormSubmission } from '../workflows/engine/port/triggerMatch';
+import { check, enrollmentAllowed, queueWorkflow } from '../workflows/automation/workflow-runtime';
+import { isFormSubmissionTriggerType, resolveStartTriggerFormId, startNodeMatchesFormSubmission } from '../workflows/engine/port/triggerMatch';
+import { parseNodeConfig } from '../workflows/engine/port/utils';
 
 const BATCH = 200;
 const PAUSE_MS = 100;
@@ -122,9 +123,26 @@ export async function runFormCalculations(db: any, form: any, run: CalculationRu
 
   const workflows: Array<{ workflow: any; start: any }> = [];
   if (opts.schedule.triggerWorkflows && form.project_id) {
-    const list = check(await db.from('workflows').select('*').eq('project_id', form.project_id).eq('status', 'active').limit(500)) || [];
+    const list: any[] = check(await db.from('workflows').select('*').eq('project_id', form.project_id).eq('status', 'active').limit(500)) || [];
+    const ids = list.map(w => w.id);
+    const nodes: any[] = [];
+    const linked = new Set<string>();
+    for (let i = 0; i < ids.length; i += 100) {
+      const part = ids.slice(i, i + 100);
+      const [starts, triggers] = await Promise.all([
+        db.from('workflow_nodes').select('*').in('workflow_id', part).eq('node_type', 'start').order('created_at'),
+        db.from('workflow_triggers').select('target_workflow_id, is_active').eq('source_form_id', formId).in('target_workflow_id', part),
+      ]);
+      for (const n of check(starts) || []) nodes.push({ ...n, config: parseNodeConfig(n.config) });
+      for (const t of check(triggers) || []) if (t.is_active !== false) linked.add(t.target_workflow_id);
+    }
     for (const workflow of list) {
-      const node = (await getStartNodes(db, workflow.id)).find((n: any) => startNodeMatchesFormSubmission(n.config, formId));
+      const own = nodes.filter(n => n.workflow_id === workflow.id);
+      let node = own.find(n => startNodeMatchesFormSubmission(n.config, formId));
+      if (!node && linked.has(workflow.id)) {
+        node = own.find(n => isFormSubmissionTriggerType(n.config?.triggerType) && (!resolveStartTriggerFormId(n.config) || resolveStartTriggerFormId(n.config) === formId))
+          || own.find(n => n.config?.triggerType !== 'schedule');
+      }
       if (node) workflows.push({ workflow, start: node });
     }
   }

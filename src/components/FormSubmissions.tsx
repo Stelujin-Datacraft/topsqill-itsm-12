@@ -1,3 +1,4 @@
+import { notifyRecordsDeleted } from '@/lib/calculations/runtime';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -163,8 +164,9 @@ export function FormSubmissions({
   const handleDeleteSubmission = async (submissionId: string) => {
     try {
       setDeletingId(submissionId);
-      const { error } = await supabase.from('form_submissions').delete().eq('id', submissionId);
+      const { data, error } = await supabase.from('form_submissions').delete().eq('id', submissionId);
       if (error) throw error;
+      notifyRecordsDeleted(data);
       setSubmissions(prev => prev.filter(sub => sub.id !== submissionId));
       toast({
         title: "Submission deleted",

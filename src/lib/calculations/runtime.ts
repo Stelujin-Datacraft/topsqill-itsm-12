@@ -5,7 +5,7 @@ import { parseSelect, UUID_RE, type Select } from './core/parser';
 import { reverseFieldOf, toCalcField, type CalcField } from './core/fields';
 import { IdentityResolver } from './core/identities';
 import { calculateLinkedFirst, clearDependencyCache, loadFormPlan, propagateChanges } from './core/linked';
-import { isAutomatic, isCalculationQuery, runPlan, stepsForChanges } from './core/plan';
+import { isAutomatic, isCalculationQuery, runPlan } from './core/plan';
 import { DbSource, FieldCache, RECORD_COLUMNS } from './core/source';
 import { coerceValue } from './core/validate';
 import { isBlank, refIds, sameValue, text } from './core/values';
@@ -73,12 +73,27 @@ export async function writeChanges(id: string, formId: string, changes: Record<s
 
 /** Refresh records that depend on a saved record. Runs in the background. */
 export function notifyRecordChanged(record: CalcRecord, previous?: Record<string, any>) {
+  const changed: CalcRecord[] = [record];
+  if (previous) changed.push({ ...record, submission_data: previous, previous: true });
+  propagate(changed);
+}
+
+/** Refresh records that depend on records that were deleted. */
+export function notifyRecordsDeleted(rows: unknown) {
+  propagate(asRecords(rows).map(r => ({ ...r, previous: true })));
+}
+
+function asRecords(rows: unknown): CalcRecord[] {
+  const list = Array.isArray(rows) ? rows : rows ? [rows] : [];
+  return list.filter((r: any) => r?.id && r?.form_id).map((r: any) => ({ ...r, submission_data: r.submission_data || {} }));
+}
+
+function propagate(changed: CalcRecord[]) {
   invalidateRecords();
+  if (!changed.length) return;
   void (async () => {
     try {
       const clock = await browserClock();
-      const changed: CalcRecord[] = [record];
-      if (previous) changed.push({ ...record, submission_data: previous, previous: true });
       const res = await propagateChanges(db, fieldCache, changed, clock,
         (r, _changes, values) => writeChanges(r.id!, r.form_id!, {}, values),
         { identities: identityResolver() });
@@ -151,45 +166,60 @@ export function notifyRecordsEdited(ids: string[], previous: Record<string, Reco
   if (!ids.length) return;
   void (async () => {
     try {
-      const { data, error } = await db.from('form_submissions').select(RECORD_COLUMNS).in('id', ids.slice(0, 200));
-      if (error) throw new Error(error.message);
-      const records: CalcRecord[] = data || [];
-      const clock = await browserClock();
-      const changed: CalcRecord[] = [];
-      const byForm = new Map<string, CalcRecord[]>();
-      for (const r of records) byForm.set(r.form_id!, [...(byForm.get(r.form_id!) || []), r]);
-      for (const [formId, list] of byForm) {
-        const { plan } = await loadFormPlan(fieldCache, formId);
-        const source = new DbSource(db, { cache: fieldCache });
-        const runner = new CalcRunner(source, clock);
-        if (plan.steps.length) {
-          await runner.loadForm(formId);
-          await runner.prefetch(plan.steps.map(s => s.query), list);
-        }
-        for (const r of list) {
-          const before = previous[r.id!];
-          let values = r.submission_data || {};
-          if (plan.steps.length) {
-            const keys = before ? Object.keys({ ...before, ...values }).filter(k => !sameValue(before[k], values[k])) : plan.steps.flatMap(s => s.inputs);
-            const start = stepsForChanges(plan, keys);
-            if (start.size) {
-              const res = await runPlan(plan, runner, r, { start, follow: isAutomatic, identities: identityResolver() });
-              if (Object.keys(res.changes).length) {
-                values = res.values;
-                await writeChanges(r.id!, formId, {}, values);
-              }
-            }
-          }
-          changed.push({ ...r, submission_data: values });
-          if (before) changed.push({ ...r, submission_data: before, previous: true });
-        }
+      const records: CalcRecord[] = [];
+      for (let i = 0; i < ids.length; i += 100) {
+        const { data, error } = await db.from('form_submissions').select(RECORD_COLUMNS).in('id', ids.slice(i, i + 100));
+        if (error) throw new Error(error.message);
+        records.push(...asRecords(data));
       }
-      await propagateChanges(db, fieldCache, changed, clock,
-        (r, _c, values) => writeChanges(r.id!, r.form_id!, {}, values), { identities: identityResolver() });
+      await recalculate(records, previous);
     } catch (err) {
       console.warn('Calculations could not be refreshed:', err);
     }
   })();
+}
+
+/** Calculate records that were just written outside the form, using the rows the write returned. */
+export function notifyRecordsWritten(rows: unknown) {
+  invalidateRecords();
+  const records = asRecords(rows);
+  if (!records.length) return;
+  void recalculate(records, {}).catch(err => console.warn('Calculations could not be refreshed:', err));
+}
+
+async function recalculate(records: CalcRecord[], previous: Record<string, Record<string, any>>) {
+  const clock = await browserClock();
+  const changed: CalcRecord[] = [];
+  const byForm = new Map<string, CalcRecord[]>();
+  for (const r of records) { const l = byForm.get(r.form_id!); if (l) l.push(r); else byForm.set(r.form_id!, [r]); }
+  for (const [formId, list] of byForm) {
+    const { plan } = await loadFormPlan(fieldCache, formId);
+    const steps = plan.steps.filter(s => isAutomatic(s) && !s.info.usesUser);
+    const runner = new CalcRunner(new DbSource(db, { cache: fieldCache }), clock);
+    if (steps.length) {
+      await runner.loadForm(formId);
+      await runner.prefetch(steps.map(s => s.query), list);
+    }
+    for (const r of list) {
+      const before = previous[r.id!];
+      let values = r.submission_data || {};
+      if (steps.length) {
+        const keys = before ? new Set(Object.keys({ ...before, ...values }).filter(k => !sameValue(before[k], values[k]))) : null;
+        const start = new Set(steps.filter(s => !keys || s.inputs.some(i => keys.has(i))).map(s => s.id));
+        if (start.size) {
+          const res = await runPlan(plan, runner, r, { start, follow: s => isAutomatic(s) && !s.info.usesUser, identities: identityResolver() });
+          if (Object.keys(res.changes).length) {
+            values = res.values;
+            await writeChanges(r.id!, formId, {}, values);
+          }
+        }
+      }
+      changed.push({ ...r, submission_data: values });
+      if (before) changed.push({ ...r, submission_data: before, previous: true });
+    }
+  }
+  await propagateChanges(db, fieldCache, changed, clock,
+    (r, _c, values) => writeChanges(r.id!, r.form_id!, {}, values), { identities: identityResolver() });
 }
 
 /** Fetch only the records a SELECT can match, and share recent reads between queries. */

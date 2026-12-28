@@ -2,7 +2,7 @@
 import { CalcRunner, type CalcClock, type CalcRecord } from './engine';
 import type { IdentityResolver } from './identities';
 import { reverseFieldOf, toCalcField, type CalcField } from './fields';
-import { buildPlan, isAutomatic, runPlan, withDependents, type CalcPlan } from './plan';
+import { buildPlan, isAutomatic, runPlan, withDependents, type CalcPlan, type CalcStep } from './plan';
 import { DbSource, FIELD_COLUMNS, FieldCache, findReferencing, mapLimit } from './source';
 import { refIds } from './values';
 
@@ -130,9 +130,11 @@ export async function propagateChanges(
       await runner.loadForm(formId);
       const involved = withDependents(plan, w.steps);
       await runner.prefetch(plan.steps.filter(s => involved.has(s.id)).map(s => s.query), records);
+      const usable = (s: CalcStep) => !s.info.usesUser || !!clock.userId;
+      const start = new Set([...w.steps].filter(id => usable(plan.byId.get(id)!)));
       await mapLimit(records, 8, async r => {
         seen.add(r.id!);
-        const res = await runPlan(plan, runner, r, { start: w.steps, follow: isAutomatic, identities: opts.identities });
+        const res = await runPlan(plan, runner, r, { start, follow: s => isAutomatic(s) && usable(s), identities: opts.identities });
         for (const x of res.results) if (x.error && !x.skipped && errors.length < 20) errors.push(`${r.submission_ref_id || r.id}: ${x.error}`);
         if (!Object.keys(res.changes).length) return;
         await write(r, res.changes, res.values);
@@ -155,7 +157,8 @@ export function calculateLinkedFirst(source: DbSource, db: any, cache: FieldCach
     src.prepareRecords = async (formId, records) => {
       if (path.has(formId)) return;
       const { plan } = await loadFormPlan(cache, formId);
-      const start = new Set(plan.steps.filter(s => s.executeOn === 'load' || s.executeOn === 'linked-change').map(s => s.id));
+      const usable = (s: CalcStep) => !s.info.usesUser || !!clock.userId;
+      const start = new Set(plan.steps.filter(s => (s.executeOn === 'load' || s.executeOn === 'linked-change') && usable(s)).map(s => s.id));
       if (!start.size) return;
       const inner = new DbSource(db, { cache });
       attach(inner, new Set([...path, formId]));
@@ -164,7 +167,7 @@ export function calculateLinkedFirst(source: DbSource, db: any, cache: FieldCach
       const involved = withDependents(plan, start);
       await runner.prefetch(plan.steps.filter(s => involved.has(s.id)).map(s => s.query), records);
       await mapLimit(records, 8, async r => {
-        const res = await runPlan(plan, runner, r, { start, follow: isAutomatic, identities });
+        const res = await runPlan(plan, runner, r, { start, follow: s => isAutomatic(s) && usable(s), identities });
         r.submission_data = res.values;
       });
     };

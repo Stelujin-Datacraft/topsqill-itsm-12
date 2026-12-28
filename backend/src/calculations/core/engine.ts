@@ -357,6 +357,7 @@ function compile(e: Expr, options: Map<string, CalcField>): Eval {
       const fn = FUNCTIONS[e.name];
       if (!fn) throw new UnsupportedQuery(`Unknown function ${e.name}`);
       const args = e.args.map(C);
+      if (e.name.startsWith('ARRAY')) return c => fn(args.map(f => { const v = f(c); return v instanceof Rows ? v.values : v; }), c);
       return c => fn(args.map(f => one(f(c))), c);
     }
     case 'bin': {

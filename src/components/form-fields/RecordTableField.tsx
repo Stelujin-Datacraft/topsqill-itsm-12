@@ -1,3 +1,4 @@
+import { notifyRecordsDeleted } from '@/lib/calculations/runtime';
 
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -271,10 +272,11 @@ export function RecordTableField({ field, value = [], onChange, disabled = false
     if (!confirm('Are you sure you want to delete this record?')) return;
     
     try {
-      const { error } = await supabase
+      const { data: deleted, error } = await supabase
         .from('form_submissions')
         .delete()
         .eq('id', record.id);
+      if (!error) notifyRecordsDeleted(deleted);
       
       if (error) {
         console.error('Error deleting record:', error);

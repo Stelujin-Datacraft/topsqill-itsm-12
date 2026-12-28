@@ -18,6 +18,7 @@ export class IdentityResolver {
     else if (kind === 'user') {
       if (!key.includes('@')) return null;
       q = q.eq('email', key.trim());
+      if (this.organizationId) q = q.eq('organization_id', this.organizationId);
     } else {
       q = q.eq('name', key.trim());
       if (this.organizationId) q = q.eq('organization_id', this.organizationId);

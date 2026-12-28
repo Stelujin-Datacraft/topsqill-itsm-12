@@ -1,3 +1,4 @@
+import { notifyRecordsDeleted } from '@/lib/calculations/runtime';
 import React, { useState } from 'react';
 import {
   AlertDialog,
@@ -26,7 +27,7 @@ export function BulkDeleteDialog({ isOpen, onOpenChange, submissionIds, onDelete
   const handleDelete = async () => {
     setDeleting(true);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('form_submissions')
         .delete()
         .in('id', submissionIds);
@@ -34,6 +35,7 @@ export function BulkDeleteDialog({ isOpen, onOpenChange, submissionIds, onDelete
       if (error) {
         throw error;
       }
+      notifyRecordsDeleted(data);
 
       toast({
         title: "Success",

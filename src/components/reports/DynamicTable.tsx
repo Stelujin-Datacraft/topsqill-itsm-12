@@ -1,3 +1,4 @@
+import { notifyRecordsWritten, notifyRecordsDeleted } from '@/lib/calculations/runtime';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { parseISO, isAfter, isBefore, isWithinInterval, startOfDay, endOfDay, subDays, subWeeks, subMonths, isValid } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -721,7 +722,8 @@ export function DynamicTable({
 
   // Regular functions and event handlers
   const handleDeleteSubmission = async (submissionId: string) => {
-    const { error } = await supabase.from('form_submissions').delete().eq('id', submissionId);
+    const { data: deleted, error } = await supabase.from('form_submissions').delete().eq('id', submissionId);
+    if (!error) notifyRecordsDeleted(deleted);
     if (error) {
       console.error('Error deleting submission:', error);
       throw new Error(error.message || 'Failed to delete submission');
@@ -781,7 +783,7 @@ export function DynamicTable({
         for (let i = 0; i < numberOfCopies; i++) {
           const { id, created_at, updated_at, submitted_at, submission_ref_id, ...submissionData } = submission;
           
-          const { error } = await supabase
+          const { data: copied, error } = await supabase
             .from('form_submissions')
             .insert({
               form_id: submission.form_id,
@@ -800,6 +802,7 @@ export function DynamicTable({
             console.error('Error copying submission:', error);
             throw error;
           }
+          notifyRecordsWritten(copied);
         }
       }
 
