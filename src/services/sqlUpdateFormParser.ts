@@ -1,4 +1,5 @@
 import type { ParseResult } from './sqlParser';
+import { usesUpdateSubqueries } from '@/lib/update-subqueries';
 
 /**
  * Parse custom UPDATE FORM syntax with arithmetic and CASE WHEN support
@@ -40,7 +41,7 @@ export function parseUpdateFormQuery(input: string): ParseResult {
   for (let i = 0; i < afterHeader.length - 5; i++) {
     if (afterHeader[i] === '(') parenDepth++;
     else if (afterHeader[i] === ')') parenDepth--;
-    else if (parenDepth === 0 && afterHeader.substring(i, i + 6).toUpperCase() === 'WHERE ') {
+    else if (parenDepth === 0 && /^WHERE\s$/i.test(afterHeader.substring(i, i + 6))) {
       lastWhereIndex = i;
     }
   }
@@ -96,7 +97,9 @@ export function parseUpdateFormQuery(input: string): ParseResult {
   console.log('  - Has Arithmetic:', hasArithmetic);
   console.log('  - Has Function:', hasFunction);
   
-  if (hasSubquery) {
+  if (usesUpdateSubqueries(transformedValue)) {
+    transformedValue = `SUBQUERIES::${transformedValue}`;
+  } else if (hasSubquery) {
     // Store the subquery for later execution
     transformedValue = `SUBQUERY::${transformedValue}`;
     console.log('✅ UPDATE Parser - Storing as SUBQUERY for runtime evaluation:', transformedValue);

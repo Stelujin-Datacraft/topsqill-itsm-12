@@ -1,5 +1,6 @@
 import type { FieldDefinition, FormDefinition } from '@/services/schemaCache';
 import { queryableFields } from '@/lib/field-query-scope';
+import { findSubqueries } from '@/lib/update-subqueries';
 import { queryOptions, queryValueKind, type QueryOption } from '@/lib/query-field-values';
 
 export interface QueryIdentity {
@@ -175,18 +176,34 @@ function resolveForm(value: string, catalog: QueryNameCatalog): string | undefin
 export interface QueryContext {
   sources: string[];
   aliases: Map<string, string>;
+  subqueries?: Array<{ start: number; end: number; ctx: QueryContext }>;
+  outer?: string;
 }
 
 export function queryContext(query: string, catalog: QueryNameCatalog): QueryContext {
+  const subs = findSubqueries(query);
   const ids: string[] = [];
   const aliases = new Map<string, string>();
   for (const s of sources(query)) {
+    if (subs.some(sub => s.ref.from > sub.start && s.ref.to <= sub.end)) continue;
     const id = resolveForm(s.ref.value, catalog);
     if (!id) continue;
     if (!ids.includes(id)) ids.push(id);
     if (s.alias) aliases.set(s.alias, id);
   }
-  return { sources: ids, aliases };
+  const subqueries = subs.map(sub => {
+    const open = query.indexOf('(', sub.start);
+    return { start: open, end: sub.end, ctx: queryContext(query.slice(open + 1, sub.end - 1), catalog) };
+  });
+  return { sources: ids, aliases, subqueries };
+}
+
+/** The context of the innermost SELECT that contains a position. */
+export function contextAt(ctx: QueryContext, pos: number): QueryContext {
+  const sub = ctx.subqueries?.find(s => pos > s.start && pos < s.end);
+  if (!sub) return ctx;
+  const inner = contextAt(sub.ctx, pos - sub.start - 1);
+  return inner.sources.length ? { ...inner, outer: ctx.outer || ctx.sources[0] } : ctx;
 }
 
 /** Forms whose fields a reference most likely belongs to, nearest first. */
@@ -195,7 +212,10 @@ export function fieldForms(kind: QueryRefKind, ctx: QueryContext, catalog: Query
   const order: string[] = [];
   const aliased = alias ? ctx.aliases.get(alias) : undefined;
   if (aliased) order.push(aliased);
-  if ((kind === 'current' || kind === 'linked') && catalog.currentFormId) order.push(catalog.currentFormId);
+  if (kind === 'current' || kind === 'linked') {
+    const owner = catalog.currentFormId || ctx.outer;
+    if (owner) order.push(owner);
+  }
   order.push(...ctx.sources);
   if (catalog.currentFormId) order.push(catalog.currentFormId);
   return [...new Set(order)].map(id => writable.get(id)).filter((f): f is FormDefinition => !!f);
@@ -261,7 +281,7 @@ export function queryNameChanges(query: string, catalog: QueryNameCatalog): Quer
   const changes: QueryNameChange[] = [];
   for (const ref of queryRefs(query)) {
     if (!ref.value.trim()) continue;
-    const id = resolveRef(ref, ctx, catalog);
+    const id = resolveRef(ref, contextAt(ctx, ref.from), catalog);
     if (id && id !== ref.value) changes.push({ from: ref.from + 1, to: ref.to - 1, insert: id });
   }
   return changes;
@@ -284,9 +304,10 @@ export interface QueryNameLabel extends QueryRef {
 
 /** Readable labels for the IDs in a query. */
 export function queryNameLabels(query: string, catalog: QueryNameCatalog): QueryNameLabel[] {
-  const ctx = queryContext(query, catalog);
+  const root = queryContext(query, catalog);
   const out: QueryNameLabel[] = [];
   for (const ref of queryRefs(query, catalog)) {
+    const ctx = contextAt(root, ref.from);
     let label: string | undefined;
     let detail = '';
     if (ref.kind === 'form') {

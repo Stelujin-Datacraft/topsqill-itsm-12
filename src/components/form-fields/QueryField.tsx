@@ -100,7 +100,7 @@ export function QueryField({
   } = customConfig;
   const writesCurrentRecord = isCurrentRecordUpdate(query);
   const isSelectQuery = /^\s*SELECT\s/i.test(query);
-  const readsCurrentRecord = isSelectQuery && usesCurrentRecord(query);
+  const readsCurrentRecord = (isSelectQuery || writesCurrentRecord) && usesCurrentRecord(query);
 
   // Validate query on change
   useEffect(() => {
@@ -274,7 +274,9 @@ export function QueryField({
 
   // Re-run queries that read the open record whenever the fields they use change.
   const recordRefs = readsCurrentRecord ? currentRecordRefs(query) : { current: [], linked: [] };
-  const watchedIds = [...recordRefs.current, ...recordRefs.linked, ...(targetFieldId ? [targetFieldId] : [])];
+  const writtenId = writesCurrentRecord ? updateFormTarget(query)?.fieldId : undefined;
+  const watchedIds = [...recordRefs.current, ...recordRefs.linked, ...(targetFieldId ? [targetFieldId] : [])]
+    .filter(id => id !== writtenId);
   const recordSignature = readsCurrentRecord
     ? JSON.stringify([currentSubmissionId ?? null, ...watchedIds.map(id => formData?.[id] ?? null)])
     : '';

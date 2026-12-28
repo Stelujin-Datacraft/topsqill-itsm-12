@@ -136,24 +136,24 @@ export function evaluateSelectExpression(expr: string, row: any, fieldMetadata?:
 /**
  * Evaluate CASE WHEN expressions
  */
-export function evaluateCaseExpression(caseExpr: string, row: any): any {
+export function evaluateCaseExpression(caseExpr: string, row: any, allowNull = false): any {
   try {
     // Extract all WHEN ... THEN ... clauses
-    const whenMatches = [...caseExpr.matchAll(/WHEN\s+(.+?)\s+THEN\s+(.+?)(?=\s+WHEN|\s+ELSE|\s+END)/gi)];
+    const whenMatches = [...caseExpr.matchAll(/WHEN\s+(.+?)\s+THEN\s+(.+?)(?=\s+WHEN|\s+ELSE|\s+END)/gis)];
     
     for (const match of whenMatches) {
       const condition = match[1].trim();
       const value = match[2].trim();
       
       // Evaluate condition
-      if (evaluateWhereCondition(condition, row)) {
+      if (evaluateWhereCondition(condition, row, allowNull)) {
         // Evaluate and return the value
         return evaluateSelectExpression(value, row);
       }
     }
     
     // Check for ELSE clause
-    const elseMatch = caseExpr.match(/ELSE\s+(.+?)\s+END/i);
+    const elseMatch = caseExpr.match(/ELSE\s+(.+?)\s+END/is);
     if (elseMatch) {
       const elseValue = elseMatch[1].trim();
       return evaluateSelectExpression(elseValue, row);
@@ -302,18 +302,18 @@ function topLevelCaseBlocks(expr: string): Array<{ start: number; end: number }>
  * A lone CASE keeps its own result type. CASE blocks joined with arithmetic, for example
  * CASE ... END + CASE ... END, are summed as numbers; blank or text results count as 0.
  */
-export function evaluateUpdateFormula(expr: string, row: any): any {
+export function evaluateUpdateFormula(expr: string, row: any, allowNull = false): any {
   const trimmed = expr.trim();
   const blocks = topLevelCaseBlocks(trimmed);
   if (blocks.length === 1 && blocks[0].start === 0 && blocks[0].end === trimmed.length) {
-    return evaluateCaseExpression(trimmed, row);
+    return evaluateCaseExpression(trimmed, row, allowNull);
   }
 
   let reduced = '';
   let cursor = 0;
   for (const block of blocks) {
     reduced += trimmed.slice(cursor, block.start);
-    reduced += String(numericOrZero(evaluateCaseExpression(trimmed.slice(block.start, block.end), row)));
+    reduced += String(numericOrZero(evaluateCaseExpression(trimmed.slice(block.start, block.end), row, allowNull)));
     cursor = block.end;
   }
   reduced += trimmed.slice(cursor);

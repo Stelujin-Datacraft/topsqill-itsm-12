@@ -18,6 +18,7 @@ import {
   serializeFieldValue,
 } from './sqlRowExpressions';
 import { parseUpdateFormQuery } from './sqlUpdateFormParser';
+import { findSubqueries, substituteSubqueries, usesUpdateSubqueries } from '@/lib/update-subqueries';
 import { normalizeOptionValue, optionFieldIds, queryOptions, resolveMultiValueConditions, resolveValueRefs, type QueryOption } from '@/lib/query-field-values';
 import {
   crossRefIds, currentKey, currentRecordRefs, currentValue, linkedKey,
@@ -908,6 +909,7 @@ export async function executeUserQuery(
     loopContext = createLoopContext();
   }
 
+  let updateOptions: Record<string, QueryOption[]> = {};
   if (/^\s*UPDATE\s+FORM\s/i.test(userInput) && /\b(OPTION|USER|GROUP)\s*\(/i.test(userInput)) {
     const ids = optionFieldIds(userInput);
     const optionsByField: Record<string, QueryOption[]> = {};
@@ -916,7 +918,9 @@ export async function executeUserQuery(
       (data || []).forEach(f => { optionsByField[f.id] = queryOptions(f.options); });
     }
     try {
-      userInput = resolveValueRefs(userInput, optionsByField);
+      const resolved = resolveValueRefs(userInput, optionsByField);
+      if (usesUpdateSubqueries(userInput)) updateOptions = optionsByField;
+      else userInput = resolved;
     } catch (err) {
       return { columns: [], rows: [], errors: [err instanceof Error ? err.message : String(err)] };
     }
@@ -1069,7 +1073,7 @@ export async function executeUserQuery(
 
     // Handle UPDATE queries differently
     if (sql?.startsWith('UPDATE')) {
-      return await executeUpdateQuery(sql, options.currentRecord)
+      return await executeUpdateQuery(sql, options.currentRecord, updateOptions)
     }
 
     // Check if this is a CTE query
@@ -2614,7 +2618,7 @@ async function selectUpdateTargets(
 /**
  * Execute UPDATE queries using Supabase client with support for SQL functions
  */
-async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordContext): Promise<QueryResult> {
+async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordContext, updateOptions: Record<string, QueryOption[]> = {}): Promise<QueryResult> {
   try {
     // Parse the batch update metadata using unique delimiter
     if (!sql.startsWith('UPDATE||BATCH||')) {
@@ -2645,6 +2649,7 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
     }
     const filteredSubmissions = targets.rows;
     const assignments: UpdateAssignment[] = [];
+    let subqueryError = '';
 
     // Update each matching submission
     const updatePromises = filteredSubmissions.map(async (submission) => {
@@ -2660,7 +2665,33 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
       
       try {
         // Check if value expression contains a subquery, function, CASE WHEN, or arithmetic
-        if (valueExpression.startsWith('SUBQUERY::')) {
+        if (valueExpression.startsWith('SUBQUERIES::')) {
+          const expr = valueExpression.substring(12);
+          const subqueries = findSubqueries(expr);
+          const context: CurrentRecordContext = { formId, submissionId: submission.id, values: submission.submission_data };
+          const results = await Promise.all(subqueries.map(sub => executeUserQuery(sub.query, undefined, { currentRecord: context })));
+          const failed = results.find(r => r.errors.length);
+          if (failed) {
+            subqueryError = failed.errors[0];
+            throw new Error(subqueryError);
+          }
+          const substituted = substituteSubqueries(expr, subqueries, results);
+          const row: Record<string, any> = {
+            submission_id: submission.submission_ref_id || submission.id,
+            submission_ref_id: submission.submission_ref_id,
+            ...(submission.submission_data as Record<string, any>),
+            ...substituted.values,
+          };
+          for (const [id, opts] of Object.entries(updateOptions)) {
+            if (id in row) row[id] = normalizeOptionValue(row[id], opts);
+          }
+          const resolved = resolveValueRefs(substituted.expr, updateOptions)
+            .replace(/\bCURRENT\s*\(/gi, 'FIELD(');
+          const single = /^FIELD\("(__subquery_\d+)"\)$/.exec(resolved);
+          if (single) newValue = row[single[1]];
+          else if (/CASE\s+WHEN/i.test(resolved)) newValue = evaluateUpdateFormula(resolved, row, true);
+          else newValue = evaluateSelectExpression(resolved, row);
+        } else if (valueExpression.startsWith('SUBQUERY::')) {
           console.log('🔍 UPDATE Executor - Evaluating SUBQUERY expression');
           const subqueryExpr = valueExpression.substring(10).trim();
           console.log('🔍 Subquery expression:', subqueryExpr);
@@ -3011,6 +3042,10 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
     const results = await Promise.all(updatePromises);
     const successCount = results.filter(r => r).length;
     const failureCount = results.filter(r => !r).length;
+
+    if (subqueryError) {
+      return { columns: [], rows: [], errors: [subqueryError] };
+    }
 
     if (currentRow) {
       if (failureCount > 0) {
