@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Clock, Trash2, CheckCircle, XCircle, X } from 'lucide-react';
 import { QueryHistoryItem } from '@/hooks/useQueryHistory';
 import { formatDistanceToNow } from 'date-fns';
+import { readableMessage, readableQuery, type QueryNameCatalog } from '@/lib/query-names';
 
 interface QueryHistoryProps {
   history: QueryHistoryItem[];
@@ -11,14 +12,17 @@ interface QueryHistoryProps {
   onRemove: (id: string) => void;
   onClear: () => void;
   onClose?: () => void;
+  catalog?: QueryNameCatalog;
 }
 
 // Individual history item component - memoized to prevent re-renders
 const HistoryItem = memo(function HistoryItem({
   item,
   onSelect,
-  onRemove
+  onRemove,
+  catalog
 }: {
+  catalog?: QueryNameCatalog;
   item: QueryHistoryItem;
   onSelect: (query: string) => void;
   onRemove: (id: string) => void;
@@ -59,7 +63,7 @@ const HistoryItem = memo(function HistoryItem({
       </div>
       
       <code className="text-xs block mb-2 line-clamp-2 text-foreground/80">
-        {item.query}
+        {catalog ? readableQuery(item.query, catalog) : item.query}
       </code>
       
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -70,14 +74,14 @@ const HistoryItem = memo(function HistoryItem({
       
       {item.error && (
         <div className="mt-2 text-xs text-destructive line-clamp-1">
-          {item.error}
+          {catalog ? readableMessage(item.error, catalog) : item.error}
         </div>
       )}
     </div>
   );
 });
 
-export const QueryHistory = memo(function QueryHistory({ history, onSelectQuery, onRemove, onClear, onClose }: QueryHistoryProps) {
+export const QueryHistory = memo(function QueryHistory({ history, onSelectQuery, onRemove, onClear, onClose, catalog }: QueryHistoryProps) {
   if (history.length === 0) {
     return (
       <div className="flex flex-col h-full">
@@ -143,6 +147,7 @@ export const QueryHistory = memo(function QueryHistory({ history, onSelectQuery,
               item={item}
               onSelect={onSelectQuery}
               onRemove={onRemove}
+              catalog={catalog}
             />
           ))}
         </div>

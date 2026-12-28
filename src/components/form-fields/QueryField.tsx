@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { FormField } from '@/types/form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +21,26 @@ import { useQueryResultFilters } from '@/hooks/useQueryResultFilters';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import CodeMirror from '@uiw/react-codemirror';
 import { sql } from '@codemirror/lang-sql';
+import { useQueryNameCatalog } from '@/hooks/useQueryNameCatalog';
+import { queryNameEditor } from '@/lib/query-name-editor';
+
+function QueryCode({ query }: { query: string }) {
+  const catalog = useQueryNameCatalog(null, query);
+  const extensions = useMemo(() => [sql(), queryNameEditor(catalog, { resolve: false })], [catalog]);
+  return (
+    <CodeMirror
+      value={query}
+      height="120px"
+      extensions={extensions}
+      editable={false}
+      basicSetup={{
+        lineNumbers: true,
+        foldGutter: false,
+        highlightActiveLineGutter: false,
+      }}
+    />
+  );
+}
 
 interface QueryFieldProps {
   field: FormField;
@@ -363,17 +383,7 @@ export function QueryField({
     <div className="space-y-2">
       <Label className="text-sm font-medium">Query</Label>
       <div className="border rounded-md">
-        <CodeMirror
-          value={query}
-          height="120px"
-          extensions={[sql()]}
-          editable={false}
-          basicSetup={{
-            lineNumbers: true,
-            foldGutter: false,
-            highlightActiveLineGutter: false,
-          }}
-        />
+        <QueryCode query={query} />
       </div>
     </div>
   );
