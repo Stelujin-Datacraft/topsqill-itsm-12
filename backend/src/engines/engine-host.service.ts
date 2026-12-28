@@ -140,10 +140,4 @@ export class EngineHostService {
     const ctx = this.createContext(headers);
     return engines.createPublicApiApp(supabase, ctx);
   }
-
-  createFormApiHandler(headers?: Record<string, string | string[] | undefined>) {
-    const supabase = this.getClient();
-    const ctx = this.createContext(headers);
-    return engines.createFormApiHandler(supabase, ctx);
-  }
 }

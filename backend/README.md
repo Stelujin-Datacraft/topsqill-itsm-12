@@ -75,7 +75,7 @@ All endpoints are prefixed with `/api`.
 
 ### External APIs
 - `/api/public-api/*` — Public REST API (API key auth)
-- `/api/form-api/*` — Form records API
+- `/api/form-api/*` — Form records API. Needs a signed-in user (`Authorization: Bearer <session token>`) or an API key (`x-api-key: tsk_…`); only `/health` is open. The edge function `supabase/functions/form-api/handler.ts` is a copy of `src/engines/form-api.engine.ts`: run `npm run sync:form-api` after changing it.
 
 ## Frontend Integration
 

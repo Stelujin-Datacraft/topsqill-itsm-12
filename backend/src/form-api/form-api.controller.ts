@@ -3,38 +3,32 @@ import {
   Body,
   Controller,
   Get,
+  Inject,
   Param,
   Post,
   Query,
   Req,
   Res,
-  OnModuleInit,
+  UseGuards,
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { Public } from '../common/decorators/public.decorator';
-import { EngineHostService } from '../engines/engine-host.service';
+import { handleFormApiRequest } from '../engines/form-api.engine';
+import { FormApiCallerParam, FormApiGuard, type FormApiCaller } from './form-api.guard';
 import { FormApiService } from './form-api.service';
 
 /**
  * TopSqill Form API — used by Integration Studio as the write target.
- * Marked @Public so Connection Test / Discover Forms can reach it without a
- * user JWT (machine-style). Writes still go through the service-role engine.
+ * @Public only turns off the app-wide "session required" guard: FormApiGuard takes
+ * its place because this API also accepts API keys. Only GET /health is open.
  */
 @Public()
+@UseGuards(FormApiGuard)
 @Controller('form-api')
-export class FormApiController implements OnModuleInit {
-  private handler!: (req: globalThis.Request) => Promise<globalThis.Response>;
-
-  constructor(
-    private readonly engineHost: EngineHostService,
-    private readonly formApi: FormApiService,
-  ) {}
-
-  onModuleInit() {
-    this.handler = this.engineHost.createFormApiHandler();
-  }
+export class FormApiController {
+  constructor(@Inject(FormApiService) private readonly formApi: FormApiService) {}
 
   /** Lightweight reachability probe — no DB. */
   @Get('health')
@@ -45,12 +39,13 @@ export class FormApiController implements OnModuleInit {
   /** List forms for Discover Forms (Integration Studio). */
   @Get('forms')
   async listForms(
+    @FormApiCallerParam() caller: FormApiCaller,
     @Query('project_id') projectId?: string,
     @Query('status') status?: string,
     @Query('limit') limit?: string,
   ) {
     try {
-      const result = await this.formApi.listForms({
+      const result = await this.formApi.listForms(caller, {
         projectId,
         status,
         limit: limit ? Number(limit) : 200,
@@ -68,28 +63,34 @@ export class FormApiController implements OnModuleInit {
   }
 
   @Get('forms/:formId')
-  async getForm(@Param('formId') formId: string) {
-    const result = await this.formApi.getForm(formId);
+  async getForm(@FormApiCallerParam() caller: FormApiCaller, @Param('formId') formId: string) {
+    const result = await this.formApi.getForm(caller, formId);
     return { success: true, data: result.data };
   }
 
   @Get('forms/:formId/fields')
-  async getFields(@Param('formId') formId: string) {
-    const result = await this.formApi.getFormFields(formId);
+  async getFields(@FormApiCallerParam() caller: FormApiCaller, @Param('formId') formId: string) {
+    const result = await this.formApi.getFormFields(caller, formId);
     return { success: true, data: result.data || [] };
   }
 
   /** Create a form submission — used by Integration Studio execution. */
   @Post('forms/:formId/records')
-  async createRecord(@Param('formId') formId: string, @Body() body: Record<string, unknown>) {
+  async createRecord(
+    @FormApiCallerParam() caller: FormApiCaller,
+    @Param('formId') formId: string,
+    @Body() body: Record<string, unknown>,
+  ) {
     try {
-      const result = await this.formApi.createRecord(formId, body || {});
+      const result = await this.formApi.createRecord(caller, formId, body || {});
       return { success: true, data: result.data };
     } catch (e: any) {
       const msg = String(e?.message || e?.response?.message || 'Failed to create record');
       const status =
         e?.status === 404 || e?.statusCode === 404 || /not found/i.test(msg)
           ? HttpStatus.NOT_FOUND
+          : e?.status === 403
+            ? HttpStatus.FORBIDDEN
           : e?.status === 400 || e?.statusCode === 400
             ? HttpStatus.BAD_REQUEST
             : HttpStatus.INTERNAL_SERVER_ERROR;
@@ -99,7 +100,7 @@ export class FormApiController implements OnModuleInit {
           success: false,
           message: msg,
           error: {
-            code: status === 404 ? 'FORM_NOT_FOUND' : 'CREATE_ERROR',
+            code: status === 404 ? 'FORM_NOT_FOUND' : status === 403 ? 'PERMISSION_DENIED' : 'CREATE_ERROR',
             message: msg,
           },
         },
@@ -110,7 +111,7 @@ export class FormApiController implements OnModuleInit {
 
   /** Catch-all for remaining Form API routes (records update/delete/etc.). */
   @All('*')
-  async handle(@Req() req: Request, @Res() res: Response) {
+  async handle(@FormApiCallerParam() caller: FormApiCaller, @Req() req: Request, @Res() res: Response) {
     const original = String(req.originalUrl || req.url || '/');
     const normalizedPath = original
       .replace(/^\/api\/form-api/, '')
@@ -137,7 +138,7 @@ export class FormApiController implements OnModuleInit {
         : req.body;
     }
 
-    const response = await this.handler(new globalThis.Request(url, init));
+    const response = await handleFormApiRequest(new globalThis.Request(url, init), caller);
     res.status(response.status);
     response.headers.forEach((value, key) => res.setHeader(key, value));
     const buffer = Buffer.from(await response.arrayBuffer());

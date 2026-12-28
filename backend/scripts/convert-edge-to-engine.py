@@ -14,6 +14,7 @@ SKIP = {
     "resume-waiting-workflows",
     "execute-data-feed",
     "discover-external-fields",
+    "form-api",  # The engine is the source here; `npm run sync:form-api` copies it to the edge function.
 }
 
 EXPORT_NAMES = {
@@ -25,7 +26,6 @@ EXPORT_NAMES = {
     "asset-agent-report": "assetAgentReport",
     "delete-user": "deleteUser",
     "enqueue-workflow": "enqueueWorkflow",
-    "form-api": "createFormApiHandler",
     "idp-oauth-callback": "idpOauthCallback",
     "ldap-authenticate": "ldapAuthenticate",
     "ldap-sync": "ldapSync",
@@ -320,27 +320,6 @@ export function createPublicApiApp(supabase: SupabaseClient, _ctx: EngineContext
 """
 
 
-def build_form_api_engine(original: str) -> str:
-    preamble = transform_common(extract_preamble(original))
-    inner = extract_handler_body(original)
-    inner = transform_common(inner)
-    inner = remove_options_block(inner)
-    inner = inner.replace("const supabase = getSupabaseClient();", "")
-
-    return f"""// @ts-nocheck
-import type {{ SupabaseClient }} from '@supabase/supabase-js';
-import type {{ EngineContext }} from './shared/engine-context';
-
-{preamble}
-
-export function createFormApiHandler(supabase: SupabaseClient, _ctx: EngineContext) {{
-  return async (req: Request): Promise<Response> => {{
-{inner}
-  }};
-}}
-"""
-
-
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     converted = []
@@ -356,8 +335,6 @@ def main() -> None:
         original = src.read_text()
         if fn_name == "public-api":
             out = build_public_api_engine(original)
-        elif fn_name == "form-api":
-            out = build_form_api_engine(original)
         else:
             inner = extract_handler_body(original)
             if not inner:

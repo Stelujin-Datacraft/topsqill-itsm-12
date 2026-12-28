@@ -7,7 +7,6 @@ export { analyzePerformance } from './analyze-performance.engine';
 export { assetAgentReport } from './asset-agent-report.engine';
 export { deleteUser } from './delete-user.engine';
 export { enqueueWorkflow } from './enqueue-workflow.engine';
-export { createFormApiHandler } from './form-api.engine';
 export { idpOauthCallback } from './idp-oauth-callback.engine';
 export { ldapAuthenticate } from './ldap-authenticate.engine';
 export { ldapSync } from './ldap-sync.engine';
