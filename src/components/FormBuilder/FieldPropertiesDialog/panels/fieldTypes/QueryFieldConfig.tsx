@@ -332,12 +332,12 @@ export function QueryFieldConfig({ config, onUpdate, errors, fieldId = 'draft-qu
                 </Select>
                 <p className="text-xs text-muted-foreground">
                   {(customConfig.executeOn || 'load') === 'load' && (calculation
-                    ? 'Calculates when the record opens and whenever a field it uses changes'
+                    ? 'Calculates when the record opens and whenever a value it uses changes, in this record or a linked one'
                     : 'Query runs automatically when the form loads')}
                   {customConfig.executeOn === 'field-change' && (calculation
                     ? 'Calculates whenever a field it uses changes'
                     : 'Query runs when a target field changes')}
-                  {customConfig.executeOn === 'linked-change' && 'Also recalculates this record automatically when a linked record is saved'}
+                  {customConfig.executeOn === 'linked-change' && 'Recalculates this record automatically when a linked record changes'}
                   {customConfig.executeOn === 'submit' && 'Query runs when the form is submitted'}
                   {customConfig.executeOn === 'manual' && 'Query only runs when manually triggered'}
                 </p>

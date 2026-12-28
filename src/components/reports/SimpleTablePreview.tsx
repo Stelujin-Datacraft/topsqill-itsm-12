@@ -1,4 +1,5 @@
 
+import { useFreshCalculations } from '@/hooks/useFreshCalculations';
 import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -82,11 +83,12 @@ export function SimpleTablePreview({
   const [sortField, setSortField] = useState('');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
-  const { data, loading, totalCount, currentPage, setCurrentPage, refetch } = useTableData(
+  const { data, applyChanges, loading, totalCount, currentPage, setCurrentPage, refetch } = useTableData(
     selectedForm?.id || '',
     filters,
     pageSize
   );
+  useFreshCalculations(selectedForm?.id, data, applyChanges);
 
   const displayFields = useMemo((): DisplayField[] => {
     if (!selectedForm) return [];

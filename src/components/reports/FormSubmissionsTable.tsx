@@ -1,4 +1,6 @@
 
+import { useFreshCalculations } from '@/hooks/useFreshCalculations';
+import { RecalculateButton } from './RecalculateButton';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -81,7 +83,8 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
   useRecordFilterIdentity();
   
   const { forms } = useReports();
-  const { submissions, loading } = useFormSubmissionData(config.formId);
+  const { submissions, applyChanges, loading, loadSubmissions } = useFormSubmissionData(config.formId);
+  const fresh = useFreshCalculations(config.formId, submissions, applyChanges);
 
   // Fetch form fields directly from database
   useEffect(() => {
@@ -423,10 +426,13 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
       
       <div className="flex items-center justify-between">
         {hideTitle ? <span /> : <h3 className="text-lg font-semibold">{config.title || 'Form Submissions'}</h3>}
-        <Button variant="outline" size="sm" onClick={handleExport}>
-          <Download className="icon-md mr-2 text-module-knowledge" />
-          Export CSV
-        </Button>
+        <div className="flex items-center gap-2">
+          <RecalculateButton formId={config.formId} fresh={fresh} onDone={() => void loadSubmissions(config.formId, true)} className="h-9 px-3" />
+          <Button variant="outline" size="sm" onClick={handleExport}>
+            <Download className="icon-md mr-2 text-module-knowledge" />
+            Export CSV
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}

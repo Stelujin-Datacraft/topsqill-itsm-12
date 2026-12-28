@@ -8,20 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
-import { backend as supabase } from '@/services/api';
+import { calculationsApi } from '@/lib/calculations/server';
 import type { Form } from '@/types/form';
 import { CalculationNotes, CalculationSequence, useCalculationReview } from '@/components/query/CalculationSequence';
 import { Choice, formatDate, humanize, WorkflowFilterEditor } from '@/components/workflows/automation/common';
 import { defaultSchedule, readSchedule, validateCalculationSchedule, type CalculationSchedule } from '@/lib/calculations/core/schedule';
 import { validateWorkflowFilter } from '@/lib/workflow-filters';
-
-async function calculationsApi(operation: string, body: Record<string, any>) {
-  const { data, error } = await supabase.functions.invoke('form-calculations', { body: { ...body, operation } });
-  if (error) throw new Error(error.message || 'Calculation request failed');
-  if (!data) throw new Error('The calculation service returned no response');
-  if ((data as any).success === false) throw new Error((data as any).error || 'Calculation request failed');
-  return data as any;
-}
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const SOURCES: Record<string, string> = { schedule: 'Scheduled', daily: 'Daily refresh', manual: 'Run now' };
