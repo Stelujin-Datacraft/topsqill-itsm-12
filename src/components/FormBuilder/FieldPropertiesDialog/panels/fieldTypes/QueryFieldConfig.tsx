@@ -18,6 +18,9 @@ import { namedSql } from '@/lib/field-query-autocomplete';
 import { queryNameEditor } from '@/lib/query-name-editor';
 import { useQueryNameCatalog } from '@/hooks/useQueryNameCatalog';
 import { resolveQueryNames } from '@/lib/query-names';
+import { CalculationNotes, CalculationSequence, useCalculationReview } from '@/components/query/CalculationSequence';
+import { tryAnalyze } from '@/lib/calculations/core/engine';
+import { isCalculationQuery } from '@/lib/calculations/core/plan';
 import CodeMirror from '@uiw/react-codemirror';
 import { Database, FileText, Eye, RefreshCw, Code2, HelpCircle, BarChart3, ExternalLink } from 'lucide-react';
 import { EditorView } from '@codemirror/view';
@@ -35,9 +38,10 @@ interface QueryFieldConfigProps {
   config: FieldConfiguration;
   onUpdate: (updates: Partial<FieldConfiguration>) => void;
   errors: Record<string, string>;
+  fieldId?: string;
 }
 
-export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigProps) {
+export function QueryFieldConfig({ config, onUpdate, errors, fieldId = 'draft-query-field' }: QueryFieldConfigProps) {
   const customConfig = config.customConfig || {};
   const { savedQueries, isLoading: savedQueriesLoading } = useSavedQueries();
   const { formFieldOptions, currentForm } = useCurrentFormFields();
@@ -65,6 +69,12 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
 
   const catalog = useQueryNameCatalog(scope, customConfig.query || '');
   const editorExtensions = useMemo(() => [namedSql(catalog, scope || undefined), queryNameEditor(catalog), EditorView.lineWrapping], [catalog, scope]);
+
+  const resolvedQuery = useMemo(() => resolveQueryNames(customConfig.query || '', catalog), [customConfig.query, catalog]);
+  const calculation = isCalculationQuery(resolvedQuery) ? tryAnalyze(resolvedQuery) : null;
+  const review = useCalculationReview(currentForm?.id, currentForm?.fields, {
+    id: fieldId, label: config.label, config: { ...customConfig, query: resolvedQuery },
+  });
 
   const scopedSavedQueries = useMemo(() => scope
     ? savedQueries.filter(q => q.id === customConfig.savedQueryId || isQueryInScope(q.query, scope))
@@ -229,6 +239,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                 {errors.query && (
                   <p className="text-xs text-destructive">{errors.query}</p>
                 )}
+                <CalculationNotes review={review} />
               </div>
             </CardContent>
           </Card>
@@ -312,13 +323,21 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                   <SelectContent>
                     <SelectItem value="load">On Load</SelectItem>
                     <SelectItem value="field-change">On Field Change</SelectItem>
+                    {(calculation || customConfig.executeOn === 'linked-change') && (
+                      <SelectItem value="linked-change">When Linked Records Change</SelectItem>
+                    )}
                     <SelectItem value="submit">On Submit</SelectItem>
                     <SelectItem value="manual">Manual Only</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
-                  {customConfig.executeOn === 'load' && 'Query runs automatically when the form loads'}
-                  {customConfig.executeOn === 'field-change' && 'Query runs when a target field changes'}
+                  {(customConfig.executeOn || 'load') === 'load' && (calculation
+                    ? 'Calculates when the record opens and whenever a field it uses changes'
+                    : 'Query runs automatically when the form loads')}
+                  {customConfig.executeOn === 'field-change' && (calculation
+                    ? 'Calculates whenever a field it uses changes'
+                    : 'Query runs when a target field changes')}
+                  {customConfig.executeOn === 'linked-change' && 'Also recalculates this record automatically when a linked record is saved'}
                   {customConfig.executeOn === 'submit' && 'Query runs when the form is submitted'}
                   {customConfig.executeOn === 'manual' && 'Query only runs when manually triggered'}
                 </p>
@@ -326,7 +345,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
 
               {customConfig.executeOn === 'field-change' && (
                 <div className="space-y-2">
-                  <Label className="text-sm">Target Field</Label>
+                  <Label className="text-sm">{calculation ? 'Also Watch Field (Optional)' : 'Target Field'}</Label>
                   <Select
                     value={customConfig.targetFieldId || ''}
                     onValueChange={(value) => updateCustomConfig('targetFieldId', value)}
@@ -343,9 +362,54 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-muted-foreground">
-                    Query will execute whenever this field's value changes
+                    {calculation
+                      ? 'Fields used in the query are watched automatically. Add another field to recalculate when it changes.'
+                      : "Query will execute whenever this field's value changes"}
                   </p>
                 </div>
+              )}
+
+              {calculation && (
+                <>
+                  <Separator />
+                  <div className="space-y-2">
+                    <Label className="text-sm">When the Result Is Empty</Label>
+                    <Select value={customConfig.emptyResult || 'clear'} onValueChange={(value) => updateCustomConfig('emptyResult', value)}>
+                      <SelectTrigger aria-label="When the result is empty"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="clear">Clear the field</SelectItem>
+                        <SelectItem value="keep">Keep the current value</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {(calculation.usesDate || customConfig.dailyRefresh) && (
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="space-y-1">
+                        <Label className="text-sm">Refresh Daily</Label>
+                        <p className="text-xs text-muted-foreground">Recalculate this value for every record once a day in the background.</p>
+                      </div>
+                      <Switch aria-label="Refresh daily" checked={customConfig.dailyRefresh === true} onCheckedChange={(checked) => updateCustomConfig('dailyRefresh', checked)} />
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <Label className="text-sm">Calculation Priority (Optional)</Label>
+                    <Input
+                      type="number"
+                      aria-label="Calculation priority"
+                      value={customConfig.calculationPriority ?? ''}
+                      onChange={(e) => updateCustomConfig('calculationPriority', e.target.value === '' ? 0 : parseInt(e.target.value) || 0)}
+                      placeholder="0"
+                    />
+                    <p className="text-xs text-muted-foreground">Lower numbers run first among calculations that do not depend on each other.</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-sm">Calculation Sequence</Label>
+                    <CalculationSequence review={review} activeId={fieldId} />
+                  </div>
+                </>
               )}
 
               <Separator />
@@ -510,6 +574,9 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
             scope={scope}
             loading={schemaLoading}
             fieldLabel={config.label}
+            fieldId={fieldId}
+            formFields={currentForm?.fields}
+            fieldConfig={customConfig}
             query={resolveQueryNames(customConfig.query || '', catalog)}
             savedQueryId={customConfig.savedQueryId || ''}
             onApply={(query, savedQueryId) => onUpdate({ customConfig: { ...customConfig, query, savedQueryId } })}

@@ -473,3 +473,26 @@ The Query Field is a versatile tool for dynamic data display in forms. Key featu
 - **Helper tools** for easy configuration
 
 Use the Templates & Guide tab in the configuration panel to get started quickly, and refer to this guide for advanced usage!
+
+## Calculations
+
+An `UPDATE FORM ... WHERE submission_id = @submission_id` query is a calculation for the open record.
+
+- Calculations that only read fields of the same record run in the browser without loading other records.
+- `LINKED()` subqueries load only the linked records, and queries that read the same form share one request.
+- Dependent calculations run in order. Only the calculations affected by a change run again, and their results are saved together.
+- Results are checked against the target field type. If a value does not fit, the field keeps its current value and the error names the field.
+- **When Linked Records Change** recalculates a record when one of its linked records is saved.
+- **Refresh Daily** recalculates a date-based value once a day. Form Details > Calculations schedules a full recalculation of the form.
+
+| Function | Result |
+| --- | --- |
+| `TODAY()` | Today's date in the form's time zone |
+| `DATEDIFF(a, b)` | Days from `b` to `a`; negative when `a` is earlier |
+| `ARRAY(a, b)` | A list without duplicates |
+| `ARRAY_APPEND(list, v)` / `ARRAY_REMOVE(list, v)` | A list with a value added or removed |
+| `ARRAY_AGG(field)` | A list of values from a subquery |
+| `STRING_AGG(field, ', ')` | Values from a subquery joined as text |
+
+Background runs need the `20261228100000_form_calculation_schedules.sql` migration to keep run history.
+The calculation engine in `src/lib/calculations/core` is copied to `backend/src/calculations/core` with `node scripts/sync-calculations.mjs`.

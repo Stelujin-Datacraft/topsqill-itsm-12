@@ -1,3 +1,4 @@
+import { useFormCalculations } from '@/hooks/useFormCalculations';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -59,6 +60,7 @@ export function FormViewLayoutRenderer({
     }
     return {};
   });
+  const calculations = useFormCalculations({ form, formData, setFormData });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -341,7 +343,8 @@ export function FormViewLayoutRenderer({
     }
 
     const fields = Array.isArray(form.fields) ? form.fields : [];
-    const prepared = prepareSubmissionData(fields, submissionData);
+    const calculated = calculations ? await calculations.beforeSave(submissionData) : submissionData;
+    const prepared = prepareSubmissionData(fields, calculated);
     setFormData(prepared);
 
     const validation = validateForm(prepared);
@@ -521,6 +524,7 @@ export function FormViewLayoutRenderer({
                   fieldStates={fieldStates}
                   columns={1}
                   onFieldChange={handleFieldChange}
+                  calculations={calculations}
                   onSubmit={handleFormSubmit}
                   onSave={handleSave}
                   showButtons={false}
@@ -558,6 +562,7 @@ export function FormViewLayoutRenderer({
               fieldStates={fieldStates}
               columns={1}
               onFieldChange={handleFieldChange}
+              calculations={calculations}
               onSubmit={handleFormSubmit}
               onSave={handleSave}
               showButtons={false}

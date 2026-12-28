@@ -1,5 +1,8 @@
 
 import { backend as supabase } from '@/services/api';
+import { cachedRead, canCalculate, invalidateRecords, loadSelectRecords, previewCalculation, writeChanges } from '@/lib/calculations/runtime';
+import { tryAnalyze } from '@/lib/calculations/core/engine';
+import { sameValue } from '@/lib/calculations/core/values';
 import { 
   createLoopContext, 
   executeDeclare, 
@@ -903,8 +906,21 @@ async function executeSystemTableQuery(query: string): Promise<QueryResult> {
 export async function executeUserQuery(
   userInput: string,
   loopContext?: LoopContext,
-  options: { currentRecord?: CurrentRecordContext } = {},
+  options: { currentRecord?: CurrentRecordContext; dryRun?: boolean } = {},
 ): Promise<QueryResult> {
+  const open = options.currentRecord;
+  if (open && canCalculate(userInput) && tryAnalyze(userInput)!.calc.formId === open.formId) {
+    try {
+      const calc = await previewCalculation(userInput, open.formId, open.submissionId, open.values);
+      if (calc.record.id && !options.dryRun && !sameValue(calc.record.submission_data[calc.fieldId], calc.value)) {
+        await writeChanges(calc.record.id, open.formId, { [calc.fieldId]: calc.value }, calc.record.submission_data);
+      }
+      return { columns: ['Calculated value'], rows: [[calc.display]], errors: [], assignments: [{ fieldId: calc.fieldId, value: calc.value }] };
+    } catch (err) {
+      return { columns: [], rows: [], errors: [err instanceof Error ? err.message : String(err)] };
+    }
+  }
+
   // Initialize loop context if not provided
   if (!loopContext) {
     loopContext = createLoopContext();
@@ -1135,11 +1151,12 @@ export async function executeUserQuery(
       }
     }
     
-    // Fetch all submissions for the primary form
-    const { data: submissions, error: submissionsError } = await supabase
-      .from('form_submissions')
-      .select('*')
-      .eq('form_id', formUuid);
+    // Fetch only the submissions this query can match.
+    const { data: submissions, error: submissionsError } = await loadSelectRecords(
+      userInput,
+      formUuid,
+      recordContext && options.currentRecord ? { ...recordContext, form_id: options.currentRecord.formId } : undefined,
+    );
     
     if (submissionsError) {
       return { columns: [], rows: [], errors: [submissionsError.message] };
@@ -1150,11 +1167,14 @@ export async function executeUserQuery(
     }
     
     // Fetch form fields to get weightage values for WEIGHTED_VALUE function
-    const { data: formFields } = await supabase
-      .from('form_fields')
-      .select('id, label, custom_config, field_type')
-      .eq('form_id', formUuid)
-      .order('field_order', { ascending: true });
+    const formFields: any[] = await cachedRead(`fields:${formUuid}`, async () => {
+      const { data } = await supabase
+        .from('form_fields')
+        .select('id, label, custom_config, field_type')
+        .eq('form_id', formUuid)
+        .order('field_order', { ascending: true });
+      return data || [];
+    }, 30_000);
     
     // Build field metadata for WEIGHTED_VALUE support
     const fieldMetadata: Record<string, any> = {};
@@ -1187,10 +1207,13 @@ export async function executeUserQuery(
     ));
     const submitterMap: Record<string, string> = {};
     if (submitterIds.length > 0) {
-      const { data: profiles } = await supabase
-        .from('user_profiles')
-        .select('id, email, first_name, last_name')
-        .in('id', submitterIds);
+      const profiles: any[] = await cachedRead(`users:${submitterIds.sort().join(',')}`, async () => {
+        const { data } = await supabase
+          .from('user_profiles')
+          .select('id, email, first_name, last_name')
+          .in('id', submitterIds);
+        return data || [];
+      }, 30_000);
       (profiles || []).forEach(p => {
         const name = [p.first_name, p.last_name].filter(Boolean).join(' ').trim();
         submitterMap[p.id] = name || p.email || p.id;
@@ -3031,6 +3054,7 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
         if (updateError) {
           throw updateError;
         }
+        invalidateRecords();
 
         return true;
       } catch (error) {

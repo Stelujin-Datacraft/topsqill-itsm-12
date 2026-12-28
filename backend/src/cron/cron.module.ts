@@ -6,9 +6,10 @@ import { DataFeedsModule } from '../data-feeds/data-feeds.module';
 import { SlaModule } from '../sla/sla.module';
 import { PoliciesModule } from '../policies/policies.module';
 import { ReModule } from '../re/re.module';
+import { CalculationsModule } from '../calculations/calculations.module';
 
 @Module({
-  imports: [WorkflowsModule, DataFeedsModule, SlaModule, PoliciesModule, ReModule],
+  imports: [WorkflowsModule, DataFeedsModule, SlaModule, PoliciesModule, ReModule, CalculationsModule],
   providers: [CronService, CronLockService],
 })
 export class CronModule {}

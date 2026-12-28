@@ -1,6 +1,7 @@
 import React from 'react';
 import { FormFieldsRenderer } from './FormFieldsRenderer';
 import { Form, FormField } from '@/types/form';
+import type { CalculationCoordinator } from '@/lib/calculations/coordinator';
 
 interface SubmissionFormRendererProps {
   form: Form;
@@ -14,6 +15,7 @@ interface SubmissionFormRendererProps {
   highlightedFieldId?: string | null;
   errors?: Record<string, string>;
   onRequestEdit?: () => void;
+  calculations?: CalculationCoordinator | null;
 }
 
 export function SubmissionFormRenderer({
@@ -28,6 +30,7 @@ export function SubmissionFormRenderer({
   highlightedFieldId,
   errors = {},
   onRequestEdit,
+  calculations,
 }: SubmissionFormRendererProps) {
   // Get fields for current page, maintaining their original order
   const pages = form.pages && form.pages.length > 0 
@@ -91,6 +94,7 @@ export function SubmissionFormRenderer({
                   currentSubmissionId={currentSubmissionId}
                   showAIAutoFill={false}
                   onRequestEdit={onRequestEdit}
+                  calculations={calculations}
                 />
               </div>
             ))}
@@ -127,6 +131,7 @@ export function SubmissionFormRenderer({
               currentSubmissionId={currentSubmissionId}
               showAIAutoFill={false}
               onRequestEdit={onRequestEdit}
+              calculations={calculations}
             />
           </div>
         );

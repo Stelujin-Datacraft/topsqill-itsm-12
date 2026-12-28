@@ -1,3 +1,4 @@
+import { clearCalculationCaches } from '@/lib/calculations/runtime';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -243,6 +244,7 @@ function FormBuilderContent({
         
         // Invalidate schema cache once after form creation
         schemaCache.invalidateCache();
+      clearCalculationCaches();
         
         toast({
           title: shouldPublish ? "Form created and published" : "Form created",
@@ -312,6 +314,7 @@ function FormBuilderContent({
       
       // Invalidate schema cache once after all operations complete
       schemaCache.invalidateCache();
+      clearCalculationCaches();
       
       toast({
         title: shouldPublish ? "Form published" : "Form saved",
@@ -516,7 +519,7 @@ function FormBuilderContent({
             }} columnLayout={state.columnLayout} setColumnLayout={state.setColumnLayout} pages={pages} currentPageId={state.currentPageId} setCurrentPageId={state.setCurrentPageId} currentForm={workingForm} currentPageFieldsCount={currentPageFields.length} onAddPage={handleAddPage} onPageRename={handlePageRename} onPageDelete={handlePageDelete} currentPageFields={currentPageFields} selectedFieldId={state.selectedField?.id} highlightedFieldId={state.highlightedFieldId} onFieldClick={field => {
               state.setSelectedField(field);
               state.setShowFieldProperties(true);
-            }} onFieldDelete={fieldOperations.handleFieldDelete} onDragEnd={fieldOperations.handleDragEnd} showFormDetails={true} setShowFormDetails={() => {}} />
+            }} onFieldDelete={fieldOperations.handleFieldDelete} onDragEnd={fieldOperations.handleDragEnd} showFormDetails={true} setShowFormDetails={() => {}} onCalculationScheduleChange={calculationSchedule => updateFormDetails({ layout: { ...(workingForm?.layout || { columns: 1 }), calculationSchedule } })} />
             </TabsContent>
 
             <TabsContent value="builder" className="p-0 pt-4 flex-1 overflow-hidden mt-0 min-h-0 data-[state=active]:flex data-[state=active]:flex-col">
@@ -577,13 +580,14 @@ function FormBuilderContent({
                     state.setColumnLayout(layout);
                     updateFormDetails({
                       layout: {
+                        ...workingForm?.layout,
                         columns: layout
                       }
                     });
                   }} pages={pages} currentPageId={state.currentPageId} setCurrentPageId={state.setCurrentPageId} currentForm={workingForm} currentPageFieldsCount={currentPageFields.length} onAddPage={handleAddPage} onPageRename={handlePageRename} onPageDelete={handlePageDelete} currentPageFields={currentPageFields} selectedFieldId={state.selectedField?.id} highlightedFieldId={state.highlightedFieldId} onFieldClick={field => {
                     state.setSelectedField(field);
                     state.setShowFieldProperties(true);
-                  }} onFieldDelete={fieldOperations.handleFieldDelete} onDragEnd={fieldOperations.handleDragEnd} showFormDetails={state.showFormDetails} setShowFormDetails={state.setShowFormDetails} />
+                  }} onFieldDelete={fieldOperations.handleFieldDelete} onDragEnd={fieldOperations.handleDragEnd} showFormDetails={state.showFormDetails} setShowFormDetails={state.setShowFormDetails} onCalculationScheduleChange={calculationSchedule => updateFormDetails({ layout: { ...(workingForm?.layout || { columns: 1 }), calculationSchedule } })} />
                   </div>
                   
                   {/* Scrollable Form Fields */}

@@ -452,6 +452,16 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
                     <div>UPDATE FORM "Form Name" SET FIELD("Count") = (SELECT COUNT(*) FROM "Linked Form" WHERE LINKED("Cross-reference")) WHERE submission_id = @submission_id</div>
                     <div>UPDATE FORM "Form Name" SET FIELD("Status") = CASE WHEN EXISTS (SELECT * FROM "Linked Form" WHERE LINKED("Cross-reference")) AND NOT EXISTS (SELECT * FROM "Linked Form" WHERE LINKED("Cross-reference") AND FIELD("Status") != 'Approved') THEN 'Approved' ELSE 'Pending' END WHERE submission_id = @submission_id</div>
 
+                    <div className="font-semibold mt-2">Dates and Multiple Values in Calculations:</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("Days Left") = DATEDIFF(FIELD("Due Date"), TODAY()) WHERE submission_id = @submission_id</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("Status") = CASE WHEN DATEDIFF(FIELD("Due Date"), TODAY()) &lt; 0 THEN 'Overdue' ELSE 'On Track' END WHERE submission_id = @submission_id</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("Tags") = ARRAY('Urgent', 'Review') WHERE submission_id = @submission_id</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("Access") = ARRAY(USER("User Name"), GROUP("Group Name")) WHERE submission_id = @submission_id</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("Tags") = ARRAY_APPEND(FIELD("Tags"), 'Reviewed') WHERE submission_id = @submission_id</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("Tags") = ARRAY_REMOVE(FIELD("Tags"), 'Urgent') WHERE submission_id = @submission_id</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("Owners") = (SELECT ARRAY_AGG(FIELD("Owner")) FROM "Linked Form" WHERE LINKED("Cross-reference")) WHERE submission_id = @submission_id</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("Summary") = (SELECT STRING_AGG(FIELD("Name"), ', ') FROM "Linked Form" WHERE LINKED("Cross-reference")) WHERE submission_id = @submission_id</div>
+
                     <div className="font-semibold mt-2">System Columns:</div>
                     <div>SELECT submission_id, submitted_by, submitted_at, FIELD("response") FROM "Form Name"</div>
                     

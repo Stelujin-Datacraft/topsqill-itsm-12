@@ -1,3 +1,4 @@
+import { useFormCalculations } from '@/hooks/useFormCalculations';
 
 import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +22,7 @@ interface FormPreviewProps {
 
 export function FormPreview({ form, showNavigation = false }: FormPreviewProps) {
   const [formData, setFormData] = useState<Record<string, any>>({});
+  const calculations = useFormCalculations({ form, formData, setFormData });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [currentPageId, setCurrentPageId] = useState<string>('');
   const [selectedField, setSelectedField] = useState<FormField | null>(null);
@@ -355,6 +357,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
                   fieldStates={fieldStates}
                   columns={1}
                   onFieldChange={handleFieldChange}
+                  calculations={calculations}
                   onSubmit={() => {}}
                   showButtons={false}
                   formId={form.id}
@@ -390,6 +393,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
               fieldStates={fieldStates}
               columns={1}
               onFieldChange={handleFieldChange}
+              calculations={calculations}
               onSubmit={() => {}}
               showButtons={false}
               formId={form.id}

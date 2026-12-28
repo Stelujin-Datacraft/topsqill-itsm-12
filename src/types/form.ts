@@ -415,7 +415,10 @@ export interface FormField {
     query?: string;
     savedQueryId?: string;
     displayMode?: 'query' | 'data';
-    executeOn?: 'submit' | 'load' | 'field-change' | 'manual';
+    executeOn?: 'submit' | 'load' | 'field-change' | 'manual' | 'linked-change';
+    emptyResult?: 'clear' | 'keep';
+    dailyRefresh?: boolean;
+    calculationPriority?: number;
     targetFieldId?: string;
     refreshInterval?: number;
     showResults?: boolean;
@@ -468,6 +471,7 @@ export interface Form {
   };
   layout: {
     columns: number;
+    calculationSchedule?: import('@/lib/calculations/core/schedule').CalculationSchedule;
   };
   pages: FormPage[];
   reference_id?: string;

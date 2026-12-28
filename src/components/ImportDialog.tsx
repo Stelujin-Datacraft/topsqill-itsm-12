@@ -1,3 +1,4 @@
+import { notifyRecordsWritten } from '@/lib/calculations/runtime';
 import React, { useState, useCallback } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -371,11 +372,12 @@ export function ImportDialog({ isOpen, onOpenChange, formId, formFields, onImpor
         };
       });
 
-      const { error } = await supabase
+      const { data: imported, error } = await supabase
         .from('form_submissions')
         .insert(submissions);
 
       if (error) throw error;
+      notifyRecordsWritten(imported);
 
       toast({
         title: "Import Successful",

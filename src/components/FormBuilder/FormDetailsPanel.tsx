@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { FormPagination } from '@/components/FormPagination';
 import { FieldLayoutRenderer } from './FieldLayoutRenderer';
+import { CalculationSchedulePanel } from './CalculationSchedulePanel';
+import type { CalculationSchedule } from '@/lib/calculations/core/schedule';
 import { Form, FormPage, FormField } from '@/types/form';
 import { activeInactiveBadgeClass, formDisplayStatus } from '@/lib/statusBadge';
 import { FileStack, Settings2, Grid3X3, Calendar, Hash } from 'lucide-react';
@@ -41,6 +43,7 @@ interface FormDetailsPanelProps {
   // Show/hide form details
   showFormDetails: boolean;
   setShowFormDetails: (show: boolean) => void;
+  onCalculationScheduleChange?: (schedule: CalculationSchedule) => void;
 }
 // Form Details Section Component  
 function FormDetailsSection({
@@ -50,8 +53,10 @@ function FormDetailsSection({
   setFormDescription,
   submissionPrefix,
   setSubmissionPrefix,
-  currentForm
+  currentForm,
+  onCalculationScheduleChange
 }: {
+  onCalculationScheduleChange?: (schedule: CalculationSchedule) => void;
   formName: string;
   setFormName: (name: string) => void;
   formDescription: string;
@@ -94,6 +99,10 @@ function FormDetailsSection({
           </div>
         </CardContent>
       </Card>
+
+      {currentForm && onCalculationScheduleChange && (
+        <CalculationSchedulePanel form={currentForm} onChange={onCalculationScheduleChange} />
+      )}
 
       {/* Form Metadata */}
       {currentForm && (
@@ -177,14 +186,15 @@ export function FormDetailsPanel({
   onFieldDelete,
   onDragEnd,
   showFormDetails,
-  setShowFormDetails
+  setShowFormDetails,
+  onCalculationScheduleChange
 }: FormDetailsPanelProps) {
   const [showLayoutControls, setShowLayoutControls] = useState(false);
 
   // If showing form details, render the details section
   if (showFormDetails) {
     return <div className="h-full px-6 pb-6 bg-white overflow-y-auto">
-        <FormDetailsSection formName={formName} setFormName={setFormName} formDescription={formDescription} setFormDescription={setFormDescription} submissionPrefix={submissionPrefix} setSubmissionPrefix={setSubmissionPrefix} currentForm={currentForm} />
+        <FormDetailsSection formName={formName} setFormName={setFormName} formDescription={formDescription} setFormDescription={setFormDescription} submissionPrefix={submissionPrefix} setSubmissionPrefix={setSubmissionPrefix} currentForm={currentForm} onCalculationScheduleChange={onCalculationScheduleChange} />
       </div>;
   }
 

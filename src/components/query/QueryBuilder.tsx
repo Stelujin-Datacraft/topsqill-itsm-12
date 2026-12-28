@@ -37,6 +37,7 @@ export interface FieldQueryBuilderOptions {
   initialSavedQueryId?: string;
   execute: (query: string) => Promise<QueryResult>;
   renderActions: (tab: QueryTab) => React.ReactNode;
+  renderNotes?: (query: string) => React.ReactNode;
 }
 
 export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
@@ -419,6 +420,7 @@ export function QueryBuilder({ field }: { field?: FieldQueryBuilderOptions }) {
                 </Button>
                 </div>
               </div>
+              {field?.renderNotes && activeTab && field.renderNotes(resolveQueryNames(activeTab.query, catalog))}
               
               <ResizablePanelGroup direction="vertical" className="flex-1">
                 {/* Query Editor */}
