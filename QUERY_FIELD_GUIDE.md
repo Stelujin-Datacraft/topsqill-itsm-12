@@ -295,6 +295,9 @@ Click **Open Query Builder** in the field configuration to build and test the qu
 
 The **SQL Query** box shows the applied query and suggests fields as you type.
 
+### Names in Queries
+The Query Builder and the **SQL Query** box show form names, field names, dropdown values, users, and groups in place of their IDs, for example `SELECT FIELD("Environment") FROM "Asset Register"`. You can type these names or pick them from the suggestions. The query is still saved and run with the underlying IDs. Use **Show IDs** in the Query Builder to inspect them.
+
 ### Query Templates
 The "Templates & Guide" tab provides:
 - 10+ pre-built query templates
