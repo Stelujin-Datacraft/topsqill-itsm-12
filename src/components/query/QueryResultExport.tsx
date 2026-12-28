@@ -92,7 +92,7 @@ export function QueryResultExport({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="h-8 px-2" disabled={disabled}>
-          <Download className="h-3 w-3 mr-1" />
+          <Download className="h-3 w-3 mr-1 text-module-knowledge" />
           Export
         </Button>
       </DropdownMenuTrigger>
@@ -109,7 +109,7 @@ export function QueryResultExport({
           Export as JSON
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => exportToExcel(filteredRows, '-filtered')}>
-          <FileSpreadsheet className="h-4 w-4 mr-2" />
+          <FileSpreadsheet className="h-4 w-4 mr-2 text-module-reports" />
           Export as Excel
         </DropdownMenuItem>
 
@@ -128,7 +128,7 @@ export function QueryResultExport({
               Export as JSON
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => exportToExcel(originalRows, '-original')}>
-              <FileSpreadsheet className="h-4 w-4 mr-2" />
+              <FileSpreadsheet className="h-4 w-4 mr-2 text-module-reports" />
               Export as Excel
             </DropdownMenuItem>
           </>

@@ -230,7 +230,6 @@ function softFillActionForNonActionEdit(
         : [{ fieldId: '__keep__', fieldLabel: 'Keep', staticValue: '(unchanged)' }];
     }
     if (action.actionType === 'link_existing_record') {
-      action.matchScope = action.matchScope || 'first';
       action.createFieldMappings = action.createFieldMappings?.length
         ? action.createFieldMappings
         : [{
@@ -1432,10 +1431,6 @@ function planGenericActionRequirements(
     || action.actionType === 'create_linked_record'
     || isUpdateLinked
     || isLinkExisting;
-
-  if (isLinkExisting && !action.matchScope) {
-    action.matchScope = 'first';
-  }
 
   const findXrField = (): DiscoveredFormField | undefined => {
     if (!hydratedForm?.fields?.length) return undefined;

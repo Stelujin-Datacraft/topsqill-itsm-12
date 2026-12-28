@@ -352,7 +352,7 @@ export function NetworkDiscoveryPanel() {
                       <Play className="h-3.5 w-3.5 mr-1" /> Start
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => void itamFetch(`/discovery/jobs/${j.id}/pause`, { method: 'POST', body: '{}' }).then(refresh)}>
-                      <Pause className="h-3.5 w-3.5" />
+                      <Pause className="h-3.5 w-3.5 text-module-performance" />
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => void itamFetch(`/discovery/jobs/${j.id}/cancel`, { method: 'POST', body: '{}' }).then(refresh)}>
                       <Square className="h-3.5 w-3.5" />

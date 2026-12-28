@@ -6,6 +6,8 @@ import { SupabaseService } from '../supabase/supabase.service';
 import { WorkflowExecutorService } from './workflow-executor.service';
 import { WorkflowQueueService, QueueJob } from '../queue/workflow-queue.service';
 import { EngineHostService } from '../engines/engine-host.service';
+import { setWorkflowAutomationRuntime } from './automation/workflow-runtime';
+import { processWorkflowSchedules } from './automation/workflow-scheduler';
 
 interface QueueItem {
   id: string;
@@ -20,6 +22,7 @@ interface QueueItem {
 export class WorkflowsService {
   private readonly logger = new Logger(WorkflowsService.name);
   private queueProcessing = false;
+  private queueRequested = false;
   private readonly queueBatchSize: number;
   private readonly queueConcurrency: number;
 
@@ -33,6 +36,47 @@ export class WorkflowsService {
   ) {
     this.queueBatchSize = Number(this.configService.get('WORKFLOW_QUEUE_BATCH_SIZE', 20));
     this.queueConcurrency = Number(this.configService.get('WORKFLOW_QUEUE_CONCURRENCY', 10));
+  }
+
+  private automationTimer: NodeJS.Timeout | null = null;
+  private automationRunning = false;
+
+  onModuleInit() {
+    setWorkflowAutomationRuntime({
+      notifyQueue: async (job) => {
+        // Database polling processes batches; Redis needs each job dispatched directly.
+        if (this.workflowQueueService.isRedisEnabled()) {
+          await this.workflowQueueService.enqueueJob(job as QueueJob);
+        } else {
+          this.processQueueAsync();
+        }
+      },
+      notifyFailure: (body) => this.notifyFailure(body),
+    });
+    this.automationTimer = setInterval(() => {
+      void this.runAutomationTick();
+    }, 10000);
+    this.automationTimer.unref?.();
+  }
+
+  onModuleDestroy() {
+    if (this.automationTimer) clearInterval(this.automationTimer);
+  }
+
+  private async runAutomationTick() {
+    if (this.automationRunning) return;
+    this.automationRunning = true;
+    try {
+      await processWorkflowSchedules(this.supabaseService.getServiceClient());
+      // Pick up jobs added while another queue batch was still processing.
+      if (!this.workflowQueueService.isRedisEnabled()) {
+        this.processQueueAsync();
+      }
+    } catch (error) {
+      this.logger.error('Workflow scheduler error', error instanceof Error ? error.stack : String(error));
+    } finally {
+      this.automationRunning = false;
+    }
   }
 
   async enqueue(body: Record<string, unknown>) {
@@ -74,13 +118,15 @@ export class WorkflowsService {
     if (trigger_ref) {
       // Prefer refreshing a pending item for the same workflow+submission with latest data
       if (submission_id) {
-        const { data: existingPending } = await supabase
+        const { data: pendingItems } = await supabase
           .from('workflow_queue')
-          .select('id')
+          .select('id, trigger_source')
           .eq('workflow_id', workflow_id)
           .eq('submission_id', submission_id)
-          .eq('status', 'pending')
-          .maybeSingle();
+          .eq('status', 'pending');
+        const existingPending = (pendingItems || []).find(
+          (item: any) => !['workflow', 'schedule', 'restart', 'node_change', 'node_skip'].includes(item.trigger_source),
+        );
         if (existingPending) {
           await supabase
             .from('workflow_queue')
@@ -160,11 +206,38 @@ export class WorkflowsService {
   async processQueueItem(job: QueueJob) {
     const supabase = this.supabaseService.getServiceClient();
     try {
+      const { data: stored, error: storedError } = await supabase
+        .from('workflow_queue')
+        .select('status, trigger_data, trigger_source, workflow_id')
+        .eq('id', job.queueId)
+        .maybeSingle();
+      if (storedError) throw new Error(storedError.message);
+      if (stored?.status === 'cancelled') return;
+
+      let triggerData = job.triggerData;
+      if (stored && Array.isArray((stored.trigger_data as any)?.skipNodeIds)) {
+        triggerData = stored.trigger_data;
+      }
+      if (stored && ['workflow', 'schedule', 'restart', 'node_change', 'node_skip'].includes(stored.trigger_source)) {
+        triggerData = stored.trigger_data;
+        const { data: workflow } = await supabase.from('workflows')
+          .select('status').eq('id', stored.workflow_id).maybeSingle();
+        if (workflow?.status !== 'active') {
+          await supabase.from('workflow_queue').update({
+            status: 'cancelled',
+            completed_at: new Date().toISOString(),
+            last_error: `Workflow is ${workflow?.status || 'unavailable'}`,
+            next_retry_at: null,
+          }).eq('id', job.queueId);
+          return;
+        }
+      }
+
       const result = await this.executeWorkflow(
         job.workflowId,
         job.queueId,
         job.submissionId,
-        job.triggerData,
+        triggerData,
       );
       if (result.success) {
         await supabase
@@ -249,6 +322,7 @@ export class WorkflowsService {
     }
 
     if (this.queueProcessing) {
+      this.queueRequested = true;
       return { success: true, skipped: true, reason: 'already_processing' };
     }
 
@@ -278,9 +352,15 @@ export class WorkflowsService {
         }
       });
 
+      // Continue with remaining jobs and workflows triggered by this batch.
+      this.queueRequested = true;
       return { success: true, processed: claimed.length, completed, failed };
     } finally {
       this.queueProcessing = false;
+      if (this.queueRequested) {
+        this.queueRequested = false;
+        this.processQueueAsync();
+      }
     }
   }
 

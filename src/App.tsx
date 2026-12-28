@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { RouteSeo } from "@/components/RouteSeo";
@@ -60,7 +60,7 @@ const lazyWithRetry = <T extends React.ComponentType<any>>(
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
-import Dashboard from "./pages/Dashboard";
+import DashboardLanding from "./pages/DashboardLanding";
 const AIStudio = lazyWithRetry(() => import("./pages/AIStudio"));
 import QueryPage from "./pages/QueryPage";
 import Forms from "./pages/Forms";
@@ -110,6 +110,7 @@ const FormBuilder = lazyWithRetry(() => import("./pages/FormBuilder"));
 const FormEdit = lazyWithRetry(() => import("./pages/FormEdit"));
 const FormSolutions = lazyWithRetry(() => import("./pages/FormSolutions"));
 const PlatformSubscriptions = lazyWithRetry(() => import("./pages/PlatformSubscriptions"));
+const OrgBilling = lazyWithRetry(() => import("./pages/OrgBilling"));
 const FormSolutionDetail = lazyWithRetry(() => import("./pages/FormSolutionDetail"));
 const FormView = lazyWithRetry(() => import("./pages/FormView"));
 const FormSubmission = lazyWithRetry(() => import("./pages/FormSubmission"));
@@ -215,6 +216,12 @@ const ChatbotGate = () => {
     location.pathname.startsWith('/solutions');
   if (hidden || !canUseModule(levelOf('ai-builder'))) return null;
   return <AIChatbot />;
+};
+
+const RedirectWithId = ({ to }: { to: (id: string) => string }) => {
+  const { id } = useParams();
+  if (!id) return <Navigate to="/projects" replace />;
+  return <Navigate to={to(id)} replace />;
 };
 
 const App = () => (
@@ -361,7 +368,7 @@ const App = () => (
                       {/* Protected routes - nested under ProtectedLayout for persistent sidebar */}
                       <Route element={<ProtectedLayout />}>
                         {/* Dashboard */}
-                        <Route path="/dashboard" element={<Dashboard />} />
+                        <Route path="/dashboard" element={<DashboardLanding />} />
                         <Route path="/build" element={
                           <Suspense fallback={<RouteLoader />}>
                             <AIStudio />
@@ -380,8 +387,11 @@ const App = () => (
                         <Route path="/form/:id/submit" element={<FormSubmission />} />
                         <Route path="/form/:id/preview" element={<FormPreviewPage />} />
                         <Route path="/form/:id/access" element={<FormAccessManagement />} />
+                        <Route path="/form-access/:id" element={<RedirectWithId to={(id) => `/form/${id}/access`} />} />
                         <Route path="/form/:id/settings" element={<FormView />} />
                         <Route path="/submission/:submissionId" element={<SubmissionView />} />
+                        <Route path="/submission-view/:id" element={<RedirectWithId to={(id) => `/submission/${id}`} />} />
+                        <Route path="/submissions/:id" element={<RedirectWithId to={(id) => `/submission/${id}`} />} />
                         <Route path="/form-submissions" element={<FormSubmissionsTable />} />
                         
                         {/* Workflows */}
@@ -412,6 +422,7 @@ const App = () => (
                         {/* Admin */}
                         <Route path="/users" element={<Users />} />
                         <Route path="/roles-and-access" element={<RolesAndAccess />} />
+                        <Route path="/roles-access" element={<Navigate to="/roles-and-access" replace />} />
                         <Route path="/projects" element={<Projects />} />
                         <Route path="/projects/:projectId/access" element={<ProjectAccessPage />} />
                         <Route path="/projects/:projectId/overview" element={<ProjectOverview />} />
@@ -496,6 +507,7 @@ const App = () => (
                         } />
                         <Route path="/api-docs" element={<ApiDocs />} />
                         <Route path="/it-assets" element={<ITAssets />} />
+                        <Route path="/billing" element={<OrgBilling />} />
                         <Route path="/platform/subscriptions" element={<PlatformSubscriptions />} />
                         <Route path="/project-performance" element={<ProjectPerformance />} />
                       </Route>

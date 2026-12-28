@@ -1,3 +1,4 @@
+import { notifyRecordChanged } from '@/lib/calculations/runtime';
 
 import { backend as supabase } from '@/services/api';
 import { toast } from '@/hooks/use-toast';
@@ -103,6 +104,7 @@ export function useFormSubmissionHandler(formId: string | undefined, form?: Form
       }
 
       console.log('✅ Form submission saved with ID:', submission.id);
+      notifyRecordChanged(submission as any);
       
       // Run role assignments in background (don't await)
       assignRolesToUsers(formData).catch(err => console.error('Role assignment error:', err));

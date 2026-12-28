@@ -132,7 +132,7 @@ export default function PromotionalTransferWizard() {
   }
 
   if (userProfile && userProfile.role !== 'admin') {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/projects" replace />;
   }
 
   const stepIndex = STEPS.indexOf(step);
@@ -367,11 +367,7 @@ export default function PromotionalTransferWizard() {
                     key={m.module}
                     type="button"
                     onClick={() => toggleModule(m.module)}
-                    className={`text-left rounded-md border px-4 py-3 transition-colors ${
-                      selectedMod
-                        ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                        : 'hover:bg-muted/40'
-                    }`}
+                    className={`text-left rounded-md border px-4 py-3 transition-colors ${ selectedMod ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'hover:bg-muted/40' }`}
                   >
                     <div className="flex items-center gap-3">
                       <Checkbox

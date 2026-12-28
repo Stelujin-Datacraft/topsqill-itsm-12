@@ -79,7 +79,7 @@ export function ExportPackageDialog({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><PackageOpen className="h-5 w-5 text-primary" /> Export as package</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><PackageOpen className="h-5 w-5 text-module-knowledge" /> Export as package</DialogTitle>
           <DialogDescription>
             Packages contain the solution's forms, fields, workflows and reports. Records and personal data are never included.
           </DialogDescription>
@@ -107,7 +107,7 @@ export function ExportPackageDialog({
               </div>
             )}
             <DialogFooter>
-              <Button variant="outline" onClick={() => downloadJson(result.fileName, result.package)}><Download className="me-1.5 h-4 w-4" /> Download again</Button>
+              <Button variant="outline" onClick={() => downloadJson(result.fileName, result.package)}><Download className="me-1.5 h-4 w-4 text-module-knowledge" /> Download again</Button>
               <Button onClick={() => close(false)}>Done</Button>
             </DialogFooter>
           </div>

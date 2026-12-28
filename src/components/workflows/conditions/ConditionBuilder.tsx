@@ -18,6 +18,12 @@ import {
   EnhancedCondition
 } from '@/types/conditions';
 import { EnhancedConditionBuilder } from './EnhancedConditionBuilder';
+import { TypedFilterValueInput } from '@/components/filters/TypedFilterValueInput';
+import { filterCategory, filterIsRange, filterSupportsSource, localFilterTimezone } from '@/lib/typed-filters';
+import {
+  getOperatorsForFieldType, getOperatorsForSavedCondition,
+  isNoValueConditionOperator, toTypedFilterOperator,
+} from '@/utils/conditionOperators';
 
 interface ConditionBuilderProps {
   value?: ConditionConfig;
@@ -72,7 +78,7 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
           size="sm"
           onClick={() => setUseEnhancedBuilder(!useEnhancedBuilder)}
         >
-          <Sparkles className="h-4 w-4 mr-2" />
+          <Sparkles className="h-4 w-4 mr-2 text-module-query" />
           {useEnhancedBuilder ? 'Enhanced Mode' : 'Simple Mode'}
         </Button>
       </div>
@@ -81,7 +87,7 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
         <div className="space-y-4">
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="h-4 w-4 text-blue-600" />
+              <Sparkles className="h-4 w-4 text-module-query" />
               <span className="text-sm font-medium text-blue-800">Enhanced Condition Builder</span>
             </div>
             <p className="text-xs text-blue-700">
@@ -232,7 +238,7 @@ function SwitchConditionBuilder({ config, onChange }: SwitchConditionBuilderProp
           <div className="flex items-center justify-between mb-2">
             <Label>Cases</Label>
             <Button onClick={addCase} size="sm" variant="outline">
-              <Plus className="h-4 w-4 mr-1" />
+              <Plus className="h-4 w-4 mr-1 text-module-forms" />
               Add Case
             </Button>
           </div>
@@ -256,7 +262,7 @@ function SwitchConditionBuilder({ config, onChange }: SwitchConditionBuilderProp
                 size="sm"
                 variant="outline"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-4 w-4 text-module-compliance" />
               </Button>
             </div>
           ))}
@@ -280,13 +286,39 @@ interface SimpleConditionBuilderProps {
   onChange: (condition: SimpleCondition) => void;
 }
 
+const SIMPLE_FIELD_TYPES = [
+  ['text', 'Text'], ['email', 'Email'], ['url', 'Website'], ['number', 'Number'],
+  ['date', 'Date'], ['datetime', 'Date and time'], ['time', 'Time'],
+  ['select', 'Select'], ['multi-select', 'Multi-select'], ['toggle-switch', 'Yes / No'],
+  ['user-picker', 'User'], ['group-picker', 'Group'], ['submission-access', 'Submission access'],
+  ['cross-reference', 'Cross-reference'], ['file', 'File'], ['signature', 'Signature'],
+];
+
+const SIMPLE_LEGACY_OPERATORS: Array<{ value: ComparisonOperator; label: string }> = [
+  { value: '==', label: 'Equals' }, { value: '!=', label: 'Not Equals' },
+  { value: '<', label: 'Less Than' }, { value: '>', label: 'Greater Than' },
+  { value: '<=', label: 'Less Than or Equal' }, { value: '>=', label: 'Greater Than or Equal' },
+  { value: 'contains', label: 'Contains' }, { value: 'not_contains', label: 'Not Contains' },
+  { value: 'starts_with', label: 'Starts With' }, { value: 'ends_with', label: 'Ends With' },
+  { value: 'in', label: 'In List' }, { value: 'not_in', label: 'Not In List' },
+  { value: 'exists', label: 'Exists' }, { value: 'not_exists', label: 'Not Exists' },
+];
+
 function SimpleConditionBuilder({ condition, onChange }: SimpleConditionBuilderProps) {
   const updateLeftOperand = (leftOperand: FieldPath) => {
     onChange({ ...condition, leftOperand });
   };
 
   const updateOperator = (operator: ComparisonOperator) => {
-    onChange({ ...condition, operator });
+    if (!condition.typed) {
+      onChange({ ...condition, operator });
+      return;
+    }
+    onChange({
+      ...condition,
+      operator,
+      ...(isNoValueConditionOperator(operator) ? { rightOperand: { type: 'static' as const, value: '' } } : {}),
+    });
   };
 
   const updateRightOperand = (value: string, isStatic: boolean = true) => {
@@ -296,8 +328,49 @@ function SimpleConditionBuilder({ condition, onChange }: SimpleConditionBuilderP
     onChange({ ...condition, rightOperand });
   };
 
+  const operators = condition.fieldType
+    ? getOperatorsForSavedCondition(condition.fieldType, condition.operator)
+    : SIMPLE_LEGACY_OPERATORS;
+  const right = condition.rightOperand;
+  const dynamic = Boolean(right && right.type !== 'static');
+  const staticValue = right && typeof right === 'object' && 'value' in right ? String(right.value ?? '') : '';
+  const typedOperator = toTypedFilterOperator(condition.operator);
+  const isRange = filterIsRange(condition.operator);
+  const comma = staticValue.indexOf(',');
+  const rangeStart = condition.valueTo !== undefined ? staticValue : comma < 0 ? staticValue : staticValue.slice(0, comma);
+  const rangeEnd = condition.valueTo !== undefined ? String(condition.valueTo) : comma < 0 ? '' : staticValue.slice(comma + 1);
+  const selectClass = 'flex h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
+
   return (
     <div className="space-y-4 p-4 border rounded-lg">
+      <div>
+        <Label>Field Type</Label>
+        <select
+          aria-label="Field Type"
+          className={selectClass}
+          value={condition.fieldType || ''}
+          onChange={e => {
+            const fieldType = e.target.value;
+            if (!fieldType) {
+              onChange({ ...condition, fieldType: undefined, typed: undefined });
+              return;
+            }
+            const available = getOperatorsForFieldType(fieldType);
+            onChange({
+              ...condition,
+              fieldType,
+              typed: true,
+              operator: available.some(o => o.value === condition.operator) ? condition.operator : available[0].value,
+              rightOperand: { type: 'static', value: '' },
+              valueTo: undefined,
+              timezone: ['date', 'datetime'].includes(filterCategory(fieldType)) ? localFilterTimezone() : undefined,
+            });
+          }}
+        >
+          <option value="">General</option>
+          {SIMPLE_FIELD_TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </div>
       <div className="grid grid-cols-3 gap-4">
         <div>
           <Label>Left Field</Label>
@@ -313,36 +386,76 @@ function SimpleConditionBuilder({ condition, onChange }: SimpleConditionBuilderP
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="==">Equals</SelectItem>
-              <SelectItem value="!=">Not Equals</SelectItem>
-              <SelectItem value="<">Less Than</SelectItem>
-              <SelectItem value=">">Greater Than</SelectItem>
-              <SelectItem value="<=">Less Than or Equal</SelectItem>
-              <SelectItem value=">=">Greater Than or Equal</SelectItem>
-              <SelectItem value="contains">Contains</SelectItem>
-              <SelectItem value="not_contains">Not Contains</SelectItem>
-              <SelectItem value="starts_with">Starts With</SelectItem>
-              <SelectItem value="ends_with">Ends With</SelectItem>
-              <SelectItem value="in">In List</SelectItem>
-              <SelectItem value="not_in">Not In List</SelectItem>
-              <SelectItem value="exists">Exists</SelectItem>
-              <SelectItem value="not_exists">Not Exists</SelectItem>
+            <SelectContent className="max-h-60">
+              {operators.map(operator => (
+                <SelectItem key={operator.value} value={operator.value}>{operator.label}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
         
-        <div>
+        <div className="space-y-2">
           <Label>Right Value</Label>
-          <Input
-            value={
-              typeof condition.rightOperand === 'object' && 'value' in condition.rightOperand
-                ? condition.rightOperand.value
-                : ''
-            }
-            onChange={(e) => updateRightOperand(e.target.value)}
-            placeholder="Comparison value"
-          />
+          {condition.typed && isNoValueConditionOperator(condition.operator) ? (
+            <div className="text-xs text-muted-foreground">No value required</div>
+          ) : (
+            <>
+              {condition.typed && filterSupportsSource(typedOperator) && (
+                <select
+                  aria-label="Compare with"
+                  className={selectClass}
+                  value={dynamic ? 'field' : 'static'}
+                  onChange={e => updateRightOperand('', e.target.value === 'static')}
+                >
+                  <option value="static">Fixed value</option>
+                  <option value="field">Another field</option>
+                </select>
+              )}
+              {dynamic ? (
+                <>
+                  <FieldPathBuilder
+                    value={right as FieldPath}
+                    onChange={fieldPath => onChange({ ...condition, rightOperand: fieldPath })}
+                  />
+                  {condition.typed && isRange && (
+                    <Input
+                      aria-label="End of range field"
+                      placeholder="End of range field on current record"
+                      value={condition.compareFieldTo?.fieldId || ''}
+                      onChange={e => onChange({
+                        ...condition,
+                        compareFieldTo: { fieldId: e.target.value, source: 'current' },
+                      })}
+                    />
+                  )}
+                </>
+              ) : condition.typed ? (
+                <TypedFilterValueInput
+                  label="Value"
+                  field={{ field_type: condition.fieldType }}
+                  operator={typedOperator}
+                  value={isRange ? rangeStart : staticValue}
+                  valueTo={isRange ? rangeEnd : undefined}
+                  onChange={value => onChange({
+                    ...condition,
+                    rightOperand: { type: 'static', value: isRange ? `${value},${rangeEnd}` : value },
+                    valueTo: undefined,
+                  })}
+                  onChangeTo={value => onChange({
+                    ...condition,
+                    rightOperand: { type: 'static', value: `${rangeStart},${value}` },
+                    valueTo: undefined,
+                  })}
+                />
+              ) : (
+                <Input
+                  value={staticValue}
+                  onChange={(e) => updateRightOperand(e.target.value)}
+                  placeholder="Comparison value"
+                />
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

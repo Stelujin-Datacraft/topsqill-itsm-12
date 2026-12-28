@@ -6,6 +6,7 @@ import { NodeConnections } from './nodeConnections';
 import { ActionExecutors } from './actionExecutors';
 import { RecordActionExecutors } from './recordActionExecutors';
 import { ConditionEvaluator } from './conditionEvaluator';
+import { prepareTypedConditions } from './typed-conditions';
 import { BranchDiscovery } from './branchDiscovery';
 import { ConditionEvaluationContext, IfConditionConfig } from '@/types/conditions';
 
@@ -48,18 +49,6 @@ export class NodeExecutors {
       };
 
       switch (config.actionType) {
-        case 'assign_form':
-          console.log('📝 CALLING ActionExecutors.executeAssignFormAction');
-          actionResult = await ActionExecutors.executeAssignFormAction(nodeContext);
-          break;
-        case 'approve_form':
-          console.log('✅ CALLING ActionExecutors.executeApproveFormAction');
-          actionResult = await ActionExecutors.executeApproveFormAction(nodeContext);
-          break;
-        case 'update_form_lifecycle_status':
-          console.log('🔄 CALLING ActionExecutors.executeUpdateFormLifecycleStatusAction');
-          actionResult = await ActionExecutors.executeUpdateFormLifecycleStatusAction(nodeContext);
-          break;
         case 'send_notification':
           console.log('🔔 CALLING ActionExecutors.executeSendNotificationAction');
           actionResult = await ActionExecutors.executeSendNotificationAction(nodeContext);
@@ -67,10 +56,6 @@ export class NodeExecutors {
         case 'change_field_value':
           console.log('🔧 CALLING RecordActionExecutors.executeChangeFieldValueAction');
           actionResult = await RecordActionExecutors.executeChangeFieldValueAction(nodeContext);
-          break;
-        case 'change_record_status':
-          console.log('🔄 CALLING RecordActionExecutors.executeChangeRecordStatusAction');
-          actionResult = await RecordActionExecutors.executeChangeRecordStatusAction(nodeContext);
           break;
         case 'create_record':
           console.log('➕ CALLING RecordActionExecutors.executeCreateRecordAction');
@@ -238,6 +223,16 @@ export class NodeExecutors {
           };
 
           // Evaluate condition using the condition evaluator
+          const preparedConditions = await prepareTypedConditions(() => workflowDb(), config.enhancedCondition, {
+            formData: evaluationContext.formData,
+            triggerData: context.triggerData,
+            submissionId: context.submissionId,
+            submitterId: context.submitterId,
+            workflowId: context.workflowId,
+            executionId: context.executionId,
+          });
+          if (preparedConditions) evaluationContext.preparedConditions = preparedConditions;
+
           const evaluationResult = ConditionEvaluator.evaluateCondition(
             wrappedCondition,
             evaluationContext
@@ -293,6 +288,16 @@ export class NodeExecutors {
           };
 
           // Evaluate legacy condition
+          const preparedConditions = await prepareTypedConditions(() => workflowDb(), config.conditionConfig, {
+            formData: evaluationContext.formData,
+            triggerData: context.triggerData,
+            submissionId: context.submissionId,
+            submitterId: context.submitterId,
+            workflowId: context.workflowId,
+            executionId: context.executionId,
+          });
+          if (preparedConditions) evaluationContext.preparedConditions = preparedConditions;
+
           const evaluationResult = ConditionEvaluator.evaluateCondition(
             config.conditionConfig,
             evaluationContext

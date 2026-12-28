@@ -5,15 +5,15 @@ import { cn } from '@/lib/utils';
 import { AppIcon } from '@/components/icons';
 
 const statusBadgeVariants = cva(
-  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium',
+  'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-medium',
   {
     variants: {
       status: {
         approved: 'border-success/20 bg-success/10 text-success',
-        active: 'border-success/20 bg-success/10 text-success',
+        active: 'border-transparent bg-emerald-500 text-white',
         pending: 'border-warning/20 bg-warning/10 text-warning',
         review: 'border-info/20 bg-info/10 text-info',
-        inactive: 'border-destructive/20 bg-destructive/10 text-destructive',
+        inactive: 'border-transparent bg-red-500 text-white',
         rejected: 'border-destructive/20 bg-destructive/10 text-destructive',
         draft: 'border-muted-foreground/20 bg-muted text-muted-foreground',
         default: 'border-border bg-muted/60 text-muted-foreground',
@@ -44,7 +44,7 @@ export interface StatusBadgeProps
 export function StatusBadge({
   status = 'default',
   label,
-  showIcon = true,
+  showIcon = false,
   className,
   children,
   ...props

@@ -208,7 +208,7 @@ export function DataFeedStatusMonitor() {
               <p className="text-xs text-muted-foreground">Processing</p>
               <p className="text-2xl font-semibold">{stats.processing}</p>
             </div>
-            <Loader2 className={`h-6 w-6 text-primary ${stats.processing > 0 ? 'animate-spin' : ''}`} />
+            <Loader2 className={`h-6 w-6 ${stats.processing > 0 ?'animate-spin' : ''}`} />
           </CardContent>
         </Card>
         <Card>
@@ -241,7 +241,7 @@ export function DataFeedStatusMonitor() {
             <CardDescription>Monitor data feed executions across all feeds</CardDescription>
           </div>
           <Button variant="outline" size="sm" onClick={loadData} disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
             Refresh
           </Button>
         </CardHeader>

@@ -63,7 +63,7 @@ const announcements = [
 const getTypeIcon = (type: string) => {
   switch (type) {
     case "feature":
-      return <Sparkles className="icon-md" />;
+      return <Sparkles className="icon-md text-module-query" />;
     case "bugfix":
       return <Bug className="icon-md" />;
     case "update":

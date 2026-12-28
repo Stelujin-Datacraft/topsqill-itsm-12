@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent } from '@/components/ui/card';
 import { Plus, Trash2 } from 'lucide-react';
 import { FormSelector } from './FormSelector';
+import { LinkedRecordFilterConfig } from './LinkedRecordFilterConfig';
 import { FormFieldSelector } from './FormFieldSelector';
 import { DynamicFieldSelector } from './DynamicFieldSelector';
 import { DynamicValueInput } from './conditions/DynamicValueInput';
@@ -47,7 +48,6 @@ export function ChangeFieldValueConfig({
         staticValue: config.staticValue,
         dynamicValuePath: config.dynamicValuePath,
         dynamicFieldName: config.dynamicFieldName,
-        dynamicSourceForm: config.dynamicSourceForm,
         dynamicFieldType: config.dynamicFieldType
       }];
     }
@@ -62,6 +62,7 @@ export function ChangeFieldValueConfig({
       targetFormId: formId,
       targetFormName: formName,
       fieldUpdates: [], // Reset field updates when form changes
+      recordFilter: formId === config.targetFormId ? config.recordFilter : undefined,
       // Clear legacy fields
       targetFieldId: undefined,
       targetFieldName: undefined,
@@ -115,6 +116,24 @@ export function ChangeFieldValueConfig({
       </div>
 
       {config?.targetFormId && (
+        <LinkedRecordFilterConfig
+          key={config.targetFormId}
+          targetFormId={config.targetFormId}
+          targetFormName={config.targetFormName}
+          triggerFormId={triggerFormId}
+          value={config.recordFilter}
+          onChange={recordFilter => onConfigChange({ ...config, recordFilter })}
+          label="Filter Records to Update (Optional)"
+          description={config.targetFormId !== triggerFormId
+            ? `Select records using fields from ${config.targetFormName || 'the target form'}. Only matching records will be updated.`
+            : 'Update the current record only if it matches these conditions.'}
+          emptyMessage={config.targetFormId !== triggerFormId
+            ? 'No filters. Every record in the target form will be updated.'
+            : 'No filters. The current record will be updated.'}
+        />
+      )}
+
+      {config?.targetFormId && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <Label className="text-sm font-medium">Field Updates</Label>
@@ -125,7 +144,7 @@ export function ChangeFieldValueConfig({
               onClick={handleAddFieldUpdate}
               className="h-7"
             >
-              <Plus className="h-3 w-3 mr-1" />
+              <Plus className="h-3 w-3 mr-1 text-module-forms" />
               Add Field
             </Button>
           </div>
@@ -288,10 +307,10 @@ function FieldUpdateItem({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-6 w-6 text-destructive hover:text-destructive"
+            className="h-6 w-6"
             onClick={() => onRemove(index)}
           >
-            <Trash2 className="h-3 w-3" />
+            <Trash2 className="h-3 w-3 text-module-compliance" />
           </Button>
         </div>
 
@@ -368,14 +387,12 @@ function FieldUpdateItem({
             <Label className="text-xs">Source Field</Label>
             <DynamicFieldSelector
               triggerFormId={triggerFormId}
-              targetFormId={targetFormId}
               targetFieldType={update.targetFieldType}
               value={update.dynamicValuePath || ''}
-              onValueChange={(fieldId, fieldName, sourceForm, fieldType) => {
+              onValueChange={(fieldId, fieldName, _sourceForm, fieldType) => {
                 onUpdate(index, {
                   dynamicValuePath: fieldId,
                   dynamicFieldName: fieldName,
-                  dynamicSourceForm: sourceForm,
                   dynamicFieldType: fieldType
                 });
               }}
@@ -385,8 +402,7 @@ function FieldUpdateItem({
         )}
 
         {update.targetFieldId && update.valueType && (update.staticValue !== undefined || update.dynamicValuePath) && (
-          <div className="text-xs text-muted-foreground bg-background/50 p-2 rounded">
-            "{displayFieldName}" → {update.valueType === 'static' 
+          <div className="text-xs text-muted-foreground bg-background/50 p-2 rounded">"{displayFieldName}" → {update.valueType === 'static' 
               ? (() => {
                   if (update.staticValue && typeof update.staticValue === 'object') {
                     const val = update.staticValue as any;

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Code2, Copy, Database, Filter, TrendingUp, Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { queryableFields, type FieldQueryScope } from '@/lib/field-query-scope';
 
 interface QueryTemplate {
   id: string;
@@ -20,7 +21,7 @@ const templates: QueryTemplate[] = [
     name: 'Get All Form Submissions',
     description: 'Retrieve all submissions from the current form',
     category: 'basic',
-    icon: <Database className="h-4 w-4" />,
+    icon: <Database className="h-4 w-4 text-module-query" />,
     query: 'SELECT * FROM "{form_id}"',
     variables: ['{form_id}']
   },
@@ -30,7 +31,7 @@ const templates: QueryTemplate[] = [
     description: 'Select only specific fields from submissions',
     category: 'basic',
     icon: <Filter className="h-4 w-4" />,
-    query: 'SELECT "{field_id_1}", "{field_id_2}" FROM "{form_id}"',
+    query: 'SELECT FIELD("{field_id_1}"), FIELD("{field_id_2}") FROM "{form_id}"',
     variables: ['{form_id}', '{field_id_1}', '{field_id_2}']
   },
   {
@@ -39,7 +40,7 @@ const templates: QueryTemplate[] = [
     description: 'Get submissions where a field matches a value',
     category: 'filter',
     icon: <Filter className="h-4 w-4" />,
-    query: 'SELECT * FROM "{form_id}" WHERE "{field_id}" = \'value\'',
+    query: 'SELECT * FROM "{form_id}" WHERE FIELD("{field_id}") = \'value\'',
     variables: ['{form_id}', '{field_id}']
   },
   {
@@ -48,7 +49,7 @@ const templates: QueryTemplate[] = [
     description: 'Search for submissions containing text',
     category: 'filter',
     icon: <Filter className="h-4 w-4" />,
-    query: 'SELECT * FROM "{form_id}" WHERE "{field_id}" LIKE \'%search_term%\'',
+    query: 'SELECT * FROM "{form_id}" WHERE FIELD("{field_id}") LIKE \'%search_term%\'',
     variables: ['{form_id}', '{field_id}']
   },
   {
@@ -66,7 +67,7 @@ const templates: QueryTemplate[] = [
     description: 'Calculate sum of a numeric field',
     category: 'aggregate',
     icon: <TrendingUp className="h-4 w-4" />,
-    query: 'SELECT SUM("{field_id}") as total FROM "{form_id}"',
+    query: 'SELECT SUM(FIELD("{field_id}")) as total FROM "{form_id}"',
     variables: ['{form_id}', '{field_id}']
   },
   {
@@ -74,8 +75,8 @@ const templates: QueryTemplate[] = [
     name: 'Group and Count',
     description: 'Count submissions grouped by a field value',
     category: 'aggregate',
-    icon: <Users className="h-4 w-4" />,
-    query: 'SELECT "{field_id}", COUNT(*) as count FROM "{form_id}" GROUP BY "{field_id}"',
+    icon: <Users className="h-4 w-4 text-module-access" />,
+    query: 'SELECT FIELD("{field_id}"), COUNT(*) as count FROM "{form_id}" GROUP BY FIELD("{field_id}")',
     variables: ['{form_id}', '{field_id}']
   },
   {
@@ -83,7 +84,7 @@ const templates: QueryTemplate[] = [
     name: 'Recent Submissions',
     description: 'Get the 10 most recent submissions',
     category: 'advanced',
-    icon: <Database className="h-4 w-4" />,
+    icon: <Database className="h-4 w-4 text-module-query" />,
     query: 'SELECT * FROM "{form_id}" ORDER BY submitted_at DESC LIMIT 10',
     variables: ['{form_id}']
   },
@@ -93,7 +94,7 @@ const templates: QueryTemplate[] = [
     description: 'Calculate average of a rating field',
     category: 'aggregate',
     icon: <TrendingUp className="h-4 w-4" />,
-    query: 'SELECT AVG("{field_id}") as average FROM "{form_id}"',
+    query: 'SELECT AVG(FIELD("{field_id}")) as average FROM "{form_id}"',
     variables: ['{form_id}', '{field_id}']
   },
   {
@@ -102,64 +103,54 @@ const templates: QueryTemplate[] = [
     description: 'Filter with multiple conditions (AND)',
     category: 'advanced',
     icon: <Filter className="h-4 w-4" />,
-    query: 'SELECT * FROM "{form_id}" WHERE "{field_id_1}" = \'value1\' AND "{field_id_2}" = \'value2\'',
+    query: 'SELECT * FROM "{form_id}" WHERE FIELD("{field_id_1}") = \'value1\' AND FIELD("{field_id_2}") = \'value2\'',
     variables: ['{form_id}', '{field_id_1}', '{field_id_2}']
   },
   {
     id: 'cross-reference-fetch',
     name: 'Fetch Cross-Reference Records',
-    description: 'Get full data from linked cross-reference records',
-    category: 'advanced',
-    icon: <Database className="h-4 w-4" />,
-    query: `SELECT 
-  id,
-  submission_ref_id,
-  form_id,
-  submission_data
-FROM form_submissions
-WHERE form_id = '{linked_form_id}'
-  AND submission_ref_id IN ('{ref_id_1}', '{ref_id_2}')`,
-    variables: ['{linked_form_id}', '{ref_id_1}', '{ref_id_2}']
+    description: 'Get the records linked to the open record through a cross-reference',
+    category: 'cross-reference',
+    icon: <Database className="h-4 w-4 text-module-query" />,
+    query: 'SELECT *\nFROM "{linked_form_id}"\nWHERE LINKED("{cross_ref_field_id}")',
+    variables: ['{linked_form_id}', '{cross_ref_field_id}']
   },
   {
     id: 'cross-reference-fields',
     name: 'Extract Cross-Reference Field Values',
     description: 'Get specific fields from cross-referenced records',
-    category: 'advanced',
+    category: 'cross-reference',
     icon: <Filter className="h-4 w-4" />,
-    query: `SELECT 
-  id,
-  submission_ref_id,
-  submission_data->>'{field_id_1}' as field_1,
-  submission_data->>'{field_id_2}' as field_2
-FROM form_submissions
-WHERE form_id = '{linked_form_id}'
-  AND submission_ref_id IN ('{ref_id_1}', '{ref_id_2}')`,
-    variables: ['{linked_form_id}', '{field_id_1}', '{field_id_2}', '{ref_id_1}', '{ref_id_2}']
+    query: 'SELECT FIELD("{linked_field_id_1}"), FIELD("{linked_field_id_2}")\nFROM "{linked_form_id}"\nWHERE LINKED("{cross_ref_field_id}")',
+    variables: ['{linked_form_id}', '{cross_ref_field_id}', '{linked_field_id_1}', '{linked_field_id_2}']
   },
   {
     id: 'cross-reference-first-record',
     name: 'Get First Cross-Reference Record',
-    description: 'Fetch all field values from the first linked cross-reference record using subquery',
+    description: 'Fetch the first record linked through a cross-reference',
     category: 'cross-reference',
-    icon: <Database className="h-4 w-4" />,
-    query: `SELECT *
-FROM "{linked_form_id}"
-WHERE submission_id = (
-  SELECT (FIELD("{cross_ref_field_id}")::jsonb -> 0 ->> 'submission_ref_id')
-  FROM "{current_form_id}"
-  WHERE submission_id = '{current_ref_id}'
-);`,
-    variables: ['{linked_form_id}', '{cross_ref_field_id}', '{current_form_id}', '{current_ref_id}']
+    icon: <Database className="h-4 w-4 text-module-query" />,
+    query: 'SELECT *\nFROM "{linked_form_id}"\nWHERE LINKED("{cross_ref_field_id}")\nLIMIT 1',
+    variables: ['{linked_form_id}', '{cross_ref_field_id}']
+  },
+  {
+    id: 'match-current-record',
+    name: 'Match a Value on the Open Record',
+    description: 'Find records whose field equals the same field on the open record',
+    category: 'filter',
+    icon: <Filter className="h-4 w-4" />,
+    query: 'SELECT * FROM "{form_id}" WHERE FIELD("{field_id}") = CURRENT("{field_id}")',
+    variables: ['{form_id}', '{field_id}']
   }
 ];
 
 interface QueryTemplatesProps {
   onSelectTemplate: (query: string) => void;
   currentFormId?: string;
+  scope?: FieldQueryScope;
 }
 
-export function QueryTemplates({ onSelectTemplate, currentFormId }: QueryTemplatesProps) {
+export function QueryTemplates({ onSelectTemplate, currentFormId, scope }: QueryTemplatesProps) {
   const { toast } = useToast();
 
   const handleUseTemplate = (template: QueryTemplate) => {
@@ -169,11 +160,27 @@ export function QueryTemplates({ onSelectTemplate, currentFormId }: QueryTemplat
     if (currentFormId) {
       query = query.replace(/\{form_id\}/g, currentFormId);
     }
+
+    if (scope) {
+      const own = scope.fields.filter(f => f.type !== 'query-field');
+      const ref = scope.crossRefs.find(r => r.linkedForm);
+      const linked = ref?.linkedForm ? queryableFields(ref.linkedForm).filter(f => f.type !== 'query-field') : [];
+      const fills: Record<string, string | undefined> = {
+        field_id: own[0]?.id,
+        field_id_1: own[0]?.id,
+        field_id_2: own[1]?.id || own[0]?.id,
+        linked_form_id: ref?.linkedForm?.id,
+        cross_ref_field_id: ref?.field.id,
+        linked_field_id_1: linked[0]?.id,
+        linked_field_id_2: linked[1]?.id || linked[0]?.id,
+      };
+      query = query.replace(/\{(\w+)\}/g, (m, key) => fills[key] || m);
+    }
     
     onSelectTemplate(query);
     toast({
       title: "Template Applied",
-      description: `"${template.name}" has been added to your query editor. Replace placeholder IDs with actual field IDs.`,
+      description: `"${template.name}" has been added to your query editor. Adjust the fields as needed.`,
     });
   };
 
@@ -196,7 +203,10 @@ export function QueryTemplates({ onSelectTemplate, currentFormId }: QueryTemplat
     return badges[category as keyof typeof badges];
   };
 
-  const groupedTemplates = templates.reduce((acc, template) => {
+  const available = scope && !scope.crossRefs.some(r => r.linkedForm)
+    ? templates.filter(t => t.category !== 'cross-reference')
+    : templates;
+  const groupedTemplates = available.reduce((acc, template) => {
     if (!acc[template.category]) {
       acc[template.category] = [];
     }
@@ -220,7 +230,7 @@ export function QueryTemplates({ onSelectTemplate, currentFormId }: QueryTemplat
           Query Templates
         </h3>
         <p className="text-sm text-muted-foreground">
-          Select a template to get started. Replace {'{form_id}'} and {'{field_id}'} placeholders with actual IDs using the helper above.
+          Select a template to get started. Placeholders are filled with this form's fields and cross-references when you use a template.
         </p>
       </div>
 
@@ -267,7 +277,7 @@ export function QueryTemplates({ onSelectTemplate, currentFormId }: QueryTemplat
                       variant="outline"
                       onClick={() => handleCopyQuery(template.query, template.name)}
                     >
-                      <Copy className="h-3 w-3" />
+                      <Copy className="h-3 w-3 text-module-relationship" />
                     </Button>
                   </div>
                   {template.variables.length > 0 && (
@@ -295,20 +305,22 @@ export function QueryTemplates({ onSelectTemplate, currentFormId }: QueryTemplat
           <div className="space-y-1">
             <p className="font-semibold text-foreground">Basic Syntax:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
-              <li><code className="bg-muted px-1 rounded">SELECT "{'{field_id}'}" FROM "{'{form_id}'}""</code> - Get specific field values</li>
-              <li><code className="bg-muted px-1 rounded">WHERE "{'{field_id}'}" = 'value'</code> - Filter by exact match</li>
-              <li><code className="bg-muted px-1 rounded">WHERE "{'{field_id}'}" LIKE '%text%'</code> - Search text (case-insensitive)</li>
-              <li><code className="bg-muted px-1 rounded">ORDER BY "{'{field_id}'}" DESC</code> - Sort results</li>
+              <li><code className="bg-muted px-1 rounded">SELECT FIELD("Field Name") FROM "Form Name"</code> - Get specific field values</li>
+              <li><code className="bg-muted px-1 rounded">WHERE FIELD("Field Name") = 'value'</code> - Filter by exact match</li>
+              <li><code className="bg-muted px-1 rounded">WHERE FIELD("Field Name") LIKE '%text%'</code> - Search text (case-insensitive)</li>
+              <li><code className="bg-muted px-1 rounded">ORDER BY FIELD("Field Name") DESC</code> - Sort results</li>
               <li><code className="bg-muted px-1 rounded">LIMIT 10</code> - Limit number of results</li>
+              <li><code className="bg-muted px-1 rounded">CURRENT("Field Name")</code> - Value of a field on the open record</li>
+              <li><code className="bg-muted px-1 rounded">WHERE LINKED("Cross-reference")</code> - Records linked to the open record</li>
             </ul>
           </div>
           <div className="space-y-1">
             <p className="font-semibold text-foreground">Aggregations:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
               <li><code className="bg-muted px-1 rounded">COUNT(*)</code> - Count submissions</li>
-              <li><code className="bg-muted px-1 rounded">SUM("{'{field_id}'}")</code> - Sum numeric values</li>
-              <li><code className="bg-muted px-1 rounded">AVG("{'{field_id}'}")</code> - Average of values</li>
-              <li><code className="bg-muted px-1 rounded">GROUP BY "{'{field_id}'}""</code> - Group results</li>
+              <li><code className="bg-muted px-1 rounded">SUM(FIELD("Field Name"))</code> - Sum numeric values</li>
+              <li><code className="bg-muted px-1 rounded">AVG(FIELD("Field Name"))</code> - Average of values</li>
+              <li><code className="bg-muted px-1 rounded">GROUP BY FIELD("Field Name")</code> - Group results</li>
             </ul>
           </div>
         </CardContent>

@@ -16,6 +16,7 @@ const DESIGNER_ACTION_TYPES = new Set([
   'link_existing_record',
   'update_linked_records',
   'create_combination_records',
+  'trigger_automation',
 ]);
 
 const CHANGE_FIELD_ALIASES = new Set([
@@ -50,8 +51,11 @@ export function inferDesignerActionType(
   if (DESIGNER_ACTION_TYPES.has(rawAction)) return rawAction;
   if (NOTIFICATION_ALIASES.has(rawAction)) return 'send_notification';
   if (!rawAction) {
-    if (next.updateScope || (next.crossReferenceFieldId && /update/i.test(haystack))) {
+    if (next.updateScope || next.linkedRecordFilter || (next.crossReferenceFieldId && /update/i.test(haystack))) {
       return 'update_linked_records';
+    }
+    if (next.crossReferenceFieldId && next.linkRecordFilter) {
+      return 'link_existing_record';
     }
     if (
       next.crossReferenceFieldId

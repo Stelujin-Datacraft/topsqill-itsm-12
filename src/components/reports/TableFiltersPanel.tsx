@@ -16,8 +16,12 @@ import { useSavedFilters } from '@/hooks/useSavedFilters';
 import { useToast } from '@/hooks/use-toast';
 import { useUsersAndGroups } from '@/hooks/useUsersAndGroups';
 import { backend as supabase } from '@/services/api';
+import type { RecordFilterOptions } from '@/lib/record-filters';
+import {
+  changeRecordFilterField, RecordFilterOperatorSelect, RecordFilterValueEditor, recordFilterFieldType,
+} from '@/components/filters/RecordFilterEditor';
 
-export interface FilterCondition {
+export interface FilterCondition extends RecordFilterOptions {
   id: string;
   field: string;
   operator: string;
@@ -115,7 +119,7 @@ export function TableFiltersPanel({
 
         const baseFields: FieldOption[] = [
           { id: 'submitted_at', label: 'Submitted At', type: 'datetime' },
-          { id: 'submitted_by', label: 'Submitted By', type: 'text' },
+          { id: 'submitted_by', label: 'Submitted By', type: 'user-picker' },
           { id: 'submission_ref_id', label: 'Reference ID', type: 'text' }
         ];
 
@@ -321,7 +325,7 @@ export function TableFiltersPanel({
                 const displayName = isGroup ? getGroupDisplayName(val) : getUserDisplayName(val);
                 return (
                   <Badge key={i} variant="secondary" className="flex items-center gap-1">
-                    {isGroup ? <Users className="icon-xs" /> : <User className="icon-xs" />}
+                    {isGroup ? <Users className="icon-xs text-module-access" /> : <User className="icon-xs" />}
                     {displayName}
                     <button type="button" onClick={() => toggleMultiValue(val)} className="ml-1 hover:text-destructive">
                       <X className="icon-xs" />
@@ -349,7 +353,7 @@ export function TableFiltersPanel({
             {groups.length > 0 && (
               <>
                 <div className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                  <Users className="icon-xs" /> Groups
+                  <Users className="icon-xs text-module-access" /> Groups
                 </div>
                 {groups.map((group) => (
                   <div key={`group-${group.id}`} className="flex items-center gap-2 pl-2" data-filterable>
@@ -845,7 +849,7 @@ export function TableFiltersPanel({
               variant="outline"
               disabled={filters.length > 0}
             >
-              <Plus className="icon-md mr-2" />
+              <Plus className="icon-md mr-2 text-module-forms" />
               Add Filter Group
             </Button>
             <TooltipProvider>
@@ -943,7 +947,7 @@ export function TableFiltersPanel({
                       {/* Conditions */}
                       <div className="space-y-3">
                         {group.conditions.map((condition, conditionIndex) => (
-                          <div key={condition.id} className="flex items-start gap-2 p-3 bg-muted/30 rounded-md">
+                          <div key={condition.id} className="flex flex-wrap items-start gap-2 p-3 bg-muted/30 rounded-md">
                             {conditionIndex > 0 && (
                               <Badge variant="outline" className="text-xs mt-2">
                                 {condition.logic}
@@ -953,7 +957,7 @@ export function TableFiltersPanel({
                             <Select
                               value={condition.field}
                               onValueChange={(value) => 
-                                updateCondition(group.id, condition.id, { field: value, value: '' })
+                                updateCondition(group.id, condition.id, changeRecordFilterField(value, availableFields))
                               }
                             >
                               <SelectTrigger className="w-48">
@@ -968,25 +972,22 @@ export function TableFiltersPanel({
                               </SelectContent>
                             </Select>
 
-                            <Select
-                              value={condition.operator}
-                              onValueChange={(value) => 
-                                updateCondition(group.id, condition.id, { operator: value })
-                              }
-                            >
-                              <SelectTrigger className="w-40">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {OPERATORS.map((op) => (
-                                  <SelectItem key={op.value} value={op.value}>
-                                    {op.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <RecordFilterOperatorSelect
+                              filter={condition}
+                              fieldType={recordFilterFieldType(getFieldById(condition.field), condition.field)}
+                              onChange={updates => updateCondition(group.id, condition.id, updates)}
+                              className="w-48"
+                              disabled={!condition.field}
+                            />
 
-                            {renderValueInput(condition, group.id)}
+                            {condition.field ? (
+                              <RecordFilterValueEditor
+                                filter={condition}
+                                fields={availableFields}
+                                onChange={updates => updateCondition(group.id, condition.id, updates)}
+                                legacyInput={renderValueInput(condition, group.id)}
+                              />
+                            ) : renderValueInput(condition, group.id)}
 
                             {conditionIndex > 0 && (
                               <Select
@@ -1022,7 +1023,7 @@ export function TableFiltersPanel({
                         size="sm"
                         onClick={() => addCondition(group.id)}
                       >
-                        <Plus className="icon-md mr-2" />
+                        <Plus className="icon-md mr-2 text-module-forms" />
                         Add Condition
                       </Button>
                     </CardContent>

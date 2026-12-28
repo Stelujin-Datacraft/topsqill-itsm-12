@@ -205,8 +205,7 @@ export function CountryField({ field, value, onChange, error, disabled = false }
                   <button
                     key={country.code}
                     type="button"
-                    className={cn(
-                      "w-full flex items-center gap-2 px-2 py-1.5 text-left rounded-sm hover:bg-accent transition-colors text-sm",
+                    className={cn( "w-full flex items-center gap-2 px-2 py-1.5 text-left rounded-sm hover:bg-accent transition-colors text-sm",
                       value === country.code && "bg-accent"
                     )}
                     onClick={() => {
@@ -216,8 +215,7 @@ export function CountryField({ field, value, onChange, error, disabled = false }
                     }}
                   >
                     <Check
-                      className={cn(
-                        "h-4 w-4 shrink-0",
+                      className={cn( "h-4 w-4 shrink-0",
                         value === country.code ? "opacity-100" : "opacity-0"
                       )}
                     />

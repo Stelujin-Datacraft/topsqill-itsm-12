@@ -20,8 +20,7 @@ export function ChartTypeSelector({ selectedType, onTypeChange, className }: Cha
           <Tooltip>
             <TooltipTrigger asChild>
               <Card 
-                className={cn(
-                  "cursor-pointer transition-all hover:shadow-md",
+                className={cn( "cursor-pointer transition-all hover:shadow-md",
                   selectedType === chartType.value 
                     ? "ring-2 ring-primary bg-primary/5" 
                     : "hover:bg-muted/50"

@@ -17,17 +17,11 @@ export const QueryTabs = memo(function QueryTabs({ tabs, activeTabId, onTabSelec
       {tabs.map((tab) => (
         <div
           key={tab.id}
-          className={`flex items-center group border-r border-border ${
-            tab.id === activeTabId 
-              ? 'bg-background' 
-              : 'bg-muted/50 hover:bg-muted'
-          }`}
+          className={`flex items-center group border-r border-border ${ tab.id === activeTabId ? 'bg-background' : 'bg-muted/50 hover:bg-muted' }`}
         >
           <Button
             variant="ghost"
-            className={`h-10 px-3 rounded-none justify-start ${
-              tab.id === activeTabId ? 'text-foreground' : 'text-muted-foreground'
-            }`}
+            className={`h-10 px-3 rounded-none justify-start ${ tab.id === activeTabId ? 'text-foreground' : 'text-muted-foreground' }`}
             onClick={() => onTabSelect(tab.id)}
           >
             <span className="truncate max-w-32">
@@ -53,7 +47,7 @@ export const QueryTabs = memo(function QueryTabs({ tabs, activeTabId, onTabSelec
         className="h-10 w-10 p-0 border-r border-border"
         onClick={onNewTab}
       >
-        <Plus className="h-4 w-4 text-module-workflows" />
+        <Plus className="h-4 w-4 text-module-forms" />
       </Button>
     </div>
   );

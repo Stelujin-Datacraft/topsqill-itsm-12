@@ -1,7 +1,11 @@
+import {
+  EXTRA_FILTER_OPERATORS, filterCategory, filterIsRange, filterIsRelativeAmount,
+  filterNeedsNoValue, operatorsForFieldType,
+} from '@/lib/typed-filters';
 import type { ComparisonOperator } from '@/types/conditions';
 
-/** Operators available for a given form field type (shared by Condition UI + AI resolver). */
-export function getOperatorsForFieldType(
+/** Operators previously offered by the condition builder, retained for saved conditions. */
+export function getLegacyOperatorsForFieldType(
   fieldType: string,
 ): Array<{ value: ComparisonOperator; label: string }> {
   const normalizedType = (fieldType || '').toLowerCase().replace(/[_\s]/g, '-');
@@ -71,6 +75,77 @@ export function getOperatorsForFieldType(
   return [...baseOperators, { value: 'contains', label: 'Contains' }, { value: 'not_contains', label: 'Does Not Contain' }];
 }
 
+const CONDITION_OPERATOR_ALIASES: Record<string, ComparisonOperator> = {
+  equals: '==',
+  not_equals: '!=',
+  greater_than: '>',
+  less_than: '<',
+  greater_or_equal: '>=',
+  less_or_equal: '<=',
+  is_empty: 'not_exists',
+  is_not_empty: 'exists',
+  current_day: 'is_today',
+  yesterday: 'is_yesterday',
+  tomorrow: 'is_tomorrow',
+  current_week: 'is_current_week',
+  last_week: 'is_last_week',
+  next_week: 'is_next_week',
+  current_month: 'is_current_month',
+  last_month: 'is_last_month',
+  next_month: 'is_next_month',
+  current_year: 'is_current_year',
+  last_year: 'is_last_year',
+  last_days: 'last_n_days',
+  next_days: 'next_n_days',
+};
+
+/** Convert a workflow condition operator into the shared typed-filter vocabulary. */
+export function toTypedFilterOperator(operator: string): string {
+  const reverse: Record<string, string> = {
+    '==': 'equals', '!=': 'not_equals',
+    '>': 'greater_than', '<': 'less_than', '>=': 'greater_or_equal', '<=': 'less_or_equal',
+    not_exists: 'is_empty', exists: 'is_not_empty',
+    after: 'greater_than', before: 'less_than',
+    on_or_after: 'greater_or_equal', on_or_before: 'less_or_equal',
+  };
+  return reverse[operator] || operator;
+}
+
+/** Operators available for a given form field type (shared by Condition UI + AI resolver). */
+export function getOperatorsForFieldType(
+  fieldType: string,
+): Array<{ value: ComparisonOperator; label: string }> {
+  const category = filterCategory(fieldType);
+  const temporal = category === 'date' || category === 'datetime' || category === 'time';
+  const temporalMap: Record<string, ComparisonOperator> = {
+    less_than: 'before',
+    less_or_equal: 'on_or_before',
+    greater_than: 'after',
+    greater_or_equal: 'on_or_after',
+  };
+  const result = operatorsForFieldType(fieldType).map(option => ({
+    value: (temporal && temporalMap[option.value])
+      || CONDITION_OPERATOR_ALIASES[option.value]
+      || option.value as ComparisonOperator,
+    label: option.label,
+  }));
+  return result.filter((option, index) => result.findIndex(o => o.value === option.value) === index);
+}
+
+/** Include a previously saved operator even when it is no longer offered for this type. */
+export function getOperatorsForSavedCondition(
+  fieldType: string,
+  savedOperator?: ComparisonOperator,
+): Array<{ value: ComparisonOperator; label: string }> {
+  const result = getOperatorsForFieldType(fieldType);
+  if (savedOperator && !result.some(o => o.value === savedOperator)) {
+    const legacy = getLegacyOperatorsForFieldType(fieldType).find(o => o.value === savedOperator);
+    const shared = EXTRA_FILTER_OPERATORS.find(o => o.value === toTypedFilterOperator(savedOperator));
+    if (legacy || shared) result.push({ value: savedOperator, label: legacy?.label || shared!.label });
+  }
+  return result;
+}
+
 export function isOptionBasedFieldType(fieldType?: string | null): boolean {
   const t = (fieldType || '').toLowerCase().replace(/[_\s]/g, '-');
   return [
@@ -92,6 +167,7 @@ export function isDateLikeFieldType(fieldType?: string | null): boolean {
 
 /** Relative date operators that do not take a concrete date value. */
 export function isNoValueConditionOperator(operator?: string | null): boolean {
+  if (filterNeedsNoValue(toTypedFilterOperator(String(operator || '')))) return true;
   return [
     'exists', 'not_exists',
     'is_today', 'is_yesterday', 'is_tomorrow',
@@ -163,7 +239,10 @@ export function normalizeConditionOperator(raw: unknown): ComparisonOperator {
     is_last_year: 'is_last_year',
     last_year: 'is_last_year',
   };
-  return (aliases[normalized] || aliases[value] || value) as ComparisonOperator;
+  if (aliases[normalized] || aliases[value]) return aliases[normalized] || aliases[value];
+  const known = EXTRA_FILTER_OPERATORS.find(o => o.value === normalized);
+  if (known) return known.value as ComparisonOperator;
+  return value as ComparisonOperator;
 }
 
 /**
@@ -274,6 +353,18 @@ export function normalizeRelativeDateCondition(
   }
 
   let nextOperator = coerceOperatorForFieldType(fieldType, operator);
+
+  // Structured references and range values must survive AI normalization.
+  if (value !== null && typeof value === 'object') {
+    return { operator: nextOperator, value };
+  }
+  if (filterIsRange(nextOperator)) {
+    return { operator: nextOperator, value };
+  }
+  if (filterIsRelativeAmount(nextOperator)) {
+    return { operator: nextOperator, value };
+  }
+
   const raw = String(value ?? '').trim().toLowerCase().replace(/[_-]+/g, ' ');
 
   // Operator itself may already be a relative keyword from the AI
@@ -347,6 +438,27 @@ export function normalizeRelativeDateCondition(
   if (lastN) return { operator: 'last_n_days', value: lastN[1] };
   const nextN = raw.match(/^next\s+(\d+)\s+days?$/);
   if (nextN) return { operator: 'next_n_days', value: nextN[1] };
+
+  if (nextOperator === '==') {
+    const relative = raw.match(/^(last|next|past|previous|coming)\s+(\d+)\s+(weeks?|months?|years?)$/);
+    if (relative) {
+      const direction = ['next', 'coming'].includes(relative[1]) ? 'next' : 'last';
+      const unit = relative[3].replace(/s$/, '') + 's';
+      return { operator: `${direction}_${unit}` as ComparisonOperator, value: relative[2] };
+    }
+    const periods: Record<string, ComparisonOperator> = {
+      'next year': 'next_year',
+      'this quarter': 'current_quarter',
+      'current quarter': 'current_quarter',
+      'last quarter': 'last_quarter',
+      'previous quarter': 'last_quarter',
+      'next quarter': 'next_quarter',
+      'previous month': 'is_last_month',
+      'previous year': 'is_last_year',
+      'previous week': 'is_last_week',
+    };
+    if (periods[raw]) return { operator: periods[raw], value: '' };
+  }
 
   // Year-only (“after 2006”) → concrete ISO for the date picker
   const yearOnly = String(value ?? '').trim().match(/^(19|20)\d{2}$/);

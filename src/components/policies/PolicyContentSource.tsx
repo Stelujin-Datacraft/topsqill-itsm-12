@@ -64,16 +64,7 @@ export function PolicyContentSource({
               return { src: `data:${image.contentType};base64,${imageBuffer}` };
             });
           }),
-          styleMap: [
-            "p[style-name='Title'] => h1:fresh",
-            "p[style-name='Heading 1'] => h1:fresh",
-            "p[style-name='Heading 2'] => h2:fresh",
-            "p[style-name='Heading 3'] => h3:fresh",
-            "p[style-name='Subtitle'] => h2:fresh",
-            "p[style-name='Quote'] => blockquote:fresh",
-            "p[style-name='Intense Quote'] => blockquote:fresh",
-            "r[style-name='Strong'] => strong",
-            "r[style-name='Emphasis'] => em",
+          styleMap: ["p[style-name='Title'] => h1:fresh","p[style-name='Heading 1'] => h1:fresh","p[style-name='Heading 2'] => h2:fresh","p[style-name='Heading 3'] => h3:fresh","p[style-name='Subtitle'] => h2:fresh","p[style-name='Quote'] => blockquote:fresh","p[style-name='Intense Quote'] => blockquote:fresh","r[style-name='Strong'] => strong","r[style-name='Emphasis'] => em",
           ],
         }
       );
@@ -126,11 +117,11 @@ export function PolicyContentSource({
           Write
         </TabsTrigger>
         <TabsTrigger value="template" className="gap-1.5 text-xs">
-          <Sparkles className="h-3.5 w-3.5" />
+          <Sparkles className="h-3.5 w-3.5 text-module-query" />
           Template
         </TabsTrigger>
         <TabsTrigger value="upload" className="gap-1.5 text-xs">
-          <Upload className="h-3.5 w-3.5" />
+          <Upload className="h-3.5 w-3.5 text-module-forms" />
           Upload
         </TabsTrigger>
         <TabsTrigger value="paste" className="gap-1.5 text-xs">
@@ -162,9 +153,7 @@ export function PolicyContentSource({
                 <div
                   key={t.id}
                   onClick={() => onTemplateSelect(t)}
-                  className={`p-3 rounded-md border cursor-pointer transition-colors ${
-                    selectedTemplate?.id === t.id ? 'border-primary bg-primary/5' : 'hover:border-primary/50'
-                  }`}
+                  className={`p-3 rounded-md border cursor-pointer transition-colors ${ selectedTemplate?.id === t.id ? 'border-primary bg-primary/5' : 'hover:border-primary/50' }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-sm">{t.name}</span>
@@ -205,7 +194,7 @@ export function PolicyContentSource({
               </div>
             ) : (
               <div className="flex flex-col items-center gap-2">
-                <Upload className="size-8 text-muted-foreground" />
+                <Upload className="size-8 text-module-forms" />
                 <p className="text-sm font-medium">Click to upload a DOCX file</p>
                 <p className="text-xs text-muted-foreground">
                   Content, images, tables, and headings will be extracted with original formatting
@@ -231,7 +220,7 @@ export function PolicyContentSource({
                   className="gap-1.5 text-xs h-7"
                   onClick={() => setUploadViewMode('edit')}
                 >
-                  <Edit3 className="icon-xs" /> Edit Content
+                  <Edit3 className="icon-xs text-module-reports" /> Edit Content
                 </Button>
                 {uploadedFile && (
                   <Button

@@ -39,6 +39,7 @@ const DESIGNER_ACTION_TYPES = new Set([
   'link_existing_record',
   'update_linked_records',
   'create_combination_records',
+  'trigger_automation',
 ]);
 
 const CHANGE_FIELD_ALIASES = new Set([
@@ -105,8 +106,11 @@ export function inferDesignerActionType(
   }
   // Config shape (when actionType missing) — linked before plain create
   if (!rawAction) {
-    if (next.updateScope || (next.crossReferenceFieldId && /update/i.test(haystack))) {
+    if (next.updateScope || next.linkedRecordFilter || (next.crossReferenceFieldId && /update/i.test(haystack))) {
       return 'update_linked_records';
+    }
+    if (next.crossReferenceFieldId && next.linkRecordFilter) {
+      return 'link_existing_record';
     }
     if (
       next.crossReferenceFieldId
@@ -307,11 +311,13 @@ function normalizeConditionConfig(
     flc.fieldLabel = flc.fieldLabel || flc.fieldName || flc.field || flc.fieldId || '';
     flc.fieldType = flc.fieldType || 'text';
     const operator = normalizeConditionOperator(flc.operator || '==');
-    const dateNorm = normalizeRelativeDateCondition(
-      flc.fieldType,
-      operator,
-      flc.value,
-    );
+    const dateNorm = flc.valueType === 'field'
+      ? { operator, value: flc.value }
+      : normalizeRelativeDateCondition(
+        flc.fieldType,
+        operator,
+        flc.value,
+      );
     flc.operator = dateNorm.operator;
     flc.value = dateNorm.value ?? '';
     flc.id = flc.id || `flc_${Date.now()}`;

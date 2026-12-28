@@ -1,3 +1,4 @@
+import { useFormCalculations } from '@/hooks/useFormCalculations';
 
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,6 +19,8 @@ export function SmartFormLayoutRenderer({
   isSubmitting = false 
 }: SmartFormLayoutRendererProps) {
   const [formData, setFormData] = useState<Record<string, any>>({});
+  const calculations = useFormCalculations({ form, formData, setFormData });
+  const submitCalculated = async (data: Record<string, any>) => onSubmit(calculations ? await calculations.beforeSave(data) : data);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [fieldStates, setFieldStates] = useState<Record<string, any>>({});
 
@@ -134,7 +137,8 @@ export function SmartFormLayoutRenderer({
             fieldStates={fieldStates}
             columns={1}
             onFieldChange={handleFieldChange}
-            onSubmit={onSubmit}
+            calculations={calculations}
+            onSubmit={submitCalculated}
             showButtons={false}
             formId={form.id}
             formName={form.name}
@@ -156,7 +160,8 @@ export function SmartFormLayoutRenderer({
             fieldStates={fieldStates}
             columns={1}
             onFieldChange={handleFieldChange}
-            onSubmit={onSubmit}
+            calculations={calculations}
+            onSubmit={submitCalculated}
             showButtons={false}
             formId={form.id}
             formName={form.name}

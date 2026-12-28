@@ -14,7 +14,7 @@ export function FormAccessButton({ formId, variant = 'outline', size = 'sm' }: F
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate(`/form-access/${formId}`);
+    navigate(`/form/${formId}/access`);
   };
 
   return (
@@ -24,7 +24,7 @@ export function FormAccessButton({ formId, variant = 'outline', size = 'sm' }: F
       onClick={handleClick}
       className="flex items-center gap-2"
     >
-      <Shield className="h-4 w-4" />
+      <Shield className="h-4 w-4 text-module-compliance" />
       Access Management
     </Button>
   );

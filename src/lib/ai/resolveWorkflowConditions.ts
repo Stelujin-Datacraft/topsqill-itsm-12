@@ -114,6 +114,12 @@ function ensureFieldLevelShape(flc: any, formId: string): FieldLevelCondition & 
     quantifier: flc?.quantifier,
     quantifierCount: flc?.quantifierCount,
     ...(flc?.fieldLabel ? { fieldLabel: flc.fieldLabel } : {}),
+    ...(flc?.typed !== undefined ? { typed: flc.typed } : {}),
+    ...(flc?.valueType !== undefined ? { valueType: flc.valueType } : {}),
+    ...(flc?.valueTo !== undefined ? { valueTo: flc.valueTo } : {}),
+    ...(flc?.compareField !== undefined ? { compareField: flc.compareField } : {}),
+    ...(flc?.compareFieldTo !== undefined ? { compareFieldTo: flc.compareFieldTo } : {}),
+    ...(flc?.timezone !== undefined ? { timezone: flc.timezone } : {}),
   } as FieldLevelCondition & { fieldLabel?: string };
 }
 
@@ -285,7 +291,10 @@ export function resolveWorkflowConditions(
       let value = flc.value;
 
       // Date fields: map Equals+"today" → is_today; ">" → after; DD/MM/YYYY → ISO
-      const dateNormalized = normalizeRelativeDateCondition(matched.type, operator, value);
+      const comparesField = flc.valueType === 'field';
+      const dateNormalized = comparesField
+        ? { operator, value }
+        : normalizeRelativeDateCondition(matched.type, operator, value);
       operator = dateNormalized.operator;
       value = dateNormalized.value;
       if (!operators.some((o) => o.value === operator)) {
@@ -294,7 +303,38 @@ export function resolveWorkflowConditions(
         if (!stillValid) operator = operators[0]?.value || '==';
       }
 
-      if (isOptionBasedFieldType(matched.type) && value !== undefined && value !== null && value !== '') {
+      const multipleValues = ['in', 'not_in', 'contains_any', 'contains_all', 'contains_none'].includes(operator);
+      const preserveValue = comparesField
+        || ['count_equals', 'count_greater_than', 'count_less_than', 'is_true', 'is_false'].includes(operator)
+        || (value !== null && typeof value === 'object' && !Array.isArray(value) && '__formFieldRef' in value);
+
+      if (multipleValues && !preserveValue && isOptionBasedFieldType(matched.type) && value !== undefined && value !== null && value !== '') {
+        let entries: unknown[];
+        if (Array.isArray(value)) entries = value;
+        else {
+          entries = String(value).split(',').map(v => v.trim()).filter(Boolean);
+          if (typeof value === 'string' && value.trim().startsWith('[')) {
+            try {
+              const parsed = JSON.parse(value);
+              if (Array.isArray(parsed)) entries = parsed;
+            } catch { /* Keep comma-separated values. */ }
+          }
+        }
+        const options = Array.isArray(matched.options) ? matched.options : [];
+        const mapped = entries.map(entry => findOptionMatch(options, entry)?.value ?? entry);
+        writeResolvedFlc(next.config, path, index, {
+          ...flc,
+          formId: effectiveFormId,
+          fieldId: matched.id,
+          fieldType: matched.type,
+          operator,
+          value: mapped.join(','),
+          fieldLabel: matched.label,
+        } as any, effectiveFormId);
+        return;
+      }
+
+      if (!preserveValue && isOptionBasedFieldType(matched.type) && value !== undefined && value !== null && value !== '') {
         const options = Array.isArray(matched.options) ? matched.options : [];
         // Empty options → keep the requested value (can't validate yet; don't wipe the Select)
         if (options.length === 0) {

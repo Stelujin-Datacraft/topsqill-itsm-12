@@ -17,12 +17,16 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { solutionColor } from '@/lib/solutions/solutionBoard';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { format } from 'date-fns';
 import DashboardLayout from '@/components/DashboardLayout';
 import { PageBackButton } from '@/components/PageBackButton';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { backend as supabase } from '@/services/api';
 import { toast } from 'sonner';
+import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { useListReorder } from '@/hooks/useListReorder';
+import { sortBySavedOrder } from '@/lib/savedOrder';
 
 interface ProjectSolution {
   id: string;
@@ -30,12 +34,13 @@ interface ProjectSolution {
   description: string | null;
   color: string;
   formCount: number;
+  sort_order?: number | null;
 }
 
 export default function ProjectOverview() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  const { projects, loadProjects, setCurrentProject } = useProject();
+  const { projects, deleteProject, setCurrentProject } = useProject();
   const { userProfile } = useAuth();
   const [project, setProject] = useState<Project | null>(null);
   const [solutions, setSolutions] = useState<ProjectSolution[]>([]);
@@ -44,6 +49,7 @@ export default function ProjectOverview() {
   const [deleting, setDeleting] = useState(false);
   const [creatorEmail, setCreatorEmail] = useState<string>('');
   const { isProjectAdmin, isOrgAdmin } = useUnifiedAccessControl(projectId);
+  const { busy: reorderBusy, move: moveSolution } = useListReorder('solutions', () => projectId ? loadProjectAssets(projectId, true) : undefined);
 
   useEffect(() => {
     if (projectId && projects.length > 0) {
@@ -59,14 +65,13 @@ export default function ProjectOverview() {
     setLoading(false);
   }, [projectId, projects]);
 
-  const loadProjectAssets = async (id: string) => {
-    setAssetsLoading(true);
+  const loadProjectAssets = async (id: string, silent = false) => {
+    if (!silent) setAssetsLoading(true);
     try {
       const { data: solutionsData, error: solutionsError } = await supabase
         .from('solutions')
-        .select('id, name, description, color')
-        .eq('project_id', id)
-        .order('name', { ascending: true });
+        .select('id, name, description, color, sort_order')
+        .eq('project_id', id);
 
       if (solutionsError) {
         console.error('Error loading solutions:', solutionsError);
@@ -74,7 +79,10 @@ export default function ProjectOverview() {
         return;
       }
 
-      const rows = solutionsData || [];
+      const rows = sortBySavedOrder(
+        (solutionsData || []) as Array<{ id: string; name: string; description: string | null; color: string | null; sort_order?: number | null }>,
+        (left, right) => left.name.localeCompare(right.name),
+      );
       const ids = rows.map((row) => row.id);
       const formCountBySolution = new Map<string, number>();
       if (ids.length) {
@@ -98,6 +106,7 @@ export default function ProjectOverview() {
           description: row.description,
           color: row.color || 'teal',
           formCount: formCountBySolution.get(row.id) || 0,
+          sort_order: row.sort_order ?? null,
         })),
       );
     } catch (error) {
@@ -129,11 +138,15 @@ export default function ProjectOverview() {
   };
 
   const canDeleteProject = () => {
-    return isProjectAdmin || isOrgAdmin;
+    return isOrgAdmin;
   };
 
   const handleDeleteProject = async () => {
     if (!project) return;
+    if (!isOrgAdmin) {
+      toast.error('Only administrators can delete projects');
+      return;
+    }
 
     const confirmMessage = `Are you sure you want to delete "${project.name}"? This action cannot be undone and will delete the solutions and forms in this project.`;
     
@@ -144,26 +157,12 @@ export default function ProjectOverview() {
     try {
       setDeleting(true);
 
-      // Delete the project
-      const { error } = await supabase
-        .from('projects')
-        .delete()
-        .eq('id', project.id);
-
-      if (error) {
-        console.error('Error deleting project:', error);
-        toast.error('Failed to delete project');
-        return;
-      }
-
+      await deleteProject(project.id);
       toast.success('Project deleted successfully');
-      
-      // Refresh the projects list and navigate
-      await loadProjects();
       navigate('/projects');
     } catch (error) {
       console.error('Error deleting project:', error);
-      toast.error('An unexpected error occurred');
+      toast.error(error instanceof Error ? error.message : 'Failed to delete project');
     } finally {
       setDeleting(false);
     }
@@ -238,7 +237,7 @@ export default function ProjectOverview() {
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Status</label>
                 <div className="flex items-center gap-2 mt-1">
-                  <Badge variant={project.status === 'active' ? 'default' : 'secondary'}>
+                  <Badge className={`capitalize ${activeInactiveBadgeClass(project.status)}`}>
                     {project.status}
                   </Badge>
                 </div>
@@ -273,7 +272,7 @@ export default function ProjectOverview() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle className="flex items-center gap-2">
-              <Boxes className="icon-lg" />
+              <Boxes className="icon-lg text-module-forms" />
               Solutions
             </CardTitle>
             <Button variant="outline" size="sm" onClick={() => navigate('/form-solutions')}>
@@ -287,9 +286,18 @@ export default function ProjectOverview() {
               </div>
             ) : solutions.length > 0 ? (
               <div className="space-y-3">
-                {solutions.map((solution) => (
+                {solutions.map((solution, index) => (
+                  <div key={solution.id} className="flex items-center gap-2">
+                  {isOrgAdmin && solutions.length > 1 && (
+                    <ReorderButtons
+                      canMoveUp={index > 0}
+                      canMoveDown={index < solutions.length - 1}
+                      disabled={reorderBusy}
+                      onMoveUp={() => void moveSolution(solutions.map((item) => item.id), index, -1)}
+                      onMoveDown={() => void moveSolution(solutions.map((item) => item.id), index, 1)}
+                    />
+                  )}
                   <button
-                    key={solution.id}
                     type="button"
                     onClick={() => navigate(`/form-solutions/${solution.id}`)}
                     className="flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left hover:bg-muted/50"
@@ -308,16 +316,19 @@ export default function ProjectOverview() {
                       {solution.formCount} {solution.formCount === 1 ? 'form' : 'forms'}
                     </div>
                   </button>
+                  </div>
                 ))}
               </div>
             ) : (
               <div className="py-8 text-center text-muted-foreground">
-                <Boxes className="mx-auto mb-2 size-8 text-muted-foreground/50" />
+                <Boxes className="mx-auto mb-2 size-8 text-module-forms" />
                 <p>No solutions in this project yet.</p>
-                <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate('/form-solutions')}>
-                  <Plus className="icon-md mr-1" />
-                  Create solution
-                </Button>
+                {isOrgAdmin && (
+                  <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate('/form-solutions')}>
+                    <Plus className="icon-md mr-1 text-module-forms" />
+                    Create solution
+                  </Button>
+                )}
               </div>
             )}
           </CardContent>

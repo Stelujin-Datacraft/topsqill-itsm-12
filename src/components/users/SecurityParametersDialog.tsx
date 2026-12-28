@@ -197,7 +197,7 @@ export function SecurityParametersDialog({
                     </Select>
                     {formData.security_template_id && formData.use_template_settings && (
                       <p className="text-xs text-emerald-600 flex items-center gap-1.5">
-                        <Shield className="h-3 w-3" />
+                        <Shield className="h-3 w-3 text-module-compliance" />
                         Template settings are active. Individual parameters below are hidden.
                       </p>
                     )}
@@ -411,7 +411,7 @@ export function SecurityParametersDialog({
               <Card className={isAccountLocked ? 'border-destructive' : ''}>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <AlertTriangle className={`h-4 w-4 ${isAccountLocked ? 'text-destructive' : 'text-muted-foreground'}`} />
+                    <AlertTriangle className={`h-4 w-4 ${isAccountLocked ? '' :'text-muted-foreground'}`} />
                     Account Status
                   </CardTitle>
                 </CardHeader>

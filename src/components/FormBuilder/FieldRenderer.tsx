@@ -95,14 +95,14 @@ export function FieldRenderer({
             e.stopPropagation();
             onFieldClick(field);
           }}>
-                <Settings className="h-4 w-4" />
+                <Settings className="h-4 w-4 text-module-overview" />
               </Button>
               {!isSystemField && (
                 <Button size="sm" variant="ghost" onClick={e => {
               e.stopPropagation();
               onFieldDelete(field.id);
             }}>
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4 text-module-compliance" />
                 </Button>
               )}
             </div>

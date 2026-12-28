@@ -33,12 +33,12 @@ interface ActivityEvent {
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   analysis: <Brain className="icon-md text-accent" />,
   alerts: <AlertTriangle className="icon-md text-yellow-600" />,
-  thresholds: <Settings2 className="icon-md text-info" />,
-  data_sources: <Database className="icon-md text-cyan-600" />,
+  thresholds: <Settings2 className="icon-md text-module-overview" />,
+  data_sources: <Database className="icon-md text-module-query" />,
   gis: <MapPin className="icon-md text-success" />,
   questionnaire: <ClipboardCheck className="icon-md text-orange-600" />,
   scenarios: <FlaskConical className="icon-md text-pink-600" />,
-  security: <Shield className="icon-md text-destructive" />,
+  security: <Shield className="icon-md text-module-compliance" />,
   general: <Clock className="icon-md text-muted-foreground" />,
 };
 
@@ -122,7 +122,7 @@ export function PerformanceActivityLog({ alerts, thresholds, loading, perfProjec
         description: `${threshold.operator} ${threshold.threshold_value} (${threshold.severity})`,
         severity: threshold.severity,
         timestamp: new Date(),
-        icon: <Plus className="icon-md text-module-workflows" />,
+        icon: <Plus className="icon-md text-module-forms" />,
         source: 'derived',
       });
     }
@@ -251,7 +251,7 @@ export function PerformanceActivityLog({ alerts, thresholds, loading, perfProjec
                           </Badge>
                           {event.source === 'audit_log' && (
                             <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                              <Shield className="h-2.5 w-2.5 mr-0.5" />
+                              <Shield className="h-2.5 w-2.5 mr-0.5 text-module-compliance" />
                               Audited
                             </Badge>
                           )}

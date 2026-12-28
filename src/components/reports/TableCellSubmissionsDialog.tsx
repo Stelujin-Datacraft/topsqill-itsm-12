@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { isTypedRecordFilter, prepareRecordFilters } from '@/lib/record-filters';
+import { evaluateChartFilters } from '@/lib/record-filter-charts';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { useNavigate } from 'react-router-dom';
 import { backend as supabase } from '@/services/api';
-import { Loader2, ExternalLink, ChevronDown, ChevronRight, Maximize2, Minimize2, Search, ArrowUpDown, ArrowUp, ArrowDown, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { Loader2, ChevronDown, ChevronRight, Maximize2, Minimize2, Search, ArrowUpDown, ArrowUp, ArrowDown, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { exportData, ExportFormat } from '@/utils/exportUtils';
 import { useToast } from '@/hooks/use-toast';
@@ -15,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { extractComparableValue, extractNumericValue } from '@/utils/filterUtils';
 import { FormDataCell } from './FormDataCell';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
+import { OpenLink } from '@/components/shared/OpenLink';
 interface TableCellSubmissionsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -36,6 +38,11 @@ interface TableCellSubmissionsDialogProps {
   // Used when opening the dialog from a drilled-in chart so that previously
   // applied drill-down filters are honored.
   additionalFilters?: Array<{ field: string; value: string }>;
+  reportFilterConfig?: {
+    filters?: any[];
+    useManualFilterLogic?: boolean;
+    filterLogicExpression?: string;
+  };
 }
 
 interface SubmissionRecord {
@@ -60,9 +67,9 @@ export function TableCellSubmissionsDialog({
   crossRefTargetFormId,
   crossRefDisplayFields,
   crossRefLinkedIds,
-  additionalFilters = []
+  additionalFilters = [],
+  reportFilterConfig
 }: TableCellSubmissionsDialogProps) {
-  const navigate = useNavigate();
   const { toast } = useToast();
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [loading, setLoading] = useState(false);
@@ -238,19 +245,41 @@ export function TableCellSubmissionsDialog({
       // Fetch all submissions for the form, then filter client-side
       // This is necessary because dimension values may be processed/stringified
       // and the DB contains raw values (numbers, objects, etc.)
-      const { data, error } = await supabase
-        .from('form_submissions')
-        .select('id, submission_ref_id, submission_data')
-        .eq('form_id', formId)
-        .order('submitted_at', { ascending: false });
-
-      if (error) throw error;
+      let data: any[] | null;
+      if (reportFilterConfig?.filters?.some(isTypedRecordFilter)) {
+        await prepareRecordFilters(reportFilterConfig.filters);
+        data = [];
+        for (let offset = 0; ; offset += 1000) {
+          const result = await supabase
+            .from('form_submissions')
+            .select('id, submission_ref_id, submission_data, submitted_at, submitted_by, approval_status')
+            .eq('form_id', formId)
+            .order('submitted_at', { ascending: false })
+            .order('id')
+            .range(offset, offset + 999);
+          if (result.error) throw result.error;
+          data.push(...(result.data || []));
+          if (!result.data || result.data.length < 1000) break;
+        }
+      } else {
+        const result = await supabase
+          .from('form_submissions')
+          .select('id, submission_ref_id, submission_data')
+          .eq('form_id', formId)
+          .order('submitted_at', { ascending: false });
+        if (result.error) throw result.error;
+        data = result.data;
+      }
       
       // Filter submissions client-side using the same dimension extraction logic as charts
       let filteredData = data?.map(d => ({
         ...d,
         submission_data: (d.submission_data as Record<string, any>) || {}
       })) || [];
+
+      if (reportFilterConfig?.filters?.some(isTypedRecordFilter)) {
+        filteredData = filteredData.filter(submission => evaluateChartFilters(submission, reportFilterConfig, {}));
+      }
 
       console.log('📊 Dialog filtering - Total submissions:', filteredData.length);
       console.log('📊 Dimension filter:', { dimensionField, dimensionValue });
@@ -318,10 +347,6 @@ export function TableCellSubmissionsDialog({
     }
   };
 
-  const handleViewSubmission = (submissionId: string) => {
-    navigate(`/submission/${submissionId}`);
-    onOpenChange(false);
-  };
 
   const toggleExpanded = (submissionId: string) => {
     setExpandedSubmissions(prev => {
@@ -619,7 +644,7 @@ export function TableCellSubmissionsDialog({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="h-10 px-3">
-                <Download className="icon-md mr-2" />
+                <Download className="icon-md mr-2 text-module-knowledge" />
                 Export
                 <ChevronDown className="icon-md ml-1" />
               </Button>
@@ -630,7 +655,7 @@ export function TableCellSubmissionsDialog({
                 Export to CSV
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleExport('excel')}>
-                <FileSpreadsheet className="icon-md mr-2" />
+                <FileSpreadsheet className="icon-md mr-2 text-module-reports" />
                 Export to Excel
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -668,21 +693,15 @@ export function TableCellSubmissionsDialog({
                             )}
                           </Button>
                         )}
-                        <SubmissionRefDisplay
-                          submissionRefId={submission.submission_ref_id}
-                          submissionId={submission.id}
-                          variant="compact"
-                          showFormPrefix={false}
-                        />
+                        <OpenLink to={`/submission/${submission.id}`} className="font-mono">
+                          <SubmissionRefDisplay
+                            submissionRefId={submission.submission_ref_id}
+                            submissionId={submission.id}
+                            variant="compact"
+                            showFormPrefix={false}
+                          />
+                        </OpenLink>
                       </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleViewSubmission(submission.id)}
-                      >
-                        <ExternalLink className="icon-md mr-1" />
-                        View
-                      </Button>
                     </div>
                     
                     {hasDisplayFields && isExpanded && (

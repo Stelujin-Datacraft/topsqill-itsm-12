@@ -20,7 +20,7 @@ const nodeDefinitions = [
     type: 'action',
     label: 'Action',
     icon: Settings,
-    description: 'Perform actions like assign, notify, update status',
+    description: 'Create or update records, send notifications, or run automations',
     color: 'bg-blue-100 text-blue-800 border-blue-200',
   },
   {

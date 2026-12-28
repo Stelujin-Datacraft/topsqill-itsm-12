@@ -1,3 +1,4 @@
+import { WORKFLOW_ACTIONS } from '@/lib/workflowActionLabels';
 
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -99,7 +100,7 @@ export function ExecutionNodeAccordion({ executionId, workflowId, currentNodeId 
       case 'failed':
         return <XCircle className="h-4 w-4 text-red-500" />;
       case 'running':
-        return <Play className="h-4 w-4 text-blue-500 animate-pulse" />;
+        return <Play className="h-4 w-4 animate-pulse text-module-workflows" />;
       case 'not_started':
         return <Clock className="h-4 w-4 text-gray-300" />;
       default:
@@ -177,7 +178,7 @@ export function ExecutionNodeAccordion({ executionId, workflowId, currentNodeId 
             {resolvedActionType || detailsObj ? (
               <>
                 {resolvedActionType && (
-                  <div><strong>Action Type:</strong> {resolvedActionType}</div>
+                  <div><strong>Action Type:</strong> {WORKFLOW_ACTIONS[resolvedActionType]?.label || resolvedActionType}</div>
                 )}
                 {detailsObj?.targetFormName && (
                   <div><strong>Target Form:</strong> {detailsObj.targetFormName}</div>
@@ -280,7 +281,7 @@ export function ExecutionNodeAccordion({ executionId, workflowId, currentNodeId 
                         onClick={() => setSelectedView({ nodeId: node.id, type: 'logs' })}
                         disabled={!log}
                       >
-                        <Eye className="h-3 w-3 mr-1" />
+                        <Eye className="h-3 w-3 mr-1 text-module-overview" />
                         Logs
                       </Button>
                       {(log?.action_type || node.node_type === 'action') && (

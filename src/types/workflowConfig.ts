@@ -1,4 +1,5 @@
 // Configuration interfaces for new workflow action types
+import type { WorkflowFilter } from '@/lib/workflow-filters';
 
 // Single field-value pair for change field value action
 export interface FieldValueUpdate {
@@ -11,12 +12,12 @@ export interface FieldValueUpdate {
   staticValue?: any;
   dynamicValuePath?: string;
   dynamicFieldName?: string;
-  dynamicSourceForm?: string;
   dynamicFieldType?: string;
 }
 
 export interface ChangeFieldValueConfig {
   targetFormId: string;
+  recordFilter?: WorkflowFilter;
   targetFormName?: string;
   // Support for multiple field updates
   fieldUpdates?: FieldValueUpdate[];
@@ -29,15 +30,6 @@ export interface ChangeFieldValueConfig {
   dynamicValuePath?: string; // e.g., "email" or "userDetails.phoneNumber"
   dynamicFieldType?: string; // Type of the source field for value normalization
   submissionSource?: 'trigger' | 'specific'; // Use submission from trigger or specify an ID
-  specificSubmissionId?: string;
-}
-
-export interface ChangeRecordStatusConfig {
-  targetFormId: string;
-  targetFormName?: string;
-  newStatus: 'pending' | 'approved' | 'rejected' | 'in_review';
-  statusNotes?: string;
-  submissionSource: 'trigger' | 'specific';
   specificSubmissionId?: string;
 }
 
@@ -106,13 +98,10 @@ export interface LinkExistingRecordConfig {
   /** Child form to search */
   targetFormId: string;
   targetFormName?: string;
-  /**
-   * Match keys: Parent (source) field value must equal Child (target) field value.
-   * At least one complete mapping is required.
-   */
-  fieldMappings: FieldMapping[];
-  /** Link the first match only, or every matching child record */
-  matchScope?: 'first' | 'all';
+  /** Filters selecting existing child records to link */
+  linkRecordFilter?: WorkflowFilter;
+  /** Legacy parent-to-child matching rules */
+  fieldMappings?: FieldMapping[];
 }
 
 export interface UpdateLinkedRecordsConfig {
@@ -122,8 +111,8 @@ export interface UpdateLinkedRecordsConfig {
   // The linked (child) form where records will be updated
   targetFormId: string;
   targetFormName?: string;
-  // Update scope - how to handle multiple linked records
-  updateScope: 'all' | 'first' | 'last';
+  // Filter linked child records by target form fields
+  linkedRecordFilter?: WorkflowFilter;
   // How to configure the fields to update:
   // - 'field_mapping' (default): copy values from trigger form fields
   // - 'field_values': set static / dynamic values directly
@@ -150,6 +139,7 @@ export interface CreateCombinationRecordsConfig {
   // The form referenced by the first source cross-reference field (e.g., Entity form)
   sourceLinkedFormId: string;
   sourceLinkedFormName?: string;
+  sourceRecordFilter?: WorkflowFilter;
 
   // --- SECOND SOURCE CROSS-REFERENCE FIELD (for dual mode) ---
   // The second cross-reference field in the trigger form (e.g., Control Objective)
@@ -158,6 +148,7 @@ export interface CreateCombinationRecordsConfig {
   // The form referenced by the second source cross-reference field
   secondSourceLinkedFormId?: string;
   secondSourceLinkedFormName?: string;
+  secondSourceRecordFilter?: WorkflowFilter;
 
   // --- TARGET FORM ---
   // The target form where combination records will be created (e.g., Control form)
@@ -167,14 +158,6 @@ export interface CreateCombinationRecordsConfig {
   // --- TARGET FORM LINK FIELDS (User-selectable) ---
   // Array of target cross-reference fields to auto-link
   targetLinkFields?: TargetLinkFieldConfig[];
-
-  // Legacy fields (kept for backward compatibility, prefer targetLinkFields)
-  // Cross-reference field in target form that links back to trigger form (e.g., Control → Entity)
-  targetTriggerCrossRefFieldId?: string;
-  targetTriggerCrossRefFieldName?: string;
-  // Cross-reference field in target form that links to the source linked form (e.g., Control → Risk)
-  targetLinkedCrossRefFieldId?: string;
-  targetLinkedCrossRefFieldName?: string;
 
   // --- SUBMITTER SETTINGS ---
   setSubmittedBy?: 'trigger_submitter' | 'system' | 'specific_user';
@@ -199,26 +182,17 @@ export interface CreateCombinationRecordsConfig {
   updateTriggerCrossRefFieldId?: string;
   updateTriggerCrossRefFieldName?: string;
 
-  // --- PER-USER EXPANSION (from group on source record) ---
-  // When enabled, instead of creating ONE record per source, create ONE record
-  // per user resolved from the source record's submission-access (or group-picker) field.
-  perUserExpansion?: PerUserExpansionConfig;
+  userAssignment?: UserAssignmentConfig;
 }
 
-export interface PerUserExpansionConfig {
+export interface UserAssignmentConfig {
   enabled: boolean;
-  // Which source drives the expansion
-  source: 'first_source' | 'second_source';
-  // How to write the user onto each created record
-  assignTo: 'submitted_by' | 'field' | 'both';
-  // Required when assignTo is 'field' or 'both' — the user-picker field on the TARGET form
-  userFieldId?: string;
-  userFieldName?: string;
-  // Optional explicit field on the SOURCE form to read group/users from.
-  // If omitted, the executor auto-detects the first submission-access field on the source form,
-  // then falls back to a group-picker field.
-  sourceAccessFieldId?: string;
-  sourceAccessFieldName?: string;
+  source?: 'parent' | 'first_source' | 'second_source';
+  sourceFieldId: string;
+  mode: 'shared' | 'per_user';
+  targetFieldId: string;
+  targetFormId?: string;
+  preventDuplicates?: boolean;
 }
 
 // Configuration for which target cross-ref fields to auto-link

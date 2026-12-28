@@ -719,7 +719,7 @@ export function AIWorkflowSuggester({
             {availableForms.length > 0 && (
               <div className="space-y-2">
                 <Label className="flex items-center gap-2">
-                  <Plus className="h-3 w-3" />
+                  <Plus className="h-3 w-3 text-module-forms" />
                   Select Forms for Context
                 </Label>
                 <Select value="" onValueChange={handleAddForm}>
@@ -773,7 +773,7 @@ export function AIWorkflowSuggester({
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                                className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
                                 onClick={(e) => { e.stopPropagation(); handleRemoveForm(form.id); }}
                               >
                                 <X className="h-3 w-3" />
@@ -876,7 +876,7 @@ export function AIWorkflowSuggester({
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <Sparkles className="h-4 w-4" />
+                    <Sparkles className="h-4 w-4 text-module-query" />
                     Setup questions
                   </CardTitle>
                 </CardHeader>

@@ -156,8 +156,7 @@ $hardware = @{
 }
 
 # Collect Software
-$software = Get-ItemProperty "HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*",
-    "HKLM:\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*" -ErrorAction SilentlyContinue |
+$software = Get-ItemProperty "HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*","HKLM:\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*" -ErrorAction SilentlyContinue |
     Where-Object { $_.DisplayName } | ForEach-Object {
     @{
         name = $_.DisplayName
@@ -315,32 +314,9 @@ fi
 
 # Send full report
 REPORT_JSON=\$(cat <<EOJSON
-{
-    "action": "report",
-    "system": {
-        "hostname": "\$HOSTNAME_VAL",
-        "ip_address": "\$IP_ADDR",
-        "mac_address": "\$MAC_ADDR",
-        "manufacturer": "\$MANUFACTURER",
-        "model": "\$MODEL",
-        "serial_number": "\$SERIAL"
-    },
-    "hardware": {
-        "cpu_model": "\$CPU_MODEL",
-        "cpu_cores": \${CPU_CORES:-0},
-        "cpu_speed_mhz": \${CPU_SPEED_MHZ:-0},
-        "ram_total_gb": \${RAM_GB:-0},
-        "disk_total_gb": \${DISK_TOTAL:-0},
-        "disk_free_gb": \${DISK_FREE:-0},
-        "gpu_model": "\$GPU_MODEL",
-        "os_name": "\$OS_TYPE",
-        "os_version": "\$OS_VERSION",
-        "os_architecture": "\$(uname -m)",
-        "bios_version": "\$BIOS_VER",
-        "motherboard_model": "\$BOARD",
-        "uptime_hours": \${UPTIME_HOURS:-0}
-    },
-    "software": \$SOFTWARE
+{"action":"report","system": {"hostname":"\$HOSTNAME_VAL","ip_address":"\$IP_ADDR","mac_address":"\$MAC_ADDR","manufacturer":"\$MANUFACTURER","model":"\$MODEL","serial_number":"\$SERIAL"
+    }, "hardware": {"cpu_model":"\$CPU_MODEL","cpu_cores": \${CPU_CORES:-0},"cpu_speed_mhz": \${CPU_SPEED_MHZ:-0},"ram_total_gb": \${RAM_GB:-0},"disk_total_gb": \${DISK_TOTAL:-0},"disk_free_gb": \${DISK_FREE:-0},"gpu_model":"\$GPU_MODEL","os_name":"\$OS_TYPE","os_version": "\$OS_VERSION","os_architecture":"\$(uname -m)","bios_version":"\$BIOS_VER","motherboard_model":"\$BOARD","uptime_hours": \${UPTIME_HOURS:-0}
+    }, "software": \$SOFTWARE
 }
 EOJSON
 )
@@ -563,7 +539,7 @@ touch "\$MARKER"`;
                   <Download className="icon-md mr-2" />Download topsqill-agent.ps1
                 </Button>
                 <Button variant="outline" size="sm" disabled={!hasOrgId} onClick={() => copyScript(windowsScript)}>
-                  <Copy className="icon-md mr-2" />Copy Script
+                  <Copy className="icon-md mr-2 text-module-relationship" />Copy Script
                 </Button>
               </div>
 
@@ -766,7 +742,7 @@ touch "\$MARKER"`;
                     <Download className="icon-md mr-2" />Download topsqill-login.ps1
                   </Button>
                   <Button variant="outline" size="sm" disabled={!hasOrgId} onClick={() => copyScript(windowsLoginScript)}>
-                    <Copy className="icon-md mr-2" />Copy Script
+                    <Copy className="icon-md mr-2 text-module-relationship" />Copy Script
                   </Button>
                 </div>
 
@@ -802,7 +778,7 @@ touch "\$MARKER"`;
                     <Download className="icon-md mr-2" />Download topsqill-login.sh
                   </Button>
                   <Button variant="outline" size="sm" disabled={!hasOrgId} onClick={() => copyScript(loginScriptUnix)}>
-                    <Copy className="icon-md mr-2" />Copy Script
+                    <Copy className="icon-md mr-2 text-module-relationship" />Copy Script
                   </Button>
                 </div>
 
@@ -882,7 +858,7 @@ touch "\$MARKER"`;
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg">Registered Agents ({agents.length})</CardTitle>
-            <Button variant="outline" size="sm" onClick={loadAgents}><RefreshCw className="icon-md mr-2" />Refresh</Button>
+            <Button variant="outline" size="sm" onClick={loadAgents}><RefreshCw className="icon-md mr-2 text-module-feeds" />Refresh</Button>
           </div>
         </CardHeader>
         <CardContent>

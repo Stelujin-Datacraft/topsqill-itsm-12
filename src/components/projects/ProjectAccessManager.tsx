@@ -74,7 +74,7 @@ export function ProjectAccessManager({ project, open, onOpenChange, selectedUser
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Settings className="icon-lg" />
+            <Settings className="icon-lg text-module-overview" />
             Access Management
           </DialogTitle>
           <DialogDescription>

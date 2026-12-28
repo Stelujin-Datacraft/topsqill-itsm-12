@@ -1,4 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
+import type { CalculationCoordinator } from '@/lib/calculations/coordinator';
+import { canCalculate, displayValue } from '@/lib/calculations/runtime';
 import { FormField } from '@/types/form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { replaceQueryVariables, extractQueryVariables } from '@/utils/queryVariables';
 import { hasFieldValue, isCurrentRecordUpdate, sameFieldValue, updateFormTarget } from '@/utils/currentRecordQuery';
 import { validateQuery, validateFieldFunctions } from '@/utils/queryValidator';
+import { currentRecordRefs, usesCurrentRecord } from '@/lib/field-query-scope';
 import { QueryResultChart } from '@/components/query/QueryResultChart';
 import { QueryResultPagination } from '@/components/query/QueryResultPagination';
 import { QueryResultFilters } from '@/components/query/QueryResultFilters';
@@ -20,6 +23,26 @@ import { useQueryResultFilters } from '@/hooks/useQueryResultFilters';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import CodeMirror from '@uiw/react-codemirror';
 import { sql } from '@codemirror/lang-sql';
+import { useQueryNameCatalog } from '@/hooks/useQueryNameCatalog';
+import { queryNameEditor } from '@/lib/query-name-editor';
+
+function QueryCode({ query }: { query: string }) {
+  const catalog = useQueryNameCatalog(null, query);
+  const extensions = useMemo(() => [sql(), queryNameEditor(catalog, { resolve: false })], [catalog]);
+  return (
+    <CodeMirror
+      value={query}
+      height="120px"
+      extensions={extensions}
+      editable={false}
+      basicSetup={{
+        lineNumbers: true,
+        foldGutter: false,
+        highlightActiveLineGutter: false,
+      }}
+    />
+  );
+}
 
 interface QueryFieldProps {
   field: FormField;
@@ -33,7 +56,11 @@ interface QueryFieldProps {
   /** Form and submission open in the renderer; used by UPDATE FORM ... WHERE submission_id = @submission_id. */
   currentFormId?: string;
   currentSubmissionId?: string;
+  calculations?: CalculationCoordinator | null;
 }
+
+const noSubscribe = () => () => undefined;
+const noState = () => undefined;
 
 export function QueryField({ 
   field, 
@@ -46,7 +73,10 @@ export function QueryField({
   onSubmitTrigger,
   currentFormId,
   currentSubmissionId,
+  calculations,
 }: QueryFieldProps) {
+  const coordinator = calculations?.handles(field.id) ? calculations : null;
+  const calcState = useSyncExternalStore(coordinator?.subscribe || noSubscribe, coordinator ? () => coordinator.state(field.id) : noState);
   const [queryResult, setQueryResult] = useState<QueryResult | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
   const [lastExecuted, setLastExecuted] = useState<string>('');
@@ -78,10 +108,12 @@ export function QueryField({
     submissionId = ''
   } = customConfig;
   const writesCurrentRecord = isCurrentRecordUpdate(query);
+  const isSelectQuery = /^\s*SELECT\s/i.test(query);
+  const readsCurrentRecord = (isSelectQuery || writesCurrentRecord) && usesCurrentRecord(query);
 
   // Validate query on change
   useEffect(() => {
-    if (enableValidation && query.trim()) {
+    if (enableValidation && query.trim() && !coordinator) {
       const syntaxValidation = validateQuery(query);
       const functionValidation = validateFieldFunctions(query);
       
@@ -91,10 +123,14 @@ export function QueryField({
       setValidationErrors([]);
       setValidationWarnings([]);
     }
-  }, [query, enableValidation]);
+  }, [query, enableValidation, coordinator]);
 
   const executeQuery = useCallback(async () => {
     if (!query.trim()) {
+      return;
+    }
+    if (coordinator) {
+      await coordinator.run(field.id);
       return;
     }
 
@@ -124,8 +160,8 @@ export function QueryField({
       if (usedVariables.length > 0) {
         console.log('🔄 Replacing query variables:', usedVariables);
         processedQuery = await replaceQueryVariables(query, {
-          formId: writesCurrentRecord ? currentFormId || formId : formId,
-          submissionId: writesCurrentRecord ? currentSubmissionId : submissionId,
+          formId: writesCurrentRecord ? currentFormId || formId : isSelectQuery ? formId || currentFormId : formId,
+          submissionId: writesCurrentRecord ? currentSubmissionId : isSelectQuery ? submissionId || currentSubmissionId : submissionId,
         });
         console.log('   Processed query:', processedQuery);
       }
@@ -136,8 +172,14 @@ export function QueryField({
             submissionId: currentSubmissionId,
             values: formDataRef.current || {},
           }
-        : undefined;
-      const result = await executeUserQuery(processedQuery, undefined, { currentRecord });
+        : isSelectQuery && currentFormId
+          ? {
+              formId: currentFormId,
+              submissionId: currentSubmissionId,
+              values: formDataRef.current || {},
+            }
+          : undefined;
+      const result = await executeUserQuery(writesCurrentRecord && canCalculate(query) ? query : processedQuery, undefined, { currentRecord });
       console.log(`✅ QueryField: Query executed successfully in ${Date.now() - startTime}ms`);
       console.log('   Rows returned:', result.rows.length);
       console.log('   Columns:', result.columns);
@@ -191,30 +233,46 @@ export function QueryField({
     } finally {
       setIsExecuting(false);
     }
-  }, [query, onChange, onFieldChange, toast, executeOn, targetFieldId, validationErrors, enableValidation, formId, submissionId, writesCurrentRecord, currentFormId, currentSubmissionId]);
+  }, [query, onChange, onFieldChange, toast, executeOn, targetFieldId, validationErrors, enableValidation, formId, submissionId, writesCurrentRecord, isSelectQuery, currentFormId, currentSubmissionId, coordinator, field.id]);
+
+  useEffect(() => {
+    if (!coordinator) return;
+    setIsExecuting(!!calcState?.running);
+    const r = calcState?.result;
+    if (!r) {
+      const target = coordinator.plan.byId.get(field.id)?.target;
+      const stored = target ? formDataRef.current?.[target] : undefined;
+      if (hasFieldValue(stored)) setQueryResult({ columns: ['Calculated value'], rows: [[displayValue(stored)]], errors: [] });
+      return;
+    }
+    setQueryResult(r.error
+      ? { columns: [], rows: [], errors: [r.error] }
+      : { columns: ['Calculated value'], rows: [[displayValue(r.value)]], errors: [] });
+    if (calcState?.at) setLastExecuted(calcState.at);
+  }, [coordinator, calcState, field.id]);
 
   // Initialize hasExecutedOnLoad for field-change mode (needs to be ready before changes occur)
   useEffect(() => {
-    if (executeOn === 'field-change' && !hasExecutedOnLoad) {
+    if (!coordinator && executeOn === 'field-change' && !hasExecutedOnLoad) {
       console.log('🎬 QueryField: Initializing field-change mode');
       setHasExecutedOnLoad(true);
     }
-  }, [executeOn, hasExecutedOnLoad]);
+  }, [executeOn, hasExecutedOnLoad, coordinator]);
 
   // Execute on load - only once
   useEffect(() => {
-    if (executeOn === 'load' && query.trim() && !hasExecutedOnLoad) {
+    if (!coordinator && executeOn === 'load' && query.trim() && !hasExecutedOnLoad) {
       console.log('🚀 QueryField: Executing query on load');
       executeQuery();
       setHasExecutedOnLoad(true);
     }
-  }, [executeOn, query, hasExecutedOnLoad, executeQuery]);
+  }, [executeOn, query, hasExecutedOnLoad, executeQuery, coordinator]);
 
   // Execute on field change - track target field value with ref to prevent infinite loops
   const targetFieldValue = targetFieldId ? formData?.[targetFieldId] : undefined;
   
   useEffect(() => {
-    if (executeOn === 'field-change' && targetFieldId && hasExecutedOnLoad) {
+    if (!coordinator && executeOn === 'field-change' && targetFieldId && hasExecutedOnLoad && !readsCurrentRecord) {
       // Only execute if the target field value actually changed (not just formData reference)
       if (writesCurrentRecord && !observedTargetRef.current) {
         observedTargetRef.current = true;
@@ -241,11 +299,37 @@ export function QueryField({
         executeQuery();
       }
     }
-  }, [targetFieldValue, executeOn, targetFieldId, hasExecutedOnLoad, executeQuery, writesCurrentRecord, query]);
+  }, [targetFieldValue, executeOn, targetFieldId, hasExecutedOnLoad, executeQuery, writesCurrentRecord, readsCurrentRecord, query, coordinator]);
+
+  // Re-run queries that read the open record whenever the fields they use change.
+  const recordRefs = readsCurrentRecord ? currentRecordRefs(query) : { current: [], linked: [] };
+  const writtenId = writesCurrentRecord ? updateFormTarget(query)?.fieldId : undefined;
+  const watchedIds = [...recordRefs.current, ...recordRefs.linked, ...(targetFieldId ? [targetFieldId] : [])]
+    .filter(id => id !== writtenId);
+  const recordSignature = readsCurrentRecord
+    ? JSON.stringify([currentSubmissionId ?? null, ...watchedIds.map(id => formData?.[id] ?? null)])
+    : '';
+  const lastRecordSignatureRef = useRef<string | null>(null);
+  const executeQueryRef = useRef(executeQuery);
+  executeQueryRef.current = executeQuery;
+  useEffect(() => {
+    if (coordinator || !readsCurrentRecord || !hasExecutedOnLoad) return;
+    if (executeOn !== 'load' && executeOn !== 'field-change') return;
+    if (lastRecordSignatureRef.current === null && executeOn === 'load') {
+      lastRecordSignatureRef.current = recordSignature;
+      return;
+    }
+    if (lastRecordSignatureRef.current === recordSignature) return;
+    const timer = setTimeout(() => {
+      lastRecordSignatureRef.current = recordSignature;
+      executeQueryRef.current();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [recordSignature, readsCurrentRecord, hasExecutedOnLoad, executeOn, coordinator]);
 
   // Auto-refresh interval - only if not submit mode
   useEffect(() => {
-    if (refreshInterval > 0 && query.trim() && executeOn !== 'submit') {
+    if (!coordinator && refreshInterval > 0 && query.trim() && executeOn !== 'submit') {
       console.log(`⏰ QueryField: Setting up auto-refresh every ${refreshInterval} seconds`);
       const interval = setInterval(() => {
         console.log('🔄 QueryField: Auto-refresh triggered');
@@ -256,11 +340,11 @@ export function QueryField({
         clearInterval(interval);
       };
     }
-  }, [refreshInterval, query, executeOn, executeQuery]);
+  }, [refreshInterval, query, executeOn, executeQuery, coordinator]);
 
   // Register submit trigger callback
   useEffect(() => {
-    if (executeOn === 'submit' && onSubmitTrigger) {
+    if (!coordinator && executeOn === 'submit' && onSubmitTrigger) {
       // Store the execute function for submit trigger
       (window as any)[`queryField_${field.id}_submit`] = executeQuery;
       
@@ -268,7 +352,7 @@ export function QueryField({
         delete (window as any)[`queryField_${field.id}_submit`];
       };
     }
-  }, [executeOn, onSubmitTrigger, field.id, executeQuery]);
+  }, [executeOn, onSubmitTrigger, field.id, executeQuery, coordinator]);
 
   const handleManualExecute = () => {
     if (executeOn === 'submit') {
@@ -306,6 +390,8 @@ export function QueryField({
         sortDirection: filterState.sortDirection,
         filterColumn: filterState.filterColumn,
         filterValue: filterState.filterValue,
+        typedFilters: filterState.typedFilters,
+        typedFilterLogic: filterState.typedFilterLogic,
         groupByColumn: filterState.groupByColumn,
         groupByValue: filterState.groupByValue,
         aggregateColumn: filterState.aggregateColumn,
@@ -328,17 +414,7 @@ export function QueryField({
     <div className="space-y-2">
       <Label className="text-sm font-medium">Query</Label>
       <div className="border rounded-md">
-        <CodeMirror
-          value={query}
-          height="120px"
-          extensions={[sql()]}
-          editable={false}
-          basicSetup={{
-            lineNumbers: true,
-            foldGutter: false,
-            highlightActiveLineGutter: false,
-          }}
-        />
+        <QueryCode query={query} />
       </div>
     </div>
   );
@@ -347,6 +423,8 @@ export function QueryField({
   const filterState = useQueryResultFilters({
     rows: queryResult?.rows || [],
     columns: queryResult?.columns || [],
+    formData,
+    submissionId: currentSubmissionId,
   });
 
   // Load saved results on mount
@@ -364,13 +442,17 @@ export function QueryField({
         filterState.setSortDirection(settings.sortDirection || 'asc');
         filterState.setFilterColumn(settings.filterColumn || '');
         filterState.setFilterValue(settings.filterValue || '');
+        filterState.setTypedFilters(Array.isArray(settings.typedFilters) ? settings.typedFilters : []);
+        filterState.setTypedFilterLogic(settings.typedFilterLogic === 'or' ? 'or' : 'and');
         filterState.setGroupByColumn(settings.groupByColumn || '');
         filterState.setGroupByValue(settings.groupByValue || '');
         filterState.setAggregateColumn(settings.aggregateColumn || '');
         filterState.setAggregationType(settings.aggregationType || 'sum');
       }
     }
-  }, [value, filterState]);
+    // Restore only when the saved value changes; filter state setters are stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
 
   const renderDataDisplay = () => {
     if (!showResults) return null;
@@ -410,7 +492,7 @@ export function QueryField({
                   {isExecuting ? (
                     <Loader2 className="h-3 w-3 animate-spin mr-1 text-module-forms" />
                   ) : (
-                    <Play className="h-3 w-3 mr-1 text-module-forms" />
+                    <Play className="h-3 w-3 mr-1 text-module-workflows" />
                   )}
                   Execute
                 </Button>
@@ -495,6 +577,14 @@ export function QueryField({
                   aggregationType={filterState.aggregationType}
                   setAggregationType={filterState.setAggregationType}
                   disabled={disabled}
+                  typedFilters={{
+                    filters: filterState.typedFilters,
+                    onChange: filterState.setTypedFilters,
+                    logic: filterState.typedFilterLogic,
+                    onLogicChange: filterState.setTypedFilterLogic,
+                    fields: filterState.queryFilterFields,
+                    formFields: filterState.queryFormFields,
+                  }}
                 />
               )}
 
@@ -512,7 +602,7 @@ export function QueryField({
                 <div className="p-3 bg-muted/50 border-b">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Database className="h-4 w-4" />
+                      <Database className="h-4 w-4 text-module-query" />
                       <span className="text-sm font-medium">
                         {totalRows} row(s) {totalRows !== originalTotal ? `(filtered from ${originalTotal})` : 'returned'}
                       </span>
@@ -580,7 +670,7 @@ export function QueryField({
                   </>
                 ) : (
                   <div className="p-8 text-center text-muted-foreground">
-                    <Database className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                    <Database className="h-8 w-8 mx-auto mb-2 opacity-50 text-module-query" />
                     <p className="text-sm">No data returned</p>
                   </div>
                 )}
@@ -589,7 +679,7 @@ export function QueryField({
           )
         ) : (
           <div className="p-8 text-center text-muted-foreground border rounded-md border-dashed">
-            <Database className="h-8 w-8 mx-auto mb-2 opacity-50" />
+            <Database className="h-8 w-8 mx-auto mb-2 opacity-50 text-module-query" />
             <p className="text-sm">No query executed yet</p>
             {query.trim() && (
               <Button
@@ -602,7 +692,7 @@ export function QueryField({
                 {isExecuting ? (
                   <Loader2 className="h-3 w-3 animate-spin mr-1" />
                 ) : (
-                  <Play className="h-3 w-3 mr-1" />
+                  <Play className="h-3 w-3 mr-1 text-module-workflows" />
                 )}
                 Execute Query
               </Button>
@@ -651,6 +741,9 @@ export function QueryField({
         </CardContent>
       </Card>
 
+      {coordinator && !showResults && calcState?.result?.error && (
+        <p className="text-sm text-destructive" role="alert">{calcState.result.error}</p>
+      )}
       {error && (
         <p className="text-sm text-destructive">{error}</p>
       )}

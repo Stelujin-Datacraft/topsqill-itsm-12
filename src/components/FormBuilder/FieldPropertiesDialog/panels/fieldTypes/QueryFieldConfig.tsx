@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { FieldConfiguration } from '../../hooks/useFieldConfiguration';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -12,13 +12,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSavedQueries } from '@/hooks/useSavedQueries';
 import { useCurrentFormFields } from '@/hooks/useCurrentFormFields';
 import { QueryTemplates } from '@/components/query/QueryTemplates';
+import { schemaCache, type FormDefinition } from '@/services/schemaCache';
+import { buildFieldQueryScope, isQueryInScope } from '@/lib/field-query-scope';
+import { namedSql } from '@/lib/field-query-autocomplete';
+import { queryNameEditor } from '@/lib/query-name-editor';
+import { useQueryNameCatalog } from '@/hooks/useQueryNameCatalog';
+import { resolveQueryNames } from '@/lib/query-names';
+import { CalculationNotes, CalculationSequence, useCalculationReview } from '@/components/query/CalculationSequence';
+import { tryAnalyze } from '@/lib/calculations/core/engine';
+import { isCalculationQuery } from '@/lib/calculations/core/plan';
 import CodeMirror from '@uiw/react-codemirror';
-import { sql } from '@codemirror/lang-sql';
-import { Database, FileText, Eye, RefreshCw, Plus, Code2, HelpCircle, BookOpen, BarChart3, Search, Check } from 'lucide-react';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { cn } from '@/lib/utils';
-import type { EditorView } from '@codemirror/view';
+import { Database, FileText, Eye, RefreshCw, Code2, HelpCircle, BarChart3, ExternalLink } from 'lucide-react';
+import { EditorView } from '@codemirror/view';
 import {
   Tooltip,
   TooltipContent,
@@ -26,19 +31,54 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+const FieldQueryBuilderDialog = lazy(() =>
+  import('@/components/query/FieldQueryBuilderDialog').then(m => ({ default: m.FieldQueryBuilderDialog })));
+
 interface QueryFieldConfigProps {
   config: FieldConfiguration;
   onUpdate: (updates: Partial<FieldConfiguration>) => void;
   errors: Record<string, string>;
+  fieldId?: string;
 }
 
-export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigProps) {
+export function QueryFieldConfig({ config, onUpdate, errors, fieldId = 'draft-query-field' }: QueryFieldConfigProps) {
   const customConfig = config.customConfig || {};
   const { savedQueries, isLoading: savedQueriesLoading } = useSavedQueries();
   const { formFieldOptions, currentForm } = useCurrentFormFields();
-  const [selectedFieldForInsert, setSelectedFieldForInsert] = useState<string>('');
-  const [fieldSearchOpen, setFieldSearchOpen] = useState(false);
-  const editorViewRef = useRef<EditorView | null>(null);
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [schemaForms, setSchemaForms] = useState<Record<string, FormDefinition>>({});
+  const [schemaLoading, setSchemaLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    schemaCache.getCache()
+      .then(cache => { if (!cancelled) setSchemaForms(cache.forms); })
+      .finally(() => { if (!cancelled) setSchemaLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const scope = useMemo(() => {
+    if (!currentForm?.id) return null;
+    const order = new Map<string, number>();
+    [...(currentForm.pages || [])].sort((a, b) => a.order - b.order)
+      .forEach(page => (page.fields || []).forEach(id => order.set(id, order.size)));
+    const rank = (id: string) => order.get(id) ?? Number.MAX_SAFE_INTEGER;
+    const fields = [...(currentForm.fields || [])].sort((a, b) => rank(a.id) - rank(b.id));
+    return buildFieldQueryScope({ id: currentForm.id, name: currentForm.name || 'Current form', fields }, schemaForms);
+  }, [currentForm?.id, currentForm?.name, currentForm?.fields, currentForm?.pages, schemaForms]);
+
+  const catalog = useQueryNameCatalog(scope, customConfig.query || '');
+  const editorExtensions = useMemo(() => [namedSql(catalog, scope || undefined), queryNameEditor(catalog), EditorView.lineWrapping], [catalog, scope]);
+
+  const resolvedQuery = useMemo(() => resolveQueryNames(customConfig.query || '', catalog), [customConfig.query, catalog]);
+  const calculation = isCalculationQuery(resolvedQuery) ? tryAnalyze(resolvedQuery) : null;
+  const review = useCalculationReview(currentForm?.id, currentForm?.fields, {
+    id: fieldId, label: config.label, config: { ...customConfig, query: resolvedQuery },
+  });
+
+  const scopedSavedQueries = useMemo(() => scope
+    ? savedQueries.filter(q => q.id === customConfig.savedQueryId || isQueryInScope(q.query, scope))
+    : savedQueries, [savedQueries, scope, customConfig.savedQueryId]);
 
   const updateCustomConfig = (key: string, value: any) => {
     onUpdate({
@@ -52,8 +92,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
   const handleSavedQuerySelect = (savedQueryId: string) => {
     const selectedQuery = savedQueries.find(q => q.id === savedQueryId);
     if (selectedQuery) {
-      updateCustomConfig('savedQueryId', savedQueryId);
-      updateCustomConfig('query', selectedQuery.query);
+      onUpdate({ customConfig: { ...customConfig, savedQueryId, query: selectedQuery.query } });
     }
   };
 
@@ -61,59 +100,12 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
     updateCustomConfig('savedQueryId', '');
   };
 
-  const insertFieldIdAtCursor = () => {
-    if (!selectedFieldForInsert || !editorViewRef.current) return;
-    
-    const view = editorViewRef.current;
-    const selection = view.state.selection.main;
-    const fieldToInsert = formFieldOptions.find(f => f.value === selectedFieldForInsert);
-    
-    if (fieldToInsert) {
-      const textToInsert = `FIELD("${fieldToInsert.value}")`;
-      
-      view.dispatch({
-        changes: {
-          from: selection.from,
-          to: selection.to,
-          insert: textToInsert
-        },
-        selection: { anchor: selection.from + textToInsert.length }
-      });
-      
-      const newQuery = view.state.doc.toString();
-      updateCustomConfig('query', newQuery);
-    }
-  };
-
-  const insertFormIdAtCursor = () => {
-    if (!currentForm?.id || !editorViewRef.current) return;
-    
-    const view = editorViewRef.current;
-    const selection = view.state.selection.main;
-    const textToInsert = `"${currentForm.id}"`;
-    
-    view.dispatch({
-      changes: {
-        from: selection.from,
-        to: selection.to,
-        insert: textToInsert
-      },
-      selection: { anchor: selection.from + textToInsert.length }
-    });
-    
-    const newQuery = view.state.doc.toString();
-    updateCustomConfig('query', newQuery);
-  };
-
   const handleTemplateSelect = (query: string) => {
-    updateCustomConfig('query', query);
-    if (customConfig.savedQueryId) {
-      updateCustomConfig('savedQueryId', '');
-    }
+    onUpdate({ customConfig: { ...customConfig, query, savedQueryId: '' } });
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0 max-w-full">
       <Card className="bg-primary/5 border-primary/20">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm flex items-center gap-2">
@@ -152,7 +144,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
       <Tabs defaultValue="config" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="config">
-            <Database className="h-4 w-4 mr-2" />
+            <Database className="h-4 w-4 mr-2 text-module-query" />
             Configuration
           </TabsTrigger>
           <TabsTrigger value="templates">
@@ -165,7 +157,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <Database className="h-4 w-4" />
+                <Database className="h-4 w-4 text-module-query" />
                 Query Configuration
               </CardTitle>
               <CardDescription className="text-xs">
@@ -173,6 +165,19 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div className="flex items-center justify-between gap-3 p-3 rounded-md border border-primary/20 bg-primary/5">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-medium">Build with Query Builder</p>
+                  <p className="text-xs text-muted-foreground">
+                    Create and test a query using this form's fields, cross-references, and linked forms.
+                  </p>
+                </div>
+                <Button type="button" size="sm" onClick={() => setBuilderOpen(true)} disabled={!scope} className="shrink-0">
+                  <ExternalLink className="h-4 w-4 mr-2" />
+                  Open Query Builder
+                </Button>
+              </div>
+
               <div className="space-y-2">
                 <Label className="text-sm">Saved Queries (Optional)</Label>
                 <div className="flex gap-2">
@@ -184,7 +189,10 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                       <SelectValue placeholder={savedQueriesLoading ? "Loading..." : "Select a saved query"} />
                     </SelectTrigger>
                     <SelectContent>
-                      {savedQueries.map((query) => (
+                      {scopedSavedQueries.length === 0 && (
+                        <p className="px-2 py-1.5 text-xs text-muted-foreground">No saved queries for this form</p>
+                      )}
+                      {scopedSavedQueries.map((query) => (
                         <SelectItem key={query.id} value={query.id}>
                           <div className="flex items-center gap-2">
                             <FileText className="h-3 w-3" />
@@ -207,121 +215,20 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                 )}
               </div>
 
-              <div className="space-y-3 p-3 bg-muted/30 rounded-md border">
-                <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium">Query Helper</Label>
-                  <Badge variant="outline" className="text-xs">Insert IDs into query</Badge>
-                </div>
-                
-                <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Current Form ID</Label>
-                  <div className="flex gap-2">
-                    <Input 
-                      value={currentForm?.id || 'No form loaded'} 
-                      readOnly 
-                      className="flex-1 text-xs font-mono bg-background"
-                    />
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={insertFormIdAtCursor}
-                      disabled={!currentForm?.id}
-                      title="Insert form ID at cursor"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Insert Field ID</Label>
-                  <div className="flex gap-2">
-                    <Popover open={fieldSearchOpen} onOpenChange={setFieldSearchOpen}>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant="outline"
-                          role="combobox"
-                          aria-expanded={fieldSearchOpen}
-                          className="flex-1 justify-between font-normal"
-                        >
-                          {selectedFieldForInsert ? (
-                            <span className="truncate">
-                              {formFieldOptions.find(f => f.value === selectedFieldForInsert)?.label}
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground">Select a field...</span>
-                          )}
-                          <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-[400px] p-0" align="start">
-                        <Command>
-                          <CommandInput placeholder="Search fields..." />
-                          <CommandList className="max-h-[300px]">
-                            <CommandEmpty>No field found.</CommandEmpty>
-                            <CommandGroup>
-                              {formFieldOptions.map((field) => (
-                                <CommandItem
-                                  key={field.value}
-                                  value={field.label}
-                                  onSelect={() => {
-                                    setSelectedFieldForInsert(field.value);
-                                    setFieldSearchOpen(false);
-                                  }}
-                                  className="flex items-center justify-between"
-                                >
-                                  <div className="flex flex-col min-w-0 flex-1">
-                                    <span className="font-medium truncate">{field.label}</span>
-                                    <span className="text-xs text-muted-foreground font-mono truncate">{field.value}</span>
-                                  </div>
-                                  <Check
-                                    className={cn(
-                                      "ml-2 h-4 w-4 shrink-0",
-                                      selectedFieldForInsert === field.value ? "opacity-100" : "opacity-0"
-                                    )}
-                                  />
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                          </CommandList>
-                        </Command>
-                      </PopoverContent>
-                    </Popover>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={insertFieldIdAtCursor}
-                      disabled={!selectedFieldForInsert}
-                      title="Insert field ID at cursor"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Search and select a field, then click + to insert its ID at the cursor position
-                  </p>
-                </div>
-              </div>
-
               <Separator />
 
               <div className="space-y-2">
                 <Label className="text-sm font-medium">SQL Query</Label>
-                <div className="border rounded-md">
+                <div className="border rounded-md overflow-hidden min-w-0">
                   <CodeMirror
                     value={customConfig.query || ''}
                     height="200px"
-                    extensions={[sql()]}
+                    extensions={editorExtensions}
                     onChange={(value) => {
-                      updateCustomConfig('query', value);
-                      if (customConfig.savedQueryId) {
-                        updateCustomConfig('savedQueryId', '');
-                      }
+                      if (value === (customConfig.query || '')) return;
+                      onUpdate({ customConfig: { ...customConfig, query: value, savedQueryId: '' } });
                     }}
-                    onCreateEditor={(view) => {
-                      editorViewRef.current = view;
-                    }}
-                    placeholder="SELECT * FROM form_submissions WHERE..."
+                    placeholder={'SELECT FIELD("Field Name") FROM "Form Name" WHERE...'}
                     basicSetup={{
                       lineNumbers: true,
                       highlightActiveLineGutter: false,
@@ -332,6 +239,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                 {errors.query && (
                   <p className="text-xs text-destructive">{errors.query}</p>
                 )}
+                <CalculationNotes review={review} />
               </div>
             </CardContent>
           </Card>
@@ -339,7 +247,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <Eye className="h-4 w-4" />
+                <Eye className="h-4 w-4 text-module-overview" />
                 Display Options
               </CardTitle>
               <CardDescription className="text-xs">
@@ -395,7 +303,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <RefreshCw className="h-4 w-4" />
+                <RefreshCw className="h-4 w-4 text-module-feeds" />
                 Execution Options
               </CardTitle>
               <CardDescription className="text-xs">
@@ -415,13 +323,21 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                   <SelectContent>
                     <SelectItem value="load">On Load</SelectItem>
                     <SelectItem value="field-change">On Field Change</SelectItem>
+                    {(calculation || customConfig.executeOn === 'linked-change') && (
+                      <SelectItem value="linked-change">When Linked Records Change</SelectItem>
+                    )}
                     <SelectItem value="submit">On Submit</SelectItem>
                     <SelectItem value="manual">Manual Only</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
-                  {customConfig.executeOn === 'load' && 'Query runs automatically when the form loads'}
-                  {customConfig.executeOn === 'field-change' && 'Query runs when a target field changes'}
+                  {(customConfig.executeOn || 'load') === 'load' && (calculation
+                    ? 'Calculates when the record opens and whenever a value it uses changes, in this record or a linked one'
+                    : 'Query runs automatically when the form loads')}
+                  {customConfig.executeOn === 'field-change' && (calculation
+                    ? 'Calculates whenever a field it uses changes'
+                    : 'Query runs when a target field changes')}
+                  {customConfig.executeOn === 'linked-change' && 'Recalculates this record automatically when a linked record changes'}
                   {customConfig.executeOn === 'submit' && 'Query runs when the form is submitted'}
                   {customConfig.executeOn === 'manual' && 'Query only runs when manually triggered'}
                 </p>
@@ -429,7 +345,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
 
               {customConfig.executeOn === 'field-change' && (
                 <div className="space-y-2">
-                  <Label className="text-sm">Target Field</Label>
+                  <Label className="text-sm">{calculation ? 'Also Watch Field (Optional)' : 'Target Field'}</Label>
                   <Select
                     value={customConfig.targetFieldId || ''}
                     onValueChange={(value) => updateCustomConfig('targetFieldId', value)}
@@ -446,9 +362,54 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-muted-foreground">
-                    Query will execute whenever this field's value changes
+                    {calculation
+                      ? 'Fields used in the query are watched automatically. Add another field to recalculate when it changes.'
+                      : "Query will execute whenever this field's value changes"}
                   </p>
                 </div>
+              )}
+
+              {calculation && (
+                <>
+                  <Separator />
+                  <div className="space-y-2">
+                    <Label className="text-sm">When the Result Is Empty</Label>
+                    <Select value={customConfig.emptyResult || 'clear'} onValueChange={(value) => updateCustomConfig('emptyResult', value)}>
+                      <SelectTrigger aria-label="When the result is empty"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="clear">Clear the field</SelectItem>
+                        <SelectItem value="keep">Keep the current value</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {(calculation.usesDate || customConfig.dailyRefresh) && (
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="space-y-1">
+                        <Label className="text-sm">Refresh Daily</Label>
+                        <p className="text-xs text-muted-foreground">Recalculate this value for every record once a day in the background.</p>
+                      </div>
+                      <Switch aria-label="Refresh daily" checked={customConfig.dailyRefresh === true} onCheckedChange={(checked) => updateCustomConfig('dailyRefresh', checked)} />
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <Label className="text-sm">Calculation Priority (Optional)</Label>
+                    <Input
+                      type="number"
+                      aria-label="Calculation priority"
+                      value={customConfig.calculationPriority ?? ''}
+                      onChange={(e) => updateCustomConfig('calculationPriority', e.target.value === '' ? 0 : parseInt(e.target.value) || 0)}
+                      placeholder="0"
+                    />
+                    <p className="text-xs text-muted-foreground">Lower numbers run first among calculations that do not depend on each other.</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-sm">Calculation Sequence</Label>
+                    <CalculationSequence review={review} activeId={fieldId} />
+                  </div>
+                </>
               )}
 
               <Separator />
@@ -490,7 +451,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <BarChart3 className="h-4 w-4" />
+                <BarChart3 className="h-4 w-4 text-module-reports" />
                 Display Options
               </CardTitle>
               <CardDescription className="text-xs">
@@ -600,9 +561,28 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
           <QueryTemplates 
             onSelectTemplate={handleTemplateSelect}
             currentFormId={currentForm?.id}
+            scope={scope || undefined}
           />
         </TabsContent>
       </Tabs>
+
+      {builderOpen && scope && (
+        <Suspense fallback={null}>
+          <FieldQueryBuilderDialog
+            open={builderOpen}
+            onOpenChange={setBuilderOpen}
+            scope={scope}
+            loading={schemaLoading}
+            fieldLabel={config.label}
+            fieldId={fieldId}
+            formFields={currentForm?.fields}
+            fieldConfig={customConfig}
+            query={resolveQueryNames(customConfig.query || '', catalog)}
+            savedQueryId={customConfig.savedQueryId || ''}
+            onApply={(query, savedQueryId) => onUpdate({ customConfig: { ...customConfig, query, savedQueryId } })}
+          />
+        </Suspense>
+      )}
 
       {Object.keys(errors).length > 0 && (
         <Card className="border-destructive">

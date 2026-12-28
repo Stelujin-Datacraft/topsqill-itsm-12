@@ -15,7 +15,7 @@ export class NodeConnections {
     }
 
     try {
-      const { data: connections, error } = await engineDb()
+      const { data: connections, error } = await workflowDb()
         .from('workflow_connections')
         .select('target_node_id, condition_type, source_handle')
         .eq('workflow_id', workflowId)
@@ -50,7 +50,7 @@ export class NodeConnections {
     }
 
     try {
-      const { data: connections, error } = await engineDb()
+      const { data: connections, error } = await workflowDb()
         .from('workflow_connections')
         .select('target_node_id, condition_type, source_handle')
         .eq('workflow_id', workflowId)

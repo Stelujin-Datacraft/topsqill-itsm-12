@@ -7,7 +7,12 @@ import { Switch } from '@/components/ui/switch';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { MoreVertical, Play, Pencil, Trash2, History, Clock, RefreshCw, ArrowRightLeft, Plus } from 'lucide-react';
+import { PageEmptyState } from '@/components/shared/PageEmptyState';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
+import { ViewModeToggle, type ViewMode } from '@/components/shared/ViewModeToggle';
 import { formatDistanceToNow } from 'date-fns';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 
 interface DataFeedListProps {
   feeds: DataFeed[];
@@ -32,6 +37,8 @@ export function DataFeedList({
 }: DataFeedListProps) {
   const [executing, setExecuting] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DataFeed | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [query, setQuery] = useState('');
 
   const handleExecute = async (feedId: string) => {
     setExecuting(feedId);
@@ -65,32 +72,18 @@ export function DataFeedList({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
+        <RefreshCw className="h-6 w-6 animate-spin text-module-feeds" />
       </div>
     );
   }
 
-  return (
-    <div className="space-y-4">
-      {feeds.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <ArrowRightLeft className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium mb-2">No Data Feeds</h3>
-            <p className="text-sm text-muted-foreground text-center mb-4">
-              Create your first data feed to sync data between forms automatically.
-            </p>
-            {onCreateClick && (
-              <Button onClick={onCreateClick}>
-                <Plus className="mr-2 h-4 w-4" />
-                Create Data Feed
-              </Button>
-            )}
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {feeds.map((feed) => (
+  const shownFeeds = feeds.filter((feed) => {
+    const term = query.trim().toLowerCase();
+    if (!term) return true;
+    return feed.name.toLowerCase().includes(term) || (feed.description || '').toLowerCase().includes(term);
+  });
+
+  const renderFeedCard = (feed: DataFeed) => (
             <Card key={feed.id}>
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
@@ -98,9 +91,9 @@ export function DataFeedList({
                     <div className="flex items-center gap-2">
                       <CardTitle className="text-base">{feed.name}</CardTitle>
                       {getStatusBadge(feed)}
-                      {!feed.is_active && (
-                        <Badge variant="outline">Disabled</Badge>
-                      )}
+                      <Badge className={activeInactiveBadgeClass(feed.is_active ? 'active' : 'inactive')}>
+                        {feed.is_active ? 'Active' : 'Inactive'}
+                      </Badge>
                     </div>
                     {feed.description && (
                       <CardDescription className="mt-1">
@@ -121,22 +114,22 @@ export function DataFeedList({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => handleExecute(feed.id)}>
-                          <Play className="mr-2 h-4 w-4" />
+                          <Play className="mr-2 h-4 w-4 text-module-workflows" />
                           Run Now
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onEditClick(feed)}>
-                          <Pencil className="mr-2 h-4 w-4" />
+                          <Pencil className="mr-2 h-4 w-4 text-module-reports" />
                           Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onViewHistory(feed)}>
-                          <History className="mr-2 h-4 w-4" />
+                          <History className="mr-2 h-4 w-4 text-module-reports" />
                           View History
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setDeleteTarget(feed)}
                           className="text-destructive"
                         >
-                          <Trash2 className="mr-2 h-4 w-4" />
+                          <Trash2 className="mr-2 h-4 w-4 text-module-compliance" />
                           Delete
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -170,14 +163,43 @@ export function DataFeedList({
                 
                 {executing === feed.id && (
                   <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    <RefreshCw className="h-4 w-4 animate-spin text-module-feeds" />
                     Running...
                   </div>
                 )}
               </CardContent>
             </Card>
-          ))}
-        </div>
+  );
+
+  return (
+    <div className="space-y-5">
+      <PageToolbar
+        left={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
+        right={(
+          <>
+            <span className="whitespace-nowrap text-sm text-muted-foreground">
+              {shownFeeds.length} {shownFeeds.length === 1 ? 'data feed' : 'data feeds'}
+            </span>
+            <PageSearch value={query} onChange={setQuery} placeholder="Search data feeds" />
+          </>
+        )}
+      />
+      {feeds.length === 0 ? (
+        <PageEmptyState
+          icon={<ArrowRightLeft className="h-12 w-12" />}
+          title="No data feeds"
+          description="Create a data feed from the header to sync data between forms automatically."
+        />
+      ) : (
+        <>
+          {shownFeeds.length === 0 ? (
+            <p className="py-12 text-center text-muted-foreground">No data feeds match your search.</p>
+          ) : (
+            <div className={viewMode === 'list' ? 'space-y-4' : 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'}>
+              {shownFeeds.map((feed) => renderFeedCard(feed))}
+            </div>
+          )}
+        </>
       )}
 
       <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>

@@ -188,11 +188,11 @@ export const WORKFLOW_EXAMPLES = {
         connections: [{ to: "Notify Employee" }]
       },
       {
-        type: "action",
+        type: "approval",
         label: "Auto-Approve",
         description: "Automatically approve the leave request",
         config: {
-          actionType: "approve_form"
+          approvalAction: "approve"
         },
         connections: [{ to: "Notify Employee" }]
       },
@@ -223,9 +223,7 @@ export const WORKFLOW_EXAMPLES = {
         connections: []
       }
     ],
-    suggestions: [
-      "Consider adding escalation if manager doesn't respond within 48 hours",
-      "Add calendar integration to block the dates automatically"
+    suggestions: ["Consider adding escalation if manager doesn't respond within 48 hours","Add calendar integration to block the dates automatically"
     ],
     estimatedDuration: "1-3 business days"
   }
@@ -348,7 +346,7 @@ export const CHART_EXAMPLES = {
     chartType: "line",
     title: "Submissions Over Time",
     description: "Trend of submissions over the past month",
-    dimensions: ["submitted_at"],
+    dimensions: [ "submitted_at"],
     metrics: [],
     aggregation: "count",
     sortBy: "submitted_at",

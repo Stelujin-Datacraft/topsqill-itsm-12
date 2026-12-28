@@ -104,7 +104,7 @@ const Solutions: React.FC = () => {
 
       <header className={`container mx-auto px-4 pt-12 md:pt-16 pb-6 text-center ${activeTab === 'grc' ? 'hidden' : ''}`}>
         <Badge variant="secondary" className="mb-4 bg-primary/10 text-primary">
-          <Sparkles className="icon-xs mr-1" />
+          <Sparkles className="icon-xs mr-1 text-module-query" />
           {t('solutionsPage.badge')}
         </Badge>
         <h1 className="text-3xl md:text-5xl font-bold mb-3 leading-tight">

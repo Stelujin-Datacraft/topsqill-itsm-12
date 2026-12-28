@@ -274,9 +274,9 @@ const AnalyticsDashboard = () => {
 
   const getQualityIcon = (quality: string) => {
     if (quality === 'excellent' || quality === 'good') {
-      return <CheckCircle2 className={`h-4 w-4 ${getQualityColor(quality)}`} />;
+      return <CheckCircle2 className="h-4 w-4" />;
     }
-    return <AlertCircle className={`h-4 w-4 ${getQualityColor(quality)}`} />;
+    return <AlertCircle className="h-4 w-4" />;
   };
 
   return (
@@ -347,7 +347,7 @@ const AnalyticsDashboard = () => {
                       <p className="text-3xl font-bold">{formFields.length}</p>
                     </div>
                     <div className="p-3 rounded-full bg-purple-50">
-                      <BarChart3 className="icon-xl text-accent" />
+                      <BarChart3 className="icon-xl text-module-reports" />
                     </div>
                   </div>
                 </CardContent>
@@ -397,7 +397,7 @@ const AnalyticsDashboard = () => {
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" size="sm">
-                      <BarChart3 className="icon-md mr-2" />
+                      <BarChart3 className="icon-md mr-2 text-module-reports" />
                       Select Fields ({selectedFieldIds.length === 0 ? 'All' : selectedFieldIds.length})
                     </Button>
                   </PopoverTrigger>
@@ -460,12 +460,12 @@ const AnalyticsDashboard = () => {
               <CardContent>
                 {selectedFieldIds.length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
-                    <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-reports" />
                     <p>Select fields above to view their analytics.</p>
                   </div>
                 ) : Object.keys(analytics.fieldAnalytics || {}).length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
-                    <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-reports" />
                     <p>No field analytics available. Make sure the form has submissions with field data.</p>
                   </div>
                 ) : (
@@ -661,7 +661,7 @@ const AnalyticsDashboard = () => {
           <Card>
             <CardContent className="py-12">
               <div className="text-center">
-                <BarChart3 className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                <BarChart3 className="h-12 w-12 mx-auto mb-4 text-module-reports" />
                 <h3 className="text-lg font-semibold mb-2">No Data Available</h3>
                 <p className="text-muted-foreground">
                   This form hasn't received any submissions yet.

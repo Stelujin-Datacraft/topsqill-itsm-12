@@ -128,7 +128,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
       {/* General Options Section */}
       <div className="space-y-3">
         <div className="flex items-center gap-2 pb-2 border-b">
-          <Settings2 className="h-4 w-4 text-muted-foreground" />
+          <Settings2 className="h-4 w-4 text-module-overview" />
           <h4 className="font-medium text-sm">General Options</h4>
         </div>
         
@@ -255,7 +255,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
                               onClick={() => handleRemoveTransitionRule(fromStage, toStage)}
                               className="ml-1 hover:text-destructive"
                             >
-                              <Trash2 className="h-3 w-3" />
+                              <Trash2 className="h-3 w-3 text-module-compliance" />
                             </button>
                           </Badge>
                         ))}
@@ -306,7 +306,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
                             }
                           }}
                         >
-                          <Plus className="h-3 w-3" />
+                          <Plus className="h-3 w-3 text-module-forms" />
                         </Button>
                       </div>
                     </div>
@@ -330,7 +330,7 @@ export function SelectFieldConfig({ field, onConfigChange }: SelectFieldConfigPr
                         onConfigChange({ transitionRules: rules });
                       }}
                     >
-                      <Plus className="h-3 w-3 mr-1" />
+                      <Plus className="h-3 w-3 mr-1 text-module-forms" />
                       Set Sequential Flow
                     </Button>
                   )}

@@ -82,7 +82,7 @@ function CopyableTag({ tag, label }: { tag: string; label: string }) {
             {copied ? (
               <Check className="icon-xs text-green-500" />
             ) : (
-              <Copy className="icon-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+              <Copy className="icon-xs opacity-0 group-hover:opacity-100 transition-opacity text-module-relationship" />
             )}
           </button>
         </TooltipTrigger>
@@ -345,7 +345,7 @@ export function PolicyGeneratorDialog({
               Generate
             </TabsTrigger>
             <TabsTrigger value="history">
-              <History className="icon-md mr-1" />
+              <History className="icon-md mr-1 text-module-reports" />
               History
             </TabsTrigger>
           </TabsList>
@@ -354,9 +354,7 @@ export function PolicyGeneratorDialog({
             {/* Template mode selection */}
             <RadioGroup value={mode} onValueChange={(v) => setMode(v as 'default' | 'template' | 'smart')}>
               <div
-                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-                  mode === 'default' ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50'
-                }`}
+                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${ mode === 'default' ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50' }`}
                 onClick={() => setMode('default')}
               >
                 <RadioGroupItem value="default" id="default" className="mt-0.5" />
@@ -368,9 +366,7 @@ export function PolicyGeneratorDialog({
               </div>
 
               <div
-                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-                  mode === 'template' ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50'
-                }`}
+                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${ mode === 'template' ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50' }`}
                 onClick={() => setMode('template')}
               >
                 <RadioGroupItem value="template" id="template" className="mt-0.5" />
@@ -378,13 +374,11 @@ export function PolicyGeneratorDialog({
                   <Label htmlFor="template" className="font-medium cursor-pointer">Custom Template</Label>
                   <p className="text-xs text-muted-foreground mt-1">Upload your own .docx template. Records appended after your content.</p>
                 </div>
-                <Upload className="icon-lg text-muted-foreground" />
+                <Upload className="icon-lg text-module-forms" />
               </div>
 
               <div
-                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-                  mode === 'smart' ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50'
-                }`}
+                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${ mode === 'smart' ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50' }`}
                 onClick={() => setMode('smart')}
               >
                 <RadioGroupItem value="smart" id="smart" className="mt-0.5" />
@@ -397,7 +391,7 @@ export function PolicyGeneratorDialog({
                     Upload a .docx with <code className="text-[11px] bg-muted px-1 rounded">{'{Field_Name}'}</code> placeholders. Values are dynamically replaced per record.
                   </p>
                 </div>
-                <Wand2 className="icon-lg text-muted-foreground" />
+                <Wand2 className="icon-lg text-module-forms" />
               </div>
             </RadioGroup>
 
@@ -416,7 +410,7 @@ export function PolicyGeneratorDialog({
                   </div>
                 ) : (
                   <Button variant="outline" size="sm" className="w-full" onClick={() => smartFileInputRef.current?.click()}>
-                    <Upload className="icon-md mr-2" />
+                    <Upload className="icon-md mr-2 text-module-forms" />
                     Upload Smart .docx Template
                   </Button>
                 )}
@@ -493,7 +487,7 @@ ${fieldTags.length > 1 ? `${fieldTags[1].label.replace(/\s+/g, '_')}: {${fieldTa
                   </div>
                 ) : (
                   <Button variant="outline" size="sm" className="w-full" onClick={() => fileInputRef.current?.click()}>
-                    <Upload className="icon-md mr-2" />
+                    <Upload className="icon-md mr-2 text-module-forms" />
                     Upload .docx Template
                   </Button>
                 )}
@@ -562,10 +556,10 @@ ${fieldTags.length > 1 ? `${fieldTags[1].label.replace(/\s+/g, '_')}: {${fieldTa
                     </div>
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" className="size-8" onClick={() => handleDownloadHistory(entry)}>
-                        <Download className="icon-md" />
+                        <Download className="icon-md text-module-knowledge" />
                       </Button>
                       <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => handleDeleteHistory(entry)}>
-                        <Trash2 className="icon-md" />
+                        <Trash2 className="icon-md text-module-compliance" />
                       </Button>
                     </div>
                   </div>

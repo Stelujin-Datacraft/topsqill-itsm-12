@@ -205,7 +205,7 @@ export function FormPermissionMatrix({ form }: FormPermissionMatrixProps) {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-xl font-semibold flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+            <Shield className="h-5 w-5 text-module-compliance" />
             Permission Matrix
           </h3>
           <p className="text-muted-foreground text-sm">
@@ -266,7 +266,7 @@ export function FormPermissionMatrix({ form }: FormPermissionMatrixProps) {
                   return (
                     <div key={category} className="border rounded-lg p-3">
                       <h4 className="font-medium mb-2 flex items-center gap-2">
-                        <CategoryIcon className={`h-4 w-4 ${PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]?.color}`} />
+                        <CategoryIcon className="h-4 w-4" />
                         {PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]?.label}
                       </h4>
                       <div className="grid grid-cols-2 gap-2">
@@ -302,7 +302,7 @@ export function FormPermissionMatrix({ form }: FormPermissionMatrixProps) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
+            <Users className="h-5 w-5 text-module-access" />
             User Permissions Matrix
           </CardTitle>
         </CardHeader>
@@ -333,7 +333,7 @@ export function FormPermissionMatrix({ form }: FormPermissionMatrixProps) {
                     >
                       <div className="flex items-center justify-center gap-1">
                         {React.createElement(PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]?.icon || Shield, {
-                          className: `h-4 w-4 ${PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]?.color}`
+                          className: 'h-4 w-4'
                         })}
                         {PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]?.label}
                       </div>
@@ -439,7 +439,7 @@ export function FormPermissionMatrix({ form }: FormPermissionMatrixProps) {
 
           {users.length === 0 && (
             <div className="text-center py-12 text-muted-foreground">
-              <Shield className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <Shield className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-compliance" />
               <p>No users found</p>
               <p className="text-sm">Add users to the project to manage their form permissions</p>
             </div>

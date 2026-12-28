@@ -49,7 +49,7 @@ export function SelectFieldConfigPanel({ field, onConfigChange }: SelectFieldCon
 
   const handleAddOption = () => {
     const newOption = {
-      id: `option-${Date.now()}`,
+      id: `option-${crypto.randomUUID()}`,
       value: '',
       label: ''
     };
@@ -74,7 +74,7 @@ export function SelectFieldConfigPanel({ field, onConfigChange }: SelectFieldCon
         <div className="flex items-center justify-between">
           <Label>Options</Label>
           <Button onClick={handleAddOption} size="sm" variant="outline">
-            <Plus className="h-4 w-4 mr-1" />
+            <Plus className="h-4 w-4 mr-1 text-module-forms" />
             Add Option
           </Button>
         </div>
@@ -100,7 +100,7 @@ export function SelectFieldConfigPanel({ field, onConfigChange }: SelectFieldCon
                       size="sm"
                       variant="ghost"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4 text-module-compliance" />
                     </Button>
                   </div>
                 </CardContent>

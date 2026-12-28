@@ -7,7 +7,7 @@
 // Map of route paths to their lazy import functions
 // These are the actual dynamic imports that React.lazy uses
 const CRITICAL_MODULE_IMPORTS: Record<string, () => Promise<unknown>> = {
-  '/dashboard': () => import('@/pages/Dashboard'),
+  '/dashboard': () => import('@/pages/Projects'),
   '/forms': () => import('@/pages/Forms'),
   '/form-builder': () => import('@/pages/FormBuilder'),
   '/form-edit': () => import('@/pages/FormEdit'),

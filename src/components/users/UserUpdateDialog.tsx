@@ -256,7 +256,7 @@ export function UserUpdateDialog({ isOpen, onOpenChange, onUpdateComplete }: Use
                       onChange={handleFileUpload}
                       disabled={isProcessing}
                     />
-                    <Upload className="h-5 w-5 text-muted-foreground" />
+                    <Upload className="h-5 w-5 text-module-forms" />
                   </div>
                 </CardContent>
               </Card>

@@ -151,7 +151,7 @@ export function MatrixGridFieldConfig({ config, onUpdate, errors }: MatrixGridFi
                       size="sm"
                       variant="outline"
                     >
-                      <Plus className="h-3 w-3 mr-1" />
+                      <Plus className="h-3 w-3 mr-1 text-module-forms" />
                       Add Option
                     </Button>
                   </div>

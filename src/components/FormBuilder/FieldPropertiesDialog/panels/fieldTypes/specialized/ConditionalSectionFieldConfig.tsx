@@ -5,6 +5,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button';
 import { X, Plus } from 'lucide-react';
 import { useCurrentFormFields } from '@/hooks/useCurrentFormFields';
+import { FormConditionOperator, FormConditionValue } from '@/components/rules/FormConditionEditor';
+import { isTypedCondition, typedConditionPatch } from '@/lib/form-conditions';
 
 interface ConditionalSectionFieldConfigProps {
   config: any;
@@ -15,7 +17,7 @@ interface ConditionalSectionFieldConfigProps {
 export function ConditionalSectionFieldConfig({ config, onUpdate, errors }: ConditionalSectionFieldConfigProps) {
   const customConfig = config.customConfig || {};
   const conditions = customConfig.conditions || [];
-  const { formFieldOptions } = useCurrentFormFields();
+  const { formFieldOptions, currentForm } = useCurrentFormFields();
 
   const handleConfigChange = (key: string, value: any) => {
     onUpdate({
@@ -77,18 +79,29 @@ export function ConditionalSectionFieldConfig({ config, onUpdate, errors }: Cond
               size="sm"
               onClick={addCondition}
             >
-              <Plus className="h-4 w-4 mr-1" />
+              <Plus className="h-4 w-4 mr-1 text-module-forms" />
               Add Condition
             </Button>
           </div>
 
-          {conditions.map((condition: any, index: number) => (
-            <div key={condition.id} className="flex items-center space-x-2 p-3 border rounded-lg bg-gray-50">
+          {conditions.map((condition: any, index: number) => {
+            const fields = (currentForm?.fields || []).filter(f => f.id !== config.id);
+            const selectedField = fields.find(f => f.id === condition.field);
+            const patchCondition = (patch: Record<string, any>) => {
+              const updatedConditions = [...conditions];
+              updatedConditions[index] = { ...updatedConditions[index], ...patch };
+              handleConfigChange('conditions', updatedConditions);
+            };
+            return (
+            <div key={condition.id} className="flex flex-wrap items-start gap-2 p-3 border rounded-lg bg-gray-50 dark:bg-gray-900">
               <Select
                 value={condition.field}
-                onValueChange={(value) => updateCondition(index, 'field', value)}
+                onValueChange={(value) => patchCondition({
+                  field: value,
+                  ...typedConditionPatch(fields.find(f => f.id === value)?.type),
+                })}
               >
-                <SelectTrigger className="flex-1">
+                <SelectTrigger className="flex-1 min-w-[140px]">
                   <SelectValue placeholder="Select field" />
                 </SelectTrigger>
                 <SelectContent>
@@ -99,31 +112,39 @@ export function ConditionalSectionFieldConfig({ config, onUpdate, errors }: Cond
                   ))}
                 </SelectContent>
               </Select>
-              <Select
-                value={condition.operator}
-                onValueChange={(value) => updateCondition(index, 'operator', value)}
-              >
-                <SelectTrigger className="w-32">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="==">Equals</SelectItem>
-                  <SelectItem value="!=">Not equals</SelectItem>
-                  <SelectItem value=">">Greater than</SelectItem>
-                  <SelectItem value="<">Less than</SelectItem>
-                  <SelectItem value=">=">Greater or equal</SelectItem>
-                  <SelectItem value="<=">Less or equal</SelectItem>
-                  <SelectItem value="contains">Contains</SelectItem>
-                  <SelectItem value="isEmpty">Is empty</SelectItem>
-                  <SelectItem value="isNotEmpty">Is not empty</SelectItem>
-                </SelectContent>
-              </Select>
-              <Input
-                placeholder="Value"
-                value={condition.value}
-                onChange={(e) => updateCondition(index, 'value', e.target.value)}
-                className="flex-1"
+              <FormConditionOperator
+                condition={condition}
+                field={selectedField}
+                onChange={patchCondition}
+                legacyOperators={[
+                  { value: '==', label: 'Equals' },
+                  { value: '!=', label: 'Not equals' },
+                  { value: '>', label: 'Greater than' },
+                  { value: '<', label: 'Less than' },
+                  { value: '>=', label: 'Greater or equal' },
+                  { value: '<=', label: 'Less or equal' },
+                  { value: 'contains', label: 'Contains' },
+                  { value: 'isEmpty', label: 'Is empty' },
+                  { value: 'isNotEmpty', label: 'Is not empty' },
+                ]}
               />
+              {isTypedCondition(condition) ? (
+                <FormConditionValue
+                  key={`${condition.field}:${condition.operator}`}
+                  condition={condition}
+                  field={selectedField}
+                  sourceFields={fields}
+                  onChange={patchCondition}
+                  className="flex-1 min-w-[160px]"
+                />
+              ) : (
+                <Input
+                  placeholder="Value"
+                  value={condition.value}
+                  onChange={(e) => updateCondition(index, 'value', e.target.value)}
+                  className="flex-1"
+                />
+              )}
               <Button
                 type="button"
                 variant="ghost"
@@ -134,7 +155,8 @@ export function ConditionalSectionFieldConfig({ config, onUpdate, errors }: Cond
                 <X className="h-4 w-4" />
               </Button>
             </div>
-          ))}
+            );
+          })}
 
           {conditions.length === 0 && (
             <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed">

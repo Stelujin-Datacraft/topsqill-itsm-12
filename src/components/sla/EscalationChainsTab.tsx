@@ -2,6 +2,7 @@
  import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
  import { Button } from '@/components/ui/button';
  import { Badge } from '@/components/ui/badge';
+ import { activeInactiveBadgeClass } from '@/lib/statusBadge';
  import { Plus, Edit, Trash2, AlertTriangle, ArrowRight, Users, User } from 'lucide-react';
  import { useEscalationChains, EscalationChain } from '@/hooks/useSLAManagement';
  import { EscalationChainDialog } from './EscalationChainDialog';
@@ -117,7 +118,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                    <div>
                      <CardTitle className="text-base flex items-center gap-2">
                        {chain.name}
-                       <Badge variant={chain.is_active ? 'default' : 'secondary'}>
+                       <Badge className={activeInactiveBadgeClass(chain.is_active ? 'active' : 'inactive')}>
                          {chain.is_active ? 'Active' : 'Inactive'}
                        </Badge>
                      </CardTitle>
@@ -133,7 +134,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                        size="sm"
                        onClick={() => handleEdit(chain)}
                      >
-                       <Edit className="h-3 w-3 mr-1" />
+                       <Edit className="h-3 w-3 mr-1 text-module-reports" />
                        Edit
                      </Button>
                      <Button
@@ -145,7 +146,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                          setDeleteDialogOpen(true);
                        }}
                      >
-                       <Trash2 className="h-3 w-3" />
+                       <Trash2 className="h-3 w-3 text-module-compliance" />
                      </Button>
                    </div>
                  </div>
@@ -163,7 +164,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                                +{level.hours_after_breach}h
                              </span>
                              {level.escalate_to_user_id && <User className="h-3 w-3" />}
-                             {level.escalate_to_group_id && <Users className="h-3 w-3" />}
+                             {level.escalate_to_group_id && <Users className="h-3 w-3 text-module-access" />}
                            </div>
                            {index < (chain.levels?.length || 0) - 1 && (
                              <ArrowRight className="h-4 w-4 text-muted-foreground" />

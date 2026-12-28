@@ -70,7 +70,7 @@ export default function VisEnterprise() {
 
   if (loading) {
     return (
-      <VisPageShell>
+      <VisPageShell title="Enterprise admin">
         <div className="flex items-center justify-center py-24 text-muted-foreground gap-2">
           <Loader2 className="h-5 w-5 animate-spin" /> Loading enterprise admin…
         </div>
@@ -80,7 +80,7 @@ export default function VisEnterprise() {
 
   if (error) {
     return (
-      <VisPageShell>
+      <VisPageShell title="Enterprise admin">
         <VisSubnav active="enterprise" />
         <p className="text-destructive font-medium py-8">{error}</p>
         <Button variant="outline" onClick={() => { setError(null); reload(); }}>Retry</Button>
@@ -99,13 +99,12 @@ export default function VisEnterprise() {
           : 'bg-muted text-muted-foreground border-border';
 
   return (
-    <VisPageShell>
-      <VisPageHeader
-        title="Enterprise admin"
-        description="Advanced platform controls (OIDC, drift, self-healing). Not part of the CrowdStrike → Form API setup path — use Connections instead."
-        backTo="/vis/connections"
-        backLabel="Connections"
-      />
+    <VisPageShell
+      title="Enterprise admin"
+      description="Advanced platform controls (OIDC, drift, self-healing). Not part of the CrowdStrike → Form API setup path — use Connections instead."
+      backTo="/vis/connections"
+      backLabel="Connections"
+    >
       <VisSubnav active="enterprise" />
 
       <nav className="flex flex-wrap gap-1 border-b border-border/60 pb-px -mx-1 px-1">

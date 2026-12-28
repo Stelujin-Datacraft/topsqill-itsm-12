@@ -327,8 +327,7 @@ export function DynamicValueInput({ field, value, onChange, hideFieldCaption = f
               className="focus:outline-none"
             >
               <Star
-                className={cn(
-                  "h-5 w-5 transition-colors",
+                className={cn( "h-5 w-5 transition-colors",
                   i < numValue ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground"
                 )}
               />

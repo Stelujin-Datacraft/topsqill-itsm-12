@@ -117,7 +117,7 @@
            AI-Powered SLA Predictions
          </h3>
          <Button variant="outline" size="sm" onClick={loadPredictions}>
-           <RefreshCw className="h-4 w-4 mr-2" />
+           <RefreshCw className="h-4 w-4 mr-2 text-module-feeds" />
            Refresh
          </Button>
        </div>
@@ -189,7 +189,7 @@
                    <div
                      key={prediction.id}
                      className="p-4 hover:bg-muted/50 transition-colors cursor-pointer"
-                     onClick={() => navigate(`/submissions/${prediction.submission_id}`)}
+                     onClick={() => navigate(`/submission/${prediction.submission_id}`)}
                    >
                      <div className="flex items-start justify-between gap-4">
                        <div className="flex-1 min-w-0">

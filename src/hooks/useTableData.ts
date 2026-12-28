@@ -1,6 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { backend as supabase } from '@/services/api';
 import { evaluateFilterCondition, extractComparableValue } from '@/utils/filterUtils';
+import { evaluateRecordFilter, isTypedRecordFilter, prepareRecordFilters, type RecordFilterOptions } from '@/lib/record-filters';
+import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
+import { patchRows } from '@/hooks/useFreshCalculations';
+import { filterNeedsIdentity } from '@/lib/typed-filters';
+
+const REALTIME_DELAY_MS = 400;
 
 interface SubmissionRow {
   id: string;
@@ -14,7 +20,7 @@ interface SubmissionRow {
   approval_timestamp?: string;
 }
 
-interface FilterCondition {
+interface FilterCondition extends RecordFilterOptions {
   field: string;
   operator: string;
   value: any;
@@ -67,7 +73,8 @@ export function useTableData(
   const loadData = useCallback(async (
     currentFilters: FilterGroup[],
     currentDrilldownFilters: DrilldownFilter[],
-    currentJoinConfig?: JoinConfig
+    currentJoinConfig?: JoinConfig,
+    silent = false
   ) => {
     if (!formId) {
       setData([]);
@@ -76,7 +83,7 @@ export function useTableData(
     }
 
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
 
       // Get total count first - simple query
       const countResult = await supabase
@@ -127,9 +134,23 @@ export function useTableData(
       }));
 
       // Apply configured filters (from builder / Add Table UI)
+      await prepareRecordFilters(currentFilters);
+      const hasTypedFilters = Boolean(currentFilters?.some(group => group.conditions?.some(isTypedRecordFilter)));
+      const typedFieldTypes: Record<string, string> = {};
+      if (hasTypedFilters) {
+        const { data: fields, error: fieldsError } = await supabase
+          .from('form_fields')
+          .select('id, field_type')
+          .eq('form_id', formId);
+        if (fieldsError) console.error('Error loading field types for filters:', fieldsError);
+        (fields || []).forEach(field => { typedFieldTypes[field.id] = field.field_type; });
+      }
       if (currentFilters && currentFilters.length > 0) {
         const matchesCondition = (row: SubmissionRow, condition: FilterCondition): boolean => {
           if (!condition.field) return true;
+          if (isTypedRecordFilter(condition)) {
+            return evaluateRecordFilter(row, condition, { fieldType: typedFieldTypes[condition.field] });
+          }
 
           const rawValue = row.submission_data?.[condition.field];
           const target = condition.value;
@@ -209,7 +230,7 @@ export function useTableData(
     } catch (error) {
       setData([]);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [formId, currentPage, pageSize]);
 
@@ -544,6 +565,8 @@ export function useTableData(
   useEffect(() => {
     if (!formId) return;
 
+    // One save can change many records, so wait for the last one before reloading.
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const channel = supabase
       .channel(`table-data-realtime-${formId}`)
       .on(
@@ -554,24 +577,40 @@ export function useTableData(
           table: 'form_submissions',
           filter: `form_id=eq.${formId}`,
         },
-        (payload) => {
-          console.log('🔄 Realtime table data change:', payload.eventType);
-          loadData(
+        () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => void loadData(
             JSON.parse(filtersRef.current) as FilterGroup[],
             JSON.parse(drilldownFiltersRef.current) as DrilldownFilter[],
-            JSON.parse(joinConfigRef.current) as JoinConfig | undefined
-          );
+            joinConfigRef.current ? JSON.parse(joinConfigRef.current) as JoinConfig : undefined,
+            true
+          ), REALTIME_DELAY_MS);
         }
       )
       .subscribe();
 
     return () => {
+      clearTimeout(timer);
       supabase.removeChannel(channel);
     };
   }, [formId, loadData]);
 
+  const filterIdentityVersion = useRecordFilterIdentity();
+  const previousIdentityVersion = useRef(filterIdentityVersion);
+  useEffect(() => {
+    if (previousIdentityVersion.current === filterIdentityVersion) return;
+    previousIdentityVersion.current = filterIdentityVersion;
+    if (formId && filters?.some(group => group.conditions?.some(c => filterNeedsIdentity(c.operator)))) {
+      loadData(filters, drilldownFilters, joinConfig);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterIdentityVersion]);
+
+  const applyChanges = useCallback((changes: Record<string, Record<string, any>>) => setData(prev => patchRows(prev, changes)), []);
+
   return {
     data,
+    applyChanges,
     loading,
     totalCount,
     currentPage,

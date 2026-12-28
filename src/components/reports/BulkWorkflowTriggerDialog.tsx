@@ -57,7 +57,7 @@ export function BulkWorkflowTriggerDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {mode === 'selected' ? (
-              <Play className="icon-lg text-info" />
+              <Play className="icon-lg text-module-workflows" />
             ) : (
               <PlayCircle className="icon-lg text-accent" />
             )}

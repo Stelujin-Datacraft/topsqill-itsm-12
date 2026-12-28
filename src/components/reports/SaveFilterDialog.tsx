@@ -53,7 +53,7 @@ export function SaveFilterDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Save className="icon-lg" />
+            <Save className="icon-lg text-module-workflows" />
             Save Current Filter
           </DialogTitle>
           <DialogDescription>

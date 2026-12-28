@@ -1,5 +1,7 @@
 import type { FormField } from '@/types/form';
 import { isSystemStatusField } from '@/lib/systemStatusField';
+import { evaluateFormCondition, isTypedCondition } from '@/lib/form-conditions';
+import type { FilterIdentity } from '@/lib/typed-filters';
 
 /**
  * Lifecycle/Status bars should be visible as soon as the record form opens.
@@ -9,6 +11,8 @@ import { isSystemStatusField } from '@/lib/systemStatusField';
 export function isLifecycleFieldVisible(
   field: FormField,
   formData: Record<string, any> = {},
+  identity: FilterIdentity = {},
+  fields?: FormField[],
 ): boolean {
   if (field.type !== 'select') return false;
   const cfg = (field.customConfig || {}) as Record<string, any>;
@@ -20,6 +24,17 @@ export function isLifecycleFieldVisible(
   if (!condition || !condition.fieldId) {
     // No condition configured → visible by default (do not hide until saved)
     return true;
+  }
+
+  if (isTypedCondition(condition)) {
+    const source = fields?.find(f => f.id === condition.fieldId);
+    return evaluateFormCondition(
+      condition,
+      formData[condition.fieldId],
+      formData,
+      identity,
+      source?.type || condition.fieldType,
+    );
   }
 
   const fieldValue = formData[condition.fieldId];
@@ -44,6 +59,7 @@ export function isLifecycleFieldVisible(
 export function getLifecycleFields(
   fields: FormField[] | undefined,
   formData: Record<string, any> = {},
+  identity: FilterIdentity = {},
 ): FormField[] {
   if (!fields?.length) return [];
   return fields.filter((field) => {
@@ -52,6 +68,6 @@ export function getLifecycleFields(
       field.type === 'select'
       && (cfg.displayAsLifecycle === true || isSystemStatusField(field));
     if (!isLifecycle) return false;
-    return isLifecycleFieldVisible(field, formData);
+    return isLifecycleFieldVisible(field, formData, identity, fields);
   });
 }

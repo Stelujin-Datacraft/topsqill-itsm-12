@@ -127,7 +127,7 @@
      <Dialog open={open} onOpenChange={setOpen}>
        <DialogTrigger asChild>
          <Button variant="outline" size="sm" className="gap-2">
-           <Sparkles className="h-4 w-4" />
+           <Sparkles className="h-4 w-4 text-module-query" />
            AI Generate
          </Button>
        </DialogTrigger>
@@ -257,12 +257,7 @@
                  <div className="flex items-center gap-2 flex-wrap">
                    {(result as GeneratedChain).levels?.map((level, index) => (
                      <React.Fragment key={index}>
-                      <div className={`px-3 py-2 rounded-lg flex items-center gap-2 bg-muted text-muted-foreground border ${
-                        level.level === 'L1' ? 'border-primary/30' :
-                        level.level === 'L2' ? 'border-amber-500/30' :
-                        level.level === 'L3' ? 'border-orange-500/30' :
-                        'border-destructive/30'
-                      }`}>
+                      <div className={`px-3 py-2 rounded-lg flex items-center gap-2 bg-muted text-muted-foreground border ${ level.level === 'L1' ? 'border-primary/30' : level.level === 'L2' ? 'border-amber-500/30' : level.level === 'L3' ? 'border-orange-500/30' : 'border-destructive/30' }`}>
                          <span className="font-semibold">{level.level}</span>
                          <span className="text-xs opacity-75">+{level.hours_after_breach}h</span>
                        </div>

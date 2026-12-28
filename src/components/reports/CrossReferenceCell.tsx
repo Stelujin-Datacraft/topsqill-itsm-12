@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ExternalLink, Loader2, ChevronDown, Plus, Minus, Layers } from 'lucide-react';
 import { useCrossReferenceData } from '@/hooks/useCrossReferenceData';
-import { useNavigate } from 'react-router-dom';
+import { OpenLink } from '@/components/shared/OpenLink';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +30,6 @@ interface CrossReferenceCellProps {
 }
 
 export function CrossReferenceCell({ submissionRefIds, field }: CrossReferenceCellProps) {
-  const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
   const [drilldownRecord, setDrilldownRecord] = useState<{ id: string; refId: string } | null>(null);
 
@@ -79,10 +78,6 @@ export function CrossReferenceCell({ submissionRefIds, field }: CrossReferenceCe
     tableDisplayFields
   );
 
-  const handleViewRecord = (recordId: string) => {
-    navigate(`/submission/${recordId}`);
-  };
-
   if (!targetFormId) {
     return <div className="text-xs text-muted-foreground italic">Configuration needed</div>;
   }
@@ -130,7 +125,7 @@ export function CrossReferenceCell({ submissionRefIds, field }: CrossReferenceCe
                 onClick={(e) => e.stopPropagation()}
                 title={expanded ? 'Collapse' : 'Expand linked records'}
               >
-                {expanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs" />}
+                {expanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs text-module-forms" />}
               </Button>
             </PopoverTrigger>
             <PopoverContent
@@ -152,27 +147,22 @@ export function CrossReferenceCell({ submissionRefIds, field }: CrossReferenceCe
           {/* Main link button */}
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="cursor-pointer hover:bg-accent text-left justify-start h-auto py-1.5 px-2 min-w-0"
-                onClick={() => handleViewRecord(record.id)}
+              <OpenLink
+                to={`/submission/${record.id}`}
+                className="flex min-w-0 flex-col items-start gap-0.5 overflow-hidden rounded-md border border-input px-2 py-1.5 text-left hover:bg-accent"
               >
-                <ExternalLink className="icon-xs mr-1.5 text-info flex-shrink-0" />
-                <div className="flex flex-col items-start gap-0.5 overflow-hidden">
-                  <SubmissionRefDisplay
-                    submissionRefId={record.submission_ref_id}
-                    submissionId={record.id}
-                    formName={targetFormName || undefined}
-                    variant="compact"
-                  />
-                  {hasDisplayData && (
-                    <span className="text-xs text-muted-foreground truncate max-w-[180px]">
-                      {record.displayData}
-                    </span>
-                  )}
-                </div>
-              </Button>
+                <SubmissionRefDisplay
+                  submissionRefId={record.submission_ref_id}
+                  submissionId={record.id}
+                  formName={targetFormName || undefined}
+                  variant="compact"
+                />
+                {hasDisplayData && (
+                  <span className="text-xs text-muted-foreground truncate max-w-[180px]">
+                    {record.displayData}
+                  </span>
+                )}
+              </OpenLink>
             </TooltipTrigger>
             {hasDisplayData && (
               <TooltipContent side="top" className="max-w-[300px]">
@@ -220,7 +210,7 @@ export function CrossReferenceCell({ submissionRefIds, field }: CrossReferenceCe
               onClick={(e) => e.stopPropagation()}
               title={expanded ? 'Collapse' : 'Expand linked records'}
             >
-              {expanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs" />}
+              {expanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs text-module-forms" />}
             </Button>
           </PopoverTrigger>
           <PopoverContent
@@ -243,7 +233,7 @@ export function CrossReferenceCell({ submissionRefIds, field }: CrossReferenceCe
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="cursor-pointer hover:bg-accent text-left justify-start h-auto py-1 px-2">
-              <ExternalLink className="icon-xs mr-1 text-info" />
+              <ExternalLink className="icon-xs mr-1 text-module-relationship" />
               <span className="text-sm text-primary font-medium">{records.length} linked records</span>
               <ChevronDown className="icon-xs ml-1 opacity-50" />
             </Button>
@@ -254,18 +244,15 @@ export function CrossReferenceCell({ submissionRefIds, field }: CrossReferenceCe
               return (
                 <DropdownMenuItem
                   key={record.id}
-                  className="cursor-pointer flex items-center justify-between gap-2 py-2"
-                  onClick={() => handleViewRecord(record.id)}
+                  className="flex items-center justify-between gap-2 py-2"
+                  onSelect={(event) => event.preventDefault()}
                 >
-                  <div className="flex items-start gap-2 flex-1 overflow-hidden">
-                    <ExternalLink className="icon-xs mt-0.5 text-info flex-shrink-0" />
-                    <div className="flex flex-col gap-0.5 overflow-hidden">
-                      <SubmissionRefDisplay submissionRefId={record.submission_ref_id} submissionId={record.id} formName={targetFormName || undefined} variant="compact" />
-                      {hasDisplayData && (
-                        <span className="text-xs text-muted-foreground truncate">{record.displayData}</span>
-                      )}
-                    </div>
-                  </div>
+                  <OpenLink to={`/submission/${record.id}`} className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden">
+                    <SubmissionRefDisplay submissionRefId={record.submission_ref_id} submissionId={record.id} formName={targetFormName || undefined} variant="compact" />
+                    {hasDisplayData && (
+                      <span className="text-xs text-muted-foreground truncate">{record.displayData}</span>
+                    )}
+                  </OpenLink>
                   <Button
                     variant="ghost"
                     size="icon"

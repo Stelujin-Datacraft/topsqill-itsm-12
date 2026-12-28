@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -5,12 +6,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Trash2, Plus, HelpCircle } from 'lucide-react';
 import { FormField } from '@/types/form';
 import { FormRule, FormRuleAction, FormRuleCondition, FieldOperator } from '@/types/rules';
 import { RuleDynamicValueInput } from './RuleDynamicValueInput';
+import { FormConditionOperator, FormConditionValue } from './FormConditionEditor';
+import { formConditionError, isConditionField, isTypedCondition, typedConditionPatch } from '@/lib/form-conditions';
 import { EmailTemplateSelector } from './EmailTemplateSelector';
 import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -87,9 +91,7 @@ export function EnhancedFormRuleBuilder({ fields, rules, onRulesChange }: Enhanc
   const { currentProject } = useProject();
 
   // Filter fields that can be used for conditions
-  const conditionFields = fields.filter(field => 
-    CONDITION_COMPATIBLE_TYPES.includes(field.type)
-  );
+  const conditionFields = fields.filter(field => isConditionField(field));
 
   const createNewRule = (): FormRule => ({
     id: `form-rule-${Date.now()}`,
@@ -120,6 +122,13 @@ export function EnhancedFormRuleBuilder({ fields, rules, onRulesChange }: Enhanc
     const validation = ExpressionEvaluator.validate(editingRule.logicExpression);
     if (!validation.valid) {
       setExpressionError(validation.error || 'Invalid expression');
+      return;
+    }
+
+    const conditionError = formConditionError(editingRule.conditions, fields);
+    if (conditionError) {
+      setExpressionError(conditionError);
+      toast.error(conditionError);
       return;
     }
     
@@ -243,7 +252,7 @@ export function EnhancedFormRuleBuilder({ fields, rules, onRulesChange }: Enhanc
           <Card key={rule.id} className="p-3">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2">
-                <Badge variant={rule.isActive ? 'default' : 'secondary'}>
+                <Badge className={activeInactiveBadgeClass(rule.isActive ? 'active' : 'inactive')}>
                   {rule.isActive ? 'Active' : 'Inactive'}
                 </Badge>
                 <span className="font-medium">{rule.name || 'Unnamed Rule'}</span>
@@ -279,7 +288,7 @@ export function EnhancedFormRuleBuilder({ fields, rules, onRulesChange }: Enhanc
                   size="sm"
                   onClick={() => deleteRule(rule.id)}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4 text-module-compliance" />
                 </Button>
               </div>
             </div>
@@ -339,7 +348,7 @@ export function EnhancedFormRuleBuilder({ fields, rules, onRulesChange }: Enhanc
               <div className="flex justify-between items-center mb-3">
                 <h4 className="font-medium">Conditions</h4>
                 <Button variant="outline" size="sm" onClick={addCondition}>
-                  <Plus className="h-4 w-4 mr-2" />
+                  <Plus className="h-4 w-4 mr-2 text-module-forms" />
                   Add Condition
                 </Button>
               </div>
@@ -356,7 +365,7 @@ export function EnhancedFormRuleBuilder({ fields, rules, onRulesChange }: Enhanc
                           onClick={() => removeCondition(condition.id)}
                           disabled={editingRule.conditions.length === 1}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
                       
@@ -367,9 +376,8 @@ export function EnhancedFormRuleBuilder({ fields, rules, onRulesChange }: Enhanc
                             value={condition.fieldId || ''}
                             onValueChange={(value) => updateCondition(condition.id, { 
                               fieldId: value,
-                              operator: '==',
-                              value: '',
-                              compareToField: undefined
+                              ...typedConditionPatch(fields.find(f => f.id === value)?.type),
+                              operator: typedConditionPatch(fields.find(f => f.id === value)?.type).operator as FieldOperator,
                             })}
                           >
                             <SelectTrigger>
@@ -387,26 +395,25 @@ export function EnhancedFormRuleBuilder({ fields, rules, onRulesChange }: Enhanc
 
                         <div>
                           <Label>Operator</Label>
-                          <Select
-                            value={condition.operator || '=='}
-                            onValueChange={(value: FieldOperator) => updateCondition(condition.id, { operator: value })}
-                            disabled={!condition.fieldId}
-                          >
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {getAvailableOperators(condition.fieldId || '').map((op) => (
-                                <SelectItem key={op.value} value={op.value}>
-                                  {op.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <FormConditionOperator
+                            condition={condition}
+                            field={fields.find(f => f.id === condition.fieldId)}
+                            legacyOperators={fieldOperators}
+                            onChange={(patch) => updateCondition(condition.id, patch as Partial<FormRuleCondition>)}
+                          />
                         </div>
 
                         <div>
                           <Label>Value</Label>
+                          {isTypedCondition(condition) ? (
+                            <FormConditionValue
+                              key={`${condition.id}:${condition.fieldId}:${condition.operator}`}
+                              condition={condition}
+                              field={fields.find(f => f.id === condition.fieldId)}
+                              sourceFields={conditionFields}
+                              onChange={(patch) => updateCondition(condition.id, patch as Partial<FormRuleCondition>)}
+                            />
+                          ) : (
                           <div className="space-y-2">
                             <div className="flex items-center space-x-2">
                               <Switch
@@ -442,6 +449,7 @@ export function EnhancedFormRuleBuilder({ fields, rules, onRulesChange }: Enhanc
                               />
                             )}
                           </div>
+                          )}
                         </div>
                       </div>
                     </div>

@@ -1,9 +1,11 @@
-
 import React from 'react';
 import { useProject } from '@/contexts/ProjectContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Project } from '@/types/project';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { OpenLink } from '@/components/shared/OpenLink';
+import { ProjectRowActions } from '@/components/projects/ProjectRowActions';
 import {
   Table,
   TableBody,
@@ -12,89 +14,51 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { 
-  Settings, 
-  Shield, 
-  Eye, 
-  Calendar,
-  User,
-  CheckCircle,
-  AlertCircle,
-  Trash2,
-  Copy
-} from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
-import { backend as supabase } from '@/services/api';
 import { toast } from 'sonner';
+import { copyText } from '@/lib/copyText';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
+import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { StatusDot } from '@/components/shared/StatusDot';
 
 interface ProjectsTableProps {
   projects: Project[];
-  currentProject: Project | null;
   onSelectProject: (project: Project) => void;
-  onManageAccess: (project: Project) => void;
-  onManageSettings: (project: Project) => void;
+  onRename: (project: Project) => void;
+  onManageSolutions: (project: Project) => void;
+  onDuplicate: (project: Project) => void;
+  onToggleStatus: (project: Project) => void;
+  busyProjectId?: string | null;
+  canReorder?: boolean;
+  reorderBusy?: boolean;
+  onMove?: (projectId: string, direction: -1 | 1) => void;
 }
 
-export function ProjectsTable({ 
-  projects, 
-  currentProject, 
-  onSelectProject, 
-  onManageAccess, 
-  onManageSettings 
+export function ProjectsTable({
+  projects,
+  onSelectProject,
+  onRename,
+  onManageSolutions,
+  onDuplicate,
+  onToggleStatus,
+  busyProjectId = null,
+  canReorder = false,
+  reorderBusy = false,
+  onMove,
 }: ProjectsTableProps) {
   const { userProfile } = useAuth();
-  const { userProjectPermissions, loadProjects } = useProject();
+  const { userProjectPermissions, deleteProject } = useProject();
   const navigate = useNavigate();
+  const isAdmin = userProfile?.role === 'admin';
 
-  const getUserProjectRole = (project: Project) => {
-    if (!userProfile) return 'No Access';
-    
-    // Check if user is organization admin
-    if (userProfile.role === 'admin') {
-      return 'Organization Admin';
-    }
-    
-    // Check if user is project creator
-    if (project.created_by === userProfile.id) {
-      return 'Project Creator';
-    }
-    
-    // Check permissions from context
-    const permissions = userProjectPermissions[project.id] || [];
-    if (permissions.includes('admin')) {
-      return 'Project Admin';
-    } else if (permissions.includes('editor')) {
-      return 'Project Editor';
-    } else if (permissions.includes('viewer')) {
-      return 'Project Viewer';
-    }
-    
-    return 'Member';
-  };
-
-  const canManageProject = (project: Project) => {
+  const canManageAccess = (project: Project) => {
     if (!userProfile) return false;
-    
-    // Organization admin can manage all projects
     if (userProfile.role === 'admin') return true;
-    
-    // Project creator can manage their project
     if (project.created_by === userProfile.id) return true;
-    
-    // Check if user has admin permissions on this project
     const permissions = userProjectPermissions[project.id] || [];
     return permissions.includes('admin') || permissions.includes('manage_access');
-  };
-
-  const getStatusIcon = (status: string) => {
-    return status === 'active' ? (
-      <CheckCircle className="icon-md text-success" />
-    ) : (
-      <AlertCircle className="icon-md text-warning" />
-    );
   };
 
   const handleRowClick = (project: Project) => {
@@ -102,55 +66,73 @@ export function ProjectsTable({
     navigate(`/projects/${project.id}/overview`);
   };
 
-  const handleManageAccess = (e: React.MouseEvent, project: Project) => {
-    e.stopPropagation();
-    console.log('Navigating to access management for project:', project.id);
-    navigate(`/projects/${project.id}/access`);
-  };
-
-  const handleManageSettings = (e: React.MouseEvent, project: Project) => {
-    e.stopPropagation();
-    console.log('Navigating to settings for project:', project.id);
-    // For now, just show console log since settings page isn't implemented
-    console.log('Settings page not yet implemented for project:', project.id);
-  };
   const handleCopyId = (e: React.MouseEvent, projectId: string) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(projectId);
-    toast.success('Project ID copied to clipboard');
+    void copyText(projectId)
+      .then(() => toast.success('Project ID copied to clipboard'))
+      .catch(() => toast.error('Could not copy project ID'));
+  };
+
+  const handleRename = (e: React.MouseEvent, project: Project) => {
+    e.stopPropagation();
+    if (!isAdmin) {
+      toast.error('Only administrators can rename projects');
+      return;
+    }
+    onRename(project);
+  };
+
+  const handleManageSolutions = (e: React.MouseEvent, project: Project) => {
+    e.stopPropagation();
+    if (!isAdmin) {
+      toast.error('Only administrators can add or remove solutions');
+      return;
+    }
+    onManageSolutions(project);
   };
 
   const handleDeleteProject = async (e: React.MouseEvent, project: Project) => {
     e.stopPropagation();
-    
+    if (!isAdmin) {
+      toast.error('Only administrators can delete projects');
+      return;
+    }
+
     const confirmMessage = `Are you sure you want to delete "${project.name}"? This action cannot be undone and will delete all forms, workflows, and reports in this project.`;
-    
     if (!window.confirm(confirmMessage)) {
       return;
     }
 
     try {
-      // Delete the project
-      const { error } = await supabase
-        .from('projects')
-        .delete()
-        .eq('id', project.id);
-
-      if (error) {
-        console.error('Error deleting project:', error);
-        toast.error('Failed to delete project');
-        return;
-      }
-
+      await deleteProject(project.id);
       toast.success('Project deleted successfully');
-      
-      // Refresh the projects list
-      await loadProjects();
     } catch (error) {
       console.error('Error deleting project:', error);
-      toast.error('An unexpected error occurred');
+      toast.error(error instanceof Error ? error.message : 'Failed to delete project');
     }
   };
+
+  const actionsFor = (project: Project, compact = false) => (
+    <ProjectRowActions
+      project={project}
+      canManageAccess={canManageAccess(project)}
+      isAdmin={isAdmin}
+      compact={compact}
+      onCopyId={handleCopyId}
+      busy={busyProjectId === project.id}
+      onRename={handleRename}
+      onManageSolutions={handleManageSolutions}
+      onDuplicate={(event, item) => {
+        event.stopPropagation();
+        onDuplicate(item);
+      }}
+      onToggleStatus={(event, item) => {
+        event.stopPropagation();
+        onToggleStatus(item);
+      }}
+      onDelete={handleDeleteProject}
+    />
+  );
 
   if (projects.length === 0) {
     return (
@@ -163,59 +145,47 @@ export function ProjectsTable({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Your Projects</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {/* Mobile cards */}
+    <div>
         <div className="sm:hidden space-y-3">
-          {projects.map((project) => {
-            const userRole = getUserProjectRole(project);
-            const canManage = canManageProject(project);
-            const isCurrent = currentProject?.id === project.id;
+          {projects.map((project, index) => {
+            const showActions = canManageAccess(project) || isAdmin;
             return (
               <Card
                 key={project.id}
-                className={`cursor-pointer hover:bg-muted/30 transition-colors ${isCurrent ? 'border-primary/50 bg-primary/5' : ''}`}
+                className="cursor-pointer hover:bg-muted/30 transition-colors"
                 onClick={() => handleRowClick(project)}
               >
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="font-medium truncate">{project.name}</div>
-                      {project.description && (
-                        <div className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{project.description}</div>
+                    <div className="flex min-w-0 flex-1 items-start gap-2">
+                      {canReorder && onMove && (
+                        <ReorderButtons
+                          canMoveUp={index > 0}
+                          canMoveDown={index < projects.length - 1}
+                          disabled={reorderBusy}
+                          onMoveUp={() => onMove(project.id, -1)}
+                          onMoveDown={() => onMove(project.id, 1)}
+                        />
                       )}
+                      <StatusDot status={project.status} className="mt-1.5" />
+                      <div className="min-w-0 flex-1">
+                        <OpenLink to={`/projects/${project.id}/overview`} className="font-medium truncate">{project.name}</OpenLink>
+                        {project.description && (
+                          <div className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{project.description}</div>
+                        )}
+                      </div>
                     </div>
-                    {isCurrent && (
-                      <Badge variant="outline" className="shrink-0 text-xs">
-                        <Eye className="icon-xs mr-1" />Current
-                      </Badge>
-                    )}
                   </div>
                   <div className="flex items-center gap-2 flex-wrap text-xs">
-                    <div className="flex items-center gap-1">
-                      {getStatusIcon(project.status)}
-                      <Badge variant={project.status === 'active' ? 'default' : 'secondary'} className="text-xs">{project.status}</Badge>
-                    </div>
-                    <Badge variant="outline" className="text-xs">{userRole}</Badge>
+                    <Badge className={`text-xs capitalize ${activeInactiveBadgeClass(project.status)}`}>{project.status}</Badge>
                     <span className="text-muted-foreground flex items-center gap-1">
                       <Calendar className="icon-xs" />
                       {format(new Date(project.created_at), 'MMM d, yyyy')}
                     </span>
                   </div>
-                  {canManage && (
-                    <div className="flex items-center gap-1 pt-1 border-t">
-                      <Button size="sm" variant="ghost" className="h-8 px-2" onClick={(e) => handleCopyId(e, project.id)} title="Copy ID">
-                        <Copy className="icon-md text-module-relationship" />
-                      </Button>
-                      <Button size="sm" variant="ghost" className="h-8 px-2" onClick={(e) => handleManageAccess(e, project)} title="Access">
-                        <Shield className="icon-md text-module-compliance" />
-                      </Button>
-                      <Button size="sm" variant="ghost" className="h-8 px-2 ml-auto" onClick={(e) => handleDeleteProject(e, project)} title="Delete">
-                        <Trash2 className="icon-md text-module-compliance" />
-                      </Button>
+                  {showActions && (
+                    <div className="flex items-center gap-1 pt-1 border-t" onClick={(event) => event.stopPropagation()}>
+                      {actionsFor(project, true)}
                     </div>
                   )}
                 </CardContent>
@@ -224,66 +194,55 @@ export function ProjectsTable({
           })}
         </div>
 
-        {/* Desktop table */}
         <div className="hidden sm:block overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
+              {canReorder && <TableHead className="w-10" />}
               <TableHead>Project Name</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Your Role</TableHead>
               <TableHead>Created Date</TableHead>
-              <TableHead>Selected</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {projects.map((project) => {
-              const userRole = getUserProjectRole(project);
-              const canManage = canManageProject(project);
-              
+            {projects.map((project, index) => {
+              const showActions = canManageAccess(project) || isAdmin;
+
               return (
-                <TableRow 
-                  key={project.id} 
+                <TableRow
+                  key={project.id}
                   className="cursor-pointer hover:bg-muted/50"
                   onClick={() => handleRowClick(project)}
                 >
+                  {canReorder && onMove && (
+                    <TableCell className="w-10 pr-0">
+                      <ReorderButtons
+                        canMoveUp={index > 0}
+                        canMoveDown={index < projects.length - 1}
+                        disabled={reorderBusy}
+                        onMoveUp={() => onMove(project.id, -1)}
+                        onMoveDown={() => onMove(project.id, 1)}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell>
-                    <div>
-                      <div className="font-medium">{project.name}</div>
-                      {project.description && (
-                        <div className="text-sm text-muted-foreground">
-                          {project.description}
-                        </div>
-                      )}
+                    <div className="flex items-start gap-2">
+                      <StatusDot status={project.status} className="mt-1.5" />
+                      <div>
+                        <OpenLink to={`/projects/${project.id}/overview`}>{project.name}</OpenLink>
+                        {project.description && (
+                          <div className="text-sm text-muted-foreground">
+                            {project.description}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
-                      {getStatusIcon(project.status)}
-                      <Badge variant={project.status === 'active' ? 'default' : 'secondary'}>
-                        {project.status}
-                      </Badge>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <User className="icon-md text-muted-foreground" />
-                      <Badge 
-                        variant={userRole.includes('Admin') ? 'default' : 'outline'}
-                        className={
-        userRole.includes('Admin')
-          ? 'bg-primary/10 text-foreground hover:bg-primary/20'
-          : userRole.includes('Editor')
-          ? 'bg-success/10 text-foreground hover:bg-success/20'
-          : userRole.includes('Viewer')
-          ? 'bg-warning/10 text-foreground hover:bg-warning/20'
-          : 'bg-muted text-foreground hover:bg-muted/80'
-      }
-                      >
-                        {userRole}
-                      </Badge>
-                    </div>
+                    <Badge className={activeInactiveBadgeClass(project.status)}>
+                      <span className="capitalize">{project.status}</span>
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -294,47 +253,11 @@ export function ProjectsTable({
                     </div>
                   </TableCell>
                   <TableCell>
-                    {currentProject?.id === project.id && (
-                      <Badge variant="outline">
-                        <Eye className="icon-xs mr-1" />
-                        Current
-                      </Badge>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      {canManage ? (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={(e) => handleCopyId(e, project.id)}
-                            title="Copy Project ID"
-                          >
-                            <Copy className="icon-md text-module-relationship" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={(e) => handleManageAccess(e, project)}
-                            title="Manage Access"
-                          >
-                            <Shield className="icon-md text-module-forms" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={(e) => handleDeleteProject(e, project)}
-                            title="Delete Project"
-                            className="text-primary hover:text-primary"
-                          >
-                            <Trash2 className="icon-md text-module-compliance" />
-                          </Button>
-                        </>
+                    <div className="flex items-center gap-2" onClick={(event) => event.stopPropagation()}>
+                      {showActions ? (
+                        actionsFor(project)
                       ) : (
-                        <span className="text-xs text-muted-foreground">
-                          {userRole === 'No Access' ? 'No access' : 'Limited access'}
-                        </span>
+                        <span className="text-xs text-muted-foreground">Limited access</span>
                       )}
                     </div>
                   </TableCell>
@@ -344,7 +267,6 @@ export function ProjectsTable({
           </TableBody>
         </Table>
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

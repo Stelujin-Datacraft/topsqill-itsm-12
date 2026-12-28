@@ -317,7 +317,7 @@ export function RecordLinkageMap({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm">
-                    <Download className="icon-md mr-2" />
+                    <Download className="icon-md mr-2 text-module-knowledge" />
                     Export
                   </Button>
                 </DropdownMenuTrigger>

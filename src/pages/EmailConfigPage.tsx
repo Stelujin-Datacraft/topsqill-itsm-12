@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -6,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Trash2, Plus, Mail, Server, TestTube, ChevronDown, BarChart2, CheckCircle, XCircle } from 'lucide-react';
 import { backend as supabase } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
@@ -34,6 +36,7 @@ interface SMTPConfig {
 
 export default function EmailConfigPage() {
   const { userProfile } = useAuth();
+  const [searchParams] = useSearchParams();
   const [configs, setConfigs] = useState<SMTPConfig[]>([]);
   const [isCreating, setIsCreating] = useState(false);
   const [editingConfig, setEditingConfig] = useState<SMTPConfig | null>(null);
@@ -43,7 +46,10 @@ export default function EmailConfigPage() {
   const [configToTest, setConfigToTest] = useState<SMTPConfig | null>(null);
 
   const loadConfigs = async () => {
-    if (!userProfile?.organization_id) return;
+    if (!userProfile?.organization_id) {
+      setLoading(false);
+      return;
+    }
 
     try {
       const { data, error } = await supabase
@@ -69,6 +75,10 @@ export default function EmailConfigPage() {
   useEffect(() => {
     loadConfigs();
   }, [userProfile?.organization_id]);
+
+  useEffect(() => {
+    if (searchParams.get('create') === '1') setIsCreating(true);
+  }, [searchParams]);
 
   const createNewConfig = (): SMTPConfig => ({
     id: '',
@@ -202,7 +212,7 @@ export default function EmailConfigPage() {
 
   if (loading) {
     return (
-      <DashboardLayout title="Email Configuration">
+      <DashboardLayout title="Email Configuration" description="Configure SMTP settings for outgoing mail">
         <div className="flex items-center justify-center p-8">
           <div className="text-muted-foreground">Loading...</div>
         </div>
@@ -219,12 +229,13 @@ export default function EmailConfigPage() {
   return (
     <DashboardLayout 
       title="Email Configuration"
+      description="Configure SMTP settings for outgoing mail"
       actions={
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
-                <BarChart2 className="icon-md mr-2 text-module-workflows" />
+              <Button variant="outline">
+                <BarChart2 className="icon-md mr-2 text-module-reports" />
                 Data Analytics
                 <ChevronDown className="icon-md ml-2" />
               </Button>
@@ -265,11 +276,11 @@ export default function EmailConfigPage() {
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="sm" variant="outline" onClick={() => window.location.href = '/email-templates'}>
-            <Mail className="icon-md mr-2" />
+          <Button variant="outline" onClick={() => window.location.href = '/email-templates'}>
+            <Mail className="icon-md mr-2 text-module-email" />
             Templates
           </Button>
-          <Button size="sm" onClick={() => setIsCreating(true)}>
+          <Button onClick={() => setIsCreating(true)}>
             <Plus className="icon-md mr-2" />
             Add SMTP Config
           </Button>
@@ -279,6 +290,15 @@ export default function EmailConfigPage() {
       <div className="space-y-6 w-full">
 
         {/* Existing Configurations */}
+        {configs.length === 0 && !isCreating && !editingConfig ? (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <Server className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+              <h3 className="text-lg font-semibold">No SMTP servers configured</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Add an SMTP server from the header so the organisation can send email.</p>
+            </CardContent>
+          </Card>
+        ) : (
         <div className="grid grid-cols-1 gap-4 w-full">
           {configs.map((config) => (
             <Card key={config.id}>
@@ -290,9 +310,9 @@ export default function EmailConfigPage() {
                       {config.is_default && (
                         <Badge variant="default">Default</Badge>
                       )}
-                      {!config.is_active && (
-                        <Badge variant="secondary">Inactive</Badge>
-                      )}
+                      <Badge className={activeInactiveBadgeClass(config.is_active ? 'active' : 'inactive')}>
+                        {config.is_active ? 'Active' : 'Inactive'}
+                      </Badge>
                     </CardTitle>
                     <CardDescription>
                       {config.host}:{config.port} • {config.from_email}
@@ -328,7 +348,7 @@ export default function EmailConfigPage() {
                         deleteConfig(config.id);
                       }}
                     >
-                      <Trash2 className="icon-md" />
+                      <Trash2 className="icon-md text-module-compliance" />
                     </Button>
                   </div>
                 </div>
@@ -336,6 +356,7 @@ export default function EmailConfigPage() {
             </Card>
           ))}
         </div>
+        )}
 
         {/* Create/Edit Form */}
         {(isCreating || editingConfig) && (

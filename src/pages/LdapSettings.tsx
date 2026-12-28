@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { activeInactiveBadgeClass } from "@/lib/statusBadge";
 import { Separator } from "@/components/ui/separator";
 import { 
   Dialog, 
@@ -52,6 +53,7 @@ import {
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import DashboardLayout from "@/components/DashboardLayout";
+import { PagePanel } from "@/components/shared/PagePanel";
 import { PageBackButton } from "@/components/PageBackButton";
 import { LdapGroupMappings } from "@/components/ldap/LdapGroupMappings";
 import { LdapSyncLogs } from "@/components/ldap/LdapSyncLogs";
@@ -132,7 +134,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
           <Card className="max-w-md border-destructive/50">
             <CardHeader className="text-center">
               <div className="mx-auto mb-4 p-4 rounded-full bg-destructive/10 w-fit">
-                <Shield className="size-8 text-destructive" />
+                <Shield className="size-8 text-module-compliance" />
               </div>
               <CardTitle className="text-destructive">Access Denied</CardTitle>
               <CardDescription>
@@ -140,7 +142,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
               </CardDescription>
             </CardHeader>
             <CardContent className="flex justify-center">
-              <PageBackButton to="/dashboard">Back to Dashboard</PageBackButton>
+              <PageBackButton to="/projects">Back to Projects</PageBackButton>
             </CardContent>
           </Card>
         </div>
@@ -285,14 +287,10 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                         : (def.defaults.oidc_issuer_url ?? prev.oidc_issuer_url ?? ''),
                   }));
                 }}
-                className={`text-left p-3 rounded-lg border-2 transition-colors ${
-                  selected
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border hover:border-primary/40'
-                }`}
+                className={`text-left p-3 rounded-lg border-2 transition-colors ${ selected ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40' }`}
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <Icon className={`h-4 w-4 ${selected ? 'text-primary' : 'text-muted-foreground'}`} />
+                  <Icon className={`h-4 w-4 ${selected ? '' :'text-muted-foreground'}`} />
                   <span className={`text-sm font-semibold ${selected ? 'text-primary' : ''}`}>
                     {p.shortLabel}
                   </span>
@@ -314,7 +312,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
           <span>Connection</span>
         </TabsTrigger>
         <TabsTrigger value="search" className="gap-1 sm:gap-2 text-xs sm:text-sm px-2" disabled={isOidcProvider(formData.provider_type)}>
-          <Users className="icon-md shrink-0" />
+          <Users className="icon-md shrink-0 text-module-access" />
           <span>Search</span>
         </TabsTrigger>
         <TabsTrigger value="attributes" className="gap-1 sm:gap-2 text-xs sm:text-sm px-2" disabled={isOidcProvider(formData.provider_type)}>
@@ -751,7 +749,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
       description="Configure enterprise authentication and user synchronization"
       actions={createDialogButton}
     >
-      <div className="space-y-6">
+      <PagePanel>
 
         {/* Content */}
         {isLoading ? (
@@ -776,7 +774,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                 
                 <div className="grid sm:grid-cols-3 gap-6 mb-8 w-full">
                   <div className="flex flex-col items-center gap-3 p-6 rounded-xl bg-muted/50 border">
-                    <div className="p-3 rounded-full bg-green-100 dark:bg-green-900/30">
+                    <div className="p-3 rounded-full bg-primary/10">
                       <UserCheck className="icon-xl text-green-600" />
                     </div>
                     <div className="text-center">
@@ -785,8 +783,8 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                     </div>
                   </div>
                   <div className="flex flex-col items-center gap-3 p-6 rounded-xl bg-muted/50 border">
-                    <div className="p-3 rounded-full bg-blue-100 dark:bg-blue-900/30">
-                      <RefreshCw className="icon-xl text-info" />
+                    <div className="p-3 rounded-full bg-muted">
+                      <RefreshCw className="icon-xl text-module-feeds" />
                     </div>
                     <div className="text-center">
                       <p className="font-semibold">Auto Sync</p>
@@ -794,8 +792,8 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                     </div>
                   </div>
                   <div className="flex flex-col items-center gap-3 p-6 rounded-xl bg-muted/50 border">
-                    <div className="p-3 rounded-full bg-purple-100 dark:bg-purple-900/30">
-                      <Shield className="icon-xl text-accent" />
+                    <div className="p-3 rounded-full bg-muted">
+                      <Shield className="icon-xl text-module-compliance" />
                     </div>
                     <div className="text-center">
                       <p className="font-semibold">Group Mapping</p>
@@ -803,14 +801,6 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                     </div>
                   </div>
                 </div>
-                
-                <Button size="lg" className="gap-2" onClick={() => {
-                  setFormData(prev => ({ ...prev, name: getDefaultConfigName() }));
-                  setShowCreateDialog(true);
-                }}>
-                  <Plus className="icon-lg" />
-                  Add LDAP Configuration
-                </Button>
               </div>
             </CardContent>
           </Card>
@@ -825,7 +815,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       <p className="text-sm font-medium text-muted-foreground">Configurations</p>
                       <p className="text-3xl font-bold">{configurations.length}</p>
                     </div>
-                    <div className="p-3 rounded-full bg-primary/10">
+                    <div className="p-3 rounded-full bg-muted">
                       <Server className="icon-xl text-module-itam" />
                     </div>
                   </div>
@@ -839,8 +829,8 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       <p className="text-sm font-medium text-muted-foreground">Active</p>
                       <p className="text-3xl font-bold">{enabledConfigs}</p>
                     </div>
-                    <div className={`p-3 rounded-full ${enabledConfigs > 0 ? 'bg-green-100 dark:bg-green-900/30' : 'bg-muted'}`}>
-                      <Activity className={`h-6 w-6 ${enabledConfigs > 0 ? 'text-green-600' : 'text-muted-foreground'}`} />
+                    <div className="p-3 rounded-full bg-muted">
+                      <Activity className="h-6 w-6" />
                     </div>
                   </div>
                 </CardContent>
@@ -861,8 +851,8 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                         )}
                       </p>
                     </div>
-                    <div className={`p-3 rounded-full ${hasFailedSync ? 'bg-destructive/10' : 'bg-blue-100 dark:bg-blue-900/30'}`}>
-                      <RefreshCw className={`h-6 w-6 ${hasFailedSync ? 'text-destructive' : 'text-info'}`} />
+                    <div className="p-3 rounded-full bg-muted">
+                      <RefreshCw className="h-6 w-6 text-module-feeds" />
                     </div>
                   </div>
                 </CardContent>
@@ -893,8 +883,8 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                 <CardHeader className="pb-4">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
-                      <div className={`p-2 sm:p-3 rounded-xl shrink-0 ${config.is_enabled ? 'bg-green-100 dark:bg-green-900/30' : 'bg-muted'}`}>
-                        <Server className={`h-5 w-5 sm:h-6 sm:w-6 ${config.is_enabled ? 'text-green-600' : 'text-muted-foreground'}`} />
+                      <div className="p-2 sm:p-3 rounded-xl shrink-0 bg-muted">
+                        <Server className="h-5 w-5 sm:h-6 sm:w-6" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <CardTitle className="flex flex-wrap items-center gap-2 text-base sm:text-lg">
@@ -902,11 +892,9 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                           <Badge variant="outline" className="text-xs">
                             {getProviderLabel(config.provider_type)}
                           </Badge>
-                          {config.is_enabled ? (
-                            <Badge className="bg-green-500 hover:bg-green-600">Enabled</Badge>
-                          ) : (
-                            <Badge variant="secondary">Disabled</Badge>
-                          )}
+                          <Badge className={activeInactiveBadgeClass(config.is_enabled ? 'active' : 'inactive')}>
+                            {config.is_enabled ? 'Enabled' : 'Disabled'}
+                          </Badge>
                         </CardTitle>
                         <CardDescription className="font-mono text-xs mt-1 break-all">
                           {isOidcProvider(config.provider_type)
@@ -916,9 +904,9 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-                      <span className="text-sm text-muted-foreground">
+                      <Badge className={activeInactiveBadgeClass(config.is_enabled ? 'active' : 'inactive')}>
                         {config.is_enabled ? 'Active' : 'Inactive'}
-                      </span>
+                      </Badge>
                       <Switch
                         checked={config.is_enabled}
                         onCheckedChange={(checked) => toggleEnabled(config.id, checked)}
@@ -1009,7 +997,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       onClick={() => triggerSync(config.id)}
                       className="gap-2"
                     >
-                      <RefreshCw className="icon-md" />
+                      <RefreshCw className="icon-md text-module-feeds" />
                       Sync Now
                     </Button>
                     <Button
@@ -1018,7 +1006,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       onClick={() => handleViewSyncLogs(config.id)}
                       className="gap-2"
                     >
-                      <History className="icon-md" />
+                      <History className="icon-md text-module-reports" />
                       Sync History
                     </Button>
                     <Button
@@ -1027,7 +1015,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       onClick={() => openEditDialog(config)}
                       className="gap-2"
                     >
-                      <Settings className="icon-md" />
+                      <Settings className="icon-md text-module-overview" />
                       Settings
                     </Button>
                     <Button
@@ -1036,7 +1024,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
                       className="gap-2 text-destructive hover:text-destructive hover:bg-destructive/10"
                       onClick={() => setDeleteConfirmId(config.id)}
                     >
-                      <Trash2 className="icon-md" />
+                      <Trash2 className="icon-md text-module-compliance" />
                       Delete
                     </Button>
                   </div>
@@ -1064,7 +1052,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
             />
           </div>
         )}
-      </div>
+      </PagePanel>
 
       {/* Edit Dialog */}
       <Dialog open={!!editingConfig} onOpenChange={(open) => { if (!open) { setEditingConfig(null); resetForm(); } }}>
@@ -1092,7 +1080,7 @@ const [showCreateDialog, setShowCreateDialog] = useState(false);
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <Trash2 className="icon-lg text-destructive" />
+              <Trash2 className="icon-lg text-module-compliance" />
               Delete LDAP Configuration?
             </AlertDialogTitle>
             <AlertDialogDescription>

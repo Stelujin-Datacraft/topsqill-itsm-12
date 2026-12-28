@@ -84,7 +84,7 @@ export function PolicyApprovalFlow({
   if (approvals.length === 0) {
     return (
       <div className="text-center py-8">
-        <Users className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
+        <Users className="h-10 w-10 mx-auto mb-3 text-module-access" />
         <p className="text-sm text-muted-foreground">No approval flow configured yet</p>
         <p className="text-xs text-muted-foreground mt-1">Submit this document for approval to start the flow</p>
       </div>
@@ -187,8 +187,7 @@ export function PolicyApprovalFlow({
                     {isExpanded && (
                       <div className="mt-3 pt-3 border-t border-border/50 space-y-3">
                         {approval.comments && (
-                          <div className="text-xs bg-background/60 rounded p-2 italic">
-                            "{approval.comments}"
+                          <div className="text-xs bg-background/60 rounded p-2 italic">"{approval.comments}"
                           </div>
                         )}
 
@@ -239,9 +238,7 @@ export function PolicyApprovalFlow({
 
         {/* End Node */}
         <div className="flex items-center gap-3 mt-1">
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-            flowStatus === 'approved' ? 'bg-emerald-500' : flowStatus === 'rejected' ? 'bg-destructive' : 'bg-muted'
-          }`}>
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${ flowStatus === 'approved' ? 'bg-emerald-500' : flowStatus === 'rejected' ? 'bg-destructive' : 'bg-muted' }`}>
             {flowStatus === 'approved' ? (
               <CheckCircle className="icon-md text-white" />
             ) : flowStatus === 'rejected' ? (

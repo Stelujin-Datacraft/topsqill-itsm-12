@@ -81,7 +81,7 @@ export function PolicyBulkActions({
           )}
           {selectedIds.length === 1 && (
             <Button size="sm" variant="outline" onClick={() => onClone(selectedIds[0])} className="gap-1.5">
-              <Copy className="h-3.5 w-3.5" /> Clone
+              <Copy className="h-3.5 w-3.5 text-module-relationship" /> Clone
             </Button>
           )}
           <Button size="sm" variant="destructive" onClick={() => setConfirmAction('delete')} className="gap-1.5">

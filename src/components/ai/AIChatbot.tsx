@@ -103,8 +103,7 @@ export function AIChatbot() {
     <>
       {conditionResolutionDialogs}
     <div
-      className={cn(
-        "fixed bottom-6 right-6 bg-background border rounded-lg shadow-xl z-50 flex flex-col transition-all duration-200",
+      className={cn( "fixed bottom-6 right-6 bg-background border rounded-lg shadow-xl z-50 flex flex-col transition-all duration-200",
         isMinimized ? "w-72 h-14" : "w-[420px] h-[550px]"
       )}
     >
@@ -156,8 +155,7 @@ export function AIChatbot() {
                   className={cn("flex", message.role === 'user' ? "justify-end" : "justify-start")}
                 >
                   <div
-                    className={cn(
-                      "max-w-[85%] rounded-lg px-3 py-2 text-sm",
+                    className={cn( "max-w-[85%] rounded-lg px-3 py-2 text-sm",
                       message.role === 'user' ? "bg-primary text-primary-foreground" : "bg-muted"
                     )}
                   >
@@ -227,10 +225,10 @@ export function AIChatbot() {
                 <GitBranch className="h-3 w-3" />Workflows
               </Button>
               <Button variant="outline" size="sm" className="text-xs h-7 gap-1" onClick={() => navigate('/reports')}>
-                <BarChart3 className="h-3 w-3" />Reports
+                <BarChart3 className="h-3 w-3 text-module-reports" />Reports
               </Button>
               <Button variant="outline" size="sm" className="text-xs h-7 gap-1" onClick={() => navigate('/query')}>
-                <Database className="h-3 w-3" />Query
+                <Database className="h-3 w-3 text-module-query" />Query
               </Button>
             </div>
           </div>

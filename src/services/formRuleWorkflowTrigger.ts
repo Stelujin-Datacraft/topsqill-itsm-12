@@ -1,6 +1,9 @@
 import { backend as supabase } from '@/services/api';
 import { FormRule, FieldOperator } from '@/types/rules';
 import { TriggerService } from './triggerService';
+import { evaluateFormCondition, isTypedCondition } from '@/lib/form-conditions';
+import { loadFormConditionIdentity } from '@/lib/form-condition-identity';
+import type { FilterIdentity } from '@/lib/typed-filters';
 
 interface FormField {
   id: string;
@@ -68,11 +71,16 @@ export class FormRuleWorkflowTrigger {
 
       console.log(`📋 Evaluating ${formRules.length} form rules`);
 
+      const activeTyped = formRules.filter(r => r.isActive).flatMap(r => (r.conditions || []).filter(isTypedCondition));
+      const identity = activeTyped.length
+        ? await loadFormConditionIdentity(activeTyped, userId, submissionId || undefined)
+        : undefined;
+
       // Evaluate each active rule
       for (const rule of formRules) {
         if (!rule.isActive) continue;
 
-        const conditionsMet = this.evaluateRuleConditions(rule, formData, formFields);
+        const conditionsMet = this.evaluateRuleConditions(rule, formData, formFields, identity);
         
         console.log(`📊 Rule "${rule.name}" (${rule.id}) evaluation:`, {
           conditionsMet,
@@ -301,7 +309,8 @@ export class FormRuleWorkflowTrigger {
   private static evaluateRuleConditions(
     rule: FormRule,
     formData: Record<string, any>,
-    formFields: FormField[]
+    formFields: FormField[],
+    identity?: FilterIdentity,
   ): boolean {
     if (!rule.conditions || rule.conditions.length === 0) return false;
 
@@ -309,6 +318,10 @@ export class FormRuleWorkflowTrigger {
     const results = rule.conditions.map((condition, index) => {
       if (condition.type === 'single' && condition.fieldId && condition.operator) {
         const currentValue = formData[condition.fieldId];
+        if (isTypedCondition(condition)) {
+          const field = formFields.find(f => f.id === condition.fieldId);
+          return evaluateFormCondition(condition, currentValue, formData, identity || {}, field?.type || condition.fieldType);
+        }
         return this.evaluateCondition(
           condition.operator as FieldOperator,
           currentValue,

@@ -32,7 +32,7 @@ export function DataFeedHistoryDialog({ open, onOpenChange, feed }: DataFeedHist
       case 'failed':
         return <XCircle className="h-4 w-4 text-destructive" />;
       case 'running':
-        return <RefreshCw className="h-4 w-4 text-blue-500 animate-spin" />;
+        return <RefreshCw className="h-4 w-4 animate-spin text-module-feeds" />;
       default:
         return <AlertCircle className="h-4 w-4 text-yellow-500" />;
     }
@@ -103,7 +103,7 @@ export function DataFeedHistoryDialog({ open, onOpenChange, feed }: DataFeedHist
         <ScrollArea className="max-h-[60vh]">
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
+              <RefreshCw className="h-6 w-6 animate-spin text-module-feeds" />
             </div>
           ) : runs.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">

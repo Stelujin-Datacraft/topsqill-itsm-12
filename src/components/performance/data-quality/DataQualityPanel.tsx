@@ -118,7 +118,7 @@ export function DataQualityPanel({ perfProjectId, selectedRecordId }: Props) {
     return (
       <Card className="border-dashed">
         <CardContent className="flex flex-col items-center justify-center py-12">
-          <Database className="h-12 w-12 text-muted-foreground mb-4" />
+          <Database className="h-12 w-12 mb-4 text-module-query" />
           <p className="font-medium text-foreground">No data source configured</p>
           <p className="text-sm text-muted-foreground mt-1">Link a form in the Data Sources tab first.</p>
         </CardContent>
@@ -142,7 +142,7 @@ export function DataQualityPanel({ perfProjectId, selectedRecordId }: Props) {
     return (
       <Card className="border-dashed">
         <CardContent className="flex flex-col items-center justify-center py-12">
-          <ShieldCheck className="h-12 w-12 text-muted-foreground mb-4" />
+          <ShieldCheck className="h-12 w-12 mb-4 text-module-compliance" />
           <p className="font-medium text-foreground">Record not found</p>
         </CardContent>
       </Card>

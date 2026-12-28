@@ -9,19 +9,11 @@ import {
   Search, 
   ChevronDown, 
   ChevronRight, 
-  Type, 
-  Mail, 
-  Hash, 
-  Calendar, 
-  FileText, 
-  CheckSquare, 
-  Circle, 
-  List, 
-  Upload,
   X,
   ChevronLeft
 } from 'lucide-react';
 import { FormField, FormPage } from '@/types/form';
+import { getFieldIconColor, getFieldTypeIcon } from '@/lib/fieldTypeAppearance';
 
 interface FormNavigationPanelProps {
   pages: FormPage[];
@@ -34,41 +26,6 @@ interface FormNavigationPanelProps {
   onToggleNavigation?: () => void;
   isCollapsed?: boolean;
 }
-
-const fieldTypeIcons = {
-  text: Type,
-  email: Mail,
-  number: Hash,
-  date: Calendar,
-  textarea: FileText,
-  checkbox: CheckSquare,
-  radio: Circle,
-  select: List,
-  file: Upload,
-  phone: Type,
-  time: Calendar,
-  switch: CheckSquare,
-};
-
-const FIELD_ICON_COLORS: Record<string, string> = {
-  text: 'text-module-forms',
-  textarea: 'text-module-forms',
-  email: 'text-module-email',
-  number: 'text-module-query',
-  date: 'text-module-workflows',
-  time: 'text-module-workflows',
-  datetime: 'text-module-workflows',
-  checkbox: 'text-module-reports',
-  radio: 'text-module-reports',
-  select: 'text-module-reports',
-  'multi-select': 'text-module-reports',
-  switch: 'text-module-reports',
-  'toggle-switch': 'text-module-reports',
-  file: 'text-module-knowledge',
-  image: 'text-module-knowledge',
-  phone: 'text-module-itam',
-};
-const getFieldIconColor = (type: string) => FIELD_ICON_COLORS[type] || 'text-module-forms';
 
 export function FormNavigationPanel({
   pages,
@@ -144,10 +101,7 @@ export function FormNavigationPanel({
     setSearchTerm('');
   };
 
-  const getFieldIcon = (type: FormField['type']) => {
-    const IconComponent = fieldTypeIcons[type] || Type;
-    return IconComponent;
-  };
+  const getFieldIcon = (type: FormField['type']) => getFieldTypeIcon(type);
 
   // Collapsed state - thin panel with expand button
   if (isCollapsed) {
@@ -225,9 +179,7 @@ export function FormNavigationPanel({
                 <div key={page.id} className="space-y-1">
                   {/* Page Header */}
                   <div
-                    className={`flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted/50 transition-colors ${
-                      currentPageId === page.id ? 'bg-muted font-medium' : ''
-                    }`}
+                    className={`flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted/50 transition-colors ${ currentPageId === page.id ? 'bg-muted font-medium' : '' }`}
                     onClick={() => togglePageExpansion(page.id)}
                   >
                     {isExpanded ? (
@@ -251,9 +203,7 @@ export function FormNavigationPanel({
                         return (
                           <div
                             key={field.id}
-                            className={`flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted/50 transition-colors ${
-                              isSelected ? 'bg-primary/10 border border-primary/20' : ''
-                            }`}
+                            className={`flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted/50 transition-colors ${ isSelected ? 'bg-primary/10 border border-primary/20' : '' }`}
                             onClick={() => handleFieldClick(field)}
                           >
                             <FieldIcon className={`h-3 w-3 flex-shrink-0 ${getFieldIconColor(field.type)}`} />

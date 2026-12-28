@@ -4,6 +4,7 @@ import { toast } from '@/hooks/use-toast';
 import { logFormAuditEvent, describeFormChanges } from '@/utils/formAuditLogger';
 import { ensureSystemStatusField } from '@/lib/systemStatusField';
 import { formatFormDeleteError } from '@/lib/formDeleteCleanup';
+import { parseShareSettings } from '@/lib/formShareSettings';
 
 export function useFormMutations() {
   const createForm = async (formData: Omit<Form, 'id' | 'createdAt' | 'updatedAt' | 'fields'>, userProfile: any) => {
@@ -32,6 +33,7 @@ export function useFormMutations() {
         form_rules: JSON.stringify(formData.formRules || []),
         layout: JSON.stringify(formData.layout || { columns: 1 }),
         pages: JSON.stringify(formData.pages || []),
+        ...(formData.submissionPrefix ? { submission_prefix: formData.submissionPrefix } : {}),
       };
 
       const { data, error } = await supabase
@@ -93,6 +95,8 @@ export function useFormMutations() {
         formRules: JSON.parse(data.form_rules as string),
         layout: JSON.parse(data.layout as string),
         pages,
+        reference_id: data.reference_id || undefined,
+        submissionPrefix: data.submission_prefix || undefined,
       };
 
       // Log audit event for form creation - MUST happen before returning
@@ -126,12 +130,13 @@ export function useFormMutations() {
       if (updates.status) updateData.status = updates.status;
       if (updates.permissions) updateData.permissions = JSON.stringify(updates.permissions);
       if (updates.isPublic !== undefined) updateData.is_public = updates.isPublic;
-      if (updates.shareSettings) updateData.share_settings = JSON.stringify(updates.shareSettings);
+      if (updates.shareSettings) updateData.share_settings = JSON.stringify(parseShareSettings(updates.shareSettings));
       if (updates.fieldRules) updateData.field_rules = JSON.stringify(updates.fieldRules);
       if (updates.formRules) updateData.form_rules = JSON.stringify(updates.formRules);
       if (updates.layout) updateData.layout = JSON.stringify(updates.layout);
       if (updates.pages) updateData.pages = JSON.stringify(updates.pages);
       if (updates.projectId) updateData.project_id = updates.projectId;
+      if (updates.submissionPrefix !== undefined) updateData.submission_prefix = updates.submissionPrefix;
 
       const { error } = await supabase
         .from('forms')

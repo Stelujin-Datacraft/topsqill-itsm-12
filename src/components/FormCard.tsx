@@ -42,7 +42,7 @@ interface FormCardProps {
   onView: (form: Form) => void;
   onDelete?: (form: Form) => void;
   submissionCount?: number;
-  layout?: 'grid' | 'list' | 'kanban';
+  layout?: 'grid' | 'list';
   canDelete?: boolean;
 }
 
@@ -68,7 +68,7 @@ export function FormCard({
     switch (status) {
       case 'active': 
         return { 
-          color: 'bg-green-100 text-green-800 border-green-200', 
+          color: 'border-transparent bg-emerald-500 text-white', 
           icon: CheckCircle, 
           iconColor: 'text-green-600' 
         };
@@ -108,6 +108,12 @@ export function FormCard({
           icon: Clock, 
           iconColor: 'text-purple-600' 
         };
+      case 'inactive':
+        return {
+          color: 'border-transparent bg-red-500 text-white',
+          icon: XCircle,
+          iconColor: 'text-red-600'
+        };
       case 'archived': 
         return { 
           color: 'bg-gray-100 text-gray-800 border-gray-200', 
@@ -144,8 +150,10 @@ export function FormCard({
                     </p>
                   )}
                 </div>
-                <Badge className={`${statusConfig.color} border shrink-0`}>
-                  <StatusIcon className={`h-3 w-3 mr-1 ${statusConfig.iconColor}`} />
+                <Badge className={`${statusConfig.color} shrink-0 ${form.status === 'active' || form.status === 'inactive' ? '' : 'border'}`}>
+                  {form.status !== 'active' && form.status !== 'inactive' && (
+                    <StatusIcon className={`h-3 w-3 mr-1 ${statusConfig.iconColor}`} />
+                  )}
                   <span className="text-xs font-medium capitalize">{form.status.replace('_', ' ')}</span>
                 </Badge>
               </div>
@@ -156,7 +164,7 @@ export function FormCard({
                   <span>{form.fields?.length || 0} fields</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4" />
+                  <BarChart3 className="h-4 w-4 text-module-reports" />
                   <span>{submissionCount} submissions</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -174,7 +182,7 @@ export function FormCard({
                 onClick={handleCopyId}
                 title="Copy Form ID"
               >
-                <Copy className="h-4 w-4" />
+                <Copy className="h-4 w-4 text-module-relationship" />
               </Button>
               <Button 
                 size="sm" 
@@ -182,7 +190,7 @@ export function FormCard({
                 onClick={() => onView(form)}
                 title="View Form"
               >
-                <Eye className="h-4 w-4" />
+                <Eye className="h-4 w-4 text-module-overview" />
               </Button>
               <Button 
                 size="sm" 
@@ -190,7 +198,7 @@ export function FormCard({
                 onClick={() => onEdit(form)}
                 title="Edit Form"
               >
-                <Edit className="h-4 w-4" />
+                <Edit className="h-4 w-4 text-module-reports" />
               </Button>
               <Button 
                 size="sm" 
@@ -198,7 +206,7 @@ export function FormCard({
                 onClick={() => onConfigure(form)}
                 title="Configure Form"
               >
-                <Settings className="h-4 w-4" />
+                <Settings className="h-4 w-4 text-module-overview" />
               </Button>
               
               {canViewSubmissions && (
@@ -208,7 +216,7 @@ export function FormCard({
                     variant="outline"
                     title="View Records"
                   >
-                    <Database className="h-4 w-4" />
+                    <Database className="h-4 w-4 text-module-query" />
                   </Button>
                 </FormSubmissionsDialog>
               )}
@@ -222,7 +230,7 @@ export function FormCard({
                       className="text-red-600 hover:text-red-700 hover:border-red-300"
                       title="Delete Form"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4 text-module-compliance" />
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
@@ -251,77 +259,6 @@ export function FormCard({
     );
   }
 
-  if (layout === 'kanban') {
-    return (
-      <Card className="w-full bg-white border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-300">
-        <CardHeader className="pb-3">
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle className="text-base font-semibold leading-tight line-clamp-2">
-              {form.name}
-            </CardTitle>
-            <Badge className={`${statusConfig.color} border shrink-0`}>
-              <StatusIcon className={`h-3 w-3 mr-1 ${statusConfig.iconColor}`} />
-              <span className="text-xs font-medium capitalize">{form.status.replace('_', ' ')}</span>
-            </Badge>
-          </div>
-          {form.description && (
-            <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
-              {form.description}
-            </p>
-          )}
-        </CardHeader>
-        <CardContent className="pt-0">
-          <div className="space-y-3">
-            {/* Form Stats */}
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-xs">{form.fields?.length || 0} fields</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-xs">{submissionCount} submissions</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Calendar className="h-3 w-3 shrink-0" />
-              <span>Updated {new Date(form.updatedAt).toLocaleDateString()}</span>
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-1 flex-wrap pt-2">
-              <Button size="sm" variant="outline" onClick={handleCopyId} className="text-xs px-2 py-1 h-7" title="Copy Form ID">
-                <Copy className="h-3 w-3" />
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => onView(form)} className="text-xs px-2 py-1 h-7">
-                <Eye className="h-3 w-3 mr-1" />
-                View
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => onEdit(form)} className="text-xs px-2 py-1 h-7">
-                <Edit className="h-3 w-3 mr-1" />
-                Edit
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => onConfigure(form)} className="text-xs px-2 py-1 h-7">
-                <Settings className="h-3 w-3 mr-1" />
-                Config
-              </Button>
-              
-              {canViewSubmissions && (
-                <FormSubmissionsDialog initialFormId={form.id}>
-                  <Button size="sm" variant="outline" className="text-xs px-2 py-1 h-7">
-                    <Database className="h-3 w-3 mr-1" />
-                    Records
-                  </Button>
-                </FormSubmissionsDialog>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
   // Grid layout
   return (
     <Card className="enterprise-card hover:shadow-md transition-shadow duration-200 h-full">
@@ -330,8 +267,10 @@ export function FormCard({
           <CardTitle className="text-lg font-semibold leading-tight flex-1">
             {form.name}
           </CardTitle>
-          <Badge className={`${statusConfig.color} border shrink-0`}>
-            <StatusIcon className={`h-3 w-3 mr-1 ${statusConfig.iconColor}`} />
+          <Badge className={`${statusConfig.color} shrink-0 ${form.status === 'active' || form.status === 'inactive' ? '' : 'border'}`}>
+            {form.status !== 'active' && form.status !== 'inactive' && (
+              <StatusIcon className={`h-3 w-3 mr-1 ${statusConfig.iconColor}`} />
+            )}
             <span className="text-xs font-medium capitalize">{form.status.replace('_', ' ')}</span>
           </Badge>
         </div>
@@ -351,7 +290,7 @@ export function FormCard({
                 <span>{form.fields?.length || 0} fields</span>
               </div>
               <div className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                <BarChart3 className="h-4 w-4 text-module-reports" />
                 <span>{submissionCount} submissions</span>
               </div>
             </div>
@@ -370,7 +309,7 @@ export function FormCard({
               title="Copy Form ID"
               className="flex-1 max-w-[60px]"
             >
-              <Copy className="h-4 w-4" />
+              <Copy className="h-4 w-4 text-module-relationship" />
             </Button>
             <Button 
               size="sm" 
@@ -379,7 +318,7 @@ export function FormCard({
               title="View Form"
               className="flex-1 max-w-[60px]"
             >
-              <Eye className="h-4 w-4" />
+              <Eye className="h-4 w-4 text-module-overview" />
             </Button>
             <Button 
               size="sm" 
@@ -388,7 +327,7 @@ export function FormCard({
               title="Edit Form"
               className="flex-1 max-w-[60px]"
             >
-              <Edit className="h-4 w-4" />
+              <Edit className="h-4 w-4 text-module-reports" />
             </Button>
             <Button 
               size="sm" 
@@ -397,7 +336,7 @@ export function FormCard({
               title="Configure Form"
               className="flex-1 max-w-[60px]"
             >
-              <Settings className="h-4 w-4" />
+              <Settings className="h-4 w-4 text-module-overview" />
             </Button>
             
             {canViewSubmissions && (
@@ -408,7 +347,7 @@ export function FormCard({
                   title="View Records"
                   className="flex-1 max-w-[60px]"
                 >
-                  <Database className="h-4 w-4" />
+                  <Database className="h-4 w-4 text-module-query" />
                 </Button>
               </FormSubmissionsDialog>
             )}
@@ -422,7 +361,7 @@ export function FormCard({
                     className="flex-1 max-w-[60px] text-red-600 hover:text-red-700 hover:border-red-300"
                     title="Delete Form"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 text-module-compliance" />
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>

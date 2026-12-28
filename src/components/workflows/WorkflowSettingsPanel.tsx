@@ -53,7 +53,7 @@
        <Card>
          <CardHeader>
            <CardTitle className="flex items-center gap-2">
-             <RefreshCw className="h-5 w-5" />
+             <RefreshCw className="h-5 w-5 text-module-feeds" />
              Re-enrollment Settings
            </CardTitle>
            <CardDescription>

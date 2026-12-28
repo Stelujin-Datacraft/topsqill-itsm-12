@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, User, Mail, Phone, Globe, Calendar, Edit, ArrowLeft, Shield, Clock } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 
@@ -303,18 +304,15 @@ const UserProfile = () => {
                 <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
                   <h2 className="text-2xl font-bold">{formData.first_name} {formData.last_name}</h2>
                   <Badge variant="secondary" className="w-fit capitalize">
-                    <Shield className="icon-xs mr-1" />
+                    <Shield className="icon-xs mr-1 text-module-compliance" />
                     {userProfile.role}
                   </Badge>
-                  <Badge 
-                    variant={userProfile.status === 'active' ? 'default' : 'outline'} 
-                    className="w-fit capitalize"
-                  >
+                  <Badge className={`w-fit capitalize ${String(userProfile.status) === 'active' || String(userProfile.status) === 'inactive' ? activeInactiveBadgeClass(String(userProfile.status)) : ''}`} variant="outline">
                     {userProfile.status}
                   </Badge>
                 </div>
                 <p className="text-muted-foreground flex items-center gap-2">
-                  <Mail className="icon-md" />
+                  <Mail className="icon-md text-module-email" />
                   {formData.email}
                 </p>
                 <p className="text-sm text-muted-foreground flex items-center gap-2">
@@ -483,7 +481,7 @@ const UserProfile = () => {
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="email" className="flex items-center gap-2">
-                      <Mail className="icon-md text-muted-foreground" />
+                      <Mail className="icon-md text-module-email" />
                       Email Address
                     </Label>
                     <Input

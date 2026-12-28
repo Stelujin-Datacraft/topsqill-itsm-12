@@ -1,3 +1,4 @@
+import { notifyRecordsWritten, notifyRecordsDeleted } from '@/lib/calculations/runtime';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { parseISO, isAfter, isBefore, isWithinInterval, startOfDay, endOfDay, subDays, subWeeks, subMonths, isValid } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
-import { ChevronUp, ChevronDown, Search, Filter, Settings, Eye, Maximize2, Minimize2, Trash2, Edit3, FileText, User, Calendar, CheckCircle, ExternalLink, Move, History, PlayCircle, ChevronDown as ChevronDownIcon, Database, Zap, Download, Upload, RefreshCw, Columns, ScrollText, GitBranch } from 'lucide-react';
+import { ChevronUp, ChevronDown, Search, Filter, Settings, Maximize2, Minimize2, Trash2, Edit3, FileText, User, Calendar, CheckCircle, ExternalLink, Move, History, PlayCircle, ChevronDown as ChevronDownIcon, Database, Zap, Download, Upload, RefreshCw, Columns, ScrollText, GitBranch } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubmissionAccessFilter } from '@/hooks/useSubmissionAccessFilter';
 import { Form } from '@/types/form';
+import { parseShareSettings } from '@/lib/formShareSettings';
 import { useDebounce } from '@/hooks/useDebounce';
 import { DynamicTableColumnSelector } from './DynamicTableColumnSelector';
 import { SubmissionAnalytics } from './SubmissionAnalytics';
@@ -39,6 +41,8 @@ import { ComplexFilter, FilterGroup, FilterCondition } from '@/components/ui/com
 import { SavedFiltersManager } from './SavedFiltersManager';
 import { ExpressionEvaluator, EvaluationContext } from '@/utils/expressionEvaluator';
 import { evaluateFilterCondition } from '@/utils/filterUtils';
+import { evaluateRecordFilter, isTypedRecordFilter } from '@/lib/record-filters';
+import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
 import { InlineEditDialog } from './InlineEditDialog';
 import { MultiLineEditDialog } from './MultiLineEditDialog';
 import { BulkActionsBar } from './BulkActionsBar';
@@ -52,11 +56,15 @@ import { SubmissionUpdateDialog } from '@/components/submissions/SubmissionUpdat
 import { RecordHistoryDialog } from '@/components/RecordHistoryDialog';
 import { ManualWorkflowTrigger } from '@/components/ManualWorkflowTrigger';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
+import { formatSubmissionRefId } from '@/lib/submissionRef';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { useBulkWorkflowTrigger } from '@/hooks/useBulkWorkflowTrigger';
 import { BulkWorkflowTriggerDialog } from './BulkWorkflowTriggerDialog';
 import { PolicyGeneratorDialog } from './PolicyGeneratorDialog';
 import { RecordLinkageMap } from './RecordLinkageMap';
 import { toast } from 'sonner';
+import { RecalculateButton } from './RecalculateButton';
+import { patchRows, useFreshCalculations } from '@/hooks/useFreshCalculations';
 import { AIQueryInput } from './AIQueryInput';
 import { ColumnTextFilter, ColumnValueFilter, formatFilterCell, usesColumnValueListFilter } from './ColumnValueFilter';
 interface TableConfig {
@@ -79,13 +87,14 @@ interface DynamicTableProps {
   fillHeight?: boolean;
   toolbarStart?: React.ReactNode;
   hideCreateButton?: boolean;
+  onColumnsChange?: (columnIds: string[]) => void;
 }
 
 function DynamicTableScrollFrame({ compact, children }: { compact?: boolean; children: React.ReactNode }) {
   if (compact) {
     return (
-      <div className="flex-1 min-h-0 h-full border rounded-md bg-background overflow-hidden">
-        <div className="records-table-scroll h-full w-full min-h-0">
+      <div className="flex-1 min-h-0 h-full bg-background overflow-hidden border-t">
+        <div className="records-table-scroll h-full w-full min-h-0 overflow-x-scroll overflow-y-scroll">
           {children}
         </div>
       </div>
@@ -99,7 +108,7 @@ function DynamicTableScrollFrame({ compact, children }: { compact?: boolean; chi
 }
 
 function getColumnFilterValue(row: any, fieldId: string): string {
-  if (fieldId === '__ref') return formatFilterCell(row.submission_ref_id || row.id);
+  if (fieldId === '__ref') return formatFilterCell(row.display_submission_ref_id || row.submission_ref_id || row.id);
   if (fieldId === '__user') return formatFilterCell(row.submitted_by_email || row.submitted_by);
   if (fieldId === '__submitted') {
     return row.submitted_at ? new Date(row.submitted_at).toLocaleDateString() : formatFilterCell('');
@@ -117,6 +126,7 @@ export function DynamicTable({
   fillHeight,
   toolbarStart,
   hideCreateButton,
+  onColumnsChange,
 }: DynamicTableProps) {
   // All state hooks first
   const [data, setData] = useState<any[]>([]);
@@ -162,7 +172,6 @@ export function DynamicTable({
   const [crossReferenceTargetFormId, setCrossReferenceTargetFormId] = useState<string>();
   const [crossReferenceDisplayFields, setCrossReferenceDisplayFields] = useState<string[]>([]);
   const [highlightedSubmissionRef, setHighlightedSubmissionRef] = useState<string | null>(null);
-  const [selectedSubmissionForView, setSelectedSubmissionForView] = useState<{ id: string; refId: string } | null>(null);
   const [showRecordHistory, setShowRecordHistory] = useState(false);
   const [recordHistorySubmission, setRecordHistorySubmission] = useState<{ id: string; refId: string } | null>(null);
   const [showBulkWorkflowTrigger, setShowBulkWorkflowTrigger] = useState(false);
@@ -194,8 +203,13 @@ export function DynamicTable({
   const { hasWorkflows, executing: workflowExecuting, triggerWorkflowsForRecords } = useBulkWorkflowTrigger(config.formId);
 
   // Helper function to evaluate filter conditions using proper type-aware evaluation
+  const filterIdentityVersion = useRecordFilterIdentity();
   const evaluateCondition = useCallback((row: any, condition: any) => {
     if (!condition.field || !condition.operator) return true;
+    if (isTypedRecordFilter(condition)) {
+      const typedField = formFields.find(f => f.id === condition.field);
+      return evaluateRecordFilter(row, condition, { fieldType: typedField?.field_type || undefined });
+    }
     const value = row.submission_data?.[condition.field];
     const filterValue = condition.value?.toString() || '';
     
@@ -205,7 +219,9 @@ export function DynamicTable({
     
     // Use the comprehensive evaluateFilterCondition from filterUtils
     return evaluateFilterCondition(value, condition.operator, filterValue, fieldType);
-  }, [formFields]);
+    // The identity version invalidates cached results when user or group data loads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formFields, filterIdentityVersion]);
 
   // All useMemo hooks
   const displayFields = useMemo(() => {
@@ -252,6 +268,17 @@ export function DynamicTable({
     return fields;
   }, [formFields, selectedColumns, config.selectedColumns, hasUserInteractedWithColumns, columnOrder]);
 
+  useEffect(() => {
+    if (!onColumnsChange || selectedColumns.length === 0) return;
+    const ordered = columnOrder.length > 0
+      ? [
+          ...columnOrder.filter((id) => selectedColumns.includes(id)),
+          ...selectedColumns.filter((id) => !columnOrder.includes(id)),
+        ]
+      : selectedColumns;
+    onColumnsChange(ordered);
+  }, [columnOrder, onColumnsChange, selectedColumns]);
+
   const uniqueValuesByColumn = useMemo(() => {
     const map: Record<string, string[]> = {};
     const collect = (key: string, value: string) => {
@@ -287,7 +314,16 @@ export function DynamicTable({
       const term = debouncedSearchTerm.toLowerCase();
       filtered = filtered.filter(row => {
         // Search in submission ID
-        if (row.submission_ref_id && row.submission_ref_id.toLowerCase().includes(term)) {
+        const displayedRef = formatSubmissionRefId(
+          row.submission_ref_id,
+          currentForm?.submissionPrefix,
+          currentForm?.name,
+          currentForm?.reference_id,
+        );
+        if (
+          (row.submission_ref_id && row.submission_ref_id.toLowerCase().includes(term))
+          || (displayedRef && displayedRef.toLowerCase().includes(term))
+        ) {
           return true;
         }
 
@@ -544,12 +580,13 @@ export function DynamicTable({
 
     console.log('✅ Final filtered count:', filtered.length);
     return filtered;
-  }, [data, debouncedSearchTerm, columnFilters, columnValueFilters, appliedFilters, sortConfigs, displayFields, config, evaluateCondition, applyAccessFilter, aiQueryFilters, aiQuerySort]);
+  }, [data, debouncedSearchTerm, columnFilters, columnValueFilters, appliedFilters, sortConfigs, displayFields, config, evaluateCondition, applyAccessFilter, aiQueryFilters, aiQuerySort, currentForm]);
   const paginatedData = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
     return filteredAndSortedData.slice(startIndex, endIndex);
   }, [filteredAndSortedData, currentPage, pageSize]);
+  const fresh = useFreshCalculations(config.formId, paginatedData, changes => setData(prev => patchRows(prev, changes)), true);
   const exportData = useMemo(() => {
     // Include Submission ID as the first column
     const headers = ['Submission ID', ...displayFields.map(field => field.label)];
@@ -558,7 +595,12 @@ export function DynamicTable({
     }
     const rows = filteredAndSortedData.map(row => {
       // Add display Submission ID (e.g., #URF251023002) as first value
-      const displaySubmissionId = row.submission_ref_id || row.id.slice(0, 8);
+      const displaySubmissionId = formatSubmissionRefId(
+        row.submission_ref_id,
+        currentForm?.submissionPrefix,
+        currentForm?.name,
+        currentForm?.reference_id,
+      ) || row.id.slice(0, 8);
       const values = [displaySubmissionId, ...displayFields.map(field => {
         const value = row.submission_data?.[field.id];
         if (value === null || value === undefined) return 'N/A';
@@ -595,14 +637,16 @@ export function DynamicTable({
       filename: `${config.title || 'submission-data'}-${new Date().toISOString().split('T')[0]}`,
       title: config.title || 'Submission Data'
     };
-  }, [filteredAndSortedData, displayFields, config]);
+  }, [filteredAndSortedData, displayFields, config, currentForm]);
   const availableFields = useMemo(() => {
     // Since unwanted fields are already filtered out at the query level,
     // all formFields are available for use
     return formFields.map(field => ({
       id: field.id,
       label: field.label,
-      type: field.field_type || 'text'
+      type: field.field_type || 'text',
+      options: field.options,
+      custom_config: field.custom_config
     }));
   }, [formFields]);
 
@@ -680,11 +724,9 @@ export function DynamicTable({
   }, [config.highlightSubmissionRef, data]);
 
   // Regular functions and event handlers
-  const handleViewSubmission = (submissionId: string) => {
-    navigate(`/submission/${submissionId}`);
-  };
   const handleDeleteSubmission = async (submissionId: string) => {
-    const { error } = await supabase.from('form_submissions').delete().eq('id', submissionId);
+    const { data: deleted, error } = await supabase.from('form_submissions').delete().eq('id', submissionId);
+    if (!error) notifyRecordsDeleted(deleted);
     if (error) {
       console.error('Error deleting submission:', error);
       throw new Error(error.message || 'Failed to delete submission');
@@ -744,7 +786,7 @@ export function DynamicTable({
         for (let i = 0; i < numberOfCopies; i++) {
           const { id, created_at, updated_at, submitted_at, submission_ref_id, ...submissionData } = submission;
           
-          const { error } = await supabase
+          const { data: copied, error } = await supabase
             .from('form_submissions')
             .insert({
               form_id: submission.form_id,
@@ -763,6 +805,7 @@ export function DynamicTable({
             console.error('Error copying submission:', error);
             throw error;
           }
+          notifyRecordsWritten(copied);
         }
       }
 
@@ -912,7 +955,10 @@ export function DynamicTable({
       console.log('DynamicTable: Transformed fields with customConfig:', transformedFields);
       setFormFields(transformedFields);
       if (selectedColumns.length === 0 && transformedFields && transformedFields.length > 0) {
-        setSelectedColumns(transformedFields.map(f => f.id));
+        const configuredIds = Array.isArray(config.selectedColumns)
+          ? config.selectedColumns.filter((id: string) => transformedFields.some((field: { id: string }) => field.id === id))
+          : [];
+        setSelectedColumns(configuredIds.length > 0 ? configuredIds : transformedFields.map(f => f.id));
       }
 
       // Load the full form structure for access control
@@ -968,11 +1014,13 @@ export function DynamicTable({
         updatedAt: formData.updated_at,
         createdBy: formData.created_by,
         isPublic: formData.is_public,
-        shareSettings: safeParseJson(formData.share_settings, { allowPublicAccess: false, sharedUsers: [] }),
+        shareSettings: parseShareSettings(formData.share_settings),
         fieldRules: safeParseJson(formData.field_rules, []),
         formRules: safeParseJson(formData.form_rules, []),
         layout: safeParseJson(formData.layout, { columns: 1 }),
         pages: parsedPages,
+        reference_id: formData.reference_id || undefined,
+        submissionPrefix: formData.submission_prefix || undefined,
       };
 
       setCurrentForm(transformedForm);
@@ -980,9 +1028,9 @@ export function DynamicTable({
       console.error('Error loading form fields:', error);
     }
   };
-  const loadData = async () => {
+  const loadData = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       console.log('🔍 Loading data for form ID:', config.formId);
       
       // Optimized query - fetch submissions without join first
@@ -1104,7 +1152,7 @@ export function DynamicTable({
           <CardTitle className="flex items-center justify-between">
             <span>{config.title || 'Dynamic Table'}</span>
             {onEdit && <Button variant="outline" size="sm" onClick={onEdit}>
-                <Settings className="icon-md mr-2" />
+                <Settings className="icon-md mr-2 text-module-overview" />
                 Configure
               </Button>}
           </CardTitle>
@@ -1134,7 +1182,7 @@ export function DynamicTable({
           width: isExpanded ? '100vw' : 'calc(100vw - 280px)',
         }}
       >
-        <CardHeader className={compactChrome ? "py-1 px-2 space-y-0 shrink-0" : hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
+        <CardHeader className={compactChrome ? "p-1 sm:p-1 pb-0 sm:pb-0 space-y-0 shrink-0" : hideHeaderActions ? "pb-2 pt-2 space-y-2" : "pb-2 space-y-3"}>
           {/* Row 1: Title + Primary Actions — skipped in compact chrome (merged into toolbar) */}
           {!compactChrome && (hideHeaderActions ? (
             <div className="flex items-center gap-2">
@@ -1216,22 +1264,22 @@ export function DynamicTable({
                       <DropdownMenuSeparator />
                       <ExportDropdown data={exportData} formId={config.formId} formName={currentForm?.name} asSubMenu />
                       <DropdownMenuItem onClick={() => setShowImportDialog(true)}>
-                        <Upload className="icon-md mr-2 text-module-forms" />
+                        <Upload className="icon-md text-module-forms" />
                         Import Data
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowUpdateDialog(true)}>
-                        <RefreshCw className="icon-md mr-2 text-module-forms" />
+                        <RefreshCw className="icon-md text-module-feeds" />
                         Update Records
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowPolicyDialog(true)}>
-                        <ScrollText className="icon-md mr-2 text-module-forms " />
+                        <ScrollText className="icon-md text-module-forms" />
                         Create Docs
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setShowLinkageMap(true)}>
-                        <GitBranch className="icon-md mr-2 text-module-forms" />
+                        <GitBranch className="icon-md text-module-forms" />
                         Relationship Map
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -1264,7 +1312,7 @@ export function DynamicTable({
                     <>
                       <div className="w-px h-4 bg-border" />
                       <Button variant="ghost" size="sm" onClick={onEdit} title="Configure" className="h-7 px-2">
-                        <Settings className="h-3.5 w-3.5" />
+                        <Settings className="h-3.5 w-3.5 text-module-overview" />
                       </Button>
                     </>
                   )}
@@ -1360,12 +1408,13 @@ export function DynamicTable({
               <div className={`flex items-center space-x-1 bg-muted/30 rounded-md border ${compactChrome ? 'px-1.5 py-1 h-7' : 'px-2 py-1 h-8'}`} title="Auto refresh">
                 <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
                 {!compactChrome && <span className="text-xs text-muted-foreground">Auto</span>}
-                <Button variant="ghost" size="sm" onClick={loadData} className="icon-lg p-0" aria-label="Refresh">
+                <Button variant="ghost" size="sm" onClick={() => { void loadData(); fresh.recheck(); }} className="icon-lg p-0" aria-label="Refresh">
                   <svg className="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                   </svg>
                 </Button>
               </div>
+              <RecalculateButton formId={config.formId} fresh={fresh} onDone={() => void loadData(true)} />
               {compactChrome && (
                 <Button
                   variant="outline"
@@ -1415,7 +1464,7 @@ export function DynamicTable({
           )}
         </CardHeader>
       
-        <CardContent className={compactChrome || fillHeight ? "p-0 flex flex-col flex-1 min-h-0 bg-muted/30" : "p-0 flex flex-col h-full bg-muted/30"}>
+        <CardContent className={compactChrome || fillHeight ? "p-0 sm:p-0 flex flex-col flex-1 min-h-0 bg-background" : "p-0 flex flex-col h-full bg-muted/30"}>
           <div className={`${isExpanded ? 'h-[85vh]' : 'flex-1 min-h-0'} flex flex-col`}>
             <div className={compactChrome ? "flex flex-col h-full min-h-0 p-0" : "flex flex-col h-full space-y-2 p-2"}>
               {!compactChrome && (
@@ -1555,27 +1604,24 @@ export function DynamicTable({
                     </TableRow> : paginatedData.map((row, idx) => <TableRow
                       key={row.id} 
                       data-submission-ref={row.submission_ref_id}
-                      className={`border-b border-gray-200 transition-all duration-300 cursor-pointer ${compactChrome ? '[&>td]:whitespace-nowrap ' : ''}${
-                        selectedRows.has(row.id) ? 'bg-primary/10' : 
-                        row.submission_ref_id === highlightedSubmissionRef ? 'bg-yellow-100 border-yellow-300' : 
-                        'bg-white hover:bg-gradient-to-r hover:from-primary/5 hover:via-primary/10 hover:to-primary/5'
-                      }`}>
+                      className={`border-b border-gray-200 transition-all duration-300 cursor-pointer ${compactChrome ? '[&>td]:whitespace-nowrap ' : ''}${ selectedRows.has(row.id) ? 'bg-primary/10' : row.submission_ref_id === highlightedSubmissionRef ? 'bg-yellow-100 border-yellow-300' : 'bg-white hover:bg-gradient-to-r hover:from-primary/5 hover:via-primary/10 hover:to-primary/5' }`}>
                         <TableCell className="py-2 bg-white">
                           <Checkbox checked={selectedRows.has(row.id)} onCheckedChange={checked => handleRowSelect(row.id, Boolean(checked))} aria-label={`Select row ${row.id}`} />
                         </TableCell>
                         
                         {/* Submission ID */}
                         <TableCell className="py-2 bg-white">
-                          <Button variant="link" className="p-0 h-auto" onClick={() => setSelectedSubmissionForView({ id: row.id, refId: row.submission_ref_id || row.id.slice(0, 8) })}>
+                          <OpenLink to={`/submission/${row.id}`} className="font-mono">
                             <SubmissionRefDisplay
                               submissionRefId={row.submission_ref_id}
                               submissionId={row.id}
                               formReferenceId={currentForm?.reference_id}
                               formName={currentForm?.name}
+                              submissionPrefix={currentForm?.submissionPrefix}
                               variant="compact"
                               className="underline hover:no-underline"
                             />
-                          </Button>
+                          </OpenLink>
                         </TableCell>
                         
                         {/* User Info */}
@@ -1606,15 +1652,12 @@ export function DynamicTable({
                        
                         <TableCell className="py-2 bg-background">
                            <div className="flex items-center justify-center gap-1">
-                                <Button variant="ghost" size="sm" onClick={() => handleViewSubmission(row.id)} className="icon-xl p-0 hover:bg-blue-500/10" title="View submission">
-                                  <Eye className="icon-xs text-blue-500" />
-                               </Button>
                                {canEditSubmission(row.submission_data || {}) && (
                                  <Button variant="ghost" size="sm" onClick={e => {
                                     e.stopPropagation();
                                     handleEditSubmission(row);
                                    }} className="icon-xl p-0 hover:bg-amber-500/10" title="Edit submission">
-                                     <Edit3 className="icon-xs text-amber-500" />
+                                     <Edit3 className="icon-xs text-module-reports" />
                                   </Button>
                                )}
                               <Button variant="ghost" size="sm" onClick={e => {
@@ -1622,7 +1665,7 @@ export function DynamicTable({
                                  setRecordHistorySubmission({ id: row.id, refId: row.submission_ref_id || row.id.slice(0, 8) });
                                  setShowRecordHistory(true);
                                 }} className="icon-xl p-0 hover:bg-violet-500/10" title="View record history">
-                                  <History className="icon-xs text-violet-500" />
+                                  <History className="icon-xs text-module-reports" />
                               </Button>
                              <ManualWorkflowTrigger
                                formId={config.formId}
@@ -1642,7 +1685,7 @@ export function DynamicTable({
               </DynamicTableScrollFrame>
 
               {/* Compact Pagination */}
-              <div className="flex items-center justify-between px-2 py-1 border-t bg-muted/30 shrink-0">
+              <div data-records-footer="" className="flex items-center justify-between px-2 py-1 border-t bg-muted/30 shrink-0">
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <span>
                     {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedData.length)}-{Math.min(currentPage * pageSize, filteredAndSortedData.length)} of {filteredAndSortedData.length}
@@ -1744,37 +1787,6 @@ export function DynamicTable({
         displayFieldIds={crossReferenceDisplayFields}
       />
       
-      {/* View Submission Dialog */}
-      <Dialog open={!!selectedSubmissionForView} onOpenChange={(open) => !open && setSelectedSubmissionForView(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>View Submission</DialogTitle>
-          </DialogHeader>
-          <div className="py-4">
-            <p className="text-sm text-muted-foreground mb-4">
-              You selected submission <span className="font-mono font-medium text-foreground">{selectedSubmissionForView?.refId}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Would you like to view the full details of this submission?
-            </p>
-          </div>
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" onClick={() => setSelectedSubmissionForView(null)}>
-              Cancel
-            </Button>
-            <Button onClick={() => {
-              if (selectedSubmissionForView) {
-                navigate(`/submission/${selectedSubmissionForView.id}`);
-                setSelectedSubmissionForView(null);
-              }
-            }}>
-              <ExternalLink className="icon-md mr-2" />
-              View Submission
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
       {/* Record History Dialog */}
       <RecordHistoryDialog
         open={showRecordHistory}

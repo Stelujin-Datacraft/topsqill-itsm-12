@@ -87,9 +87,7 @@ const UserRequestsDialog = ({
               return (
                 <div 
                   key={request.id} 
-                  className={`flex items-center justify-between p-4 border rounded-lg ${
-                    expired ? 'bg-muted/50 opacity-75' : 'bg-background'
-                  }`}
+                  className={`flex items-center justify-between p-4 border rounded-lg ${ expired ? 'bg-muted/50 opacity-75' : 'bg-background' }`}
                 >
                   <div className="flex items-center gap-3 flex-1">
                     <Avatar className="h-10 w-10">
@@ -121,7 +119,7 @@ const UserRequestsDialog = ({
                         </span>
                         {request.expires_at && (
                           <span className="flex items-center gap-1">
-                            <Shield className="h-3 w-3" />
+                            <Shield className="h-3 w-3 text-module-compliance" />
                             {expired ? 'Expired' : `Expires ${formatDistanceToNow(new Date(request.expires_at), { addSuffix: true })}`}
                           </span>
                         )}

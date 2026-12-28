@@ -17,11 +17,15 @@ import { useLifecycleHistory } from '@/hooks/useLifecycleHistory';
 import { SubmissionCommentBox } from './SubmissionCommentBox';
 import { ManualWorkflowTrigger } from './ManualWorkflowTrigger';
 import { Form, FormField } from '@/types/form';
+import { parseShareSettings } from '@/lib/formShareSettings';
 import { backend as supabase } from '@/services/api';
 import { toast } from '@/hooks/use-toast';
 import { WorkflowExecutionService } from '@/services/workflowExecution';
+import { useFormCalculations } from '@/hooks/useFormCalculations';
+import { notifyRecordChanged, notifyRecordsWritten } from '@/lib/calculations/runtime';
 import { FormRuleWorkflowTrigger } from '@/services/formRuleWorkflowTrigger';
 import { useAuth } from '@/contexts/AuthContext';
+import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useDelegation } from '@/contexts/DelegationContext';
 import { logRecordFieldChanges, detectRecordChanges } from '@/utils/recordHistoryLogger';
 import { useUsersAndGroups } from '@/hooks/useUsersAndGroups';
@@ -31,9 +35,10 @@ import {
   type MandatoryFieldIssue,
 } from '@/lib/formMandatoryValidation';
 import { collectFoundationValueErrors, collectHttpUrlErrors, collectSingleParentReferenceErrors, prepareSubmissionData } from '@/lib/formSubmitChecks';
-import { getLifecycleFields } from '@/lib/lifecycleVisibility';
+import { useLifecycleFields } from '@/hooks/useLifecycleFields';
 import { useUniqueFieldValidation } from '@/hooks/useUniqueFieldValidation';
 import { RuleProcessor } from '@/utils/ruleProcessor';
+import { loadFormConditionIdentity } from '@/lib/form-condition-identity';
 
 interface SubmissionFormViewProps {
   submissionId: string;
@@ -48,6 +53,7 @@ interface FormSubmission {
   submission_ref_id?: string;
   form_name?: string;
   form_reference_id?: string;
+  form_submission_prefix?: string;
   approval_status?: string;
   approved_by?: string;
   approval_timestamp?: string;
@@ -60,6 +66,7 @@ function StageHistoryWrapper({ field, submissionId, open, onClose }: { field: Fo
 
 export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewProps) {
   const { userProfile } = useAuth();
+  const { hasPermission, loading: accessLoading, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
   const { actingAs, delegationCoversScope } = useDelegation();
   const { getUserDisplayName, getGroupDisplayName } = useUsersAndGroups();
   const [submission, setSubmission] = useState<FormSubmission | null>(null);
@@ -83,10 +90,20 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
   const { validateUniqueFields, isValidating } = useUniqueFieldValidation();
 
   // Lifecycle/Status fields — visible immediately when the record form opens
-  const lifecycleFields = useMemo(
-    () => getLifecycleFields(form?.fields, formData),
-    [form?.fields, formData],
-  );
+  const lifecycleFields = useLifecycleFields(form?.fields, formData, submissionId);
+  const calculations = useFormCalculations({
+    form,
+    formData,
+    setFormData,
+    enabled: !loading && !!submission && form?.id === submission.form_id,
+    persist: !isEditing,
+    record: submission ? {
+      id: submission.id,
+      submission_ref_id: submission.submission_ref_id,
+      submitted_at: submission.submitted_at,
+      approval_status: submission.approval_status,
+    } : undefined,
+  });
 
   // Load submission and form data
   const loadSubmissionAndForm = async () => {
@@ -100,7 +117,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         .from('form_submissions')
         .select(`
           *,
-          forms!inner(name, reference_id)
+          forms!inner(name, reference_id, submission_prefix)
         `)
         .eq('id', submissionId)
         .single();
@@ -120,6 +137,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         submission_ref_id: submissionData.submission_ref_id,
         form_name: submissionData.forms?.name,
         form_reference_id: submissionData.forms?.reference_id,
+        form_submission_prefix: submissionData.forms?.submission_prefix,
         approval_status: submissionData.approval_status,
         approved_by: submissionData.approved_by,
         approval_timestamp: submissionData.approval_timestamp
@@ -210,7 +228,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         updatedAt: formData.updated_at,
         createdBy: formData.created_by,
         isPublic: formData.is_public,
-        shareSettings: safeParseJson(formData.share_settings, { allowPublicAccess: false, sharedUsers: [] }),
+        shareSettings: parseShareSettings(formData.share_settings),
         fieldRules: safeParseJson(formData.field_rules, []),
         formRules: safeParseJson(formData.form_rules, []),
         layout: safeParseJson(formData.layout, { columns: 1 }),
@@ -228,9 +246,6 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         setCurrentPageId(pages[0].id);
       }
       
-      // Check if user can manage approval status (form owners, admins, or users with specific permissions)
-      checkApprovalPermissions(submissionData.form_id);
-      
       console.log('Form loaded successfully');
     } catch (error) {
       console.error('Error loading submission and form:', error);
@@ -244,22 +259,17 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
     }
   };
 
-  // Check if user can manage approval status
-  const checkApprovalPermissions = async (formId: string) => {
-    try {
-      // For now, allow all authenticated users to manage approval
-      // In production, this should check specific permissions
-      setCanManageApproval(true);
-      
-      // TODO: Implement proper permission checking based on:
-      // - Form ownership
-      // - Admin roles
-      // - Specific approval permissions
-    } catch (error) {
-      console.error('Error checking approval permissions:', error);
-      setCanManageApproval(false);
+  // Form owners, org/project admins, or users with update permission can manage approval.
+  useEffect(() => {
+    if (!form?.id || accessLoading) {
+      if (!form?.id) setCanManageApproval(false);
+      return;
     }
-  };
+    const isOwner = form.createdBy === userProfile?.id;
+    setCanManageApproval(
+      isOwner || isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update', form.id),
+    );
+  }, [form?.id, form?.createdBy, userProfile?.id, accessLoading, isOrgAdmin, isProjectAdmin]);
 
   // Get approval status badge properties
   const getApprovalStatusBadge = (status: string) => {
@@ -295,6 +305,14 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
   // Handle approval status change
   const handleApprovalStatusChange = async (newStatus: string) => {
     if (!submission) return;
+    if (!canManageApproval) {
+      toast({
+        title: "Access denied",
+        description: "You do not have permission to change this submission's approval status.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     try {
       setSaving(true);
@@ -314,7 +332,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         updateData.approved_by = null;
       }
 
-      const { error } = await supabase
+      const { data: updatedRows, error } = await supabase
         .from('form_submissions')
         .update(updateData)
         .eq('id', submission.id);
@@ -325,6 +343,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
       }
 
       console.log('Approval status updated successfully');
+      notifyRecordsWritten(updatedRows);
       
       toast({
         title: "Success",
@@ -413,7 +432,8 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
     }
 
     const fields = form?.fields || [];
-    const prepared = prepareSubmissionData(fields, formData);
+    const calculated = calculations ? await calculations.beforeSave(formData) : formData;
+    const prepared = prepareSubmissionData(fields, calculated);
     if (form) {
       const formPages = form.pages && form.pages.length > 0
         ? form.pages
@@ -435,7 +455,12 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         ...collectSingleParentReferenceErrors(fields, prepared),
         ...collectFoundationValueErrors(fields, prepared),
       };
-      const blocks = RuleProcessor.preventSubmitMessages(form.formRules, prepared, fields);
+      const conditionIdentity = await loadFormConditionIdentity(
+        (Array.isArray(form.formRules) ? form.formRules : []).filter(r => r?.isActive && r.action === 'preventSubmit'),
+        userProfile?.id,
+        submissionId,
+      );
+      const blocks = RuleProcessor.preventSubmitMessages(form.formRules, prepared, fields, conditionIdentity);
       const blockErrors: Record<string, string> = {};
       blocks.forEach((block) => {
         if (block.fieldId) blockErrors[block.fieldId] = block.message;
@@ -495,6 +520,14 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
       }
 
       console.log('Submission updated successfully');
+      notifyRecordChanged({
+        id: submission.id,
+        form_id: submission.form_id,
+        submission_ref_id: submission.submission_ref_id,
+        submitted_at: submission.submitted_at,
+        approval_status: statusOverride || submission.approval_status,
+        submission_data: prepared,
+      }, submission.submission_data || {});
 
       // Log field-level changes to history (with on-behalf-of attribution if applicable)
       if (userProfile?.id && form?.fields) {
@@ -575,13 +608,6 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
     } finally {
       setSaving(false);
     }
-  };
-
-  const handleCancel = () => {
-    if (submission) {
-      setFormData(submission.submission_data || {});
-    }
-    setIsEditing(false);
   };
 
   const handleSubmit = async (formData: Record<string, any>) => {
@@ -676,6 +702,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
                 submissionId={submission.id}
                 formReferenceId={submission.form_reference_id}
                 formName={submission.form_name}
+                submissionPrefix={submission.form_submission_prefix}
                 variant='default'
                 />
                 <div className='flex items-center gap-1'>
@@ -691,36 +718,13 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
 
           {/* Action Buttons */}
           <div className='flex items-center gap-2 shrink-0'>
-            {isEditing ? (
-              <>
-              <Button variant="outline"
-              size="icon"
-              className="h-8 w-8"
-              onClick={handleCancel}
-              disabled={saving}
-              >
-                <X className='h-4 w-4'/>
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => handleSave('pending')}
-                  disabled={saving}
-                >
-                  <Send className="h-4 w-4 mr-1" />
-                  {saving ? 'Submitting...' : 'Submit'}
-                </Button>
-
-              </>
-               ) : (
-                <>
-          {submission && form && (
-            <ManualWorkflowTrigger
-              formId={form.id}
-              submissionId={submission.id}
-              submissionData={formData}
-              submissionRefId={submission.submission_ref_id}
-            />
-            
+            {!isEditing && submission && form && (
+              <ManualWorkflowTrigger
+                formId={form.id}
+                submissionId={submission.id}
+                submissionData={formData}
+                submissionRefId={submission.submission_ref_id}
+              />
             )}
 
             <Button
@@ -744,22 +748,46 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
             )}
 
             <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowRecordHistory(true)}
-           > <History className="h-4 w-4 mr-1" />
-            History
+              variant="outline"
+              size="sm"
+              onClick={() => setShowRecordHistory(true)}
+            >
+              <History className="h-4 w-4 mr-1 text-module-reports" />
+              History
             </Button>
-            <Button size="sm" onClick={() => setIsEditing(true)}>
-            <Edit className="h-4 w-4 mr-1" />
-            Edit
-          </Button>
-          </>
-      )}
+
+            {isEditing ? (
+              <Button
+                size="sm"
+                onClick={() => handleSave('pending')}
+                disabled={saving}
+              >
+                <Send className="h-4 w-4 mr-1" />
+                {saving ? 'Submitting...' : 'Submit'}
+              </Button>
+            ) : (
+              <Button size="sm" onClick={() => setIsEditing(true)}>
+                <Edit className="h-4 w-4 mr-1" />
+                Edit
+              </Button>
+            )}
+
+            {onBack && (
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8"
+                onClick={onBack}
+                disabled={saving}
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            )}
           </div>
 
         </div>
-        {/* Row 2: Lifecycle buttons - auto width based on number of buttons */}
+        {/* Row 2: Lifecycle bar spans the full row and resizes stages to the option count */}
        {lifecycleFields.length > 0 && (
   <div className="w-full mt-4"> {/* Added width full and some top spacing */}
     {lifecycleFields.map((field) => (
@@ -856,7 +884,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
                 size="sm" 
                 onClick={() => setShowRecordHistory(true)}
               >
-                <History className="h-4 w-4 mr-1" />
+                <History className="h-4 w-4 mr-1 text-module-reports" />
                 History
               </Button>
               <Button size="sm" onClick={() => setIsEditing(true)}>
@@ -870,11 +898,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
 
 
       {/* Main Content Area with Navigation */}
-      <div className={`grid gap-4 flex-1 min-h-0 ${
-        navigationVisible 
-          ? 'grid-cols-1 lg:grid-cols-4' 
-          : 'grid-cols-1'
-      }`}>
+      <div className={`grid gap-4 flex-1 min-h-0 ${ navigationVisible ? 'grid-cols-1 lg:grid-cols-4' : 'grid-cols-1' }`}>
         {/* Navigation Panel */}
         <div className={`${navigationVisible ? "lg:col-span-1" : ""} overflow-hidden min-h-0`}>
           <FormNavigationPanel
@@ -899,20 +923,10 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
                   <button
                     key={page.id}
                     onClick={() => handlePageChange(page.id)}
-                    className={`
-                      relative flex-1 px-5 py-3 text-sm font-medium transition-all border-b-2
-                      ${currentPageId === page.id
-                        ? 'border-primary text-primary bg-background'
-                        : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'}
-                    `}
+                    className={`relative flex-1 px-5 py-3 text-sm font-medium transition-all border-b-2 ${currentPageId === page.id ? 'border-primary text-primary bg-background' : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
                   >
                     <span className="flex items-center justify-center gap-2">
-                      <span className={`
-                        flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold
-                        ${currentPageId === page.id
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted text-muted-foreground'}
-                      `}>
+                      <span className={`flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold ${currentPageId === page.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
                         {idx + 1}
                       </span>
                       <span className="truncate">{page.name}</span>
@@ -928,12 +942,12 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
               </div>
             )}
           </CardHeader>
-          <CardContent className="p-0 flex-1 overflow-y-auto min-h-0">
+          <CardContent className="p-0 flex-1 overflow-auto min-h-0">
             {/* Professional Form Content */}
             <div className="relative">
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent"></div>
-              <div className="px-16 py-16 bg-card min-h-[500px]">
-                <div className="max-w-5xl mx-auto space-y-8">
+              <div className="px-6 py-6 bg-card min-h-[500px]">
+                <div className="w-full space-y-8">
                   <SubmissionFormRenderer
                     form={form}
                     formData={formData}
@@ -945,6 +959,8 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
                     currentSubmissionId={submissionId}
                     highlightedFieldId={highlightedFieldId}
                     errors={errors}
+                    onRequestEdit={() => setIsEditing(true)}
+                    calculations={calculations}
                   />
                 </div>
               </div>

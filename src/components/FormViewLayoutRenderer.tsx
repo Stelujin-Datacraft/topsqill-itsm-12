@@ -1,3 +1,4 @@
+import { useFormCalculations } from '@/hooks/useFormCalculations';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -13,6 +14,8 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PublicHeader } from './PublicHeader';
 import { RuleProcessor, RuleProcessingContext } from '@/utils/ruleProcessor';
+import { useFormConditionIdentity } from './form-fields/FormConditionContext';
+import { loadFormConditionIdentity } from '@/lib/form-condition-identity';
 import { parseFormFields } from '@/utils/fieldReferenceParser';
 import { useUniqueFieldValidation } from '@/hooks/useUniqueFieldValidation';
 import { useEmailTemplates } from '@/hooks/useEmailTemplates';
@@ -22,7 +25,7 @@ import {
   collectMandatoryFieldIssues,
   type MandatoryFieldIssue,
 } from '@/lib/formMandatoryValidation';
-import { getLifecycleFields } from '@/lib/lifecycleVisibility';
+import { useLifecycleFields } from '@/hooks/useLifecycleFields';
 import { collectFoundationValueErrors, collectHttpUrlErrors, collectSingleParentReferenceErrors, prepareSubmissionData } from '@/lib/formSubmitChecks';
 
 
@@ -57,6 +60,7 @@ export function FormViewLayoutRenderer({
     }
     return {};
   });
+  const calculations = useFormCalculations({ form, formData, setFormData });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -78,16 +82,17 @@ export function FormViewLayoutRenderer({
   const [mandatoryDialogOpen, setMandatoryDialogOpen] = useState(false);
   const [mandatoryIssues, setMandatoryIssues] = useState<MandatoryFieldIssue[]>([]);
   const { sendTemplateEmail } = useEmailTemplates();
+  const { version: conditionIdentityVersion } = useFormConditionIdentity(
+    [...(Array.isArray(form.fieldRules) ? form.fieldRules : []), ...(Array.isArray(form.formRules) ? form.formRules : [])],
+    user?.id,
+  );
 
   // Initialize pages with proper type checking
   const pages = Array.isArray(form.pages) && form.pages.length > 0 
     ? form.pages 
     : [{ id: 'default', name: 'Page 1', order: 0, fields: form.fields?.map(f => f.id) || [] }];
 
-  const lifecycleFields = useMemo(
-    () => getLifecycleFields(Array.isArray(form.fields) ? form.fields : [], formData),
-    [form.fields, formData],
-  );
+  const lifecycleFields = useLifecycleFields(form.fields, formData);
 
   useEffect(() => {
     if (pages.length > 0 && !currentPageId) {
@@ -227,7 +232,7 @@ export function FormViewLayoutRenderer({
 
     // NOTE: Form rules are NO LONGER processed here - they trigger on submit only
     // See FormRuleWorkflowTrigger.evaluateAndTriggerWorkflows
-  }, [formData, form.fieldRules, form.fields, user?.id]);
+  }, [formData, form.fieldRules, form.fields, user?.id, conditionIdentityVersion]);
 
   const handleFieldChange = (fieldId: string, value: any) => {
     setFormData(prev => ({
@@ -338,7 +343,8 @@ export function FormViewLayoutRenderer({
     }
 
     const fields = Array.isArray(form.fields) ? form.fields : [];
-    const prepared = prepareSubmissionData(fields, submissionData);
+    const calculated = calculations ? await calculations.beforeSave(submissionData) : submissionData;
+    const prepared = prepareSubmissionData(fields, calculated);
     setFormData(prepared);
 
     const validation = validateForm(prepared);
@@ -352,7 +358,12 @@ export function FormViewLayoutRenderer({
       return;
     }
 
-    const blocks = RuleProcessor.preventSubmitMessages(form.formRules, prepared, fields);
+    const conditionIdentity = await loadFormConditionIdentity(
+      (Array.isArray(form.formRules) ? form.formRules : []).filter(r => r?.isActive && r.action === 'preventSubmit'),
+      user?.id,
+    );
+    const blocks = RuleProcessor.preventSubmitMessages(form.formRules, prepared, fields,
+      conditionIdentity.userId ? conditionIdentity : undefined);
     if (blocks.length > 0) {
       const blockErrors: Record<string, string> = {};
       blocks.forEach((block) => {
@@ -513,6 +524,7 @@ export function FormViewLayoutRenderer({
                   fieldStates={fieldStates}
                   columns={1}
                   onFieldChange={handleFieldChange}
+                  calculations={calculations}
                   onSubmit={handleFormSubmit}
                   onSave={handleSave}
                   showButtons={false}
@@ -550,6 +562,7 @@ export function FormViewLayoutRenderer({
               fieldStates={fieldStates}
               columns={1}
               onFieldChange={handleFieldChange}
+              calculations={calculations}
               onSubmit={handleFormSubmit}
               onSave={handleSave}
               showButtons={false}
@@ -593,11 +606,7 @@ export function FormViewLayoutRenderer({
 
   const mainContent = (
     <>
-    <div className={`grid gap-2 h-full print:block ${
-      navigationVisible 
-        ? 'grid-cols-1 lg:grid-cols-4' 
-        : 'grid-cols-1'
-    }`}>
+    <div className={`grid gap-2 h-full print:block ${ navigationVisible ? 'grid-cols-1 lg:grid-cols-4' : 'grid-cols-1' }`}>
       {/* Navigation Panel - independent scroll */}
       {showNavigation && (
         <div className={`print:hidden ${navigationVisible ? "lg:col-span-1" : ""} h-full overflow-hidden`}>
@@ -665,8 +674,8 @@ export function FormViewLayoutRenderer({
             
             {/* Lifecycle / Status — visible immediately; read-only mirror of Status dropdown */}
             {lifecycleFields.length > 0 && (
-              <div className="px-4 py-3 bg-white dark:bg-gray-950 border-b border-slate-100 dark:border-slate-800">
-                <div className="max-w-5xl mx-auto space-y-3">
+              <div className="px-6 py-3 bg-white dark:bg-gray-950 border-b border-slate-100 dark:border-slate-800">
+                <div className="w-full space-y-3">
                   {lifecycleFields.map((field) => (
                     <LifecycleStatusBar
                       key={field.id}
@@ -702,8 +711,8 @@ export function FormViewLayoutRenderer({
             
             {/* Form Fields Section */}
             <div className="relative">
-              <div className="px-16 py-4 bg-white dark:bg-gray-950">
-                <div className="max-w-5xl mx-auto space-y-8">
+              <div className="px-6 py-4 bg-white dark:bg-gray-950">
+                <div className="w-full space-y-8">
                   {renderFieldsWithSmartLayout()}
                 </div>
               </div>
@@ -711,8 +720,8 @@ export function FormViewLayoutRenderer({
           </CardContent>
           
           {/* Sticky Action Buttons at Bottom */}
-          <div className="shrink-0 px-16 py-4 bg-slate-50/80 dark:bg-gray-900/50 border-t border-slate-200 dark:border-slate-700">
-            <div className="max-w-5xl mx-auto">
+          <div className="shrink-0 px-6 py-4 bg-slate-50/80 dark:bg-gray-900/50 border-t border-slate-200 dark:border-slate-700">
+            <div className="w-full">
               {!canSubmit && (
                 <div className="mb-3 text-xs text-muted-foreground text-right">
                   You have view-only access to this form.

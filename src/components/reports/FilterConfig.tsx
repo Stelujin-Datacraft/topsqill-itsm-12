@@ -18,16 +18,23 @@ import { Switch } from '@/components/ui/switch';
 import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useUsersAndGroups } from '@/hooks/useUsersAndGroups';
+import type { RecordFilterOptions } from '@/lib/record-filters';
+import {
+  changeRecordFilterField, RecordFilterOperatorSelect,
+  RecordFilterValueEditor, recordFilterFieldType,
+} from '@/components/filters/RecordFilterEditor';
+
+type ReportFilter = RecordFilterOptions & {
+  field: string;
+  operator: string;
+  value: string;
+  label?: string;
+};
 
 interface FilterConfigProps {
   formFields: FormField[];
-  filters: Array<{
-    field: string;
-    operator: string;
-    value: string;
-    label?: string;
-  }>;
-  onFiltersChange: (filters: Array<{ field: string; operator: string; value: string; label?: string }>) => void;
+  filters: ReportFilter[];
+  onFiltersChange: (filters: ReportFilter[]) => void;
   logicExpression?: string;
   onLogicExpressionChange?: (expression: string) => void;
   useManualLogic?: boolean;
@@ -1015,7 +1022,7 @@ export function FilterConfig({
                 const displayName = isGroup ? getGroupDisplayName(val) : getUserDisplayName(val);
                 return (
                   <Badge key={i} variant="secondary" className="flex items-center gap-1">
-                    {isGroup ? <Users className="icon-xs" /> : <User className="icon-xs" />}
+                    {isGroup ? <Users className="icon-xs text-module-access" /> : <User className="icon-xs" />}
                     {displayName}
                     <button
                       type="button"
@@ -1051,7 +1058,7 @@ export function FilterConfig({
             {groups.length > 0 && (
               <>
                 <div className="text-xs font-medium text-muted-foreground px-1 py-1 flex items-center gap-1">
-                  <Users className="icon-xs" /> Groups
+                  <Users className="icon-xs text-module-access" /> Groups
                 </div>
                 {groups.map((group) => (
                   <div key={`group-${group.id}`} className="flex items-center gap-2 pl-2" data-filterable>
@@ -1516,7 +1523,7 @@ export function FilterConfig({
             {/* Default AND logic indicator */}
             {!useManualLogic && filters.length > 1 && (
               <div className="flex items-center gap-2 p-2 bg-muted/30 rounded text-xs text-muted-foreground">
-                <Eye className="icon-xs" />
+                <Eye className="icon-xs text-module-overview" />
                 <span>Filters are combined with AND logic. Enable manual mode for custom expressions.</span>
               </div>
             )}
@@ -1538,7 +1545,7 @@ export function FilterConfig({
                       onClick={() => removeFilter(index)}
                       className="size-8 p-0 text-destructive hover:text-destructive"
                     >
-                      <Trash2 className="icon-md" />
+                      <Trash2 className="icon-md text-module-compliance" />
                     </Button>
                   </div>
 
@@ -1547,11 +1554,7 @@ export function FilterConfig({
                       <Label>Field</Label>
                       <Select
                         value={filter.field}
-                        onValueChange={(value) => updateFilter(index, { 
-                          field: value, 
-                          operator: 'equals', 
-                          value: '' 
-                        })}
+                        onValueChange={(value) => updateFilter(index, changeRecordFilterField(value, formFields))}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select field" />
@@ -1568,29 +1571,24 @@ export function FilterConfig({
 
                     <div className="space-y-2">
                       <Label>Operator</Label>
-                      <Select
-                        value={filter.operator}
-                        onValueChange={(value) => updateFilter(index, { 
-                          operator: value, 
-                          value: '' 
-                        })}
+                      <RecordFilterOperatorSelect
+                        filter={filter}
+                        fieldType={recordFilterFieldType(formFields.find(f => f.id === filter.field), filter.field)}
+                        onChange={updates => updateFilter(index, updates)}
+                        className="w-full"
                         disabled={!filter.field}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select operator" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {getOperatorsForField(filter.field).map((op) => (
-                            <SelectItem key={op.value} value={op.value}>
-                              {op.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      />
                     </div>
 
                     <div>
-                      {renderValueInput(filter, index)}
+                      {filter.field ? (
+                        <RecordFilterValueEditor
+                          filter={filter}
+                          fields={formFields}
+                          onChange={updates => updateFilter(index, updates)}
+                          legacyInput={renderValueInput(filter, index)}
+                        />
+                      ) : renderValueInput(filter, index)}
                     </div>
                   </div>
                 </div>
@@ -1605,7 +1603,7 @@ export function FilterConfig({
           className="w-full"
           disabled={formFields.length === 0}
         >
-          <Plus className="icon-md mr-2" />
+          <Plus className="icon-md mr-2 text-module-forms" />
           Add Filter
         </Button>
       </CardContent>

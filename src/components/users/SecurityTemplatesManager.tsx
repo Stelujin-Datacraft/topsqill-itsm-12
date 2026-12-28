@@ -119,7 +119,7 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
           {templates.length === 0 ? (
             <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-12">
-                <Shield className="h-12 w-12 text-muted-foreground/50 mb-4" />
+                <Shield className="h-12 w-12 mb-4 text-module-compliance" />
                 <p className="text-muted-foreground text-center">
                   No security templates yet.<br />
                   Create one to get started.
@@ -147,10 +147,10 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
                       </div>
                       <div className="flex items-center gap-1">
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(template)}>
-                          <Edit2 className="h-4 w-4 text-module-forms" />
+                          <Edit2 className="h-4 w-4 text-module-reports" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => handleDelete(template)}>
-                          <Trash2 className="h-4 w-4" />
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDelete(template)}>
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
                     </div>
@@ -159,7 +159,7 @@ export function SecurityTemplatesManager({ open, onOpenChange, inline = false }:
                     <div className="flex flex-wrap gap-2">
                       {getTemplateStats(template).map((stat, idx) => (
                         <Badge key={idx} variant="outline" className="text-xs flex items-center gap-1">
-                          <stat.icon className={`h-3 w-3 ${stat.color}`} />
+                          <stat.icon className="h-3 w-3" />
                           {stat.label}
                         </Badge>
                       ))}

@@ -49,7 +49,7 @@ export default function PromotionalTransferDashboard() {
   }, [userProfile?.role, load]);
 
   if (userProfile && userProfile.role !== 'admin') {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/projects" replace />;
   }
 
   const envs = data?.environments || [];
@@ -149,7 +149,7 @@ export default function PromotionalTransferDashboard() {
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <History className="h-4 w-4" /> Recent promotions
+                  <History className="h-4 w-4 text-module-reports" /> Recent promotions
                 </CardTitle>
                 <CardDescription>Open a promotion to inspect selection, validation, and results</CardDescription>
               </div>

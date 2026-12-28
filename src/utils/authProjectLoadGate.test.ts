@@ -13,6 +13,7 @@ import {
   mustUseRawSupabaseForPreAuthProfileLookup,
   shouldKeepFormsLoading,
   isGenuineProfilePermissionFailure,
+  normalizeLoginEmail,
 } from './authProjectLoadGate';
 
 console.log('authProjectLoadGate');
@@ -123,6 +124,15 @@ console.log('authProjectLoadGate');
   assert.equal(isGenuineProfilePermissionFailure('new row violates row-level security policy'), true);
   assert.equal(isGenuineProfilePermissionFailure(null), false);
   console.log('  ✓ genuine permission errors are not empty-project');
+}
+
+{
+  assert.equal(normalizeLoginEmail('  prathameshkhele4078@gmail.com  '), 'prathameshkhele4078@gmail.com');
+  assert.equal(normalizeLoginEmail('PrathameshKhele4078@Gmail.COM'), 'prathameshkhele4078@gmail.com');
+  assert.equal(normalizeLoginEmail('\nuser@example.com\t'), 'user@example.com');
+  assert.equal(normalizeLoginEmail(''), '');
+  assert.equal(normalizeLoginEmail(null), '');
+  console.log('  ✓ login email is trimmed and lowercased');
 }
 
 console.log('\nAll authProjectLoadGate tests passed.');

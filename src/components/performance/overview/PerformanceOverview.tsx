@@ -356,7 +356,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
                   {health.activeThresholds} active rule{health.activeThresholds !== 1 ? 's' : ''}
                 </p>
               </div>
-              <Settings2 className="size-8 text-muted-foreground" />
+              <Settings2 className="size-8 text-module-overview" />
             </div>
           </CardContent>
         </Card>
@@ -421,7 +421,7 @@ export function PerformanceOverview({ alerts, predictions, thresholds, loading, 
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                         {onNavigateToThresholds && (
                           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleCreateThresholdFromPrediction} title="Create threshold rule">
-                            <Settings2 className="h-3.5 w-3.5" />
+                            <Settings2 className="h-3.5 w-3.5 text-module-overview" />
                           </Button>
                         )}
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDismissPrediction(i)} title="Dismiss prediction">

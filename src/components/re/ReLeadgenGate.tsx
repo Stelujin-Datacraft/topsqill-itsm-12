@@ -49,7 +49,7 @@ export function ReLeadgenGate({ children }: { children: ReactNode }) {
   }
 
   if (!clientEnabled || !serverEnabled) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/projects" replace />;
   }
 
   return <>{children}</>;

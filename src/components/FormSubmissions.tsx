@@ -1,3 +1,4 @@
+import { notifyRecordsDeleted } from '@/lib/calculations/runtime';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,12 +10,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Form } from '@/types/form';
 import { backend as supabase } from '@/services/api';
-import { Search, Filter, Download, Eye, Trash2, Calendar, User, FileText, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { Search, Filter, Download, Trash2, Calendar, User, FileText, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubmissionAccessFilter } from '@/hooks/useSubmissionAccessFilter';
 import { SubmissionUpdateButton } from './submissions/SubmissionUpdateButton';
 import { logFormAuditEvent } from '@/utils/formAuditLogger';
+import { OpenLink } from '@/components/shared/OpenLink';
 
 interface FormSubmission {
   id: string;
@@ -28,6 +30,7 @@ interface FormSubmission {
   approvalStatus?: string;
   approvedBy?: string;
   approvalTimestamp?: string;
+  submissionRefId?: string;
   approvalNotes?: string;
 }
 
@@ -121,6 +124,7 @@ export function FormSubmissions({
           approvalStatus: submission.approval_status || 'pending',
           approvedBy: submission.approved_by,
           approvalTimestamp: submission.approval_timestamp,
+          submissionRefId: submission.submission_ref_id,
           approvalNotes: submission.approval_notes,
           approverProfile: submission.approver
         };
@@ -157,15 +161,12 @@ export function FormSubmissions({
     const matchesApprovalFilter = approvalFilter === 'all' || submission.approvalStatus === approvalFilter;
     return matchesSearch && matchesApprovalFilter;
   });
-  const handleViewSubmission = (submission: FormSubmission) => {
-    navigate(`/submission/${submission.id}`);
-  };
-
   const handleDeleteSubmission = async (submissionId: string) => {
     try {
       setDeletingId(submissionId);
-      const { error } = await supabase.from('form_submissions').delete().eq('id', submissionId);
+      const { data, error } = await supabase.from('form_submissions').delete().eq('id', submissionId);
       if (error) throw error;
+      notifyRecordsDeleted(data);
       setSubmissions(prev => prev.filter(sub => sub.id !== submissionId));
       toast({
         title: "Submission deleted",
@@ -259,7 +260,7 @@ export function FormSubmissions({
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            navigate(`/submission-view/${submission.id}`);
+            navigate(`/submission/${submission.id}`);
           }}
           className="text-primary hover:text-primary/80 hover:underline font-medium cursor-pointer text-left"
         >
@@ -352,6 +353,7 @@ export function FormSubmissions({
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead>Unique ID</TableHead>
                     <TableHead>Submitted By</TableHead>
                     <TableHead>Date</TableHead>
                     {allFields.slice(0, 3).map(field => <TableHead key={field.id}>{field.label}</TableHead>)}
@@ -360,6 +362,11 @@ export function FormSubmissions({
                 </TableHeader>
                 <TableBody>
                   {filteredSubmissions.map(submission => <TableRow key={submission.id}>
+                      <TableCell>
+                        <OpenLink to={`/submission/${submission.id}`} className="font-mono text-sm">
+                          {submission.submissionRefId || submission.id.slice(0, 8)}
+                        </OpenLink>
+                      </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <User className="h-4 w-4 text-muted-foreground" />
@@ -377,14 +384,11 @@ export function FormSubmissions({
                         </TableCell>)}
                       <TableCell>
                         <div className="flex gap-2">
-                          <Button size="sm" variant="ghost" onClick={() => handleViewSubmission(submission)} title="View submission">
-                            <Eye className="h-4 w-4" />
-                          </Button>
                           {canDeleteSubmission(submission.submissionData) && (
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
                               <Button size="sm" variant="ghost" title="Delete submission" disabled={deletingId === submission.id}>
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-4 w-4 text-module-compliance" />
                               </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>

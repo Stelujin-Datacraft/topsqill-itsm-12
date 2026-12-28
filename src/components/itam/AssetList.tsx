@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { forwardRef, useImperativeHandle, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,9 +9,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useITAssets, ITAsset } from '@/hooks/useITAssets';
-import { Plus, Search, Trash2, Edit, Eye, Monitor, Server, Laptop, Smartphone } from 'lucide-react';
+import { Trash2, Edit, Monitor, Server, Laptop, Smartphone } from 'lucide-react';
 import { format } from 'date-fns';
 import { AssetDetailView } from './AssetDetailView';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 
 const STATUS_VARIANTS: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   active: 'default', inactive: 'secondary', maintenance: 'outline',
@@ -22,8 +26,12 @@ const ASSET_TYPES = ['workstation', 'server', 'laptop', 'mobile', 'network', 'pr
 const STATUSES = ['active', 'inactive', 'maintenance', 'retired', 'disposed', 'lost', 'stolen'];
 const CONDITIONS = ['new', 'good', 'fair', 'poor', 'broken'];
 
-export function AssetList() {
-  const { assets, loading, createAsset, updateAsset, deleteAsset } = useITAssets();
+export interface AssetListHandle {
+  openAdd: () => void;
+}
+
+export const AssetList = forwardRef<AssetListHandle>(function AssetList(_, ref) {
+  const { assets, loading, createAsset, updateAsset, deleteAsset, canManageAssets } = useITAssets();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -60,6 +68,8 @@ export function AssetList() {
     setShowAddDialog(true);
   };
 
+  useImperativeHandle(ref, () => ({ openAdd: openAddDialog }));
+
   const openEditDialog = (asset: ITAsset) => {
     setFormData({
       display_name: asset.display_name, asset_type: asset.asset_type, hostname: asset.hostname || '',
@@ -75,6 +85,7 @@ export function AssetList() {
   };
 
   const handleSubmit = async () => {
+    if (!canManageAssets) return;
     const data: any = { ...formData };
     if (data.purchase_cost) data.purchase_cost = parseFloat(data.purchase_cost);
     else delete data.purchase_cost;
@@ -94,36 +105,35 @@ export function AssetList() {
   }
 
   return (
-    <div className="space-y-4 mt-4">
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-lg">Asset Inventory</CardTitle>
-            <Button onClick={openAddDialog} size="sm"><Plus className="icon-md mr-2" />Add Asset</Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {/* Filters */}
-          <div className="flex flex-wrap gap-3 mb-4">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search assets..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
-            </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[140px]"><SelectValue placeholder="Status" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                {STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-[140px]"><SelectValue placeholder="Type" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                {ASSET_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
+    <PagePanel>
+          <PageToolbar
+            left={(
+              <>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-[140px]"><SelectValue placeholder="Status" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    {STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                  <SelectTrigger className="w-[140px]"><SelectValue placeholder="Type" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Types</SelectItem>
+                    {ASSET_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </>
+            )}
+            right={(
+              <>
+                <span className="whitespace-nowrap text-sm text-muted-foreground">
+                  {filteredAssets.length} {filteredAssets.length === 1 ? 'asset' : 'assets'}
+                </span>
+                <PageSearch value={search} onChange={setSearch} placeholder="Search assets" />
+              </>
+            )}
+          />
 
           {/* Table */}
           {loading ? (
@@ -151,20 +161,32 @@ export function AssetList() {
                       <TableCell className="font-mono text-xs">{asset.asset_tag}</TableCell>
                       <TableCell>
                         <div>
-                          <p className="font-medium text-sm">{asset.display_name}</p>
+                          <button
+                            type="button"
+                            className="font-medium text-sm text-primary hover:underline"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setViewAsset(asset);
+                            }}
+                          >
+                            {asset.display_name}
+                          </button>
                           {asset.hostname && <p className="text-xs text-muted-foreground">{asset.hostname}</p>}
                         </div>
                       </TableCell>
                       <TableCell><Badge variant="outline" className="text-xs">{asset.asset_type}</Badge></TableCell>
-                      <TableCell><Badge variant={STATUS_VARIANTS[asset.status] || 'secondary'}>{asset.status}</Badge></TableCell>
+                      <TableCell><Badge className={`capitalize ${asset.status === 'active' || asset.status === 'inactive' ? activeInactiveBadgeClass(asset.status) : ''}`} variant={asset.status === 'active' || asset.status === 'inactive' ? 'outline' : (STATUS_VARIANTS[asset.status] || 'secondary')}>{asset.status}</Badge></TableCell>
                       <TableCell className="text-xs font-mono">{asset.ip_address || '-'}</TableCell>
                       <TableCell className="text-xs">{asset.location || '-'}</TableCell>
                       <TableCell className="text-xs">{format(new Date(asset.created_at), 'MMM d, yyyy')}</TableCell>
                       <TableCell className="text-right" onClick={e => e.stopPropagation()}>
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" onClick={() => setViewAsset(asset)}><Eye className="icon-md" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => openEditDialog(asset)}><Edit className="icon-md" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => deleteAsset(asset.id)}><Trash2 className="icon-md text-destructive" /></Button>
+                          {canManageAssets && (
+                            <>
+                              <Button variant="ghost" size="icon" onClick={() => openEditDialog(asset)}><Edit className="icon-md text-module-reports" /></Button>
+                              <Button variant="ghost" size="icon" onClick={() => deleteAsset(asset.id)}><Trash2 className="icon-md text-module-compliance" /></Button>
+                            </>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>
@@ -173,8 +195,6 @@ export function AssetList() {
               </Table>
             </div>
           )}
-        </CardContent>
-      </Card>
 
       {/* Add/Edit Dialog */}
       <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
@@ -264,6 +284,6 @@ export function AssetList() {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </PagePanel>
   );
-}
+});

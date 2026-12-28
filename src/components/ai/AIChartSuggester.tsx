@@ -49,13 +49,13 @@ interface AIChartSuggesterProps {
 }
 
 const chartTypeIcons: Record<string, React.ReactNode> = {
-  bar: <BarChart3 className="h-4 w-4" />,
+  bar: <BarChart3 className="h-4 w-4 text-module-reports" />,
   line: <LineChart className="h-4 w-4" />,
   area: <LineChart className="h-4 w-4" />,
   pie: <PieChart className="h-4 w-4" />,
-  scatter: <BarChart3 className="h-4 w-4" />,
-  bubble: <BarChart3 className="h-4 w-4" />,
-  table: <BarChart3 className="h-4 w-4" />
+  scatter: <BarChart3 className="h-4 w-4 text-module-reports" />,
+  bubble: <BarChart3 className="h-4 w-4 text-module-reports" />,
+  table: <BarChart3 className="h-4 w-4 text-module-reports" />
 };
 
 const chartTypeColors: Record<string, string> = {
@@ -200,11 +200,7 @@ export function AIChartSuggester({
                           <div
                             key={index}
                             onClick={() => setSelectedChart(chart)}
-                            className={`p-3 border rounded-md cursor-pointer transition-colors ${
-                              selectedChart === chart
-                                ? 'border-primary bg-primary/5'
-                                : 'hover:border-muted-foreground/50'
-                            }`}
+                            className={`p-3 border rounded-md cursor-pointer transition-colors ${ selectedChart === chart ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground/50' }`}
                           >
                             <div className="flex items-center justify-between mb-1">
                               <div className="flex items-center gap-2">

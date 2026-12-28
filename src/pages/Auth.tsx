@@ -16,6 +16,7 @@ import { validatePassword, DEFAULT_PASSWORD_POLICY, PasswordPolicy } from '@/uti
 import { MfaVerificationDialog } from '@/components/MfaVerificationDialog';
 import { LdapLoginForm } from '@/components/ldap/LdapLoginForm';
 import { getProviderLabel, isOidcProvider } from '@/lib/idp/providerDefaults';
+import { normalizeLoginEmail } from '@/utils/authProjectLoadGate';
 
 function splitFullName(fullName: string): { first_name: string; last_name: string } {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
@@ -262,8 +263,9 @@ const Auth = () => {
 
   const handleEmailNext = async (e: React.FormEvent) => {
     e.preventDefault();
-    const email = signInData.email.trim();
+    const email = normalizeLoginEmail(signInData.email);
     if (!email) return;
+    setSignInData((prev) => ({ ...prev, email }));
     setLookupLoading(true);
     try {
       await checkLdapAvailability(email);
@@ -275,8 +277,11 @@ const Auth = () => {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    const result = await signIn(signInData.email, signInData.password);
+    const email = normalizeLoginEmail(signInData.email);
+    if (email !== signInData.email) {
+      setSignInData((prev) => ({ ...prev, email }));
+    }
+    const result = await signIn(email, signInData.password);
     if (result.error) {
       toast({
         title: "Sign in failed",
@@ -299,7 +304,10 @@ const Auth = () => {
   };
 
   const handleRequestSignInOtp = async () => {
-    const email = signInData.email.trim();
+    const email = normalizeLoginEmail(signInData.email);
+    if (email && email !== signInData.email) {
+      setSignInData((prev) => ({ ...prev, email }));
+    }
     if (!email) {
       toast({
         title: 'Email required',
@@ -756,6 +764,7 @@ const Auth = () => {
                       onChange={(e) =>
                         setSignInData({ ...signInData, email: e.target.value })
                       }
+                      autoComplete="username"
                       autoFocus
                       required
                     />
@@ -773,7 +782,7 @@ const Auth = () => {
                     disabled={signinOtpSending || !signInData.email.trim()}
                     onClick={() => void handleRequestSignInOtp()}
                   >
-                    <Mail className="h-4 w-4 mr-2" />
+                    <Mail className="h-4 w-4 mr-2 text-module-email" />
                     {signinOtpSending ? 'Sending code…' : 'Email me a sign-in code'}
                   </Button>
                   <div className="text-center pt-2">
@@ -785,7 +794,7 @@ const Auth = () => {
               ) : signinStep === 'otp' ? (
                 <form onSubmit={handleVerifySignInOtp} className="space-y-4">
                   <div className="space-y-2 text-center">
-                    <Mail className="mx-auto h-8 w-8 text-muted-foreground" />
+                    <Mail className="mx-auto h-8 w-8 text-module-email" />
                     <h3 className="text-lg font-semibold">Enter sign-in code</h3>
                     <p className="text-sm text-muted-foreground">
                       We sent a 6-digit code to{' '}
@@ -880,7 +889,7 @@ const Auth = () => {
                       className="w-full border-primary/40 text-primary hover:bg-primary/10 hover:text-primary font-medium"
                       onClick={() => setUsePasswordInstead(true)}
                     >
-                      <Mail className="h-4 w-4 mr-2" />
+                      <Mail className="h-4 w-4 mr-2 text-module-email" />
                       Sign in with password instead
                     </Button>
                     <Button
@@ -890,7 +899,7 @@ const Auth = () => {
                       disabled={signinOtpSending}
                       onClick={() => void handleRequestSignInOtp()}
                     >
-                      <Mail className="h-4 w-4 mr-2" />
+                      <Mail className="h-4 w-4 mr-2 text-module-email" />
                       {signinOtpSending ? 'Sending code…' : 'Sign in with email code'}
                     </Button>
                     </>
@@ -910,7 +919,7 @@ const Auth = () => {
                       className="w-full border-primary/40 text-primary hover:bg-primary/10 hover:text-primary font-medium"
                       onClick={() => setUsePasswordInstead(true)}
                     >
-                      <Mail className="h-4 w-4 mr-2" />
+                      <Mail className="h-4 w-4 mr-2 text-module-email" />
                       Sign in with password instead
                     </Button>
                     <Button
@@ -920,7 +929,7 @@ const Auth = () => {
                       disabled={signinOtpSending}
                       onClick={() => void handleRequestSignInOtp()}
                     >
-                      <Mail className="h-4 w-4 mr-2" />
+                      <Mail className="h-4 w-4 mr-2 text-module-email" />
                       {signinOtpSending ? 'Sending code…' : 'Sign in with email code'}
                     </Button>
                     </>
@@ -935,6 +944,7 @@ const Auth = () => {
                           onChange={(e) =>
                             setSignInData({ ...signInData, password: e.target.value })
                           }
+                          autoComplete="current-password"
                           autoFocus
                           required
                         />
@@ -949,7 +959,7 @@ const Auth = () => {
                         disabled={signinOtpSending || isLoading}
                         onClick={() => void handleRequestSignInOtp()}
                       >
-                        <Mail className="h-4 w-4 mr-2" />
+                        <Mail className="h-4 w-4 mr-2 text-module-email" />
                         {signinOtpSending ? 'Sending code…' : 'Sign in with email code'}
                       </Button>
                       {ldapEnabled && (
@@ -979,7 +989,7 @@ const Auth = () => {
               {signupStep === 'otp' ? (
                 <form onSubmit={handleVerifySignupOtp} className="space-y-4">
                   <div className="space-y-2 text-center">
-                    <Mail className="mx-auto h-8 w-8 text-muted-foreground" />
+                    <Mail className="mx-auto h-8 w-8 text-module-email" />
                     <h3 className="text-lg font-semibold">Enter verification code</h3>
                     <p className="text-sm text-muted-foreground">
                       We sent a 6-digit code to{' '}

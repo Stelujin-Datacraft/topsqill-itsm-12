@@ -1,3 +1,4 @@
+import { notifyRecordsEdited } from '@/lib/calculations/runtime';
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -193,6 +194,7 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
           }
         }
       }
+      notifyRecordsEdited(updates.map((u: any) => u.id), originalData);
 
       toast({
         title: "Success",
@@ -315,8 +317,7 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
     useEffect(() => {
       const fetchCountries = async () => {
         try {
-          const response = await axios.get(
-            "https://restcountries.com/v3.1/all?fields=name,cca2"
+          const response = await axios.get( "https://restcountries.com/v3.1/all?fields=name,cca2"
           );
           const data = response.data.map((country: any) => ({
             code: country.cca2,
@@ -1198,11 +1199,7 @@ export function InlineEditDialog({ isOpen, onOpenChange, submissions, formFields
                 return (
                   <Star
                     key={index}
-                    className={`h-4 w-4 cursor-pointer transition-colors ${
-                      starValue <= (fieldValue || 0)
-                        ? 'fill-yellow-400 text-yellow-400'
-                        : 'text-muted-foreground/40'
-                    }`}
+                    className={`h-4 w-4 cursor-pointer transition-colors ${ starValue <= (fieldValue || 0) ?'fill-yellow-400' :'text-muted-foreground/40' }`}
                     onClick={() =>
                       !isDisabled &&
                       handleFieldChange(submissionId, field.id, starValue)

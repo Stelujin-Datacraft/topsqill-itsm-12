@@ -1,3 +1,4 @@
+import { WORKFLOW_ACTIONS } from '@/lib/workflowActionLabels';
 
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -85,9 +86,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, executionId, executionL
                 {sortedLogs.map((log) => (
                   <Card 
                     key={log.id} 
-                    className={`cursor-pointer transition-colors ${
-                      selectedLog?.id === log.id ? 'ring-2 ring-blue-500' : ''
-                    }`}
+                    className={`cursor-pointer transition-colors ${ selectedLog?.id === log.id ? 'ring-2 ring-blue-500' : '' }`}
                     onClick={() => setSelectedLog(log)}
                   >
                     <CardContent className="p-3">
@@ -103,7 +102,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, executionId, executionL
                       
                       <div className="text-xs text-gray-500 space-y-1">
                         <div>Type: {log.node_type}</div>
-                        {log.action_type && <div>Action: {log.action_type}</div>}
+                        {log.action_type && <div>Action: {WORKFLOW_ACTIONS[log.action_type]?.label || log.action_type}</div>}
                         <div>Duration: {formatDuration(log.duration_ms)}</div>
                       </div>
                       
@@ -118,7 +117,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, executionId, executionL
                             setViewType('logs');
                           }}
                         >
-                          <Eye className="h-3 w-3 mr-1" />
+                          <Eye className="h-3 w-3 mr-1 text-module-overview" />
                           Logs
                         </Button>
                         {log.action_type && (
@@ -227,7 +226,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, executionId, executionL
                         <div className="space-y-2 text-xs">
                           {selectedLog.action_type ? (
                             <>
-                              <div><strong>Action Type:</strong> {selectedLog.action_type}</div>
+                              <div><strong>Action Type:</strong> {WORKFLOW_ACTIONS[selectedLog.action_type]?.label || selectedLog.action_type}</div>
                               <div><strong>Details:</strong></div>
                               <pre className="bg-gray-50 p-2 rounded text-xs overflow-auto">
                                 {JSON.stringify(selectedLog.action_details, null, 2)}

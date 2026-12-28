@@ -98,7 +98,7 @@ export function ChartExamples({ onSelectExample, formId }: ChartExamplesProps) {
         dimensions: [firstDim.id],
         aggregationEnabled: true,
         metricAggregations: [{ field: firstDim.id, aggregation: 'count' }],
-        icon: <BarChart3 className="icon-md" />
+        icon: <BarChart3 className="icon-md text-module-reports" />
       });
     }
 

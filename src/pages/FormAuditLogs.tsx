@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import {
   RefreshCw,
   Search,
@@ -176,20 +178,20 @@ const FormAuditLogs: React.FC = () => {
   useEffect(() => {
     fetchLogs();
     fetchAvailableForms();
-  }, [user, page, eventFilter, formFilter]);
+  }, [user, page, eventFilter, formFilter, searchTerm]);
 
   const getEventIcon = (eventType: string) => {
-    if (eventType.includes('created') || eventType.includes('added')) return <Plus className="icon-md" />;
-    if (eventType.includes('updated') || eventType.includes('changed')) return <Edit className="icon-md" />;
-    if (eventType.includes('deleted')) return <Trash2 className="icon-md" />;
-    if (eventType.includes('duplicated')) return <Copy className="icon-md" />;
+    if (eventType.includes('created') || eventType.includes('added')) return <Plus className="icon-md text-module-forms" />;
+    if (eventType.includes('updated') || eventType.includes('changed')) return <Edit className="icon-md text-module-reports" />;
+    if (eventType.includes('deleted')) return <Trash2 className="icon-md text-module-compliance" />;
+    if (eventType.includes('duplicated')) return <Copy className="icon-md text-module-relationship" />;
     if (eventType.includes('published')) return <Globe className="icon-md" />;
     if (eventType.includes('archived')) return <Archive className="icon-md" />;
-    if (eventType.includes('settings')) return <Settings className="icon-md" />;
-    if (eventType.includes('permission') || eventType.includes('access')) return <Users className="icon-md" />;
+    if (eventType.includes('settings')) return <Settings className="icon-md text-module-overview" />;
+    if (eventType.includes('permission') || eventType.includes('access')) return <Users className="icon-md text-module-access" />;
     if (eventType.includes('reorder')) return <ArrowUpDown className="icon-md" />;
     if (eventType.includes('workflow_linked')) return <Link className="icon-md" />;
-    if (eventType.includes('exported')) return <Download className="icon-md" />;
+    if (eventType.includes('exported')) return <Download className="icon-md text-module-knowledge" />;
     return <FileText className="icon-md" />;
   };
 
@@ -255,11 +257,6 @@ const FormAuditLogs: React.FC = () => {
     return 'Unknown Form';
   };
 
-  const handleSearch = () => {
-    setPage(0);
-    fetchLogs();
-  };
-
   const eventTypes = [
     { value: 'all', label: 'All Events' },
     { value: 'form_created', label: 'Form Created' },
@@ -301,7 +298,7 @@ const FormAuditLogs: React.FC = () => {
       )}
       <ExportDropdown data={exportData} disabled={logs.length === 0} />
       <Button variant="outline" onClick={fetchLogs} disabled={loading}>
-        <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+        <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
         Refresh
       </Button>
     </div>
@@ -327,19 +324,14 @@ const FormAuditLogs: React.FC = () => {
                   {totalCount} total event{totalCount !== 1 ? 's' : ''}
                 </CardDescription>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Search events..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    className="w-48"
-                  />
-                  <Button variant="outline" size="icon" onClick={handleSearch}>
-                    <Search className="icon-md" />
-                  </Button>
-                </div>
+              <PageToolbar
+                right={(
+                  <>
+                <PageSearch
+                  value={searchTerm}
+                  onChange={(value) => { setSearchTerm(value); setPage(0); }}
+                  placeholder="Search events"
+                />
                 <Select value={eventFilter} onValueChange={(v) => { setEventFilter(v); setPage(0); }}>
                   <SelectTrigger className="w-44">
                     <Filter className="icon-md mr-2" />
@@ -363,13 +355,15 @@ const FormAuditLogs: React.FC = () => {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+                  </>
+                )}
+              />
             </div>
           </CardHeader>
           <CardContent>
             {loading ? (
               <div className="flex justify-center py-8">
-                <RefreshCw className="size-8 animate-spin text-muted-foreground" />
+                <RefreshCw className="size-8 animate-spin text-module-feeds" />
               </div>
             ) : logs.length === 0 ? (
               <div className="text-center py-12">
@@ -422,11 +416,7 @@ const FormAuditLogs: React.FC = () => {
                               {userInfo?.role && (
                                 <Badge 
                                   variant="outline" 
-                                  className={`text-xs capitalize ${
-                                    userInfo.role === 'admin' 
-                                      ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800' 
-                                      : 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-800'
-                                  }`}
+                                  className={`text-xs capitalize ${ userInfo.role === 'admin' ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800' : 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-800' }`}
                                 >
                                   {userInfo.role}
                                 </Badge>

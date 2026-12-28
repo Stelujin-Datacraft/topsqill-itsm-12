@@ -1,4 +1,6 @@
 
+import { useFreshCalculations } from '@/hooks/useFreshCalculations';
+import { RecalculateButton } from './RecalculateButton';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -25,8 +27,8 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-  ExternalLink
 } from 'lucide-react';
+import { OpenLink } from '@/components/shared/OpenLink';
 import {
   Select,
   SelectContent,
@@ -34,24 +36,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
 import { useReports } from '@/hooks/useReports';
 import { useFormSubmissionData } from '@/hooks/useFormSubmissionData';
 import { backend as supabase } from '@/services/api';
 import { FormDataCell } from './FormDataCell';
 import { rowPassesSearch, extractComparableValue } from '@/utils/filterUtils';
+import { evaluateRecordFilter, isRecordFilterComplete, isTypedRecordFilter, type RecordFilterOptions } from '@/lib/record-filters';
+import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
+import { FilterControls } from '@/components/form-fields/components/FilterControls';
+import type { TableFilter } from '@/components/form-fields/types/tableTypes';
 
 interface FormSubmissionsTableConfig {
   title?: string;
   formId?: string;
   selectedColumns?: string[];
-  filters?: Array<{ field: string; operator: string; value: any }>;
+  filters?: Array<RecordFilterOptions & { field: string; operator: string; value: any }>;
   showApprovalStatus?: boolean;
   pageSize?: number;
 }
@@ -61,6 +60,7 @@ interface FormSubmissionsTableProps {
   isEditing?: boolean;
   onConfigChange?: (config: FormSubmissionsTableConfig) => void;
   onEdit?: () => void;
+  hideTitle?: boolean;
 }
 
 interface FormField {
@@ -71,17 +71,20 @@ interface FormField {
   options?: any;
 }
 
-export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit }: FormSubmissionsTableProps) {
+export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit, hideTitle }: FormSubmissionsTableProps) {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [approvalFilter, setApprovalFilter] = useState<string>('all');
   const [formFields, setFormFields] = useState<FormField[]>([]);
-  const [selectedSubmission, setSelectedSubmission] = useState<{ id: string; refId: string } | null>(null);
+  const [activeFilters, setActiveFilters] = useState<TableFilter[]>([]);
+  const [filterOpen, setFilterOpen] = useState(false);
+  useRecordFilterIdentity();
   
   const { forms } = useReports();
-  const { submissions, loading } = useFormSubmissionData(config.formId);
+  const { submissions, applyChanges, loading, loadSubmissions } = useFormSubmissionData(config.formId);
+  const fresh = useFreshCalculations(config.formId, submissions, applyChanges);
 
   // Fetch form fields directly from database
   useEffect(() => {
@@ -212,7 +215,27 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
       const matchesApprovalFilter = approvalFilter === 'all' || 
                                    submission.approval_status === approvalFilter;
       
-      return matchesSearch && matchesApprovalFilter;
+      const configured = Array.isArray(config.filters) ? config.filters : [];
+      const matchesConfigured = configured.every((filter: any) => {
+        if (Array.isArray(filter?.conditions)) {
+          const typed = filter.conditions.filter(isTypedRecordFilter);
+          if (!typed.length) return true;
+          const results = typed.map((c: any) => evaluateRecordFilter(submission, c, { fieldType: fieldTypeMap[c.field] }));
+          return filter.logic === 'OR' ? results.some(Boolean) : results.every(Boolean);
+        }
+        if (!filter?.field || !isTypedRecordFilter(filter)) return true;
+        return evaluateRecordFilter(submission, filter, { fieldType: fieldTypeMap[filter.field] });
+      });
+      const applied = activeFilters.filter(isRecordFilterComplete);
+      const matchesActive = applied.reduce((result, filter, index) => {
+        const matched = evaluateRecordFilter(submission, filter, {
+          fieldType: fieldTypeMap[filter.field] || filter.fieldType,
+        });
+        if (index === 0) return matched;
+        return filter.logic === 'OR' ? result || matched : result && matched;
+      }, true);
+
+      return matchesSearch && matchesApprovalFilter && matchesConfigured && matchesActive;
     })
     .sort((a, b) => {
       if (!sortColumn) return 0;
@@ -280,7 +303,7 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            navigate(`/submission-view/${submission.id}`);
+            navigate(`/submission/${submission.id}`);
           }}
           className="text-primary hover:text-primary/80 hover:underline font-medium cursor-pointer text-left"
         >
@@ -397,16 +420,19 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
           className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10"
           onClick={onEdit}
         >
-          <Edit className="icon-md" />
+          <Edit className="icon-md text-module-reports" />
         </Button>
       )}
       
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">{config.title || 'Form Submissions'}</h3>
-        <Button variant="outline" size="sm" onClick={handleExport}>
-          <Download className="icon-md mr-2" />
-          Export CSV
-        </Button>
+        {hideTitle ? <span /> : <h3 className="text-lg font-semibold">{config.title || 'Form Submissions'}</h3>}
+        <div className="flex items-center gap-2">
+          <RecalculateButton formId={config.formId} fresh={fresh} onDone={() => void loadSubmissions(config.formId, true)} className="h-9 px-3" />
+          <Button variant="outline" size="sm" onClick={handleExport}>
+            <Download className="icon-md mr-2 text-module-knowledge" />
+            Export CSV
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -434,6 +460,20 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
             </SelectContent>
           </Select>
         )}
+        <FilterControls
+          activeFilters={activeFilters}
+          setActiveFilters={setActiveFilters}
+          filterOpen={filterOpen}
+          setFilterOpen={setFilterOpen}
+          targetFormFields={[
+            { id: 'submitted_at', label: 'Submitted At', type: 'datetime' },
+            { id: 'submitted_by', label: 'Submitted By', type: 'user-picker' },
+            ...formFields.map(f => ({
+              id: f.id, label: f.label, type: f.field_type || 'text',
+              options: f.options, custom_config: f.custom_config,
+            })),
+          ]}
+        />
       </div>
 
       {/* Table */}
@@ -441,6 +481,7 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Unique ID</TableHead>
               {getDisplayColumns().map((column) => (
                 <TableHead 
                   key={column.id}
@@ -459,9 +500,15 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
             {filteredAndSortedData.slice(0, config.pageSize || 50).map((submission, index) => (
               <TableRow 
                 key={submission.id || index}
-                className="cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => submission.id && setSelectedSubmission({ id: submission.id, refId: submission.id.slice(0, 8) })}
+                className="hover:bg-muted/50 transition-colors"
               >
+                <TableCell>
+                  {submission.id ? (
+                    <OpenLink to={`/submission/${submission.id}`} className="font-mono text-sm">
+                      {submission.submission_ref_id || submission.id.slice(0, 8)}
+                    </OpenLink>
+                  ) : '--'}
+                </TableCell>
                 {getDisplayColumns().map((column) => (
                   <TableCell key={column.id}>
                     {renderCellValue(submission, column.id, column.type)}
@@ -483,36 +530,6 @@ export function FormSubmissionsTable({ config, isEditing, onConfigChange, onEdit
         Showing {Math.min(filteredAndSortedData.length, config.pageSize || 50)} of {filteredAndSortedData.length} submissions
       </div>
       
-      {/* View Submission Dialog */}
-      <Dialog open={!!selectedSubmission} onOpenChange={(open) => !open && setSelectedSubmission(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>View Submission</DialogTitle>
-          </DialogHeader>
-          <div className="py-4">
-            <p className="text-sm text-muted-foreground mb-4">
-              You selected submission <span className="font-mono font-medium text-foreground">{selectedSubmission?.refId}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Would you like to view the full details of this submission?
-            </p>
-          </div>
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" onClick={() => setSelectedSubmission(null)}>
-              Cancel
-            </Button>
-            <Button onClick={() => {
-              if (selectedSubmission) {
-                navigate(`/submission/${selectedSubmission.id}`);
-                setSelectedSubmission(null);
-              }
-            }}>
-              <ExternalLink className="icon-md mr-2" />
-              View Submission
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

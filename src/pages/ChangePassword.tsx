@@ -269,7 +269,7 @@ const ChangePassword = () => {
         description: 'Your password has been successfully changed',
       });
 
-      navigate('/dashboard');
+      navigate('/projects');
     } catch (error) {
       console.error('Error changing password:', error);
       toast({
@@ -407,7 +407,7 @@ const ChangePassword = () => {
               type="button"
               variant="ghost"
               className="w-full"
-              onClick={() => navigate((user || recoveryUser) ? '/dashboard' : '/auth')}
+              onClick={() => navigate((user || recoveryUser) ? '/projects' : '/auth')}
             >
               Cancel
             </Button>

@@ -87,6 +87,32 @@ export function parseSetEntitlement(body: Record<string, unknown>) {
   };
 }
 
+export function parseSetSolutionGrant(body: Record<string, unknown>) {
+  const source = String(body.source || 'manual');
+  if (!(ENTITLEMENT_SOURCES as readonly string[]).includes(source)) fail(`source must be one of ${ENTITLEMENT_SOURCES.join(', ')}`);
+  const status = String(body.status || 'active');
+  if (!(ENTITLEMENT_STATUSES as readonly string[]).includes(status)) fail(`status must be one of ${ENTITLEMENT_STATUSES.join(', ')}`);
+  const projectId = body.projectId === null || body.projectId === undefined || body.projectId === ''
+    ? null
+    : requireUuid(body.projectId, 'projectId');
+  return {
+    source,
+    status,
+    projectId,
+    endsAt: optionalDate(body.endsAt, 'endsAt'),
+    graceDays: graceDays(body.graceDays),
+    reason: requireReason(body.reason),
+  };
+}
+
+export function parseSetSolutionCatalog(body: Record<string, unknown>) {
+  if (typeof body.isCatalog !== 'boolean') fail('isCatalog must be true or false');
+  return {
+    isCatalog: body.isCatalog,
+    reason: requireReason(body.reason),
+  };
+}
+
 export function parsePlan(key: string, body: Record<string, unknown>) {
   if (!PLAN_KEY.test(key)) fail('Plan key must be lowercase letters, numbers and dashes');
   const name = typeof body.name === 'string' ? body.name.trim() : '';

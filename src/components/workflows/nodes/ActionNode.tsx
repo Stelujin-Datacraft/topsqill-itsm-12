@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { Handle, Position } from '@xyflow/react';
-import { Settings, CheckCircle, XCircle, Mail, MessageSquare, Webhook, FileText, Edit, Activity, Bell, RefreshCw, Edit3, FileCheck, Link2, RefreshCcw, GitMerge } from 'lucide-react';
+import { WORKFLOW_ACTIONS } from '@/lib/workflowActionLabels';
+import { Settings, Mail, MessageSquare, Webhook, FileText, Edit, Activity, Bell, Edit3, Link2, RefreshCcw, GitMerge } from 'lucide-react';
 
 interface ActionNodeProps {
   data: {
@@ -13,11 +14,6 @@ interface ActionNodeProps {
 
 const getActionIcon = (actionType: string) => {
   switch (actionType) {
-    case 'approve_form':
-    case 'disapprove_form':
-      return actionType === 'approve_form' ? CheckCircle : XCircle;
-    case 'assign_form':
-      return FileText;
     case 'send_email':
     case 'send_notification':
       return Bell;
@@ -25,16 +21,12 @@ const getActionIcon = (actionType: string) => {
       return MessageSquare;
     case 'trigger_webhook':
       return Webhook;
-    case 'update_form_lifecycle_status':
-      return RefreshCw;
     case 'set_field_values':
       return Edit;
     case 'log_event':
       return Activity;
     case 'change_field_value':
       return Edit3;
-    case 'change_record_status':
-      return FileCheck;
     case 'create_record':
       return FileText;
     case 'create_linked_record':
@@ -43,6 +35,8 @@ const getActionIcon = (actionType: string) => {
       return Link2;
     case 'update_linked_records':
       return RefreshCcw;
+    case 'trigger_automation':
+      return Webhook;
     case 'create_combination_records':
       return GitMerge;
     default:
@@ -52,8 +46,6 @@ const getActionIcon = (actionType: string) => {
 
 const getActionColor = (actionType: string) => {
   switch (actionType) {
-    case 'assign_form':
-      return 'bg-blue-100 text-blue-800 border-blue-200';
     case 'send_email':
     case 'send_notification':
       return 'bg-purple-100 text-purple-800 border-purple-200';
@@ -67,8 +59,6 @@ const getActionColor = (actionType: string) => {
       return 'bg-gray-100 text-gray-800 border-gray-200';
     case 'change_field_value':
       return 'bg-orange-100 text-orange-800 border-orange-200';
-    case 'change_record_status':
-      return 'bg-emerald-100 text-emerald-800 border-emerald-200';
     case 'create_record':
       return 'bg-cyan-100 text-cyan-800 border-cyan-200';
     case 'create_linked_record':
@@ -85,23 +75,15 @@ const getActionColor = (actionType: string) => {
 };
 
 const getActionLabel = (actionType: string) => {
+  if (WORKFLOW_ACTIONS[actionType]) return WORKFLOW_ACTIONS[actionType].label;
   switch (actionType) {
-    case 'assign_form': return 'Assign Form';
     case 'send_email': return 'Send Email';
-    case 'send_notification': return 'Send Notification';
     case 'send_sms': return 'Send SMS';
     case 'trigger_webhook': return 'Trigger Webhook';
     case 'set_field_values': return 'Set Field Values';
     case 'log_event': return 'Log Event';
     case 'update_workflow_variable': return 'Update Variable';
     case 'wait_for_completion': return 'Wait for Completion';
-    case 'change_field_value': return 'Change Field';
-    case 'change_record_status': return 'Change Status';
-    case 'create_record': return 'Create Record';
-    case 'create_linked_record': return 'Create Linked Record';
-    case 'link_existing_record': return 'Link Existing Record';
-    case 'update_linked_records': return 'Update Linked Records';
-    case 'create_combination_records': return 'Create Combinations';
     default: return 'Action';
   }
 };
@@ -114,6 +96,13 @@ export const ActionNode = React.memo(function ActionNode({ data }: ActionNodePro
 
   const getDisplayText = () => {
     const config = data.config;
+
+    if (actionType === 'trigger_automation') {
+      const names: Record<string, string> = { workflow: 'Workflow', data_feed: 'Data feed', integration: 'Integration', sql: 'SQL query' };
+      const target = names[config?.triggerTarget || 'workflow'] || 'Automation';
+      const runName = (config?.triggerTarget || 'workflow') === 'workflow' ? 'another workflow' : (config?.triggerTarget === 'sql' ? 'SQL query' : target.toLowerCase());
+      return config?.triggerTargetName ? `${target}: ${config.triggerTargetName}` : `Run ${runName}`;
+    }
     
     if (config?.targetFormName) {
       return `${actionLabel}: ${config.targetFormName}`;
@@ -161,12 +150,6 @@ export const ActionNode = React.memo(function ActionNode({ data }: ActionNodePro
       return `Update ${field} in ${form} to ${value}`;
     }
     
-    if (actionType === 'change_record_status') {
-      const form = config.targetFormName || 'form';
-      const status = config.newStatus || 'status';
-      return `Change ${form} record to ${status}`;
-    }
-    
     if (actionType === 'create_record') {
       const form = config.targetFormName || 'form';
       const count = config.recordCount || 1;
@@ -184,16 +167,16 @@ export const ActionNode = React.memo(function ActionNode({ data }: ActionNodePro
     if (actionType === 'link_existing_record') {
       const crossRefField = config.crossReferenceFieldName || 'cross-reference field';
       const targetForm = config.targetFormName || 'child form';
-      const mappingCount = config.fieldMappings?.length || 0;
-      return `Link existing ${targetForm} via ${crossRefField} (${mappingCount} match field${mappingCount !== 1 ? 's' : ''})`;
+      const filterCount = config.linkRecordFilter?.conditions?.length ?? config.fieldMappings?.length ?? 0;
+      return `Link existing ${targetForm} via ${crossRefField} (${filterCount} filter condition${filterCount !== 1 ? 's' : ''})`;
     }
     
     if (actionType === 'update_linked_records') {
       const crossRefField = config.crossReferenceFieldName || 'cross-reference field';
       const targetForm = config.targetFormName || 'linked form';
       const mappingCount = config.fieldMappings?.length || 0;
-      const scope = config.updateScope || 'all';
-      return `Update ${scope === 'all' ? 'all' : scope} linked records in ${targetForm} (${mappingCount} field${mappingCount !== 1 ? 's' : ''})`;
+      const scope = config.linkedRecordFilter?.conditions?.length ? 'matching' : 'all';
+      return `Update ${scope} linked records in ${targetForm} (${mappingCount} field${mappingCount !== 1 ? 's' : ''})`;
     }
     
     return 'Click to configure';

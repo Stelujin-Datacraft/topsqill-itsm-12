@@ -27,6 +27,7 @@ import {
   type OutboundConnector,
 } from '@/types/outboundConnector';
 import { formatDistanceToNow } from 'date-fns';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 
 interface ConnectorListProps {
   connectors: OutboundConnector[];
@@ -66,15 +67,11 @@ export function ConnectorList({
             (real-time events or batch sync).
           </CardDescription>
         </div>
-        <Button type="button" onClick={onCreate} className="shrink-0">
-          <Plus className="h-4 w-4 mr-2" />
-          Add connector
-        </Button>
       </CardHeader>
       <CardContent>
         {loading ? (
           <div className="flex items-center justify-center py-10 text-muted-foreground">
-            <RefreshCw className="h-5 w-5 animate-spin mr-2" />
+            <RefreshCw className="h-5 w-5 animate-spin mr-2 text-module-feeds" />
             Loading connectors…
           </div>
         ) : connectors.length === 0 ? (
@@ -87,10 +84,6 @@ export function ConnectorList({
                 the right client key, secret, URL, or username/password for that tool.
               </p>
             </div>
-            <Button type="button" onClick={onCreate}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add connector
-            </Button>
           </div>
         ) : (
           <Table>
@@ -136,11 +129,9 @@ export function ConnectorList({
                   </TableCell>
                   <TableCell className="text-sm">{authLabel(c.auth_type)}</TableCell>
                   <TableCell>
-                    {c.is_active ? (
-                      <Badge className="bg-green-600">Active</Badge>
-                    ) : (
-                      <Badge variant="secondary">Inactive</Badge>
-                    )}
+                    <Badge className={activeInactiveBadgeClass(c.is_active ? 'active' : 'inactive')}>
+                      {c.is_active ? 'Active' : 'Inactive'}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {c.updated_at
@@ -164,12 +155,12 @@ export function ConnectorList({
                         onClick={() => onEdit(c)}
                         aria-label="Edit connector"
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-4 w-4 text-module-reports" />
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button type="button" variant="ghost" size="icon" aria-label="Delete connector">
-                            <Trash2 className="h-4 w-4 text-destructive" />
+                            <Trash2 className="h-4 w-4 text-module-compliance" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>

@@ -84,7 +84,7 @@ export function UserPickerFieldConfig({ config, onUpdate, errors }: UserPickerFi
               <div className="flex flex-wrap gap-2 mb-2">
                 {selectedUsers.map((user) => (
                   <Badge key={user.id} variant="secondary" className="flex items-center gap-2">
-                    <Users className="h-3 w-3" />
+                    <Users className="h-3 w-3 text-module-access" />
                     <span>{user.first_name} {user.last_name} ({user.email})</span>
                     <Button
                       variant="ghost"
@@ -104,7 +104,7 @@ export function UserPickerFieldConfig({ config, onUpdate, errors }: UserPickerFi
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-full justify-between">
                   <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4" />
+                    <Users className="h-4 w-4 text-module-access" />
                     Select Users
                   </div>
                   <ChevronDown className="h-4 w-4" />
@@ -126,12 +126,11 @@ export function UserPickerFieldConfig({ config, onUpdate, errors }: UserPickerFi
                           className="flex items-center gap-3"
                         >
                           <Check
-                            className={cn(
-                              "h-4 w-4",
+                            className={cn( "h-4 w-4",
                               selectedUserIds.includes(user.id) ? "opacity-100" : "opacity-0"
                             )}
                           />
-                          <Users className="h-4 w-4" />
+                          <Users className="h-4 w-4 text-module-access" />
                           <div className="flex-1">
                             <div className="font-medium">{user.first_name} {user.last_name}</div>
                             <div className="text-sm text-muted-foreground">{user.email}</div>
@@ -201,8 +200,7 @@ export function UserPickerFieldConfig({ config, onUpdate, errors }: UserPickerFi
                           className="flex items-center gap-3"
                         >
                           <Check
-                            className={cn(
-                              "h-4 w-4",
+                            className={cn( "h-4 w-4",
                               selectedGroupIds.includes(group.id) ? "opacity-100" : "opacity-0"
                             )}
                           />

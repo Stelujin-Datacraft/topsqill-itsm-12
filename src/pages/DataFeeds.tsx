@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, ArrowRightLeft, Activity } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DataFeedStatusMonitor } from '@/components/data-feeds/DataFeedStatusMonitor';
+import { PagePanel } from '@/components/shared/PagePanel';
 
 export default function DataFeeds() {
   const { currentProject } = useProject();
@@ -78,6 +79,7 @@ export default function DataFeeds() {
         </TabsList>
 
         <TabsContent value="feeds">
+          <PagePanel>
           <DataFeedList
             feeds={feeds}
             loading={loading}
@@ -88,10 +90,13 @@ export default function DataFeeds() {
             onDelete={deleteFeed}
             onCreateClick={handleCreateClick}
           />
+          </PagePanel>
         </TabsContent>
 
         <TabsContent value="status">
-          <DataFeedStatusMonitor />
+          <PagePanel>
+            <DataFeedStatusMonitor />
+          </PagePanel>
         </TabsContent>
       </Tabs>
 

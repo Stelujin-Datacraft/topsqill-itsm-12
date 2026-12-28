@@ -14,7 +14,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { backend as supabase } from '@/services/api';
 import { toast } from '@/hooks/use-toast';
 import { format, differenceInDays, addDays } from 'date-fns';
-import { ShieldCheck, Key, AlertTriangle, Clock, Plus, Edit, Trash2, Search, Calendar } from 'lucide-react';
+import { ShieldCheck, Key, AlertTriangle, Clock, Plus, Edit, Trash2, Calendar } from 'lucide-react';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 
 interface License {
   id: string;
@@ -290,7 +292,7 @@ export function WarrantyLicenseTracker() {
         <div className="flex items-center justify-between">
           <TabsList>
             <TabsTrigger value="warranties" className="flex items-center gap-2">
-              <ShieldCheck className="icon-md" />Warranties ({assetsWithWarranty.length})
+              <ShieldCheck className="icon-md text-module-compliance" />Warranties ({assetsWithWarranty.length})
             </TabsTrigger>
             <TabsTrigger value="licenses" className="flex items-center gap-2">
               <Key className="icon-md" />Licenses ({licenses.length})
@@ -301,10 +303,8 @@ export function WarrantyLicenseTracker() {
           )}
         </div>
 
-        {/* Search */}
-        <div className="relative mt-4 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+        <div className="mt-4">
+          <PageToolbar right={<PageSearch value={search} onChange={setSearch} placeholder="Search warranties and licenses" />} />
         </div>
 
         {/* Warranties Tab */}
@@ -402,8 +402,8 @@ export function WarrantyLicenseTracker() {
                           <TableCell>{getLicenseBadge(license)}</TableCell>
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-1">
-                              <Button variant="ghost" size="icon" onClick={() => openEditDialog(license)}><Edit className="icon-md" /></Button>
-                              <Button variant="ghost" size="icon" onClick={() => deleteLicense(license.id)}><Trash2 className="icon-md text-destructive" /></Button>
+                              <Button variant="ghost" size="icon" onClick={() => openEditDialog(license)}><Edit className="icon-md text-module-reports" /></Button>
+                              <Button variant="ghost" size="icon" onClick={() => deleteLicense(license.id)}><Trash2 className="icon-md text-module-compliance" /></Button>
                             </div>
                           </TableCell>
                         </TableRow>

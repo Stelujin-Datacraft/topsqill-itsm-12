@@ -8,7 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { FormPagination } from '@/components/FormPagination';
 import { FieldLayoutRenderer } from './FieldLayoutRenderer';
+import { CalculationSchedulePanel } from './CalculationSchedulePanel';
+import type { CalculationSchedule } from '@/lib/calculations/core/schedule';
 import { Form, FormPage, FormField } from '@/types/form';
+import { activeInactiveBadgeClass, formDisplayStatus } from '@/lib/statusBadge';
 import { FileStack, Settings2, Grid3X3, Calendar, Hash } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
 
@@ -18,6 +21,8 @@ interface FormDetailsPanelProps {
   setFormName: (name: string) => void;
   formDescription: string;
   setFormDescription: (description: string) => void;
+  submissionPrefix: string;
+  setSubmissionPrefix: (prefix: string) => void;
   columnLayout: 1 | 2 | 3;
   setColumnLayout: (layout: 1 | 2 | 3) => void;
   pages: FormPage[];
@@ -38,6 +43,7 @@ interface FormDetailsPanelProps {
   // Show/hide form details
   showFormDetails: boolean;
   setShowFormDetails: (show: boolean) => void;
+  onCalculationScheduleChange?: (schedule: CalculationSchedule) => void;
 }
 // Form Details Section Component  
 function FormDetailsSection({
@@ -45,12 +51,18 @@ function FormDetailsSection({
   setFormName,
   formDescription,
   setFormDescription,
-  currentForm
+  submissionPrefix,
+  setSubmissionPrefix,
+  currentForm,
+  onCalculationScheduleChange
 }: {
+  onCalculationScheduleChange?: (schedule: CalculationSchedule) => void;
   formName: string;
   setFormName: (name: string) => void;
   formDescription: string;
   setFormDescription: (description: string) => void;
+  submissionPrefix: string;
+  setSubmissionPrefix: (prefix: string) => void;
   currentForm: Form | null;
 }) {
   return (
@@ -70,8 +82,27 @@ function FormDetailsSection({
             <Label htmlFor="form-description" className="text-sm font-medium text-foreground">Description</Label>
             <Textarea id="form-description" value={formDescription} onChange={e => setFormDescription(e.target.value)} placeholder="Enter form description..." className="mt-1.5 min-h-[60px] resize-none" />
           </div>
+
+          <div>
+            <Label htmlFor="form-submission-prefix" className="text-sm font-medium text-foreground">Record ID prefix</Label>
+            <Input
+              id="form-submission-prefix"
+              value={submissionPrefix}
+              onChange={e => setSubmissionPrefix(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12))}
+              placeholder="ASSRE"
+              className="mt-1.5 font-mono uppercase"
+              maxLength={12}
+            />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Record IDs start with this prefix, for example {submissionPrefix || 'ASSRE'}1102002.
+            </p>
+          </div>
         </CardContent>
       </Card>
+
+      {currentForm && onCalculationScheduleChange && (
+        <CalculationSchedulePanel form={currentForm} onChange={onCalculationScheduleChange} />
+      )}
 
       {/* Form Metadata */}
       {currentForm && (
@@ -119,8 +150,11 @@ function FormDetailsSection({
         <CardContent>
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">Current Status</span>
-            <Badge variant={currentForm?.status === 'active' ? 'default' : 'secondary'}>
-              {currentForm?.status || 'Draft'}
+            <Badge
+              className={`capitalize ${activeInactiveBadgeClass(formDisplayStatus(currentForm?.status))}`}
+              variant="outline"
+            >
+              {formDisplayStatus(currentForm?.status) === 'inactive' ? 'Inactive' : 'Active'}
             </Badge>
           </div>
         </CardContent>
@@ -133,6 +167,8 @@ export function FormDetailsPanel({
   setFormName,
   formDescription,
   setFormDescription,
+  submissionPrefix,
+  setSubmissionPrefix,
   columnLayout,
   setColumnLayout,
   pages,
@@ -150,14 +186,15 @@ export function FormDetailsPanel({
   onFieldDelete,
   onDragEnd,
   showFormDetails,
-  setShowFormDetails
+  setShowFormDetails,
+  onCalculationScheduleChange
 }: FormDetailsPanelProps) {
   const [showLayoutControls, setShowLayoutControls] = useState(false);
 
   // If showing form details, render the details section
   if (showFormDetails) {
     return <div className="h-full px-6 pb-6 bg-white overflow-y-auto">
-        <FormDetailsSection formName={formName} setFormName={setFormName} formDescription={formDescription} setFormDescription={setFormDescription} currentForm={currentForm} />
+        <FormDetailsSection formName={formName} setFormName={setFormName} formDescription={formDescription} setFormDescription={setFormDescription} submissionPrefix={submissionPrefix} setSubmissionPrefix={setSubmissionPrefix} currentForm={currentForm} onCalculationScheduleChange={onCalculationScheduleChange} />
       </div>;
   }
 
@@ -183,7 +220,7 @@ export function FormDetailsPanel({
         {/* Settings Dropdown */}
         {/* <div className="relative flex-shrink-0">
           <Button variant="ghost" size="sm" onClick={() => setShowLayoutControls(!showLayoutControls)} className="h-8 w-8 p-0">
-            <Settings2 className="h-4 w-4" />
+            <Settings2 className="h-4 w-4 text-module-overview" />
           </Button>
           
           {showLayoutControls && <div className="absolute top-full right-0 mt-2 bg-white border border-border rounded-lg shadow-lg p-4 z-50 min-w-[250px]">
@@ -216,7 +253,7 @@ export function FormDetailsPanel({
   <Popover open={showLayoutControls} onOpenChange={setShowLayoutControls}>
     <PopoverTrigger asChild>
       <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-        <Settings2 className="h-4 w-4" />
+        <Settings2 className="h-4 w-4 text-module-overview" />
       </Button>
     </PopoverTrigger>
 

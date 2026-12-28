@@ -33,7 +33,7 @@ export function CodeBlock({ code, language = 'json', title, className }: CodeBlo
             {copied ? (
               <Check className="h-4 w-4 text-green-500" />
             ) : (
-              <Copy className="h-4 w-4" />
+              <Copy className="h-4 w-4 text-module-relationship" />
             )}
           </Button>
         </div>
@@ -49,7 +49,7 @@ export function CodeBlock({ code, language = 'json', title, className }: CodeBlo
             {copied ? (
               <Check className="h-4 w-4 text-green-500" />
             ) : (
-              <Copy className="h-4 w-4" />
+              <Copy className="h-4 w-4 text-module-relationship" />
             )}
           </Button>
         )}

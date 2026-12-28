@@ -123,7 +123,7 @@ export function AIContentGenerator({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-module-workflows" />
+            <Sparkles className="h-5 w-5 text-module-query" />
             AI {contentTypeLabels[contentType]} Generator
           </DialogTitle>
           <DialogDescription>
@@ -198,11 +198,7 @@ export function AIContentGenerator({
                   <div
                     key={index}
                     onClick={() => handleSelectSubject(subject)}
-                    className={`p-3 border rounded-md cursor-pointer transition-colors ${
-                      generatedContent === subject
-                        ? 'border-primary bg-primary/5'
-                        : 'hover:border-muted-foreground/50'
-                    }`}
+                    className={`p-3 border rounded-md cursor-pointer transition-colors ${ generatedContent === subject ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground/50' }`}
                   >
                     <span className="text-sm">{subject}</span>
                     {generatedContent === subject && (
@@ -224,11 +220,11 @@ export function AIContentGenerator({
                     {copied ? (
                       <Check className="h-4 w-4" />
                     ) : (
-                      <Copy className="h-4 w-4" />
+                      <Copy className="h-4 w-4 text-module-relationship" />
                     )}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={handleGenerate} disabled={isLoading}>
-                    <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''} text-module-feeds`}/>
                   </Button>
                 </div>
               </div>

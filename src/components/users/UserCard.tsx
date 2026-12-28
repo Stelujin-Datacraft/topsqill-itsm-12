@@ -81,7 +81,7 @@ const UserCard = ({ user, onRoleChange, onDelete }: UserCardProps) => {
               }
             </CardTitle>
             <div className="flex items-center text-sm text-muted-foreground">
-              <Mail className="h-4 w-4 mr-1" />
+              <Mail className="h-4 w-4 mr-1 text-module-email" />
               <span className="truncate">{user.email}</span>
             </div>
           </div>
@@ -91,7 +91,7 @@ const UserCard = ({ user, onRoleChange, onDelete }: UserCardProps) => {
         <div className="flex items-center justify-between mb-4">
           <div className="flex gap-2">
             <Badge variant={getRoleBadgeVariant(user.role)}>
-              <Shield className="h-3 w-3 mr-1" />
+              <Shield className="h-3 w-3 mr-1 text-module-compliance" />
               {user.role}
             </Badge>
             <Badge variant={getStatusBadgeVariant(user.status)}>
@@ -117,7 +117,7 @@ const UserCard = ({ user, onRoleChange, onDelete }: UserCardProps) => {
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="outline" size="sm">
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-4 w-4 text-module-compliance" />
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>

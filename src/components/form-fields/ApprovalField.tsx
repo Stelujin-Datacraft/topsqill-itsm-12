@@ -1,3 +1,4 @@
+import { notifyRecordsWritten } from '@/lib/calculations/runtime';
 import React, { useState, useEffect } from 'react';
 import { FormField } from '@/types/form';
 import { Label } from '@/components/ui/label';
@@ -96,7 +97,7 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
           updateData.approved_by = user.id;
         }
 
-        const { error: batchError } = await supabase
+        const { data: approvedRows, error: batchError } = await supabase
           .from('form_submissions')
           .update(updateData)
           .in('id', submissionIds);
@@ -105,6 +106,7 @@ export function ApprovalField({ field, value, onChange, error, disabled, formDat
           console.error('Error batch updating submission approvals:', batchError);
           throw batchError;
         }
+        notifyRecordsWritten(approvedRows);
 
         onChange(approvalData);
 

@@ -144,13 +144,7 @@ export function PolicyVersionDiff({ versions, currentContent, currentVersion, po
                 diffResult.map((line, i) => (
                   <div
                     key={i}
-                    className={`px-2 py-0.5 rounded-sm ${
-                      line.type === 'added'
-                        ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
-                        : line.type === 'removed'
-                        ? 'bg-red-100 dark:bg-red-950/40 text-red-800 dark:text-red-300 line-through'
-                        : 'text-foreground'
-                    }`}
+                    className={`px-2 py-0.5 rounded-sm ${ line.type === 'added' ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300' : line.type === 'removed' ? 'bg-red-100 dark:bg-red-950/40 text-red-800 dark:text-red-300 line-through' : 'text-foreground' }`}
                   >
                     <span className="select-none mr-2 text-muted-foreground/50">
                       {line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '}

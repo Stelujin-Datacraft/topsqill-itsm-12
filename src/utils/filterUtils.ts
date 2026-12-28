@@ -3,8 +3,15 @@
  */
 
 import { ExpressionEvaluator, EvaluationContext } from './expressionEvaluator';
+import { evaluateTypedFilter } from '@/lib/typed-filters';
+import {
+  canonicalFilterOperator, evaluateRecordFilter, inferFilterType, isKnownTypedOperator,
+  isTypedRecordFilter, normalizeRecordFilterValue, type RecordFilterOptions,
+} from '@/lib/record-filters';
+import { getRecordFilterIdentity } from '@/lib/record-filter-identity';
+import { filterNeedsGroups, filterNeedsIdentity } from '@/lib/typed-filters';
 
-interface FilterCondition {
+interface FilterCondition extends RecordFilterOptions {
   field: string;
   operator: string;
   value: string;
@@ -396,12 +403,33 @@ const parseDateValue = (value: any): Date | null => {
 /**
  * Evaluate a filter condition against a value
  */
+const LEGACY_FILTER_OPERATORS = new Set([
+  'equals', 'not_equals', 'contains', 'not_contains', 'starts_with', 'ends_with',
+  'greater_than', 'less_than', 'greater_equal', 'less_equal', 'is_empty', 'is_not_empty',
+  'in', 'not_in', 'after', 'before', 'between', 'last_days', 'next_days',
+  'current_day', 'last_day', 'current_month', 'last_month', 'current_year', 'last_year',
+  'current_quarter', 'last_quarter', 'next_quarter',
+]);
+
 export const evaluateFilterCondition = (
   value: any,
   operator: string,
   filterValue: string,
   fieldType?: string
 ): boolean => {
+  if (!LEGACY_FILTER_OPERATORS.has(operator)) {
+    const canonical = canonicalFilterOperator(operator);
+    if (!isKnownTypedOperator(canonical)) return false;
+    const type = fieldType || inferFilterType(value);
+    const actual = normalizeRecordFilterValue(value, type);
+    if (canonical === 'exists' || canonical === 'not_exists') {
+      return evaluateTypedFilter(actual, { operator: canonical === 'exists' ? 'is_not_empty' : 'is_empty', fieldType: type });
+    }
+    const groups = filterNeedsGroups(canonical);
+    const identity = filterNeedsIdentity(canonical) ? getRecordFilterIdentity(groups) : {};
+    if (groups && (!identity.userId || !identity.groupMembers)) return false;
+    return evaluateTypedFilter(actual, { operator: canonical, value: filterValue, fieldType: type }, identity);
+  }
   const comparableValue = extractComparableValue(value, fieldType).toLowerCase();
   const normalizedFilterValue = filterValue.toLowerCase();
 
@@ -759,7 +787,7 @@ export const evaluateFilterCondition = (
     }
     
     default:
-      return true;
+      return false;
   }
 };
 
@@ -833,9 +861,10 @@ export const evaluateFiltersWithExpression = (
   // Evaluate each filter condition individually
   const conditionResults: EvaluationContext = {};
   filters.forEach((filter, index) => {
-    const value = getFieldValue(row, filter.field);
     const fieldType = fieldTypes?.[filter.field] || '';
-    const result = evaluateFilterCondition(value, filter.operator, filter.value, fieldType);
+    const result = isTypedRecordFilter(filter)
+      ? evaluateRecordFilter(row, filter, { fieldType: fieldType || undefined })
+      : evaluateFilterCondition(getFieldValue(row, (filter as FilterCondition).field), (filter as FilterCondition).operator, (filter as FilterCondition).value, fieldType);
     conditionResults[String(index + 1)] = result;
   });
 

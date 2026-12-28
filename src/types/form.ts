@@ -1,3 +1,5 @@
+import type { TypedConditionMetadata, TypedConditionOperator } from './formConditions';
+
 export interface ValidationRule {
   id: string;
   rule: 'required' | 'minLength' | 'maxLength' | 'pattern' | 'email' | 'number';
@@ -5,10 +7,10 @@ export interface ValidationRule {
   message?: string;
 }
 
-export interface FieldRuleCondition {
+export interface FieldRuleCondition extends TypedConditionMetadata {
   id: string;
   fieldId: string;
-  operator: '==' | '!=' | '<' | '>' | '<=' | '>=' | 'contains' | 'not contains' | 'startsWith' | 'endsWith' | 'in' | 'isEmpty' | 'isNotEmpty';
+  operator: TypedConditionOperator | '==' | '!=' | '<' | '>' | '<=' | '>=' | 'contains' | 'not contains' | 'startsWith' | 'endsWith' | 'in' | 'isEmpty' | 'isNotEmpty';
   value: string | number | boolean | string[];
   compareToField?: string;
 }
@@ -26,11 +28,11 @@ export interface FieldRule {
   isActive: boolean;
 }
 
-export interface FormRuleCondition {
+export interface FormRuleCondition extends TypedConditionMetadata {
   id: string;
   type: 'single' | 'group';
   fieldId?: string;
-  operator?: '==' | '!=' | '<' | '>' | '<=' | '>=' | 'contains' | 'not contains' | 'startsWith' | 'endsWith' | 'in' | 'isEmpty' | 'isNotEmpty';
+  operator?: TypedConditionOperator | '==' | '!=' | '<' | '>' | '<=' | '>=' | 'contains' | 'not contains' | 'startsWith' | 'endsWith' | 'in' | 'isEmpty' | 'isNotEmpty';
   value?: string | number | boolean | string[];
   compareToField?: string;
   logic?: 'AND' | 'OR';
@@ -112,11 +114,11 @@ export interface FormField {
     requireCommentOnChange?: boolean;
     slaWarningHours?: number | null;
     transitionRules?: Record<string, string[]>;
-    lifecycleVisibilityCondition?: {
+    lifecycleVisibilityCondition?: (TypedConditionMetadata & {
       fieldId?: string;
       operator?: string;
       value?: string;
-    } | null;
+    }) | null;
     // Header specific
     level?: 'h1' | 'h2' | 'h3' | 'h4';
     alignment?: 'left' | 'center' | 'right';
@@ -266,7 +268,7 @@ export interface FormField {
     // Matrix Grid, Record Table, Cross Reference specific
     targetFormId?: string;
     targetFormName?: string;
-    filters?: Array<{
+    filters?: Array<TypedConditionMetadata & {
       id: string;
       field: string;
       operator: string;
@@ -284,6 +286,9 @@ export interface FormField {
     joinField?: string;
     displayColumns?: string[];
     tableDisplayFields?: string[]; // Multiple fields to display in cross-reference tables
+    selectionLayout?: 'table' | 'single'; // Table columns, or one field like a selected user/entity
+    singleDisplayField?: string;
+    filterLogic?: string;
     enableSorting?: boolean;
     enableSearch?: boolean;
     pageSize?: number;
@@ -307,7 +312,7 @@ export interface FormField {
     decimalPlaces?: number;
     
     // Conditional Section specific
-    conditions?: Array<{
+    conditions?: Array<TypedConditionMetadata & {
       id: string;
       field: string;
       operator: string;
@@ -410,7 +415,10 @@ export interface FormField {
     query?: string;
     savedQueryId?: string;
     displayMode?: 'query' | 'data';
-    executeOn?: 'submit' | 'load' | 'field-change' | 'manual';
+    executeOn?: 'submit' | 'load' | 'field-change' | 'manual' | 'linked-change';
+    emptyResult?: 'clear' | 'keep';
+    dailyRefresh?: boolean;
+    calculationPriority?: number;
     targetFieldId?: string;
     refreshInterval?: number;
     showResults?: boolean;
@@ -438,7 +446,7 @@ export interface Form {
   description: string;
   organizationId: string;
   projectId: string;
-  status: 'draft' | 'active' | 'completed' | 'approved' | 'rejected' | 'pending_review' | 'in_progress' | 'archived';
+  status: 'draft' | 'active' | 'inactive' | 'completed' | 'approved' | 'rejected' | 'pending_review' | 'in_progress' | 'archived';
   createdAt: string;
   updatedAt: string;
   createdBy: string;
@@ -459,12 +467,16 @@ export interface Form {
     }>;
     submissionsViewReportIds?: string[];
     submissionsDefaultReportId?: string;
+    submissionsChartLayouts?: Record<string, { x: number; y: number; w: number; h: number }>;
   };
   layout: {
     columns: number;
+    calculationSchedule?: import('@/lib/calculations/core/schedule').CalculationSchedule;
   };
   pages: FormPage[];
   reference_id?: string;
+  submissionPrefix?: string;
+  sortOrder?: number | null;
 }
 
 export interface FormSubmission {

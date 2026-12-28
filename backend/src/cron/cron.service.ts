@@ -7,6 +7,7 @@ import { SlaService } from '../sla/sla.service';
 import { PoliciesService } from '../policies/policies.service';
 import { ReFollowupService } from '../re/re-followup.service';
 import { ReMetaEnrichService } from '../re/re-meta-enrich.service';
+import { CalculationsService } from '../calculations/calculations.service';
 
 @Injectable()
 export class CronService {
@@ -20,6 +21,7 @@ export class CronService {
     private readonly policiesService: PoliciesService,
     private readonly reFollowups: ReFollowupService,
     private readonly reMetaEnrich: ReMetaEnrichService,
+    private readonly calculations: CalculationsService,
   ) {}
 
   @Cron(CronExpression.EVERY_MINUTE)
@@ -105,6 +107,18 @@ export class CronService {
       this.logger.error('RE Meta enrichment processing error', err);
     } finally {
       await this.cronLock.release('re-meta-enrich');
+    }
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  async runScheduledCalculations() {
+    if (!(await this.cronLock.tryAcquire('form-calculations'))) return;
+    try {
+      await this.calculations.processDue();
+    } catch (err) {
+      this.logger.error('Scheduled calculations error', err);
+    } finally {
+      await this.cronLock.release('form-calculations');
     }
   }
 }

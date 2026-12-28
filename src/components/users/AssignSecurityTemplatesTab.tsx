@@ -165,7 +165,7 @@ export function AssignSecurityTemplatesTab() {
         <Card className="border-2 border-primary">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <UserPlus className="h-5 w-5" />
+              <UserPlus className="h-5 w-5 text-module-forms" />
               Bulk Template Assignment
             </CardTitle>
           </CardHeader>
@@ -321,7 +321,7 @@ export function AssignSecurityTemplatesTab() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+            <Shield className="h-5 w-5 text-module-compliance" />
             User Template Management ({users.length} users)
           </CardTitle>
         </CardHeader>

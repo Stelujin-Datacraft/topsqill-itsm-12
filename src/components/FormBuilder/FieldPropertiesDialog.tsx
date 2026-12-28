@@ -373,7 +373,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
   const addOption = () => {
     const options = ensureOptionsArray(localConfig.options);
     options.push({
-      id: `option-${Date.now()}`,
+      id: `option-${crypto.randomUUID()}`,
       value: `option_${options.length + 1}`,
       label: `Option ${options.length + 1}`,
     });
@@ -551,7 +551,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
 
       // Query Field
       case 'query-field':
-        return <QueryFieldConfig {...props} />;
+        return <QueryFieldConfig {...props} fieldId={fieldForConfig.id} />;
 
       // Text Fields
       case 'text':
@@ -993,9 +993,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
                               return <ThumbsUp className={`h-6 w-6 ${isFilled ? filledClass : emptyClass}`} />;
                             case 'numbers':
                               return (
-                                <span className={`w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium ${
-                                  isFilled ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                                }`}>
+                                <span className={`w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium ${ isFilled ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground' }`}>
                                   {index}
                                 </span>
                               );

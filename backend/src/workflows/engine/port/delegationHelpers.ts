@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { workflowDb } from '@/services/workflow/db';
+import { workflowDb } from './workflow-db';
 
 /**
  * Returns active delegate user IDs for a given delegator, optionally filtered by scope.
@@ -12,7 +12,7 @@ export async function resolveDelegatesForUser(
 ): Promise<string[]> {
   if (!delegatorUserId) return [];
   const nowIso = new Date().toISOString();
-  let q = supabase
+  let q = workflowDb()
     .from('record_delegations')
     .select('delegate_user_id, scope, scope_form_id, scope_project_id, include_approvals, starts_at, ends_at')
     .eq('delegator_user_id', delegatorUserId)

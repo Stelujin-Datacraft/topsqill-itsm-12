@@ -1,58 +1,56 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { format } from 'date-fns';
 import { toast } from 'sonner';
-import {
-  Boxes,
-  Columns,
-  FileText,
-  Grid,
-  List,
-  MoreVertical,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-  FolderInput,
-} from 'lucide-react';
+import { Boxes, Calendar, Plus } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import NoProjectSelected from '@/components/NoProjectSelected';
+import { OpenLink } from '@/components/shared/OpenLink';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
+import { ViewModeToggle } from '@/components/shared/ViewModeToggle';
+import { copyText } from '@/lib/copyText';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { SolutionDialog } from '@/components/solutions/SolutionDialog';
 import { AddFormsDialog } from '@/components/solutions/AddFormsDialog';
 import { DeleteSolutionDialog } from '@/components/solutions/DeleteSolutionDialog';
-import { SolutionsKanban } from '@/components/solutions/SolutionsKanban';
+import { SolutionRowActions } from '@/components/solutions/SolutionRowActions';
 import { useProject } from '@/contexts/ProjectContext';
 import { useFormsData } from '@/hooks/useFormsData';
 import { useSolutions } from '@/hooks/useSolutions';
+import { useEntitlements } from '@/hooks/useEntitlements';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { cn } from '@/lib/utils';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import {
   columnsVisibleToViewer,
   groupFormsBySolution,
   solutionColor,
-  UNASSIGNED_COLUMN_ID,
   type Solution,
 } from '@/lib/solutions/solutionBoard';
+import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { useListReorder } from '@/hooks/useListReorder';
+import { canManageInstalledSolution, isInstalledSolution } from '@/lib/solutions/solutionAccess';
 
-type ViewMode = 'grid' | 'list' | 'kanban';
+type ViewMode = 'grid' | 'list';
 const VIEW_STORAGE_KEY = 'solutions-view-mode';
-const PREVIEW_FORMS = 4;
 
 function initialViewMode(): ViewMode {
   const saved = typeof window !== 'undefined' ? window.localStorage.getItem(VIEW_STORAGE_KEY) : null;
-  return saved === 'list' || saved === 'kanban' ? saved : 'grid';
+  return saved === 'grid' ? 'grid' : 'list';
 }
 
 const Solutions = () => {
@@ -61,6 +59,7 @@ const Solutions = () => {
   const { currentProject } = useProject();
   const { forms, loading: formsLoading } = useFormsData();
   const { getVisibleResources, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const { solutionGrants, solutionGrantsEnforced } = useEntitlements();
   const {
     solutions,
     links,
@@ -69,38 +68,41 @@ const Solutions = () => {
     error,
     createSolution,
     updateSolution,
+    setSolutionStatus,
+    duplicateSolution,
     deleteSolution,
-    moveForm,
     moveForms,
+    reload,
   } = useSolutions();
+  const { busy: reorderBusy, move: moveSolution } = useListReorder('solutions', () => reload(true));
   const [viewMode, setViewMode] = useState<ViewMode>(initialViewMode);
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<Solution | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [addTarget, setAddTarget] = useState<Solution | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Solution | null>(null);
+  const [busySolutionId, setBusySolutionId] = useState<string | null>(null);
 
   const canManage = isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update');
+  const canAdminSolutions = isOrgAdmin;
+  const canChangeSolution = (solution: Solution) =>
+    canManage && canManageInstalledSolution(solution, solutionGrants, solutionGrantsEnforced);
   const visibleForms = useMemo(() => getVisibleResources('forms', forms), [getVisibleResources, forms]);
   const columns = useMemo(
     () => columnsVisibleToViewer(groupFormsBySolution(solutions, links, visibleForms), canManage),
     [solutions, links, visibleForms, canManage],
   );
   const hasSolutions = columns.some((column) => column.solution);
-  const unassignedCount = columns.find((column) => column.id === UNASSIGNED_COLUMN_ID)?.forms.length ?? 0;
   const term = query.trim().toLowerCase();
   const solutionColumns = columns.filter(
     (column) =>
       column.solution &&
       (!term ||
         column.solution.name.toLowerCase().includes(term) ||
-        (column.solution.description || '').toLowerCase().includes(term) ||
-        column.forms.some((form) => form.name.toLowerCase().includes(term))),
+        (column.solution.description || '').toLowerCase().includes(term)),
   );
-  const kanbanColumns = term
-    ? columns.map((column) => ({ ...column, forms: column.forms.filter((form) => form.name.toLowerCase().includes(term)) }))
-    : columns;
-
+  const solutionIds = solutions.map((solution) => solution.id);
+  const canReorder = canAdminSolutions && !term && solutionIds.length > 1;
   const changeView = (mode: ViewMode) => {
     setViewMode(mode);
     window.localStorage.setItem(VIEW_STORAGE_KEY, mode);
@@ -115,9 +117,60 @@ const Solutions = () => {
     setDialogOpen(true);
   };
 
-  const handleMove = (formId: string, toSolutionId: string | null) => {
-    moveForm(formId, toSolutionId).catch((err) => toast.error(err instanceof Error ? err.message : String(err)));
+  const handleCopyId = (event: MouseEvent<HTMLButtonElement>, solutionId: string) => {
+    event.stopPropagation();
+    void copyText(solutionId)
+      .then(() => toast.success('Solution ID copied to clipboard'))
+      .catch(() => toast.error('Could not copy solution ID'));
   };
+  const handleAddForms = (event: MouseEvent<HTMLButtonElement>, solution: Solution) => {
+    event.stopPropagation();
+    setAddTarget(solution);
+  };
+  const handleEdit = (event: MouseEvent<HTMLButtonElement>, solution: Solution) => {
+    event.stopPropagation();
+    openEdit(solution);
+  };
+  const handleDelete = (event: MouseEvent<HTMLButtonElement>, solution: Solution) => {
+    event.stopPropagation();
+    setDeleteTarget(solution);
+  };
+  const handleDuplicate = (event: MouseEvent<HTMLButtonElement>, solution: Solution) => {
+    event.stopPropagation();
+    setBusySolutionId(solution.id);
+    void duplicateSolution(solution.id)
+      .then((created) => toast.success(`Solution "${created.name}" duplicated`))
+      .catch((err) => toast.error(err instanceof Error ? err.message : 'Could not duplicate the solution'))
+      .finally(() => setBusySolutionId(null));
+  };
+  const handleToggleStatus = (event: MouseEvent<HTMLButtonElement>, solution: Solution) => {
+    event.stopPropagation();
+    const nextStatus = solution.status === 'inactive' ? 'active' : 'inactive';
+    setBusySolutionId(solution.id);
+    void setSolutionStatus(solution.id, nextStatus)
+      .then(() => toast.success(nextStatus === 'inactive' ? 'Solution marked inactive' : 'Solution activated'))
+      .catch((err) => toast.error(err instanceof Error ? err.message : 'Could not update the solution status'))
+      .finally(() => setBusySolutionId(null));
+  };
+
+  const actionsFor = (solution: Solution, compact = false) => (
+    <SolutionRowActions
+      solution={solution}
+      canManage={canChangeSolution(solution)}
+      canDelete={canAdminSolutions && !isInstalledSolution(solution)}
+      canDuplicate={canAdminSolutions}
+      compact={compact}
+      busy={busySolutionId === solution.id}
+      onCopyId={handleCopyId}
+      onDuplicate={handleDuplicate}
+      onAddForms={handleAddForms}
+      onEdit={handleEdit}
+      onToggleStatus={handleToggleStatus}
+      onDelete={handleDelete}
+    />
+  );
+
+  const solutionStatus = (solution: Solution) => solution.status === 'inactive' ? 'Inactive' : 'Active';
 
   if (!currentProject) {
     return (
@@ -127,88 +180,58 @@ const Solutions = () => {
     );
   }
 
-  const actions = canManage ? (
+  const actions = canAdminSolutions ? (
     <Button onClick={openCreate}>
       <Plus className="icon-md me-2" />
-      {t('solutions.new', 'New solution')}
+      {t('solutions.create', 'Create solution')}
     </Button>
   ) : null;
 
-  const solutionMenu = (solution: Solution) => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={t('solutions.actions', 'Solution actions')}>
-          <MoreVertical className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => navigate(`/form-solutions/${solution.id}`)}>
-          <Boxes className="me-2 h-4 w-4" />
-          {t('solutions.openSolution', 'Open solution')}
-        </DropdownMenuItem>
-        {canManage && (
-          <>
-            <DropdownMenuItem onClick={() => setAddTarget(solution)}>
-              <FolderInput className="me-2 h-4 w-4" />
-              {t('solutions.addForms', 'Add forms')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => openEdit(solution)}>
-              <Pencil className="me-2 h-4 w-4" />
-              {t('solutions.edit', 'Edit')}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeleteTarget(solution)}>
-              <Trash2 className="me-2 h-4 w-4" />
-              {t('solutions.delete', 'Delete')}
-            </DropdownMenuItem>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-
-  const formChips = (formsInSolution: { id: string; name: string }[]) => (
-    <div className="flex flex-wrap gap-1.5">
-      {formsInSolution.slice(0, PREVIEW_FORMS).map((form) => (
-        <Badge key={form.id} variant="secondary" className="max-w-[12rem] truncate font-normal">
-          {form.name}
-        </Badge>
-      ))}
-      {formsInSolution.length > PREVIEW_FORMS && (
-        <Badge variant="outline" className="font-normal">
-          {t('solutions.more', '+{{count}} more', { count: formsInSolution.length - PREVIEW_FORMS })}
-        </Badge>
-      )}
-    </div>
-  );
-
-  const formCount = (count: number) => t('solutions.formCount', '{{count}} form(s)', { count });
+  const formatSolutionDate = (value?: string) => {
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? format(date, 'MMM d, yyyy') : '';
+  };
 
   const renderGrid = () => (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {solutionColumns.map(({ solution, forms: inSolution }) => (
+    <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {solutionColumns.map(({ solution }) => (
         <Card
           key={solution!.id}
-          className="enterprise-card group cursor-pointer overflow-hidden transition-shadow hover:shadow-md"
+          className="min-w-0 cursor-pointer overflow-hidden transition-shadow hover:shadow-md"
           onClick={() => navigate(`/form-solutions/${solution!.id}`)}
         >
-          <div className={cn('h-1.5', solutionColor(solution!.color).dot)} />
-          <CardContent className="space-y-3 p-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h3 className="truncate text-lg font-semibold">{solution!.name}</h3>
-                <p className="text-sm text-muted-foreground">{formCount(inSolution.length)}</p>
+          <CardHeader className="space-y-2">
+            <CardTitle className="flex items-center gap-2 text-lg leading-snug">
+              {canReorder && (
+                <ReorderButtons
+                  canMoveUp={solutionIds.indexOf(solution!.id) > 0}
+                  canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
+                  disabled={reorderBusy}
+                  onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
+                  onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
+                />
+              )}
+              <span className={cn('h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
+              <OpenLink to={`/form-solutions/${solution!.id}`}>{solution!.name}</OpenLink>
+            </CardTitle>
+            {solution!.description && <p className="line-clamp-2 text-sm text-muted-foreground">{solution!.description}</p>}
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <Calendar className="h-3 w-3" />
+                {formatSolutionDate(solution!.created_at)}
+              </span>
+              <div className="flex items-center gap-1">
+                {isInstalledSolution(solution!) && (
+                  <Badge variant="secondary" className="font-normal">{t('solutions.granted', 'Granted')}</Badge>
+                )}
+                <Badge className={activeInactiveBadgeClass(solutionStatus(solution!))}>{solutionStatus(solution!)}</Badge>
               </div>
-              <div onClick={(event) => event.stopPropagation()}>{solutionMenu(solution!)}</div>
             </div>
-            {solution!.description && (
-              <p className="line-clamp-2 text-sm text-muted-foreground">{solution!.description}</p>
-            )}
-            {inSolution.length > 0 ? (
-              formChips(inSolution)
-            ) : (
-              <p className="text-sm italic text-muted-foreground">{t('solutions.empty', 'No forms yet')}</p>
-            )}
+            <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
+              {actionsFor(solution!)}
+            </div>
           </CardContent>
         </Card>
       ))}
@@ -216,39 +239,117 @@ const Solutions = () => {
   );
 
   const renderList = () => (
-    <div className="space-y-3">
-      {solutionColumns.map(({ solution, forms: inSolution }) => (
-        <Card
-          key={solution!.id}
-          className="enterprise-card cursor-pointer transition-shadow hover:shadow-md"
-          onClick={() => navigate(`/form-solutions/${solution!.id}`)}
-        >
-          <CardContent className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:p-4">
-            <div className="flex min-w-0 flex-1 items-start gap-3">
-              <span className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex flex-wrap items-baseline gap-x-3">
-                  <h3 className="truncate text-base font-semibold">{solution!.name}</h3>
-                  <span className="text-sm text-muted-foreground">{formCount(inSolution.length)}</span>
-                </div>
-                {solution!.description && (
-                  <p className="line-clamp-1 text-sm text-muted-foreground">{solution!.description}</p>
+    <div>
+      <div className="space-y-3 sm:hidden">
+        {solutionColumns.map(({ solution }) => (
+          <Card
+            key={solution!.id}
+            className="cursor-pointer transition-colors hover:bg-muted/30"
+            onClick={() => navigate(`/form-solutions/${solution!.id}`)}
+          >
+            <CardContent className="space-y-3 p-4">
+              <div className="flex items-start gap-2">
+                {canReorder && (
+                  <ReorderButtons
+                    canMoveUp={solutionIds.indexOf(solution!.id) > 0}
+                    canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
+                    disabled={reorderBusy}
+                    onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
+                    onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
+                  />
                 )}
-                {inSolution.length > 0 && formChips(inSolution)}
+                <span className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
+                <div className="min-w-0">
+                  <OpenLink to={`/form-solutions/${solution!.id}`} className="font-medium">{solution!.name}</OpenLink>
+                  {solution!.description && (
+                    <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{solution!.description}</div>
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-1" onClick={(event) => event.stopPropagation()}>
-              {canManage && (
-                <Button variant="outline" size="sm" onClick={() => setAddTarget(solution!)}>
-                  <FolderInput className="me-1.5 h-4 w-4" />
-                  {t('solutions.addForms', 'Add forms')}
-                </Button>
-              )}
-              {solutionMenu(solution!)}
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <Badge className={cn('text-xs', activeInactiveBadgeClass(solutionStatus(solution!)))}>{solutionStatus(solution!)}</Badge>
+                {isInstalledSolution(solution!) && (
+                  <Badge variant="secondary" className="font-normal">{t('solutions.granted', 'Granted')}</Badge>
+                )}
+                {formatSolutionDate(solution!.created_at) && (
+                  <span className="flex items-center gap-1">
+                    <Calendar className="icon-xs" />
+                    {formatSolutionDate(solution!.created_at)}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1 border-t pt-1" onClick={(event) => event.stopPropagation()}>
+                {actionsFor(solution!, true)}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto sm:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {canReorder && <TableHead className="w-10" />}
+              <TableHead>Solution Name</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="whitespace-nowrap">Created Date</TableHead>
+              <TableHead>Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {solutionColumns.map(({ solution }) => (
+              <TableRow
+                key={solution!.id}
+                className="cursor-pointer hover:bg-muted/50"
+                onClick={() => navigate(`/form-solutions/${solution!.id}`)}
+              >
+                {canReorder && (
+                  <TableCell className="w-10 pr-0">
+                    <ReorderButtons
+                      canMoveUp={solutionIds.indexOf(solution!.id) > 0}
+                      canMoveDown={solutionIds.indexOf(solution!.id) < solutionIds.length - 1}
+                      disabled={reorderBusy}
+                      onMoveUp={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), -1)}
+                      onMoveDown={() => void moveSolution(solutionIds, solutionIds.indexOf(solution!.id), 1)}
+                    />
+                  </TableCell>
+                )}
+                <TableCell>
+                  <div className="flex items-start gap-2">
+                    <span className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', solutionColor(solution!.color).dot)} />
+                    <div>
+                      <OpenLink to={`/form-solutions/${solution!.id}`}>{solution!.name}</OpenLink>
+                      {solution!.description && (
+                        <div className="text-sm text-muted-foreground">{solution!.description}</div>
+                      )}
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Badge className={activeInactiveBadgeClass(solutionStatus(solution!))}>{solutionStatus(solution!)}</Badge>
+                    {isInstalledSolution(solution!) && (
+                      <Badge variant="secondary" className="font-normal">{t('solutions.granted', 'Granted')}</Badge>
+                    )}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="icon-md text-muted-foreground" />
+                    <span className="whitespace-nowrap text-sm">{formatSolutionDate(solution!.created_at)}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex flex-nowrap items-center" onClick={(event) => event.stopPropagation()}>
+                    {actionsFor(solution!)}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 
@@ -265,33 +366,21 @@ const Solutions = () => {
     if (!hasSolutions) {
       return (
         <div className="space-y-4 py-12 text-center">
-          <Boxes className="mx-auto h-12 w-12 text-muted-foreground" />
+          <Boxes className="mx-auto h-12 w-12 text-module-forms" />
           <div>
             <h3 className="text-lg font-semibold">{t('solutions.noneTitle', 'No solutions yet')}</h3>
             <p className="mx-auto max-w-md text-muted-foreground">
-              {canManage
-                ? t('solutions.noneDescription', 'Create a solution to group related forms, then add forms to it or drag them between solutions.')
+              {canAdminSolutions
+                ? t('solutions.noneDescription', 'Create a solution to group related forms, then add forms to it.')
                 : t('solutions.noneVisibleDescription', 'You will see a solution here once your role gives you access to one of its forms.')}
             </p>
           </div>
-          {canManage && (
-            <Button onClick={openCreate}>
-              <Plus className="me-2 h-4 w-4" />
-              {t('solutions.new', 'New solution')}
-            </Button>
+          {canAdminSolutions && (
+            <p className="text-sm text-muted-foreground">
+              {t('solutions.noneCreateHint', 'Use Create solution in the header to get started.')}
+            </p>
           )}
         </div>
-      );
-    }
-    if (viewMode === 'kanban') {
-      return (
-        <SolutionsKanban
-          columns={kanbanColumns}
-          canManage={canManage}
-          onMove={handleMove}
-          onOpenSolution={(id) => navigate(`/form-solutions/${id}`)}
-          onOpenForm={(id) => navigate(`/form-submissions?formId=${id}`)}
-        />
       );
     }
     if (solutionColumns.length === 0) {
@@ -306,47 +395,33 @@ const Solutions = () => {
       description={t('solutions.description', 'Group related forms into solutions and move forms between them.')}
       actions={actions}
     >
-      <div className="smart-panel space-y-5 rounded-lg border border-border bg-card p-4 shadow-sm sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <Button variant={viewMode === 'grid' ? 'default' : 'outline'} size="sm" onClick={() => changeView('grid')}>
-              <Grid className="me-1 h-4 w-4" />
-              {t('forms.gridView', 'Grid')}
-            </Button>
-            <Button variant={viewMode === 'list' ? 'default' : 'outline'} size="sm" onClick={() => changeView('list')}>
-              <List className="me-1 h-4 w-4" />
-              {t('forms.listView', 'List')}
-            </Button>
-            <Button variant={viewMode === 'kanban' ? 'default' : 'outline'} size="sm" onClick={() => changeView('kanban')}>
-              <Columns className="me-1 h-4 w-4" />
-              {t('solutions.kanbanView', 'Kanban')}
-            </Button>
-          </div>
-          <div className="flex items-center gap-3">
-            {!loading && !error && hasSolutions && (
-              <span className="flex items-center gap-1.5 whitespace-nowrap text-sm text-muted-foreground">
-                <FileText className="h-4 w-4" />
-                {t('solutions.unassignedCount', '{{count}} form(s) not in a solution', { count: unassignedCount })}
+      <PagePanel>
+        <PageToolbar
+          left={(
+            <ViewModeToggle
+              value={viewMode}
+              onChange={changeView}
+              labels={{
+                grid: t('forms.gridView', 'Grid'),
+                list: t('forms.listView', 'List'),
+              }}
+            />
+          )}
+          right={(
+            <>
+              <span className="whitespace-nowrap text-sm text-muted-foreground">
+                {solutionColumns.length} {solutionColumns.length === 1 ? 'solution' : 'solutions'}
               </span>
-            )}
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <PageSearch
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('solutions.search', 'Search solutions or forms')}
-                className="pl-9"
+                onChange={setQuery}
+                placeholder={t('solutions.search', 'Search solutions')}
               />
-            </div>
-          </div>
-        </div>
-        {viewMode === 'kanban' && canManage && hasSolutions && !loading && !error && (
-          <p className="text-sm text-muted-foreground">
-            {t('solutions.kanbanHint', 'Drag a form to another column to move it to that solution.')}
-          </p>
-        )}
+            </>
+          )}
+        />
         {renderBody()}
-      </div>
+      </PagePanel>
 
       <SolutionDialog
         open={dialogOpen}

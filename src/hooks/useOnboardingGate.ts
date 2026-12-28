@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useEntitlements } from '@/hooks/useEntitlements';
+import { shouldSkipAiBuilderOnlyShell } from '@/lib/entitlements/onboarding';
 import { backend as supabase } from '@/services/api';
 
 const storageKeyFor = (userId: string, organizationId: string) =>
@@ -32,6 +34,8 @@ function isFormWorkspacePath(pathname: string) {
 export function useOnboardingGate() {
   const { user, userProfile } = useAuth();
   const location = useLocation();
+  const { isPlatformAdmin, levelOf, loading: entitlementsLoading } = useEntitlements();
+  const aiBuilderLevel = levelOf('ai-builder');
   const organizationId = userProfile?.organization_id;
   const userId = user?.id;
 
@@ -66,6 +70,30 @@ export function useOnboardingGate() {
         return;
       }
 
+      // Invited / admin-created members must not be trapped in the first-run
+      // AI Builder shell. That shell has no sidebar, so a user who cannot
+      // create forms (or cannot even count org forms under RLS) would be
+      // locked out of Access Control, Forms, and every other module.
+      if (
+        shouldSkipAiBuilderOnlyShell({
+          role: userProfile?.role,
+          isPlatformAdmin,
+          entitlementsReady: !entitlementsLoading,
+          aiBuilderLevel,
+        })
+      ) {
+        if (!cancelled) {
+          try {
+            localStorage.setItem(storageKeyFor(userId, organizationId), '1');
+          } catch {
+            /* ignore */
+          }
+          setWorkspaceUnlocked(true);
+          setChecking(false);
+        }
+        return;
+      }
+
       // Returning users who already have forms should not be stuck in AI Builder-only mode.
       try {
         const { count, error } = await supabase
@@ -94,7 +122,7 @@ export function useOnboardingGate() {
     return () => {
       cancelled = true;
     };
-  }, [userId, organizationId]);
+  }, [userId, organizationId, userProfile?.role, isPlatformAdmin, entitlementsLoading, aiBuilderLevel]);
 
   // localStorage is the source of truth across hook instances (layout vs AI Builder).
   // Re-read when the route changes so unlock + navigate shows the sidebar immediately.

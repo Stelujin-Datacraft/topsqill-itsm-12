@@ -66,7 +66,7 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
             onClick={() => handleTogglePublic(!form.isPublic)}
             className="flex items-center gap-2"
           >
-            {form.isPublic ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {form.isPublic ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-module-overview" />}
             Make {form.isPublic ? 'Private' : 'Public'}
           </Button>
         </div>
@@ -115,11 +115,11 @@ export function EnhancedFormUserAccess({ form, onUpdateForm }: EnhancedFormUserA
             User Permissions
           </TabsTrigger>
           <TabsTrigger value="matrix" className="flex items-center gap-2">
-            <Shield className="h-4 w-4" />
+            <Shield className="h-4 w-4 text-module-compliance" />
             Advanced Matrix
           </TabsTrigger>
           <TabsTrigger value="sharing" className="flex items-center gap-2">
-            <Settings className="h-4 w-4" />
+            <Settings className="h-4 w-4 text-module-overview" />
             Sharing & Links
           </TabsTrigger>
         </TabsList>

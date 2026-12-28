@@ -59,6 +59,14 @@ const ReportEditorPage = () => {
     }
   };
 
+  const dashboardId = (report as (Report & { dashboard_id?: string | null }) | null)?.dashboard_id;
+
+  useEffect(() => {
+    if (dashboardId) {
+      navigate(`/dashboard-view/${dashboardId}?edit=1`, { replace: true });
+    }
+  }, [dashboardId, navigate]);
+
   const handleSave = async () => {
     if (!report || !id || id === 'new') {
       toast({
@@ -102,13 +110,23 @@ const ReportEditorPage = () => {
     );
   }
 
+  if (dashboardId) {
+    return (
+      <DashboardLayout title="Dashboard">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-muted-foreground">Opening dashboard...</div>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
   if (!report && id !== 'new') {
     return (
       <DashboardLayout title="Report Editor">
         <div className="text-center py-12">
           <p className="text-muted-foreground">Report not found</p>
           <div className="mt-4">
-            <PageBackButton to="/reports">Back to Reports</PageBackButton>
+            <PageBackButton to="/reports">Back to Dashboards</PageBackButton>
           </div>
         </div>
       </DashboardLayout>
@@ -117,13 +135,13 @@ const ReportEditorPage = () => {
 
   return (
     <DashboardLayout
-      title={`Report: ${report.name}`}
-      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+      title="Report"
+      back={<PageBackButton to="/reports">Back to Dashboards</PageBackButton>}
     >
       <div className="h-full flex flex-col">
         <ReportEditor
-          reportId={report.id}
-          reportName={report.name}
+          reportId={report!.id}
+          reportName={report!.name}
           onSave={handleSave}
         />
       </div>

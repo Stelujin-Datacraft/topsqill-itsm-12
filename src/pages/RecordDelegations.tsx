@@ -7,8 +7,8 @@ import { useForm as useFormCtx } from '@/contexts/FormContext';
 import { useProject } from '@/contexts/ProjectContext';
 import { useToast } from '@/hooks/use-toast';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PagePanel } from '@/components/shared/PagePanel';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -22,6 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 
 type ScopeType = 'all' | 'form' | 'project' | 'submission';
 
@@ -81,7 +82,7 @@ function MultiSelect({
                   return (
                     <CommandItem key={o.value} value={`${o.label} ${o.sub ?? ''}`} onSelect={() => toggle(o.value)}>
                       <div className={cn("mr-2 h-4 w-4 border rounded flex items-center justify-center", checked ? "bg-primary border-primary" : "border-input")}>
-                        {checked && <Check className="icon-xs text-primary-foreground" />}
+                        {checked && <Check className="icon-xs -foreground" />}
                       </div>
                       <div className="flex flex-col">
                         <span>{o.label}</span>
@@ -446,7 +447,7 @@ export default function RecordDelegations() {
     const end = new Date(row.ends_at);
     if (!row.active || now > end) return <Badge variant="outline">Ended</Badge>;
     if (now < start) return <Badge variant="secondary">Scheduled</Badge>;
-    return <Badge className="bg-primary/15 text-primary border-primary/30">Active</Badge>;
+    return <Badge className={activeInactiveBadgeClass('active')}>Active</Badge>;
   };
 
   const scopeLabel = (row: DelegationRow) => {
@@ -524,8 +525,8 @@ export default function RecordDelegations() {
                         <Power className="icon-md text-module-forms" />
                       </Button>
                     )}
-                    <Button size="sm" variant="ghost" onClick={() => handleDelete(r.id)} title="Permanently delete this record" className="text-destructive hover:text-destructive">
-                      <Trash2 className="icon-md" />
+                    <Button size="sm" variant="ghost" onClick={() => handleDelete(r.id)} title="Permanently delete this record">
+                      <Trash2 className="icon-md text-module-compliance" />
                     </Button>
                   </div>
                 );
@@ -543,24 +544,22 @@ export default function RecordDelegations() {
       title="Record Delegation"
       description="Temporarily hand off your records to another user (e.g. during leave)"
       actions={
-        <Button size="sm" onClick={() => { resetForm(); setOpen(true); }}>
+        <Button onClick={() => { resetForm(); setOpen(true); }}>
           <Plus className="icon-md mr-2" /> New Delegation
         </Button>
       }
     >
       <div className="space-y-4 w-full">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Shield className="icon-md text-primary" />
-              How it works
-            </CardTitle>
-            <CardDescription>
-              While a delegation is active, the delegate can view and act on records you own within the chosen scope.
-              All actions are logged with an "on behalf of" attribution. End the delegation any time.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <PagePanel>
+          <div className="flex items-center gap-2 text-base font-semibold">
+            <Shield className="icon-md text-module-compliance" />
+            How it works
+          </div>
+          <p className="text-sm text-muted-foreground">
+            While a delegation is active, the delegate can view and act on records you own within the chosen scope.
+            All actions are logged with an "on behalf of" attribution. End the delegation any time.
+          </p>
+        </PagePanel>
 
         <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
           <TabsList>
@@ -580,14 +579,13 @@ export default function RecordDelegations() {
                 </div>
               </div>
             )}
-            <Card><CardContent className="p-0">{loading ? <div className="p-6 text-sm text-muted-foreground">Loading…</div> : renderTable(mine, false)}</CardContent></Card>
+            <PagePanel className="p-0 sm:p-0">{loading ? <div className="p-6 text-sm text-muted-foreground">Loading…</div> : renderTable(mine, false)}</PagePanel>
           </TabsContent>
           <TabsContent value="received">
-            <Card><CardContent className="p-0">{loading ? <div className="p-6 text-sm text-muted-foreground">Loading…</div> : renderTable(received, true)}</CardContent></Card>
+            <PagePanel className="p-0 sm:p-0">{loading ? <div className="p-6 text-sm text-muted-foreground">Loading…</div> : renderTable(received, true)}</PagePanel>
           </TabsContent>
           <TabsContent value="activity">
-            <Card>
-              <CardContent className="p-0">
+            <PagePanel className="p-0 sm:p-0">
                 {activityLoading ? (
                   <div className="p-6 text-sm text-muted-foreground">Loading…</div>
                 ) : activity.length === 0 ? (
@@ -628,8 +626,7 @@ export default function RecordDelegations() {
                     </TableBody>
                   </Table>
                 )}
-              </CardContent>
-            </Card>
+            </PagePanel>
           </TabsContent>
         </Tabs>
       </div>
@@ -770,8 +767,7 @@ export default function RecordDelegations() {
             {(scope === 'form' || scope === 'project') && delegateIds.length > 0 && !grantDelegatorAccess && (
               <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground">
                 <AlertTriangle className="icon-md text-amber-600 shrink-0 mt-0.5" />
-                <p>
-                  "Grant my access" is OFF — delegates will only see your records on a {scope === 'form' ? 'form' : 'project'} they already have access to.
+                <p> "Grant my access" is OFF — delegates will only see your records on a {scope === 'form' ? 'form' : 'project'} they already have access to.
                   If the delegate isn't a member, share the {scope === 'form' ? 'form/project' : 'project'} with them first or turn on "Grant my access" below.
                 </p>
               </div>

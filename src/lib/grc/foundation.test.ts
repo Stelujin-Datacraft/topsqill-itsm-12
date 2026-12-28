@@ -40,6 +40,11 @@ function memoryClient() {
         filters.push((row) => row[column] === value);
         return api;
       },
+      in(column: string, values: unknown[]) {
+        const allowed = new Set(values);
+        filters.push((row) => allowed.has(row[column]));
+        return api;
+      },
       limit() { return api; },
       insert(payload: any) {
         const rows = (Array.isArray(payload) ? payload : [payload]).map((row) => ({

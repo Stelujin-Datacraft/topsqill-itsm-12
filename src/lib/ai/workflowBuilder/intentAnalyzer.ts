@@ -152,7 +152,6 @@ function createEmptyAction(actionType: InferredWorkflowActionType): WorkflowActi
     actionType,
     valueType: 'static',
     recordCount: 1,
-    updateScope: 'all',
     combinationMode: 'single',
     configured: false,
   };

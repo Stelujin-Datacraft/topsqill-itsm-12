@@ -81,6 +81,14 @@ export function shouldKeepFormsLoading(input: {
   return input.authLoading || input.projectsLoading;
 }
 
+/**
+ * GoTrue password grant rejects leading/trailing spaces on email as
+ * invalid_credentials. OTP already trimmed; password sign-in must too.
+ */
+export function normalizeLoginEmail(raw: string | null | undefined): string {
+  return String(raw || '').trim().toLowerCase();
+}
+
 /** Genuine permission/auth failures must not be treated as an empty project list. */
 export function isGenuineProfilePermissionFailure(profileError: string | null | undefined): boolean {
   if (!profileError) return false;

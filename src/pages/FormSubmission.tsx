@@ -78,6 +78,7 @@ const FormSubmission = () => {
             formName={form.name}
             formId={form.id}
             formReferenceId={form.reference_id}
+            submissionPrefix={form.submissionPrefix}
             onClose={() => setIsSubmitted(false)}
           />
         </div>

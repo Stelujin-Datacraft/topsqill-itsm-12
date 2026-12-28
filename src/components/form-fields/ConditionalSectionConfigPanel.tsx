@@ -89,7 +89,7 @@ export function ConditionalSectionConfigPanel({ field, onConfigChange }: Conditi
         <div className="flex items-center justify-between">
           <Label>Visibility Conditions</Label>
           <Button onClick={handleAddCondition} size="sm" variant="outline">
-            <Plus className="h-4 w-4 mr-1" />
+            <Plus className="h-4 w-4 mr-1 text-module-forms" />
             Add Condition
           </Button>
         </div>
@@ -134,7 +134,7 @@ export function ConditionalSectionConfigPanel({ field, onConfigChange }: Conditi
                       size="sm"
                       variant="ghost"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4 text-module-compliance" />
                     </Button>
                   </div>
                 </CardContent>

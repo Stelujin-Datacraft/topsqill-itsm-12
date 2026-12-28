@@ -138,8 +138,8 @@ export function UsersExportButton(props: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Download className="h-4 w-4 mr-2 text-module-access" />
+        <Button variant="outline">
+          <Download className="h-4 w-4 mr-2 text-module-knowledge" />
           Export
           <ChevronDown className="h-4 w-4 ml-2 " />
         </Button>
@@ -149,7 +149,7 @@ export function UsersExportButton(props: Props) {
         className="w-48 bg-background border border-border shadow-lg z-50"
       >
         <DropdownMenuItem onClick={() => run('xlsx')} className="cursor-pointer">
-          <FileSpreadsheet className="h-4 w-4 mr-2  text-module-forms" />
+          <FileSpreadsheet className="h-4 w-4 mr-2 text-module-reports" />
           Excel (.xlsx)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => run('csv')} className="cursor-pointer">

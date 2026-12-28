@@ -34,6 +34,7 @@ export const stringFunctions = {
 export const dateFunctions = {
   NOW: () => new Date().toISOString(),
   CURRENT_TIMESTAMP: () => new Date().toISOString(),
+  TODAY: () => new Date().toISOString().split('T')[0],
   CURDATE: () => new Date().toISOString().split('T')[0],
   CURRENT_DATE: () => new Date().toISOString().split('T')[0],
   CURTIME: () => new Date().toISOString().split('T')[1].split('.')[0],
@@ -523,7 +524,7 @@ function evaluatePostfixMath(postfix: any[]): any {
 /**
  * Split function arguments by comma, respecting nested parentheses and quotes
  */
-function splitArguments(argsStr: string): string[] {
+export function splitArguments(argsStr: string): string[] {
   const args: string[] = [];
   let current = '';
   let depth = 0;

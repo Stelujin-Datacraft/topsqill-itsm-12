@@ -79,7 +79,7 @@ const FormView = () => {
 
           <Card>
             <CardContent className="text-center py-12">
-              <AlertCircle className={`h-16 w-16 mx-auto mb-4 ${isAccessDenied ? 'text-orange-500' : 'text-destructive'}`} />
+              <AlertCircle className={`h-16 w-16 mx-auto mb-4`} />
               <h2 className={`text-2xl font-bold mb-2 ${isAccessDenied ? 'text-orange-600' : 'text-destructive'}`}>
                 {isAccessDenied ? 'Access Denied' : 'Error Loading Form'}
               </h2>
@@ -92,10 +92,10 @@ const FormView = () => {
               
               <div className="space-y-3">
                 {user ? (
-                  <Link to="/dashboard" className="block">
+                  <Link to="/projects" className="block">
                     <Button className="w-full">
                       <Home className="icon-md mr-2" />
-                      Go to Dashboard
+                      Go to Projects
                     </Button>
                   </Link>
                 ) : (
@@ -235,6 +235,7 @@ const FormView = () => {
               formName={form.name}
               formId={form.id}
               formReferenceId={form.reference_id}
+              submissionPrefix={form.submissionPrefix}
               onClose={() => setSubmissionResult(null)}
             />
           </div>
@@ -365,10 +366,10 @@ const FormView = () => {
               </p>
               
               <div className="space-y-3">
-                <Link to="/dashboard" className="block">
+                <Link to="/projects" className="block">
                   <Button className="w-full">
                     <Home className="icon-md mr-2" />
-                    Go to Dashboard
+                    Go to Projects
                   </Button>
                 </Link>
                 

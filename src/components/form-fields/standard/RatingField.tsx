@@ -35,11 +35,7 @@ export function RatingField({
           return (
             <Star
               key={index}
-              className={`h-6 w-6 cursor-pointer transition-colors ${
-                starValue <= (hover || value)
-                  ? 'fill-yellow-400 text-yellow-400'
-                  : 'text-gray-300'
-              }`}
+              className={`h-6 w-6 cursor-pointer transition-colors ${ starValue <= (hover || value) ?'fill-yellow-400' :'text-gray-300' }`}
               onClick={() => !disabled && onChange?.(starValue)}
               onMouseEnter={() => !disabled && setHover(starValue)}
               onMouseLeave={() => !disabled && setHover(0)}

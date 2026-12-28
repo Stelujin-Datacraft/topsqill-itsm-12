@@ -326,7 +326,7 @@ export function BubbleDataSection({ config, formFields, onConfigChange }: Bubble
       <Card className={xAxisField && yAxisField && sizeField ? 'border-green-500/50 bg-green-50/50 dark:bg-green-950/20' : 'border-amber-500/50 bg-amber-50/50 dark:bg-amber-950/20'}>
         <CardContent className="pt-4">
           <div className="flex items-start gap-3">
-            <Info className={`h-5 w-5 shrink-0 mt-0.5 ${xAxisField && yAxisField && sizeField ? 'text-green-600' : 'text-amber-600'}`} />
+            <Info className={`h-5 w-5 shrink-0 mt-0.5`} />
             <div>
               <p className={`text-sm font-medium ${xAxisField && yAxisField && sizeField ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'}`}>
                 {xAxisField && yAxisField && sizeField ? 'Configuration Complete' : 'Complete All Three Fields'}

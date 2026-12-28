@@ -16,9 +16,10 @@ import { CopilotFormPreviewPanel, type PreviewSizeMode } from '@/components/ai/C
 import { FORM_CREATE_ACTIONS, promptNeedsExistingForm, promptUpdatesExistingForm, createTypeNeedsForm, isCreateTypeFormFirstLocked, COPILOT_CREATE_TYPES, type CopilotCreateType } from '@/lib/copilotUtils';
 import { useOnboardingGate } from '@/hooks/useOnboardingGate';
 import { useIsMobile } from '@/hooks/use-mobile';
+import DashboardLayout from '@/components/DashboardLayout';
 import {
   ArrowUp, Loader2, FileText, Workflow, BarChart3, BookOpen,
-  Zap, CheckCircle2, AlertTriangle, Sparkle, RotateCcw, Eye, EyeOff, Lock,
+  Zap, CheckCircle2, AlertTriangle, RotateCcw, Eye, EyeOff, Lock,
 } from 'lucide-react';
 
 const PREVIEW_SIZES: Record<PreviewSizeMode, number> = {
@@ -326,7 +327,7 @@ export default function AIStudio() {
                 locked && 'border-border/60 bg-muted/30 text-muted-foreground',
               )}
             >
-              <Icon className={cn('h-3.5 w-3.5', locked ? 'text-muted-foreground' : meta.color)} />
+              <Icon className={cn('h-3.5 w-3.5', locked && 'text-muted-foreground')} />
               {asset.label}
               {locked && <Lock className="h-3 w-3 opacity-70" aria-hidden />}
             </button>
@@ -478,7 +479,7 @@ export default function AIStudio() {
                       !locked && createType === s.type ? 'border-primary bg-primary/5' : !locked && 'border-border/70 bg-card/60',
                     )}
                   >
-                    <Icon className={cn('h-4 w-4 mt-0.5 shrink-0', locked ? 'text-muted-foreground' : meta.color)} />
+                    <Icon className={cn('h-4 w-4 mt-0.5 shrink-0', locked && 'text-muted-foreground')} />
                     <span className="min-w-0 flex-1">
                       <span className="mb-0.5 flex items-center gap-1.5 text-xs font-medium text-foreground">
                         {label}
@@ -541,7 +542,7 @@ export default function AIStudio() {
                             className="gap-1.5"
                             onClick={() => openPreview(created.formId)}
                           >
-                            <Eye className="h-3.5 w-3.5" />
+                            <Eye className="h-3.5 w-3.5 text-module-overview" />
                             Preview form
                           </Button>
                         );
@@ -589,37 +590,35 @@ export default function AIStudio() {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      {conditionResolutionDialogs}
-      <div className="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-2 min-w-0">
-          <Sparkle className="h-5 w-5 text-primary shrink-0" />
-          <h1 className="text-base font-semibold truncate">AI Builder</h1>
-          <Badge variant="secondary" className="hidden sm:inline-flex text-xs">Copilot</Badge>
-        </div>
-        <div className="flex items-center gap-1.5">
+    <DashboardLayout
+      title="AI Builder"
+      description="Create forms, workflows, reports, and documents with Copilot"
+      contentClassName="!p-0 overflow-hidden"
+      actions={(
+        <>
           {previewFormId && (
             <Button
               variant={previewOpen ? 'secondary' : 'outline'}
-              size="sm"
-              className="gap-1.5"
               onClick={() => {
                 if (previewOpen) closePreview();
                 else openPreview(previewFormId);
               }}
             >
-              {previewOpen ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              {previewOpen ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-module-overview" />}
               {previewOpen ? 'Hide preview' : 'Preview'}
             </Button>
           )}
           {hasConversation && (
-            <Button variant="ghost" size="sm" onClick={clearChat} className="gap-1.5 text-muted-foreground">
-              <RotateCcw className="h-3.5 w-3.5" />
+            <Button variant="outline" onClick={clearChat}>
+              <RotateCcw className="h-4 w-4" />
               New chat
             </Button>
           )}
-        </div>
-      </div>
+        </>
+      )}
+    >
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      {conditionResolutionDialogs}
 
       <div className="flex min-h-0 flex-1">
         {showDesktopPreview ? (
@@ -680,5 +679,6 @@ export default function AIStudio() {
       </Sheet>
 
     </div>
+    </DashboardLayout>
   );
 }

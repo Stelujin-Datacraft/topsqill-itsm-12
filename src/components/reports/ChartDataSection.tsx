@@ -288,7 +288,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
   if (formFields.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-6 text-center bg-muted/30 rounded-lg border-2 border-dashed border-muted-foreground/20">
-        <BarChart3 className="h-12 w-12 text-muted-foreground/50 mb-4" />
+        <BarChart3 className="h-12 w-12 mb-4 text-module-reports" />
         <h3 className="text-lg font-semibold text-foreground mb-2">No Data Source Selected</h3>
         <p className="text-sm text-muted-foreground max-w-md">
           Please go to the <strong>Basic</strong> tab and select a form as your data source. 
@@ -447,7 +447,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   <Select onValueChange={addDimension}>
                     <SelectTrigger className="border-dashed border-2">
                       <div className="flex items-center gap-2 text-muted-foreground">
-                        <Plus className="icon-md" />
+                        <Plus className="icon-md text-module-forms" />
                         <span>Select a category field for X-axis...</span>
                       </div>
                     </SelectTrigger>
@@ -542,7 +542,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                     <Select onValueChange={addMetric}>
                       <SelectTrigger className="border-dashed border-2">
                         <div className="flex items-center gap-2 text-muted-foreground">
-                          <Plus className="icon-md" />
+                          <Plus className="icon-md text-module-forms" />
                           <span>Select a numeric field...</span>
                         </div>
                       </SelectTrigger>
@@ -595,7 +595,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   <Select onValueChange={addMetric}>
                     <SelectTrigger className="border-dashed border-2">
                       <div className="flex items-center gap-2 text-muted-foreground">
-                        <Plus className="icon-md" />
+                        <Plus className="icon-md text-module-forms" />
                         <span>Select X-axis field...</span>
                       </div>
                     </SelectTrigger>
@@ -644,7 +644,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   <Select onValueChange={addMetric} disabled={selectedMetrics.length < 1}>
                     <SelectTrigger className={`border-dashed border-2 ${selectedMetrics.length < 1 ? 'opacity-50' : ''}`}>
                       <div className="flex items-center gap-2 text-muted-foreground">
-                        <Plus className="icon-md" />
+                        <Plus className="icon-md text-module-forms" />
                         <span>{selectedMetrics.length < 1 ? 'Select X-axis field first' : 'Select Y-axis field...'}</span>
                       </div>
                     </SelectTrigger>
@@ -743,7 +743,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                   <Select onValueChange={addDimension}>
                     <SelectTrigger className="border-dashed border-2 border-muted">
                       <div className="flex items-center gap-2 text-muted-foreground">
-                        <Plus className="icon-md" />
+                        <Plus className="icon-md text-module-forms" />
                         <span>Add secondary field for stacking...</span>
                       </div>
                     </SelectTrigger>
@@ -808,9 +808,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                       <div
                         {...provided.droppableProps}
                         ref={provided.innerRef}
-                        className={`space-y-2 p-2 rounded-lg border-2 border-dashed transition-colors ${
-                          snapshot.isDraggingOver ? 'border-primary bg-primary/5' : 'border-transparent'
-                        }`}
+                        className={`space-y-2 p-2 rounded-lg border-2 border-dashed transition-colors ${ snapshot.isDraggingOver ? 'border-primary bg-primary/5' : 'border-transparent' }`}
                       >
                         {selectedDimensions.map((dimId, index) => (
                           <Draggable key={dimId} draggableId={dimId} index={index}>
@@ -818,9 +816,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                               <div
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
-                                className={`flex items-center justify-between p-3 bg-muted/50 rounded-lg border transition-shadow ${
-                                  snapshot.isDragging ? 'shadow-lg ring-2 ring-primary' : ''
-                                }`}
+                                className={`flex items-center justify-between p-3 bg-muted/50 rounded-lg border transition-shadow ${ snapshot.isDragging ? 'shadow-lg ring-2 ring-primary' : '' }`}
                               >
                                 <div className="flex items-center gap-2">
                                   <div
@@ -860,7 +856,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                     <Select onValueChange={addDimension}>
                       <SelectTrigger className={`border-dashed border-2 ${selectedDimensions.length === 0 ? '' : 'border-muted'}`}>
                         <div className="flex items-center gap-2 text-muted-foreground">
-                          <Plus className="icon-md" />
+                          <Plus className="icon-md text-module-forms" />
                           <span>
                             {selectedDimensions.length === 0 
                               ? 'Select a category field to group data...' 
@@ -907,9 +903,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                       <div
                         {...provided.droppableProps}
                         ref={provided.innerRef}
-                        className={`space-y-2 p-2 rounded-lg border-2 border-dashed transition-colors ${
-                          snapshot.isDraggingOver ? 'border-primary bg-primary/5' : 'border-transparent'
-                        }`}
+                        className={`space-y-2 p-2 rounded-lg border-2 border-dashed transition-colors ${ snapshot.isDraggingOver ? 'border-primary bg-primary/5' : 'border-transparent' }`}
                       >
                         {selectedDimensions.map((dimId, index) => {
                           const isLast = index === selectedDimensions.length - 1;
@@ -927,9 +921,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                                 <div
                                   ref={provided.innerRef}
                                   {...provided.draggableProps}
-                                  className={`flex items-center justify-between p-3 bg-muted/50 rounded-lg border transition-shadow ${
-                                    snapshot.isDragging ? 'shadow-lg ring-2 ring-primary' : ''
-                                  }`}
+                                  className={`flex items-center justify-between p-3 bg-muted/50 rounded-lg border transition-shadow ${ snapshot.isDragging ? 'shadow-lg ring-2 ring-primary' : '' }`}
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
                                     <div
@@ -969,7 +961,7 @@ export function ChartDataSection({ config, formFields, onConfigChange }: ChartDa
                     <Select onValueChange={addDimension}>
                       <SelectTrigger className={`border-dashed border-2 ${selectedDimensions.length === 0 ? '' : 'border-muted'}`}>
                         <div className="flex items-center gap-2 text-muted-foreground">
-                          <Plus className="icon-md" />
+                          <Plus className="icon-md text-module-forms" />
                           <span>
                             {selectedDimensions.length === 0
                               ? 'Add first grouping level...'

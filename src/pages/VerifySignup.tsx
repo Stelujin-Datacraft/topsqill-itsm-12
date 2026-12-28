@@ -146,7 +146,7 @@ export default function VerifySignup() {
           {state === 'idle' && (
             <form onSubmit={handleOtpVerify} className="space-y-4 text-left">
               <div className="flex flex-col items-center gap-2 text-center">
-                <Mail className="h-8 w-8 text-muted-foreground" />
+                <Mail className="h-8 w-8 text-module-email" />
                 <p className="text-sm text-muted-foreground">{message}</p>
               </div>
               <div className="space-y-2">

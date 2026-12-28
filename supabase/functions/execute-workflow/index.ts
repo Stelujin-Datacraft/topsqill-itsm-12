@@ -1,4 +1,8 @@
+import { evaluateFallbackCondition, isTypedWorkflowCondition, prepareTypedConditions } from './typed-conditions.ts'
+import { filterNeedsContext, loadFilterIdentity } from './filter-identity.ts'
+import { hasRecordFilter, getLinkRecordFilter, loadFormRecords, prepareActionFilter, filterSourceRecords, updateFilteredRecords } from './action-record-filters.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { compileLinkedRecordFilter } from './workflow-filters.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -202,7 +206,7 @@ Deno.serve(async (req) => {
 
           case 'condition':
             console.log('🔍 Condition node - evaluating...')
-            const conditionResult = await evaluateCondition(supabase, currentNode, triggerData, submissionId)
+            const conditionResult = await evaluateCondition(supabase, currentNode, triggerData, submissionId, submitterId, workflowId, executionId)
             console.log(`📊 Condition evaluation result: ${conditionResult}`)
             outputData = { conditionResult, evaluated: true }
             
@@ -385,8 +389,6 @@ async function executeActionNode(
       return await executeNotification(supabase, config, triggerData, submitterId)
     case 'change_field_value':
       return await executeChangeFieldValue(supabase, config, triggerData, submissionId)
-    case 'change_record_status':
-      return await executeChangeRecordStatus(supabase, config, triggerData, submissionId)
     case 'create_record':
       return await executeCreateRecord(supabase, config, triggerData, submissionId, submitterId)
     case 'create_linked_record':
@@ -706,38 +708,25 @@ async function executeLinkExistingRecord(
   const targetFormId = config.targetFormId
   const triggerSubmissionId = triggerData?.submissionId || submissionId
   const triggerSubmissionData = triggerData?.submissionData || {}
-  const fieldMappings = (Array.isArray(config.fieldMappings) ? config.fieldMappings : [])
-    .filter((m: any) => m?.sourceFieldId && m?.targetFieldId)
-  const matchScope = config.matchScope === 'all' ? 'all' : 'first'
+  const linkFilter = getLinkRecordFilter(config)
 
   if (!crossRefFieldId || !targetFormId || !triggerSubmissionId) {
     return { success: false, error: 'Missing required configuration for link existing record' }
   }
-  if (!fieldMappings.length) {
-    return { success: false, error: 'At least one Parent → Child field mapping is required' }
+  if (!linkFilter.conditions?.length) {
+    return { success: false, error: 'Add at least one filter condition to find matching child records' }
   }
 
-  const { data: candidates, error: listError } = await supabase
-    .from('form_submissions')
-    .select('id, submission_ref_id, submission_data')
-    .eq('form_id', targetFormId)
-
-  if (listError) {
-    return { success: false, error: `Failed to search child records: ${listError.message}` }
-  }
-
-  const matches: any[] = []
-  for (const candidate of candidates || []) {
-    const childData = candidate.submission_data || {}
-    let ok = true
-    for (const m of fieldMappings) {
-      const parentVal = normalizeComparableValueEdge(triggerSubmissionData[m.sourceFieldId])
-      const childVal = normalizeComparableValueEdge(childData[m.targetFieldId])
-      if (!parentVal || parentVal !== childVal) { ok = false; break }
-    }
-    if (!ok) continue
-    matches.push(candidate)
-    if (matchScope === 'first') break
+  let matches: any[]
+  try {
+    const match = await prepareActionFilter(supabase, linkFilter, targetFormId, {
+      submissionId: triggerSubmissionId,
+      config: { ...config, actionType: 'link_existing_record' },
+      triggerData: { ...triggerData, submissionData: triggerSubmissionData },
+    })
+    matches = (await loadFormRecords(supabase, targetFormId)).filter(match)
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : String(error) }
   }
 
   if (!matches.length) {
@@ -893,17 +882,32 @@ async function executeUpdateLinkedRecords(
     linkedRefIds = [crossRefValue.submission_ref_id]
   }
 
-  let targetRefIds = linkedRefIds
-  if (config.updateScope === 'first' && linkedRefIds.length > 0) {
-    targetRefIds = [linkedRefIds[0]]
-  } else if (config.updateScope === 'last' && linkedRefIds.length > 0) {
-    targetRefIds = [linkedRefIds[linkedRefIds.length - 1]]
+  const filter = config.linkedRecordFilter
+  const hasFilter = Boolean(filter && (filter.conditions?.length || filter.logic?.trim()))
+  let matchesFilter: (record: any) => boolean
+  try {
+    const parentId = triggerData?.submissionId || triggerData?.submission_id
+    let parentRef = triggerData?.submission_ref_id
+    if (hasFilter && parentId && !parentRef && (filter.conditions || []).some((c: any) => c.valueType === 'parent' && c.parentField === '__ref')) {
+      const { data: parent, error } = await supabase.from('form_submissions')
+        .select('submission_ref_id').eq('id', parentId).maybeSingle()
+      if (error) throw new Error(error.message)
+      parentRef = parent?.submission_ref_id
+    }
+    const filterIdentity = hasFilter && filterNeedsContext(filter)
+      ? await loadFilterIdentity(supabase, filter, { submissionId: parentId, triggerData })
+      : {}
+    matchesFilter = compileLinkedRecordFilter(filter, triggerSubmissionData, { ...filterIdentity, id: parentId, submission_ref_id: parentRef || filterIdentity.submission_ref_id })
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : 'Invalid child record filter' }
   }
 
-  const { data: linkedSubmissions, error: fetchError } = await supabase
+  let linkedQuery = supabase
     .from('form_submissions')
-    .select('id, submission_data')
-    .in('submission_ref_id', targetRefIds)
+    .select('id, submission_ref_id, submission_data, form_id, approval_status, submitted_at, submitted_by')
+    .in('submission_ref_id', linkedRefIds)
+  if (hasFilter && config.targetFormId) linkedQuery = linkedQuery.eq('form_id', config.targetFormId)
+  const { data: linkedSubmissions, error: fetchError } = await linkedQuery
 
   if (fetchError) {
     return { success: false, error: `Failed to fetch linked submissions: ${fetchError.message}` }
@@ -911,6 +915,7 @@ async function executeUpdateLinkedRecords(
 
   let updatedCount = 0
   for (const linkedSub of linkedSubmissions || []) {
+    if (hasFilter && !matchesFilter(linkedSub)) continue
     const currentData = linkedSub.submission_data || {}
     const updatedData = { ...(typeof currentData === 'object' ? currentData : {}) }
 
@@ -957,8 +962,7 @@ async function executeUpdateLinkedRecords(
   return {
     success: true,
     updatedCount,
-    totalLinked: linkedRefIds.length,
-    updateScope: config.updateScope || 'all'
+    totalLinked: linkedRefIds.length
   }
 }
 
@@ -974,7 +978,6 @@ async function executeCreateCombinationRecords(
   const combinationMode = config.combinationMode || 'single'
   const triggerSubmissionData = triggerData?.submissionData || triggerData?.submission_data || {}
   const triggerSubmissionId = triggerData?.submissionId || submissionId
-  const triggerFormId = triggerData?.formId
 
   if (!config.targetFormId || !config.sourceCrossRefFieldId) {
     return { success: false, error: 'Missing required configuration for combination records (targetFormId / sourceCrossRefFieldId)' }
@@ -1024,17 +1027,6 @@ async function executeCreateCombinationRecords(
     }
   }
 
-  // Fetch trigger submission_ref_id (needed for legacy targetTriggerCrossRefFieldId link)
-  let triggerSubmissionRefId: string | null = null
-  if (triggerSubmissionId) {
-    const { data: trig } = await supabase
-      .from('form_submissions')
-      .select('submission_ref_id')
-      .eq('id', triggerSubmissionId)
-      .single()
-    triggerSubmissionRefId = trig?.submission_ref_id || null
-  }
-
   const firstSourceRefsRaw = triggerSubmissionData[config.sourceCrossRefFieldId]
   const secondSourceRefsRaw = combinationMode === 'dual' ? triggerSubmissionData[config.secondSourceCrossRefFieldId] : null
 
@@ -1058,8 +1050,8 @@ async function executeCreateCombinationRecords(
     return []
   }
 
-  const firstSourceRefs = normalizeRefs(firstSourceRefsRaw)
-  const secondSourceRefs = combinationMode === 'dual'
+  let firstSourceRefs = normalizeRefs(firstSourceRefsRaw)
+  let secondSourceRefs = combinationMode === 'dual'
     ? normalizeRefs(secondSourceRefsRaw)
     : [{ submission_ref_id: '', form_id: undefined as string | undefined }]
 
@@ -1077,6 +1069,28 @@ async function executeCreateCombinationRecords(
       sourceCrossRefFieldId: config.sourceCrossRefFieldId,
       secondSourceCrossRefFieldId: config.secondSourceCrossRefFieldId,
     }
+  }
+
+  try {
+    const filterContext = {
+      submissionId: triggerSubmissionId,
+      config,
+      triggerData: { ...triggerData, submissionData: triggerSubmissionData },
+    }
+    const apply = async (refs: Array<{ submission_ref_id: string; form_id?: string }>, filter: any, formId: string) => {
+      if (!hasRecordFilter(filter)) return refs
+      const mapped = refs.map(r => ({ refId: r.submission_ref_id, formId: r.form_id || formId, original: r }))
+      return (await filterSourceRecords(supabase, mapped, filter, formId, filterContext)).map(r => r.original)
+    }
+    firstSourceRefs = await apply(firstSourceRefs, config.sourceRecordFilter, config.sourceLinkedFormId)
+    if (combinationMode === 'dual') {
+      secondSourceRefs = await apply(secondSourceRefs, config.secondSourceRecordFilter, config.secondSourceLinkedFormId)
+    }
+    if (!firstSourceRefs.length || (combinationMode === 'dual' && !secondSourceRefs.length)) {
+      return { success: true, createdCount: 0, message: 'No source records match the selected filters' }
+    }
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : String(error) }
   }
 
   // Pre-fetch linked-form submission data for field mappings
@@ -1107,7 +1121,7 @@ async function executeCreateCombinationRecords(
   }
 
   // Build duplicate-prevention set
-  const preventDuplicates = !!config.preventDuplicates
+  const preventDuplicates = config.preventDuplicates !== false
   const existingCombinations = new Set<string>()
   if (preventDuplicates && Array.isArray(config.targetLinkFields) && config.targetLinkFields.length > 0) {
     const { data: existingRecords } = await supabase
@@ -1137,182 +1151,12 @@ async function executeCreateCombinationRecords(
   const initialStatus = config.initialStatus || 'pending'
   const fieldMappings = Array.isArray(config.fieldMappings) ? config.fieldMappings : []
 
-  // ---- PER-USER EXPANSION SETUP ----
-  const perUserCfg = config.perUserExpansion
-  const perUserEnabled = !!perUserCfg?.enabled
-  const expansionSource: 'first_source' | 'second_source' = perUserCfg?.source || 'first_source'
-  const assignTo: 'submitted_by' | 'field' | 'both' = perUserCfg?.assignTo || 'both'
-
-  // Ensure source records' submission data is fetched (for reading the access field)
-  // and resolve the access field id if not explicitly provided.
-  const expansionUsersByRef = new Map<string, string[]>()
-  let perUserSkippedSources = 0
-
-  // Detect if the per-user target field is a submission-access field so we can
-  // write the correct value shape ({ users, groups } vs raw user id).
-  let perUserTargetIsAccessField = false
-  if (perUserEnabled && perUserCfg?.userFieldId && config.targetFormId) {
-    const { data: tf } = await supabase
-      .from('form_fields')
-      .select('field_type')
-      .eq('id', perUserCfg.userFieldId)
-      .maybeSingle()
-    if (tf?.field_type === 'submission-access') perUserTargetIsAccessField = true
-  }
-
-  // When per-user expansion is enabled, any field mapping that targets a
-  // submission-access field on the target form must be skipped — otherwise
-  // the mapping would copy the full group/users list into the access field
-  // and every per-user record would be visible to all users in the group,
-  // defeating the point of expansion. Per-user expansion is authoritative.
-  const targetAccessFieldIds = new Set<string>()
-  if (perUserEnabled && config.targetFormId) {
-    const { data: accessFields } = await supabase
-      .from('form_fields')
-      .select('id')
-      .eq('form_id', config.targetFormId)
-      .eq('field_type', 'submission-access')
-    for (const f of accessFields || []) targetAccessFieldIds.add(f.id)
-  }
-  const isSkippedAccessTarget = (targetFieldId: string) =>
-    perUserEnabled && targetAccessFieldIds.has(targetFieldId)
-  let perUserSkippedMappings = 0
-
-  if (perUserEnabled) {
-    const sourceRefs = expansionSource === 'second_source' ? secondSourceRefs : firstSourceRefs
-    const sourceFormId = expansionSource === 'second_source' ? config.secondSourceLinkedFormId : config.sourceLinkedFormId
-    const sourceRefIds = sourceRefs.map(r => r.submission_ref_id).filter(Boolean)
-
-    // Resolve access field id (auto-detect when not provided)
-    let accessFieldId: string | null = perUserCfg?.sourceAccessFieldId || null
-    let accessFieldType: string | null = null
-    if (sourceFormId) {
-      if (!accessFieldId) {
-        const { data: fields } = await supabase
-          .from('form_fields')
-          .select('id, field_type')
-          .eq('form_id', sourceFormId)
-          .in('field_type', ['submission-access', 'group-picker'])
-        if (fields && fields.length > 0) {
-          const accessFirst = fields.find((f: any) => f.field_type === 'submission-access') || fields[0]
-          accessFieldId = accessFirst.id
-          accessFieldType = accessFirst.field_type
-        }
-      } else {
-        const { data: f } = await supabase
-          .from('form_fields')
-          .select('field_type')
-          .eq('id', accessFieldId)
-          .maybeSingle()
-        accessFieldType = f?.field_type || null
-      }
-    }
-
-    // Fetch source submissions if missing from cache
-    const missing = sourceRefIds.filter(rid => !linkedRecordsDataMap.has(rid))
-    if (missing.length > 0) {
-      const { data: extraSubs } = await supabase
-        .from('form_submissions')
-        .select('submission_ref_id, submission_data')
-        .in('submission_ref_id', missing)
-      if (extraSubs) {
-        for (const sub of extraSubs) {
-          if (sub.submission_ref_id) linkedRecordsDataMap.set(sub.submission_ref_id, (sub.submission_data || {}) as Record<string, any>)
-        }
-      }
-    }
-
-    // Parse value into { users, groups }
-    const parseAccessValue = (raw: any): { users: string[]; groups: string[] } => {
-      const users: string[] = []
-      const groups: string[] = []
-      if (!raw) return { users, groups }
-      let v: any = raw
-      if (typeof v === 'string') {
-        try { v = JSON.parse(v) } catch { /* leave as string */ }
-      }
-      if (Array.isArray(v)) {
-        for (const item of v) {
-          if (typeof item === 'string') {
-            if (item.startsWith('user:')) users.push(item.slice(5))
-            else if (item.startsWith('group:')) groups.push(item.slice(6))
-            else groups.push(item) // group-picker often stores raw IDs
-          } else if (item && typeof item === 'object') {
-            if (item.id) groups.push(item.id)
-          }
-        }
-      } else if (v && typeof v === 'object') {
-        if (Array.isArray(v.users)) users.push(...v.users)
-        if (Array.isArray(v.groups)) groups.push(...v.groups)
-      } else if (typeof v === 'string') {
-        groups.push(v)
-      }
-      return { users, groups }
-    }
-
-    // Resolve group members in one batched call
-    for (const rid of sourceRefIds) {
-      const subData = linkedRecordsDataMap.get(rid) || {}
-      let parsed = { users: [] as string[], groups: [] as string[] }
-      if (accessFieldId) parsed = parseAccessValue(subData[accessFieldId])
-
-      // Primary source: access field. If empty, fall back to scanning for any submission-access/group-picker value in the record.
-      if (parsed.users.length === 0 && parsed.groups.length === 0) {
-        for (const [, val] of Object.entries(subData)) {
-          const tryParsed = parseAccessValue(val)
-          if (tryParsed.users.length || tryParsed.groups.length) {
-            // Only accept object-shaped access values (avoid false positives from arrays of refs)
-            if (val && typeof val === 'object' && !Array.isArray(val) && ((val as any).users || (val as any).groups)) {
-              parsed = tryParsed
-              break
-            }
-          }
-        }
-      }
-
-      const userSet = new Set<string>(parsed.users)
-      if (parsed.groups.length > 0) {
-        const { data: members } = await supabase
-          .from('group_memberships')
-          .select('member_id, member_type')
-          .in('group_id', parsed.groups)
-          .eq('member_type', 'user')
-        if (members) {
-          for (const m of members) if (m.member_id) userSet.add(m.member_id)
-        }
-      }
-
-      const userList = Array.from(userSet)
-      if (userList.length === 0) {
-        perUserSkippedSources++
-      } else {
-        expansionUsersByRef.set(rid, userList)
-      }
-    }
-
-    console.log(`👥 Per-user expansion: ${expansionUsersByRef.size} source(s) with users, ${perUserSkippedSources} skipped`)
-  }
-
   for (const firstRef of firstSourceRefs) {
     for (const secondRef of secondSourceRefs) {
-      // Resolve users for this iteration (per-user expansion)
-      let userIterList: Array<string | null> = [null]
-      if (perUserEnabled) {
-        const expRef = expansionSource === 'second_source' ? secondRef.submission_ref_id : firstRef.submission_ref_id
-        const users = expRef ? expansionUsersByRef.get(expRef) : undefined
-        if (!users || users.length === 0) {
-          // Skip — fallback policy: do NOT create record when no users
-          continue
-        }
-        userIterList = users
-      }
-
-      for (const assignedUserId of userIterList) {
-        // Duplicate check key (includes user when expanding)
+        // Duplicate check key
         if (preventDuplicates) {
           const keyParts = [firstRef.submission_ref_id]
           if (combinationMode === 'dual' && secondRef.submission_ref_id) keyParts.push(secondRef.submission_ref_id)
-          if (perUserEnabled && assignedUserId) keyParts.push(`u:${assignedUserId}`)
           const k = keyParts.sort().join('|')
           if (existingCombinations.has(k)) { skippedDuplicates++; continue }
           existingCombinations.add(k)
@@ -1339,24 +1183,10 @@ async function executeCreateCombinationRecords(
         }
       }
 
-      // Legacy link fields (backward compatibility)
-      if (config.targetLinkedCrossRefFieldId) {
-        submissionData[config.targetLinkedCrossRefFieldId] = [{
-          submission_ref_id: firstRef.submission_ref_id,
-          form_id: firstRef.form_id || config.sourceLinkedFormId
-        }]
-      }
-      if (config.targetTriggerCrossRefFieldId && triggerSubmissionRefId) {
-        submissionData[config.targetTriggerCrossRefFieldId] = [{
-          submission_ref_id: triggerSubmissionRefId,
-          form_id: triggerFormId
-        }]
-      }
-
       // Field mappings from TRIGGER form
       for (const mapping of fieldMappings) {
         if (!mapping.sourceFieldId || !mapping.targetFieldId) continue
-        if (isSkippedAccessTarget(mapping.targetFieldId)) { perUserSkippedMappings++; continue }
+
         const value = triggerSubmissionData?.[mapping.sourceFieldId]
         if (value !== undefined && value !== null && value !== '') {
           submissionData[mapping.targetFieldId] = value
@@ -1368,7 +1198,7 @@ async function executeCreateCombinationRecords(
         const linkedData = linkedRecordsDataMap.get(firstRef.submission_ref_id)
         if (linkedData) {
           for (const mapping of linkedFormFieldMappings) {
-            if (isSkippedAccessTarget(mapping.targetFieldId)) { perUserSkippedMappings++; continue }
+
             const value = linkedData[mapping.sourceFieldId]
             if (value !== undefined && value !== null && value !== '') {
               submissionData[mapping.targetFieldId] = value
@@ -1382,7 +1212,7 @@ async function executeCreateCombinationRecords(
         const secondLinkedData = linkedRecordsDataMap.get(secondRef.submission_ref_id)
         if (secondLinkedData) {
           for (const mapping of secondLinkedFormFieldMappings) {
-            if (isSkippedAccessTarget(mapping.targetFieldId)) { perUserSkippedMappings++; continue }
+
             const value = secondLinkedData[mapping.sourceFieldId]
             if (value !== undefined && value !== null && value !== '') {
               submissionData[mapping.targetFieldId] = value
@@ -1391,22 +1221,7 @@ async function executeCreateCombinationRecords(
         }
       }
 
-        // Per-user assignment
-        let recordSubmittedBy: string | null = submitterId || triggerData?.submitterId || null
-        if (perUserEnabled && assignedUserId) {
-          if (assignTo === 'submitted_by' || assignTo === 'both') {
-            recordSubmittedBy = assignedUserId
-          }
-          if ((assignTo === 'field' || assignTo === 'both') && perUserCfg?.userFieldId) {
-            // If the target field is a submission-access field, write the structured
-            // { users, groups } shape it expects; otherwise write the raw user id.
-            if (perUserTargetIsAccessField) {
-              submissionData[perUserCfg.userFieldId] = { users: [assignedUserId], groups: [] }
-            } else {
-              submissionData[perUserCfg.userFieldId] = assignedUserId
-            }
-          }
-        }
+        const recordSubmittedBy: string | null = submitterId || triggerData?.submitterId || null
 
         const { data: created, error: createError } = await supabase
           .from('form_submissions')
@@ -1426,7 +1241,6 @@ async function executeCreateCombinationRecords(
 
         createdRecordIds.push(created.id)
         createdRecords.push({ id: created.id, submission_ref_id: created.submission_ref_id || '' })
-      }
     }
   }
 
@@ -1473,9 +1287,6 @@ async function executeCreateCombinationRecords(
     createdCount: createdRecordIds.length,
     createdRecordIds,
     skippedDuplicates,
-    perUserExpansion: perUserEnabled,
-    perUserSkippedSources,
-    perUserSkippedMappings,
     updatedTriggerCrossRef,
     targetFormId: config.targetFormId,
     combinationMode
@@ -1659,6 +1470,19 @@ async function executeChangeFieldValue(supabase: any, config: any, triggerData: 
     return { success: false, error: `All field updates failed: ${results.map(r => r.error).join('; ')}` }
   }
 
+  if (hasRecordFilter(config.recordFilter)) {
+    try {
+      const output = await updateFilteredRecords(supabase, config, fieldValueMap, {
+        submissionId: triggerSubmissionId,
+        config,
+        triggerData: { ...triggerData, formId: triggerFormId, submissionData: triggerSubmissionData },
+      })
+      return { ...output, fieldDetails: results }
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : String(error) }
+    }
+  }
+
   const isTargetFormDifferent = config.targetFormId !== triggerFormId
 
   if (isTargetFormDifferent) {
@@ -1700,45 +1524,6 @@ async function executeChangeFieldValue(supabase: any, config: any, triggerData: 
 
     console.log(`✅ Updated ${successfulUpdates.length} field(s) in submission ${triggerSubmissionId}`)
     return { submissionId: triggerSubmissionId, fieldsUpdated: successfulUpdates.length, fieldDetails: results, success: true }
-  }
-}
-
-async function executeChangeRecordStatus(supabase: any, config: any, triggerData: any, submissionId?: string): Promise<any> {
-  console.log('🔧 Executing change_record_status action')
-  
-  const targetFormId = config?.targetFormId
-  const newStatus = config?.newStatus
-  const statusNotes = config?.statusNotes || ''
-  const triggerSubmissionId = triggerData?.submissionId || submissionId
-
-  if (!targetFormId || !newStatus) {
-    return { success: false, error: 'Missing targetFormId or newStatus' }
-  }
-
-  const triggerFormId = triggerData?.formId
-  const isTargetFormDifferent = targetFormId !== triggerFormId
-
-  if (isTargetFormDifferent) {
-    const { data, error } = await supabase
-      .from('form_submissions')
-      .update({ status: newStatus })
-      .eq('form_id', targetFormId)
-      .select('id')
-
-    if (error) return { success: false, error: error.message }
-    console.log(`✅ Updated status to "${newStatus}" for ${data?.length || 0} records`)
-    return { success: true, updatedCount: data?.length || 0, newStatus }
-  } else {
-    if (!triggerSubmissionId) return { success: false, error: 'No submission ID for status update' }
-
-    const { error } = await supabase
-      .from('form_submissions')
-      .update({ status: newStatus })
-      .eq('id', triggerSubmissionId)
-
-    if (error) return { success: false, error: error.message }
-    console.log(`✅ Updated status to "${newStatus}" for submission ${triggerSubmissionId}`)
-    return { success: true, submissionId: triggerSubmissionId, newStatus }
   }
 }
 
@@ -2042,7 +1827,7 @@ async function executeNotificationNode(supabase: any, node: WorkflowNode, execut
   return await executeNotification(supabase, config, triggerData, submitterId)
 }
 
-async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData: any, submissionId?: string): Promise<boolean> {
+async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData: any, submissionId?: string, submitterId?: string, workflowId?: string, executionId?: string): Promise<boolean> {
   const config = node.config as any
   const legacyConditions = config?.conditions || []
   const enhancedCondition = config?.enhancedCondition
@@ -2067,6 +1852,16 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
   }
 
   console.log(`📋 Submission data keys: ${Object.keys(submissionData).join(', ')}`)
+
+  const preparedConditions = await prepareTypedConditions(() => supabase,
+    enhancedCondition ? { enhancedCondition } : { conditions: legacyConditions }, {
+      formData: submissionData,
+      triggerData,
+      submissionId,
+      submitterId,
+      workflowId: workflowId || node.workflow_id,
+      executionId,
+    })
 
   // Helper: normalize a value for comparison
   const normalizeValue = (v: any): string => {
@@ -2220,9 +2015,21 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
       case 'not_exists':
         return left === undefined || left === null || left === ''
 
-      default:
+      default: {
+        const supportedFallback = [
+          'starts_with', 'ends_with', 'in', 'not_in',
+          'after', 'before', 'on_or_after', 'on_or_before', 'between',
+          'is_today', 'is_yesterday', 'is_tomorrow',
+          'is_current_week', 'is_last_week', 'is_next_week',
+          'is_current_month', 'is_last_month', 'is_next_month',
+          'is_current_year', 'is_last_year', 'last_n_days', 'next_n_days',
+        ]
+        if (supportedFallback.includes(operator) || isTypedWorkflowCondition({ operator })) {
+          return evaluateFallbackCondition(left, right, operator)
+        }
         console.log(`⚠️ Unknown operator: ${operator}`)
         return normalizeValue(left) === rightStr
+      }
     }
   }
 
@@ -2239,11 +2046,16 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
       return true
     }
     
+    const prepared = preparedConditions?.results.get(flc)
+    if (prepared) return prepared.result
+
     const actualValue = submissionData[fieldId]
     console.log(`📊 Evaluating field-level: fieldId=${fieldId}, operator=${operator}`)
     console.log(`   Expected: ${JSON.stringify(expectedValue)}, Actual: ${JSON.stringify(actualValue)}`)
     
-    const result = compareValues(actualValue, expectedValue, operator)
+    const resolvedExpected = expectedValue && typeof expectedValue === 'object' && !Array.isArray(expectedValue)
+      && expectedValue.__formFieldRef ? submissionData[expectedValue.__formFieldRef] : expectedValue
+    const result = compareValues(actualValue, resolvedExpected, operator)
     console.log(`   Result: ${result}`)
     return result
   }
@@ -2251,6 +2063,9 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
   // Evaluate against linked records via a cross-reference field on the source record.
   // Quantifiers: ANY (default) | ALL | NONE | COUNT_GTE
   const evaluateLinkedRecordsCondition = async (flc: any): Promise<boolean> => {
+    const prepared = preparedConditions?.results.get(flc)
+    if (prepared) return prepared.result
+
     const crossRefFieldId = flc?.crossRefFieldId
     const fieldId = flc?.fieldId
     const operator = flc?.operator
@@ -2367,8 +2182,10 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
           ? await evaluateLinkedRecordsCondition(flc)
           : evaluateFieldLevelConditionSync(flc)
       } else if (cond.fieldCondition) {
+        const prepared = preparedConditions?.results.get(cond.fieldCondition)
         const fieldValue = submissionData[cond.fieldCondition.fieldId]
-        condResult = compareValues(fieldValue, cond.fieldCondition.value, cond.fieldCondition.operator)
+        condResult = prepared ? prepared.result
+          : compareValues(fieldValue, cond.fieldCondition.value, cond.fieldCondition.operator)
       }
       console.log(`   Condition ${cond.id}: result=${condResult}`)
       results.push(condResult)
@@ -2402,6 +2219,8 @@ async function evaluateCondition(supabase: any, node: WorkflowNode, triggerData:
 
   // Evaluate legacy condition
   const evaluateLegacyCondition = (condition: any): boolean => {
+    const prepared = preparedConditions?.results.get(condition)
+    if (prepared) return prepared.result
     const fieldValue = submissionData[condition.fieldId || condition.field]
     const targetValue = condition.value
     const operator = condition.operator || 'equals'

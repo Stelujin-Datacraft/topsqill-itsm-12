@@ -41,8 +41,7 @@ export function DocsSidebar({ sections, activeSection, onSectionClick }: DocsSid
                 <li key={item.id}>
                   <button
                     onClick={() => onSectionClick(item.id)}
-                    className={cn(
-                      "w-full text-left px-3 py-2 text-sm rounded-md transition-colors flex items-center gap-2",
+                    className={cn( "w-full text-left px-3 py-2 text-sm rounded-md transition-colors flex items-center gap-2",
                       activeSection === item.id
                         ? "bg-primary/10 text-primary font-medium"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"

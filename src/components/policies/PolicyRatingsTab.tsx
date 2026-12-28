@@ -82,7 +82,7 @@ export function PolicyRatingsTab({ policyId, getUserName }: PolicyRatingsTabProp
           </div>
           <div className="flex gap-0.5">
             {[1, 2, 3, 4, 5].map(s => (
-              <Star key={s} className={`h-5 w-5 ${Number(avgRating) >= s ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`} />
+              <Star key={s} className={`h-5 w-5 ${Number(avgRating) >= s ?'fill-yellow-400' :'text-muted-foreground/30'}`} />
             ))}
           </div>
         </div>
@@ -99,11 +99,7 @@ export function PolicyRatingsTab({ policyId, getUserName }: PolicyRatingsTabProp
                 onClick={() => setSelectedRating(s)}
                 className="p-0.5"
               >
-                <Star className={`h-7 w-7 transition-colors ${
-                  (hoverRating || selectedRating) >= s
-                    ? 'fill-yellow-400 text-yellow-400'
-                    : 'text-muted-foreground/30'
-                }`} />
+                <Star className={`h-7 w-7 transition-colors ${ (hoverRating || selectedRating) >= s ?'fill-yellow-400' :'text-muted-foreground/30' }`} />
               </button>
             ))}
           </div>
@@ -133,7 +129,7 @@ export function PolicyRatingsTab({ policyId, getUserName }: PolicyRatingsTabProp
                     <span className="text-sm font-medium">{getUserName(r.user_id)}</span>
                     <div className="flex gap-0.5">
                       {[1, 2, 3, 4, 5].map(s => (
-                        <Star key={s} className={`h-3.5 w-3.5 ${r.rating >= s ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`} />
+                        <Star key={s} className={`h-3.5 w-3.5 ${r.rating >= s ?'fill-yellow-400' :'text-muted-foreground/30'}`} />
                       ))}
                     </div>
                   </div>

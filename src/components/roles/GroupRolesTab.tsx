@@ -356,7 +356,7 @@ export function GroupRolesTab() {
                                 {user.email}
                               </div>
                             </div>
-                            <Plus className="h-4 w-4 text-muted-foreground" />
+                            <Plus className="h-4 w-4 text-module-forms" />
                           </div>
                         ))}
                         {nonAdminUsers.filter(u => !formData.selectedUsers.includes(u.id)).length === 0 && (
@@ -418,7 +418,7 @@ export function GroupRolesTab() {
                                 <div className="text-sm font-medium truncate">{group.name}</div>
                                 <div className="text-xs text-muted-foreground">{group.member_count} members</div>
                               </div>
-                              <Plus className="h-4 w-4 text-muted-foreground" />
+                              <Plus className="h-4 w-4 text-module-forms" />
                             </div>
                           ))}
                         {groups.filter(g => (!editingGroup || g.id !== editingGroup.id) && !formData.selectedGroups.includes(g.id)).length === 0 && (
@@ -475,14 +475,14 @@ export function GroupRolesTab() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
+            <Users className="h-5 w-5 text-module-access" />
             Groups ({groups.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {groups.length === 0 ? (
             <div className="text-center py-8">
-              <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <Users className="h-12 w-12 mx-auto mb-4 text-module-access" />
               <p className="text-muted-foreground mb-4">
                 No groups created yet
               </p>
@@ -547,7 +547,7 @@ export function GroupRolesTab() {
                               size="sm"
                               onClick={() => handleEditGroup(group)}
                             >
-                              <Edit className="h-4 w-4 mr-2 text-module-forms" />
+                              <Edit className="h-4 w-4 mr-2 text-module-reports" />
                               Edit
                             </Button>
                             <Button
@@ -556,7 +556,7 @@ export function GroupRolesTab() {
                               onClick={() => handleDeleteGroup(group)}
                               className="hover:text-red-700 hover:bg-red-50"
                             >
-                              <Trash2 className="h-4 w-4 mr-2 text-module-access " />
+                              <Trash2 className="h-4 w-4 mr-2 text-module-compliance" />
                               Delete
                             </Button>
                           </div>
@@ -577,7 +577,7 @@ export function GroupRolesTab() {
                                       {member.member_type === 'user' ? (
                                         <User className="h-4 w-4 text-blue-500" />
                                       ) : (
-                                        <Users className="h-4 w-4 text-green-500" />
+                                        <Users className="h-4 w-4 text-module-access" />
                                       )}
                                       <div className="flex-1 min-w-0">
                                         <div className="text-sm font-medium truncate">

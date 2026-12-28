@@ -149,7 +149,7 @@ const SolutionITSM: React.FC = () => {
       </nav>
 
       <header className="container mx-auto px-4 py-16 md:py-24 text-center">
-        <Badge variant="secondary" className="mb-6 bg-primary/10 text-primary"><Sparkles className="icon-xs mr-1" />Solution Spotlight</Badge>
+        <Badge variant="secondary" className="mb-6 bg-primary/10 text-primary"><Sparkles className="icon-xs mr-1 text-module-query" />Solution Spotlight</Badge>
         <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
           IT Service Management,<br />
           <span className="bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">from ticket to resolution</span>

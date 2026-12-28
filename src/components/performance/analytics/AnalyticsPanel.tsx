@@ -416,7 +416,7 @@ export function AnalyticsPanel({ perfProjectId, selectedRecordId }: Props) {
     return (
       <Card className="border-dashed">
         <CardContent className="flex flex-col items-center justify-center py-12">
-          <BarChart3 className="h-12 w-12 text-muted-foreground mb-4" />
+          <BarChart3 className="h-12 w-12 mb-4 text-module-reports" />
           <p className="font-medium text-foreground">Loading record data...</p>
         </CardContent>
       </Card>

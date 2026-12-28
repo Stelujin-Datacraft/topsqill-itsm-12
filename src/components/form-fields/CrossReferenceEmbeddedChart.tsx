@@ -436,7 +436,7 @@ export function CrossReferenceEmbeddedChart({
     return (
       <Card className="border-dashed">
         <CardContent className="py-8 text-center text-muted-foreground">
-          <BarChart3 className="h-8 w-8 mx-auto mb-2 opacity-50" />
+          <BarChart3 className="h-8 w-8 mx-auto mb-2 opacity-50 text-module-reports" />
           <p className="text-sm">Select records to view chart</p>
         </CardContent>
       </Card>

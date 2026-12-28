@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { type PerformanceThreshold } from '@/hooks/usePerformanceMonitoring';
@@ -354,7 +355,7 @@ export function ThresholdsConfig({ perfProjectId, thresholds, loading, createThr
           <Card key={threshold.id}>
             <CardContent className="py-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Settings2 className="icon-lg text-primary" />
+                <Settings2 className="icon-lg text-module-overview" />
                 <div>
                   <p className="text-sm font-medium text-foreground">
                     {threshold.form_field_label || threshold.metric_name} {threshold.operator} {Number(threshold.threshold_value).toLocaleString()}
@@ -364,11 +365,11 @@ export function ThresholdsConfig({ perfProjectId, thresholds, loading, createThr
                     {threshold.send_email && <Badge variant="outline" className="text-xs">📧 Email</Badge>}
                     {threshold.notify_role_ids && threshold.notify_role_ids.length > 0 && (
                       <Badge variant="outline" className="text-xs">
-                        <Users className="icon-xs mr-1" />
+                        <Users className="icon-xs mr-1 text-module-access" />
                         {getRoleLabels(threshold.notify_role_ids).join(', ')}
                       </Badge>
                     )}
-                    <Badge variant={threshold.is_active ? 'default' : 'secondary'} className="text-xs">
+                    <Badge className={`text-xs ${activeInactiveBadgeClass(threshold.is_active ? 'active' : 'inactive')}`}>
                       {threshold.is_active ? 'Active' : 'Inactive'}
                     </Badge>
                     {threshold.data_limit && (
@@ -385,7 +386,7 @@ export function ThresholdsConfig({ perfProjectId, thresholds, loading, createThr
                 className="text-destructive"
                 onClick={() => deleteThreshold.mutate(threshold.id)}
               >
-                <Trash2 className="icon-md" />
+                <Trash2 className="icon-md text-module-compliance" />
               </Button>
             </CardContent>
           </Card>

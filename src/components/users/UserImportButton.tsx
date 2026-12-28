@@ -28,7 +28,7 @@ export function UserImportButton({ onImportComplete }: UserImportButtonProps) {
         onClick={() => setShowImportDialog(true)}
         className="flex items-center gap-1"
       >
-        <Upload className="h-4 w-4" />
+        <Upload className="h-4 w-4 text-module-forms" />
         Import Users
       </Button>
       

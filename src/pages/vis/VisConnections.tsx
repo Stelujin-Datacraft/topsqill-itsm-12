@@ -362,7 +362,7 @@ export default function VisConnections() {
 
   if (loading) {
     return (
-      <VisPageShell>
+      <VisPageShell title="Connections">
         <div className="flex items-center justify-center py-24 gap-2 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" /> Loading…
         </div>
@@ -371,17 +371,16 @@ export default function VisConnections() {
   }
 
   return (
-    <VisPageShell>
-      <VisPageHeader
-        title="Connections"
-        description="A Connection is the endpoint/login to a system. An Integration is the job that reads from one connection and writes to another."
-        actions={
+    <VisPageShell
+      title="Connections"
+      description="A Connection is the endpoint/login to a system. An Integration is the job that reads from one connection and writes to another."
+      actions={
           <>
             <Button variant="ghost" onClick={() => void resetStudio()} disabled={clearing}>
               {clearing ? (
                 <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
               ) : (
-                <Trash2 className="h-4 w-4 mr-1.5" />
+                <Trash2 className="h-4 w-4 mr-1.5 text-module-compliance" />
               )}
               Reset studio
             </Button>
@@ -390,8 +389,8 @@ export default function VisConnections() {
               New Connection
             </Button>
           </>
-        }
-      />
+      }
+    >
       <VisSubnav active="connections" />
 
       <div className="rounded-md border border-border bg-muted/30 px-3.5 py-3 text-sm space-y-2">
@@ -503,7 +502,7 @@ export default function VisConnections() {
                       {deletingId === c.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3.5 w-3.5 text-module-compliance" />
                       )}
                     </Button>
                   </div>

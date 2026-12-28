@@ -78,7 +78,7 @@ function CrossRefPopoverContent({ fieldInfo, row }: { fieldInfo: CrossRefFieldIn
           onClick={handleExport}
           disabled={exporting}
         >
-          <Download className="icon-xs" />
+          <Download className="icon-xs text-module-knowledge" />
           {exporting ? 'Exporting...' : 'Export Excel'}
         </Button>
       </div>
@@ -152,7 +152,7 @@ export function RowCrossRefExpandButton({ row, crossRefFields }: RowCrossRefExpa
                 className="icon-xl flex-shrink-0 border-border bg-background hover:bg-muted"
                 onClick={(e) => e.stopPropagation()}
               >
-                {expanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs" />}
+                {expanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs text-module-forms" />}
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>

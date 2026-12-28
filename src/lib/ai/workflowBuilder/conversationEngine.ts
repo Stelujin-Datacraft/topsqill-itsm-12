@@ -1,3 +1,4 @@
+import { getLinkRecordFilter } from '@/lib/action-record-filters';
 // @ts-nocheck
 /**
  * Conversational workflow builder engine — progressive discovery session.
@@ -71,6 +72,10 @@ function seedActionFromCanvasSnapshot(
   }
 
   if (opts.clearLinkedFields) {
+    action.recordFilter = undefined;
+    action.linkRecordFilter = undefined;
+    action.sourceRecordFilter = undefined;
+    action.secondSourceRecordFilter = undefined;
     action.crossReferenceFieldId = undefined;
     action.crossReferenceFieldLabel = undefined;
     action.sourceCrossRefFieldId = undefined;
@@ -83,6 +88,12 @@ function seedActionFromCanvasSnapshot(
     action.skipCreateFieldValues = undefined;
     action.configured = false;
     return;
+  }
+
+  if (type === 'change_field_value') action.recordFilter = snap.recordFilter;
+  if (type === 'create_combination_records') {
+    action.sourceRecordFilter = snap.sourceRecordFilter;
+    action.secondSourceRecordFilter = snap.secondSourceRecordFilter;
   }
 
   if (
@@ -102,11 +113,11 @@ function seedActionFromCanvasSnapshot(
       action.targetFormId = snap.targetFormId;
       action.targetFormName = snap.targetFormName || action.targetFormName;
     }
-    if (type === 'update_linked_records' && snap.updateScope) {
-      action.updateScope = snap.updateScope;
+    if (type === 'update_linked_records' && snap.linkedRecordFilter) {
+      action.linkedRecordFilter = snap.linkedRecordFilter;
     }
     if (type === 'link_existing_record') {
-      action.matchScope = snap.matchScope === 'all' ? 'all' : 'first';
+      action.linkRecordFilter = getLinkRecordFilter(snap);
     }
     // Re-ask fields so user can change values with proper child-form options
     action.createFieldsDone = undefined;

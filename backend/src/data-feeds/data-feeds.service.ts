@@ -24,7 +24,7 @@ export class DataFeedsService {
     this.executorMode = 'nestjs';
   }
 
-  async executeFeed(body: { feedId: string; triggeredBy?: string }): Promise<Record<string, unknown>> {
+  async executeFeed(body: { feedId: string; triggeredBy?: string }, actorId?: string): Promise<Record<string, unknown>> {
     const { feedId, triggeredBy } = body;
 
     if (this.executorMode === 'edge') {
@@ -47,6 +47,7 @@ export class DataFeedsService {
       supabase,
       { feedId, triggeredBy: triggeredBy || 'api' },
       {
+        actorId,
         notifyFailure: (payload) => this.workflowsService.notifyFailure(payload as {
           entity_type: string;
           entity_id: string;

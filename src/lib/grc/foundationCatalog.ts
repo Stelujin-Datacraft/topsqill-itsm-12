@@ -75,7 +75,7 @@ export const GRC_FOUNDATION_LIMITATIONS = [
   'Cross-reference links are stored on the source record. Target forms do not receive an automatic child cross-reference.',
   'Applicable Asset Types and Asset Assessments accept multiple records. Regulatory Requirement, Asset Type, Parent Asset, Latest Approved Assessment, and the questionnaire Asset field accept one record.',
   'Asset scoring weights (Asset scoring v1) are a starting rule, not an approved policy. They live in the SQL of the calculation query fields and can be edited in the form builder.',
-  'Calculation query fields run in the browser when the record is open. Records that are never opened again keep their stored values.',
+  'Calculation query fields run when a record is opened or listed, and in the background after a record they read is changed.',
   'No workflow definition is created, because approver identities must not be hardcoded. Assessment Status records Draft, Submitted for Review, Changes Required, Approved, and Rejected.',
   'Asset Register values are copied from the record selected in Latest Approved Assessment. The copy does not check that assessment\'s status.',
   'Support Team uses the group picker and organization groups. Submission Access Control is not used for ownership.',

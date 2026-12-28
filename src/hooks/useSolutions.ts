@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { backend } from '@/services/api';
 import { useProject } from '@/contexts/ProjectContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { duplicateSolutionRecord } from '@/lib/duplicateRecords';
+import { useEntitlements } from '@/hooks/useEntitlements';
 import {
   applyFormMove,
   planFormMove,
@@ -8,6 +11,8 @@ import {
   type Solution,
   type SolutionFormLink,
 } from '@/lib/solutions/solutionBoard';
+import { sortBySavedOrder } from '@/lib/savedOrder';
+import { isInstalledSolution, visibleSolutions } from '@/lib/solutions/solutionAccess';
 
 export interface SolutionInput {
   name: string;
@@ -33,6 +38,8 @@ function errorMessage(error: unknown, fallback: string): string {
 
 export function useSolutions() {
   const { currentProject } = useProject();
+  const { userProfile } = useAuth();
+  const { solutionGrants, solutionGrantsEnforced } = useEntitlements();
   const projectId = currentProject?.id;
   const organizationId = currentProject?.organization_id;
   const [solutions, setSolutions] = useState<Solution[]>([]);
@@ -41,7 +48,7 @@ export function useSolutions() {
   const [error, setError] = useState<string | null>(null);
   const loadToken = useRef(0);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (silent = false) => {
     const token = ++loadToken.current;
     if (!projectId) {
       setSolutions([]);
@@ -49,7 +56,7 @@ export function useSolutions() {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const { data, error: solutionsError } = await backend
@@ -58,7 +65,9 @@ export function useSolutions() {
         .eq('project_id', projectId)
         .order('name', { ascending: true });
       if (solutionsError) throw solutionsError;
-      const rows = (data || []) as Solution[];
+      const rows = sortBySavedOrder((data || []) as Solution[], (left, right) =>
+        left.name.localeCompare(right.name, undefined, { sensitivity: 'base', numeric: true }),
+      );
       let linkRows: SolutionFormLink[] = [];
       if (rows.length > 0) {
         const { data: linkData, error: linksError } = await backend
@@ -83,7 +92,11 @@ export function useSolutions() {
     void reload();
   }, [reload]);
 
-  const formSolutionIds = useMemo(() => solutionIdByForm(solutions, links), [solutions, links]);
+  const grantedSolutions = useMemo(
+    () => visibleSolutions(solutions, solutionGrants, solutionGrantsEnforced),
+    [solutions, solutionGrants, solutionGrantsEnforced],
+  );
+  const formSolutionIds = useMemo(() => solutionIdByForm(grantedSolutions, links), [grantedSolutions, links]);
 
   const createSolution = useCallback(async (input: SolutionInput): Promise<Solution> => {
     if (!projectId || !organizationId) throw new Error('Select a project first.');
@@ -99,7 +112,9 @@ export function useSolutions() {
       .select()
       .single();
     if (insertError || !data) throw new Error(errorMessage(insertError, 'Could not create the solution.'));
-    setSolutions((prev) => [...prev, data as Solution]);
+    setSolutions((prev) => sortBySavedOrder([...prev, data as Solution], (left, right) =>
+      left.name.localeCompare(right.name, undefined, { sensitivity: 'base', numeric: true }),
+    ));
     return data as Solution;
   }, [projectId, organizationId]);
 
@@ -118,12 +133,40 @@ export function useSolutions() {
     setSolutions((prev) => prev.map((solution) => (solution.id === id ? (data as Solution) : solution)));
   }, []);
 
+  const setSolutionStatus = useCallback(async (id: string, status: 'active' | 'inactive') => {
+    const { data, error: updateError } = await backend
+      .from('solutions')
+      .update({ status })
+      .eq('id', id)
+      .select()
+      .single();
+    if (updateError || !data) throw new Error(errorMessage(updateError, 'Could not update the solution status.'));
+    setSolutions((prev) => prev.map((solution) => (solution.id === id ? (data as Solution) : solution)));
+  }, []);
+
+  const duplicateSolution = useCallback(async (id: string) => {
+    if (!projectId || !organizationId || !userProfile?.id) throw new Error('Select a project first.');
+    const created = await duplicateSolutionRecord({
+      solutionId: id,
+      organizationId,
+      projectId,
+      createdBy: userProfile.id,
+      existingNames: solutions.map((solution) => solution.name),
+    });
+    await reload();
+    return created;
+  }, [projectId, organizationId, userProfile?.id, solutions, reload]);
+
   const deleteSolution = useCallback(async (id: string) => {
+    const target = solutions.find((solution) => solution.id === id);
+    if (target && isInstalledSolution(target)) {
+      throw new Error('This solution was granted from Subscriptions. Revoke it there instead of deleting it.');
+    }
     const { error: deleteError } = await backend.from('solutions').delete().eq('id', id);
     if (deleteError) throw new Error(errorMessage(deleteError, 'Could not delete the solution.'));
     setSolutions((prev) => prev.filter((solution) => solution.id !== id));
     setLinks((prev) => prev.filter((link) => link.solution_id !== id));
-  }, []);
+  }, [solutions]);
 
   /** Puts a form in a solution (moving it out of any other), or in none when `toSolutionId` is null. */
   const moveForm = useCallback(async (formId: string, toSolutionId: string | null) => {
@@ -167,7 +210,7 @@ export function useSolutions() {
   }, [moveForm, reload]);
 
   return {
-    solutions,
+    solutions: grantedSolutions,
     links,
     formSolutionIds,
     loading,
@@ -175,6 +218,8 @@ export function useSolutions() {
     reload,
     createSolution,
     updateSolution,
+    setSolutionStatus,
+    duplicateSolution,
     deleteSolution,
     moveForm,
     moveForms,

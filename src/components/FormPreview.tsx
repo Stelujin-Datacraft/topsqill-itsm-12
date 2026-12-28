@@ -1,7 +1,9 @@
+import { useFormCalculations } from '@/hooks/useFormCalculations';
 
 import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RuleProcessor, RuleProcessingContext } from '@/utils/ruleProcessor';
+import { useFormConditionIdentity } from './form-fields/FormConditionContext';
 import { Button } from '@/components/ui/button';
 import { Form, FormField } from '@/types/form';
 import { FormFieldsRenderer } from './FormFieldsRenderer';
@@ -11,7 +13,7 @@ import { AIAutoFillInput } from './form-fields/AIAutoFillInput';
 import { Separator } from '@/components/ui/separator';
 import { validateFieldValue } from '@/utils/fieldValidation';
 import { LifecycleStatusBar } from './LifecycleStatusBar';
-import { getLifecycleFields } from '@/lib/lifecycleVisibility';
+import { useLifecycleFields } from '@/hooks/useLifecycleFields';
 
 interface FormPreviewProps {
   form: Form;
@@ -20,6 +22,7 @@ interface FormPreviewProps {
 
 export function FormPreview({ form, showNavigation = false }: FormPreviewProps) {
   const [formData, setFormData] = useState<Record<string, any>>({});
+  const calculations = useFormCalculations({ form, formData, setFormData });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [currentPageId, setCurrentPageId] = useState<string>('');
   const [selectedField, setSelectedField] = useState<FormField | null>(null);
@@ -35,6 +38,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
   }>>({});
   const [formLocked, setFormLocked] = useState(false);
   const [submitAllowed, setSubmitAllowed] = useState(true);
+  const { version: conditionIdentityVersion } = useFormConditionIdentity(form.fieldRules);
 
   // Initialize pages and current page with proper array checks
   const formFields = Array.isArray(form.fields) ? form.fields : [];
@@ -43,10 +47,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
     : [{ id: 'default', name: 'Form', order: 0, fields: formFields.map(f => f.id) }];
   const currentPageIndex = Array.isArray(pages) ? pages.findIndex(p => p.id === currentPageId) : -1;
 
-  const lifecycleFields = useMemo(
-    () => getLifecycleFields(formFields, formData),
-    [formFields, formData],
-  );
+  const lifecycleFields = useLifecycleFields(form.fields, formData);
 
   useEffect(() => {
     if (pages.length > 0 && !currentPageId) {
@@ -245,7 +246,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
     });
 
     setFieldStates(newFieldStates);
-  }, [formData, form.fieldRules, form.fields]);
+  }, [formData, form.fieldRules, form.fields, conditionIdentityVersion]);
 
   const handleFieldChange = (fieldId: string, value: any) => {
     setFormData(prev => ({
@@ -356,6 +357,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
                   fieldStates={fieldStates}
                   columns={1}
                   onFieldChange={handleFieldChange}
+                  calculations={calculations}
                   onSubmit={() => {}}
                   showButtons={false}
                   formId={form.id}
@@ -391,6 +393,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
               fieldStates={fieldStates}
               columns={1}
               onFieldChange={handleFieldChange}
+              calculations={calculations}
               onSubmit={() => {}}
               showButtons={false}
               formId={form.id}
@@ -415,11 +418,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
 
   if (showNavigation) {
     return (
-      <div className={`grid gap-6 h-full ${
-        navigationVisible 
-          ? 'grid-cols-1 lg:grid-cols-4' 
-          : 'grid-cols-1'
-      }`}>
+      <div className={`grid gap-6 h-full ${ navigationVisible ? 'grid-cols-1 lg:grid-cols-4' : 'grid-cols-1' }`}>
         {/* Navigation Panel - independent scroll */}
         <div className={`${navigationVisible ? "lg:col-span-1" : ""} h-full overflow-hidden`}>
           <FormNavigationPanel
@@ -464,8 +463,8 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
               {/* Professional Form Header with Light Lines */}
               <div className="relative">
                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-200 dark:via-slate-700 to-transparent"></div>
-                {/* <div className="px-16 py-12 bg-white dark:bg-gray-950"> */}
-                  {/* <div className="max-w-5xl mx-auto text-left space-y-4">
+                {/* <div className="px-6 py-12 bg-white dark:bg-gray-950"> */}
+                  {/* <div className="w-full text-left space-y-4">
                     <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100 leading-tight font-['Inter',system-ui,sans-serif]">
                       {form.name}
                     </h1>
@@ -481,8 +480,8 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
               
               {/* Lifecycle / Status — read-only mirror of Status dropdown */}
               {lifecycleFields.length > 0 && (
-                <div className="px-4 py-3 bg-white dark:bg-gray-950 border-b border-slate-100 dark:border-slate-800">
-                  <div className="max-w-5xl mx-auto space-y-3">
+                <div className="px-6 py-3 bg-white dark:bg-gray-950 border-b border-slate-100 dark:border-slate-800">
+                  <div className="w-full space-y-3">
                     {lifecycleFields.map((field) => (
                       <LifecycleStatusBar
                         key={field.id}
@@ -517,8 +516,8 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
               )}
               
               <div className="relative">
-                <div className="px-16 py-4 bg-white dark:bg-gray-950">
-                  <div className="max-w-5xl mx-auto space-y-8">
+                <div className="px-6 py-4 bg-white dark:bg-gray-950">
+                  <div className="w-full space-y-8">
                     {renderFieldsWithSmartLayout()}
                   </div>
                 </div>
@@ -527,8 +526,8 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
             </CardContent>
             
             {/* Sticky Action Buttons */}
-            <div className="shrink-0 px-16 py-4 bg-slate-50/80 dark:bg-gray-900/50 border-t border-slate-200 dark:border-slate-700">
-              <div className="max-w-5xl mx-auto">
+            <div className="shrink-0 px-6 py-4 bg-slate-50/80 dark:bg-gray-900/50 border-t border-slate-200 dark:border-slate-700">
+              <div className="w-full">
                 <div className="flex flex-col sm:flex-row gap-3 justify-end">
                   <Button 
                     variant="outline" 
@@ -565,8 +564,8 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
         {/* Professional Form Header with Light Lines */}
         <div className="relative">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-200 dark:via-slate-700 to-transparent"></div>
-          <div className="px-16 py-12 bg-white dark:bg-gray-950">
-            <div className="max-w-5xl mx-auto text-left space-y-4">
+          <div className="px-6 py-12 bg-white dark:bg-gray-950">
+            <div className="w-full text-left space-y-4">
               <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100 leading-tight font-['Inter',system-ui,sans-serif]">
                 {form.name}
               </h1>
@@ -577,8 +576,8 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
 
         {/* Lifecycle / Status — read-only mirror of Status dropdown */}
         {lifecycleFields.length > 0 && (
-          <div className="px-4 py-3 bg-white dark:bg-gray-950 border-b border-slate-100 dark:border-slate-800">
-            <div className="max-w-5xl mx-auto space-y-3">
+          <div className="px-6 py-3 bg-white dark:bg-gray-950 border-b border-slate-100 dark:border-slate-800">
+            <div className="w-full space-y-3">
               {lifecycleFields.map((field) => (
                 <LifecycleStatusBar
                   key={field.id}
@@ -613,8 +612,8 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
         )}
         
         <div className="relative">
-          <div className="px-16 py-4 bg-white dark:bg-gray-950">
-            <div className="max-w-5xl mx-auto space-y-8">
+          <div className="px-6 py-4 bg-white dark:bg-gray-950">
+            <div className="w-full space-y-8">
               {renderFieldsWithSmartLayout()}
             </div>
           </div>
@@ -623,8 +622,8 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
       </CardContent>
       
       {/* Sticky Action Buttons */}
-      <div className="shrink-0 px-16 py-4 bg-slate-50/80 dark:bg-gray-900/50 border-t border-slate-200 dark:border-slate-700">
-        <div className="max-w-5xl mx-auto">
+      <div className="shrink-0 px-6 py-4 bg-slate-50/80 dark:bg-gray-900/50 border-t border-slate-200 dark:border-slate-700">
+        <div className="w-full">
           <div className="flex flex-col sm:flex-row gap-3 justify-end">
             <Button 
               variant="outline" 

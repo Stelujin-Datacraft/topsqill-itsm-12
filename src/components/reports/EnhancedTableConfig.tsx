@@ -355,7 +355,7 @@ export function EnhancedTableConfig({ config, forms, onConfigChange }: EnhancedT
                         size="sm"
                         onClick={() => removeJoin(join.id)}
                       >
-                        <Trash2 className="icon-md" />
+                        <Trash2 className="icon-md text-module-compliance" />
                       </Button>
                     </div>
 

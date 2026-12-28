@@ -214,15 +214,14 @@ function ContributingRecordRow({ rec }: { rec: ContributingRecord }) {
           <TableCell colSpan={6} className="p-0">
             <div className="bg-muted/30 border-t border-b px-4 py-2.5 space-y-2">
               <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                <Eye className="icon-xs" />
+                <Eye className="icon-xs text-module-overview" />
                 Source Data — {rec.refId} ({rec.name})
               </p>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-1.5">
                 {displayFields.map((field, fi) => (
                   <div key={fi} className="flex items-baseline justify-between gap-2 text-xs border-b border-border/30 pb-1">
                     <span className="text-muted-foreground truncate">{field.label}</span>
-                    <span className={cn(
-                      "font-mono shrink-0 font-medium",
+                    <span className={cn( "font-mono shrink-0 font-medium",
                       field.isNumeric ? "text-primary" : "text-foreground"
                     )}>
                       {field.value}

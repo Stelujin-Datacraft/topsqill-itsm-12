@@ -48,8 +48,7 @@ export default function AuthCallback() {
         // callback exchange request.
         const response = await fetch(`${getApiBaseUrl()}/ldap/oauth-callback`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
+          headers: { "Content-Type": "application/json",
           },
           body: JSON.stringify({ code, state, redirectUri: window.location.origin + '/auth/callback' }),
         });
@@ -69,7 +68,7 @@ export default function AuthCallback() {
             token_hash: hashedToken,
           });
           if (verifyErr) throw verifyErr;
-          navigate("/dashboard", { replace: true });
+          navigate("/projects", { replace: true });
           return;
         }
 

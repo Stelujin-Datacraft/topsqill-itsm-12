@@ -1,5 +1,6 @@
+import { useFreshCalculations } from '@/hooks/useFreshCalculations';
+import { RecalculateButton } from './RecalculateButton';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,14 +8,20 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, ArrowUpDown, ArrowUp, ArrowDown, Eye, Database, X, Filter, Plus, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Search, ArrowUpDown, ArrowUp, ArrowDown, Eye, Database, X, Filter, Plus, ChevronDown, ChevronUp } from 'lucide-react';
 import { backend as supabase } from '@/services/api';
 import { useReports } from '@/hooks/useReports';
 import { useTableData } from '@/hooks/useTableData';
 import { FormDataCell } from './FormDataCell';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { evaluateFilterCondition, rowPassesSearch, extractComparableValue, valueContainsSearchWithConfig, extractNumericValue } from '@/utils/filterUtils';
 import { sortTableRows } from './utils/tableSort';
+import { evaluateRecordFilter, isTypedRecordFilter, type RecordFilterOptions } from '@/lib/record-filters';
+import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
+import {
+  changeRecordFilterField, RecordFilterOperatorSelect, recordFilterFieldType,
+  recordFilterOperatorLabel, recordFilterSummary, RecordFilterValueEditor,
+} from '@/components/filters/RecordFilterEditor';
 
 interface EnhancedTableConfig {
   title: string;
@@ -35,6 +42,7 @@ interface EnhancedTableConfig {
 interface EnhancedDynamicTableProps {
   config: EnhancedTableConfig;
   onEdit?: () => void;
+  hideTitle?: boolean;
   onDrilldown?: (level: string, value: string) => void;
   drilldownState?: { path: string[], values: string[] };
 }
@@ -45,15 +53,14 @@ interface DrilldownFilter {
   label: string;
 }
 
-interface ActiveFilter {
+interface ActiveFilter extends RecordFilterOptions {
   field: string;
   operator: string;
   value: string;
   logicalOperator: 'AND' | 'OR'; // Logical operator with next filter
 }
 
-export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTableProps) {
-  const navigate = useNavigate();
+export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDynamicTableProps) {
   const [formFields, setFormFields] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortConfig, setSortConfig] = useState<{ field: string; direction: 'asc' | 'desc' } | null>(null);
@@ -62,7 +69,6 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
   const [appliedFilters, setAppliedFilters] = useState<ActiveFilter[]>([]); // Client-side filters
   const [showFilterPanel, setShowFilterPanel] = useState(false);
-  const [selectedSubmission, setSelectedSubmission] = useState<{ id: string; refId: string } | null>(null);
 
   const { forms } = useReports();
 
@@ -104,6 +110,22 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
       return [] as { conditions: { field: string; operator: string; value: any }[]; logic?: 'AND' | 'OR'; logicExpression?: string }[];
     }
     
+    // Data table builder saves grouped filters.
+    const grouped = configuredFilters as unknown as Array<{
+      conditions?: Array<{ field: string; operator: string; value: any }>;
+      logic?: 'AND' | 'OR';
+      logicExpression?: string;
+    }>;
+    if (grouped.some(group => Array.isArray(group?.conditions) && group.conditions.some(isTypedRecordFilter))) {
+      return grouped
+        .filter(group => Array.isArray(group?.conditions))
+        .map(group => ({
+          conditions: group.conditions!.filter(c => c.field && c.field.trim() !== ''),
+          logic: group.logic,
+          logicExpression: group.logicExpression,
+        }));
+    }
+
     // Filter out any filters with empty field
     const validFilters = configuredFilters.filter(f => f.field && f.field.trim() !== '');
     
@@ -130,6 +152,7 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
     return [
       {
         conditions: validFilters.map(f => ({
+          ...f,
           field: f.field,
           operator: f.operator,
           value: f.value
@@ -140,7 +163,7 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
     ];
   }, [config]);
 
-  const { data, loading, totalCount, refetch } = useTableData(
+  const { data, applyChanges, loading, refetch } = useTableData(
     config.formId,
     filterGroups,
     50,
@@ -148,8 +171,17 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
     joinConfigForQuery
   );
 
+  const fresh = useFreshCalculations(config.formId, data, applyChanges);
+
   // Client-side filter evaluation
+  const filterIdentityVersion = useRecordFilterIdentity();
   const evaluateFilter = useCallback((row: any, filter: ActiveFilter): boolean => {
+    if (isTypedRecordFilter(filter)) {
+      const typedField = formFields.find(f => f.id === filter.field);
+      return evaluateRecordFilter(row, filter, {
+        fieldType: typedField ? recordFilterFieldType(typedField) : undefined,
+      });
+    }
     const value = getFieldValue(row, filter.field);
     const filterValue = filter.value;
     
@@ -158,7 +190,8 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
     const fieldType = (field as any)?.field_type || field?.type || '';
 
     return evaluateFilterCondition(value, filter.operator, filterValue, fieldType);
-  }, [formFields]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formFields, filterIdentityVersion]);
 
   // Evaluate all filters with logical operators
   const evaluateFilters = useCallback((row: any, filters: ActiveFilter[]): boolean => {
@@ -254,6 +287,7 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
         field: formFields[0].id,
         operator: 'equals',
         value: '',
+        ...changeRecordFilterField(formFields[0].id, formFields),
         logicalOperator: 'AND' as const
       }]);
     }
@@ -469,18 +503,21 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
-            <Database className="icon-lg" />
-            {config.title || 'Data Table'}
+            {!hideTitle && <Database className="icon-lg text-module-query" />}
+            {!hideTitle && (config.title || 'Data Table')}
             {config.joinConfig?.enabled && (
               <Badge variant="secondary" className="text-xs">Joined</Badge>
             )}
           </CardTitle>
-          {onEdit && (
-            <Button variant="outline" size="sm" onClick={onEdit}>
-              <Eye className="icon-md mr-2" />
-              Configure
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            <RecalculateButton formId={config.formId} fresh={fresh} onDone={refetch} />
+            {onEdit && (
+              <Button variant="outline" size="sm" onClick={onEdit}>
+                <Eye className="icon-md mr-2 text-module-overview" />
+                Configure
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Active Drilldown Filters - Breadcrumb style */}
@@ -566,7 +603,9 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
                   return (
                     <Badge key={index} variant="secondary" className="gap-1">
                       <span className="text-xs">
-                        {field?.label || filter.field} {filter.operator} "{filter.value}"
+                        {isTypedRecordFilter(filter)
+                          ? `${field?.label || filter.field} ${recordFilterOperatorLabel(filter, recordFilterFieldType(field, filter.field))} ${recordFilterSummary(filter, formFields)}`
+                          : <>{field?.label || filter.field} {filter.operator} "{filter.value}"</>}
                       </span>
                       <button
                         onClick={() => removeActiveFilter(index)}
@@ -585,10 +624,10 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
               <div className="border rounded-lg p-3 bg-muted/30 space-y-2">
                 {activeFilters.map((filter, index) => (
                   <div key={index} className="space-y-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-start gap-2">
                       <Select
                         value={filter.field}
-                        onValueChange={(value) => updateActiveFilter(index, { field: value })}
+                        onValueChange={(value) => updateActiveFilter(index, changeRecordFilterField(value, formFields))}
                       >
                         <SelectTrigger className="w-[160px] h-8 bg-background">
                           <SelectValue placeholder="Select field" />
@@ -600,32 +639,25 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
                         </SelectContent>
                       </Select>
 
-                      <Select
-                        value={filter.operator}
-                        onValueChange={(value) => updateActiveFilter(index, { operator: value })}
-                      >
-                        <SelectTrigger className="w-[120px] h-8 bg-background">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="bg-background z-50">
-                          <SelectItem value="equals">Equals</SelectItem>
-                          <SelectItem value="not_equals">Not equals</SelectItem>
-                          <SelectItem value="contains">Contains</SelectItem>
-                          <SelectItem value="starts_with">Starts with</SelectItem>
-                          <SelectItem value="ends_with">Ends with</SelectItem>
-                          <SelectItem value="greater_than">Greater than</SelectItem>
-                          <SelectItem value="less_than">Less than</SelectItem>
-                          <SelectItem value="is_empty">Is empty</SelectItem>
-                          <SelectItem value="is_not_empty">Is not empty</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <RecordFilterOperatorSelect
+                        filter={filter}
+                        fieldType={recordFilterFieldType(formFields.find(f => f.id === filter.field), filter.field)}
+                        onChange={updates => updateActiveFilter(index, updates)}
+                        className="w-[190px] bg-background"
+                      />
 
-                      <Input
-                        value={filter.value}
-                        onChange={(e) => updateActiveFilter(index, { value: e.target.value })}
-                        placeholder="Value..."
-                        className="flex-1 h-8"
-                        disabled={filter.operator === 'is_empty' || filter.operator === 'is_not_empty'}
+                      <RecordFilterValueEditor
+                        filter={filter}
+                        fields={formFields}
+                        onChange={updates => updateActiveFilter(index, updates)}
+                        legacyInput={
+                          <Input
+                            value={filter.value}
+                            onChange={(e) => updateActiveFilter(index, { value: e.target.value })}
+                            placeholder="Value..."
+                            className="flex-1 h-8"
+                          />
+                        }
                       />
 
                       <Button
@@ -665,7 +697,7 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
                     onClick={addActiveFilter}
                     className="h-8 gap-1"
                   >
-                    <Plus className="icon-md" />
+                    <Plus className="icon-md text-module-forms" />
                     Add Filter
                   </Button>
                   
@@ -691,6 +723,7 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
           <Table>
             <TableHeader>
               <TableRow>
+                {!aggregatedData && <TableHead className="whitespace-nowrap">Unique ID</TableHead>}
                 {displayFields.map(field => {
                   const canDrilldown = isDrilldownEnabled(field.id);
                   const isDrilldownField = canDrilldown && aggregatedData;
@@ -840,7 +873,7 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
                 filteredData.length === 0 ? (
                   <TableRow>
                     <TableCell 
-                      colSpan={displayFields.length + (config.showMetadata ? 2 : 0)} 
+                      colSpan={displayFields.length + 1 + (config.showMetadata ? 2 : 0)}
                       className="text-center py-8 text-muted-foreground"
                     >
                       {data.length === 0 ? 'No data available' : 'No matching records'}
@@ -850,9 +883,13 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
                   filteredData.map(row => (
                     <TableRow 
                       key={row.id}
-                      className="cursor-pointer hover:bg-muted/50 transition-colors"
-                      onClick={() => row.id && setSelectedSubmission({ id: row.id, refId: row.submission_ref_id || row.id.slice(0, 8) })}
+                      className="hover:bg-muted/50 transition-colors"
                     >
+                      <TableCell>
+                        <OpenLink to={`/submission/${row.id}`} className="font-mono text-sm">
+                          {row.submission_ref_id || row.id.slice(0, 8)}
+                        </OpenLink>
+                      </TableCell>
                       {displayFields.map(field => {
                         const fieldValue = getFieldValue(row, field.id);
                         
@@ -923,36 +960,6 @@ export function EnhancedDynamicTable({ config, onEdit }: EnhancedDynamicTablePro
           )}
         </div>
         
-        {/* View Submission Dialog */}
-        <Dialog open={!!selectedSubmission} onOpenChange={(open) => !open && setSelectedSubmission(null)}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>View Submission</DialogTitle>
-            </DialogHeader>
-            <div className="py-4">
-              <p className="text-sm text-muted-foreground mb-4">
-                You selected submission <span className="font-mono font-medium text-foreground">{selectedSubmission?.refId}</span>
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Would you like to view the full details of this submission?
-              </p>
-            </div>
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button variant="outline" onClick={() => setSelectedSubmission(null)}>
-                Cancel
-              </Button>
-              <Button onClick={() => {
-                if (selectedSubmission) {
-                  navigate(`/submission/${selectedSubmission.id}`);
-                  setSelectedSubmission(null);
-                }
-              }}>
-                <ExternalLink className="icon-md mr-2" />
-                View Submission
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
       </CardContent>
     </Card>
   );

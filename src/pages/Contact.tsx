@@ -114,7 +114,7 @@ export default function Contact() {
         <Card className="border-border/60 shadow-sm transition-shadow hover:shadow-md">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Mail className="h-5 w-5 text-primary" />
+              <Mail className="h-5 w-5 text-module-email" />
               Email
             </CardTitle>
             <CardDescription>We usually reply within one business day.</CardDescription>

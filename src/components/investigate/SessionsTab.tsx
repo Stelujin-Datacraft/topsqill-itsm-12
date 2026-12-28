@@ -66,7 +66,7 @@ export function SessionsTab({ sessions, loading, onReload }: SessionsTabProps) {
           </div>
           {onReload && (
             <Button variant="outline" size="sm" onClick={onReload}>
-              <RefreshCw className="h-4 w-4 mr-2" />
+              <RefreshCw className="h-4 w-4 mr-2 text-module-feeds" />
               Refresh
             </Button>
           )}

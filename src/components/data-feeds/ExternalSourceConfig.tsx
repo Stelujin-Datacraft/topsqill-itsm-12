@@ -53,15 +53,15 @@ interface ExternalSourceConfigProps {
 const getSourceIcon = (sourceType: SourceType) => {
   switch (sourceType) {
     case 'form': return <FormInput className="h-5 w-5" />;
-    case 'csv': return <FileSpreadsheet className="h-5 w-5" />;
+    case 'csv': return <FileSpreadsheet className="h-5 w-5 text-module-reports" />;
     case 'excel': return <Sheet className="h-5 w-5" />;
     case 'http_api': return <Globe className="h-5 w-5" />;
-    case 'database': return <Database className="h-5 w-5" />;
+    case 'database': return <Database className="h-5 w-5 text-module-query" />;
     case 'google_sheets': return <Table2 className="h-5 w-5" />;
     case 'ftp': return <Server className="h-5 w-5" />;
     case 'cloud_storage': return <Cloud className="h-5 w-5" />;
     case 'webhook': return <Webhook className="h-5 w-5" />;
-    default: return <FileSpreadsheet className="h-5 w-5" />;
+    default: return <FileSpreadsheet className="h-5 w-5 text-module-reports" />;
   }
 };
 
@@ -259,11 +259,7 @@ export function ExternalSourceConfig({
           {SOURCE_TYPE_OPTIONS.map((option) => (
             <Card 
               key={option.value}
-              className={`cursor-pointer transition-all ${
-                sourceType === option.value 
-                  ? 'border-primary ring-1 ring-primary' 
-                  : 'hover:border-muted-foreground/50'
-              }`}
+              className={`cursor-pointer transition-all ${ sourceType === option.value ? 'border-primary ring-1 ring-primary' : 'hover:border-muted-foreground/50' }`}
               onClick={() => onSourceTypeChange(option.value)}
             >
               <CardContent className="p-3 flex items-center gap-2">
@@ -380,7 +376,7 @@ export function ExternalSourceConfig({
                           className="absolute right-1 top-1 h-7 w-7 p-0"
                           onClick={() => setShowPassword(!showPassword)}
                         >
-                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-module-overview" />}
                         </Button>
                       </div>
                     </div>
@@ -526,7 +522,7 @@ WHERE TABLE_NAME = 'your_table';`}</pre>
                       <div className="flex items-center space-x-2 p-3 border rounded-md">
                         <RadioGroupItem value="upload" id="file_upload" />
                         <Label htmlFor="file_upload" className="flex items-center gap-2 cursor-pointer">
-                          <Upload className="h-4 w-4" />
+                          <Upload className="h-4 w-4 text-module-forms" />
                           Upload File
                         </Label>
                       </div>
@@ -558,7 +554,7 @@ WHERE TABLE_NAME = 'your_table';`}</pre>
                         )}
                         {!uploading && selectedFileName && !config.file?.uploadedFilePath && (
                           <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
-                            <FileSpreadsheet className="h-4 w-4" />
+                            <FileSpreadsheet className="h-4 w-4 text-module-reports" />
                             Selected: {selectedFileName}
                           </div>
                         )}
@@ -931,7 +927,7 @@ WHERE TABLE_NAME = 'your_table';`}</pre>
                         className="font-mono text-sm"
                       />
                       <Button type="button" variant="outline" size="icon" onClick={copyWebhookUrl}>
-                        <Copy className="h-4 w-4" />
+                        <Copy className="h-4 w-4 text-module-relationship" />
                       </Button>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
@@ -992,7 +988,7 @@ WHERE TABLE_NAME = 'your_table';`}</pre>
                     </>
                   ) : (
                     <>
-                      <RefreshCw className="h-4 w-4 mr-1" />
+                      <RefreshCw className="h-4 w-4 mr-1 text-module-feeds" />
                       Discover Fields
                     </>
                   )}

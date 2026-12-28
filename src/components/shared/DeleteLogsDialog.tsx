@@ -176,8 +176,7 @@ export function DeleteLogsDialog({ tableName, title, onDeleted }: DeleteLogsDial
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className={cn(
-                          "w-full justify-start text-left font-normal",
+                        className={cn( "w-full justify-start text-left font-normal",
                           !startDate && "text-muted-foreground"
                         )}
                       >
@@ -203,8 +202,7 @@ export function DeleteLogsDialog({ tableName, title, onDeleted }: DeleteLogsDial
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className={cn(
-                          "w-full justify-start text-left font-normal",
+                        className={cn( "w-full justify-start text-left font-normal",
                           !endDate && "text-muted-foreground"
                         )}
                       >

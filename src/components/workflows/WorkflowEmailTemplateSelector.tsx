@@ -53,7 +53,7 @@ export function WorkflowEmailTemplateSelector({ projectId, value, onValueChange 
           <SelectValue placeholder={loading ? "Loading templates..." : "Select email template"}>
             {selectedTemplate && (
               <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4" />
+                <Mail className="h-4 w-4 text-module-email" />
                 <span>{selectedTemplate.name}</span>
               </div>
             )}

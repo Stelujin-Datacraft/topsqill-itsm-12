@@ -36,7 +36,7 @@ export function PolicyFormLink({ formId, onFormIdChange }: PolicyFormLinkProps) 
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <Link2 className="icon-md text-muted-foreground" />
+        <Link2 className="icon-md text-module-relationship" />
         <Label className="text-sm font-medium">Link to Form (Dynamic Fields)</Label>
       </div>
       <div className="flex items-center gap-2">

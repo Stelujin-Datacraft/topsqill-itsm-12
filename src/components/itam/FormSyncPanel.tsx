@@ -218,7 +218,7 @@ export function FormSyncPanel() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold flex items-center gap-2">
-            <Link2 className="h-5 w-5" /> Form Sync
+            <Link2 className="h-5 w-5 text-module-relationship" /> Form Sync
           </h2>
           <p className="text-sm text-muted-foreground">
             Sync discovered ITAM assets into application forms. For CrowdStrike Mockoon → Form API
@@ -230,7 +230,7 @@ export function FormSyncPanel() {
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => void refresh()} disabled={loading}>
-          <RefreshCw className={`h-4 w-4 mr-1 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          <RefreshCw className={`h-4 w-4 mr-1 ${loading ? 'animate-spin' : ''} text-module-feeds`}/> Refresh
         </Button>
       </div>
 
@@ -414,7 +414,7 @@ export function FormSyncPanel() {
         <TabsContent value="preview" className="space-y-3">
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => void runDry()} disabled={!selectedTargetId || !selectedMappingId}>
-              <Eye className="h-4 w-4 mr-1" /> Dry-run preview
+              <Eye className="h-4 w-4 mr-1 text-module-overview" /> Dry-run preview
             </Button>
             <Button onClick={() => void runExecute()} disabled={!selectedTargetId || !selectedMappingId}>
               <Play className="h-4 w-4 mr-1" /> Execute sync

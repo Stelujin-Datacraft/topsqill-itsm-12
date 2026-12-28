@@ -1,6 +1,8 @@
 import React, { useCallback } from 'react';
 import { Handle, Position } from '@xyflow/react';
 import { GitBranch, Settings, Clock } from 'lucide-react';
+import { filterIsRange, filterText } from '@/lib/typed-filters';
+import { getOperatorsForSavedCondition, isNoValueConditionOperator, toTypedFilterOperator } from '@/utils/conditionOperators';
 
 interface ConditionNodeProps {
   data: {
@@ -29,6 +31,27 @@ export const ConditionNode = React.memo(function ConditionNode({ data }: Conditi
       } else if (fieldCondition) {
         const label = fieldCondition.fieldLabel || fieldCondition.fieldId || 'Field';
         const op = fieldCondition.operator || '==';
+        if (fieldCondition.typed || fieldCondition.valueType === 'field') {
+          const operatorLabel = getOperatorsForSavedCondition(fieldCondition.fieldType || 'text', op)
+            .find(o => o.value === op)?.label || op;
+          const typedOperator = toTypedFilterOperator(op);
+          if (isNoValueConditionOperator(op)) return `${label}: ${operatorLabel}`;
+          if (fieldCondition.valueType === 'field') {
+            const first = fieldCondition.compareField?.label || fieldCondition.compareField?.fieldId || '…';
+            const second = fieldCondition.compareFieldTo?.label || fieldCondition.compareFieldTo?.fieldId || '…';
+            return filterIsRange(typedOperator)
+              ? `${label}: ${operatorLabel} ${first} and ${second}`
+              : `${label}: ${operatorLabel} ${first}`;
+          }
+          const value = fieldCondition.value === undefined || fieldCondition.value === '' ? '…' : filterText(fieldCondition.value);
+          if (filterIsRange(typedOperator)) {
+            const range = fieldCondition.valueTo !== undefined && fieldCondition.valueTo !== null
+              ? `${value} and ${fieldCondition.valueTo}`
+              : Array.isArray(fieldCondition.value) ? fieldCondition.value.join(' and ') : value.replace(',', ' and ');
+            return `${label}: ${operatorLabel} ${range}`;
+          }
+          return `${label}: ${operatorLabel} ${value}`;
+        }
         const val = fieldCondition.value === undefined || fieldCondition.value === ''
           ? (op.startsWith('is_') || op === 'exists' || op === 'not_exists' ? '' : '…')
           : String(fieldCondition.value);
@@ -140,7 +163,7 @@ export const ConditionNode = React.memo(function ConditionNode({ data }: Conditi
             Waiting
           </span>
         ) : (
-          <Settings className={`h-3 w-3 ${isConfigured() ? 'text-yellow-600' : 'text-gray-400'}`} />
+          <Settings className={`h-3 w-3 ${isConfigured() ? '' :'text-gray-400'} text-module-overview`}/>
         )}
       </div>
       

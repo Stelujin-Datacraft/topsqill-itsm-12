@@ -257,7 +257,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
-                  <Edit2 className="h-3.5 w-3.5" />
+                  <Edit2 className="h-3.5 w-3.5 text-module-reports" />
                   {currentPerfProject?.latitude ? 'Edit Location' : 'Set Location'}
                 </Button>
               </DialogTrigger>
@@ -294,7 +294,7 @@ export function ProjectLocationMap({ perfProjectId }: Props) {
       <Tabs value={gisTab} onValueChange={setGisTab}>
         <TabsList className="bg-muted/50">
           <TabsTrigger value="map" className="gap-1.5 text-xs"><Globe2 className="h-3.5 w-3.5" />Map View</TabsTrigger>
-          <TabsTrigger value="analytics" className="gap-1.5 text-xs"><BarChart3 className="h-3.5 w-3.5" />Spatial Analytics</TabsTrigger>
+          <TabsTrigger value="analytics" className="gap-1.5 text-xs"><BarChart3 className="h-3.5 w-3.5 text-module-reports" />Spatial Analytics</TabsTrigger>
         </TabsList>
 
         <TabsContent value="map" className="space-y-3 mt-3">

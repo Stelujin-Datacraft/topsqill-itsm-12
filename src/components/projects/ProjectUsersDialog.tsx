@@ -149,7 +149,7 @@ export function ProjectUsersDialog({ project, open, onOpenChange }: ProjectUsers
               Close
             </Button>
             <Button variant="outline">
-              <UserPlus className="icon-md mr-2" />
+              <UserPlus className="icon-md mr-2 text-module-forms" />
               Add User
             </Button>
           </div>

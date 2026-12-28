@@ -218,7 +218,7 @@ export function RecordFieldConfigPanel({ field, onConfigChange }: RecordFieldCon
           <CardTitle className="text-base flex items-center justify-between">
             Filters
             <Button onClick={handleAddFilter} size="sm" variant="outline">
-              <Plus className="h-4 w-4 mr-1" />
+              <Plus className="h-4 w-4 mr-1 text-module-forms" />
               Add Filter
             </Button>
           </CardTitle>
@@ -264,7 +264,7 @@ export function RecordFieldConfigPanel({ field, onConfigChange }: RecordFieldCon
                         variant="ghost"
                         className="text-red-600 hover:text-red-700"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4 text-module-compliance" />
                       </Button>
                     </div>
                   </CardContent>

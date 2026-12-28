@@ -225,7 +225,7 @@ function ChildRecordRow({ record, level, onClick, metrics }: {
             <p className="text-xs font-bold">{m.value}</p>
           </div>
         ))}
-        <ChevronRight className="icon-md text-muted-foreground group-hover:text-primary transition-colors" />
+        <ChevronRight className="icon-md text-muted-foreground group-hover:text-foreground transition-colors" />
       </div>
     </div>
   );

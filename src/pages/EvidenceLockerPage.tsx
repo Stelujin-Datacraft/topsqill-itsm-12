@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { Plus, Search, FileBox, Trash2, ExternalLink, File, Calendar, AlertTriangle, Shield, Link2 } from 'lucide-react';
 import { PageBackButton } from '@/components/PageBackButton';
+import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -78,21 +82,18 @@ const EvidenceLockerPage = () => {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Evidence Locker</h1>
-          <p className="text-sm text-muted-foreground">Centralized evidence storage for compliance and audit</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {isAdmin && (
-            <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
-              <Plus className="icon-md" /> Add Evidence
-            </Button>
-          )}
-          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
-        </div>
-      </div>
+    <DashboardLayout
+      title="Evidence Locker"
+      description="Centralized evidence storage for compliance and audit"
+      actions={isAdmin ? (
+        <Button onClick={() => { resetForm(); setShowCreate(true); }}>
+          <Plus className="icon-md me-2" /> Add Evidence
+        </Button>
+      ) : undefined}
+      back={<PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>}
+    >
+    <div className="space-y-6">
+      <PagePanel>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card><CardContent className="p-4 flex items-center gap-3">
@@ -113,28 +114,29 @@ const EvidenceLockerPage = () => {
         </CardContent></Card>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[280px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search evidence..." value={search} onChange={e => setSearch(e.target.value)} className="pl-10" />
-        </div>
-        <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="w-[160px]"><SelectValue placeholder="Type" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            {EVIDENCE_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            <SelectItem value="current">Current</SelectItem>
-            <SelectItem value="expiring_soon">Expiring Soon</SelectItem>
-            <SelectItem value="expired">Expired</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <PageToolbar
+        left={(
+          <>
+            <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <SelectTrigger className="h-10 w-[160px]"><SelectValue placeholder="Type" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Types</SelectItem>
+                {EVIDENCE_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="h-10 w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="current">Current</SelectItem>
+                <SelectItem value="expiring_soon">Expiring Soon</SelectItem>
+                <SelectItem value="expired">Expired</SelectItem>
+              </SelectContent>
+            </Select>
+          </>
+        )}
+        right={<PageSearch value={search} onChange={setSearch} placeholder="Search evidence" />}
+      />
 
       {isLoading ? (
         <div className="space-y-3">{[1, 2, 3].map(i => <Card key={i} className="animate-pulse"><CardContent className="p-4 h-16" /></Card>)}</div>
@@ -170,9 +172,9 @@ const EvidenceLockerPage = () => {
                     </div>
                     <div className="flex items-center gap-3 ml-6 flex-wrap">
                       {item.description && <p className="text-xs text-muted-foreground line-clamp-1">{item.description}</p>}
-                      {item.control_id && <span className="text-xs text-muted-foreground flex items-center gap-0.5"><Shield className="icon-xs" /> Control linked</span>}
+                      {item.control_id && <span className="text-xs text-muted-foreground flex items-center gap-0.5"><Shield className="icon-xs text-module-compliance" /> Control linked</span>}
                       {item.audit_id && <span className="text-xs text-muted-foreground flex items-center gap-0.5"><FileBox className="icon-xs" /> Audit linked</span>}
-                      {item.policy_id && <span className="text-xs text-muted-foreground flex items-center gap-0.5"><Link2 className="icon-xs" /> Policy linked</span>}
+                      {item.policy_id && <span className="text-xs text-muted-foreground flex items-center gap-0.5"><Link2 className="icon-xs text-module-relationship" /> Policy linked</span>}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 ml-4">
@@ -180,12 +182,12 @@ const EvidenceLockerPage = () => {
                     {item.expiry_date && <span className="text-xs text-muted-foreground">→ {format(new Date(item.expiry_date), 'MMM d, yyyy')}</span>}
                     {item.file_url && (
                       <Button variant="ghost" size="icon" className="size-8" onClick={() => window.open(item.file_url!, '_blank')}>
-                        <ExternalLink className="icon-md" />
+                        <ExternalLink className="icon-md text-module-relationship" />
                       </Button>
                     )}
                     {isAdmin && (
                       <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => setDeleteId(item.id)}>
-                        <Trash2 className="icon-md" />
+                        <Trash2 className="icon-md text-module-compliance" />
                       </Button>
                     )}
                   </div>
@@ -195,6 +197,7 @@ const EvidenceLockerPage = () => {
           })}
         </div>
       )}
+      </PagePanel>
 
       <Dialog open={showCreate} onOpenChange={open => { if (!open) setShowCreate(false); }}>
         <DialogContent className="max-w-lg">
@@ -216,7 +219,7 @@ const EvidenceLockerPage = () => {
 
             {/* Linking Section */}
             <div className="border-t pt-4 space-y-3">
-              <h4 className="text-sm font-medium flex items-center gap-1"><Link2 className="icon-md" /> Link to Resources</h4>
+              <h4 className="text-sm font-medium flex items-center gap-1"><Link2 className="icon-md text-module-relationship" /> Link to Resources</h4>
               <div><Label>Audit Program</Label>
                 <Select value={form.audit_id || "none"} onValueChange={v => setForm(f => ({ ...f, audit_id: v === "none" ? "" : v }))}>
                   <SelectTrigger><SelectValue placeholder="Select audit..." /></SelectTrigger>
@@ -265,6 +268,7 @@ const EvidenceLockerPage = () => {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </DashboardLayout>
   );
 };
 

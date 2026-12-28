@@ -58,7 +58,7 @@ export function PolicyDynamicFieldInserter({ formId, onInsert }: PolicyDynamicFi
               className="cursor-pointer hover:bg-primary/10 hover:border-primary transition-colors gap-1 py-1"
               onClick={() => handleInsert(field)}
             >
-              <Plus className="icon-xs" />
+              <Plus className="icon-xs text-module-forms" />
               {field.label}
               <span className="text-[10px] text-muted-foreground ml-0.5">({field.field_type})</span>
             </Badge>

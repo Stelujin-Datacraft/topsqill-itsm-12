@@ -22,7 +22,7 @@ export class BranchDiscovery {
     const branchNodes = [startNodeId];
 
     try {
-      const { data: connections, error } = await engineDb()
+      const { data: connections, error } = await workflowDb()
         .from('workflow_connections')
         .select('target_node_id')
         .eq('workflow_id', workflowId)
@@ -57,7 +57,7 @@ export class BranchDiscovery {
     }
 
     try {
-      const { data: connections, error } = await engineDb()
+      const { data: connections, error } = await workflowDb()
         .from('workflow_connections')
         .select('target_node_id, source_handle, condition_type')
         .eq('workflow_id', workflowId)

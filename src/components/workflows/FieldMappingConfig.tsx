@@ -238,7 +238,7 @@ export function FieldMappingConfig({
               className="h-8 w-8 flex-shrink-0 mt-5"
               onClick={() => handleRemoveMapping(index)}
             >
-              <Trash2 className="h-3 w-3 text-destructive" />
+              <Trash2 className="h-3 w-3 text-module-compliance" />
             </Button>
           </div>
         );
@@ -250,7 +250,7 @@ export function FieldMappingConfig({
         onClick={handleAddMapping}
         className="w-full text-xs"
       >
-        <Plus className="h-3 w-3 mr-1" />
+        <Plus className="h-3 w-3 mr-1 text-module-forms" />
         Add Field Mapping
       </Button>
     </div>

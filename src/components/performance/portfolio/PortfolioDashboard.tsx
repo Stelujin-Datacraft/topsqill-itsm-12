@@ -317,7 +317,7 @@ export function PortfolioDashboard() {
         <CardContent className="space-y-2">
           {portfolioData.map(p => (
             <div key={p.id} className="flex items-center gap-3 p-2.5 rounded-lg border bg-card">
-              {p.health === 'not_configured' ? <Settings className="icon-md text-muted-foreground shrink-0" /> :
+              {p.health === 'not_configured' ? <Settings className="icon-md shrink-0 text-module-overview" /> :
                p.health === 'healthy' ? <CheckCircle2 className="icon-md text-success shrink-0" /> :
                p.health === 'critical' ? <XCircle className="icon-md text-destructive shrink-0" /> :
                p.health === 'warning' ? <AlertTriangle className="icon-md text-orange-500 shrink-0" /> :

@@ -301,6 +301,8 @@ export const api = {
       'process-workflow-queue': { path: '/workflows/process-queue', auth: false },
       'resume-waiting-workflows': { path: '/workflows/resume-waiting' },
       'retry-workflow-queue-item': { path: '/workflows/queue/retry', auth: true },
+      'manage-workflows': { path: '/workflows/manage', auth: true },
+      'form-calculations': { path: '/calculations', auth: true },
       'notify-failure': { path: '/workflows/notify-failure', auth: false },
       'calculate-field': { path: '/ai/assistant' },
     };

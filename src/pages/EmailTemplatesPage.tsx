@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -19,8 +20,11 @@ import { EmailPreview } from '@/components/email/EmailPreview';
 import { EmailTagInput } from '@/components/email/EmailTagInput';
 import { EMAIL_TEMPLATES } from '@/data/emailTemplates';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageEmptyState } from '@/components/shared/PageEmptyState';
 import { AIContentGenerator } from '@/components/ai/AIContentGenerator';
 import { AIEmailTemplateGenerator } from '@/components/email/AIEmailTemplateGenerator';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 
 interface AttachmentConfig {
   type: 'static' | 'dynamic';
@@ -85,6 +89,7 @@ interface SMTPConfig {
 export default function EmailTemplatesPage() {
   const { userProfile } = useAuth();
   const { currentProject } = useProject();
+  const [searchParams] = useSearchParams();
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [forms, setForms] = useState<FormInfo[]>([]);
@@ -96,7 +101,10 @@ export default function EmailTemplatesPage() {
   const [showPreview, setShowPreview] = useState(false);
 
   const loadTemplates = async () => {
-    if (!currentProject?.id) return;
+    if (!currentProject?.id) {
+      setLoading(false);
+      return;
+    }
 
     try {
       const { data, error } = await supabase
@@ -202,6 +210,10 @@ export default function EmailTemplatesPage() {
     loadForms();
     loadSMTPConfigs();
   }, [currentProject?.id, userProfile?.organization_id]);
+
+  useEffect(() => {
+    if (searchParams.get('create') === '1') setIsCreating(true);
+  }, [searchParams]);
 
   const createNewTemplate = (): EmailTemplate => ({
     id: '',
@@ -353,7 +365,7 @@ export default function EmailTemplatesPage() {
           <CardHeader className="flex flex-row items-center justify-between border-b bg-muted/30">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Mail className="icon-lg" />
+                <Mail className="icon-lg text-module-email" />
                 {editingTemplate ? 'Edit Email Template' : 'Create New Email Template'}
               </CardTitle>
               <CardDescription>
@@ -385,17 +397,27 @@ export default function EmailTemplatesPage() {
   }
 
   return (
-    <DashboardLayout title="Email Templates">
-      <div className="space-y-6">
-        <div className="flex justify-end gap-2">
+    <DashboardLayout
+      title="Email Templates"
+      description="Create and manage email templates"
+      actions={(
+        <div className="flex flex-wrap items-center gap-2">
           <AIEmailTemplateGenerator onTemplateCreated={loadTemplates} />
           <Button onClick={() => setIsCreating(true)}>
             <Plus className="icon-md mr-2" />
             Create Template
           </Button>
         </div>
-
-        {/* Existing Templates */}
+      )}
+    >
+      <PagePanel>
+        {templates.length === 0 ? (
+          <PageEmptyState
+            icon={<Mail className="h-12 w-12 text-module-email" />}
+            title="No email templates yet"
+            description="Create a template from the header to use in form rules and workflows."
+          />
+        ) : (
         <div className="grid gap-4">
           {templates.map((template) => (
             <Card key={template.id}>
@@ -404,9 +426,9 @@ export default function EmailTemplatesPage() {
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       {template.name}
-                      {!template.is_active && (
-                        <Badge variant="secondary">Inactive</Badge>
-                      )}
+                      <Badge className={activeInactiveBadgeClass(template.is_active ? 'active' : 'inactive')}>
+                        {template.is_active ? 'Active' : 'Inactive'}
+                      </Badge>
                       <Badge variant="outline">
                         {template.template_variables.length} variables
                       </Badge>
@@ -433,7 +455,7 @@ export default function EmailTemplatesPage() {
                     <Dialog>
                       <DialogTrigger asChild>
                         <Button variant="outline" size="sm">
-                          <Eye className="icon-md mr-1" />
+                          <Eye className="icon-md mr-1 text-module-overview" />
                           Preview
                         </Button>
                       </DialogTrigger>
@@ -462,7 +484,7 @@ export default function EmailTemplatesPage() {
                       size="sm"
                       onClick={() => deleteTemplate(template.id)}
                     >
-                      <Trash2 className="icon-md" />
+                      <Trash2 className="icon-md text-module-compliance" />
                     </Button>
                   </div>
                 </div>
@@ -480,7 +502,8 @@ export default function EmailTemplatesPage() {
             </Card>
           ))}
         </div>
-      </div>
+        )}
+      </PagePanel>
     </DashboardLayout>
   );
 }
@@ -730,7 +753,7 @@ function EmailTemplateForm({
                   size="sm"
                   onClick={() => addRecipient(recipientType)}
                 >
-                  <Plus className="icon-md mr-1" />
+                  <Plus className="icon-md mr-1 text-module-forms" />
                   Add
                 </Button>
               </div>
@@ -834,7 +857,7 @@ function EmailTemplateForm({
                     size="sm"
                     onClick={() => removeRecipient(recipientType, index)}
                   >
-                    <Trash2 className="icon-md" />
+                    <Trash2 className="icon-md text-module-compliance" />
                   </Button>
                 </div>
               ))}
@@ -904,7 +927,7 @@ function EmailTemplateForm({
                 input.click();
               }}
             >
-              <Plus className="icon-md mr-1" />
+              <Plus className="icon-md mr-1 text-module-forms" />
               Upload Files
             </Button>
             <Button
@@ -919,7 +942,7 @@ function EmailTemplateForm({
                 ]
               })}
             >
-              <Plus className="icon-md mr-1" />
+              <Plus className="icon-md mr-1 text-module-forms" />
               From Form Field
             </Button>
           </div>
@@ -994,7 +1017,7 @@ function EmailTemplateForm({
                     setFormData({ ...formData, attachments: newAttachments });
                   }}
                 >
-                  <Trash2 className="icon-md" />
+                  <Trash2 className="icon-md text-module-compliance" />
                 </Button>
               </div>
             ))}
@@ -1034,7 +1057,7 @@ function EmailTemplateForm({
               size="sm"
               onClick={() => onShowPreviewChange(!showPreview)}
             >
-              <Eye className="icon-md mr-1" />
+              <Eye className="icon-md mr-1 text-module-overview" />
               {showPreview ? 'Hide' : 'Show'} Preview
             </Button>
           </div>

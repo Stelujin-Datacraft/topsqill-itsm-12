@@ -116,9 +116,16 @@ export function bindConditionToFormFields(
   const dateNorm = normalizeRelativeDateCondition(matched.type, operator, condition.value);
   operator = dateNorm.operator;
 
-  const value = isOptionBasedFieldType(matched.type)
+  const preserveStructuredValue = [
+    'in', 'not_in', 'contains_any', 'contains_all', 'contains_none',
+    'count_equals', 'count_greater_than', 'count_less_than',
+    'is_true', 'is_false', 'exists', 'not_exists',
+  ].includes(operator);
+  const value = isOptionBasedFieldType(matched.type) && !preserveStructuredValue
     ? findConditionOptionValue(matched, dateNorm.value)
-    : String(dateNorm.value ?? '');
+    : dateNorm.value !== null && typeof dateNorm.value === 'object'
+      ? JSON.stringify(dateNorm.value)
+      : String(dateNorm.value ?? '');
 
   return {
     formId,

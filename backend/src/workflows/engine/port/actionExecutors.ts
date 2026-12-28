@@ -11,422 +11,6 @@ export interface ActionExecutionResult {
 }
 
 export class ActionExecutors {
-  static async executeAssignFormAction(context: NodeExecutionContext): Promise<ActionExecutionResult> {
-    console.log('🎯 STARTING ASSIGN FORM ACTION EXECUTION');
-    console.log('📋 Context received:', {
-      executionId: context.executionId,
-      nodeId: context.nodeId,
-      config: JSON.stringify(context.config, null, 2),
-      submissionId: context.submissionId,
-      submitterId: context.submitterId
-    });
-
-    const config = context.config;
-    const actionDetails = {
-      actionType: 'assign_form',
-      targetFormId: config.targetFormId,
-      assignmentConfig: config.assignmentConfig,
-      timestamp: new Date().toISOString()
-    };
-
-    try {
-      // Step 1: Validate configuration
-      console.log('🔍 STEP 1: Validating configuration');
-      if (!config.targetFormId) {
-        const error = 'Target form ID is required for form assignment';
-        console.error('❌ VALIDATION FAILED:', error);
-        return {
-          success: false,
-          error,
-          actionDetails: { ...actionDetails, validationError: error }
-        };
-      }
-
-      if (!config.assignmentConfig || !config.assignmentConfig.type) {
-        const error = 'Assignment configuration is required';
-        console.error('❌ VALIDATION FAILED:', error);
-        return {
-          success: false,
-          error,
-          actionDetails: { ...actionDetails, validationError: error }
-        };
-      }
-
-      console.log('✅ STEP 1 COMPLETED: Configuration validated');
-
-      // Step 2: Verify target form exists
-      console.log('🔍 STEP 2: Verifying target form exists');
-      const { data: targetForm, error: formError } = await engineDb()
-        .from('forms')
-        .select('id, name, status')
-        .eq('id', config.targetFormId)
-        .single();
-
-      if (formError || !targetForm) {
-        const error = `Target form not found: ${config.targetFormId}`;
-        console.error('❌ FORM VERIFICATION FAILED:', error);
-        return {
-          success: false,
-          error,
-          actionDetails: { ...actionDetails, formError: formError?.message }
-        };
-      }
-
-      console.log('✅ STEP 2 COMPLETED: Target form verified:', {
-        formId: targetForm.id,
-        formName: targetForm.name,
-        formStatus: targetForm.status
-      });
-
-      // Step 3: Resolve assignee
-      console.log('🔍 STEP 3: Resolving assignee');
-      const assigneeResult = await this.resolveAssignee(config.assignmentConfig, context);
-      
-      if (!assigneeResult.success) {
-        console.error('❌ ASSIGNEE RESOLUTION FAILED:', assigneeResult.error);
-        return {
-          success: false,
-          error: assigneeResult.error,
-          actionDetails: { ...actionDetails, assigneeError: assigneeResult.error }
-        };
-      }
-
-      console.log('✅ STEP 3 COMPLETED: Assignee resolved:', {
-        userId: assigneeResult.userId,
-        email: assigneeResult.email,
-        type: config.assignmentConfig.type
-      });
-
-      // Step 4: Create form assignment
-      console.log('🔍 STEP 4: Creating form assignment');
-      const assignmentData = {
-        form_id: config.targetFormId,
-        assigned_to_user_id: assigneeResult.userId,
-        assigned_to_email: assigneeResult.email,
-        assigned_by_user_id: context.submitterId,
-        assignment_type: 'workflow',
-        workflow_execution_id: context.executionId,
-        status: 'pending',
-        notes: `Assigned via workflow: ${targetForm.name}`
-      };
-
-      console.log('💾 Creating assignment with data:', JSON.stringify(assignmentData, null, 2));
-
-      const { data: assignment, error: assignmentError } = await engineDb()
-        .from('form_assignments')
-        .insert(assignmentData)
-        .select()
-        .single();
-
-      if (assignmentError) {
-        const error = `Failed to create form assignment: ${assignmentError.message}`;
-        console.error('❌ ASSIGNMENT CREATION FAILED:', error);
-        return {
-          success: false,
-          error,
-          actionDetails: { ...actionDetails, assignmentError: assignmentError.message }
-        };
-      }
-
-      console.log('✅ STEP 4 COMPLETED: Form assignment created:', {
-        assignmentId: assignment.id,
-        formId: assignment.form_id,
-        assignedTo: assignment.assigned_to_email
-      });
-
-      // Step 4b: Mirror this assignment to the assignee's active delegates (during leave)
-      try {
-        if (assigneeResult.userId) {
-          const { expandAssigneesWithDelegates } = await import('./delegationHelpers');
-          const expanded = await expandAssigneesWithDelegates([assigneeResult.userId], {
-            formId: config.targetFormId,
-            projectId: (targetForm as any)?.project_id ?? null,
-          });
-          const delegateIds = expanded.filter((id) => id !== assigneeResult.userId);
-          if (delegateIds.length > 0) {
-            const { data: delegateProfiles } = await engineDb()
-              .from('user_profiles')
-              .select('id, email')
-              .in('id', delegateIds);
-            const delegateRows = (delegateProfiles || []).map((p: any) => ({
-              form_id: config.targetFormId,
-              assigned_to_user_id: p.id,
-              assigned_to_email: p.email,
-              assigned_by_user_id: context.submitterId,
-              assignment_type: 'workflow',
-              workflow_execution_id: context.executionId,
-              status: 'pending',
-              notes: `Delegated assignment for ${assigneeResult.email} (on leave): ${targetForm.name}`,
-            }));
-            if (delegateRows.length > 0) {
-              const { error: dErr } = await engineDb().from('form_assignments').insert(delegateRows);
-              if (dErr) console.warn('⚠️ Delegate assignment fan-out failed:', dErr.message);
-              else console.log(`✅ Fanned out assignment to ${delegateRows.length} delegate(s)`);
-            }
-          }
-        }
-      } catch (delegationErr) {
-        console.warn('⚠️ Delegate fan-out skipped:', delegationErr);
-      }
-
-      // Step 5: Assign role if configured
-      let roleAssignmentResult = { success: false, assigned: false };
-      if (config.assignRoleId && assigneeResult.userId) {
-        console.log('🔍 STEP 5: Assigning role to user');
-        roleAssignmentResult = await this.assignRoleToUser(
-          assigneeResult.userId,
-          config.assignRoleId,
-          context.submitterId
-        );
-        console.log('✅ STEP 5 COMPLETED: Role assignment result:', roleAssignmentResult);
-      } else {
-        console.log('⏭️ STEP 5 SKIPPED: No role assignment configured');
-      }
-
-      // Step 6: Send notification
-      console.log('🔍 STEP 6: Sending notification');
-      const notificationResult = await this.sendAssignmentNotification(
-        assigneeResult.userId,
-        assigneeResult.email,
-        targetForm.name,
-        assignment.id,
-        context.executionId
-      );
-
-      console.log('✅ STEP 6 COMPLETED: Notification result:', {
-        success: notificationResult.success,
-        notificationId: notificationResult.notificationId
-      });
-
-      const output = {
-        actionType: 'assign_form',
-        success: true,
-        targetFormId: config.targetFormId,
-        targetFormName: targetForm.name,
-        assignmentId: assignment.id,
-        assignedTo: assigneeResult.email,
-        assignedUserId: assigneeResult.userId,
-        notificationSent: notificationResult.success,
-        notificationId: notificationResult.notificationId,
-        roleAssigned: roleAssignmentResult.assigned,
-        roleId: config.assignRoleId
-      };
-
-      console.log('🎉 ASSIGN FORM ACTION COMPLETED SUCCESSFULLY:', output);
-
-      return {
-        success: true,
-        output,
-        actionDetails: {
-          ...actionDetails,
-          result: 'success',
-          assignmentId: assignment.id,
-          assignedTo: assigneeResult.email,
-          notificationSent: notificationResult.success,
-          roleAssigned: roleAssignmentResult.assigned
-        }
-      };
-
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error in assign form action';
-      console.error('❌ ASSIGN FORM ACTION FAILED:', error);
-      
-      return {
-        success: false,
-        error: errorMessage,
-        actionDetails: {
-          ...actionDetails,
-          result: 'failed',
-          error: errorMessage
-        }
-      };
-    }
-  }
-
-  private static async resolveAssignee(assignmentConfig: any, context: NodeExecutionContext) {
-    console.log('👤 RESOLVING ASSIGNEE:', { type: assignmentConfig.type });
-
-    if (assignmentConfig.type === 'form_submitter') {
-      console.log('👤 Assigning to form submitter');
-      
-      let email = context.triggerData?.userEmail || 
-                 context.triggerData?.email ||
-                 context.triggerData?.submissionData?.email;
-
-      // If no email found but we have submitter ID, look up user profile
-      if (!email && context.submitterId) {
-        console.log('🔍 Looking up user email from profile');
-        const { data: userProfile, error: profileError } = await engineDb()
-          .from('user_profiles')
-          .select('email')
-          .eq('id', context.submitterId)
-          .single();
-        
-        if (!profileError && userProfile) {
-          email = userProfile.email;
-          console.log('✅ Found user email from profile:', email);
-        }
-      }
-
-      if (!email) {
-        return {
-          success: false,
-          error: `No email found for form submitter. Submitter ID: ${context.submitterId}`
-        };
-      }
-
-      return {
-        success: true,
-        userId: context.submitterId,
-        email: email
-      };
-
-    } else if (assignmentConfig.type === 'specific_user' && assignmentConfig.email) {
-      console.log('👤 Assigning to specific user:', assignmentConfig.email);
-      
-      // Try to find user by email
-      const { data: userProfile, error: profileError } = await engineDb()
-        .from('user_profiles')
-        .select('id')
-        .eq('email', assignmentConfig.email)
-        .single();
-      
-      return {
-        success: true,
-        userId: userProfile?.id || null,
-        email: assignmentConfig.email
-      };
-
-    } else {
-      return {
-        success: false,
-        error: `Invalid assignment configuration: ${JSON.stringify(assignmentConfig)}`
-      };
-    }
-  }
-
-  private static async sendAssignmentNotification(
-    userId: string | null,
-    email: string,
-    formName: string,
-    assignmentId: string,
-    executionId: string
-  ) {
-    console.log('📬 SENDING ASSIGNMENT NOTIFICATION:', {
-      userId,
-      email,
-      formName,
-      assignmentId
-    });
-
-    try {
-      if (!userId) {
-        console.log('⚠️ No user ID available, skipping in-app notification');
-        return { success: true, notificationId: null };
-      }
-
-      const notificationData = {
-        user_id: userId,
-        type: 'form_assignment',
-        title: 'New Form Assignment',
-        message: `You have been assigned to work on form: ${formName}`,
-        data: {
-          form_name: formName,
-          assignment_id: assignmentId,
-          workflow_execution_id: executionId,
-          action_required: true
-        }
-      };
-
-      console.log('💾 Creating notification:', JSON.stringify(notificationData, null, 2));
-
-      const { data: notification, error: notificationError } = await engineDb()
-        .from('notifications')
-        .insert(notificationData)
-        .select()
-        .single();
-
-      if (notificationError) {
-        console.error('❌ Notification creation failed:', notificationError);
-        return { success: false, error: notificationError.message };
-      }
-
-      console.log('✅ Notification created successfully:', notification.id);
-      return { success: true, notificationId: notification.id };
-
-    } catch (error) {
-      console.error('❌ Notification sending failed:', error);
-      return { 
-        success: false, 
-        error: error instanceof Error ? error.message : 'Unknown notification error' 
-      };
-    }
-  }
-
-  private static async assignRoleToUser(
-    userId: string,
-    roleId: string,
-    assignedBy?: string
-  ): Promise<{ success: boolean; assigned: boolean; error?: string }> {
-    console.log('🎭 ASSIGNING ROLE TO USER:', { userId, roleId, assignedBy });
-
-    try {
-      // First check if user already has a role assignment
-      const { data: existingAssignment } = await engineDb()
-        .from('user_role_assignments')
-        .select('id, role_id')
-        .eq('user_id', userId)
-        .single();
-
-      if (existingAssignment) {
-        // User already has a role - update it if different
-        if (existingAssignment.role_id === roleId) {
-          console.log('✅ User already has this role assigned');
-          return { success: true, assigned: false };
-        }
-
-        // Update to new role
-        const { error: updateError } = await engineDb()
-          .from('user_role_assignments')
-          .update({ role_id: roleId, assigned_by: assignedBy })
-          .eq('user_id', userId);
-
-        if (updateError) {
-          console.error('❌ Role update failed:', updateError);
-          return { success: false, assigned: false, error: updateError.message };
-        }
-
-        console.log('✅ Role updated successfully for user');
-        return { success: true, assigned: true };
-      }
-
-      // Insert new role assignment
-      const { error: insertError } = await engineDb()
-        .from('user_role_assignments')
-        .insert({
-          user_id: userId,
-          role_id: roleId,
-          assigned_by: assignedBy
-        });
-
-      if (insertError) {
-        console.error('❌ Role assignment failed:', insertError);
-        return { success: false, assigned: false, error: insertError.message };
-      }
-
-      console.log('✅ Role assigned successfully to user');
-      return { success: true, assigned: true };
-
-    } catch (error) {
-      console.error('❌ Role assignment error:', error);
-      return { 
-        success: false, 
-        assigned: false,
-        error: error instanceof Error ? error.message : 'Unknown role assignment error' 
-      };
-    }
-  }
-
   static async executeApprovalAction(context: NodeExecutionContext): Promise<ActionExecutionResult> {
     console.log('✅ EXECUTING APPROVAL ACTION');
     console.log('📋 Approval context:', {
@@ -485,7 +69,7 @@ export class ActionExecutors {
         notes: approvalNotes
       });
 
-      const { data, error } = await engineDb()
+      const { data, error } = await workflowDb()
         .from('form_submissions')
         .update({ 
           approval_status: approvalStatus,
@@ -519,7 +103,7 @@ export class ActionExecutors {
             }
           };
 
-          await engineDb()
+          await workflowDb()
             .from('notifications')
             .insert(notificationData);
 
@@ -558,111 +142,6 @@ export class ActionExecutors {
           actionType: 'approval',
           result: 'failed',
           error: error instanceof Error ? error.message : 'Approval action failed'
-        }
-      };
-    }
-  }
-
-  static async executeApproveFormAction(context: NodeExecutionContext): Promise<ActionExecutionResult> {
-    console.log('✅ EXECUTING APPROVE FORM ACTION');
-    
-    try {
-      const config = context.config;
-      const { data, error } = await engineDb()
-        .from('forms')
-        .update({ status: 'approved' })
-        .eq('id', config.targetFormId)
-        .select();
-
-      if (error) throw error;
-
-      return {
-        success: true,
-        output: {
-          actionType: 'approve_form',
-          targetFormId: config.targetFormId,
-          result: 'approved'
-        },
-        actionDetails: {
-          actionType: 'approve_form',
-          result: 'success',
-          targetFormId: config.targetFormId
-        }
-      };
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Form approval failed',
-        actionDetails: {
-          actionType: 'approve_form',
-          result: 'failed',
-          error: error instanceof Error ? error.message : 'Form approval failed'
-        }
-      };
-    }
-  }
-
-  static async executeUpdateFormLifecycleStatusAction(context: NodeExecutionContext): Promise<ActionExecutionResult> {
-    console.log('🔄 EXECUTING UPDATE FORM LIFECYCLE STATUS ACTION');
-    console.log('📋 Update config:', JSON.stringify(context.config, null, 2));
-    
-    try {
-      const config = context.config;
-      
-      if (!config.targetFormId) {
-        throw new Error('Target form ID is required for lifecycle status update');
-      }
-      
-      if (!config.newStatus) {
-        throw new Error('New status is required for form lifecycle update');
-      }
-
-      console.log('🔄 Updating form lifecycle status:', {
-        formId: config.targetFormId,
-        newStatus: config.newStatus
-      });
-
-      const { data, error } = await engineDb()
-        .from('forms')
-        .update({ 
-          status: config.newStatus,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', config.targetFormId)
-        .select();
-
-      if (error) {
-        console.error('❌ Form lifecycle status update failed:', error);
-        throw error;
-      }
-
-      console.log('✅ Form lifecycle status updated successfully:', data);
-
-      return {
-        success: true,
-        output: {
-          actionType: 'update_form_lifecycle_status',
-          targetFormId: config.targetFormId,
-          targetFormName: config.targetFormName,
-          newStatus: config.newStatus,
-          updatedForm: data?.[0]
-        },
-        actionDetails: {
-          actionType: 'update_form_lifecycle_status',
-          result: 'success',
-          targetFormId: config.targetFormId,
-          newStatus: config.newStatus
-        }
-      };
-    } catch (error) {
-      console.error('❌ Update form lifecycle status action failed:', error);
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Form lifecycle status update failed',
-        actionDetails: {
-          actionType: 'update_form_lifecycle_status',
-          result: 'failed',
-          error: error instanceof Error ? error.message : 'Form lifecycle status update failed'
         }
       };
     }
@@ -722,7 +201,7 @@ export class ActionExecutors {
           });
           const newIds = expanded.filter(id => !baseUserIds.includes(id));
           if (newIds.length > 0) {
-            const { data: delegateProfiles } = await engineDb()
+            const { data: delegateProfiles } = await workflowDb()
               .from('user_profiles')
               .select('id, email')
               .in('id', newIds);
@@ -760,7 +239,7 @@ export class ActionExecutors {
 
               console.log('💾 Creating in-app notification for:', recipient.email);
 
-              const { error: notificationError } = await engineDb()
+              const { error: notificationError } = await workflowDb()
                 .from('notifications')
                 .insert(notificationData);
 
@@ -806,7 +285,7 @@ export class ActionExecutors {
           });
 
           // Call the edge function to send email
-          const { data: emailResult, error: emailError } = await engineDb().functions.invoke('send-template-email', {
+          const { data: emailResult, error: emailError } = await workflowDb().functions.invoke('send-template-email', {
             body: {
               templateId: notificationConfig.emailTemplateId,
               recipients: recipientEmails,
@@ -899,7 +378,7 @@ export class ActionExecutors {
       } else if (recipientConfig.type === 'static' && recipientConfig.emails?.length > 0) {
         // Static emails - look up user IDs for each
         for (const email of recipientConfig.emails) {
-          const { data: userProfile } = await engineDb()
+          const { data: userProfile } = await workflowDb()
             .from('user_profiles')
             .select('id')
             .eq('email', email)
@@ -931,7 +410,7 @@ export class ActionExecutors {
                   // Check if it's an email or a UUID
                   if (userId.includes('@')) {
                     // It's already an email
-                    const { data: userProfile } = await engineDb()
+                    const { data: userProfile } = await workflowDb()
                       .from('user_profiles')
                       .select('id')
                       .eq('email', userId)
@@ -943,7 +422,7 @@ export class ActionExecutors {
                     });
                   } else {
                     // It's a user ID - look up email
-                    const { data: userProfile } = await engineDb()
+                    const { data: userProfile } = await workflowDb()
                       .from('user_profiles')
                       .select('id, email')
                       .eq('id', userId)
@@ -966,7 +445,7 @@ export class ActionExecutors {
               for (const groupId of fieldValue.groups) {
                 if (typeof groupId === 'string' && groupId.length > 0) {
                   // Get group members
-                  const { data: groupMembers } = await engineDb()
+                  const { data: groupMembers } = await workflowDb()
                     .rpc('get_group_members', { _group_id: groupId });
                   
                   if (groupMembers && Array.isArray(groupMembers)) {
@@ -992,7 +471,7 @@ export class ActionExecutors {
             console.log('📧 Extracted emails:', emails);
             
             for (const email of emails) {
-              const { data: userProfile } = await engineDb()
+              const { data: userProfile } = await workflowDb()
                 .from('user_profiles')
                 .select('id')
                 .eq('email', email)
@@ -1017,7 +496,7 @@ export class ActionExecutors {
           recipients.push(result);
         }
       } else if (recipientType === 'specific_user' && notificationConfig.specificEmail) {
-        const { data: userProfile } = await engineDb()
+        const { data: userProfile } = await workflowDb()
           .from('user_profiles')
           .select('id')
           .eq('email', notificationConfig.specificEmail)
@@ -1040,7 +519,7 @@ export class ActionExecutors {
 
     // If no email found but we have submitter ID, look up user profile
     if (!email && context.submitterId) {
-      const { data: userProfile } = await engineDb()
+      const { data: userProfile } = await workflowDb()
         .from('user_profiles')
         .select('email')
         .eq('id', context.submitterId)

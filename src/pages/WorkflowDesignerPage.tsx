@@ -1,3 +1,4 @@
+import { getLinkRecordFilter } from '@/lib/action-record-filters';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -231,8 +232,7 @@ const WorkflowDesignerPage = () => {
       } else {
         toast({
           title: "Save failed",
-          description:
-            "Failed to save workflow. Check the browser console for details, then try again.",
+          description: "Failed to save workflow. Check the browser console for details, then try again.",
           variant: "destructive",
         });
       }
@@ -458,14 +458,14 @@ const WorkflowDesignerPage = () => {
             || config.crossReferenceFieldName
             || config.autoLinkBack
           ) {
-            config.actionType = config.updateScope
+            config.actionType = config.updateScope || config.linkedRecordFilter
               ? 'update_linked_records'
-              : (config.matchScope && !config.autoLinkBack && !config.recordCount
+              : ((config.matchScope || config.linkRecordFilter) && !config.autoLinkBack && !config.recordCount
                 ? 'link_existing_record'
                 : 'create_linked_record');
-          } else if (config.updateScope) {
+          } else if (config.updateScope || config.linkedRecordFilter) {
             config.actionType = 'update_linked_records';
-          } else if (config.matchScope && config.crossReferenceFieldId) {
+          } else if ((config.matchScope || config.linkRecordFilter) && config.crossReferenceFieldId) {
             config.actionType = 'link_existing_record';
           } else if (
             config.targetFormId
@@ -550,14 +550,14 @@ const WorkflowDesignerPage = () => {
 
        // Normalize link_existing_record config
        if (config.actionType === 'link_existing_record') {
-         if (!config.matchScope) config.matchScope = 'first';
-         if (!Array.isArray(config.fieldMappings)) config.fieldMappings = [];
+         config.linkRecordFilter = getLinkRecordFilter(config);
+         config.fieldMappings = [];
+         delete config.matchScope;
          if (!config.targetFormName && config.targetFormId) config.targetFormName = 'Child Form';
        }
 
        // Normalize update_linked_records config
        if (config.actionType === 'update_linked_records') {
-         if (!config.updateScope) config.updateScope = 'all';
          if (!config.targetFormName && config.targetFormId) config.targetFormName = 'Linked Form';
        }
 
@@ -622,11 +622,13 @@ const WorkflowDesignerPage = () => {
           const enhanced = config.enhancedCondition;
           const normalizeFlc = (flc: any) => {
             if (!flc) return flc;
-            const dateNorm = normalizeRelativeDateCondition(
-              flc.fieldType || config.fieldType || 'date',
-              flc.operator || '==',
-              flc.value,
-            );
+            const dateNorm = flc.valueType === 'field' || flc.typed === true
+              ? { operator: flc.operator || '==', value: flc.value }
+              : normalizeRelativeDateCondition(
+                flc.fieldType || config.fieldType || 'date',
+                flc.operator || '==',
+                flc.value,
+              );
             return {
               ...flc,
               formId: flc.formId || triggerForm?.id || config.formId || '',
@@ -864,7 +866,7 @@ const WorkflowDesignerPage = () => {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
           <TabsList className="grid w-full grid-cols-3 mb-4">
             <TabsTrigger value="designer" className="flex items-center space-x-2">
-              <Save className="icon-md" />
+              <Save className="icon-md text-module-workflows" />
               <span>Designer</span>
             </TabsTrigger>
             <TabsTrigger value="instances" className="flex items-center space-x-2">
@@ -872,7 +874,7 @@ const WorkflowDesignerPage = () => {
               <span>Execution History</span>
             </TabsTrigger>
             <TabsTrigger value="settings" className="flex items-center space-x-2">
-              <Settings className="icon-md" />
+              <Settings className="icon-md text-module-overview" />
               <span>Settings</span>
             </TabsTrigger>
           </TabsList>

@@ -807,7 +807,7 @@ if (fieldType === 'country' && value) {
   //         onClick={() => window.open(value, '_blank')}
   //         className="h-8"
   //       >
-  //         <Eye className="icon-xs mr-1" />
+  //         <Eye className="icon-xs mr-1 text-module-overview" />
   //         View
   //       </Button>
   //     );
@@ -926,7 +926,7 @@ if (['file', 'image'].includes(fieldType) && value) {
               className="h-7 px-2 text-xs"
               title="Preview file"
             >
-              <Eye className="icon-xs" />
+              <Eye className="icon-xs text-module-overview" />
             </Button>
             <Button
               variant="outline"

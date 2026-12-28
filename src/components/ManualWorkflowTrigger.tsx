@@ -182,13 +182,7 @@ export function ManualWorkflowTrigger({
             handleTriggerWorkflow(workflow);
           }}
           disabled={isExecuting}
-          className={`h-6 w-6 p-0 hover:bg-emerald-500/10 ${
-            result === 'success'
-              ? 'text-green-600'
-              : result === 'failed'
-              ? 'text-red-600'
-              : 'text-emerald-500'
-          }`}
+          className={`h-6 w-6 p-0 hover:bg-emerald-500/10 ${ result === 'success' ? 'text-green-600' : result === 'failed' ? 'text-red-600' : 'text-emerald-500' }`}
           title={`Run workflow: ${workflow.name}`}
         >
           {isExecuting ? (
@@ -198,7 +192,7 @@ export function ManualWorkflowTrigger({
           ) : result === 'failed' ? (
             <XCircle className="h-3 w-3" />
           ) : (
-            <Play className="h-3 w-3" />
+            <Play className="h-3 w-3 text-module-workflows" />
           )}
         </Button>
       );
@@ -225,7 +219,7 @@ export function ManualWorkflowTrigger({
         ) : result === 'failed' ? (
           <XCircle className="h-4 w-4 mr-1" />
         ) : (
-          <Play className="h-4 w-4 mr-1" />
+          <Play className="h-4 w-4 mr-1 text-module-workflows" />
         )}
         Run Workflow
       </Button>
@@ -280,7 +274,7 @@ export function ManualWorkflowTrigger({
               ) : result === 'failed' ? (
                 <XCircle className="h-4 w-4 text-red-500" />
               ) : (
-                <Play className="h-4 w-4 text-muted-foreground" />
+                <Play className="h-4 w-4 text-module-workflows" />
               )}
               <div className="flex flex-col">
                 <span className="font-medium">{workflow.name}</span>

@@ -30,7 +30,7 @@ export function FormBuilderHeader({
   return <div className="flex gap-2 items-center justify-between">
       <div className="flex gap-2 items-center">
         <Button variant="outline" onClick={() => onSave(false)} disabled={isSaving || isPublishing}>
-          <Save className="h-4 w-4 mr-2" />
+          <Save className="h-4 w-4 mr-2 text-module-workflows" />
           {isSaving ? 'Saving...' : isCreating ? 'Save Form' : 'Save Changes'}
         </Button>
         <Button onClick={() => onSave(true)} disabled={isSaving || isPublishing}>
@@ -44,7 +44,7 @@ export function FormBuilderHeader({
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
-                  <Settings className="h-4 w-4 mr-2" />
+                  <Settings className="h-4 w-4 mr-2 text-module-overview" />
                   Lifecycle
                 </Button>
               </DialogTrigger>

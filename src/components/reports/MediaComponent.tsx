@@ -31,7 +31,7 @@ export function MediaComponent({ media, onEdit, onDelete, isEditing = false }: M
     switch (media.media_type) {
       case 'image': return <Image className="icon-md" />;
       case 'video': return <Video className="icon-md" />;
-      case 'link': return <Link2 className="icon-md" />;
+      case 'link': return <Link2 className="icon-md text-module-relationship" />;
       case 'document': return <FileText className="icon-md" />;
       default: return null;
     }
@@ -52,12 +52,12 @@ export function MediaComponent({ media, onEdit, onDelete, isEditing = false }: M
               <div className="flex gap-1">
                 {onEdit && (
                   <Button variant="ghost" size="sm" onClick={() => onEdit(media)}>
-                    <Edit className="icon-xs" />
+                    <Edit className="icon-xs text-module-reports" />
                   </Button>
                 )}
                 {onDelete && (
                   <Button variant="ghost" size="sm" onClick={() => onDelete(media.id)}>
-                    <Trash2 className="icon-xs" />
+                    <Trash2 className="icon-xs text-module-compliance" />
                   </Button>
                 )}
               </div>

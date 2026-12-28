@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { Plus, Search, ClipboardList, Trash2, Edit, ChevronRight, AlertTriangle, CheckCircle, Clock, FileText, FileBox, Shield, Link2 } from 'lucide-react';
 import { PageBackButton } from '@/components/PageBackButton';
+import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -58,21 +62,18 @@ const AuditPage = () => {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Audit Programs</h1>
-          <p className="text-sm text-muted-foreground">Plan, execute, and track audits with findings and remediation</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {isAdmin && (
-            <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
-              <Plus className="icon-md" /> Create Audit
-            </Button>
-          )}
-          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
-        </div>
-      </div>
+    <DashboardLayout
+      title="Audit Programs"
+      description="Plan, execute, and track audits with findings and remediation"
+      actions={isAdmin ? (
+        <Button onClick={() => { resetForm(); setShowCreate(true); }}>
+          <Plus className="icon-md me-2" /> Create Audit
+        </Button>
+      ) : undefined}
+      back={<PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>}
+    >
+    <div className="space-y-6">
+      <PagePanel>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -94,19 +95,20 @@ const AuditPage = () => {
         </CardContent></Card>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[280px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search audits..." value={search} onChange={e => setSearch(e.target.value)} className="pl-10" />
-        </div>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            {AUDIT_STATUSES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
+      <PageToolbar
+        right={(
+          <>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="h-10 w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                {AUDIT_STATUSES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <PageSearch value={search} onChange={setSearch} placeholder="Search audits" />
+          </>
+        )}
+      />
 
       {isLoading ? (
         <div className="space-y-3">{[1, 2, 3].map(i => <Card key={i} className="animate-pulse"><CardContent className="p-4 h-20" /></Card>)}</div>
@@ -145,6 +147,7 @@ const AuditPage = () => {
           })}
         </div>
       )}
+      </PagePanel>
 
       {/* Create Audit Dialog */}
       <Dialog open={showCreate} onOpenChange={open => { if (!open) setShowCreate(false); }}>
@@ -202,6 +205,7 @@ const AuditPage = () => {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </DashboardLayout>
   );
 };
 
@@ -416,8 +420,8 @@ const FindingDetail = ({ findingId, auditId, onBack }: { findingId: string; audi
             <Badge className={stDef?.color || ''}>{stDef?.label}</Badge>
             <Badge className={sevDef?.color || ''} variant="outline">{sevDef?.label}</Badge>
           </div>
-          {finding.control_id && <span className="text-xs text-muted-foreground flex items-center gap-1 mt-1"><Shield className="icon-xs" /> Linked to control</span>}
-          {finding.policy_id && <span className="text-xs text-muted-foreground flex items-center gap-1"><Link2 className="icon-xs" /> Linked to policy</span>}
+          {finding.control_id && <span className="text-xs text-muted-foreground flex items-center gap-1 mt-1"><Shield className="icon-xs text-module-compliance" /> Linked to control</span>}
+          {finding.policy_id && <span className="text-xs text-muted-foreground flex items-center gap-1"><Link2 className="icon-xs text-module-relationship" /> Linked to policy</span>}
         </div>
         <div className="flex gap-2">
           {isAdmin && finding.status !== 'closed' && allTasksComplete && (
@@ -500,7 +504,7 @@ const FindingDetail = ({ findingId, auditId, onBack }: { findingId: string; audi
                             <SelectItem value="overdue">Overdue</SelectItem>
                           </SelectContent>
                         </Select>
-                        <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => deleteTask.mutate(task.id)}><Trash2 className="icon-md" /></Button>
+                        <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => deleteTask.mutate(task.id)}><Trash2 className="icon-md text-module-compliance" /></Button>
                       </div>
                     )}
                   </CardContent>
@@ -513,7 +517,7 @@ const FindingDetail = ({ findingId, auditId, onBack }: { findingId: string; audi
         <TabsContent value="evidence" className="space-y-3 mt-4">
           {isAdmin && (
             <Button variant="outline" size="sm" onClick={() => setShowAddEvidence(true)} className="gap-1">
-              <Plus className="h-3.5 w-3.5" /> Add Evidence
+              <Plus className="h-3.5 w-3.5 text-module-forms" /> Add Evidence
             </Button>
           )}
           {evidence.length === 0 ? (
@@ -544,7 +548,7 @@ const FindingDetail = ({ findingId, auditId, onBack }: { findingId: string; audi
                       </div>
                       {isAdmin && (
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => deleteEvidence.mutate(item.id)}>
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5 text-module-compliance" />
                         </Button>
                       )}
                     </CardContent>

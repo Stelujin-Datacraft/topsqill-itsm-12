@@ -7,6 +7,7 @@ import { NodeConnections } from './nodeConnections';
 import { ActionExecutors } from './actionExecutors';
 import { RecordActionExecutors } from './recordActionExecutors';
 import { ConditionEvaluator } from './conditionEvaluator';
+import { prepareTypedConditions } from './typed-conditions';
 import { BranchDiscovery } from './branchDiscovery';
 import { ConditionEvaluationContext, IfConditionConfig } from './conditions';
 
@@ -49,18 +50,6 @@ export class NodeExecutors {
       };
 
       switch (config.actionType) {
-        case 'assign_form':
-          console.log('📝 CALLING ActionExecutors.executeAssignFormAction');
-          actionResult = await ActionExecutors.executeAssignFormAction(nodeContext);
-          break;
-        case 'approve_form':
-          console.log('✅ CALLING ActionExecutors.executeApproveFormAction');
-          actionResult = await ActionExecutors.executeApproveFormAction(nodeContext);
-          break;
-        case 'update_form_lifecycle_status':
-          console.log('🔄 CALLING ActionExecutors.executeUpdateFormLifecycleStatusAction');
-          actionResult = await ActionExecutors.executeUpdateFormLifecycleStatusAction(nodeContext);
-          break;
         case 'send_notification':
           console.log('🔔 CALLING ActionExecutors.executeSendNotificationAction');
           actionResult = await ActionExecutors.executeSendNotificationAction(nodeContext);
@@ -68,10 +57,6 @@ export class NodeExecutors {
         case 'change_field_value':
           console.log('🔧 CALLING RecordActionExecutors.executeChangeFieldValueAction');
           actionResult = await RecordActionExecutors.executeChangeFieldValueAction(nodeContext);
-          break;
-        case 'change_record_status':
-          console.log('🔄 CALLING RecordActionExecutors.executeChangeRecordStatusAction');
-          actionResult = await RecordActionExecutors.executeChangeRecordStatusAction(nodeContext);
           break;
         case 'create_record':
           console.log('➕ CALLING RecordActionExecutors.executeCreateRecordAction');
@@ -89,6 +74,11 @@ export class NodeExecutors {
           console.log('🔄 CALLING RecordActionExecutors.executeUpdateLinkedRecordsAction');
           actionResult = await RecordActionExecutors.executeUpdateLinkedRecordsAction(nodeContext);
           break;
+        case 'trigger_automation': {
+          const { executeTriggerAction } = await import('../../automation/trigger-action');
+          actionResult = await executeTriggerAction(nodeContext);
+          break;
+        }
         case 'create_combination_records':
           console.log('🔗✨ CALLING RecordActionExecutors.executeCreateCombinationRecordsAction');
           actionResult = await RecordActionExecutors.executeCreateCombinationRecordsAction(nodeContext);
@@ -239,6 +229,16 @@ export class NodeExecutors {
           };
 
           // Evaluate condition using the condition evaluator
+          const preparedConditions = await prepareTypedConditions(() => workflowDb(), config.enhancedCondition, {
+            formData: evaluationContext.formData,
+            triggerData: context.triggerData,
+            submissionId: context.submissionId,
+            submitterId: context.submitterId,
+            workflowId: context.workflowId,
+            executionId: context.executionId,
+          });
+          if (preparedConditions) evaluationContext.preparedConditions = preparedConditions;
+
           const evaluationResult = ConditionEvaluator.evaluateCondition(
             wrappedCondition,
             evaluationContext
@@ -294,6 +294,16 @@ export class NodeExecutors {
           };
 
           // Evaluate legacy condition
+          const preparedConditions = await prepareTypedConditions(() => workflowDb(), config.conditionConfig, {
+            formData: evaluationContext.formData,
+            triggerData: context.triggerData,
+            submissionId: context.submissionId,
+            submitterId: context.submitterId,
+            workflowId: context.workflowId,
+            executionId: context.executionId,
+          });
+          if (preparedConditions) evaluationContext.preparedConditions = preparedConditions;
+
           const evaluationResult = ConditionEvaluator.evaluateCondition(
             config.conditionConfig,
             evaluationContext
@@ -348,7 +358,7 @@ export class NodeExecutors {
         const newResumeAt = new Date(Date.now() + pollIntervalMinutes * 60 * 1000);
         
         // Update workflow execution to waiting status
-        await engineDb()
+        await workflowDb()
           .from('workflow_executions')
           .update({
             status: 'waiting',
@@ -371,7 +381,7 @@ export class NodeExecutors {
           .eq('id', context.executionId);
         
         // Log waiting status
-        await engineDb()
+        await workflowDb()
           .from('workflow_instance_logs')
           .insert({
             execution_id: context.executionId,
@@ -471,7 +481,7 @@ export class NodeExecutors {
       console.log(`📝 Marking ${nodeIds.length} nodes as ignored:`, nodeIds);
 
       // Get execution order for these entries
-      const { data: orderData } = await engineDb()
+      const { data: orderData } = await workflowDb()
         .rpc('get_next_execution_order', { exec_id: executionId });
       
       let executionOrder = orderData || 1;
@@ -492,7 +502,7 @@ export class NodeExecutors {
         duration_ms: 0
       }));
 
-      const { error } = await engineDb()
+      const { error } = await workflowDb()
         .from('workflow_instance_logs')
         .insert(logEntries);
 
@@ -542,7 +552,7 @@ export class NodeExecutors {
       console.log('⏳ Wait details:', waitDetails);
 
       // Update the workflow execution to 'waiting' status with scheduled resume time
-      const { error: updateError, data: updateData } = await engineDb()
+      const { error: updateError, data: updateData } = await workflowDb()
         .from('workflow_executions')
         .update({
           status: 'waiting',
@@ -566,7 +576,7 @@ export class NodeExecutors {
       console.log('✅ Workflow execution updated to waiting:', updateData);
 
       // Update the existing log entry to 'waiting' status (created by workflowExecutor)
-      const { error: logUpdateError } = await engineDb()
+      const { error: logUpdateError } = await workflowDb()
         .from('workflow_instance_logs')
         .update({
           status: 'waiting',

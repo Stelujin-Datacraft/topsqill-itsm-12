@@ -1,3 +1,4 @@
+import { clearCalculationCaches } from '@/lib/calculations/runtime';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,13 +16,15 @@ import { EnhancedFieldRuleBuilder } from './rules/EnhancedFieldRuleBuilder';
 import { EnhancedFormRuleBuilder } from './rules/EnhancedFormRuleBuilder';
 import { AIRuleSuggester } from './ai/AIRuleSuggester';
 import { FormNavigationPanel } from './FormNavigationPanel';
-import { Zap, Users, Settings, Save, ArrowLeft, Undo2 } from 'lucide-react';
+import { Zap, Users, Settings, Save, ArrowLeft, Undo2, Bookmark } from 'lucide-react';
+import { FormRecordMenuPanel } from './FormBuilder/FormRecordMenuPanel';
 import { toast } from '@/hooks/use-toast';
 import { schemaCache } from '@/services/schemaCache';
 
 // Import optimized components
 import { FormBuilderHeader } from './FormBuilder/FormBuilderHeader';
 import { FormDetailsPanel } from './FormBuilder/FormDetailsPanel';
+import { isValidSubmissionPrefix, resolveSubmissionPrefix } from '@/lib/submissionRef';
 import { FieldTypesPanel } from './FormBuilder/FieldTypesPanel';
 import { FieldPropertiesDialog } from './FormBuilder/FieldPropertiesDialog';
 import { FieldLayoutRenderer } from './FormBuilder/FieldLayoutRenderer';
@@ -33,11 +36,12 @@ import { useCrossReferenceSync } from '@/hooks/useCrossReferenceSync';
 import { Button } from '@/components/ui/button';
 import { WorkingFormProvider } from '@/hooks/useCurrentFormFields';
 import { orderedFieldsForPage } from './FormBuilder/moveFieldBetweenPages';
-const FORM_BUILDER_TABS = new Set(['details', 'builder', 'rules', 'preview', 'access', 'share']);
+const FORM_BUILDER_TABS = new Set(['details', 'builder', 'rules', 'preview', 'access', 'share', 'record-menu']);
 
 function FormBuilderContent({
-  formId
-}: FormBuilderProps) {
+  formId,
+  loadedForm,
+}: FormBuilderProps & { loadedForm?: Form | null }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
@@ -66,8 +70,10 @@ function FormBuilderContent({
   // Ref to prevent concurrent save operations
   const savingInProgressRef = useRef(false);
 
-  // Load the full form with all fields including customConfig
-  const { form: currentForm, loading } = useFormLoader(formId);
+  // The page shell already loaded this form. Fetch again only if that load did not finish.
+  const { form: fetchedForm, loading: fetchLoading } = useFormLoader(loadedForm ? undefined : formId);
+  const currentForm = loadedForm || fetchedForm;
+  const loading = loadedForm ? false : fetchLoading;
 
   // Use snapshot context
   const {
@@ -87,6 +93,13 @@ function FormBuilderContent({
 
   // Use snapshot data or fallback to current form
   const workingForm = snapshot.form || currentForm;
+  const editableSubmissionPrefix = workingForm?.submissionPrefix != null
+    ? workingForm.submissionPrefix
+    : resolveSubmissionPrefix(
+        undefined,
+        workingForm?.name || state.formName,
+        workingForm?.reference_id,
+      );
   const pages: FormPage[] = workingForm?.pages || [{
     id: 'default',
     name: 'Page 1',
@@ -180,6 +193,19 @@ function FormBuilderContent({
       });
       return;
     }
+    const submissionPrefix = resolveSubmissionPrefix(
+      snapshot.form.submissionPrefix,
+      snapshot.form.name,
+      snapshot.form.reference_id,
+    );
+    if (!isValidSubmissionPrefix(submissionPrefix)) {
+      toast({
+        title: "Record ID prefix required",
+        description: "Use 2 to 12 letters or numbers for the record ID prefix.",
+        variant: "destructive"
+      });
+      return;
+    }
     try {
       // Set ref lock immediately (synchronous)
       savingInProgressRef.current = true;
@@ -199,7 +225,8 @@ function FormBuilderContent({
           fieldRules: snapshot.form.fieldRules || [],
           formRules: snapshot.form.formRules || [],
           permissions: { view: [], submit: [], edit: [] },
-          shareSettings: { allowPublicAccess: false, sharedUsers: [] }
+          shareSettings: { allowPublicAccess: false, sharedUsers: [] },
+          submissionPrefix,
         };
         
         const newForm = await handleCreateForm(formData);
@@ -217,6 +244,7 @@ function FormBuilderContent({
         
         // Invalidate schema cache once after form creation
         schemaCache.invalidateCache();
+      clearCalculationCaches();
         
         toast({
           title: shouldPublish ? "Form created and published" : "Form created",
@@ -233,7 +261,8 @@ function FormBuilderContent({
         pages: snapshot.form.pages,
         fieldRules: snapshot.form.fieldRules,
         formRules: snapshot.form.formRules,
-        status: shouldPublish ? 'active' as const : snapshot.form.status
+        status: shouldPublish ? 'active' as const : snapshot.form.status,
+        submissionPrefix,
       };
       
       // Run form metadata update and field upsert in parallel (different tables)
@@ -285,6 +314,7 @@ function FormBuilderContent({
       
       // Invalidate schema cache once after all operations complete
       schemaCache.invalidateCache();
+      clearCalculationCaches();
       
       toast({
         title: shouldPublish ? "Form published" : "Form saved",
@@ -432,13 +462,13 @@ function FormBuilderContent({
         <div className="flex-1 bg-white overflow-hidden min-h-0">
           <Tabs defaultValue={initialTab} className="w-full h-full flex flex-col">
             <div className="bg-white border-b border-gray-200 px-4 flex items-center justify-between gap-2">
-              <TabsList className="grid grid-cols-5 max-w-2xl">
+              <TabsList className="grid grid-cols-6 max-w-3xl">
                 <TabsTrigger value="details" className="flex items-center gap-2">
-                  <Settings className="h-4 w-4" />
+                  <Settings className="h-4 w-4 text-module-overview" />
                   Details
                 </TabsTrigger>
                 <TabsTrigger value="builder" className="flex items-center gap-2">
-                  <Settings className="h-4 w-4" />
+                  <Settings className="h-4 w-4 text-module-overview" />
                   Builder
                 </TabsTrigger>
                 <TabsTrigger value="rules" className="flex items-center gap-2">
@@ -447,8 +477,12 @@ function FormBuilderContent({
                 </TabsTrigger>
                 <TabsTrigger value="preview">Preview</TabsTrigger>
                 <TabsTrigger value="access" className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />
+                  <Users className="h-4 w-4 text-module-access" />
                   Access
+                </TabsTrigger>
+                <TabsTrigger value="record-menu" className="flex items-center gap-2">
+                  <Bookmark className="h-4 w-4" />
+                  Record Menu
                 </TabsTrigger>
               </TabsList>
               <div className="flex items-center gap-2">
@@ -478,10 +512,14 @@ function FormBuilderContent({
               updateFormDetails({
                 description
               });
+            }} submissionPrefix={editableSubmissionPrefix} setSubmissionPrefix={prefix => {
+              updateFormDetails({
+                submissionPrefix: prefix
+              });
             }} columnLayout={state.columnLayout} setColumnLayout={state.setColumnLayout} pages={pages} currentPageId={state.currentPageId} setCurrentPageId={state.setCurrentPageId} currentForm={workingForm} currentPageFieldsCount={currentPageFields.length} onAddPage={handleAddPage} onPageRename={handlePageRename} onPageDelete={handlePageDelete} currentPageFields={currentPageFields} selectedFieldId={state.selectedField?.id} highlightedFieldId={state.highlightedFieldId} onFieldClick={field => {
               state.setSelectedField(field);
               state.setShowFieldProperties(true);
-            }} onFieldDelete={fieldOperations.handleFieldDelete} onDragEnd={fieldOperations.handleDragEnd} showFormDetails={true} setShowFormDetails={() => {}} />
+            }} onFieldDelete={fieldOperations.handleFieldDelete} onDragEnd={fieldOperations.handleDragEnd} showFormDetails={true} setShowFormDetails={() => {}} onCalculationScheduleChange={calculationSchedule => updateFormDetails({ layout: { ...(workingForm?.layout || { columns: 1 }), calculationSchedule } })} />
             </TabsContent>
 
             <TabsContent value="builder" className="p-0 pt-4 flex-1 overflow-hidden mt-0 min-h-0 data-[state=active]:flex data-[state=active]:flex-col">
@@ -534,17 +572,22 @@ function FormBuilderContent({
                     updateFormDetails({
                       description
                     });
+                  }} submissionPrefix={editableSubmissionPrefix} setSubmissionPrefix={prefix => {
+                    updateFormDetails({
+                      submissionPrefix: prefix
+                    });
                   }} columnLayout={workingForm?.layout?.columns as (1 | 2 | 3) || state.columnLayout} setColumnLayout={layout => {
                     state.setColumnLayout(layout);
                     updateFormDetails({
                       layout: {
+                        ...workingForm?.layout,
                         columns: layout
                       }
                     });
                   }} pages={pages} currentPageId={state.currentPageId} setCurrentPageId={state.setCurrentPageId} currentForm={workingForm} currentPageFieldsCount={currentPageFields.length} onAddPage={handleAddPage} onPageRename={handlePageRename} onPageDelete={handlePageDelete} currentPageFields={currentPageFields} selectedFieldId={state.selectedField?.id} highlightedFieldId={state.highlightedFieldId} onFieldClick={field => {
                     state.setSelectedField(field);
                     state.setShowFieldProperties(true);
-                  }} onFieldDelete={fieldOperations.handleFieldDelete} onDragEnd={fieldOperations.handleDragEnd} showFormDetails={state.showFormDetails} setShowFormDetails={state.setShowFormDetails} />
+                  }} onFieldDelete={fieldOperations.handleFieldDelete} onDragEnd={fieldOperations.handleDragEnd} showFormDetails={state.showFormDetails} setShowFormDetails={state.setShowFormDetails} onCalculationScheduleChange={calculationSchedule => updateFormDetails({ layout: { ...(workingForm?.layout || { columns: 1 }), calculationSchedule } })} />
                   </div>
                   
                   {/* Scrollable Form Fields */}
@@ -605,7 +648,7 @@ function FormBuilderContent({
                     <Card className="bg-card shadow-sm">
                       <CardHeader>
                         <CardTitle className="flex items-center gap-2">
-                          <Settings className="h-5 w-5" />
+                          <Settings className="h-5 w-5 text-module-overview" />
                           Field Rules
                         </CardTitle>
                       </CardHeader>
@@ -657,6 +700,10 @@ function FormBuilderContent({
                   </CardContent>
                 </Card>}
             </TabsContent>
+
+            <TabsContent value="record-menu" className="p-0 pt-4 flex-1 overflow-y-auto min-h-0 mt-0">
+              <FormRecordMenuPanel formId={currentForm?.id || formId} />
+            </TabsContent>
           </Tabs>
         </div>
       </div>
@@ -668,14 +715,11 @@ export function FormBuilder({
   // Load the complete form with all fields using useFormLoader
   // This ensures we have consistent form data with proper field IDs
   const { form: loadedForm, loading: formLoading } = useFormLoader(formId);
-  const { loading: formsLoading } = useFormsData();
-  
-  const loading = formLoading || formsLoading;
-  
+
   return <FormSnapshotProvider initialForm={loadedForm}>
-      {loading && !loadedForm ? <div className="flex-1 flex items-center justify-center">
+      {formLoading && !loadedForm ? <div className="flex-1 flex items-center justify-center">
           <div className="text-muted-foreground">Loading forms...</div>
-        </div> : <FormBuilderContent formId={formId} />}
+        </div> : <FormBuilderContent formId={formId} loadedForm={loadedForm} />}
     </FormSnapshotProvider>;
 }
 export default FormBuilder;

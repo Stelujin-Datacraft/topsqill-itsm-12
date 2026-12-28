@@ -128,7 +128,7 @@ export function SubmissionAnalytics({ data }: SubmissionAnalyticsProps) {
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center space-x-2">
-            <Users className="icon-md text-accent" />
+            <Users className="icon-md text-module-access" />
             <div>
               <p className="text-sm font-medium text-muted-foreground">Submitters</p>
               <p className="text-2xl font-bold text-accent">{analytics.uniqueSubmitters}</p>

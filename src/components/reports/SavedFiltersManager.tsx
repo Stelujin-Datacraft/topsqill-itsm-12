@@ -65,7 +65,7 @@ export function SavedFiltersManager({
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "h-7 px-2" : undefined}>
-            <BookmarkPlus className={`${compact ? 'h-3.5 w-3.5 mr-1' : 'icon-md mr-2'} text-module-forms`} />
+            <BookmarkPlus className={`${compact ?'h-3.5 w-3.5 mr-1' :'icon-md mr-2'}`} />
             {compact ? 'Saved' : 'Saved Filters'}
             {savedFilters.length > 0 && (
               <Badge variant="secondary" className={compact ? "ml-1 h-4 px-1 text-[10px]" : "ml-2"}>
@@ -138,7 +138,7 @@ export function SavedFiltersManager({
                           variant="outline"
                           onClick={() => handleDeleteClick(filter)}
                         >
-                          <Trash2 className="icon-xs" />
+                          <Trash2 className="icon-xs text-module-compliance" />
                         </Button>
                       </div>
                     </div>

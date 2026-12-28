@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
 import { Plus, Search, Shield, Settings, Trash2, Edit, ChevronRight, CheckCircle, AlertTriangle, XCircle, BarChart3, Link2, FlaskConical } from 'lucide-react';
 import { PageBackButton } from '@/components/PageBackButton';
+import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PagePanel } from '@/components/shared/PagePanel';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 import { Button } from '@/components/ui/button';
 import ControlDetailPanel from '@/components/compliance/ControlDetailPanel';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -43,7 +48,7 @@ const CompliancePage = () => {
     return (
       <div className="flex items-center justify-center h-[60vh]">
         <div className="text-center space-y-2">
-          <Shield className="h-12 w-12 text-muted-foreground mx-auto" />
+          <Shield className="h-12 w-12 mx-auto text-module-compliance" />
           <h3 className="text-lg font-medium">No Project Selected</h3>
           <p className="text-sm text-muted-foreground">Select a project to manage compliance.</p>
         </div>
@@ -56,26 +61,21 @@ const CompliancePage = () => {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Compliance Frameworks</h1>
-          <p className="text-sm text-muted-foreground">Manage compliance frameworks, controls, and mappings</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {isAdmin && (
-            <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
-              <Plus className="icon-md" /> Add Framework
-            </Button>
-          )}
-          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
-        </div>
-      </div>
-
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input placeholder="Search frameworks..." value={search} onChange={e => setSearch(e.target.value)} className="pl-10" />
-      </div>
+    <DashboardLayout
+      title="Compliance Frameworks"
+      description="Manage compliance frameworks, controls, and mappings"
+      actions={isAdmin ? (
+        <Button onClick={() => { resetForm(); setShowCreate(true); }}>
+          <Plus className="icon-md me-2" /> Add Framework
+        </Button>
+      ) : undefined}
+      back={<PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>}
+    >
+    <div className="space-y-6">
+      <PagePanel>
+      <PageToolbar
+        right={<PageSearch value={search} onChange={setSearch} placeholder="Search frameworks" />}
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -106,14 +106,9 @@ const CompliancePage = () => {
       ) : filtered.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <Shield className="h-12 w-12 text-muted-foreground mb-3" />
+            <Shield className="h-12 w-12 mb-3 text-module-compliance" />
             <h3 className="text-lg font-medium">No frameworks yet</h3>
             <p className="text-sm text-muted-foreground mt-1">Create your first compliance framework.</p>
-            {isAdmin && (
-              <Button onClick={() => { resetForm(); setShowCreate(true); }} className="mt-4 gap-2">
-                <Plus className="icon-md" /> Add Framework
-              </Button>
-            )}
           </CardContent>
         </Card>
       ) : (
@@ -135,14 +130,14 @@ const CompliancePage = () => {
                         e.stopPropagation();
                         setEditFw(fw);
                         setForm({ name: fw.name, description: fw.description || '', framework_type: fw.framework_type, version: fw.version || '' });
-                      }}><Edit className="h-3.5 w-3.5" /></Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={e => { e.stopPropagation(); setDeleteId(fw.id); }}><Trash2 className="h-3.5 w-3.5" /></Button>
+                      }}><Edit className="h-3.5 w-3.5 text-module-reports" /></Button>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={e => { e.stopPropagation(); setDeleteId(fw.id); }}><Trash2 className="h-3.5 w-3.5 text-module-compliance" /></Button>
                     </div>
                   )}
                 </div>
                 <div className="flex items-center gap-3 mt-3 text-xs text-muted-foreground">
                   {fw.version && <Badge variant="secondary" className="text-xs">v{fw.version}</Badge>}
-                  <Badge variant={fw.status === 'active' ? 'default' : 'secondary'} className="text-xs">{fw.status}</Badge>
+                  <Badge className={`text-xs capitalize ${fw.status === 'active' || fw.status === 'inactive' ? activeInactiveBadgeClass(fw.status) : ''}`} variant={fw.status === 'active' || fw.status === 'inactive' ? 'outline' : 'secondary'}>{fw.status}</Badge>
                   <ChevronRight className="icon-md ml-auto" />
                 </div>
               </CardContent>
@@ -150,6 +145,7 @@ const CompliancePage = () => {
           ))}
         </div>
       )}
+      </PagePanel>
 
       {/* Create/Edit Dialog */}
       <Dialog open={showCreate || !!editFw} onOpenChange={open => { if (!open) { setShowCreate(false); setEditFw(null); } }}>
@@ -193,6 +189,7 @@ const CompliancePage = () => {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </DashboardLayout>
   );
 };
 
@@ -226,24 +223,17 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
   const progress = controls.length ? Math.round(((implemented + partial * 0.5) / controls.length) * 100) : 0;
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-foreground">{fw?.name || 'Framework'}</h1>
-            <Badge variant="outline">{FRAMEWORK_TYPES.find(t => t.value === fw?.framework_type)?.label}</Badge>
-          </div>
-          {fw?.description && <p className="text-sm text-muted-foreground">{fw.description}</p>}
-        </div>
-        <div className="flex items-center gap-2">
-          {isAdmin && (
-            <Button onClick={() => { resetForm(); setShowCreate(true); }} className="gap-2">
-              <Plus className="icon-md" /> Add Control
-            </Button>
-          )}
-          <PageBackButton onClick={onBack}>Back to Frameworks</PageBackButton>
-        </div>
-      </div>
+    <DashboardLayout
+      title={fw?.name || 'Framework'}
+      description={fw?.description || FRAMEWORK_TYPES.find(t => t.value === fw?.framework_type)?.label}
+      actions={isAdmin ? (
+        <Button onClick={() => { resetForm(); setShowCreate(true); }}>
+          <Plus className="icon-md me-2" /> Add Control
+        </Button>
+      ) : undefined}
+      back={<PageBackButton onClick={onBack}>Back to Frameworks</PageBackButton>}
+    >
+    <div className="space-y-6">
 
       {/* Progress overview */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -275,10 +265,7 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
       </div>
 
       <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
-        <div className="relative flex-1 sm:min-w-[280px] w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search controls..." value={search} onChange={e => setSearch(e.target.value)} className="pl-10" />
-        </div>
+        <PageSearch value={search} onChange={setSearch} placeholder="Search controls..." />
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-full sm:w-[200px]"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
@@ -293,7 +280,7 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
       ) : filtered.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <Settings className="h-12 w-12 text-muted-foreground mb-3" />
+            <Settings className="h-12 w-12 mb-3 text-module-overview" />
             <h3 className="text-lg font-medium">No controls yet</h3>
             <p className="text-sm text-muted-foreground mt-1">Add controls to track compliance.</p>
           </CardContent>
@@ -328,8 +315,8 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
                           e.stopPropagation();
                           setEditCtrl(ctrl);
                           setForm({ control_id_ref: ctrl.control_id_ref, title: ctrl.title, description: ctrl.description || '', category: ctrl.category || '', implementation_status: ctrl.implementation_status, risk_level: ctrl.risk_level });
-                        }}><Edit className="icon-md" /></Button>
-                        <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={(e) => { e.stopPropagation(); setDeleteId(ctrl.id); }}><Trash2 className="icon-md" /></Button>
+                        }}><Edit className="icon-md text-module-reports" /></Button>
+                        <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={(e) => { e.stopPropagation(); setDeleteId(ctrl.id); }}><Trash2 className="icon-md text-module-compliance" /></Button>
                       </div>
                     )}
                     <ChevronRight className="icon-md text-muted-foreground" />
@@ -405,6 +392,7 @@ const FrameworkDetail = ({ frameworkId, onBack }: { frameworkId: string; onBack:
         />
       )}
     </div>
+    </DashboardLayout>
   );
 };
 

@@ -27,7 +27,7 @@ export function NavMain({
         {items.map((item) => {
           const active = location.pathname === item.url
           return (
-            <SidebarMenuItem key={item.title}>
+            <SidebarMenuItem key={item.url}>
               <SidebarMenuButton 
                 asChild 
                 isActive={active}
@@ -41,7 +41,7 @@ export function NavMain({
                     <AppIcon
                       icon={item.icon}
                       size="md"
-                      className={active ? 'text-sidebar-primary-foreground' : (item.iconColor ?? 'text-sidebar-foreground/80')}
+                      className={active ? 'text-sidebar-primary-foreground' : 'text-sidebar-foreground/80'}
                     />
                   )}
                   <span>{item.title}</span>

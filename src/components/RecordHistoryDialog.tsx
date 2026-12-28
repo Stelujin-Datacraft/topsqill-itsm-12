@@ -236,7 +236,7 @@ export const RecordHistoryDialog: React.FC<RecordHistoryDialogProps> = ({
       <DialogContent className="max-w-2xl max-h-[80vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <History className="h-5 w-5" />
+            <History className="h-5 w-5 text-module-reports" />
             Record History
           </DialogTitle>
           <DialogDescription>
@@ -247,11 +247,11 @@ export const RecordHistoryDialog: React.FC<RecordHistoryDialogProps> = ({
         <ScrollArea className="h-[500px] pr-4">
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
+              <RefreshCw className="h-8 w-8 animate-spin text-module-feeds" />
             </div>
           ) : history.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-              <History className="h-12 w-12 mb-4 opacity-50" />
+              <History className="h-12 w-12 mb-4 opacity-50 text-module-reports" />
               <p>No history recorded for this record</p>
             </div>
           ) : (

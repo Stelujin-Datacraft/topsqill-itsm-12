@@ -13,6 +13,7 @@ import NoProjectSelected from '@/components/NoProjectSelected';
  import { useToast } from '@/hooks/use-toast';
  import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
  import { WorkflowQueueMonitor } from '@/components/workflows/WorkflowQueueMonitor';
+import { PagePanel } from '@/components/shared/PagePanel';
  import { ListTree, Inbox } from 'lucide-react';
 
 const Workflows = () => {
@@ -108,20 +109,20 @@ const Workflows = () => {
        </TabsList>
  
        <TabsContent value="workflows">
-         <div className="smart-panel rounded-lg border border-border bg-card shadow-sm p-4 sm:p-6">
+         <PagePanel>
            <WorkflowsList
            workflows={visibleWorkflows}
            onView={handleViewWorkflow}
            onEdit={handleEditWorkflow}
            onDelete={handleDeleteWorkflow}
          />
-         </div>
+         </PagePanel>
        </TabsContent>
  
        <TabsContent value="queue">
-         <div className="smart-panel rounded-lg border border-border bg-card shadow-sm p-4 sm:p-6">
+         <PagePanel>
            <WorkflowQueueMonitor />
-         </div>
+         </PagePanel>
        </TabsContent>
      </Tabs>
    </DashboardLayout>

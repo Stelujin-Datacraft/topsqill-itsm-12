@@ -152,9 +152,11 @@ export interface WorkflowActionSpec {
   sourceLinkedFormId?: string;
   sourceLinkedFormName?: string;
   recordCount?: number;
-  updateScope?: 'all' | 'first' | 'last';
-  /** link_existing_record: link first match or all matches */
-  matchScope?: 'first' | 'all';
+  linkedRecordFilter?: import('@/lib/workflow-filters').WorkflowFilter;
+  recordFilter?: import('@/lib/workflow-filters').WorkflowFilter;
+  linkRecordFilter?: import('@/lib/workflow-filters').WorkflowFilter;
+  sourceRecordFilter?: import('@/lib/workflow-filters').WorkflowFilter;
+  secondSourceRecordFilter?: import('@/lib/workflow-filters').WorkflowFilter;
   combinationMode?: 'single' | 'dual';
   /**
    * Combination: user confirmed the XR + destination + mappings summary

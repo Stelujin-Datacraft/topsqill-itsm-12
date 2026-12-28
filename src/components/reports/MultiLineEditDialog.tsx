@@ -1,3 +1,4 @@
+import { notifyRecordsEdited } from '@/lib/calculations/runtime';
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -195,6 +196,7 @@ export function MultiLineEditDialog({
           }
         }
       }
+      notifyRecordsEdited(updates.map((u: any) => u.id), originalData);
 
       toast({
         title: "Success",
@@ -549,11 +551,7 @@ const renderFieldInput = (field: any, value: any, submissionId: string
               return (
                 <Star
                   key={index}
-                  className={`h-4 w-4 cursor-pointer transition-colors ${
-                    starValue <= (value || 0)
-                      ? 'fill-yellow-400 text-yellow-400'
-                      : 'text-muted-foreground/40'
-                  }`}
+                  className={`h-4 w-4 cursor-pointer transition-colors ${ starValue <= (value || 0) ?'fill-yellow-400' :'text-muted-foreground/40' }`}
                   onClick={() =>
                     handleFieldValueChange(submissionId, field.id, starValue)
                   }
@@ -891,24 +889,7 @@ return (
     {Array.isArray(formFields)
       ? formFields
           .filter((field) => {
-            const excludedFieldTypes = [
-              "header",
-              "description",
-              "section-break",
-              "horizontal-line",
-              "full-width-container",
-              "approval",
-              "query-field",
-              "geo-location",
-              "conditional-section",
-              "signature",
-              "dynamic-dropdown",
-              "rich-text",
-              "record-table",
-              "matrix-grid",
-              "workflow-trigger",
-              "barcode",
-              "cross-reference",
+            const excludedFieldTypes = ["header","description","section-break","horizontal-line","full-width-container","approval","query-field","geo-location","conditional-section","signature","dynamic-dropdown","rich-text","record-table","matrix-grid","workflow-trigger","barcode","cross-reference",
             ];
 
             if (excludedFieldTypes.includes(field.field_type)) return false;
@@ -948,24 +929,7 @@ return (
         {Array.isArray(formFields)
           ? formFields
               .filter((field) => {
-                const excludedFieldTypes = [
-                  "header",
-                  "description",
-                  "section-break",
-                  "horizontal-line",
-                  "full-width-container",
-                  "approval",
-                  "query-field",
-                  "geo-location",
-                  "conditional-section",
-                  "signature",
-                  "dynamic-dropdown",
-                  "rich-text",
-                  "record-table",
-                  "matrix-grid",
-                  "workflow-trigger",
-                  "barcode",
-                  "cross-reference",
+                const excludedFieldTypes = ["header","description","section-break","horizontal-line","full-width-container","approval","query-field","geo-location","conditional-section","signature","dynamic-dropdown","rich-text","record-table","matrix-grid","workflow-trigger","barcode","cross-reference",
                 ];
 
                 if (excludedFieldTypes.includes(field.field_type)) return false;

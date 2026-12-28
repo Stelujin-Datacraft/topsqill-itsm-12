@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Textarea } from '@/components/ui/textarea';
 import { Trash2, Plus } from 'lucide-react';
 import { FormField } from '@/types/form';
@@ -134,7 +135,7 @@ export function FormRuleBuilder({ fields, rules, onRulesChange }: FormRuleBuilde
           <Card key={rule.id} className="p-3">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2">
-                <Badge variant={rule.isActive ? 'default' : 'secondary'}>
+                <Badge className={activeInactiveBadgeClass(rule.isActive ? 'active' : 'inactive')}>
                   {rule.isActive ? 'Active' : 'Inactive'}
                 </Badge>
                 <span className="font-medium">{rule.name || 'Unnamed Rule'}</span>
@@ -153,7 +154,7 @@ export function FormRuleBuilder({ fields, rules, onRulesChange }: FormRuleBuilde
                   size="sm"
                   onClick={() => deleteRule(rule.id)}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4 text-module-compliance" />
                 </Button>
               </div>
             </div>
@@ -218,7 +219,7 @@ export function FormRuleBuilder({ fields, rules, onRulesChange }: FormRuleBuilde
               <div className="flex justify-between items-center mb-3">
                 <h4 className="font-medium">Conditions</h4>
                 <Button variant="outline" size="sm" onClick={addCondition}>
-                  <Plus className="h-4 w-4 mr-2" />
+                  <Plus className="h-4 w-4 mr-2 text-module-forms" />
                   Add Condition
                 </Button>
               </div>
@@ -281,7 +282,7 @@ export function FormRuleBuilder({ fields, rules, onRulesChange }: FormRuleBuilde
                           onClick={() => removeCondition(condition.id)}
                           disabled={editingRule.conditions.length === 1}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
                     </div>

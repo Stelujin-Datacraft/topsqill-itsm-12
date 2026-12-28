@@ -345,7 +345,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
     return (
       <Card className="border-dashed">
         <CardContent className="p-8 text-center space-y-3">
-          <Database className="h-10 w-10 mx-auto text-muted-foreground" />
+          <Database className="h-10 w-10 mx-auto text-module-query" />
           <div>
             <p className="font-medium text-foreground">No Data Source Configured</p>
             <p className="text-sm text-muted-foreground mt-1">
@@ -538,7 +538,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
                   <p className="text-[10px] text-muted-foreground mt-1">{health.activeThresholds} active rule{health.activeThresholds !== 1 ? 's' : ''}</p>
                 </div>
                 <div className="h-12 w-12 rounded-xl bg-muted flex items-center justify-center">
-                  <Settings2 className="icon-xl text-muted-foreground" />
+                  <Settings2 className="icon-xl text-module-overview" />
                 </div>
               </div>
               <p className="text-[9px] text-muted-foreground/50 mt-1">Click to manage thresholds</p>
@@ -566,7 +566,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
       {requiresSpecificProject && !hasSpecificProject && (
         <Card className="border-dashed">
           <CardContent className="p-8 text-center space-y-3">
-            <Database className="h-10 w-10 mx-auto text-muted-foreground" />
+            <Database className="h-10 w-10 mx-auto text-module-query" />
             <div>
               <p className="font-medium text-foreground">Select a Project for Drill-Down</p>
               <p className="text-sm text-muted-foreground mt-1">
@@ -649,7 +649,7 @@ export function KPIDashboardTab({ perfProjectId, alerts = [], predictions = [], 
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                         {onNavigateToThresholds && (
                           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onNavigateToThresholds} title="Create threshold">
-                            <Settings2 className="h-3.5 w-3.5" />
+                            <Settings2 className="h-3.5 w-3.5 text-module-overview" />
                           </Button>
                         )}
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDismissPrediction(i)} title="Dismiss">

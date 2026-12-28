@@ -219,31 +219,23 @@
    };
  
    const examplePrompts = activeTab === 'field' 
-     ? [
-         "Show additional details field when priority is High or Critical",
-         "Make phone number required when contact method is Phone",
-         "Hide billing address if same as shipping address is checked",
-         "Disable end date if ongoing checkbox is selected"
+     ? ["Show additional details field when priority is High or Critical","Make phone number required when contact method is Phone","Hide billing address if same as shipping address is checked","Disable end date if ongoing checkbox is selected"
        ]
-     : [
-         "Auto-approve requests under $1000, send for review otherwise",
-         "Send email notification when status changes to Approved",
-         "Lock form after submission is approved",
-         "Start approval workflow when priority is High"
+     : ["Auto-approve requests under $1000, send for review otherwise","Send email notification when status changes to Approved","Lock form after submission is approved","Start approval workflow when priority is High"
        ];
  
    return (
      <Dialog open={isOpen} onOpenChange={setIsOpen}>
        <DialogTrigger asChild>
          <Button variant="outline" size="sm" className="gap-2">
-           <Sparkles className="h-4 w-4" />
+           <Sparkles className="h-4 w-4 text-module-query" />
            AI Suggest Rules
          </Button>
        </DialogTrigger>
        <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
          <DialogHeader>
            <DialogTitle className="flex items-center gap-2">
-             <Sparkles className="h-5 w-5 text-module-workflows" />
+             <Sparkles className="h-5 w-5 text-module-query" />
              AI Rule Suggester
            </DialogTitle>
          </DialogHeader>
@@ -251,7 +243,7 @@
          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'field' | 'form')} className="flex-1 flex flex-col overflow-hidden">
            <TabsList className="grid w-full grid-cols-2">
              <TabsTrigger value="field" className="gap-2">
-               <Settings className="h-4 w-4" />
+               <Settings className="h-4 w-4 text-module-overview" />
                Field Rules
              </TabsTrigger>
              <TabsTrigger value="form" className="gap-2">

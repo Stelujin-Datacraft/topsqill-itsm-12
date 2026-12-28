@@ -286,11 +286,17 @@ Use the "Execute" button to test your query before setting it to auto-execute.
 
 ## Helper Tools
 
-### Query Helper Panel
-The configuration interface includes helpers to insert IDs:
+### Query Builder
+Click **Open Query Builder** in the field configuration to build and test the query:
 
-1. **Current Form ID**: Click + to insert the current form's ID
-2. **Insert Field ID**: Select a field from the dropdown and click + to insert its ID
+1. Pick fields from the current form, its cross-references, and the forms they link to
+2. Run the query against a sample record
+3. Click **Use this query** to apply it to the field
+
+The **SQL Query** box shows the applied query and suggests fields as you type.
+
+### Names in Queries
+The Query Builder and the **SQL Query** box show form names, field names, dropdown values, users, and groups in place of their IDs, for example `SELECT FIELD("Environment") FROM "Asset Register"`. You can type these names or pick them from the suggestions. The query is still saved and run with the underlying IDs. Use **Show IDs** in the Query Builder to inspect them.
 
 ### Query Templates
 The "Templates & Guide" tab provides:
@@ -383,6 +389,23 @@ WHERE "description-field" LIKE '%keyword1%'
 ORDER BY submitted_at DESC
 ```
 
+### 4. Updating a Record from Its Linked Records
+
+An `UPDATE FORM` value can contain `SELECT` subqueries. Inside a subquery, `LINKED("Cross-reference")` limits the rows to the records linked on the record being updated. `EXISTS` and `NOT EXISTS` are also supported.
+
+```sql
+UPDATE FORM "Change Request"
+SET FIELD("Status") = CASE
+  WHEN (SELECT COUNT(*) FROM "Review Task" WHERE LINKED("Review Tasks")) > 0
+   AND (SELECT COUNT(*) FROM "Review Task"
+        WHERE LINKED("Review Tasks")
+          AND (FIELD("Status") != OPTION("Status", "Approved") OR FIELD("Status") IS NULL)) = 0
+  THEN OPTION("Status", "Approved")
+  ELSE OPTION("Status", "Pending")
+END
+WHERE submission_id = @submission_id
+```
+
 ## Integration with Other Fields
 
 ### Using Query Results in Forms
@@ -450,3 +473,32 @@ The Query Field is a versatile tool for dynamic data display in forms. Key featu
 - **Helper tools** for easy configuration
 
 Use the Templates & Guide tab in the configuration panel to get started quickly, and refer to this guide for advanced usage!
+
+## Calculations
+
+An `UPDATE FORM ... WHERE submission_id = @submission_id` query is a calculation for the open record.
+
+- Calculations that only read fields of the same record run in the browser without loading other records.
+- `LINKED()` subqueries load only the linked records, and queries that read the same form share one request.
+- Dependent calculations run in order. Only the calculations affected by a change run again, and their results are saved together.
+- Results are checked against the target field type. If a value does not fit, the field keeps its current value and the error names the field.
+- When a SQL query, workflow, data feed, the API or another user changes a record, its calculations and the records that read it are recalculated within about a second. Queries set to **Manual** or **On Submit** and queries that use the current user are not.
+- A query that is not limited with `LINKED()` can be affected by any record, so it is recalculated after every change only on forms with up to 2,000 records. Larger forms use a schedule, the Recalculate button, or update when shown.
+- One change recalculates up to 20,000 linked records. A schedule or the Recalculate button updates the rest.
+- Workflow steps wait for these calculations, so a later step reads the new values.
+- Record lists and report tables show saved values first, then recalculate the rows on screen and save what changed.
+- **Recalculate** on a list recalculates every record of the form. Form owners and administrators can use it.
+- **Refresh Daily** recalculates a date-based value once a day. Form Details > Calculations schedules a full recalculation of the form.
+
+| Function | Result |
+| --- | --- |
+| `TODAY()` | Today's date in the form's time zone |
+| `DATEDIFF(a, b)` | Days from `b` to `a`; negative when `a` is earlier |
+| `ARRAY(a, b)` | A list without duplicates |
+| `ARRAY_APPEND(list, v)` / `ARRAY_REMOVE(list, v)` | A list with a value added or removed |
+| `ARRAY_AGG(field)` | A list of values from a subquery |
+| `STRING_AGG(field, ', ')` | Values from a subquery joined as text |
+
+Background runs need the `20261228100000_form_calculation_schedules.sql` migration to keep run history.
+Recalculation after outside changes needs the `20261228150000_form_calculation_queue.sql` migration.
+The calculation engine in `src/lib/calculations/core` is copied to `backend/src/calculations/core` with `node scripts/sync-calculations.mjs`.

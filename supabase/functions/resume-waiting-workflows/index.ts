@@ -1,3 +1,7 @@
+import { evaluateFallbackCondition, isTypedWorkflowCondition, prepareTypedConditions } from './typed-conditions.ts'
+import { filterNeedsContext, loadFilterIdentity } from './filter-identity.ts'
+import { hasRecordFilter, filterSourceRecords, updateFilteredRecords } from './action-record-filters.ts'
+import { compileLinkedRecordFilter } from './workflow-filters.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
@@ -606,7 +610,7 @@ Deno.serve(async (req) => {
                 }
 
                 // Extract linked records from first source
-                const firstSourceRecords = extractLinkedRecords(
+                let firstSourceRecords = extractLinkedRecords(
                   triggerSubmissionData[config.sourceCrossRefFieldId],
                   config.sourceLinkedFormId
                 )
@@ -620,6 +624,31 @@ Deno.serve(async (req) => {
                     config.secondSourceLinkedFormId
                   )
                   console.log(`📋 Second source records: ${secondSourceRecords.length}`)
+                }
+
+                const filterContext = {
+                  submissionId: triggerSubmissionId || execution.submission_id,
+                  config,
+                  triggerData: execution.trigger_data || {},
+                }
+                const sourceForm = async (fieldId: string, configured?: string) => {
+                  if (configured) return configured
+                  const { data, error } = await supabase.from('form_fields')
+                    .select('custom_config, field_type').eq('id', fieldId).maybeSingle()
+                  if (error) throw new Error(error.message)
+                  let cfg = data?.custom_config || {}
+                  if (typeof cfg === 'string') cfg = JSON.parse(cfg)
+                  const nested = cfg.crossRefConfig || cfg.cross_ref_config || cfg
+                  return nested.targetFormId || nested.target_form_id || cfg.targetFormId || cfg.target_form_id
+                    || (data?.field_type === 'child-cross-reference' ? nested.parentFormId || cfg.parentFormId : undefined)
+                }
+                if (hasRecordFilter(config.sourceRecordFilter)) {
+                  firstSourceRecords = await filterSourceRecords(supabase, firstSourceRecords, config.sourceRecordFilter,
+                    await sourceForm(config.sourceCrossRefFieldId, config.sourceLinkedFormId), filterContext)
+                }
+                if (combinationMode === 'dual' && hasRecordFilter(config.secondSourceRecordFilter)) {
+                  secondSourceRecords = await filterSourceRecords(supabase, secondSourceRecords, config.secondSourceRecordFilter,
+                    await sourceForm(config.secondSourceCrossRefFieldId, config.secondSourceLinkedFormId), filterContext)
                 }
 
                 if (firstSourceRecords.length === 0) {
@@ -1099,7 +1128,18 @@ Deno.serve(async (req) => {
                 const isTargetFormDifferent = config.targetFormId !== triggerFormId
                 console.log('📋 Trigger form:', triggerFormId, 'Target form:', config.targetFormId, 'Is different:', isTargetFormDifferent)
                 
-                if (isTargetFormDifferent) {
+                if (hasRecordFilter(config.recordFilter)) {
+                  const output = await updateFilteredRecords(supabase, config, fieldValueMap, {
+                    submissionId: triggerSubmissionId,
+                    config,
+                    triggerData: {
+                      ...execution.trigger_data,
+                      formId: triggerFormId,
+                      submissionData: execution.trigger_data?.submissionData || {},
+                    },
+                  })
+                  nodeOutputData = { ...output, fieldDetails: results }
+                } else if (isTargetFormDifferent) {
                   // Bulk update all submissions in target form for each field
                   console.log('🔄 Performing bulk update on target form:', config.targetFormId)
                   
@@ -1565,28 +1605,39 @@ Deno.serve(async (req) => {
                   
                   console.log(`📋 Found ${linkedRefIds.length} linked records to potentially update`)
                   
-                  // Apply update scope
-                  let targetRefIds = linkedRefIds
-                  if (config.updateScope === 'first' && linkedRefIds.length > 0) {
-                    targetRefIds = [linkedRefIds[0]]
-                  } else if (config.updateScope === 'last' && linkedRefIds.length > 0) {
-                    targetRefIds = [linkedRefIds[linkedRefIds.length - 1]]
+                  const filter = config.linkedRecordFilter
+                  const hasFilter = Boolean(filter && (filter.conditions?.length || filter.logic?.trim()))
+                  let parentRef = execution.trigger_data?.submission_ref_id
+                  if (hasFilter && triggerSubmissionId && !parentRef && (filter.conditions || []).some((c: any) => c.valueType === 'parent' && c.parentField === '__ref')) {
+                    const { data: parent, error: parentError } = await supabase.from('form_submissions')
+                      .select('submission_ref_id').eq('id', triggerSubmissionId).maybeSingle()
+                    if (parentError) throw new Error(parentError.message)
+                    parentRef = parent?.submission_ref_id
                   }
-                  
-                  console.log(`📋 Updating ${targetRefIds.length} records (scope: ${config.updateScope || 'all'})`)
-                  
+                  const filterIdentity = hasFilter && filterNeedsContext(filter)
+                    ? await loadFilterIdentity(supabase, filter, { submissionId: triggerSubmissionId, workflowId: execution.workflow_id, triggerData: execution.trigger_data })
+                    : {}
+                  const matchesFilter = compileLinkedRecordFilter(filter, triggerSubmissionData, {
+                    ...filterIdentity,
+                    id: triggerSubmissionId,
+                    submission_ref_id: parentRef || filterIdentity.submission_ref_id,
+                  })
+
                   // Get linked submissions
-                  const { data: linkedSubmissions, error: fetchError } = await supabase
+                  let linkedQuery = supabase
                     .from('form_submissions')
-                    .select('id, submission_data')
-                    .in('submission_ref_id', targetRefIds)
-                  
+                    .select('id, submission_ref_id, submission_data, form_id, approval_status, submitted_at, submitted_by')
+                    .in('submission_ref_id', linkedRefIds)
+                  if (hasFilter && config.targetFormId) linkedQuery = linkedQuery.eq('form_id', config.targetFormId)
+                  const { data: linkedSubmissions, error: fetchError } = await linkedQuery
+
                   if (fetchError) {
                     throw new Error(`Failed to fetch linked submissions: ${fetchError.message}`)
                   }
                   
                   let updatedCount = 0
                   for (const linkedSub of linkedSubmissions || []) {
+                    if (hasFilter && !matchesFilter(linkedSub)) continue
                     const currentData = linkedSub.submission_data || {}
                     const updatedData = { ...(typeof currentData === 'object' ? currentData : {}) }
                     
@@ -1638,7 +1689,6 @@ Deno.serve(async (req) => {
                   nodeOutputData = {
                     updatedCount,
                     totalLinked: linkedRefIds.length,
-                    updateScope: config.updateScope || 'all',
                     success: true
                   }
                 }
@@ -1753,6 +1803,16 @@ Deno.serve(async (req) => {
                 }
               }
               
+              const preparedConditions = await prepareTypedConditions(() => supabase,
+                enhancedCondition ? { enhancedCondition } : { conditions: legacyConditions }, {
+                  formData: submissionData,
+                  triggerData,
+                  submissionId,
+                  submitterId: execution.submitter_id,
+                  workflowId: execution.workflow_id,
+                  executionId: execution.id,
+                })
+
               // Helper function to get field value from nested data
               const getFieldValue = (fieldPath: string, data: any): any => {
                 if (!fieldPath || !data) return undefined
@@ -2164,6 +2224,9 @@ Deno.serve(async (req) => {
                     return d >= today && d < new Date(today.getTime() + (n + 1) * 86400000)
                   }
                   default:
+                    if (isTypedWorkflowCondition({ operator })) {
+                      return evaluateFallbackCondition(left, right, operator)
+                    }
                     console.log(`⚠️ Unknown operator: ${operator}`)
                     return false
                 }
@@ -2198,6 +2261,8 @@ Deno.serve(async (req) => {
               
               // Evaluate a single legacy condition with waiting support
               const evaluateLegacyConditionWithWaiting = (condition: any): ConditionResult => {
+                const prepared = preparedConditions?.results.get(condition)
+                if (prepared) return prepared
                 const { field, operator, value } = condition
                 
                 // Try to get field value from submission data first, then trigger data
@@ -2238,6 +2303,9 @@ Deno.serve(async (req) => {
                   return { result: true, waiting: false }
                 }
                 
+                const prepared = preparedConditions?.results.get(flc)
+                if (prepared) return prepared
+
                 // Get field value from submission data using field ID
                 let actualValue = submissionData[fieldId]
                 
@@ -2266,7 +2334,9 @@ Deno.serve(async (req) => {
                 }
                 
                 // Use the unified compareValues function that handles arrays properly
-                const result = compareValues(actualValue, parsedExpected, operator)
+                const resolvedExpected = parsedExpected && typeof parsedExpected === 'object' && !Array.isArray(parsedExpected)
+                  && parsedExpected.__formFieldRef ? submissionData[parsedExpected.__formFieldRef] : parsedExpected
+                const result = compareValues(actualValue, resolvedExpected, operator)
                 console.log(`📊 Field-level condition result: ${result}`)
                 
                 return { result, waiting: false }
@@ -2305,7 +2375,7 @@ Deno.serve(async (req) => {
                     condResult = evaluateFieldLevelConditionWithWaiting(cond.fieldLevelCondition)
                   } else if (cond.fieldCondition) {
                     // Legacy field condition format
-                    condResult = evaluateLegacyConditionWithWaiting({
+                    condResult = preparedConditions?.results.get(cond.fieldCondition) || evaluateLegacyConditionWithWaiting({
                       field: cond.fieldCondition.fieldId,
                       operator: cond.fieldCondition.operator,
                       value: cond.fieldCondition.value

@@ -134,7 +134,7 @@ export function TopLevelPermissions({ projectId, userId, isCurrentUserAdmin }: T
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Settings className="icon-lg" />
+          <Settings className="icon-lg text-module-overview" />
           Top-Level Permissions
         </CardTitle>
         <p className="text-sm text-muted-foreground">

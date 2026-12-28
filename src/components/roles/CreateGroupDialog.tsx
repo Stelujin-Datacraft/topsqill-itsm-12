@@ -177,7 +177,7 @@ export function CreateGroupDialog({ children, isOpen, onOpenChange, editingGroup
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
+            <Users className="h-5 w-5 text-module-access" />
             {editingGroup ? 'Edit Group' : 'Create New Group'}
           </DialogTitle>
         </DialogHeader>

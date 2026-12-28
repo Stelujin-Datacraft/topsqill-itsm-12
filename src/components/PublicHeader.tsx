@@ -51,7 +51,7 @@ export function PublicHeader() {
                   </span>
                 </div>
                 <Button variant="outline" size="sm" asChild>
-                  <Link to="/dashboard">Dashboard</Link>
+                  <Link to="/projects">Projects</Link>
                 </Button>
                 <Button variant="ghost" size="sm" onClick={handleSignOut}>
                   Sign Out
@@ -102,7 +102,7 @@ export function PublicHeader() {
                     </span>
                   </div>
                   <Button variant="outline" size="sm" className="w-full justify-start" asChild>
-                    <Link to="/dashboard">Dashboard</Link>
+                    <Link to="/projects">Projects</Link>
                   </Button>
                   <Button variant="ghost" size="sm" className="w-full justify-start" onClick={handleSignOut}>
                     Sign Out

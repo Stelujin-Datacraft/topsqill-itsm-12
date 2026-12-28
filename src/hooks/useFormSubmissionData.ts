@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { backend as supabase } from '@/services/api';
+import { patchRows } from '@/hooks/useFreshCalculations';
 import { toast } from '@/hooks/use-toast';
 
 interface FormSubmission {
@@ -8,6 +9,7 @@ interface FormSubmission {
   submitted_by: string;
   submitted_at: string;
   submission_data: Record<string, any>;
+  submission_ref_id?: string;
   approval_status?: string;
   approved_by?: string;
   approval_timestamp?: string;
@@ -21,6 +23,7 @@ interface DatabaseSubmission {
   submitted_by: string;
   submitted_at: string;
   submission_data: any;
+  submission_ref_id?: string;
   approval_status?: string;
   approved_by?: string;
   approval_timestamp?: string;
@@ -35,14 +38,14 @@ export function useFormSubmissionData(formId?: string) {
   const formIdRef = useRef(formId);
   formIdRef.current = formId;
 
-  const loadSubmissions = useCallback(async (selectedFormId: string) => {
+  const loadSubmissions = useCallback(async (selectedFormId: string, silent = false) => {
     if (!selectedFormId) return;
 
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const { data, error } = await supabase
         .from('form_submissions')
-        .select('id, form_id, submitted_by, submitted_at, submission_data, approval_status, approved_by, approval_timestamp')
+        .select('id, form_id, submitted_by, submitted_at, submission_data, submission_ref_id, approval_status, approved_by, approval_timestamp')
         .eq('form_id', selectedFormId)
         .order('submitted_at', { ascending: false });
 
@@ -56,6 +59,7 @@ export function useFormSubmissionData(formId?: string) {
         submission_data: typeof submission.submission_data === 'string' 
           ? JSON.parse(submission.submission_data) 
           : submission.submission_data || {},
+        submission_ref_id: submission.submission_ref_id,
         approval_status: submission.approval_status,
         approved_by: submission.approved_by,
         approval_timestamp: submission.approval_timestamp,
@@ -72,7 +76,7 @@ export function useFormSubmissionData(formId?: string) {
         variant: "destructive",
       });
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
@@ -86,6 +90,8 @@ export function useFormSubmissionData(formId?: string) {
   useEffect(() => {
     if (!formId) return;
 
+    // One save can change many records, so wait for the last one before reloading.
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const channel = supabase
       .channel(`form-submissions-realtime-${formId}`)
       .on(
@@ -96,23 +102,26 @@ export function useFormSubmissionData(formId?: string) {
           table: 'form_submissions',
           filter: `form_id=eq.${formId}`,
         },
-        (payload) => {
-          console.log('🔄 Realtime form_submissions change:', payload.eventType);
-          // Re-fetch on any change
-          if (formIdRef.current) {
-            loadSubmissions(formIdRef.current);
-          }
+        () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            if (formIdRef.current) void loadSubmissions(formIdRef.current, true);
+          }, 400);
         }
       )
       .subscribe();
 
     return () => {
+      clearTimeout(timer);
       supabase.removeChannel(channel);
     };
   }, [formId, loadSubmissions]);
 
+  const applyChanges = useCallback((changes: Record<string, Record<string, any>>) => setSubmissions(prev => patchRows(prev, changes)), []);
+
   return {
     submissions,
+    applyChanges,
     loading,
     loadSubmissions
   };

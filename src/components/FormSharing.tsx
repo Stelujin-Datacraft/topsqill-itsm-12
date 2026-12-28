@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
+import { activeInactiveBadgeClass } from '@/lib/statusBadge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
@@ -103,7 +104,7 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="relative">
-          <Share2 className="h-4 w-4 mr-2" />
+          <Share2 className="h-4 w-4 mr-2 text-module-relationship" />
           Share
           {/* NEW: Red dot indicator for pending requests */}
           {(pendingRequestsFromFormAccess.length > 0 || pendingRequests.length > 0) && (
@@ -183,7 +184,7 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
               <div className="flex items-center gap-2">
                 {isPublic ? (
                   <>
-                    <Eye className="h-4 w-4 text-green-600" />
+                    <Eye className="h-4 w-4 text-module-overview" />
                     <span className="text-sm">Public - Anyone with link can access</span>
                   </>
                 ) : (
@@ -211,7 +212,7 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
                     size="sm"
                     onClick={() => handleCopyLink(formUrl)}
                   >
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-4 w-4 text-module-relationship" />
                   </Button>
                 </div>
               </div>
@@ -225,7 +226,7 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
                     size="sm"
                     onClick={() => handleCopyLink(editUrl)}
                   >
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-4 w-4 text-module-relationship" />
                   </Button>
                 </div>
               </div>
@@ -269,15 +270,12 @@ export function FormSharing({ form, onUpdateForm }: FormSharingProps) {
                     {formUsers.map((userAccess) => (
                       <div key={userAccess.id} className="flex items-center justify-between p-2 border rounded">
                         <div className="flex items-center gap-2">
-                          <Users className="h-4 w-4" />
+                          <Users className="h-4 w-4 text-module-access" />
                           <span className="text-sm">{userAccess.user_profile?.email}</span>
                           <Badge variant="secondary" className="text-xs">
                             {userAccess.role}
                           </Badge>
-                          <Badge 
-                            variant={userAccess.status === 'active' ? 'default' : 'secondary'} 
-                            className="text-xs"
-                          >
+                          <Badge className={`text-xs capitalize ${String(userAccess.status) === 'active' || String(userAccess.status) === 'inactive' ? activeInactiveBadgeClass(String(userAccess.status)) : ''}`} variant={String(userAccess.status) === 'active' || String(userAccess.status) === 'inactive' ? 'outline' : 'secondary'}>
                             {userAccess.status}
                           </Badge>
                         </div>

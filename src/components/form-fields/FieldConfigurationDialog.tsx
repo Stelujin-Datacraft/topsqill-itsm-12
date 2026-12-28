@@ -12,6 +12,8 @@ import { X, Plus } from 'lucide-react';
 import { useForm } from '@/contexts/FormContext';
 import { useFormsData } from '@/hooks/useFormsData';
 import { toast } from '@/hooks/use-toast';
+import { FormConditionOperator, FormConditionValue } from '@/components/rules/FormConditionEditor';
+import { isConditionField, isTypedCondition, typedConditionPatch } from '@/lib/form-conditions';
 
 // Field types that accept user input and can meaningfully appear in cross-reference config lists.
 const INPUT_FIELD_TYPES = new Set([
@@ -170,6 +172,8 @@ export function FieldConfigurationDialog({ field, open, onClose, onSave }: Field
   const targetForm = forms.find(f => f.id === config.targetFormId);
   const availableForms = forms.filter(f => f.fields.some(fld => fld.id === field.id) ? false : true);
   const targetFormFields = (targetForm?.fields || []).filter(f => INPUT_FIELD_TYPES.has(f.type));
+  const filterTargetFields = (targetForm?.fields || []).filter(f => isConditionField(f));
+  const parentFormFields = forms.find(f => f.fields.some(fld => fld.id === field?.id))?.fields || [];
 
 
   if (!field || field.type !== 'cross-reference') {
@@ -284,22 +288,31 @@ export function FieldConfigurationDialog({ field, open, onClose, onSave }: Field
                 <div className="flex items-center justify-between">
                   <Label>Filters</Label>
                   <Button type="button" variant="outline" size="sm" onClick={handleAddFilter}>
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Plus className="h-4 w-4 mr-2 text-module-forms" />
                     Add Filter
                   </Button>
                 </div>
                 
-                {(config.filters || []).map((filter: any) => (
-                  <div key={filter.id} className="flex items-center space-x-2 p-3 border rounded">
+                {(config.filters || []).map((filter: any) => {
+                  const selectedField = filterTargetFields.find(f => f.id === filter.field);
+                  const patchFilter = (patch: Record<string, any>) => setConfig((prev: any) => ({
+                    ...prev,
+                    filters: (prev.filters || []).map((f: any) => f.id === filter.id ? { ...f, ...patch } : f),
+                  }));
+                  return (
+                  <div key={filter.id} className="flex flex-wrap items-start gap-2 p-3 border rounded">
                     <Select
                       value={filter.field}
-                      onValueChange={(value) => handleFilterChange(filter.id, 'field', value)}
+                      onValueChange={(value) => patchFilter({
+                        field: value,
+                        ...typedConditionPatch(filterTargetFields.find(f => f.id === value)?.type),
+                      })}
                     >
                       <SelectTrigger className="w-40">
                         <SelectValue placeholder="Field" />
                       </SelectTrigger>
                       <SelectContent>
-                        {targetFormFields.map((field) => (
+                        {filterTargetFields.map((field) => (
                           <SelectItem key={field.id} value={field.id}>
                             {field.label}
                           </SelectItem>
@@ -307,28 +320,39 @@ export function FieldConfigurationDialog({ field, open, onClose, onSave }: Field
                       </SelectContent>
                     </Select>
 
-                    <Select
-                      value={filter.operator}
-                      onValueChange={(value) => handleFilterChange(filter.id, 'operator', value)}
-                    >
-                      <SelectTrigger className="w-32">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="==">=</SelectItem>
-                        <SelectItem value="!=">!=</SelectItem>
-                        <SelectItem value="contains">Contains</SelectItem>
-                        <SelectItem value="startsWith">Starts With</SelectItem>
-                        <SelectItem value="endsWith">Ends With</SelectItem>
-                      </SelectContent>
-                    </Select>
-
-                    <Input
-                      placeholder="Value"
-                      value={filter.value}
-                      onChange={(e) => handleFilterChange(filter.id, 'value', e.target.value)}
-                      className="flex-1"
+                    <FormConditionOperator
+                      condition={filter}
+                      field={selectedField}
+                      onChange={patchFilter}
+                      legacyOperators={[
+                        { value: '==', label: '=' },
+                        { value: '!=', label: '!=' },
+                        { value: 'contains', label: 'Contains' },
+                        { value: 'startsWith', label: 'Starts With' },
+                        { value: 'endsWith', label: 'Ends With' },
+                      ]}
                     />
+
+                    {isTypedCondition(filter) ? (
+                      <FormConditionValue
+                        key={`${filter.field}:${filter.operator}`}
+                        condition={filter}
+                        field={selectedField}
+                        sourceFields={parentFormFields}
+                        sourceLabel="Field in current form"
+                        excludeSelf={false}
+                        allowCurrentRecord
+                        onChange={patchFilter}
+                        className="flex-1 min-w-[160px]"
+                      />
+                    ) : (
+                      <Input
+                        placeholder="Value"
+                        value={filter.value}
+                        onChange={(e) => handleFilterChange(filter.id, 'value', e.target.value)}
+                        className="flex-1"
+                      />
+                    )}
 
                     <Button
                       type="button"
@@ -339,7 +363,8 @@ export function FieldConfigurationDialog({ field, open, onClose, onSave }: Field
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Additional Options */}

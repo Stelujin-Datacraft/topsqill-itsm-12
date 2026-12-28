@@ -1,7 +1,6 @@
 import React, { useState, useEffect, memo, useCallback } from 'react';
 import { ChevronDown, ChevronRight, Copy, Plus, Database, Table, Type, Settings } from 'lucide-react';
 
-const sidebarIconClass = "text-primary";
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -14,10 +13,14 @@ import { SavedQueriesSection } from './SavedQueriesSection';
 import { useSavedQueries } from '@/hooks/useSavedQueries';
 import { SavedQuery } from '@/types/queries';
 import { backend as supabase } from '@/services/api';
+import { sortBySavedOrder } from '@/lib/savedOrder';
+import { FieldTypeIcon } from '@/components/FieldTypeLabel';
+import { ExpandableFieldRow } from './FieldValuePicker';
 
 interface FormsSidebarProps {
   onInsertText: (text: string) => void;
   onSelectQuery: (query: string) => void;
+  onAddCondition: (formId: string, fieldId: string, condition: string) => void;
 }
 
 interface ActionButtonsProps {
@@ -68,7 +71,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleCopy}
           title="Copy Form ID"
         >
-          <Copy className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Copy className={`h-3 w-3 text-module-relationship`} />
         </Button>
         <Button
           size="sm"
@@ -77,7 +80,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleInsertId}
           title="Insert Form Reference"
         >
-          <Plus className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Plus className={`h-3 w-3 text-module-forms`} />
         </Button>
       </div>
     );
@@ -91,7 +94,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleCopy}
           title="Copy Column Name"
         >
-          <Copy className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Copy className={`h-3 w-3 text-module-relationship`} />
         </Button>
         <Button
           size="sm"
@@ -100,7 +103,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleInsertId}
           title="Insert Column Reference"
         >
-          <Plus className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Plus className={`h-3 w-3 text-module-forms`} />
         </Button>
       </div>
     );
@@ -114,7 +117,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleCopy}
           title="Copy Field ID"
         >
-          <Copy className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Copy className={`h-3 w-3 text-module-relationship`} />
         </Button>
         <Button
           size="sm"
@@ -123,7 +126,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleInsertId}
           title="Insert Field Reference"
         >
-          <Plus className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Plus className={`h-3 w-3 text-module-forms`} />
         </Button>
         <Button
           size="sm"
@@ -132,7 +135,7 @@ const ActionButtons = memo(function ActionButtons({
           onClick={handleInsertSelect}
           title="Insert SELECT for this field"
         >
-          <Database className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Database className={`h-3 w-3 text-module-query`} />
         </Button>
       </div>
     );
@@ -141,7 +144,8 @@ const ActionButtons = memo(function ActionButtons({
 
 export const FormsSidebar = memo(function FormsSidebar({
   onInsertText,
-  onSelectQuery
+  onSelectQuery,
+  onAddCondition
 }: FormsSidebarProps) {
   const [forms, setForms] = useState<Record<string, FormDefinition>>({});
   const [openForms, setOpenForms] = useState<Set<string>>(new Set());
@@ -201,16 +205,25 @@ export const FormsSidebar = memo(function FormsSidebar({
         if (currentProject?.id) {
           const { data: projectForms } = await supabase
             .from('forms')
-            .select('id')
+            .select('id, name, sort_order')
             .eq('project_id', currentProject.id)
             .neq('status', 'deleted');
+          const orderById = new Map((projectForms || []).map((form) => [form.id, typeof form.sort_order === 'number' ? form.sort_order : null]));
 
           const allowedIds = new Set((projectForms || []).map(f => f.id));
           const filtered: Record<string, FormDefinition> = {};
           Object.entries(cache.forms).forEach(([id, form]) => {
             if (allowedIds.has(id)) filtered[id] = form;
           });
-          setForms(filtered);
+          const ordered = sortBySavedOrder(
+            Object.values(filtered).map((form) => ({ ...form, sort_order: orderById.get(form.id) ?? null as number | null })),
+            (left, right) => left.name.localeCompare(right.name),
+          );
+          const next: Record<string, FormDefinition> = {};
+          ordered.forEach((form) => {
+            next[form.id] = form;
+          });
+          setForms(next);
         } else {
           setForms(cache.forms);
         }
@@ -329,6 +342,7 @@ export const FormsSidebar = memo(function FormsSidebar({
                   onCopy={handleCopy}
                   onInsert={handleInsert}
                   getTypeColor={getTypeColor}
+                  onAddCondition={onAddCondition}
                 />
               ))}
               
@@ -375,7 +389,7 @@ const SystemTableItem = memo(function SystemTableItem({ table, onInsert }: Syste
           onClick={handleClick}
           title="Insert SELECT query with organization filter"
         >
-          <Plus className={`h-3 w-3 ${sidebarIconClass}`} />
+          <Plus className={`h-3 w-3 text-module-forms`} />
         </Button>
       </div>
     </div>
@@ -389,6 +403,7 @@ interface FormItemProps {
   onCopy: (text: string, label: string) => void;
   onInsert: (text: string, label: string) => void;
   getTypeColor: (type: string) => string;
+  onAddCondition: (formId: string, fieldId: string, condition: string) => void;
 }
 
 const FormItem = memo(function FormItem({ 
@@ -397,7 +412,8 @@ const FormItem = memo(function FormItem({
   onToggle, 
   onCopy, 
   onInsert,
-  getTypeColor 
+  getTypeColor,
+  onAddCondition
 }: FormItemProps) {
   const handleToggle = useCallback(() => {
     onToggle(form.id);
@@ -406,7 +422,7 @@ const FormItem = memo(function FormItem({
   return (
     <Collapsible open={isOpen} onOpenChange={handleToggle}>
       {/* CRITICAL FIX: Use div with onClick instead of CollapsibleTrigger to avoid button nesting */}
-      <div className="flex items-center justify-between w-full p-2 rounded-md hover:bg-muted/50 group ml-4">
+      <div className="flex items-center justify-between p-2 rounded-md hover:bg-muted/50 group ml-2">
         <div 
           className="flex items-center gap-2 flex-1 cursor-pointer"
           onClick={handleToggle}
@@ -424,7 +440,7 @@ const FormItem = memo(function FormItem({
         />
       </div>
       
-      <CollapsibleContent className="ml-10 space-y-1">
+      <CollapsibleContent className="ml-3 space-y-1">
         {/* System Columns Section */}
         <div className="mt-2">
           <div className="flex items-center gap-2 px-2 py-1">
@@ -460,17 +476,23 @@ const FormItem = memo(function FormItem({
             <span className="text-xs font-medium text-muted-foreground">Form Fields</span>
           </div>
           {Object.values(form.fields).map(field => (
-            <div key={field.id} className="flex items-center justify-between p-2 rounded-md hover:bg-muted/30 group">
-              <div className="flex items-center gap-2 flex-1 min-w-0">
-                <Type className="h-3 w-3 text-primary flex-shrink-0" />
-                <span className="text-xs truncate">{field.label}</span>
+            <ExpandableFieldRow
+              key={field.id}
+              field={field}
+              onInsert={(text) => onInsert(text, field.label)}
+              onAddCondition={(condition) => onAddCondition(form.id, field.id, condition)}
+            >
+              {(toggle) => (
+            <div className="flex items-center justify-between px-1.5 py-2 rounded-md hover:bg-muted/30 group">
+              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                {toggle}
+                <FieldTypeIcon type={field.type} className="h-3 w-3" />
+                <span data-field-label className="text-xs truncate min-w-[3rem]" title={field.label}>{field.label}</span>
                 <Badge variant="secondary" className={`text-xs px-1 py-0 ${getTypeColor(field.type)} flex-shrink-0`}>
                   {field.type}
                 </Badge>
                 {field.required && (
-                  <Badge variant="destructive" className="text-xs px-1 py-0">
-                    Required
-                  </Badge>
+                  <span className="text-xs text-destructive flex-shrink-0" title="Required">*</span>
                 )}
               </div>
               <ActionButtons 
@@ -481,6 +503,8 @@ const FormItem = memo(function FormItem({
                 onInsert={onInsert} 
               />
             </div>
+              )}
+            </ExpandableFieldRow>
           ))}
         </div>
       </CollapsibleContent>

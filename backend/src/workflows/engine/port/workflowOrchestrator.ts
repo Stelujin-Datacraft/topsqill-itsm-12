@@ -6,6 +6,8 @@ import { NodeExecutors } from './nodeExecutors';
 import { WorkflowExecutionContext } from './types';
 import { notifyWorkflowFailure } from './notifyFailure';
 import { WorkflowGraph } from './workflowGraph';
+import { NodeConnections } from './nodeConnections';
+import { settleCalculations } from '../../../calculations/settle';
 
 export class WorkflowOrchestrator {
   static async executeWorkflow(
@@ -27,7 +29,7 @@ export class WorkflowOrchestrator {
 
     try {
       // Create workflow execution record
-      const { data: execution, error: executionError } = await engineDb()
+      const { data: execution, error: executionError } = await workflowDb()
         .from('workflow_executions')
         .insert({
           workflow_id: workflowId,
@@ -66,7 +68,7 @@ export class WorkflowOrchestrator {
 
       // Check current execution status before updating
       // A wait node may have already set status to 'waiting' - don't overwrite it!
-      const { data: currentExecution } = await engineDb()
+      const { data: currentExecution } = await workflowDb()
         .from('workflow_executions')
         .select('status')
         .eq('id', execution.id)
@@ -79,7 +81,7 @@ export class WorkflowOrchestrator {
         // If result has isTerminal flag or success, mark as completed
         const shouldComplete = result.success && (result.isTerminal || result.isTerminal === undefined);
         console.log('✅ Workflow not paused, marking as', shouldComplete ? 'completed' : 'failed');
-        await engineDb()
+        await workflowDb()
           .from('workflow_executions')
           .update({
             status: shouldComplete ? 'completed' : 'failed',
@@ -140,7 +142,7 @@ export class WorkflowOrchestrator {
     const result = await this.executeNode(executionId, nodeId, triggerData, context);
 
     // Check current execution status before updating
-    const { data: currentExecution } = await engineDb()
+    const { data: currentExecution } = await workflowDb()
       .from('workflow_executions')
       .select('status')
       .eq('id', executionId)
@@ -150,7 +152,7 @@ export class WorkflowOrchestrator {
 
     // Only mark as failed if execution failed AND status is not 'waiting'
     if (!result.success && currentExecution?.status !== 'waiting') {
-      await engineDb()
+      await workflowDb()
         .from('workflow_executions')
         .update({
           status: 'failed',
@@ -164,7 +166,7 @@ export class WorkflowOrchestrator {
 
       // Look up workflow_id for this execution to notify admins
       try {
-        const { data: exec } = await engineDb()
+        const { data: exec } = await workflowDb()
           .from('workflow_executions')
           .select('workflow_id')
           .eq('id', executionId)
@@ -179,7 +181,7 @@ export class WorkflowOrchestrator {
       // Mark as completed if we're still running (not waiting) and reached a terminal state
       const shouldComplete = result.isTerminal || result.isTerminal === undefined;
       if (shouldComplete) {
-        await engineDb()
+        await workflowDb()
           .from('workflow_executions')
           .update({
             status: 'completed',
@@ -228,7 +230,7 @@ export class WorkflowOrchestrator {
     try {
       const nodeData = context.graph?.getNode(nodeId);
       if (!nodeData) {
-        const { data: fetchedNode, error: nodeError } = await engineDb()
+        const { data: fetchedNode, error: nodeError } = await workflowDb()
           .from('workflow_nodes')
           .select('*')
           .eq('id', nodeId)
@@ -244,7 +246,7 @@ export class WorkflowOrchestrator {
       }
 
       // Create node execution log
-      const { data: logData, error: logError } = await engineDb()
+      const { data: logData, error: logError } = await workflowDb()
         .from('workflow_instance_logs')
         .insert({
           execution_id: executionId,
@@ -268,8 +270,31 @@ export class WorkflowOrchestrator {
       let result;
 
       try {
-        console.log(`🎯 Executing ${node.node_type} node using NodeExecutors`);
-        result = await NodeExecutors.executeNodeByType(node, context);
+        const skipNodeIds: string[] = Array.isArray(context.triggerData?.skipNodeIds)
+          ? context.triggerData.skipNodeIds : [];
+        if (skipNodeIds.includes(nodeId) && node.node_type !== 'start' && node.node_type !== 'end') {
+          let nextNodeIds: string[];
+          if (node.node_type === 'condition') {
+            const branch = context.triggerData?.skipBranches?.[nodeId];
+            if (branch !== 'true' && branch !== 'false') {
+              throw new Error(`Select a branch before skipping condition "${node.label || nodeId}"`);
+            }
+            nextNodeIds = await NodeConnections.getNextNodes(context.workflowId, nodeId, branch, context.graph);
+          } else {
+            nextNodeIds = await NodeConnections.getNextNodes(context.workflowId, nodeId, undefined, context.graph);
+          }
+          result = {
+            success: true,
+            output: { skipped: true, message: 'Node skipped by user' },
+            nextNodeIds,
+          };
+        } else {
+          console.log(`🎯 Executing ${node.node_type} node using NodeExecutors`);
+          result = await NodeExecutors.executeNodeByType(node, context);
+          // The next step may read fields that depend on what was just saved.
+          if (node.node_type === 'start' && context.submissionId) await settleCalculations(context, nodeStartTime - 60_000, true);
+          else if (node.node_type === 'action') await settleCalculations(context, nodeStartTime - 2_000);
+        }
       } catch (executionError) {
         console.error(`❌ Error executing node ${nodeId}:`, executionError);
         result = {
@@ -307,10 +332,10 @@ export class WorkflowOrchestrator {
       // Update node execution log - always update even on failure
       if (nodeExecution) {
         try {
-          await engineDb()
+          await workflowDb()
             .from('workflow_instance_logs')
             .update({
-              status: result.success ? 'completed' : 'failed',
+              status: result.output?.skipped ? 'skipped' : result.success ? 'completed' : 'failed',
               output_data: { ...result.output || {}, ...conditionalInfo },
               completed_at: new Date().toISOString(),
               duration_ms: duration,
@@ -340,7 +365,7 @@ export class WorkflowOrchestrator {
         // Update the log to show waiting status
         if (nodeExecution) {
           try {
-            await engineDb()
+            await workflowDb()
               .from('workflow_instance_logs')
               .update({
                 status: 'waiting',
@@ -361,6 +386,9 @@ export class WorkflowOrchestrator {
         console.log(`➡️ Executing ${result.nextNodeIds.length} next nodes`);
         for (const nextNodeId of result.nextNodeIds) {
           const childResult = await this.executeNode(executionId, nextNodeId, result.output || inputData, context);
+          if (!childResult.success) {
+            return childResult;
+          }
           // If any child returns terminal, propagate it
           if (childResult.isTerminal) {
             return { success: true, isTerminal: true };
@@ -383,7 +411,7 @@ export class WorkflowOrchestrator {
       if (nodeExecution) {
         const duration = Date.now() - nodeStartTime;
         try {
-          await engineDb()
+          await workflowDb()
             .from('workflow_instance_logs')
             .update({
               status: 'failed',

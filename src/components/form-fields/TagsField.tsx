@@ -1,7 +1,7 @@
 
 import React, { useState, KeyboardEvent } from 'react';
 import { FormField } from '@/types/form';
-import { Label } from '@/components/ui/label';
+import { FieldTypeLabel } from '@/components/FieldTypeLabel';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { X } from 'lucide-react';
@@ -73,11 +73,10 @@ export function TagsField({ field, value = [], onChange, error, disabled = false
 
   return (
     <>
-      <Label htmlFor={field.id} className="block text-sm font-medium">
-        {field.label}
-        {field.required && <span className="text-red-500 ml-1">*</span>}
-        {maxTags && <span className="text-xs text-gray-500 ml-2">({value.length}/{maxTags})</span>}
-      </Label>
+      <div className="flex items-center gap-2">
+        <FieldTypeLabel htmlFor={field.id} type={field.type} label={field.label} required={field.required} className="text-sm font-medium" />
+        {maxTags && <span className="text-xs text-gray-500">({value.length}/{maxTags})</span>}
+      </div>
       
       <div className={`min-h-[42px] border rounded-md p-2 flex flex-wrap gap-2 mt-2 ${error ? 'border-red-500' : 'border-gray-300'} ${disabled || readOnly ? 'bg-gray-50' : 'bg-white'}`}>
         {value.map((tag, index) => (

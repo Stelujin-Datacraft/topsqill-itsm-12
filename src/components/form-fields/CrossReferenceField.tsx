@@ -27,9 +27,10 @@ interface CrossReferenceFieldProps {
   onCrossReferenceSync?: (options: any) => Promise<void>;
   formData?: Record<string, any>;
   isEditing?: boolean; // Whether we're editing an existing submission (vs creating new)
+  onRequestEdit?: () => void;
 }
 
-export function CrossReferenceField({ field, value, onChange, onFieldUpdate, isPreview, error, disabled, currentFormId, onCrossReferenceSync, formData = {}, isEditing = false }: CrossReferenceFieldProps) {
+export function CrossReferenceField({ field, value, onChange, onFieldUpdate, isPreview, error, disabled, currentFormId, onCrossReferenceSync, formData = {}, isEditing = false, onRequestEdit }: CrossReferenceFieldProps) {
   const navigate = useNavigate();
   const { forms } = useForm();
   const { accessibleForms } = useFormAccess();
@@ -39,6 +40,7 @@ export function CrossReferenceField({ field, value, onChange, onFieldUpdate, isP
   const [configOpen, setConfigOpen] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'select' | 'create' | null>(null);
   const [targetFormFields, setTargetFormFields] = useState<Array<{ id: string; label: string; field_type: string; options?: any }>>([]);
   
   // Fetch target form fields for embedded chart
@@ -156,7 +158,10 @@ export function CrossReferenceField({ field, value, onChange, onFieldUpdate, isP
     enableSorting: field.customConfig.enableSorting ?? true,
     enableSearch: field.customConfig.enableSearch ?? true,
     pageSize: field.customConfig.pageSize || 10,
-    isParentReference: field.customConfig.isParentReference || false
+    isParentReference: field.customConfig.isParentReference || false,
+    selectionLayout: field.customConfig.selectionLayout || 'table',
+    singleDisplayField: field.customConfig.singleDisplayField || '',
+    filterLogic: field.customConfig.filterLogic || ''
   } : null;
 
   // If no configuration exists, show configuration prompt
@@ -218,6 +223,12 @@ export function CrossReferenceField({ field, value, onChange, onFieldUpdate, isP
         currentFormData={formData}
         isEditing={isEditing}
         disabled={disabled}
+        onRequestEdit={onRequestEdit ? (action) => {
+          setPendingAction(action);
+          onRequestEdit();
+        } : undefined}
+        pendingAction={pendingAction}
+        onPendingActionHandled={() => setPendingAction(null)}
       />
       
       {error && <p className="text-sm text-red-500">{error}</p>}

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { backend as supabase } from '@/services/api';
-import { Loader2, ExternalLink, Link2, Plus, Minus, Download } from 'lucide-react';
+import { Loader2, Link2, Plus, Minus, Download } from 'lucide-react';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useNavigate } from 'react-router-dom';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { exportCrossRefHierarchyToExcel } from '@/utils/crossRefExcelExport';
 import { useToast } from '@/hooks/use-toast';
 
@@ -44,7 +44,6 @@ export function CrossReferenceInlineExpand({
   const allowedFields = (tableDisplayFields && tableDisplayFields.length > 0)
     ? tableDisplayFields
     : null; // null means show all available fields
-  const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
@@ -175,7 +174,7 @@ export function CrossReferenceInlineExpand({
           onClick={handleExportExcel}
           disabled={exporting}
         >
-          <Download className="icon-xs" />
+          <Download className="icon-xs text-module-knowledge" />
           {exporting ? 'Exporting...' : 'Export Excel'}
         </Button>
       </div>
@@ -185,7 +184,7 @@ export function CrossReferenceInlineExpand({
              <tr className="bg-muted border-b border-border">
                {hasAnyCrossRefs && (
                  <th className="px-2 py-2 w-[40px] sticky left-0 bg-muted">
-                   <Link2 className="icon-xs text-accent mx-auto" />
+                   <Link2 className="icon-xs mx-auto text-module-relationship" />
                  </th>
                )}
                <th className="px-3 py-2 text-left font-semibold text-muted-foreground whitespace-nowrap sticky left-0 bg-muted">ID</th>
@@ -213,7 +212,7 @@ export function CrossReferenceInlineExpand({
                              className="icon-xl p-0 border-border bg-background hover:bg-muted"
                              onClick={() => toggleCrossRef(rowKey)}
                            >
-                             {isRowExpanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs" />}
+                             {isRowExpanded ? <Minus className="icon-xs" /> : <Plus className="icon-xs text-module-forms" />}
                            </Button>
                          ) : (
                            <span className="text-muted-foreground">—</span>
@@ -221,12 +220,9 @@ export function CrossReferenceInlineExpand({
                        </td>
                      )}
                      <td className="px-3 py-2 whitespace-nowrap sticky left-0 bg-inherit">
-                       <div className="flex items-center gap-1.5">
+                       <OpenLink to={`/submission/${rec.id}`} className="font-mono text-sm">
                          <SubmissionRefDisplay submissionRefId={rec.submissionRefId} submissionId={rec.id} formName={targetFormName || undefined} variant="compact" />
-                         <Button variant="ghost" size="sm" className="h-5 px-1 text-xs" onClick={() => navigate(`/submission/${rec.id}`)}>
-                           <ExternalLink className="icon-xs text-info" />
-                         </Button>
-                       </div>
+                       </OpenLink>
                      </td>
                      {allFields.map((f) => {
                        const recField = rec.fields.find((rf) => rf.id === f.id);
@@ -243,7 +239,7 @@ export function CrossReferenceInlineExpand({
                     <tr key={`${rec.id}-${crData.fieldId}`}>
                       <td colSpan={allFields.length + (hasAnyCrossRefs ? 2 : 1)} className="px-4 py-2 bg-muted/10 border-b border-border/40">
                         <div className="flex items-center gap-2 mb-2">
-                          <Link2 className="icon-xs text-accent" />
+                          <Link2 className="icon-xs text-module-relationship" />
                           <span className="text-xs font-semibold">{crData.label}</span>
                           <Badge variant="outline" className="text-[10px] px-1.5 py-0">
                             {crData.targetFormName} · {crData.linkedRecords.length}
@@ -276,7 +272,6 @@ const DEPTH_STYLES = [
 
 function MultiRecordTable({ linkedRecords, formId, formName, depth = 0 }: { linkedRecords: any[]; formId: string; formName: string; depth?: number }) {
   const ds = DEPTH_STYLES[depth % DEPTH_STYLES.length];
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [formFields, setFormFields] = useState<{ id: string; label: string; fieldType: string; options?: any }[]>([]);
   const [crossRefColumns, setCrossRefColumns] = useState<{ fieldId: string; label: string; targetFormId: string; targetFormName: string }[]>([]);
@@ -356,7 +351,7 @@ function MultiRecordTable({ linkedRecords, formId, formName, depth = 0 }: { link
            <tr className={`${ds.headerBg} border-b ${ds.headerBorder}`}>
              {hasAnyCrossRefs && (
                <th className="px-2 py-1.5 w-[36px]">
-                 <Link2 className="h-2.5 w-2.5 text-accent mx-auto" />
+                 <Link2 className="h-2.5 w-2.5 mx-auto text-module-relationship" />
                </th>
              )}
              <th className="px-3 py-1.5 text-left font-semibold text-muted-foreground whitespace-nowrap">ID</th>
@@ -385,7 +380,7 @@ function MultiRecordTable({ linkedRecords, formId, formName, depth = 0 }: { link
                             className="icon-lg p-0 border-border bg-background hover:bg-muted"
                             onClick={() => toggleCrossRef(rowKey)}
                           >
-                            {isRowExpanded ? <Minus className="h-2.5 w-2.5" /> : <Plus className="h-2.5 w-2.5" />}
+                            {isRowExpanded ? <Minus className="h-2.5 w-2.5" /> : <Plus className="h-2.5 w-2.5 text-module-forms" />}
                           </Button>
                         ) : (
                           <span className="text-muted-foreground">—</span>
@@ -393,12 +388,9 @@ function MultiRecordTable({ linkedRecords, formId, formName, depth = 0 }: { link
                       </td>
                     )}
                     <td className="px-3 py-1.5 whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
+                      <OpenLink to={`/submission/${rec.id}`} className="font-mono text-sm">
                         <SubmissionRefDisplay submissionRefId={rec.submission_ref_id || rec.id?.slice(0, 8)} submissionId={rec.id} formName={formName} variant="compact" />
-                        <Button variant="ghost" size="sm" className="h-5 px-1 text-xs" onClick={() => navigate(`/submission/${rec.id}`)}>
-                          <ExternalLink className="icon-xs text-info" />
-                        </Button>
-                      </div>
+                      </OpenLink>
                     </td>
                     {formFields.map((f) => {
                       const val = submissionData[f.id];
@@ -417,7 +409,7 @@ function MultiRecordTable({ linkedRecords, formId, formName, depth = 0 }: { link
                     <tr key={`${rec.id}-${cr.fieldId}`}>
                       <td colSpan={formFields.length + (hasAnyCrossRefs ? 2 : 1)} className="px-4 py-2 bg-muted/10 border-b border-border/40">
                         <div className="flex items-center gap-2 mb-1">
-                          <Link2 className="h-2.5 w-2.5 text-accent" />
+                          <Link2 className="h-2.5 w-2.5 text-module-relationship" />
                           <span className="text-[11px] font-semibold">{cr.label}</span>
                           <Badge variant="outline" className="text-[9px] px-1 py-0">{data.targetFormName} · {data.linkedRefIds.length}</Badge>
                         </div>

@@ -576,7 +576,7 @@ export function KPIValidationInsight({ kpiLabel, breakdown, context, onClose }: 
         {analysis.healthIndicators.length > 0 && (
           <div>
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <ShieldCheck className="icon-xs" /> KPI Health Indicator
+              <ShieldCheck className="icon-xs text-module-compliance" /> KPI Health Indicator
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {analysis.healthIndicators.map((hi, i) => (

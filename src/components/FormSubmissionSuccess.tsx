@@ -12,6 +12,7 @@ interface FormSubmissionSuccessProps {
   formName: string;
   formId?: string;
   formReferenceId?: string;
+  submissionPrefix?: string;
   onClose?: () => void;
 }
 
@@ -21,6 +22,7 @@ export function FormSubmissionSuccess({
   formName,
   formId,
   formReferenceId,
+  submissionPrefix,
   onClose 
 }: FormSubmissionSuccessProps) {
   const navigate = useNavigate();
@@ -50,6 +52,7 @@ export function FormSubmissionSuccess({
                 submissionId={submissionId}
                 formReferenceId={formReferenceId}
                 formName={formName}
+                submissionPrefix={submissionPrefix}
                 variant="badge"
               />
             </div>

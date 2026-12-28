@@ -49,7 +49,7 @@ export function HeatmapCell({
         <TooltipTrigger asChild>
           <button
             type="button"
-            className="min-h-[40px] w-full rounded-sm flex items-center justify-center text-xs font-medium cursor-pointer hover:ring-2 hover:ring-primary hover:z-10 transition-all select-none focus:outline-none focus:ring-2 focus:ring-primary"
+            className="dashboard-drag-through min-h-[40px] w-full rounded-sm flex items-center justify-center text-xs font-medium cursor-pointer hover:ring-2 hover:ring-primary hover:z-10 transition-all select-none focus:outline-none focus:ring-2 focus:ring-primary"
             style={{
               backgroundColor,
               color: textColor,

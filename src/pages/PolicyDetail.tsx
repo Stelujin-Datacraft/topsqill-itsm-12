@@ -1746,7 +1746,7 @@ const PolicyDetail = () => {
             </Button>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={() => navigate(`/policy/${policy.id}`)}>
-                <Edit className="icon-md mr-1" /> Open Full View
+                <Edit className="icon-md mr-1 text-module-reports" /> Open Full View
               </Button>
               <Button variant="outline" size="sm" onClick={exportToPDF}>
                 <FileDown className="icon-md mr-1" /> Export PDF
@@ -1876,7 +1876,7 @@ const PolicyDetail = () => {
               <span>{policy.description || 'No description'}</span>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
-              <Users className="icon-xs" />
+              <Users className="icon-xs text-module-access" />
               <span>Owner: <span className="font-medium text-foreground">{getUserName(policy.created_by)}</span></span>
             </div>
           </div>
@@ -1885,7 +1885,7 @@ const PolicyDetail = () => {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
-                <Download className="icon-md mr-1 text-module-workflows" /> Export
+                <Download className="icon-md mr-1 text-module-knowledge" /> Export
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="bg-popover">
@@ -1918,7 +1918,7 @@ const PolicyDetail = () => {
                   void generatePDF('preview');
                 });
               }}>
-                <Eye className="icon-md mr-2" /> Preview Document
+                <Eye className="icon-md mr-2 text-module-overview" /> Preview Document
               </DropdownMenuItem>
               <DropdownMenuItem onClick={exportToPDF}>
                 <FileDown className="icon-md mr-2" /> Export as PDF
@@ -1934,7 +1934,7 @@ const PolicyDetail = () => {
                 <FileText className="icon-md mr-1 text-module-workflows" /> Clone
               </Button>
               <Button variant="outline" size="sm" onClick={startEditing}>
-                <Edit className="icon-md mr-1 text-module-workflows" /> Edit
+                <Edit className="icon-md mr-1 text-module-reports" /> Edit
               </Button>
               {/* <Button size="sm" onClick={() => setShowApprovalDialog(true)}>
                 <Send className="icon-md mr-1" /> Submit for Approval
@@ -2003,7 +2003,7 @@ const PolicyDetail = () => {
           {canEdit && policy.status === 'published' && (
             <>
               <Button variant="outline" size="sm" onClick={startEditing}>
-                <Edit className="icon-md mr-1" /> Edit
+                <Edit className="icon-md mr-1 text-module-reports" /> Edit
               </Button>
               <Button variant="outline" size="sm" onClick={async () => {
                 await updatePolicy.mutateAsync({ id: policy.id, status: 'draft' });
@@ -2021,7 +2021,7 @@ const PolicyDetail = () => {
               await updatePolicy.mutateAsync({ id: policy.id, status: 'draft' });
               toast.success('Document moved back to draft');
             }}>
-              <Edit className="icon-md mr-1" /> Reopen as Draft
+              <Edit className="icon-md mr-1 text-module-reports" /> Reopen as Draft
             </Button>
           )}
           {canAdmin && (
@@ -2182,7 +2182,7 @@ const PolicyDetail = () => {
             <CalendarClock className="h-3.5 w-3.5" /> Reviews
           </TabsTrigger>
           <TabsTrigger value="versions" className="gap-1">
-            <History className="h-3.5 w-3.5" /> Versions ({versions.length})
+            <History className="h-3.5 w-3.5 text-module-reports" /> Versions ({versions.length})
           </TabsTrigger>
         </TabsList>
 
@@ -2449,7 +2449,7 @@ const PolicyDetail = () => {
                                       {isUploadingAttachment ? (
                                         <><Loader2 className="icon-md mr-1 animate-spin" /> Uploading...</>
                                       ) : (
-                                        <><Upload className="icon-md mr-1" /> Upload</>
+                                        <><Upload className="icon-md mr-1 text-module-forms" /> Upload</>
                                       )}
                                     </Button>
                                   </div>
@@ -2483,7 +2483,7 @@ const PolicyDetail = () => {
                                         )}
                                         {att.url && (
                                           <a href={att.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline text-xs">
-                                            <Download className="h-3.5 w-3.5" />
+                                            <Download className="h-3.5 w-3.5 text-module-knowledge" />
                                           </a>
                                         )}
                                       </div>
@@ -2539,10 +2539,10 @@ const PolicyDetail = () => {
           <Tabs defaultValue="pre-review">
             <TabsList>
               <TabsTrigger value="pre-review" className="gap-1">
-                <Eye className="h-3.5 w-3.5" /> Pre-Review
+                <Eye className="h-3.5 w-3.5 text-module-overview" /> Pre-Review
               </TabsTrigger>
               <TabsTrigger value="post-review" className="gap-1">
-                <Shield className="h-3.5 w-3.5" /> Post-Review
+                <Shield className="h-3.5 w-3.5 text-module-compliance" /> Post-Review
               </TabsTrigger>
             </TabsList>
 
@@ -2555,7 +2555,7 @@ const PolicyDetail = () => {
                   </CardTitle>
                   {canEdit && (
                     <Button size="sm" variant="outline" onClick={() => setShowPreReviewDialog(true)}>
-                      <Plus className="h-3.5 w-3.5 mr-1" /> Assign Pre-Reviewers
+                      <Plus className="h-3.5 w-3.5 mr-1 text-module-forms" /> Assign Pre-Reviewers
                     </Button>
                   )}
                 </CardHeader>
@@ -2574,7 +2574,7 @@ const PolicyDetail = () => {
                             <div key={i} className={`p-3 rounded-md border space-y-2 ${r.status === 'reviewed' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30' : 'border-muted'}`}>
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  {r.status === 'reviewed' ? <CheckCircle className="icon-md text-emerald-500" /> : <Clock className="icon-md text-muted-foreground" />}
+                                  {r.status === 'reviewed' ? <CheckCircle className="icon-md" /> : <Clock className="icon-md text-muted-foreground" />}
                                   <Badge variant="outline" className="text-[10px]">{r.type === 'user' ? 'User' : 'Group'}</Badge>
                                   <span className="text-sm font-medium">{name}</span>
                                 </div>
@@ -2680,7 +2680,7 @@ const PolicyDetail = () => {
                   </CardTitle>
                   {canEdit && (
                     <Button size="sm" variant="outline" onClick={() => setShowPostReviewDialog(true)}>
-                      <Plus className="h-3.5 w-3.5 mr-1" /> Assign Post-Reviewers
+                      <Plus className="h-3.5 w-3.5 mr-1 text-module-forms" /> Assign Post-Reviewers
                     </Button>
                   )}
                 </CardHeader>
@@ -2699,7 +2699,7 @@ const PolicyDetail = () => {
                             <div key={i} className={`p-3 rounded-md border space-y-2 ${r.status === 'reviewed' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30' : 'border-muted'}`}>
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  {r.status === 'reviewed' ? <CheckCircle className="icon-md text-emerald-500" /> : <Clock className="icon-md text-muted-foreground" />}
+                                  {r.status === 'reviewed' ? <CheckCircle className="icon-md" /> : <Clock className="icon-md text-muted-foreground" />}
                                   <Badge variant="outline" className="text-[10px]">{r.type === 'user' ? 'User' : 'Group'}</Badge>
                                   <span className="text-sm font-medium">{name}</span>
                                 </div>
@@ -2834,7 +2834,7 @@ const PolicyDetail = () => {
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon" className="h-7 w-7">
-                                <Download className="h-3.5 w-3.5" />
+                                <Download className="h-3.5 w-3.5 text-module-knowledge" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="bg-popover">
@@ -3285,7 +3285,7 @@ const PolicyDetail = () => {
         <DialogContent className="max-w-5xl h-[85vh] flex flex-col p-0" hideCloseButton={false}>
           <DialogHeader className="px-6 pt-6 pb-2">
             <DialogTitle className="flex items-center gap-2">
-              <Eye className="icon-lg" />
+              <Eye className="icon-lg text-module-overview" />
               Document Preview — {policy?.name}
             </DialogTitle>
           </DialogHeader>

@@ -77,7 +77,7 @@ export function UserEmailCell({ userId, fallbackEmail }: UserEmailCellProps) {
         </div>
         {displayName && (
           <div className="text-[10px] text-muted-foreground flex items-center gap-1 truncate">
-            <Mail className="h-2.5 w-2.5" />
+            <Mail className="h-2.5 w-2.5 text-module-email" />
             <span className="truncate">{userEmail}</span>
           </div>
         )}

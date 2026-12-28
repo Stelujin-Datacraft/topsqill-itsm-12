@@ -1,0 +1,15 @@
+# Dev VPS with no domain: HTTP on :80.
+# App (nginx) on 127.0.0.1:8080, self-hosted Supabase API gateway on 127.0.0.1:8000.
+:80 {
+	encode zstd gzip
+
+	# Only /auth/v1 is GoTrue. /auth and /auth/callback are the Topsqill login SPA.
+	@supabase path /auth/v1* /rest* /storage* /functions* /realtime* /graphql* /pg*
+	handle @supabase {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8080
+	}
+}

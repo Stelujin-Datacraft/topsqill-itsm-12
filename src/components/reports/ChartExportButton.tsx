@@ -58,7 +58,7 @@ export function ChartExportButton({
         </>
       ) : (
         <>
-          <Download className="icon-md" />
+          <Download className="icon-md text-module-knowledge" />
           <span className="hidden sm:inline">PDF</span>
         </>
       )}

@@ -93,7 +93,7 @@ export function EnhancedFormPermissionMatrix({ form }: EnhancedFormPermissionMat
     if (user.access_sources.project_role === 'admin') {
       badges.push(
         <Badge key="admin" variant="default" className="bg-red-100 text-red-800">
-          <Shield className="h-3 w-3 mr-1" />
+          <Shield className="h-3 w-3 mr-1 text-module-compliance" />
           Project Admin
         </Badge>
       );
@@ -103,7 +103,7 @@ export function EnhancedFormPermissionMatrix({ form }: EnhancedFormPermissionMat
       user.access_sources.assigned_roles.forEach((role, index) => {
         badges.push(
           <Badge key={`role-${index}`} variant="outline" className="bg-blue-100 text-blue-800">
-            <Settings className="h-3 w-3 mr-1" />
+            <Settings className="h-3 w-3 mr-1 text-module-overview" />
             {role}
           </Badge>
         );
@@ -122,7 +122,7 @@ export function EnhancedFormPermissionMatrix({ form }: EnhancedFormPermissionMat
     if (badges.length === 0 && user.access_sources.project_role) {
       badges.push(
         <Badge key="member" variant="outline" className="bg-gray-100 text-gray-800">
-          <Users className="h-3 w-3 mr-1" />
+          <Users className="h-3 w-3 mr-1 text-module-access" />
           Project {user.access_sources.project_role}
         </Badge>
       );
@@ -197,7 +197,7 @@ export function EnhancedFormPermissionMatrix({ form }: EnhancedFormPermissionMat
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-xl font-semibold flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+            <Shield className="h-5 w-5 text-module-compliance" />
             Enhanced Permission Matrix
           </h3>
           <p className="text-muted-foreground text-sm">
@@ -234,7 +234,7 @@ export function EnhancedFormPermissionMatrix({ form }: EnhancedFormPermissionMat
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
+            <Users className="h-5 w-5 text-module-access" />
             User Access Matrix
           </CardTitle>
         </CardHeader>
@@ -340,7 +340,7 @@ export function EnhancedFormPermissionMatrix({ form }: EnhancedFormPermissionMat
 
           {users.length === 0 && (
             <div className="text-center py-12 text-muted-foreground">
-              <Shield className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <Shield className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-compliance" />
               <p>No users found</p>
               <p className="text-sm">Add users to the project to manage their form permissions</p>
             </div>

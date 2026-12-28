@@ -43,6 +43,8 @@ interface AIFormulaBuilderProps {
   buttonLabel?: string;
   buttonVariant?: 'default' | 'outline' | 'ghost' | 'secondary';
   buttonSize?: 'default' | 'sm' | 'lg' | 'icon';
+  /** Limits the forms offered in SQL mode. */
+  allowedForms?: Array<{ id: string; name: string; fields: FormFieldInfo[] }>;
 }
 
 export function AIFormulaBuilder({
@@ -52,6 +54,7 @@ export function AIFormulaBuilder({
   buttonLabel,
   buttonVariant = 'outline',
   buttonSize = 'sm',
+  allowedForms,
 }: AIFormulaBuilderProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [prompt, setPrompt] = useState('');
@@ -72,7 +75,8 @@ export function AIFormulaBuilder({
   } | null>(null);
   const [copied, setCopied] = useState(false);
   const { generateFormula, isLoading } = useFormAI();
-  const { forms } = useForm();
+  const { forms: allForms } = useForm();
+  const forms = allowedForms || allForms;
 
   // Determine if this is SQL query mode (needs form selector)
   const isSqlMode = formulaType === 'sql_query';
@@ -92,7 +96,7 @@ export function AIFormulaBuilder({
       resultLabel: 'Generated Formula'
     },
     sql_query: {
-      icon: <Database className="h-4 w-4 " />,
+      icon: <Database className="h-4 w-4 text-module-query" />,
       title: 'AI Query Builder',
       description: 'Describe what data you want to retrieve or aggregate.',
       buttonLabel: buttonLabel || 'AI Query',
@@ -109,6 +113,12 @@ export function AIFormulaBuilder({
     const loadFormFields = async () => {
       if (!selectedFormId) {
         setFormFields([]);
+        return;
+      }
+
+      const scoped = allowedForms?.find(f => f.id === selectedFormId);
+      if (scoped) {
+        setFormFields(scoped.fields);
         return;
       }
 
@@ -136,7 +146,7 @@ export function AIFormulaBuilder({
     };
 
     loadFormFields();
-  }, [selectedFormId, isSqlMode]);
+  }, [selectedFormId, isSqlMode, allowedForms]);
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {
@@ -206,7 +216,7 @@ export function AIFormulaBuilder({
       <DialogContent className="max-w-2xl max-h-[85vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-module-reports" />
+            <Sparkles className="h-5 w-5 text-module-query" />
             {config.title}
           </DialogTitle>
           <DialogDescription>
@@ -303,7 +313,7 @@ export function AIFormulaBuilder({
                         {config.resultLabel}
                       </CardTitle>
                       <Button variant="ghost" size="sm" onClick={handleCopy}>
-                        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4 text-module-relationship" />}
                       </Button>
                     </div>
                   </CardHeader>

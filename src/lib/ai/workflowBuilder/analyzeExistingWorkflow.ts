@@ -1,3 +1,4 @@
+import { getLinkRecordFilter } from '@/lib/action-record-filters';
 /**
  * Analyze an open designer workflow graph so AI Suggest can continue it
  * (edit / append) or REPLACE it intentionally.
@@ -132,7 +133,11 @@ export function analyzeExistingWorkflowGraph(
           fieldValues: c.fieldValues,
           fieldMappings: c.fieldMappings,
           fieldConfigMode: c.fieldConfigMode,
-          updateScope: c.updateScope,
+          linkedRecordFilter: c.linkedRecordFilter,
+          recordFilter: c.recordFilter,
+          linkRecordFilter: c.actionType === 'link_existing_record' ? getLinkRecordFilter(c) : c.linkRecordFilter,
+          sourceRecordFilter: c.sourceRecordFilter,
+          secondSourceRecordFilter: c.secondSourceRecordFilter,
           autoLinkBack: c.autoLinkBack,
           recordCount: c.recordCount,
           targetFieldId: c.targetFieldId,

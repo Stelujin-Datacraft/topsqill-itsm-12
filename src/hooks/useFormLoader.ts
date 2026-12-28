@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { backend as supabase } from '@/services/api';
 import { Form, FormField, FormPage, FieldRule, FormRule } from '@/types/form';
+import { parseShareSettings } from '@/lib/formShareSettings';
 
 export function useFormLoader(formId: string | undefined) {
   const [form, setForm] = useState<Form | null>(null);
@@ -11,14 +12,13 @@ export function useFormLoader(formId: string | undefined) {
   useEffect(() => {
     const loadForm = async () => {
       if (!formId) {
-        setError('Form ID not provided');
+        setForm(null);
+        setError(null);
         setLoading(false);
         return;
       }
 
       try {
-        console.log('useFormLoader: Loading form:', formId);
-        
         // Load form from Supabase - load any status when editing
         const { data: formData, error: formError } = await supabase
           .from('forms')
@@ -127,8 +127,6 @@ export function useFormLoader(formId: string | undefined) {
             parsed = customConfigData;
           }
 
-          console.log('useFormLoader: Parsed custom config for field type:', fieldType, parsed);
-          
           // Ensure proper structure based on field type with safe property access
           const safeParsed = parsed as any;
           
@@ -220,7 +218,6 @@ export function useFormLoader(formId: string | undefined) {
           status: formData.status as Form['status'],
           fields: (formData.fields || []).map((field: any): FormField => {
             const customConfig = parseCustomConfig(field.custom_config, field.field_type);
-            console.log('useFormLoader: Processing field:', field.label, 'type:', field.field_type, 'customConfig:', customConfig);
             
             // Determine which page this field belongs to
             const fieldPageId = parsedPages.find(page => page.fields.includes(field.id))?.id || 'default';
@@ -251,16 +248,15 @@ export function useFormLoader(formId: string | undefined) {
           updatedAt: formData.updated_at,
           createdBy: formData.created_by,
           isPublic: formData.is_public,
-          shareSettings: safeParseJson(formData.share_settings, { allowPublicAccess: false, sharedUsers: [] }),
+          shareSettings: parseShareSettings(formData.share_settings),
           fieldRules: safeParseJson(formData.field_rules, []) as FieldRule[],
           formRules: safeParseJson(formData.form_rules, []) as FormRule[],
           layout: safeParseJson(formData.layout, { columns: 1 }),
           pages: parsedPages,
+          reference_id: formData.reference_id || undefined,
+          submissionPrefix: formData.submission_prefix || undefined,
         };
 
-        console.log('useFormLoader: Form loaded successfully with', transformedForm.fields.length, 'fields');
-        console.log('useFormLoader: Pages:', transformedForm.pages);
-        console.log('useFormLoader: Fields with custom config:', transformedForm.fields.filter(f => f.customConfig && Object.keys(f.customConfig).length > 0).map(f => ({ label: f.label, type: f.type, config: f.customConfig })));
         setForm(transformedForm);
       } catch (error) {
         console.error('useFormLoader: Unexpected error loading form:', error);

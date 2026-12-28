@@ -10,12 +10,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { X, Trash2, Save, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
 import { WorkflowNode } from '@/types/workflow';
+import * as SelectPrimitive from '@radix-ui/react-select';
+import { Check } from 'lucide-react';
+import { WORKFLOW_ACTIONS } from '@/lib/workflowActionLabels';
 import { FormSelector } from './FormSelector';
 import { UserSelector } from './UserSelector';
 import { EnhancedUserSelector } from './EnhancedUserSelector';
 import { FormStatusSelector } from './FormStatusSelector';
 import { FormFieldSelector } from './FormFieldSelector';
-import { DynamicFieldSelector } from './DynamicFieldSelector';
 import { WorkflowEmailTemplateSelector } from './WorkflowEmailTemplateSelector';
 import { EnhancedConditionBuilder } from './conditions/EnhancedConditionBuilder';
 import { resolveCrossRefLinkedForm } from '@/utils/crossRefConfig';
@@ -24,7 +26,15 @@ import { DynamicValueInput } from './conditions/DynamicValueInput';
 import { CreateRecordFieldsConfig } from './CreateRecordFieldsConfig';
 import { FieldMappingConfig } from './FieldMappingConfig';
 import { CreateCombinationRecordsConfig } from './CreateCombinationRecordsConfig';
+import { UserAssignmentConfig } from './UserAssignmentConfig';
+import { getUserAssignment, validateUserAssignment, userAssignmentSummary } from './userAssignment';
 import { ChangeFieldValueConfig } from './ChangeFieldValueConfig';
+import { LinkedRecordFilterConfig } from './LinkedRecordFilterConfig';
+import { getLinkRecordFilter } from '@/lib/action-record-filters';
+import { validateLinkedRecordFilter } from '@/lib/workflow-filters';
+import { TriggerAutomationConfig, validateTriggerAutomation } from './automation/TriggerAutomationConfig';
+import { defaultSchedule, ScheduleTriggerConfig, validateScheduleConfig } from './automation/ScheduleTriggerConfig';
+import { hasWorkflowSchedule, withoutWorkflowSchedule } from '@/lib/workflow-schedule';
 import { useOrganizationUsers } from '@/hooks/useOrganizationUsers';
 import { useTriggerManagement } from '@/hooks/useTriggerManagement';
 import { useToast } from '@/hooks/use-toast';
@@ -46,9 +56,10 @@ interface NodeConfigPanelProps {
   onDelete: () => void;
   onClose: () => void;
   onSave: () => void;
+  workflowNodes?: WorkflowNode[];
 }
 
-export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, triggerFormName, formFields = [], onConfigChange, onDelete, onClose, onSave }: NodeConfigPanelProps) {
+export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, triggerFormName, formFields = [], onConfigChange, onDelete, onClose, onSave, workflowNodes = [] }: NodeConfigPanelProps) {
   const { createTrigger, deleteTrigger, loading } = useTriggerManagement();
   const { users: organizationUsers, loading: loadingUsers } = useOrganizationUsers();
   const { roles, loading: loadingRoles } = useRoles();
@@ -91,18 +102,17 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
       }
 
       if (action === 'link_existing_record') {
-        if (!result.matchScope) result.matchScope = 'first';
-        if (!Array.isArray(result.fieldMappings)) result.fieldMappings = [];
+        result.linkRecordFilter = getLinkRecordFilter(result);
+        result.fieldMappings = [];
+        delete result.matchScope;
       }
       
       if (action === 'create_combination_records') {
         if (!result.combinationMode) result.combinationMode = 'single';
         if (!result.setSubmittedBy) result.setSubmittedBy = 'trigger_submitter';
+        if (result.preventDuplicates == null) result.preventDuplicates = true;
       }
       
-      if (action === 'update_linked_records') {
-        if (!result.updateScope) result.updateScope = 'all';
-      }
     }
     
     return result;
@@ -284,7 +294,9 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
       ...localConfig, 
       triggerFormId: formId,
       triggerFormName: formName,
-      triggerType: triggerType
+      triggerType: triggerType,
+      ...(localConfig?.scheduleEnabled && localConfig?.triggerFormId !== formId
+        ? { scheduleFilter: { conditions: [], logic: '' } } : {}),
     };
     setLocalConfig(newConfig);
     syncToParent(newConfig);
@@ -296,6 +308,17 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
   }, [localConfig, node.type, workflowId, syncToParent]);
 
   const handleTriggerTypeChange = useCallback((triggerType: string) => {
+    if (triggerType === 'schedule') {
+      const formId = localConfig?.triggerFormId || localConfig?.formId || localConfig?.sourceFormId;
+      handleFullConfigUpdate({
+        ...localConfig,
+        triggerType,
+        scheduleEnabled: undefined,
+        schedule: localConfig?.schedule || defaultSchedule(),
+        scheduleRunMode: localConfig?.scheduleRunMode || (formId ? 'records' : 'once'),
+      });
+      return;
+    }
     handleConfigUpdate('triggerType', triggerType);
 
     // Auto-create trigger if form is already selected
@@ -368,8 +391,29 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
   };
 
   const validateActionConfig = useCallback(() => {
+    const automationError =
+      node.type === 'start' && hasWorkflowSchedule(localConfig)
+        ? validateScheduleConfig(localConfig)
+        : node.type === 'action' && localConfig?.actionType === 'trigger_automation'
+          ? validateTriggerAutomation(localConfig)
+          : null;
+    if (automationError) {
+      toast({ title: "Error", description: automationError, variant: "destructive" });
+      return false;
+    }
     if (node.type === 'action') {
       const actionType = localConfig?.actionType;
+      try {
+        if (actionType === 'change_field_value') validateLinkedRecordFilter(localConfig?.recordFilter);
+        if (actionType === 'create_combination_records') {
+          validateLinkedRecordFilter(localConfig?.sourceRecordFilter);
+          if (localConfig?.combinationMode === 'dual') validateLinkedRecordFilter(localConfig?.secondSourceRecordFilter);
+        }
+        if (actionType === 'link_existing_record') validateLinkedRecordFilter(getLinkRecordFilter(localConfig));
+      } catch (e) {
+        toast({ title: "Error", description: e instanceof Error ? e.message : 'Invalid record filter', variant: "destructive" });
+        return false;
+      }
       
       if (actionType === 'change_field_value') {
         if (!localConfig?.targetFormId) {
@@ -424,15 +468,10 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
         }
       }
       
-      if (actionType === 'change_record_status') {
-        if (!localConfig?.targetFormId) {
-          toast({ title: "Error", description: "Please select a target form", variant: "destructive" });
-          return false;
-        }
-        if (!localConfig?.newStatus) {
-          toast({ title: "Error", description: "Please select a new status", variant: "destructive" });
-          return false;
-        }
+      const assignmentError = validateUserAssignment(localConfig);
+      if (assignmentError) {
+        toast({ title: "Error", description: assignmentError, variant: "destructive" });
+        return false;
       }
 
       if (actionType === 'create_record') {
@@ -494,19 +533,19 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
           toast({ title: "Error", description: "Child form is required. Select a cross-reference field with a target form, or pick the child form manually.", variant: "destructive" });
           return false;
         }
-        const mappings = localConfig?.fieldMappings || [];
-        const complete = mappings.filter((m: any) => m.sourceFieldId && m.targetFieldId);
-        if (!complete.length) {
-          toast({ title: "Error", description: "Add at least one Parent → Child field mapping to find a matching record", variant: "destructive" });
-          return false;
-        }
-        if (mappings.some((m: any) => !m.sourceFieldId || !m.targetFieldId)) {
-          toast({ title: "Error", description: "Please complete all field mappings or remove incomplete ones", variant: "destructive" });
+        if (!getLinkRecordFilter(localConfig).conditions?.length) {
+          toast({ title: "Error", description: "Add at least one filter condition to find matching child records", variant: "destructive" });
           return false;
         }
       }
 
       if (actionType === 'update_linked_records') {
+        try {
+          validateLinkedRecordFilter(localConfig?.linkedRecordFilter);
+        } catch (e) {
+          toast({ title: "Error", description: e instanceof Error ? e.message : 'Invalid child record filter', variant: "destructive" });
+          return false;
+        }
         if (!localConfig?.crossReferenceFieldId) {
           toast({ title: "Error", description: "Please select a cross-reference field", variant: "destructive" });
           return false;
@@ -572,6 +611,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                   <SelectItem value="rule_success">Rule Success</SelectItem>
                   <SelectItem value="rule_failure">Rule Failure</SelectItem>
                   <SelectItem value="manual">Manual</SelectItem>
+                  <SelectItem value="schedule">Schedule</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -606,7 +646,9 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                         triggerFormId: formId,
                         triggerFormName: formName,
                         ruleId: '', // Reset rule when form changes
-                        ruleName: ''
+                        ruleName: '',
+                        ...(localConfig?.scheduleEnabled && localConfig?.triggerFormId !== formId
+                          ? { scheduleFilter: { conditions: [], logic: '' } } : {}),
                       });
                     }}
                     placeholder="Select a form with rules"
@@ -638,6 +680,10 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
               </>
             )}
 
+            {localConfig?.triggerType === 'schedule' && (
+              <ScheduleTriggerConfig config={localConfig} onChange={handleFullConfigUpdate} projectId={projectId} />
+            )}
+
             {/* Manual trigger */}
             {localConfig?.triggerType === 'manual' && (
               <div className="p-3 bg-blue-50 rounded-md">
@@ -649,33 +695,69 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                 </p>
               </div>
             )}
+
+            {localConfig?.scheduleEnabled && localConfig?.triggerType !== 'schedule' && (
+              <div className="space-y-3 rounded-md border p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <Label>Additional Schedule</Label>
+                  <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs"
+                    onClick={() => handleFullConfigUpdate(withoutWorkflowSchedule(localConfig))}>
+                    Remove schedule
+                  </Button>
+                </div>
+                <ScheduleTriggerConfig config={localConfig} onChange={handleFullConfigUpdate} projectId={projectId}
+                  lockForm={Boolean(localConfig.triggerFormId || localConfig.formId || localConfig.sourceFormId)} />
+              </div>
+            )}
           </div>
         );
 
       case 'action':
         return (
           <div className="space-y-4">
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="actionType">Action Type</Label>
-              <Select 
-                value={localConfig?.actionType || undefined} 
+              <Select
+                value={localConfig?.actionType || undefined}
                 onValueChange={handleActionTypeChange}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select action type" />
+                <SelectTrigger id="actionType" className="h-auto min-h-10 text-left [&>span]:line-clamp-none [&>span]:whitespace-normal">
+                  <SelectValue placeholder="Choose what this action should do" />
                 </SelectTrigger>
-                <SelectContent className="bg-background z-50">
-                  <SelectItem value="send_notification">Send Notification</SelectItem>
-                  <SelectItem value="change_field_value">Change Field Value</SelectItem>
-                  {/* <SelectItem value="change_record_status">Change Record Status</SelectItem> */}
-                  <SelectItem value="create_record">Create Record</SelectItem>
-                  <SelectItem value="create_linked_record">Create Linked Record</SelectItem>
-                  <SelectItem value="link_existing_record">Link Existing Record in Cross-Reference</SelectItem>
-                  <SelectItem value="update_linked_records">Update Linked Records</SelectItem>
-                  <SelectItem value="create_combination_records">Create Combination Records</SelectItem>
+                <SelectContent className="bg-background z-50 w-[440px] max-w-[calc(100vw-32px)]">
+                  {Object.entries(WORKFLOW_ACTIONS).map(([value, action]) => (
+                    <SelectPrimitive.Item
+                      key={value}
+                      value={value}
+                      textValue={action.label}
+                      className="relative flex w-full cursor-default flex-col rounded-sm py-2 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground"
+                    >
+                      <span className="absolute left-2 top-3 flex h-3.5 w-3.5 items-center justify-center">
+                        <SelectPrimitive.ItemIndicator><Check className="h-4 w-4" /></SelectPrimitive.ItemIndicator>
+                      </span>
+                      <SelectPrimitive.ItemText><span className="font-medium">{action.label}</span></SelectPrimitive.ItemText>
+                      <span className="mt-0.5 text-xs text-muted-foreground whitespace-normal">{action.description}</span>
+                    </SelectPrimitive.Item>
+                  ))}
                 </SelectContent>
               </Select>
+              {WORKFLOW_ACTIONS[localConfig?.actionType] && (
+                <p className="text-xs text-muted-foreground">{WORKFLOW_ACTIONS[localConfig.actionType].description}</p>
+              )}
             </div>
+
+            {localConfig?.actionType === 'trigger_automation' && (
+              <TriggerAutomationConfig
+                config={localConfig}
+                onChange={handleFullConfigUpdate}
+                workflowId={workflowId}
+                projectId={projectId}
+                triggerFormId={triggerFormId}
+                nodes={workflowNodes.filter(n => n.id !== node.id).map(n => ({
+                  id: n.id, label: n.label, type: n.type, actionType: n.data?.config?.actionType, targetFormId: n.data?.config?.targetFormId,
+                }))}
+              />
+            )}
 
 
             {/* Send Notification Configuration */}
@@ -788,66 +870,6 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
               />
             )}
 
-            {/* Change Record Status Configuration */}
-            {localConfig?.actionType === 'change_record_status' && (
-              <div className="space-y-4">
-                <div>
-                  <Label>Target Form *</Label>
-                  <FormSelector
-                    value={localConfig?.targetFormId || ''}
-                    onValueChange={(formId, formName) => {
-                      handleFullConfigUpdate({ 
-                        ...localConfig, 
-                        targetFormId: formId,
-                        targetFormName: formName
-                      });
-                    }}
-                    placeholder="Select form"
-                    projectId={projectId}
-                  />
-                </div>
-
-                {localConfig?.targetFormId && (
-                  <div>
-                    <Label>New Status *</Label>
-                    <Select 
-                      value={localConfig?.newStatus || 'pending'} 
-                      onValueChange={(value) => handleConfigUpdate('newStatus', value)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select status" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-background z-50">
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="approved">Approved</SelectItem>
-                        <SelectItem value="rejected">Rejected</SelectItem>
-                        <SelectItem value="in_review">In Review</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-
-                {localConfig?.targetFormId && (
-                  <div>
-                    <Label>Status Notes (Optional)</Label>
-                    <Textarea
-                      value={localConfig?.statusNotes || ''}
-                      onChange={(e) => handleConfigUpdate('statusNotes', e.target.value)}
-                      placeholder="Add notes about this status change..."
-                      rows={3}
-                    />
-                  </div>
-                )}
-
-                {localConfig?.targetFormId && localConfig?.newStatus && (
-                  <div className="text-xs text-blue-600 bg-blue-50 p-3 rounded">
-                    <strong>Configuration:</strong> Will change the status of submissions in "{localConfig.targetFormName}" to "{localConfig.newStatus}"
-                    {localConfig.statusNotes && ` with notes: "${localConfig.statusNotes}"`}
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* Create Record Configuration */}
             {localConfig?.actionType === 'create_record' && (
               <div className="space-y-4">
@@ -872,6 +894,18 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                 {localConfig?.targetFormId && (
                   <>
+                    <UserAssignmentConfig
+                        config={localConfig}
+                        triggerFormId={triggerFormId}
+                        triggerFormName={triggerFormName}
+                        onChange={(assignment) => handleFullConfigUpdate({
+                          ...localConfig,
+                          userAssignment: assignment,
+                          recordCount: localConfig.recordCount || 1,
+                        })}
+                      />
+
+                    {!getUserAssignment(localConfig)?.enabled && (
                     <div>
                       <Label>Number of Records *</Label>
                       <Input
@@ -902,6 +936,8 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                       <p className="text-xs text-muted-foreground mt-1">Maximum 100 records per action</p>
                     </div>
 
+                    )}
+
                     <div>
                       <Label>Initial Status</Label>
                       <Select
@@ -918,23 +954,6 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                           <SelectItem value="in_review">In Review</SelectItem>
                         </SelectContent>
                       </Select>
-                    </div>
-
-                    <div className="flex items-start space-x-2 p-3 rounded border bg-muted/30">
-                      <Checkbox
-                        id="autoLinkBack"
-                        checked={localConfig?.autoLinkBack !== false}
-                        onCheckedChange={(checked) => handleConfigUpdate('autoLinkBack', checked === true)}
-                        className="mt-0.5"
-                      />
-                      <div className="space-y-1">
-                        <Label htmlFor="autoLinkBack" className="cursor-pointer">
-                          Auto-link created record(s) back to parent
-                        </Label>
-                        <p className="text-xs text-muted-foreground">
-                          When enabled, the newly created child record(s) will be added to the parent form's cross-reference field automatically.
-                        </p>
-                      </div>
                     </div>
 
                     <div>
@@ -1032,7 +1051,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                 {localConfig?.targetFormId && (
                   <div className="text-xs text-cyan-700 bg-cyan-50 p-3 rounded border border-cyan-200">
-                    <strong>Summary:</strong> Will create {localConfig.recordCount || 1} record{(localConfig.recordCount || 1) > 1 ? 's' : ''} in "{localConfig.targetFormName}"
+                    <strong>Summary:</strong> Will create {getUserAssignment(localConfig)?.enabled ? userAssignmentSummary(localConfig) : <>{localConfig.recordCount || 1} record{(localConfig.recordCount || 1) > 1 ? 's' : ''}</>} in "{localConfig.targetFormName}"
                     {localConfig.fieldConfigMode === 'field_mapping' 
                       ? ` (mapping ${localConfig.fieldMappings?.length || 0} field${(localConfig.fieldMappings?.length || 0) !== 1 ? 's' : ''} from trigger form)`
                       : (localConfig.fieldValues?.length || 0) > 0 
@@ -1054,7 +1073,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             {localConfig?.actionType === 'create_linked_record' && (
               <div className="space-y-4 border-t pt-4">
                 <div className="text-xs text-violet-700 bg-violet-50 p-3 rounded border border-violet-200 mb-4">
-                  <strong>Create Linked Record</strong> creates new record(s) in a child form and automatically links them back to the parent form's cross-reference field.
+                  <strong>Create New Child Record for Parent</strong> creates new record(s) in a child form and automatically links them back to the parent form's cross-reference field.
                 </div>
                 
                 <div className="text-xs text-amber-700 bg-amber-50 p-3 rounded border border-amber-200 mb-4">
@@ -1105,6 +1124,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                       />
                     </div>
 
+                    {!getUserAssignment(localConfig)?.enabled && (
                     <div>
                       <Label>Number of Records *</Label>
                       <Input
@@ -1122,6 +1142,8 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                         How many linked records to create (each will be linked to the parent)
                       </p>
                     </div>
+
+                    )}
 
                     {localConfig?.crossReferenceFieldId && (
                       <>
@@ -1153,6 +1175,19 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                             </div>
                           )}
                         </div>
+
+                    {localConfig?.targetFormId && (
+                      <UserAssignmentConfig
+                        config={localConfig}
+                        triggerFormId={triggerFormId}
+                        triggerFormName={triggerFormName}
+                        onChange={(assignment) => handleFullConfigUpdate({
+                          ...localConfig,
+                          userAssignment: assignment,
+                          recordCount: localConfig.recordCount || 1,
+                        })}
+                      />
+                    )}
 
                     <div>
                       <Label>Initial Status</Label>
@@ -1286,7 +1321,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                 {localConfig?.crossReferenceFieldId && localConfig?.targetFormId && (
                   <div className="text-xs text-violet-700 bg-violet-50 p-3 rounded border border-violet-200">
-                    <strong>Summary:</strong> Will create {localConfig.recordCount || 1} linked record{(localConfig.recordCount || 1) > 1 ? 's' : ''} in "{localConfig.targetFormName}" and update the "{localConfig.crossReferenceFieldName}" field in the parent form
+                    <strong>Summary:</strong> Will create {getUserAssignment(localConfig)?.enabled ? userAssignmentSummary(localConfig) : <>{localConfig.recordCount || 1} linked record{(localConfig.recordCount || 1) > 1 ? 's' : ''}</>} in "{localConfig.targetFormName}" and update the "{localConfig.crossReferenceFieldName}" field in the parent form
                     {localConfig.fieldConfigMode === 'field_mapping' 
                       ? ` (mapping ${localConfig.fieldMappings?.length || 0} field${(localConfig.fieldMappings?.length || 0) !== 1 ? 's' : ''})`
                       : localConfig.fieldConfigMode === 'field_values' && (localConfig.fieldValues?.length || 0) > 0 
@@ -1311,9 +1346,9 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             {localConfig?.actionType === 'link_existing_record' && (
               <div className="space-y-4 border-t pt-4">
                 <div className="text-xs text-sky-700 bg-sky-50 p-3 rounded border border-sky-200 mb-4">
-                  <strong>Link Existing Record in Cross-Reference</strong> finds an existing child
-                  record by matching mapped Parent → Child field values, then adds it to the parent
-                  cross-reference. It never creates a new child record, and will not add duplicates.
+                  <strong>Link Existing Child Record to Parent</strong> finds existing child
+                  records using your filters and links every matching record to the parent.
+                  It never creates a new child record, and will not add duplicates.
                 </div>
 
                 <div className="text-xs text-amber-700 bg-amber-50 p-3 rounded border border-amber-200 mb-4">
@@ -1347,15 +1382,19 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                           const targetFormName = isChildRef
                             ? (config?.parentFormName || config?.targetFormName)
                             : config?.targetFormName;
+                          const resolved = resolveCrossRefLinkedForm(config, fieldType);
+                          const nextTargetFormId = targetFormId || resolved.targetFormId || localConfig?.targetFormId;
 
                           handleFullConfigUpdate({
                             ...localConfig,
                             crossReferenceFieldId: fieldId,
                             crossReferenceFieldName: fieldName,
-                            targetFormId: targetFormId || localConfig?.targetFormId,
-                            targetFormName: targetFormName || localConfig?.targetFormName,
-                            fieldMappings: localConfig?.fieldMappings || [],
-                            matchScope: localConfig?.matchScope || 'first',
+                            targetFormId: nextTargetFormId,
+                            targetFormName: targetFormName || resolved.targetFormName || localConfig?.targetFormName,
+                            fieldMappings: [],
+                            linkRecordFilter: nextTargetFormId === localConfig?.targetFormId
+                              ? getLinkRecordFilter(localConfig)
+                              : { conditions: [], logic: '' },
                           });
                         }}
                         placeholder="Select cross-reference field"
@@ -1398,6 +1437,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                                   targetFormId: undefined,
                                   targetFormName: undefined,
                                   fieldMappings: [],
+                                  linkRecordFilter: { conditions: [], logic: '' },
                                 })}
                               >
                                 Change
@@ -1406,41 +1446,22 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                           )}
                         </div>
 
-                        <div>
-                          <Label>Match Scope</Label>
-                          <Select
-                            value={localConfig?.matchScope || 'first'}
-                            onValueChange={(value) => handleConfigUpdate('matchScope', value)}
-                          >
-                            <SelectTrigger className="h-9">
-                              <SelectValue placeholder="Select match scope" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-background z-50">
-                              <SelectItem value="first">First matching child record</SelectItem>
-                              <SelectItem value="all">All matching child records</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            How many matching child records to link when several match
-                          </p>
-                        </div>
-
                         {localConfig?.targetFormId && (
-                          <div>
-                            <Label>Match Fields (Parent → Child) *</Label>
-                            <p className="text-xs text-muted-foreground mb-2">
-                              Map one or more fields. An existing child record is linked only when
-                              all mapped values match the parent record.
-                            </p>
-                            <FieldMappingConfig
-                              triggerFormId={triggerFormId}
-                              targetFormId={localConfig.targetFormId}
-                              fieldMappings={localConfig?.fieldMappings || []}
-                              onFieldMappingsChange={(mappings) => handleConfigUpdate('fieldMappings', mappings)}
-                              sourceLabel="From Parent Form"
-                              targetLabel="To Child Form"
-                            />
-                          </div>
+                          <LinkedRecordFilterConfig
+                            key={localConfig.targetFormId}
+                            targetFormId={localConfig.targetFormId}
+                            targetFormName={localConfig.targetFormName}
+                            triggerFormId={triggerFormId}
+                            value={getLinkRecordFilter(localConfig)}
+                            onChange={linkRecordFilter => handleFullConfigUpdate({
+                              ...localConfig,
+                              linkRecordFilter,
+                              fieldMappings: [],
+                            })}
+                            label="Filter Child Records to Link *"
+                            description={`Search ${localConfig.targetFormName || 'the child form'} using its fields. Every matching record will be linked to the parent.`}
+                            emptyMessage="Add at least one condition to select the child records to link."
+                          />
                         )}
                       </>
                     )}
@@ -1448,9 +1469,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                     {localConfig?.crossReferenceFieldId && localConfig?.targetFormId && (
                       <div className="text-xs text-sky-700 bg-sky-50 p-3 rounded border border-sky-200">
                         <strong>Summary:</strong> Search "{localConfig.targetFormName || 'child form'}"
-                        using {(localConfig.fieldMappings || []).filter((m: any) => m.sourceFieldId && m.targetFieldId).length}
-                        {' '}match field(s), then link into "{localConfig.crossReferenceFieldName || 'cross-reference'}"
-                        ({localConfig.matchScope === 'all' ? 'all matches' : 'first match'}).
+                        {' '}using {getLinkRecordFilter(localConfig).conditions.length} filter condition(s), then link every matching record into "{localConfig.crossReferenceFieldName || 'cross-reference'}".
                         Existing links are not duplicated; no new child records are created.
                       </div>
                     )}
@@ -1463,7 +1482,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             {localConfig?.actionType === 'update_linked_records' && (
               <div className="space-y-4 border-t pt-4">
                 <div className="text-xs text-teal-700 bg-teal-50 p-3 rounded border border-teal-200 mb-4">
-                  <strong>Update Linked Records</strong> updates fields in records that are linked via a cross-reference field in the current form. The values from the trigger form's submission will be used to update the linked records.
+                  <strong>Update Child Records from Parent</strong> updates fields in records that are linked via a cross-reference field in the current form. The values from the trigger form's submission will be used to update the linked records.
                 </div>
 
                 {!triggerFormId ? (
@@ -1493,14 +1512,15 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                             ? (config?.parentFormName || config?.targetFormName)
                             : config?.targetFormName;
                           
-                          console.log('🔗 Cross-ref field selected (update):', { fieldId, fieldType, isChildRef, targetFormId, targetFormName, config });
-                          
+                          const resolved = resolveCrossRefLinkedForm(config, fieldType);
+                          const nextTargetFormId = targetFormId || resolved.targetFormId || localConfig?.targetFormId;
                           handleFullConfigUpdate({
                             ...localConfig,
                             crossReferenceFieldId: fieldId,
                             crossReferenceFieldName: fieldName,
-                            targetFormId: targetFormId || localConfig?.targetFormId,
-                            targetFormName: targetFormName || localConfig?.targetFormName,
+                            targetFormId: nextTargetFormId,
+                            targetFormName: targetFormName || resolved.targetFormName || localConfig?.targetFormName,
+                            ...(nextTargetFormId !== localConfig?.targetFormId ? { linkedRecordFilter: { conditions: [], logic: '' } } : {}),
                             fieldMappings: []
                           });
                         }}
@@ -1541,25 +1561,20 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                           )}
                         </div>
 
-                        <div>
-                          <Label>Update Scope *</Label>
-                          <Select
-                            value={localConfig?.updateScope || 'all'}
-                            onValueChange={(value) => handleConfigUpdate('updateScope', value)}
-                          >
-                            <SelectTrigger className="h-9">
-                              <SelectValue placeholder="Select update scope" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-background z-50">
-                              <SelectItem value="all">All Linked Records</SelectItem>
-                              <SelectItem value="first">First Linked Record Only</SelectItem>
-                              <SelectItem value="last">Last Linked Record Only</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Choose which linked records to update when there are multiple
-                          </p>
-                        </div>
+                        {localConfig?.targetFormId && (
+                          <LinkedRecordFilterConfig
+                            key={localConfig.targetFormId}
+                            targetFormId={localConfig.targetFormId}
+                            targetFormName={localConfig.targetFormName}
+                            triggerFormId={triggerFormId}
+                            value={localConfig.linkedRecordFilter}
+                            onChange={(filter) => handleFullConfigUpdate({
+                              ...localConfig,
+                              linkedRecordFilter: filter,
+                              updateScope: undefined,
+                            })}
+                          />
+                        )}
 
                         {localConfig?.targetFormId && (
                           <div>
@@ -1624,7 +1639,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
 
                     {localConfig?.crossReferenceFieldId && localConfig?.targetFormId && ((localConfig?.fieldMappings?.length || 0) > 0 || (localConfig?.fieldValues?.length || 0) > 0) && (
                       <div className="text-xs text-teal-700 bg-teal-50 p-3 rounded border border-teal-200">
-                        <strong>Summary:</strong> Will update {localConfig.updateScope === 'all' ? 'all' : localConfig.updateScope === 'first' ? 'the first' : 'the last'} linked record{localConfig.updateScope === 'all' ? 's' : ''} in "{localConfig.targetFormName}"
+                        <strong>Summary:</strong> Will update {localConfig.linkedRecordFilter?.conditions?.length ? 'matching' : 'all'} linked records in "{localConfig.targetFormName}"
                         {(localConfig?.fieldMappings?.length || 0) > 0 && ` using ${localConfig.fieldMappings.length} field mapping${localConfig.fieldMappings.length !== 1 ? 's' : ''} from the trigger form`}
                         {(localConfig?.fieldMappings?.length || 0) > 0 && (localConfig?.fieldValues?.length || 0) > 0 && ' and'}
                         {(localConfig?.fieldValues?.length || 0) > 0 && ` ${localConfig.fieldValues.length} static/dynamic value${localConfig.fieldValues.length !== 1 ? 's' : ''}`}
@@ -1764,7 +1779,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
         return (
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="h-4 w-4 text-amber-500" />
+              <Sparkles className="h-4 w-4 text-module-query" />
               <Label>Enhanced Condition Builder</Label>
             </div>
             

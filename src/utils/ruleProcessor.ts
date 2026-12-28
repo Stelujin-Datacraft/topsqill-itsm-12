@@ -2,6 +2,10 @@ import { FieldRule, FormRule, FieldOperator, FieldRuleCondition } from '@/types/
 import { toast } from '@/hooks/use-toast';
 import { ExpressionEvaluator, EvaluationContext } from './expressionEvaluator';
 import { compareOrdered, resolveConditionCompareValue } from '@/lib/orderedCompare';
+import { evaluateFormCondition, isTypedCondition } from '@/lib/form-conditions';
+import type { FormCondition } from '@/lib/form-conditions';
+import { getFormConditionIdentity } from '@/lib/form-condition-identity';
+import type { FilterIdentity } from '@/lib/typed-filters';
 
 export interface FormField {
   id: string;
@@ -23,6 +27,8 @@ export interface RuleProcessingContext {
   setFieldStates: (states: Record<string, any>) => void;
   onFormAction?: (action: string, value?: any) => void;
   currentUserId?: string;
+  submissionId?: string;
+  filterIdentity?: FilterIdentity;
 }
 
 export interface ProcessedFieldState {
@@ -112,11 +118,33 @@ export class RuleProcessor {
     }
   }
 
+  static evaluateTypedRuleCondition(
+    condition: FormCondition,
+    formData: Record<string, any>,
+    formFields: FormField[],
+    identity?: FilterIdentity,
+  ): boolean {
+    const field = (formFields || []).find(f => f.id === condition.fieldId);
+    return evaluateFormCondition(
+      condition,
+      formData[condition.fieldId!],
+      formData,
+      identity || getFormConditionIdentity(condition),
+      field?.type || condition.fieldType,
+    );
+  }
+
   static processFieldRules(
     fieldRules: FieldRule[],
     context: RuleProcessingContext
   ): Record<string, ProcessedFieldState> {
     const { formData, formFields } = context;
+    const typedIdentity = fieldRules.some(r => r?.isActive && (
+      (r.conditions || []).some(isTypedCondition) || isTypedCondition(r.condition)
+    ))
+      ? context.filterIdentity || getFormConditionIdentity(
+          fieldRules.filter(r => r?.isActive), context.currentUserId, context.submissionId)
+      : undefined;
     
     // Initialize field states with defaults
     const fieldStates: Record<string, ProcessedFieldState> = {};
@@ -173,8 +201,13 @@ export class RuleProcessor {
 
       // Check if using new expression-based system
       if (rule.logicExpression && rule.conditions && rule.conditions.length > 0) {
-        conditionMet = this.evaluateFieldRuleExpression(rule, formData, formFields);
+        conditionMet = this.evaluateFieldRuleExpression(rule, formData, formFields, typedIdentity);
       } 
+      else if (!rule.condition && rule.conditions?.length && rule.conditions.some(isTypedCondition)) {
+        conditionMet = rule.conditions.every(condition => isTypedCondition(condition)
+          ? this.evaluateTypedRuleCondition(condition, formData, formFields, typedIdentity)
+          : this.evaluateCondition(condition.operator, formData[condition.fieldId] || '', resolveConditionCompareValue(condition, formData)));
+      }
       // Legacy single condition support (backward compatibility)
       else if (rule.condition) {
         const conditionField = formFields.find(f => f.id === rule.condition!.fieldId);
@@ -183,7 +216,9 @@ export class RuleProcessor {
         if (!conditionField || !targetField) return;
 
         const currentValue = formData[rule.condition.fieldId] || '';
-        conditionMet = this.evaluateCondition(
+        conditionMet = isTypedCondition(rule.condition)
+          ? this.evaluateTypedRuleCondition(rule.condition, formData, formFields, typedIdentity)
+          : this.evaluateCondition(
           rule.condition.operator,
           currentValue,
           resolveConditionCompareValue(rule.condition, formData)
@@ -224,7 +259,8 @@ export class RuleProcessor {
   public static evaluateFieldRuleExpression(
     rule: FieldRule,
     formData: Record<string, any>,
-    formFields: FormField[]
+    formFields: FormField[],
+    identity?: FilterIdentity,
   ): boolean {
     if (!rule.conditions || !rule.logicExpression) return false;
 
@@ -236,7 +272,9 @@ export class RuleProcessor {
         const conditionId = (index + 1).toString(); // Use 1-based indexing
         const currentValue = formData[condition.fieldId] || '';
         
-        evalContext[conditionId] = this.evaluateCondition(
+        evalContext[conditionId] = isTypedCondition(condition)
+          ? this.evaluateTypedRuleCondition(condition, formData, formFields, identity)
+          : this.evaluateCondition(
           condition.operator,
           currentValue,
           resolveConditionCompareValue(condition, formData)
@@ -493,11 +531,12 @@ export class RuleProcessor {
     formRules: FormRule[] | undefined,
     formData: Record<string, any>,
     formFields: FormField[],
+    identity?: FilterIdentity,
   ): Array<{ fieldId: string; message: string }> {
     const messages: Array<{ fieldId: string; message: string }> = [];
     for (const rule of formRules || []) {
       if (!rule?.isActive || rule.action !== 'preventSubmit') continue;
-      if (!this.evaluateFormRuleConditions(rule, formData, formFields)) continue;
+      if (!this.evaluateFormRuleConditions(rule, formData, formFields, identity)) continue;
       const fieldId = rule.conditions?.find((condition) => condition.type === 'single' && condition.fieldId)?.fieldId || '';
       messages.push({
         fieldId,
@@ -516,7 +555,12 @@ export class RuleProcessor {
     formRules.forEach(rule => {
       if (!rule.isActive) return;
 
-      const conditionsMet = this.evaluateFormRuleConditions(rule, formData, formFields);
+      const identity = context.filterIdentity || (
+        (rule.conditions || []).some(isTypedCondition)
+          ? getFormConditionIdentity(rule, context.currentUserId, context.submissionId)
+          : undefined
+      );
+      const conditionsMet = this.evaluateFormRuleConditions(rule, formData, formFields, identity);
       
       if (conditionsMet) {
         this.applyFormAction(rule, context);
@@ -527,19 +571,23 @@ export class RuleProcessor {
   private static evaluateFormRuleConditions(
     rule: FormRule,
     formData: Record<string, any>,
-    formFields: FormField[]
+    formFields: FormField[],
+    identity?: FilterIdentity,
   ): boolean {
     if (!rule.conditions || rule.conditions.length === 0) return false;
 
     // Check if using new expression-based system
     if (rule.logicExpression) {
-      return this.evaluateFormRuleExpression(rule, formData, formFields);
+      return this.evaluateFormRuleExpression(rule, formData, formFields, identity);
     }
 
     // Legacy logic support (backward compatibility)
     const results = rule.conditions.map(condition => {
       if (condition.type === 'single' && condition.fieldId && condition.operator) {
         const currentValue = formData[condition.fieldId] || '';
+        if (isTypedCondition(condition)) {
+          return this.evaluateTypedRuleCondition(condition, formData, formFields, identity);
+        }
         return this.evaluateCondition(
           condition.operator,
           currentValue,
@@ -564,7 +612,8 @@ export class RuleProcessor {
   private static evaluateFormRuleExpression(
     rule: FormRule,
     formData: Record<string, any>,
-    formFields: FormField[]
+    formFields: FormField[],
+    identity?: FilterIdentity,
   ): boolean {
     if (!rule.conditions || !rule.logicExpression) return false;
 
@@ -578,7 +627,9 @@ export class RuleProcessor {
         if (condition.type === 'single' && condition.fieldId && condition.operator) {
           const currentValue = formData[condition.fieldId] || '';
           
-          evalContext[conditionId] = this.evaluateCondition(
+          evalContext[conditionId] = isTypedCondition(condition)
+            ? this.evaluateTypedRuleCondition(condition, formData, formFields, identity)
+            : this.evaluateCondition(
             condition.operator,
             currentValue,
             resolveConditionCompareValue(condition, formData)

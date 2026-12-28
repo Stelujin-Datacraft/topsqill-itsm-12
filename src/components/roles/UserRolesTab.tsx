@@ -238,7 +238,7 @@ export function UserRolesTab() {
         <Card className="border-2 border-primary">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <UserPlus className="h-5 w-5" />
+              <UserPlus className="h-5 w-5 text-module-forms" />
               Bulk Role Assignment
             </CardTitle>
           </CardHeader>
@@ -332,7 +332,7 @@ export function UserRolesTab() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
+            <Users className="h-5 w-5 text-module-access" />
             User Role Management ({users.length} users)
           </CardTitle>
         </CardHeader>

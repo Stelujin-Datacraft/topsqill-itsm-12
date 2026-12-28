@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { FormField } from '@/types/form';
-import { Label } from '@/components/ui/label';
+import { FieldTypeLabel } from '@/components/FieldTypeLabel';
 import { Input } from '@/components/ui/input';
 
 interface ColorFieldProps {
@@ -17,10 +17,7 @@ export function ColorField({ field, value, onChange, error, disabled }: ColorFie
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id} className="block text-sm font-medium">
-        {field.label}
-        {field.required && <span className="text-red-500 ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={field.label} required={field.required} className="text-sm font-medium" />
       
       <div className="flex items-center gap-2">
         <input

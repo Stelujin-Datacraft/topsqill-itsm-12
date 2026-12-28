@@ -58,8 +58,23 @@ function expandHex(color: string): string | null {
   return full ? full[1].toLowerCase() : null;
 }
 
+/** Form lists show only Active or Inactive. Draft and other stored states display as Active. */
+export function formDisplayStatus(status?: string | null): 'active' | 'inactive' {
+  const key = normalizeStatusKey(status || '');
+  return key === 'inactive' || key === 'archived' ? 'inactive' : 'active';
+}
+
+/** Solid Active / Inactive colors used on project, solution, and form lists. */
+export function activeInactiveBadgeClass(status: string): string {
+  const key = normalizeStatusKey(status);
+  if (key === 'inactive') return 'border-transparent bg-red-500 text-white hover:bg-red-600';
+  if (key === 'active') return 'border-transparent bg-emerald-500 text-white hover:bg-emerald-600';
+  return 'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80';
+}
+
 export function semanticStatusClass(label: string): string {
   const key = normalizeStatusKey(label);
+  if (key === 'active' || key === 'inactive') return activeInactiveBadgeClass(key);
   for (const group of SEMANTIC_CLASSES) {
     if (group.keys.includes(key)) return group.className;
   }

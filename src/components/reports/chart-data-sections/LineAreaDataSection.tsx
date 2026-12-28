@@ -236,7 +236,7 @@ export function LineAreaDataSection({ config, formFields, onConfigChange, chartT
             <Select onValueChange={addMetric}>
               <SelectTrigger className="border-dashed border-2">
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <Plus className="icon-md" />
+                  <Plus className="icon-md text-module-forms" />
                   <span>{selectedMetrics.length === 0 ? 'Select a value field...' : 'Add another line...'}</span>
                 </div>
               </SelectTrigger>
@@ -279,7 +279,7 @@ export function LineAreaDataSection({ config, formFields, onConfigChange, chartT
       <Card className={selectedDimension && selectedMetrics.length > 0 ? 'border-green-500/50 bg-green-50/50 dark:bg-green-950/20' : 'border-amber-500/50 bg-amber-50/50 dark:bg-amber-950/20'}>
         <CardContent className="pt-4">
           <div className="flex items-start gap-3">
-            <Info className={`h-5 w-5 shrink-0 mt-0.5 ${selectedDimension && selectedMetrics.length > 0 ? 'text-green-600' : 'text-amber-600'}`} />
+            <Info className={`h-5 w-5 shrink-0 mt-0.5`} />
             <div>
               <p className={`text-sm font-medium ${selectedDimension && selectedMetrics.length > 0 ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'}`}>
                 {selectedDimension && selectedMetrics.length > 0 ? 'Configuration Complete' : 'Complete the Setup'}

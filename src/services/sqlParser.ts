@@ -1,5 +1,8 @@
 
 import { backend as supabase } from '@/services/api';
+import { cachedRead, canCalculate, invalidateRecords, loadSelectRecords, previewCalculation, writeChanges } from '@/lib/calculations/runtime';
+import { tryAnalyze } from '@/lib/calculations/core/engine';
+import { sameValue } from '@/lib/calculations/core/values';
 import { 
   createLoopContext, 
   executeDeclare, 
@@ -16,8 +19,15 @@ import {
   evaluateUpdateFormula,
   evaluateWhereCondition,
   serializeFieldValue,
+  evaluateSubqueryValue,
 } from './sqlRowExpressions';
 import { parseUpdateFormQuery } from './sqlUpdateFormParser';
+import { findSubqueries, substituteSubqueries, usesUpdateSubqueries } from '@/lib/update-subqueries';
+import { normalizeOptionValue, optionFieldIds, queryOptions, resolveMultiValueConditions, resolveValueRefs, type QueryOption } from '@/lib/query-field-values';
+import {
+  crossRefIds, currentKey, currentRecordRefs, currentValue, linkedKey,
+  rewriteCurrentRecordRefs, rowIsReferenced, usesCurrentRecord,
+} from '@/lib/field-query-scope';
 
 export { parseUpdateFormQuery };
 
@@ -203,7 +213,7 @@ export function parseUserQuery(input: string): ParseResult {
   const selectExpr = distinctMatch[2].trim();
   
   // Extract form UUID from afterFrom using simple pattern (non-greedy is safe here since it's anchored)
-  const formUuidMatch = afterFrom.match(/^['""]?([0-9a-fA-F\-]{36})['""]?(?:\s+(?:AS\s+)?(\w+))?(.*)$/is);
+  const formUuidMatch = afterFrom.match(/^['""]?([0-9a-fA-F\-]{36})['""]?(?:\s+(?:AS\s+)?(?!(?:WHERE|GROUP|HAVING|ORDER|LIMIT|OFFSET|JOIN|INNER|LEFT|RIGHT|FULL|CROSS|OUTER)\b)(\w+))?(.*)$/is);
   if (!formUuidMatch) {
     errors.push('Invalid syntax. Expected: SELECT [DISTINCT] … FROM "form_uuid" [JOIN ...] [WHERE …] [GROUP BY …] [ORDER BY …] [LIMIT …]')
     return { errors }
@@ -322,14 +332,14 @@ export function parseUserQuery(input: string): ParseResult {
   }
   
   // Build cleanedRestOfQuery by removing JOIN clauses
-  let cleanedRestOfQuery = restOfQuery;
-  // Remove JOINs from back to front to preserve indices
-  const joinPositions = clausePositions.filter(p => p.keyword.includes('JOIN'));
-  for (let i = joinPositions.length - 1; i >= 0; i--) {
-    const startIdx = joinPositions[i].index;
-    const endIdx = clausePositions.find(p => p.index > startIdx && !p.keyword.includes('JOIN'))?.index ?? restOfQuery.length;
-    cleanedRestOfQuery = cleanedRestOfQuery.substring(0, startIdx) + ' ' + cleanedRestOfQuery.substring(endIdx);
-  }
+  let cleanedRestOfQuery = '';
+  let cursor = 0;
+  clausePositions.forEach((pos, i) => {
+    if (!pos.keyword.includes('JOIN')) return;
+    cleanedRestOfQuery += restOfQuery.substring(cursor, pos.index) + ' ';
+    cursor = clausePositions[i + 1]?.index ?? restOfQuery.length;
+  });
+  cleanedRestOfQuery += restOfQuery.substring(cursor);
   
   // Re-find clause positions in cleaned query
   const cleanedPositions = findClausePositions(cleanedRestOfQuery);
@@ -896,11 +906,41 @@ async function executeSystemTableQuery(query: string): Promise<QueryResult> {
 export async function executeUserQuery(
   userInput: string,
   loopContext?: LoopContext,
-  options: { currentRecord?: CurrentRecordContext } = {},
+  options: { currentRecord?: CurrentRecordContext; dryRun?: boolean } = {},
 ): Promise<QueryResult> {
+  const open = options.currentRecord;
+  if (open && canCalculate(userInput) && tryAnalyze(userInput)!.calc.formId === open.formId) {
+    try {
+      const calc = await previewCalculation(userInput, open.formId, open.submissionId, open.values);
+      if (calc.record.id && !options.dryRun && !sameValue(calc.record.submission_data[calc.fieldId], calc.value)) {
+        await writeChanges(calc.record.id, open.formId, { [calc.fieldId]: calc.value }, calc.record.submission_data);
+      }
+      return { columns: ['Calculated value'], rows: [[calc.display]], errors: [], assignments: [{ fieldId: calc.fieldId, value: calc.value }] };
+    } catch (err) {
+      return { columns: [], rows: [], errors: [err instanceof Error ? err.message : String(err)] };
+    }
+  }
+
   // Initialize loop context if not provided
   if (!loopContext) {
     loopContext = createLoopContext();
+  }
+
+  let updateOptions: Record<string, QueryOption[]> = {};
+  if (/^\s*UPDATE\s+FORM\s/i.test(userInput) && /\b(OPTION|USER|GROUP)\s*\(/i.test(userInput)) {
+    const ids = optionFieldIds(userInput);
+    const optionsByField: Record<string, QueryOption[]> = {};
+    if (ids.length) {
+      const { data } = await supabase.from('form_fields').select('id, options').in('id', ids);
+      (data || []).forEach(f => { optionsByField[f.id] = queryOptions(f.options); });
+    }
+    try {
+      const resolved = resolveValueRefs(userInput, optionsByField);
+      if (usesUpdateSubqueries(userInput)) updateOptions = optionsByField;
+      else userInput = resolved;
+    } catch (err) {
+      return { columns: [], rows: [], errors: [err instanceof Error ? err.message : String(err)] };
+    }
   }
 
   const { sql, errors: parseErrors } = parseUserQuery(userInput)
@@ -1050,7 +1090,7 @@ export async function executeUserQuery(
 
     // Handle UPDATE queries differently
     if (sql?.startsWith('UPDATE')) {
-      return await executeUpdateQuery(sql, options.currentRecord)
+      return await executeUpdateQuery(sql, options.currentRecord, updateOptions)
     }
 
     // Check if this is a CTE query
@@ -1070,13 +1110,53 @@ export async function executeUserQuery(
     }
     
     const metadata = JSON.parse(metadataMatch[1]);
-    const { formUuid, tableAlias, selectExpr, whereExpr, groupByExpr, havingExpr, orderByExpr, limitExpr, offsetExpr, isDistinct, joins } = metadata;
+    const { formUuid, tableAlias, limitExpr, offsetExpr, isDistinct, joins } = metadata;
+    let { selectExpr, whereExpr, groupByExpr, havingExpr, orderByExpr } = metadata;
+
+    const recordRefs = currentRecordRefs(userInput);
+    let recordContext: Awaited<ReturnType<typeof loadCurrentRecordRow>> | null = null;
+    const linkedFields: Record<string, { reverseFieldId?: string; ids: Set<string> }> = {};
+    if (usesCurrentRecord(userInput)) {
+      if (!options.currentRecord) {
+        return { columns: [], rows: [], errors: ['CURRENT() and LINKED() can only be used in a form\'s SQL Query Field.'] };
+      }
+      recordContext = await loadCurrentRecordRow(options.currentRecord);
+      if (recordRefs.linked.length) {
+        const { data: refFields } = await supabase
+          .from('form_fields')
+          .select('id, field_type, custom_config')
+          .in('id', recordRefs.linked);
+        for (const id of recordRefs.linked) {
+          const ref = (refFields || []).find(f => f.id === id);
+          let cfg: any = ref?.custom_config || {};
+          if (typeof cfg === 'string') { try { cfg = JSON.parse(cfg); } catch { cfg = {}; } }
+          linkedFields[id] = {
+            reverseFieldId: ref?.field_type === 'child-cross-reference' ? cfg.parentFieldId : undefined,
+            ids: crossRefIds(recordContext.submission_data[id]),
+          };
+        }
+      }
+      selectExpr = rewriteCurrentRecordRefs(selectExpr);
+      whereExpr = rewriteCurrentRecordRefs(whereExpr);
+      groupByExpr = rewriteCurrentRecordRefs(groupByExpr);
+      havingExpr = rewriteCurrentRecordRefs(havingExpr);
+      orderByExpr = rewriteCurrentRecordRefs(orderByExpr);
+    }
+
+    // submission_id in rows is the readable reference, so map a stored record UUID onto it.
+    if (options.currentRecord?.submissionId && whereExpr.includes(options.currentRecord.submissionId)) {
+      recordContext = recordContext || await loadCurrentRecordRow(options.currentRecord);
+      if (recordContext.submission_ref_id) {
+        whereExpr = whereExpr.split(`'${options.currentRecord.submissionId}'`).join(`'${recordContext.submission_ref_id}'`);
+      }
+    }
     
-    // Fetch all submissions for the primary form
-    const { data: submissions, error: submissionsError } = await supabase
-      .from('form_submissions')
-      .select('*')
-      .eq('form_id', formUuid);
+    // Fetch only the submissions this query can match.
+    const { data: submissions, error: submissionsError } = await loadSelectRecords(
+      userInput,
+      formUuid,
+      recordContext && options.currentRecord ? { ...recordContext, form_id: options.currentRecord.formId } : undefined,
+    );
     
     if (submissionsError) {
       return { columns: [], rows: [], errors: [submissionsError.message] };
@@ -1087,11 +1167,14 @@ export async function executeUserQuery(
     }
     
     // Fetch form fields to get weightage values for WEIGHTED_VALUE function
-    const { data: formFields } = await supabase
-      .from('form_fields')
-      .select('id, label, custom_config, field_type')
-      .eq('form_id', formUuid)
-      .order('field_order', { ascending: true });
+    const formFields: any[] = await cachedRead(`fields:${formUuid}`, async () => {
+      const { data } = await supabase
+        .from('form_fields')
+        .select('id, label, custom_config, field_type')
+        .eq('form_id', formUuid)
+        .order('field_order', { ascending: true });
+      return data || [];
+    }, 30_000);
     
     // Build field metadata for WEIGHTED_VALUE support
     const fieldMetadata: Record<string, any> = {};
@@ -1124,10 +1207,13 @@ export async function executeUserQuery(
     ));
     const submitterMap: Record<string, string> = {};
     if (submitterIds.length > 0) {
-      const { data: profiles } = await supabase
-        .from('user_profiles')
-        .select('id, email, first_name, last_name')
-        .in('id', submitterIds);
+      const profiles: any[] = await cachedRead(`users:${submitterIds.sort().join(',')}`, async () => {
+        const { data } = await supabase
+          .from('user_profiles')
+          .select('id, email, first_name, last_name')
+          .in('id', submitterIds);
+        return data || [];
+      }, 30_000);
       (profiles || []).forEach(p => {
         const name = [p.first_name, p.last_name].filter(Boolean).join(' ').trim();
         submitterMap[p.id] = name || p.email || p.id;
@@ -1206,6 +1292,14 @@ export async function executeUserQuery(
             continue;
           }
           
+          const { data: joinedFields } = await supabase
+            .from('form_fields')
+            .select('id, label')
+            .eq('form_id', join.formUuid);
+          (joinedFields || []).forEach(field => {
+            if (!fieldMetadata[field.id]) fieldMetadata[field.id] = { label: field.label, weightage: 1 };
+          });
+
           // Transform joined submissions
           const joinAlias = join.alias || join.formUuid.substring(0, 8);
           const joinedRows = joinedSubmissions.map(sub => ({
@@ -1222,7 +1316,7 @@ export async function executeUserQuery(
           const onCondition = join.onCondition;
           
           // Execute the join based on type
-          rows = executeJoin(rows, joinedRows, join.joinType, onCondition, joinAlias, fieldMetadata);
+          rows = executeJoin(rows, joinedRows, join.joinType, onCondition, joinAlias, fieldMetadata, join.formUuid !== formUuid);
           
         } catch (err) {
           console.error('Error executing JOIN:', err);
@@ -1230,6 +1324,63 @@ export async function executeUserQuery(
       }
     }
     
+    if (recordContext && usesCurrentRecord(userInput)) {
+      const ctx = recordContext;
+      rows = rows.map(row => {
+        const next = { ...row };
+        for (const id of recordRefs.current) {
+          next[currentKey(id)] = currentValue(ctx.submission_data[id]);
+          if (fieldMetadata[id]) fieldMetadata[currentKey(id)] = fieldMetadata[id];
+        }
+        for (const id of recordRefs.linked) {
+          const link = linkedFields[id];
+          const matched = link.reverseFieldId
+            ? rowIsReferenced(crossRefIds(row[link.reverseFieldId]), { id: ctx.id, submission_ref_id: ctx.submission_ref_id })
+            : rowIsReferenced(link.ids, row);
+          next[linkedKey(id)] = matched ? 'true' : 'false';
+        }
+        return next;
+      });
+      const missing = recordRefs.current.filter(id => !fieldMetadata[id]);
+      if (missing.length) {
+        const { data: labels } = await supabase.from('form_fields').select('id, label').in('id', missing);
+        (labels || []).forEach(f => { fieldMetadata[currentKey(f.id)] = { label: f.label, weightage: 1 }; });
+      }
+    }
+
+    if (joins?.length) {
+      const aliases = new Set<string>([...joins.map((j: any) => j.alias || j.formUuid.substring(0, 8)), ...(tableAlias ? [tableAlias] : [])]);
+      const qualify = (expr: string) => expr.replace(/\b(\w+)\.FIELD\s*\(\s*['"]([^'"]+)['"]\s*\)/gi, (match, alias, id) => {
+        if (!aliases.has(alias)) return match;
+        const key = `${alias}__${id}`;
+        if (fieldMetadata[id]) fieldMetadata[key] = fieldMetadata[id];
+        return `FIELD("${key}")`;
+      });
+      expandedSelectExpr = qualify(expandedSelectExpr);
+      whereExpr = qualify(whereExpr);
+      groupByExpr = qualify(groupByExpr);
+      havingExpr = qualify(havingExpr);
+      orderByExpr = qualify(orderByExpr);
+      rows = rows.map(row => {
+        const next = { ...row };
+        for (const key of Object.keys(row)) {
+          const dot = key.indexOf('.');
+          if (dot > 0 && aliases.has(key.slice(0, dot))) next[`${key.slice(0, dot)}__${key.slice(dot + 1)}`] = row[key];
+        }
+        return next;
+      });
+    }
+
+    const optionIds = optionFieldIds(userInput);
+    const optionsByField: Record<string, QueryOption[]> = {};
+    if (optionIds.length) {
+      const { data: optionFields } = await supabase.from('form_fields').select('id, options').in('id', optionIds);
+      (optionFields || []).forEach(f => { optionsByField[f.id] = queryOptions(f.options); });
+    }
+    expandedSelectExpr = resolveValueRefs(expandedSelectExpr, optionsByField);
+    whereExpr = resolveValueRefs(whereExpr, optionsByField);
+    havingExpr = resolveValueRefs(havingExpr, optionsByField);
+
     // Apply WHERE filter
     if (whereExpr) {
       // Check if WHERE contains a subquery
@@ -1252,9 +1403,27 @@ export async function executeUserQuery(
         }
       } else {
         // Regular WHERE evaluation
+        const comparedFields = [...whereExpr.matchAll(/FIELD\s*\(\s*['"]([^'"]+)['"]\s*\)/gi)].map(m => m[1]);
         rows = rows.filter(row => {
           try {
-            const condition = evaluateWhereCondition(whereExpr, row);
+            let subject = row;
+            let whereCondition = whereExpr;
+            if (comparedFields.length) {
+              subject = { ...row };
+              for (const id of comparedFields) {
+                const baseId = id.slice(-36);
+                if (optionsByField[baseId]) subject[id] = normalizeOptionValue(row[id], optionsByField[baseId]);
+              }
+              whereCondition = resolveMultiValueConditions(whereExpr, subject);
+              for (const id of comparedFields) {
+                const raw = subject[id];
+                const v = raw !== null && typeof raw === 'object' ? currentValue(raw) : raw ?? null;
+                // An empty current value should not equal other empty values.
+                const emptyCheck = new RegExp(`FIELD\\("${id}"\\)\\s+IS\\s`, 'i').test(whereExpr);
+                subject[id] = v === null && id.startsWith('__current_') && !emptyCheck ? '__no_current_value__' : v;
+              }
+            }
+            const condition = evaluateWhereCondition(whereCondition, subject, true);
             return Boolean(condition);
           } catch (e) {
             console.error('WHERE evaluation error:', e);
@@ -1273,7 +1442,7 @@ export async function executeUserQuery(
       // Check if the alias is a field ID (UUID format)
       const isFieldId = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(part.alias);
       
-      if (isFieldId && fieldMetadata[part.alias]) {
+      if ((isFieldId || part.alias.includes('__')) && fieldMetadata[part.alias]) {
         // Replace field ID with field label
         return fieldMetadata[part.alias].label;
       }
@@ -1594,7 +1763,8 @@ function executeJoin(
   joinType: string,
   onCondition: string,
   rightAlias: string,
-  fieldMetadata: Record<string, any>
+  fieldMetadata: Record<string, any>,
+  exposeFields = false
 ): any[] {
   const result: any[] = [];
   
@@ -1619,7 +1789,22 @@ function executeJoin(
     return null;
   };
   
-  const fields = parseConditionFields(onCondition);
+  // Cross-reference joins: FIELD("xref") = alias.submission_id or submission_id = alias.FIELD("xref")
+  const refField = `FIELD\\s*\\(\\s*['"]([^'"]+)['"]\\s*\\)`;
+  const refId = `(?:\\w+\\.)?submission(?:_ref)?_id`;
+  const forwardRef = onCondition.match(new RegExp(`^(?:\\w+\\.)?${refField}\\s*=\\s*${refId}$`, 'i'));
+  const reverseRef = onCondition.match(new RegExp(`^${refId}\\s*=\\s*(?:\\w+\\.)?${refField}$`, 'i'));
+  const isUuid = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(key);
+  const mergeRow = (leftRow: any, rightRow: any) => {
+    const merged = { ...leftRow };
+    Object.keys(rightRow).forEach(key => {
+      merged[`${rightAlias}.${key}`] = rightRow[key];
+      if (exposeFields && isUuid(key) && !(key in leftRow)) merged[key] = rightRow[key];
+    });
+    return merged;
+  };
+
+  const fields = forwardRef || reverseRef ? { leftField: '', rightField: '' } : parseConditionFields(onCondition);
   if (!fields) {
     console.error('Could not parse JOIN ON condition:', onCondition);
     return leftRows; // Return original rows if can't parse condition
@@ -1631,7 +1816,10 @@ function executeJoin(
   // For each left row, find matching right rows
   leftRows.forEach(leftRow => {
     const leftValue = String(leftRow[leftField] ?? '').toLowerCase();
+    const leftRefs = forwardRef ? crossRefIds(leftRow[forwardRef[1]]) : null;
     const matchingRight = rightRows.filter(rightRow => {
+      if (leftRefs) return rowIsReferenced(leftRefs, rightRow);
+      if (reverseRef) return rowIsReferenced(crossRefIds(rightRow[reverseRef[1]]), leftRow);
       const rightValue = String(rightRow[rightField] ?? '').toLowerCase();
       return leftValue === rightValue && leftValue !== '';
     });
@@ -1640,11 +1828,7 @@ function executeJoin(
       matchingRight.forEach(rightRow => {
         matchedRightIds.add(rightRow.id);
         // Merge rows with alias prefix for right table
-        const merged = { ...leftRow };
-        Object.keys(rightRow).forEach(key => {
-          merged[`${rightAlias}.${key}`] = rightRow[key];
-        });
-        result.push(merged);
+        result.push(mergeRow(leftRow, rightRow));
       });
     } else if (joinType === 'left' || joinType === 'full') {
       // LEFT/FULL JOIN: include left row even without match
@@ -2458,7 +2642,7 @@ async function selectUpdateTargets(
 /**
  * Execute UPDATE queries using Supabase client with support for SQL functions
  */
-async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordContext): Promise<QueryResult> {
+async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordContext, updateOptions: Record<string, QueryOption[]> = {}): Promise<QueryResult> {
   try {
     // Parse the batch update metadata using unique delimiter
     if (!sql.startsWith('UPDATE||BATCH||')) {
@@ -2489,6 +2673,7 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
     }
     const filteredSubmissions = targets.rows;
     const assignments: UpdateAssignment[] = [];
+    let subqueryError = '';
 
     // Update each matching submission
     const updatePromises = filteredSubmissions.map(async (submission) => {
@@ -2504,7 +2689,32 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
       
       try {
         // Check if value expression contains a subquery, function, CASE WHEN, or arithmetic
-        if (valueExpression.startsWith('SUBQUERY::')) {
+        if (valueExpression.startsWith('SUBQUERIES::')) {
+          const expr = valueExpression.substring(12);
+          const subqueries = findSubqueries(expr);
+          const context: CurrentRecordContext = { formId, submissionId: submission.id, values: submission.submission_data };
+          const results = await Promise.all(subqueries.map(sub => executeUserQuery(sub.query, undefined, { currentRecord: context })));
+          const failed = results.find(r => r.errors.length);
+          if (failed) {
+            subqueryError = failed.errors[0];
+            throw new Error(subqueryError);
+          }
+          const substituted = substituteSubqueries(expr, subqueries, results);
+          const row: Record<string, any> = {
+            submission_id: submission.submission_ref_id || submission.id,
+            submission_ref_id: submission.submission_ref_id,
+            ...(submission.submission_data as Record<string, any>),
+            ...substituted.values,
+          };
+          for (const [id, opts] of Object.entries(updateOptions)) {
+            if (id in row) row[id] = normalizeOptionValue(row[id], opts);
+          }
+          const resolved = resolveValueRefs(substituted.expr, updateOptions)
+            .replace(/\bCURRENT\s*\(/gi, 'FIELD(');
+          newValue = /CASE\s+WHEN/i.test(resolved)
+            ? evaluateUpdateFormula(resolved, row, true)
+            : evaluateSubqueryValue(resolved, row);
+        } else if (valueExpression.startsWith('SUBQUERY::')) {
           console.log('🔍 UPDATE Executor - Evaluating SUBQUERY expression');
           const subqueryExpr = valueExpression.substring(10).trim();
           console.log('🔍 Subquery expression:', subqueryExpr);
@@ -2844,6 +3054,7 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
         if (updateError) {
           throw updateError;
         }
+        invalidateRecords();
 
         return true;
       } catch (error) {
@@ -2855,6 +3066,10 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
     const results = await Promise.all(updatePromises);
     const successCount = results.filter(r => r).length;
     const failureCount = results.filter(r => !r).length;
+
+    if (subqueryError) {
+      return { columns: [], rows: [], errors: [subqueryError] };
+    }
 
     if (currentRow) {
       if (failureCount > 0) {

@@ -18,11 +18,7 @@ export function HeaderField({ field, value, onChange, isPreview }: HeaderFieldPr
     return (
       <div className="w-full py-4">
         <HeaderTag 
-          className={`font-bold ${
-            headerSize === 'h1' ? 'text-3xl' : 
-            headerSize === 'h2' ? 'text-2xl' : 
-            headerSize === 'h3' ? 'text-xl' : 'text-lg'
-          } text-${textAlign}`}
+          className={`font-bold ${ headerSize === 'h1' ? 'text-3xl' : headerSize === 'h2' ? 'text-2xl' : headerSize === 'h3' ? 'text-xl' : 'text-lg' } text-${textAlign}`}
         >
           {field.label}
         </HeaderTag>

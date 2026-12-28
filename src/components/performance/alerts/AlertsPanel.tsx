@@ -18,7 +18,7 @@ export function AlertsPanel({ alerts, loading, updateAlertStatus }: Props) {
   const statusIcon = (status: string) => {
     switch (status) {
       case 'active': return <AlertTriangle className="icon-md text-orange-500" />;
-      case 'acknowledged': return <Eye className="icon-md text-blue-500" />;
+      case 'acknowledged': return <Eye className="icon-md text-module-overview" />;
       case 'resolved': return <CheckCircle2 className="icon-md text-emerald-500" />;
       case 'dismissed': return <XCircle className="icon-md text-muted-foreground" />;
       default: return null;

@@ -108,8 +108,7 @@ export function FieldSelector({
                     </div>
                   </div>
                   <Check
-                    className={cn(
-                      "ml-2 h-4 w-4 shrink-0",
+                    className={cn( "ml-2 h-4 w-4 shrink-0",
                       selectedFieldId === field.fieldId ? "opacity-100" : "opacity-0"
                     )}
                   />

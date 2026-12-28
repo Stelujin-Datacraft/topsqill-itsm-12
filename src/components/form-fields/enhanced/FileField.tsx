@@ -1,7 +1,7 @@
 
 import React, { useRef, useState } from 'react';
 import { FormField } from '@/types/form';
-import { Label } from '@/components/ui/label';
+import { FieldTypeLabel } from '@/components/FieldTypeLabel';
 import { Button } from '@/components/ui/button';
 import { Upload, File as FileIcon, X, AlertCircle, Loader2 } from 'lucide-react';
 import { backend as supabase } from '@/services/api';
@@ -155,14 +155,9 @@ export function FileField({ field, value = [], onChange, error, disabled }: File
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={field.id} className="block text-sm font-medium">
-        {field.label}
-        {field.required && <span className="text-destructive ml-1">*</span>}
-      </Label>
+      <FieldTypeLabel htmlFor={field.id} type={field.type} label={field.label} required={field.required} className="text-sm font-medium" />
       
-      <div className={`border-2 border-dashed rounded-lg p-4 text-center ${
-        error ? 'border-destructive' : 'border-muted'
-      } ${disabled ? 'bg-muted/50' : 'bg-background'}`}>
+      <div className={`border-2 border-dashed rounded-lg p-4 text-center ${ error ? 'border-destructive' : 'border-muted' } ${disabled ? 'bg-muted/50' : 'bg-background'}`}>
         <input
           ref={fileRef}
           type="file"
@@ -181,7 +176,7 @@ export function FileField({ field, value = [], onChange, error, disabled }: File
           </>
         ) : (
           <>
-            <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+            <Upload className="h-8 w-8 mx-auto mb-2 text-module-forms" />
             <p className="text-sm text-muted-foreground mb-2">
               {config.allowDragDrop !== false ? 'Drag files here or' : 'Click to upload files'}
             </p>

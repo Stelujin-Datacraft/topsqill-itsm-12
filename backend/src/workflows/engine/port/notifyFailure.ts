@@ -13,7 +13,7 @@ export async function notifyWorkflowFailure(
 ): Promise<void> {
   if (!workflowId) return;
   try {
-    await engineDb().functions.invoke('notify-failure', {
+    await workflowDb().functions.invoke('notify-failure', {
       body: {
         entity_type: 'workflow',
         entity_id: workflowId,

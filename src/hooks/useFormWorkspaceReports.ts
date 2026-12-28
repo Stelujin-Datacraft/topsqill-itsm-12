@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { backend as supabase } from '@/services/api';
 import { useProject } from '@/contexts/ProjectContext';
+import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { formIdFromReportConfig } from '@/lib/solutions/objectHierarchy';
 import { listFormSavedReports, pickFormDefaultReport } from '@/lib/formDefaultReport';
 import type { ReportComponent } from '@/types/reports';
@@ -21,6 +22,8 @@ export function useFormWorkspaceReports(
   currentUserId?: string | null,
 ) {
   const { currentProject } = useProject();
+  const { isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const isAdmin = isOrgAdmin || isProjectAdmin;
 
   const query = useQuery({
     queryKey: ['form-workspace-reports', currentProject?.id, formId],
@@ -113,8 +116,13 @@ export function useFormWorkspaceReports(
     [formId, reports, componentsByReport, preferredDefaultReportId],
   );
   const savedReports = useMemo(
-    () => (formId ? listFormSavedReports(reports, componentsByReport, formId, currentUserId) : []),
-    [formId, reports, componentsByReport, currentUserId],
+    () => (formId
+      ? listFormSavedReports(reports, componentsByReport, formId, currentUserId, {
+        isAdmin,
+        defaultReportId: defaultReport?.id,
+      })
+      : []),
+    [formId, reports, componentsByReport, currentUserId, isAdmin, defaultReport?.id],
   );
 
   const chartComponents = useMemo(() => {

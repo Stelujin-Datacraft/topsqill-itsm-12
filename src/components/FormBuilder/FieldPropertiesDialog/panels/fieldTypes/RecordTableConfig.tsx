@@ -143,7 +143,7 @@ export function RecordTableConfig({ config, onUpdate, errors, fieldType }: Recor
         <div className="flex items-center justify-between mb-3">
           <Label>Filters</Label>
           <Button type="button" variant="outline" size="sm" onClick={addFilter}>
-            <Plus className="h-4 w-4 mr-1" />
+            <Plus className="h-4 w-4 mr-1 text-module-forms" />
             Add Filter
           </Button>
         </div>

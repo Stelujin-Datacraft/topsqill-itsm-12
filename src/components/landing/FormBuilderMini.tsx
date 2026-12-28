@@ -89,7 +89,7 @@ export default function FormBuilderMini() {
             {/* Field Palette */}
             <div className="border-r bg-muted/20 p-4">
               <div className="flex items-center gap-2 mb-4">
-                <Boxes className="icon-lg text-primary"/>
+                <Boxes className="icon-lg text-module-forms"/>
                 <span className="font-semibold">Field Palette</span>
               </div>
               <div className="space-y-2">
@@ -111,7 +111,7 @@ export default function FormBuilderMini() {
                 })}
               </div>
               <Button size="sm" variant="outline" className="w-full mt-4">
-                <Plus className="icon-xs mr-1" />
+                <Plus className="icon-xs mr-1 text-module-forms" />
                 Custom Field
               </Button>
             </div>
@@ -158,7 +158,7 @@ export default function FormBuilderMini() {
                       </div>
                       <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button size="sm" variant="ghost" className="size-8 p-0">
-                          <Settings className="icon-xs" />
+                          <Settings className="icon-xs text-module-overview" />
                         </Button>
                         <Button 
                           size="sm" 
@@ -169,7 +169,7 @@ export default function FormBuilderMini() {
                             removeField(field.id);
                           }}
                         >
-                          <Trash2 className="icon-xs" />
+                          <Trash2 className="icon-xs text-module-compliance" />
                         </Button>
                       </div>
                     </div>
@@ -178,7 +178,7 @@ export default function FormBuilderMini() {
                 
                 {canvasFields.length === 0 && (
                   <div className="text-center py-12 text-muted-foreground">
-                    <Boxes className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <Boxes className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-forms" />
                     <p>Drag fields from the palette to start building your form</p>
                   </div>
                 )}

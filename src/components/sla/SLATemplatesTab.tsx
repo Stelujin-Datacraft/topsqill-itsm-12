@@ -2,6 +2,7 @@
  import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
  import { Button } from '@/components/ui/button';
  import { Badge } from '@/components/ui/badge';
+ import { activeInactiveBadgeClass } from '@/lib/statusBadge';
  import { Plus, Edit, Trash2, Clock, Building2 } from 'lucide-react';
  import { useSLATemplates, SLATemplate } from '@/hooks/useSLAManagement';
  import { SLATemplateDialog } from './SLATemplateDialog';
@@ -93,7 +94,7 @@ import { AISLAGenerator } from './AISLAGenerator';
           <div className="flex items-center gap-2">
             <AISLAGenerator type="template" onApply={handleAIGenerate} />
             <Button onClick={handleCreate} className="flex items-center gap-2">
-              <Plus className="h-4 w-4 text-module-workflows" />
+              <Plus className="h-4 w-4" />
               Create Template
             </Button>
           </div>
@@ -127,7 +128,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                        </CardDescription>
                      )}
                    </div>
-                   <Badge variant={template.is_active ? 'default' : 'secondary'}>
+                   <Badge className={activeInactiveBadgeClass(template.is_active ? 'active' : 'inactive')}>
                      {template.is_active ? 'Active' : 'Inactive'}
                    </Badge>
                  </div>
@@ -160,7 +161,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                      className="flex-1"
                      onClick={() => handleEdit(template)}
                    >
-                     <Edit className="h-3 w-3 mr-1" />
+                     <Edit className="h-3 w-3 mr-1 text-module-reports" />
                      Edit
                    </Button>
                    <Button
@@ -172,7 +173,7 @@ import { AISLAGenerator } from './AISLAGenerator';
                        setDeleteDialogOpen(true);
                      }}
                    >
-                     <Trash2 className="h-3 w-3" />
+                     <Trash2 className="h-3 w-3 text-module-compliance" />
                    </Button>
                  </div>
                </CardContent>

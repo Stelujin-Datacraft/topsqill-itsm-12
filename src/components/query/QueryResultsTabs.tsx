@@ -200,7 +200,7 @@ export const QueryResultsTabs: React.FC<QueryResultsTabsProps> = ({
               {totalCount > data.length && ` of ${totalCount}`}
             </span>
             <Button onClick={handleExportCSV} size="sm" variant="outline" className="gap-2">
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4 text-module-knowledge" />
               Export CSV
             </Button>
           </div>
@@ -327,7 +327,7 @@ export const QueryResultsTabs: React.FC<QueryResultsTabsProps> = ({
                 
                 <div className="p-4 border rounded-lg">
                   <div className="flex items-center gap-2 mb-2">
-                    <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                    <BarChart3 className="h-4 w-4 text-module-reports" />
                     <span className="font-medium">Rows Returned</span>
                   </div>
                   <div className="text-2xl font-bold">{data.length}</div>

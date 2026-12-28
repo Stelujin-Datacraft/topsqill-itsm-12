@@ -46,7 +46,7 @@ export function SecurityTab({ securitySettings, loading }: SecurityTabProps) {
         </CardHeader>
         <CardContent>
           <div className="text-center py-8">
-            <Shield className="h-12 w-12 text-muted-foreground/50 mx-auto mb-3" />
+            <Shield className="h-12 w-12 mx-auto mb-3 text-module-compliance" />
             <p className="text-muted-foreground">No security parameters configured for this user</p>
           </div>
         </CardContent>

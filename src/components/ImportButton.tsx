@@ -20,7 +20,7 @@ export function ImportButton({ formId, formFields, onImportComplete }: ImportBut
         onClick={() => setShowImportDialog(true)}
         className="flex items-center gap-1"
       >
-        <Upload className="h-4 w-4" />
+        <Upload className="h-4 w-4 text-module-forms" />
         Import
       </Button>
       

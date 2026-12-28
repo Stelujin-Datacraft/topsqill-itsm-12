@@ -8,6 +8,8 @@ import { useProject } from './ProjectContext';
 import { logFormAuditEvent } from '@/utils/formAuditLogger';
 import { ensureSystemStatusField } from '@/lib/systemStatusField';
 import { formatFormDeleteError } from '@/lib/formDeleteCleanup';
+import { parseShareSettings } from '@/lib/formShareSettings';
+import { sortBySavedOrder } from '@/lib/savedOrder';
 
 interface FormContextType {
   forms: Form[];
@@ -18,6 +20,7 @@ interface FormContextType {
   deleteForm: (formId: string) => Promise<void>;
   duplicateForm: (formId: string) => Promise<Form | null>;
   getFormById: (formId: string) => Form | null;
+  refreshForms: () => Promise<void>;
   loading: boolean;
   error: string | null;
 }
@@ -50,16 +53,21 @@ const transformDatabaseFormToAppForm = (dbForm: any): Form => {
         }),
     fieldRules: dbForm.field_rules || [],
     formRules: dbForm.form_rules || [],
-    shareSettings: dbForm.share_settings || {
-      allowPublicAccess: false,
-      sharedUsers: [],
-    },
+    shareSettings: parseShareSettings(dbForm.share_settings),
     layout: dbForm.layout || {
       columns: 1,
     },
     pages: dbForm.pages || [],
+    reference_id: dbForm.reference_id || undefined,
+    submissionPrefix: dbForm.submission_prefix || undefined,
+    sortOrder: dbForm.sort_order ?? null,
   };
 };
+
+const sortLoadedForms = (forms: Form[]) =>
+  sortBySavedOrder(forms, (left, right) =>
+    new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime(),
+  );
 
 const transformAppFormToDatabaseForm = (appForm: Partial<Form>) => {
   return {
@@ -73,9 +81,12 @@ const transformAppFormToDatabaseForm = (appForm: Partial<Form>) => {
     permissions: JSON.stringify(appForm.permissions),
     field_rules: JSON.stringify(appForm.fieldRules),
     form_rules: JSON.stringify(appForm.formRules),
-    share_settings: JSON.stringify(appForm.shareSettings),
+    share_settings: appForm.shareSettings === undefined
+      ? undefined
+      : JSON.stringify(parseShareSettings(appForm.shareSettings)),
     layout: JSON.stringify(appForm.layout),
     pages: JSON.stringify(appForm.pages),
+    ...(appForm.submissionPrefix !== undefined ? { submission_prefix: appForm.submissionPrefix } : {}),
   };
 };
 
@@ -138,7 +149,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
         if (error) {
           setError(error.message);
         } else {
-          setForms((data || []).map(transformDatabaseFormToAppForm));
+          setForms(sortLoadedForms((data || []).map(transformDatabaseFormToAppForm)));
         }
         return;
       }
@@ -211,7 +222,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
         return false;
       });
 
-      setForms(filteredForms.map(transformDatabaseFormToAppForm));
+      setForms(sortLoadedForms(filteredForms.map(transformDatabaseFormToAppForm)));
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -255,6 +266,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
           columns: 1,
         }),
         pages: JSON.stringify(formData.pages || []),
+        ...(formData.submissionPrefix ? { submission_prefix: formData.submissionPrefix } : {}),
       };
 
       const { data, error } = await supabase
@@ -305,7 +317,10 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
     setLoading(true);
     setError(null);
     try {
-      const dbUpdates = transformAppFormToDatabaseForm(updates);
+      const normalizedUpdates = updates.shareSettings === undefined
+        ? updates
+        : { ...updates, shareSettings: parseShareSettings(updates.shareSettings) };
+      const dbUpdates = transformAppFormToDatabaseForm(normalizedUpdates);
       
       const { error } = await supabase
         .from('forms')
@@ -315,8 +330,8 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
       if (error) {
         setError(error.message);
       } else {
-        setForms(forms.map(form => (form.id === formId ? { ...form, ...updates } : form)));
-        setCurrentForm(prevForm => prevForm?.id === formId ? { ...prevForm, ...updates } : prevForm);
+        setForms(forms.map(form => (form.id === formId ? { ...form, ...normalizedUpdates } : form)));
+        setCurrentForm(prevForm => prevForm?.id === formId ? { ...prevForm, ...normalizedUpdates } : prevForm);
       }
     } catch (err: any) {
       setError(err.message);
@@ -412,6 +427,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
     deleteForm,
     duplicateForm,
     getFormById,
+    refreshForms: fetchForms,
     loading,
     error,
   };

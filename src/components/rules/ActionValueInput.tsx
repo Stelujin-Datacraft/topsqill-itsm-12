@@ -517,7 +517,7 @@ return (
                     </Avatar>
                     <span className="text-xs">{getUserDisplayName(user)}</span>
                     <X 
-                      className="h-3 w-3 cursor-pointer hover:text-destructive" 
+                      className="h-3 w-3 cursor-pointer hover:text-foreground" 
                       onClick={() => removeUser(userId)}
                     />
                   </Badge>
@@ -537,7 +537,7 @@ return (
                 disabled={loading}
               >
                 <span className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />
+                  <Users className="h-4 w-4 text-module-access" />
                   {selectedUserIds.length === 0 
                     ? "Select users..." 
                     : `${selectedUserIds.length} user${selectedUserIds.length > 1 ? 's' : ''} selected`
@@ -566,8 +566,7 @@ return (
                         className="flex items-center gap-2"
                       >
                         <Check
-                          className={cn(
-                            "mr-2 h-4 w-4",
+                          className={cn( "mr-2 h-4 w-4",
                             selectedUserIds.includes(user.user_id) ? "opacity-100" : "opacity-0"
                           )}
                         />
@@ -640,8 +639,7 @@ return (
                       className="flex items-center gap-2"
                     >
                       <Check
-                        className={cn(
-                          "mr-2 h-4 w-4",
+                        className={cn( "mr-2 h-4 w-4",
                           value === country.code || value === country.name ? "opacity-100" : "opacity-0"
                         )}
                       />
@@ -982,9 +980,7 @@ if (targetField.type === 'address') {
                   <button
                     key={country.code}
                     type="button"
-                    className={`w-full px-3 py-2 text-left hover:bg-accent/40 ${
-                      selectedCountry?.code === country.code ? "bg-accent/20" : ""
-                    }`}
+                    className={`w-full px-3 py-2 text-left hover:bg-accent/40 ${ selectedCountry?.code === country.code ? "bg-accent/20" : "" }`}
                     onClick={() => {
                       onChange({ ...addressValue, country: country.code });
                       setIsCountryOpen(false);
@@ -1046,7 +1042,7 @@ if (targetField.type === 'address') {
             placeholder="Enter message about default file (e.g., 'Default template.pdf')"
           />
           <div className="flex items-center space-x-2 p-3 border-2 border-dashed border-muted-foreground/25 rounded-md">
-            <Upload className="h-4 w-4 text-muted-foreground" />
+            <Upload className="h-4 w-4 text-module-forms" />
             <span className="text-sm text-muted-foreground">
               File upload defaults cannot be set through rules. Users must upload files during form submission.
             </span>

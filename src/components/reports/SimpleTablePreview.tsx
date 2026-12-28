@@ -1,6 +1,6 @@
 
+import { useFreshCalculations } from '@/hooks/useFreshCalculations';
 import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -9,6 +9,7 @@ import { ChevronUp, ChevronDown, Search, Download, RefreshCw, Database } from 'l
 import { Form } from '@/types/form';
 import { useTableData } from '@/hooks/useTableData';
 import { rowPassesSearch, extractComparableValue, extractNumericValue } from '@/utils/filterUtils';
+import { OpenLink } from '@/components/shared/OpenLink';
 
 interface DisplayField {
   id: string;
@@ -78,16 +79,16 @@ export function SimpleTablePreview({
   pageSize,
   title
 }: SimpleTablePreviewProps) {
-  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [sortField, setSortField] = useState('');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
-  const { data, loading, totalCount, currentPage, setCurrentPage, refetch } = useTableData(
+  const { data, applyChanges, loading, totalCount, currentPage, setCurrentPage, refetch } = useTableData(
     selectedForm?.id || '',
     filters,
     pageSize
   );
+  useFreshCalculations(selectedForm?.id, data, applyChanges);
 
   const displayFields = useMemo((): DisplayField[] => {
     if (!selectedForm) return [];
@@ -110,10 +111,10 @@ export function SimpleTablePreview({
       // Preserve order from selectedColumns
       return selectedColumns
         .map((colId: string) => allFields.find(field => field.id === colId))
-        .filter((field): field is typeof allFields[0] => field !== undefined);
+        .filter((field): field is typeof allFields[0] => field !== undefined && field.id !== 'submission_ref_id');
     }
     
-    return allFields;
+    return allFields.filter(field => field.id !== 'submission_ref_id');
   }, [selectedForm, selectedColumns]);
 
   // Build field type map and field config map for proper search/sort
@@ -246,7 +247,7 @@ export function SimpleTablePreview({
     return (
       <div className="flex items-center justify-center h-64 border-2 border-dashed border-muted-foreground/25 rounded-lg">
         <div className="text-center text-muted-foreground">
-          <Database className="h-12 w-12 mx-auto mb-4 opacity-50" />
+          <Database className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-query" />
           <p className="text-lg font-medium">No Form Selected</p>
           <p className="text-sm">Select a primary form to see the preview</p>
         </div>
@@ -258,7 +259,7 @@ export function SimpleTablePreview({
     return (
       <div className="flex items-center justify-center h-64 border-2 border-dashed border-muted-foreground/25 rounded-lg">
         <div className="text-center text-muted-foreground">
-          <Database className="h-12 w-12 mx-auto mb-4 opacity-50" />
+          <Database className="h-12 w-12 mx-auto mb-4 opacity-50 text-module-query" />
           <p className="text-lg font-medium">No Columns Selected</p>
           <p className="text-sm">Select columns to display in the table</p>
         </div>
@@ -288,7 +289,7 @@ export function SimpleTablePreview({
             onClick={refetch}
             disabled={loading}
           >
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
             Refresh
           </Button>
           {enableExport && (
@@ -298,7 +299,7 @@ export function SimpleTablePreview({
               onClick={handleExport}
               disabled={sortedData.length === 0}
             >
-              <Download className="icon-md mr-2" />
+              <Download className="icon-md mr-2 text-module-knowledge" />
               Export
             </Button>
           )}
@@ -329,6 +330,7 @@ export function SimpleTablePreview({
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="whitespace-nowrap">Unique ID</TableHead>
                   {displayFields.map(field => (
                     <TableHead key={field.id} className="whitespace-nowrap">
                       <div className="flex items-center space-x-1">
@@ -365,7 +367,7 @@ export function SimpleTablePreview({
               <TableBody>
                 {sortedData.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={displayFields.length} className="text-center py-8">
+                    <TableCell colSpan={displayFields.length + 1} className="text-center py-8">
                       <div className="text-muted-foreground">
                         {data.length === 0 ? 'No data available' : 'No records match your search'}
                       </div>
@@ -374,6 +376,11 @@ export function SimpleTablePreview({
                 ) : (
                   sortedData.map((row) => (
                     <TableRow key={row.id}>
+                      <TableCell>
+                        <OpenLink to={`/submission/${row.id}`} className="font-mono text-sm">
+                          {row.submission_ref_id || row.id.slice(0, 8)}
+                        </OpenLink>
+                      </TableCell>
                       {displayFields.map(field => {
                         let displayValue: string;
                         
@@ -394,17 +401,7 @@ export function SimpleTablePreview({
                         return (
                           <TableCell key={field.id} className="whitespace-nowrap max-w-xs truncate" title={displayValue}>
                             {isHyperlink && displayValue !== '-' ? (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  navigate(`/submission-view/${row.id}`);
-                                }}
-                                className="text-primary hover:text-primary/80 hover:underline font-medium cursor-pointer text-left"
-                              >
-                                {displayValue}
-                              </button>
+                              <OpenLink to={`/submission/${row.id}`}>{displayValue}</OpenLink>
                             ) : (
                               displayValue
                             )}

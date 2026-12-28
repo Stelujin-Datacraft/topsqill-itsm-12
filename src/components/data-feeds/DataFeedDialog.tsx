@@ -17,7 +17,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { ExpressionEvaluator } from '@/utils/expressionEvaluator';
 import { Separator } from '@/components/ui/separator';
-import { FilterValueInput } from './FilterValueInput';
+import { DataFeedFilterEditor, feedFilterFields } from './DataFeedFilterEditor';
+import { formConditionError } from '@/lib/form-conditions';
+import { filterIsRange, filterSupportsSource } from '@/lib/typed-filters';
+import { toast } from 'sonner';
 import { ExternalSourceConfig } from './ExternalSourceConfig';
 import { NestedCrossRefMappings } from './NestedCrossRefMappings';
 import { AIFieldMapper } from '@/components/ai/AIFieldMapper';
@@ -367,6 +370,33 @@ export function DataFeedDialog({
       
     if (!formData.name || !hasValidSource || !formData.target_form_id) return;
 
+    const filterFields = feedFilterFields(sourceFields, (formData.source_type || 'form') === 'form' && Boolean(formData.source_form_id));
+    const targetFilterFields = feedFilterFields(targetFields, Boolean(formData.target_form_id));
+    const sourceFilterError = formConditionError(formData.source_filters, filterFields);
+    const deleteFilterError = formData.action_on_match === 'conditional'
+      ? formConditionError(formData.conditional_delete_filters, filterFields)
+      : null;
+    let filterError = sourceFilterError || deleteFilterError;
+    if (!filterError) {
+      const filters = [
+        ...(formData.source_filters || []),
+        ...(formData.action_on_match === 'conditional' ? formData.conditional_delete_filters || [] : []),
+      ];
+      for (const [i, f] of filters.entries()) {
+        if (!f.typed || !f.compareToField || !filterSupportsSource(f.operator)) continue;
+        const available = f.compareSource === 'target' ? targetFilterFields : filterFields;
+        for (const id of [f.compareToField, ...(filterIsRange(f.operator) ? [f.compareToFieldTo] : [])]) {
+          if (id && !available.some(item => item.id === id)) {
+            filterError = `Select an available comparison field for filter ${f.id || i + 1}`;
+          }
+        }
+      }
+    }
+    if (filterError) {
+      toast.error(filterError);
+      return;
+    }
+
     setSaving(true);
     const success = await onSave(formData);
     setSaving(false);
@@ -390,33 +420,6 @@ export function DataFeedDialog({
         source_filter_logic: autoLogic,
       };
     });
-  };
-
-  const updateSourceFilter = (index: number, field: keyof SourceFilter, value: string) => {
-    const sourceField = field === 'fieldId' ? sourceFields.find(f => f.id === value) : null;
-
-    setFormData(prev => ({
-      ...prev,
-      source_filters: (prev.source_filters || []).map((filter, i) => {
-        if (i !== index) return filter;
-        
-        const updates: Partial<SourceFilter> = { [field]: value };
-        
-        if (sourceField) {
-          updates.fieldName = sourceField.label;
-          updates.fieldType = sourceField.field_type;
-          // Reset operator to a valid one for the new field type
-          const validOperators = getOperatorsForFieldType(sourceField.field_type);
-          if (!validOperators.find(op => op.value === filter.operator)) {
-            updates.operator = validOperators[0]?.value || 'equals';
-          }
-          // Reset value when field changes
-          updates.value = '';
-        }
-        
-        return { ...filter, ...updates };
-      }),
-    }));
   };
 
   const removeSourceFilter = (index: number) => {
@@ -1103,7 +1106,7 @@ export function DataFeedDialog({
 
                 {formData.schedule && (
                   <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
-                    <RefreshCw className="h-4 w-4 text-muted-foreground" />
+                    <RefreshCw className="h-4 w-4 text-module-feeds" />
                     <span className="text-sm font-medium">{parseCronToReadable(formData.schedule)}</span>
                   </div>
                 )}
@@ -1247,7 +1250,7 @@ export function DataFeedDialog({
                     <Label>Source Record Filters</Label>
                   </div>
                   <Button type="button" variant="outline" size="sm" onClick={addSourceFilter}>
-                    <Plus className="h-4 w-4 mr-1" />
+                    <Plus className="h-4 w-4 mr-1 text-module-forms" />
                     Add Filter
                   </Button>
                 </div>
@@ -1264,77 +1267,20 @@ export function DataFeedDialog({
                 </div>
               )}
 
-              {(formData.source_filters || []).map((filter, index) => {
-                const selectedField = sourceFields.find(f => f.id === filter.fieldId);
-                const fieldType = selectedField?.field_type || filter.fieldType || 'text';
-                const availableOperators = getOperatorsForFieldType(fieldType);
-                const currentOperator = availableOperators.find(op => op.value === filter.operator);
-                const requiresValue = currentOperator?.requiresValue !== false;
-
-                return (
-                  <div key={filter.id || index} className="flex flex-wrap items-center gap-2 p-3 border rounded-lg bg-muted/30">
-                    <Badge variant="secondary" className="shrink-0 w-6 h-6 flex items-center justify-center p-0 text-xs font-bold">
-                      {filter.id || index + 1}
-                    </Badge>
-                    
-                    <Select
-                      value={filter.fieldId}
-                      onValueChange={(value) => updateSourceFilter(index, 'fieldId', value)}
-                    >
-                      <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Select field" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {sourceFields.map((field) => (
-                          <SelectItem key={field.id} value={field.id}>
-                            <span className="flex items-center gap-2">
-                              {field.label}
-                              <span className="text-xs text-muted-foreground">({field.field_type})</span>
-                            </span>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-
-                    <Select
-                      value={filter.operator}
-                      onValueChange={(value) => updateSourceFilter(index, 'operator', value)}
-                      disabled={!filter.fieldId}
-                    >
-                      <SelectTrigger className="w-[160px]">
-                        <SelectValue placeholder="Operator" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {availableOperators.map((op) => (
-                          <SelectItem key={op.value} value={op.value}>
-                            {op.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-
-                    {requiresValue && filter.fieldId && (
-                      <FilterValueInput
-                        fieldType={fieldType}
-                        value={filter.value}
-                        onChange={(value) => updateSourceFilter(index, 'value', value)}
-                        field={selectedField}
-                        operator={filter.operator}
-                        className="flex-1 min-w-[150px]"
-                      />
-                    )}
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeSourceFilter(index)}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
-                );
-              })}
+              {(formData.source_filters || []).map((filter, index) => (
+                <DataFeedFilterEditor
+                  key={filter.id || index}
+                  filter={filter}
+                  index={index}
+                  sourceFields={feedFilterFields(sourceFields, (formData.source_type || 'form') === 'form' && Boolean(formData.source_form_id))}
+                  targetFields={feedFilterFields(targetFields, Boolean(formData.target_form_id))}
+                  onChange={patch => setFormData(prev => ({
+                    ...prev,
+                    source_filters: (prev.source_filters || []).map((f, i) => i === index ? { ...f, ...patch } : f),
+                  }))}
+                  onRemove={() => removeSourceFilter(index)}
+                />
+              ))}
 
               {/* Filter Logic Expression UI */}
               {(formData.source_filters?.length || 0) >= 2 && (
@@ -1601,7 +1547,7 @@ export function DataFeedDialog({
                           <div className="flex items-center justify-between">
                             <Label className="text-sm">Field Match Rules</Label>
                             <Button type="button" variant="outline" size="sm" onClick={addCrossRefMatchRule}>
-                              <Plus className="h-4 w-4 mr-1" />
+                              <Plus className="h-4 w-4 mr-1 text-module-forms" />
                               Add Rule
                             </Button>
                           </div>
@@ -1684,7 +1630,7 @@ export function DataFeedDialog({
                                   size="icon"
                                   onClick={() => removeCrossRefMatchRule(index)}
                                 >
-                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                  <Trash2 className="h-4 w-4 text-module-compliance" />
                                 </Button>
                               </div>
                             </div>
@@ -1753,7 +1699,7 @@ export function DataFeedDialog({
                       </div>
                     </div>
                     <Button type="button" variant="outline" size="sm" onClick={addMatchingRule}>
-                      <Plus className="h-4 w-4 mr-1" />
+                      <Plus className="h-4 w-4 mr-1 text-module-forms" />
                       Add Rule
                     </Button>
                   </div>
@@ -1816,7 +1762,7 @@ export function DataFeedDialog({
                           onClick={() => removeMatchingRule(index)}
                           className="h-8 w-8"
                         >
-                          <Trash2 className="h-4 w-4 text-destructive" />
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
                     </div>
@@ -1909,7 +1855,7 @@ export function DataFeedDialog({
                         />
                       )}
                       <Button type="button" variant="outline" size="sm" onClick={() => addFieldMapping('direct')}>
-                        <Plus className="h-4 w-4 mr-1" />
+                        <Plus className="h-4 w-4 mr-1 text-module-forms" />
                         Add Mapping
                       </Button>
                     </div>
@@ -1941,7 +1887,7 @@ export function DataFeedDialog({
                           onClick={() => removeFieldMapping(index)}
                           className="text-destructive hover:text-destructive"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4 text-module-compliance" />
                         </Button>
                       </div>
 

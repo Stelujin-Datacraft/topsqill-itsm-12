@@ -2361,6 +2361,7 @@ export type Database = {
           reference_id: string | null
           share_settings: Json | null
           status: string
+          submission_prefix: string
           updated_at: string
         }
         Insert: {
@@ -2380,6 +2381,7 @@ export type Database = {
           reference_id?: string | null
           share_settings?: Json | null
           status?: string
+          submission_prefix?: string
           updated_at?: string
         }
         Update: {
@@ -2399,6 +2401,7 @@ export type Database = {
           reference_id?: string | null
           share_settings?: Json | null
           status?: string
+          submission_prefix?: string
           updated_at?: string
         }
         Relationships: [
@@ -4108,6 +4111,7 @@ export type Database = {
           description: string | null
           domain: string
           id: string
+          environment_name: string | null
           logo_url: string | null
           name: string
           status: string
@@ -4118,6 +4122,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           domain: string
+          environment_name?: string | null
           id?: string
           logo_url?: string | null
           name: string
@@ -4129,6 +4134,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           domain?: string
+          environment_name?: string | null
           id?: string
           logo_url?: string | null
           name?: string
@@ -8225,49 +8231,17 @@ export const Constants = {
     Enums: {
       agent_status: ["online", "offline", "error", "unregistered"],
       asset_condition: ["new", "good", "fair", "poor", "broken"],
-      asset_status: [
-        "active",
-        "inactive",
-        "maintenance",
-        "retired",
-        "disposed",
-        "lost",
-        "stolen",
+      asset_status: ["active","inactive","maintenance","retired","disposed","lost","stolen",
       ],
       delegation_scope: ["all", "form", "project", "submission"],
-      discovered_asset_status: [
-        "DISCOVERED",
-        "UNVERIFIED",
-        "VERIFIED",
-        "MANAGED",
-        "IGNORED",
-        "RETIRED",
+      discovered_asset_status: ["DISCOVERED","UNVERIFIED","VERIFIED","MANAGED","IGNORED","RETIRED",
       ],
       discovery_confidence: ["HIGH", "MEDIUM", "LOW"],
-      discovery_job_status: [
-        "DRAFT",
-        "VALIDATING",
-        "READY",
-        "RUNNING",
-        "PAUSING",
-        "PAUSED",
-        "COMPLETED",
-        "PARTIAL",
-        "FAILED",
-        "CANCELLED",
+      discovery_job_status: ["DRAFT","VALIDATING","READY","RUNNING","PAUSING","PAUSED","COMPLETED","PARTIAL","FAILED","CANCELLED",
       ],
       discovery_mode: ["PASSIVE", "ACTIVE", "CREDENTIALED", "AGENT", "HYBRID"],
       escalation_level: ["L1", "L2", "L3", "L4"],
-      inventory_source: [
-        "AGENT",
-        "NETWORK_DISCOVERY",
-        "CREDENTIALED",
-        "MANAGEMENT_API",
-        "SNMP",
-        "MANUAL",
-        "DNS",
-        "DHCP",
-        "ARP",
+      inventory_source: ["AGENT","NETWORK_DISCOVERY","CREDENTIALED","MANAGEMENT_API","SNMP","MANUAL","DNS","DHCP","ARP",
       ],
       network_scope_auth_status: ["PENDING", "APPROVED", "REVOKED", "EXPIRED"],
       sla_status: ["on_track", "warning", "breached", "completed", "paused"],

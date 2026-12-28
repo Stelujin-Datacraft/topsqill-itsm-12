@@ -94,11 +94,7 @@ function TableGridPicker({ onSelect, onClose }: { onSelect: (rows: number, cols:
           return (
             <div
               key={idx}
-              className={`w-4 h-4 border rounded-[2px] cursor-pointer transition-colors ${
-                isActive
-                  ? 'bg-primary border-primary'
-                  : 'bg-background border-border hover:border-muted-foreground'
-              }`}
+              className={`w-4 h-4 border rounded-[2px] cursor-pointer transition-colors ${ isActive ? 'bg-primary border-primary' : 'bg-background border-border hover:border-muted-foreground' }`}
               onMouseEnter={() => { setHoverRow(r); setHoverCol(c); }}
               onClick={() => { onSelect(r, c); onClose(); }}
             />
@@ -344,7 +340,7 @@ export function TiptapToolbar({ editor, disabled = false }: TiptapToolbarProps) 
         </PopoverTrigger>
         <PopoverContent className="w-44 p-2" align="start">
           <Button variant="ghost" size="sm" className="w-full justify-start text-xs h-7" onClick={addImage}>
-            <Upload className="h-3 w-3 mr-1.5" /> From Computer
+            <Upload className="h-3 w-3 mr-1.5 text-module-forms" /> From Computer
           </Button>
           <Button variant="ghost" size="sm" className="w-full justify-start text-xs h-7" onClick={addImageFromUrl}>
             <LinkIcon className="h-3 w-3 mr-1.5" /> From URL
@@ -392,7 +388,7 @@ export function TiptapToolbar({ editor, disabled = false }: TiptapToolbarProps) 
                 <RowsIcon className="h-3 w-3 mr-1.5" /> Delete Row
               </Button>
               <Button variant="ghost" size="sm" className="w-full justify-start text-xs h-7 text-destructive" onClick={() => { editor.chain().focus().deleteTable().run(); setShowTableMenu(false); }}>
-                <Trash2 className="h-3 w-3 mr-1.5" /> Delete Table
+                <Trash2 className="h-3 w-3 mr-1.5 text-module-compliance" /> Delete Table
               </Button>
             </div>
           ) : (

@@ -5,7 +5,9 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { backend as supabase } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
-import { Search, Package } from 'lucide-react';
+import { Package } from 'lucide-react';
+import { PageSearch } from '@/components/shared/PageSearch';
+import { PageToolbar } from '@/components/shared/PageToolbar';
 
 interface SoftwareEntry {
   software_name: string;
@@ -85,10 +87,9 @@ export function SoftwareInventory() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="relative mb-4">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search software..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
-          </div>
+          <PageToolbar
+            right={<PageSearch value={search} onChange={setSearch} placeholder="Search software" />}
+          />
 
           {loading ? (
             <p className="text-center py-8 text-muted-foreground">Loading software inventory...</p>

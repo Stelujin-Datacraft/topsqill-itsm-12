@@ -55,8 +55,7 @@ export function CreateDashboardDialog({ children }: CreateDashboardDialogProps) 
       setName('');
       setDescription('');
       
-      // Navigate to the dashboard view
-      navigate(`/dashboard-view/${dashboard.id}`);
+      navigate(`/dashboard-view/${dashboard.id}?edit=1`);
     } catch (error: any) {
       console.error('Error creating dashboard:', error);
       toast({

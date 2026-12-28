@@ -91,9 +91,7 @@ export function RatingField({ field, value, onChange, error, disabled = false }:
       case 'numbers':
         return (
           <span 
-            className={`${iconSize} flex items-center justify-center rounded-full text-sm font-medium ${
-              isFilled ? filledClass : emptyClass
-            }`}
+            className={`${iconSize} flex items-center justify-center rounded-full text-sm font-medium ${ isFilled ? filledClass : emptyClass }`}
             style={{ width: size === 'small' ? '1.5rem' : size === 'large' ? '2.5rem' : '2rem', height: size === 'small' ? '1.5rem' : size === 'large' ? '2.5rem' : '2rem' }}
           >
             {index}
@@ -124,9 +122,7 @@ export function RatingField({ field, value, onChange, error, disabled = false }:
           type="button"
           onClick={() => handleClick(i)}
           disabled={disabled || readOnly}
-          className={`transition-colors ${
-            disabled || readOnly ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:opacity-80'
-          }`}
+          className={`transition-colors ${ disabled || readOnly ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:opacity-80' }`}
         >
           {renderIcon(i, isFilled, isHalfFilled)}
         </button>

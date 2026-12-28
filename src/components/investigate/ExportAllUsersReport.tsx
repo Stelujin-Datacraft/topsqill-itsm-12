@@ -247,14 +247,14 @@
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" disabled={exporting}>
-          <Download className="h-4 w-4 mr-2" />
+          <Download className="h-4 w-4 mr-2 text-module-knowledge" />
           Export All
           <ChevronDown className="h-4 w-4 ml-2" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={exportToCSV} disabled={exporting}>
-          <FileSpreadsheet className="h-4 w-4 mr-2" />
+          <FileSpreadsheet className="h-4 w-4 mr-2 text-module-reports" />
           Export as CSV
         </DropdownMenuItem>
         <DropdownMenuItem onClick={exportToPDF} disabled={exporting}>

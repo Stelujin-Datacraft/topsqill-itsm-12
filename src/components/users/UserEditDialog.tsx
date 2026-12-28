@@ -445,7 +445,7 @@ export function UserEditDialog({ open, onOpenChange, user, onUserUpdated }: User
                       className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 p-0"
                       onClick={() => setShowNewPassword(!showNewPassword)}
                     >
-                      {showNewPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      {showNewPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5 text-module-overview" />}
                     </Button>
                   </div>
                   {newPassword && (
@@ -454,14 +454,7 @@ export function UserEditDialog({ open, onOpenChange, user, onUserUpdated }: User
                         {[...Array(5)].map((_, i) => (
                           <div
                             key={i}
-                            className={`h-1 flex-1 rounded ${
-                              i < passwordStrength.score
-                                ? passwordStrength.label === 'Weak' ? 'bg-destructive'
-                                : passwordStrength.label === 'Fair' ? 'bg-amber-500'
-                                : passwordStrength.label === 'Good' ? 'bg-blue-500'
-                                : 'bg-emerald-500'
-                                : 'bg-muted'
-                            }`}
+                            className={`h-1 flex-1 rounded ${ i < passwordStrength.score ? passwordStrength.label === 'Weak' ? 'bg-destructive' : passwordStrength.label === 'Fair' ? 'bg-amber-500' : passwordStrength.label === 'Good' ? 'bg-blue-500' : 'bg-emerald-500' : 'bg-muted' }`}
                           />
                         ))}
                       </div>
@@ -488,7 +481,7 @@ export function UserEditDialog({ open, onOpenChange, user, onUserUpdated }: User
                       className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 p-0"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     >
-                      {showConfirmPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      {showConfirmPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5 text-module-overview" />}
                     </Button>
                   </div>
                   {confirmPassword && newPassword !== confirmPassword && (

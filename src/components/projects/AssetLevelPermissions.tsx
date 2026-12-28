@@ -105,7 +105,7 @@ export function AssetLevelPermissions({ user, open, onOpenChange }: AssetLevelPe
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Shield className="icon-lg" />
+            <Shield className="icon-lg text-module-compliance" />
             Asset-Level Permissions
           </DialogTitle>
         </DialogHeader>

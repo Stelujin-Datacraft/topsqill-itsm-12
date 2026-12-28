@@ -52,7 +52,7 @@ export function PermissionsTab({ topLevelPermissions, resourcePermissions, loadi
       case 'workflows':
         return <GitBranch className="h-4 w-4" />;
       case 'reports':
-        return <BarChart3 className="h-4 w-4" />;
+        return <BarChart3 className="h-4 w-4 text-module-reports" />;
       default:
         return null;
     }

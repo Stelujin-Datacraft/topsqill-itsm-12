@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { formatDistanceToNow, differenceInMinutes, differenceInSeconds } from 'date-fns';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PageSearch } from '@/components/shared/PageSearch';
 import { BackToMembersButton } from '@/components/users/BackToMembersButton';
 import {
   Monitor,
@@ -298,7 +299,7 @@ const ManageSessions: React.FC = () => {
     <div className="flex items-center gap-2">
       <BackToMembersButton />
       <Button variant="outline" onClick={fetchSessions} disabled={loading}>
-        <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+        <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
         Refresh
       </Button>
     </div>
@@ -402,15 +403,11 @@ const ManageSessions: React.FC = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
-                <div className="relative">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search user, IP, device..."
-                    className="pl-8 w-full sm:w-64"
-                  />
-                </div>
+                <PageSearch
+                  value={searchTerm}
+                  onChange={setSearchTerm}
+                  placeholder="Search user, IP, device"
+                />
                 <Tabs value={statusFilter} onValueChange={(v) => setStatusFilter(v as any)}>
                   <TabsList>
                     <TabsTrigger value="all">All</TabsTrigger>
@@ -427,7 +424,7 @@ const ManageSessions: React.FC = () => {
           <CardContent>
             {loading ? (
               <div className="flex justify-center py-8">
-                <RefreshCw className="size-8 animate-spin text-muted-foreground" />
+                <RefreshCw className="size-8 animate-spin text-module-feeds" />
               </div>
             ) : filteredSessions.length === 0 ? (
               <div className="text-center py-12">
@@ -452,11 +449,7 @@ const ManageSessions: React.FC = () => {
                   return (
                     <div
                       key={sess.id}
-                      className={`grid grid-cols-12 gap-4 p-4 rounded-lg border transition-colors items-start ${
-                        current
-                          ? 'border-primary bg-primary/5'
-                          : 'border-border hover:bg-muted/50'
-                      }`}
+                      className={`grid grid-cols-12 gap-4 p-4 rounded-lg border transition-colors items-start ${ current ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50' }`}
                     >
                       {/* Device Icon + Online indicator */}
                       <div className="col-span-1 flex justify-center">
@@ -465,9 +458,7 @@ const ManageSessions: React.FC = () => {
                             {getDeviceIcon(sess.user_agent)}
                           </div>
                           <span
-                            className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background ${
-                              online ? 'bg-emerald-500' : 'bg-muted-foreground/40'
-                            }`}
+                            className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background ${ online ? 'bg-emerald-500' : 'bg-muted-foreground/40' }`}
                             title={online ? 'Online' : 'Idle'}
                           />
                         </div>
@@ -479,11 +470,7 @@ const ManageSessions: React.FC = () => {
                           <span className="font-medium">{getDeviceName(sess.user_agent)}</span>
                           <Badge
                             variant="outline"
-                            className={`text-xs ${
-                              online
-                                ? 'bg-success/10 text-success dark:bg-emerald-900/30 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                                : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-                            }`}
+                            className={`text-xs ${ online ? 'bg-success/10 text-success dark:bg-emerald-900/30 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border-amber-200 dark:border-amber-800' }`}
                           >
                             {online ? 'Online' : 'Idle'}
                           </Badge>
@@ -520,11 +507,7 @@ const ManageSessions: React.FC = () => {
                               {userInfo?.role && (
                                 <Badge
                                   variant="outline"
-                                  className={`text-xs capitalize ${
-                                    userInfo.role === 'admin'
-                                      ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800'
-                                      : 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-800'
-                                  }`}
+                                  className={`text-xs capitalize ${ userInfo.role === 'admin' ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800' : 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border-sky-200 dark:border-sky-800' }`}
                                 >
                                   {userInfo.role}
                                 </Badge>
@@ -585,7 +568,7 @@ const ManageSessions: React.FC = () => {
                             >
                               {terminatingId === sess.id ? (
                                 <>
-                                  <RefreshCw className="icon-md mr-1 animate-spin" />
+                                  <RefreshCw className="icon-md mr-1 animate-spin text-module-feeds" />
                                   ...
                                 </>
                               ) : (

@@ -68,18 +68,18 @@ export function FormUserAccess({ form, onUpdateForm }: FormUserAccessProps) {
               className="flex items-center gap-2 text-xs md:text-sm px-2 md:px-4 py-1 md:py-2"
               size="sm"
             >
-              {form.isPublic ? <EyeOff className="h-3 w-3 md:h-4 md:w-4" /> : <Eye className="h-3 w-3 md:h-4 md:w-4" />}
+              {form.isPublic ? <EyeOff className="h-3 w-3 md:h-4 md:w-4" /> : <Eye className="h-3 w-3 md:h-4 md:w-4 text-module-overview" />}
               <span className="hidden sm:inline">Make {form.isPublic ? 'Private' : 'Public'}</span>
               <span className="sm:hidden">{form.isPublic ? 'Private' : 'Public'}</span>
             </Button>
             
             <Button
               variant="outline"
-              onClick={() => navigate('/roles-access')}
+              onClick={() => navigate('/roles-and-access')}
               className="flex items-center gap-2 text-xs md:text-sm px-2 md:px-4 py-1 md:py-2"
               size="sm"
             >
-              <Settings className="h-3 w-3 md:h-4 md:w-4" />
+              <Settings className="h-3 w-3 md:h-4 md:w-4 text-module-overview" />
               <span className="hidden sm:inline">Roles & Access</span>
               <span className="sm:hidden">Roles</span>
             </Button>

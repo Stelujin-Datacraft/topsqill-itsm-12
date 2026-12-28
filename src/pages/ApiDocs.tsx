@@ -51,19 +51,10 @@ const endpoints: Record<string, Endpoint[]> = {
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": [
-    {
-      "id": "uuid",
-      "name": "Customer Feedback",
-      "description": "Collect customer feedback",
-      "reference_id": "CF00001234",
-      "status": "active",
-      "created_at": "2025-01-15T10:00:00Z",
-      "updated_at": "2025-01-15T10:00:00Z"
+      responseExample: `{"data": [
+    { "id":"uuid","name":"Customer Feedback","description":"Collect customer feedback","reference_id":"CF00001234","status":"active","created_at":"2025-01-15T10:00:00Z","updated_at":"2025-01-15T10:00:00Z"
     }
-  ],
-  "count": 1
+  ], "count": 1
 }`,
     },
     {
@@ -85,17 +76,7 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "uuid",
-    "name": "Customer Feedback",
-    "description": "Collect customer feedback",
-    "reference_id": "CF00001234",
-    "status": "active",
-    "created_at": "2025-01-15T10:00:00Z",
-    "updated_at": "2025-01-15T10:00:00Z",
-    "layout": { ... },
-    "pages": [ ... ]
+      responseExample: `{"data": {"id":"uuid","name":"Customer Feedback","description":"Collect customer feedback","reference_id":"CF00001234","status":"active","created_at":"2025-01-15T10:00:00Z","updated_at":"2025-01-15T10:00:00Z","layout": { ... },"pages": [ ... ]
   }
 }`,
     },
@@ -118,27 +99,12 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": [
-    {
-      "id": "field-uuid",
-      "label": "Full Name",
-      "field_type": "text",
-      "required": true,
-      "placeholder": "Enter your name",
-      "options": null,
-      "field_order": 1
+      responseExample: `{"data": [
+    { "id":"field-uuid","label":"Full Name","field_type":"text","required": true,"placeholder":"Enter your name","options": null,"field_order": 1
     },
-    {
-      "id": "field-uuid-2",
-      "label": "Rating",
-      "field_type": "select",
-      "required": true,
-      "options": ["Excellent", "Good", "Average", "Poor"],
-      "field_order": 2
+    {"id":"field-uuid-2","label":"Rating","field_type":"select","required": true,"options": ["Excellent","Good","Average","Poor"],"field_order": 2
     }
-  ],
-  "count": 2
+  ], "count": 2
 }`,
       notes: ['Use these field IDs when submitting data, or set use_labels: true to use labels instead'],
     },
@@ -154,20 +120,12 @@ console.log(data);`,
         { name: 'project_id', type: 'string', description: 'Project UUID (required if API key is not scoped to a project)' },
         { name: 'status', type: 'string', description: 'Form status: draft, active, archived (default: draft)' },
       ],
-      requestExample: `{
-  "name": "New Feedback Form",
-  "description": "Collect customer feedback",
-  "project_id": "project-uuid",
-  "status": "draft"
+      requestExample: `{"name":"New Feedback Form","description":"Collect customer feedback","project_id":"project-uuid","status":"draft"
 }`,
       curlExample: `curl -X POST '${BASE_URL}/forms' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "name": "New Feedback Form",
-    "description": "Collect customer feedback",
-    "project_id": "project-uuid",
-    "status": "draft"
+  -d '{"name":"New Feedback Form","description":"Collect customer feedback","project_id":"project-uuid","status":"draft"
   }'`,
       jsExample: `const response = await fetch('${BASE_URL}/forms', {
   method: 'POST',
@@ -184,15 +142,8 @@ console.log(data);`,
 });
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "new-uuid",
-    "name": "New Feedback Form",
-    "reference_id": "NF00001234",
-    "status": "draft",
-    "created_at": "2025-01-15T10:00:00Z"
-  },
-  "message": "Form created successfully"
+      responseExample: `{"data": {"id":"new-uuid","name":"New Feedback Form","reference_id":"NF00001234","status":"draft","created_at":"2025-01-15T10:00:00Z"
+  }, "message": "Form created successfully"
 }`,
     },
     {
@@ -209,16 +160,12 @@ console.log(data);`,
         { name: 'description', type: 'string', description: 'Updated description' },
         { name: 'status', type: 'string', description: 'Updated status: draft, active, archived' },
       ],
-      requestExample: `{
-  "name": "Updated Form Name",
-  "status": "active"
+      requestExample: `{"name":"Updated Form Name","status":"active"
 }`,
       curlExample: `curl -X PUT '${BASE_URL}/forms/NF00001234' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "name": "Updated Form Name",
-    "status": "active"
+  -d '{ "name": "Updated Form Name","status":"active"
   }'`,
       jsExample: `const response = await fetch(
   '${BASE_URL}/forms/NF00001234',
@@ -236,15 +183,8 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "uuid",
-    "name": "Updated Form Name",
-    "reference_id": "NF00001234",
-    "status": "active",
-    "updated_at": "2025-01-15T11:00:00Z"
-  },
-  "message": "Form updated successfully"
+      responseExample: `{"data": {"id":"uuid","name":"Updated Form Name","reference_id":"NF00001234","status":"active","updated_at":"2025-01-15T11:00:00Z"
+  }, "message": "Form updated successfully"
 }`,
     },
     {
@@ -267,8 +207,7 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "message": "Form deleted successfully"
+      responseExample: `{ "message": "Form deleted successfully"
 }`,
       notes: ['This action is irreversible', 'All submissions associated with this form will also be deleted'],
     },
@@ -295,29 +234,12 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "form": {
-    "id": "form-uuid",
-    "name": "Customer Feedback",
-    "reference_id": "CF00001234"
-  },
-  "data": [
-    {
-      "id": "record-uuid",
-      "submission_ref_id": "CF01150001",
-      "submission_data": {
-        "field-id-1": "John Doe",
-        "field-id-2": "Excellent"
-      },
-      "submitted_at": "2025-01-15T10:30:00Z",
-      "submitted_by": null,
-      "approval_status": "pending"
+      responseExample: `{"form": {"id":"form-uuid","name":"Customer Feedback","reference_id":"CF00001234"
+  }, "data": [
+    { "id": "record-uuid","submission_ref_id":"CF01150001","submission_data": {"field-id-1":"John Doe","field-id-2":"Excellent"
+      }, "submitted_at": "2025-01-15T10:30:00Z","submitted_by": null,"approval_status":"pending"
     }
-  ],
-  "count": 1,
-  "total": 150,
-  "limit": 50,
-  "offset": 0
+  ],"count": 1,"total": 150,"limit": 50,"offset": 0
 }`,
       notes: ['Use form UUID or reference_id in the path', 'Returns form metadata along with records', 'Use limit and offset for pagination'],
     },
@@ -341,23 +263,9 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "form": {
-    "id": "form-uuid",
-    "name": "Customer Feedback",
-    "reference_id": "CF00001234"
-  },
-  "data": {
-    "id": "record-uuid",
-    "submission_ref_id": "CF01150001",
-    "submission_data": {
-      "field-id-1": "John Doe",
-      "field-id-2": "Excellent"
-    },
-    "submitted_at": "2025-01-15T10:30:00Z",
-    "submitted_by": null,
-    "approval_status": "approved",
-    "approval_notes": "Approved by manager"
+      responseExample: `{"form": {"id":"form-uuid","name":"Customer Feedback","reference_id":"CF00001234"
+  }, "data": {"id":"record-uuid","submission_ref_id":"CF01150001","submission_data": {"field-id-1":"John Doe","field-id-2":"Excellent"
+    }, "submitted_at": "2025-01-15T10:30:00Z","submitted_by": null,"approval_status":"approved","approval_notes":"Approved by manager"
   }
 }`,
       notes: ['Use form UUID or reference_id in the path', 'Use record UUID or submission_ref_id to identify the record'],
@@ -400,27 +308,11 @@ const response2 = await fetch(
     headers: { 'x-api-key': 'tsk_your_api_key_here' }
   }
 );`,
-      responseExample: `{
-  "data": [
-    {
-      "id": "uuid",
-      "form_id": "form-uuid",
-      "form_name": "Customer Feedback",
-      "form_reference_id": "CF00001234",
-      "submission_ref_id": "CF01150001",
-      "submission_data": {
-        "field-id-1": "John Doe",
-        "field-id-2": "Excellent"
-      },
-      "submitted_at": "2025-01-15T10:30:00Z",
-      "submitted_by": null,
-      "approval_status": "pending"
+      responseExample: `{"data": [
+    { "id":"uuid","form_id":"form-uuid","form_name":"Customer Feedback","form_reference_id":"CF00001234","submission_ref_id":"CF01150001","submission_data": {"field-id-1":"John Doe","field-id-2":"Excellent"
+      },"submitted_at":"2025-01-15T10:30:00Z","submitted_by": null,"approval_status":"pending"
     }
-  ],
-  "count": 1,
-  "limit": 100,
-  "offset": 0,
-  "form_id": "form-uuid"
+  ],"count": 1,"limit": 100,"offset": 0,"form_id":"form-uuid"
 }`,
       notes: [
         'Either form_id or form_ref_id is required to filter by form',
@@ -447,21 +339,8 @@ const response2 = await fetch(
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "uuid",
-    "form_id": "form-uuid",
-    "form_name": "Customer Feedback",
-    "form_reference_id": "CF00001234",
-    "submission_ref_id": "CF01150001",
-    "submission_data": {
-      "field-id-1": "John Doe",
-      "field-id-2": "Excellent"
-    },
-    "submitted_at": "2025-01-15T10:30:00Z",
-    "submitted_by": null,
-    "approval_status": "approved",
-    "approval_notes": "Approved by manager"
+      responseExample: `{"data": {"id":"uuid","form_id":"form-uuid","form_name":"Customer Feedback","form_reference_id":"CF00001234","submission_ref_id":"CF01150001","submission_data": {"field-id-1":"John Doe","field-id-2":"Excellent"
+    }, "submitted_at":"2025-01-15T10:30:00Z","submitted_by": null,"approval_status":"approved","approval_notes":"Approved by manager"
   }
 }`,
     },
@@ -477,24 +356,13 @@ console.log(data);`,
         { name: 'submission_data', type: 'object', description: 'Field values as key-value pairs', required: true },
         { name: 'use_labels', type: 'boolean', description: 'Use field labels instead of field IDs (default: false)' },
       ],
-      requestExample: `{
-  "form_ref_id": "CF00001234",
-  "use_labels": true,
-  "submission_data": {
-    "Full Name": "John Doe",
-    "Email": "john@example.com",
-    "Rating": "Excellent"
+      requestExample: `{"form_ref_id":"CF00001234","use_labels": true,"submission_data": {"Full Name":"John Doe","Email":"john@example.com","Rating":"Excellent"
   }
 }`,
       curlExample: `curl -X POST '${BASE_URL}/submissions' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "form_ref_id": "CF00001234",
-    "use_labels": true,
-    "submission_data": {
-      "Full Name": "John Doe",
-      "Rating": "Excellent"
+  -d '{"form_ref_id":"CF00001234","use_labels": true,"submission_data": {"Full Name":"John Doe","Rating":"Excellent"
     }
   }'`,
       jsExample: `const response = await fetch('${BASE_URL}/submissions', {
@@ -514,13 +382,8 @@ console.log(data);`,
 });
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "new-uuid",
-    "submission_ref_id": "CF01150002",
-    "submitted_at": "2025-01-15T10:35:00Z"
-  },
-  "message": "Submission created successfully"
+      responseExample: `{"data": {"id":"new-uuid","submission_ref_id":"CF01150002","submitted_at":"2025-01-15T10:35:00Z"
+  }, "message": "Submission created successfully"
 }`,
     },
     {
@@ -537,20 +400,13 @@ console.log(data);`,
         { name: 'use_labels', type: 'boolean', description: 'Use field labels instead of field IDs' },
         { name: 'merge', type: 'boolean', description: 'Merge with existing data (default: true). Set false to replace.' },
       ],
-      requestExample: `{
-  "use_labels": true,
-  "submission_data": {
-    "Rating": "Good"
-  },
-  "merge": true
+      requestExample: `{"use_labels": true,"submission_data": {"Rating":"Good"
+  }, "merge": true
 }`,
       curlExample: `curl -X PUT '${BASE_URL}/submissions/CF01150001' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "use_labels": true,
-    "submission_data": { "Rating": "Good" },
-    "merge": true
+  -d '{"use_labels": true,"submission_data": {"Rating":"Good" },"merge": true
   }'`,
       jsExample: `const response = await fetch(
   '${BASE_URL}/submissions/CF01150001',
@@ -569,13 +425,8 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "uuid",
-    "submission_ref_id": "CF01150001",
-    "submitted_at": "2025-01-15T10:30:00Z"
-  },
-  "message": "Submission updated successfully"
+      responseExample: `{"data": {"id":"uuid","submission_ref_id":"CF01150001","submitted_at":"2025-01-15T10:30:00Z"
+  }, "message": "Submission updated successfully"
 }`,
     },
     {
@@ -598,8 +449,7 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "message": "Submission deleted successfully"
+      responseExample: `{ "message": "Submission deleted successfully"
 }`,
       notes: ['This action is irreversible'],
     },
@@ -617,10 +467,7 @@ console.log(data);`,
         { name: 'submissions', type: 'array', description: 'Array of submission objects (max 100)', required: true },
         { name: 'use_labels', type: 'boolean', description: 'Use field labels instead of field IDs' },
       ],
-      requestExample: `{
-  "form_ref_id": "CF00001234",
-  "use_labels": true,
-  "submissions": [
+      requestExample: `{"form_ref_id":"CF00001234","use_labels": true,"submissions": [
     { "Full Name": "John Doe", "Rating": "Excellent" },
     { "Full Name": "Jane Smith", "Rating": "Good" },
     { "Full Name": "Bob Wilson", "Rating": "Average" }
@@ -629,10 +476,7 @@ console.log(data);`,
       curlExample: `curl -X POST '${BASE_URL}/submissions/bulk' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "form_ref_id": "CF00001234",
-    "use_labels": true,
-    "submissions": [
+  -d '{"form_ref_id":"CF00001234","use_labels": true,"submissions": [
       { "Full Name": "John Doe", "Rating": "Excellent" },
       { "Full Name": "Jane Smith", "Rating": "Good" }
     ]
@@ -654,15 +498,11 @@ console.log(data);`,
 });
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "created": 2,
-    "submissions": [
+      responseExample: `{"data": {"created": 2,"submissions": [
       { "id": "uuid-1", "submission_ref_id": "CF01150001" },
       { "id": "uuid-2", "submission_ref_id": "CF01150002" }
     ]
-  },
-  "message": "2 submissions created successfully"
+  }, "message": "2 submissions created successfully"
 }`,
       notes: [
         'Maximum 100 records per request',
@@ -681,10 +521,7 @@ console.log(data);`,
         { name: 'use_labels', type: 'boolean', description: 'Use field labels instead of field IDs' },
         { name: 'merge', type: 'boolean', description: 'Merge with existing data (default: true)' },
       ],
-      requestExample: `{
-  "use_labels": true,
-  "merge": true,
-  "submissions": [
+      requestExample: `{"use_labels": true,"merge": true,"submissions": [
     { "id": "CF01150001", "submission_data": { "Rating": "Excellent" } },
     { "id": "CF01150002", "submission_data": { "Rating": "Good" } }
   ]
@@ -692,10 +529,7 @@ console.log(data);`,
       curlExample: `curl -X PUT '${BASE_URL}/submissions/bulk' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "use_labels": true,
-    "merge": true,
-    "submissions": [
+  -d '{"use_labels": true,"merge": true,"submissions": [
       { "id": "CF01150001", "submission_data": { "Rating": "Excellent" } },
       { "id": "CF01150002", "submission_data": { "Rating": "Good" } }
     ]
@@ -717,11 +551,8 @@ console.log(data);`,
 });
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "updated": 2
-  },
-  "message": "2 submissions updated successfully"
+      responseExample: `{"data": {"updated": 2
+  }, "message": "2 submissions updated successfully"
 }`,
       notes: [
         'Maximum 100 records per request',
@@ -738,8 +569,7 @@ console.log(data);`,
       bodyParams: [
         { name: 'ids', type: 'array', description: 'Array of submission UUIDs or submission_ref_ids to delete', required: true },
       ],
-      requestExample: `{
-  "ids": ["CF01150001", "CF01150002", "CF01150003"]
+      requestExample: `{ "ids": ["CF01150001", "CF01150002", "CF01150003"]
 }`,
       curlExample: `curl -X DELETE '${BASE_URL}/submissions/bulk' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
@@ -757,11 +587,8 @@ console.log(data);`,
 });
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "deleted": 2
-  },
-  "message": "2 submissions deleted successfully"
+      responseExample: `{"data": {"deleted": 2
+  }, "message": "2 submissions deleted successfully"
 }`,
       notes: [
         'Maximum 100 records per request',
@@ -787,19 +614,10 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": [
-    {
-      "id": "uuid",
-      "name": "Approval Workflow",
-      "description": "Automated approval process",
-      "reference_id": "AW00001234",
-      "status": "active",
-      "trigger_type": "form_submission",
-      "created_at": "2025-01-10T08:00:00Z"
+      responseExample: `{"data": [
+    {"id":"uuid","name":"Approval Workflow", "description":"Automated approval process","reference_id":"AW00001234","status":"active","trigger_type":"form_submission","created_at":"2025-01-10T08:00:00Z"
     }
-  ],
-  "count": 1
+  ], "count": 1
 }`,
     },
     {
@@ -821,17 +639,7 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "uuid",
-    "name": "Approval Workflow",
-    "description": "Automated approval process",
-    "reference_id": "AW00001234",
-    "status": "active",
-    "trigger_type": "form_submission",
-    "trigger_config": { ... },
-    "created_at": "2025-01-10T08:00:00Z",
-    "updated_at": "2025-01-15T09:00:00Z"
+      responseExample: `{"data": {"id":"uuid","name":"Approval Workflow","description":"Automated approval process","reference_id":"AW00001234","status":"active","trigger_type":"form_submission","trigger_config": { ... },"created_at":"2025-01-10T08:00:00Z","updated_at":"2025-01-15T09:00:00Z"
   }
 }`,
     },
@@ -848,22 +656,12 @@ console.log(data);`,
         { name: 'trigger_type', type: 'string', description: 'Trigger type: manual, form_submission, scheduled (default: manual)' },
         { name: 'status', type: 'string', description: 'Workflow status: draft, active (default: draft)' },
       ],
-      requestExample: `{
-  "name": "New Approval Workflow",
-  "description": "Automated approval for new requests",
-  "project_id": "project-uuid",
-  "trigger_type": "form_submission",
-  "status": "draft"
+      requestExample: `{"name":"New Approval Workflow","description":"Automated approval for new requests","project_id":"project-uuid","trigger_type":"form_submission","status":"draft"
 }`,
       curlExample: `curl -X POST '${BASE_URL}/workflows' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "name": "New Approval Workflow",
-    "description": "Automated approval for new requests",
-    "project_id": "project-uuid",
-    "trigger_type": "form_submission",
-    "status": "draft"
+  -d '{"name":"New Approval Workflow","description":"Automated approval for new requests","project_id":"project-uuid","trigger_type":"form_submission","status":"draft"
   }'`,
       jsExample: `const response = await fetch('${BASE_URL}/workflows', {
   method: 'POST',
@@ -881,15 +679,8 @@ console.log(data);`,
 });
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "new-uuid",
-    "name": "New Approval Workflow",
-    "reference_id": "NA00001234",
-    "status": "draft",
-    "created_at": "2025-01-15T10:00:00Z"
-  },
-  "message": "Workflow created successfully"
+      responseExample: `{"data": {"id":"new-uuid","name":"New Approval Workflow","reference_id":"NA00001234","status":"draft","created_at":"2025-01-15T10:00:00Z"
+  }, "message": "Workflow created successfully"
 }`,
     },
     {
@@ -905,14 +696,12 @@ console.log(data);`,
         { name: 'submission_id', type: 'string', description: 'Submission UUID (required if submission_ref_id not provided)' },
         { name: 'submission_ref_id', type: 'string', description: 'Submission reference_id (required if submission_id not provided)' },
       ],
-      requestExample: `{
-  "submission_ref_id": "CF01150001"
+      requestExample: `{ "submission_ref_id": "CF01150001"
 }`,
       curlExample: `curl -X POST '${BASE_URL}/workflows/AW00001234/trigger' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "submission_ref_id": "CF01150001"
+  -d '{ "submission_ref_id": "CF01150001"
   }'`,
       jsExample: `const response = await fetch(
   '${BASE_URL}/workflows/AW00001234/trigger',
@@ -929,13 +718,8 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "execution-uuid",
-    "status": "pending",
-    "created_at": "2025-01-15T12:00:00Z"
-  },
-  "message": "Workflow \\"Approval Workflow\\" triggered successfully"
+      responseExample: `{"data": {"id":"execution-uuid","status":"pending","created_at":"2025-01-15T12:00:00Z"
+  }, "message": "Workflow \\"Approval Workflow\\" triggered successfully"
 }`,
       notes: ['Workflow must be in "active" status to be triggered', 'Returns HTTP 202 Accepted'],
     },
@@ -954,16 +738,12 @@ console.log(data);`,
         { name: 'status', type: 'string', description: 'Updated status: draft, active' },
         { name: 'trigger_type', type: 'string', description: 'Updated trigger type' },
       ],
-      requestExample: `{
-  "name": "Updated Workflow Name",
-  "status": "active"
+      requestExample: `{"name":"Updated Workflow Name","status":"active"
 }`,
       curlExample: `curl -X PUT '${BASE_URL}/workflows/AW00001234' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "name": "Updated Workflow Name",
-    "status": "active"
+  -d '{ "name": "Updated Workflow Name","status":"active"
   }'`,
       jsExample: `const response = await fetch(
   '${BASE_URL}/workflows/AW00001234',
@@ -981,15 +761,8 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "uuid",
-    "name": "Updated Workflow Name",
-    "reference_id": "NA00001234",
-    "status": "active",
-    "updated_at": "2025-01-15T11:00:00Z"
-  },
-  "message": "Workflow updated successfully"
+      responseExample: `{"data": {"id":"uuid","name":"Updated Workflow Name","reference_id":"NA00001234","status":"active","updated_at":"2025-01-15T11:00:00Z"
+  }, "message": "Workflow updated successfully"
 }`,
     },
     {
@@ -1012,8 +785,7 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "message": "Workflow deleted successfully"
+      responseExample: `{ "message": "Workflow deleted successfully"
 }`,
       notes: ['This action is irreversible', 'All execution history associated with this workflow will also be deleted'],
     },
@@ -1035,17 +807,10 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": [
-    {
-      "id": "uuid",
-      "name": "Monthly Summary",
-      "description": "Monthly submission summary report",
-      "reference_id": "MS00001234",
-      "created_at": "2025-01-01T00:00:00Z"
+      responseExample: `{"data": [
+    {"id":"uuid","name":"Monthly Summary", "description":"Monthly submission summary report","reference_id":"MS00001234","created_at":"2025-01-01T00:00:00Z"
     }
-  ],
-  "count": 1
+  ], "count": 1
 }`,
     },
     {
@@ -1067,16 +832,7 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "uuid",
-    "name": "Monthly Summary",
-    "description": "Monthly submission summary report",
-    "reference_id": "MS00001234",
-    "dashboard_id": "dashboard-uuid",
-    "is_public": false,
-    "created_at": "2025-01-01T00:00:00Z",
-    "updated_at": "2025-01-15T09:00:00Z"
+      responseExample: `{"data": {"id":"uuid","name":"Monthly Summary","description":"Monthly submission summary report","reference_id":"MS00001234","dashboard_id":"dashboard-uuid","is_public": false,"created_at":"2025-01-01T00:00:00Z","updated_at":"2025-01-15T09:00:00Z"
   }
 }`,
     },
@@ -1093,20 +849,12 @@ console.log(data);`,
         { name: 'dashboard_id', type: 'string', description: 'Optional dashboard UUID to associate with' },
         { name: 'is_public', type: 'boolean', description: 'Whether the report is publicly accessible (default: false)' },
       ],
-      requestExample: `{
-  "name": "New Monthly Report",
-  "description": "Monthly metrics summary",
-  "project_id": "project-uuid",
-  "is_public": false
+      requestExample: `{"name":"New Monthly Report","description":"Monthly metrics summary","project_id":"project-uuid","is_public": false
 }`,
       curlExample: `curl -X POST '${BASE_URL}/reports' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "name": "New Monthly Report",
-    "description": "Monthly metrics summary",
-    "project_id": "project-uuid",
-    "is_public": false
+  -d '{"name":"New Monthly Report","description":"Monthly metrics summary","project_id":"project-uuid","is_public": false
   }'`,
       jsExample: `const response = await fetch('${BASE_URL}/reports', {
   method: 'POST',
@@ -1123,14 +871,8 @@ console.log(data);`,
 });
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "new-uuid",
-    "name": "New Monthly Report",
-    "reference_id": "NM00001234",
-    "created_at": "2025-01-15T10:00:00Z"
-  },
-  "message": "Report created successfully"
+      responseExample: `{"data": {"id":"new-uuid","name":"New Monthly Report","reference_id":"NM00001234","created_at":"2025-01-15T10:00:00Z"
+  }, "message": "Report created successfully"
 }`,
     },
     {
@@ -1147,16 +889,12 @@ console.log(data);`,
         { name: 'description', type: 'string', description: 'Updated description' },
         { name: 'is_public', type: 'boolean', description: 'Updated public visibility' },
       ],
-      requestExample: `{
-  "name": "Updated Report Name",
-  "is_public": true
+      requestExample: `{"name":"Updated Report Name","is_public": true
 }`,
       curlExample: `curl -X PUT '${BASE_URL}/reports/MS00001234' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "name": "Updated Report Name",
-    "is_public": true
+  -d '{ "name": "Updated Report Name","is_public": true
   }'`,
       jsExample: `const response = await fetch(
   '${BASE_URL}/reports/MS00001234',
@@ -1174,14 +912,8 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "data": {
-    "id": "uuid",
-    "name": "Updated Report Name",
-    "reference_id": "NM00001234",
-    "updated_at": "2025-01-15T11:00:00Z"
-  },
-  "message": "Report updated successfully"
+      responseExample: `{"data": {"id":"uuid","name":"Updated Report Name","reference_id":"NM00001234","updated_at":"2025-01-15T11:00:00Z"
+  }, "message": "Report updated successfully"
 }`,
     },
     {
@@ -1204,8 +936,7 @@ console.log(data);`,
 );
 const data = await response.json();
 console.log(data);`,
-      responseExample: `{
-  "message": "Report deleted successfully"
+      responseExample: `{ "message": "Report deleted successfully"
 }`,
       notes: ['This action is irreversible'],
     },
@@ -1314,7 +1045,7 @@ const ApiDocs: React.FC = () => {
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="text-sm font-semibold">Request Body</h4>
                   <Button variant="ghost" size="sm" onClick={() => handleCopy(endpoint.requestExample!)}>
-                    <Copy className="icon-md" />
+                    <Copy className="icon-md text-module-relationship" />
                   </Button>
                 </div>
                 <pre className="bg-muted rounded-md p-3 overflow-x-auto text-xs">
@@ -1341,7 +1072,7 @@ const ApiDocs: React.FC = () => {
                           className="absolute top-2 right-2 z-10"
                           onClick={() => handleCopy(endpoint.curlExample!)}
                         >
-                          <Copy className="icon-md" />
+                          <Copy className="icon-md text-module-relationship" />
                         </Button>
                         <pre className="bg-muted rounded-md p-3 overflow-x-auto text-xs">
                           {endpoint.curlExample}
@@ -1358,7 +1089,7 @@ const ApiDocs: React.FC = () => {
                           className="absolute top-2 right-2 z-10"
                           onClick={() => handleCopy(endpoint.jsExample!)}
                         >
-                          <Copy className="icon-md" />
+                          <Copy className="icon-md text-module-relationship" />
                         </Button>
                         <pre className="bg-muted rounded-md p-3 overflow-x-auto text-xs">
                           {endpoint.jsExample}
@@ -1374,7 +1105,7 @@ const ApiDocs: React.FC = () => {
               <div className="flex items-center justify-between mb-2">
                 <h4 className="text-sm font-semibold">Response Example</h4>
                 <Button variant="ghost" size="sm" onClick={() => handleCopy(endpoint.responseExample)}>
-                  <Copy className="icon-md" />
+                  <Copy className="icon-md text-module-relationship" />
                 </Button>
               </div>
               <pre className="bg-muted rounded-md p-3 overflow-x-auto text-xs">
@@ -1428,7 +1159,7 @@ const ApiDocs: React.FC = () => {
                 className="w-full justify-start"
                 onClick={() => setActiveSection('authentication')}
               >
-                <Shield className="icon-md mr-2" />
+                <Shield className="icon-md mr-2 text-module-compliance" />
                 Authentication
               </Button>
               <Button
@@ -1469,7 +1200,7 @@ const ApiDocs: React.FC = () => {
                 className="w-full justify-start"
                 onClick={() => setActiveSection('reports')}
               >
-                <BarChart3 className="icon-md mr-2" />
+                <BarChart3 className="icon-md mr-2 text-module-reports" />
                 Reports
               </Button>
               <Separator className="my-2" />
@@ -1538,7 +1269,7 @@ const ApiDocs: React.FC = () => {
                           {BASE_URL}
                         </code>
                         <Button variant="outline" size="icon" onClick={() => handleCopy(BASE_URL)}>
-                          <Copy className="icon-md" />
+                          <Copy className="icon-md text-module-relationship" />
                         </Button>
                       </div>
                     </div>
@@ -1684,16 +1415,11 @@ const ApiDocs: React.FC = () => {
                       </p>
                       <pre className="bg-muted rounded-md p-3 text-xs overflow-x-auto">
 {`// ✅ Valid JSON request body
-{
-  "name": "My Form",
-  "description": "A sample form",
-  "status": "active"
+{"name":"My Form","description":"A sample form","status":"active"
 }
 
 // ❌ Invalid - trailing comma
-{
-  "name": "My Form",
-  "status": "active",
+{"name":"My Form","status":"active",
 }
 
 // ❌ Invalid - single quotes
@@ -1710,19 +1436,11 @@ const ApiDocs: React.FC = () => {
                       </p>
                       <pre className="bg-muted rounded-md p-3 text-xs overflow-x-auto">
 {`// Success response
-{
-  "data": { ... },      // The requested data
-  "message": "...",     // Optional success message
-  "count": 10,          // Optional count for list endpoints
-  "limit": 100,         // Optional pagination info
-  "offset": 0           // Optional pagination info
+{"data": { ... },      // The requested data"message":"...",     // Optional success message"count": 10,          // Optional count for list endpoints"limit": 100,         // Optional pagination info"offset": 0           // Optional pagination info
 }
 
 // Error response
-{
-  "error": "Error code",
-  "message": "Human-readable error description",
-  "details": { ... }    // Optional additional details
+{"error":"Error code","message":"Human-readable error description","details": { ... }    // Optional additional details
 }`}
                       </pre>
                     </div>
@@ -1755,12 +1473,7 @@ const ApiDocs: React.FC = () => {
 {`curl -X POST '${BASE_URL}/submissions' \\
   -H 'x-api-key: tsk_your_api_key_here' \\
   -H 'Content-Type: application/json' \\
-  -d '{
-    "form_ref_id": "CF00001234",
-    "use_labels": true,
-    "submission_data": {
-      "Full Name": "John Doe",
-      "Email": "john@example.com"
+  -d '{"form_ref_id":"CF00001234","use_labels": true,"submission_data": {"Full Name":"John Doe","Email":"john@example.com"
     }
   }'`}
                           </pre>
@@ -1854,7 +1567,7 @@ console.log(data);`}
             {activeSection === 'reports' && (
               <div className="space-y-4">
                 <h2 className="text-xl font-bold flex items-center gap-2">
-                  <BarChart3 className="icon-lg" />
+                  <BarChart3 className="icon-lg text-module-reports" />
                   Reports Endpoints
                 </h2>
                 {endpoints.reports.map((endpoint, index) => renderEndpoint(endpoint, index))}
@@ -1937,10 +1650,7 @@ console.log(data);`}
                         When you exceed the rate limit, you'll receive a <code className="bg-muted px-1 rounded">429 Too Many Requests</code> response:
                       </p>
                       <pre className="bg-muted rounded-md p-3 text-xs overflow-x-auto">
-{`{
-  "error": "RATE_LIMIT_EXCEEDED",
-  "message": "Rate limit exceeded. Please retry after 45 seconds.",
-  "retryAfter": 45
+{`{"error":"RATE_LIMIT_EXCEEDED","message":"Rate limit exceeded. Please retry after 45 seconds.","retryAfter": 45
 }`}
                       </pre>
                     </div>
@@ -2031,12 +1741,7 @@ GET /submissions?limit=100&offset=200`}
                         Paginated responses include metadata to help navigate:
                       </p>
                       <pre className="bg-muted rounded-md p-3 text-xs overflow-x-auto">
-{`{
-  "data": [...],
-  "count": 50,      // Records returned in this response
-  "total": 1250,    // Total records matching the query
-  "limit": 100,     // Requested limit
-  "offset": 0       // Current offset
+{`{"data": [...],"count": 50,      // Records returned in this response"total": 1250,    // Total records matching the query"limit": 100,     // Requested limit"offset": 0       // Current offset
 }`}
                       </pre>
                     </div>
@@ -2240,13 +1945,7 @@ GET /submissions?limit=100&offset=200`}
                     <div>
                       <h3 className="font-semibold mb-2">Error Response Structure</h3>
                       <pre className="bg-muted rounded-md p-3 text-xs overflow-x-auto">
-{`{
-  "error": "VALIDATION_ERROR",
-  "message": "Request validation failed",
-  "details": {
-    "fields": {
-      "name": "Name is required",
-      "email": "Invalid email format"
+{`{"error":"VALIDATION_ERROR","message":"Request validation failed","details": {"fields": {"name":"Name is required","email":"Invalid email format"
     }
   }
 }`}

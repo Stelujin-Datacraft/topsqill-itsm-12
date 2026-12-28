@@ -1,4 +1,4 @@
-import { backend as supabase } from '@/services/api';
+import { currentUser } from '@/lib/calculations/runtime';
 
 /**
  * Supported query variables that can be used in SQL queries
@@ -29,7 +29,7 @@ export async function replaceQueryVariables(
   let processedQuery = query;
 
   // Get current user
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = /@current_user/.test(query) ? await currentUser() : undefined;
   
   // Date helpers
   const today = new Date();

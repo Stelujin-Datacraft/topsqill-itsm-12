@@ -1,3 +1,4 @@
+import { notifyRecordChanged } from '@/lib/calculations/runtime';
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FormViewLayoutRenderer } from '@/components/FormViewLayoutRenderer';
@@ -25,7 +26,7 @@ export function CreateRecordDialog({
   const { user } = useAuth();
   
   // Load the full form with all fields when dialog opens
-  const { form: loadedForm, loading: formLoading } = useFormLoader(open ? targetForm.id : undefined);
+  const { form: loadedForm, loading: formLoading, error: formError } = useFormLoader(open ? targetForm.id : undefined);
 
   const handleSubmit = async (formData: Record<string, any>) => {
     if (isSubmitting) return;
@@ -50,6 +51,7 @@ export function CreateRecordDialog({
       if (error) throw error;
 
       toast.success('Record created successfully');
+      if (data) notifyRecordChanged(data as any);
       
       // Call the callback to refresh the parent table
       if (onRecordCreated) {
@@ -85,7 +87,7 @@ export function CreateRecordDialog({
           <DialogTitle className="text-lg">Create & Link — {targetForm.name}</DialogTitle>
         </DialogHeader>
         
-        {formLoading ? (
+        {formLoading || (open && !loadedForm && !formError) ? (
           <div className="flex-1 flex items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
             <span className="ml-3 text-muted-foreground">Loading form...</span>

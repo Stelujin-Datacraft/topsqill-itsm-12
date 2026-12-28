@@ -60,7 +60,7 @@ export function RolesTab({ roleAssignments, loading }: RolesTabProps) {
       <CardContent>
         {roleAssignments.length === 0 ? (
           <div className="text-center py-8">
-            <Shield className="h-12 w-12 text-muted-foreground/50 mx-auto mb-3" />
+            <Shield className="h-12 w-12 mx-auto mb-3 text-module-compliance" />
             <p className="text-muted-foreground">No roles assigned to this user</p>
           </div>
         ) : (

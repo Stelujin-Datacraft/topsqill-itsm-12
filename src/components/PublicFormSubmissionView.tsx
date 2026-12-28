@@ -1,3 +1,4 @@
+import { useFormCalculations } from '@/hooks/useFormCalculations';
 import React, { useState, useEffect } from 'react';
 import { FormFieldsRenderer } from './FormFieldsRenderer';
 import { Form } from '@/types/form';
@@ -36,6 +37,7 @@ export function PublicFormSubmissionView({ form, onSubmit, initialData = {}, isE
     }
     return {};
   });
+  const calculations = useFormCalculations({ form, formData, setFormData });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -159,6 +161,7 @@ export function PublicFormSubmissionView({ form, onSubmit, initialData = {}, isE
 
   const handleFormSubmit = async (submissionData: Record<string, any>) => {
     if (isSubmitting || isValidating) return;
+    if (calculations) submissionData = await calculations.beforeSave(submissionData);
 
     if (!validateForm()) {
       return;
@@ -248,6 +251,7 @@ export function PublicFormSubmissionView({ form, onSubmit, initialData = {}, isE
               fieldStates={fieldStates}
               columns={(form.layout?.columns as 1 | 2 | 3) || 1}
               onFieldChange={handleFieldChange}
+              calculations={calculations}
               onSubmit={handleFormSubmit}
               formId={form.id}
             />
