@@ -53,7 +53,7 @@ export default function FormSubmissionsTable() {
   const { forms, updateForm } = useForm();
   const { form: loadedForm } = useFormLoader(selectedFormId || undefined);
   const { accessibleForms } = useAccessibleForms();
-  const { canViewSubmissions } = useFormSubmissionAccess(selectedFormId);
+  const { canViewSubmissions, canCreateRecords } = useFormSubmissionAccess(selectedFormId);
   const { isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
   const canSelectReports = isOrgAdmin || isProjectAdmin;
   const selectedForm = forms.find(f => f.id === selectedFormId)
@@ -421,10 +421,12 @@ export default function FormSubmissionsTable() {
       {formAndReports}
       {selectedFormId && (
         <>
-          <Button variant="default" size="sm" onClick={() => navigate(`/form/${selectedFormId}`)}>
-            <FileText className="icon-md mr-1" />
-            Create Record
-          </Button>
+          {canCreateRecords && (
+            <Button variant="default" size="sm" onClick={() => navigate(`/form/${selectedFormId}`)}>
+              <FileText className="icon-md mr-1" />
+              Create Record
+            </Button>
+          )}
           {canSelectReports && (
             <Button
               variant={recordMenuReportsDirty ? 'default' : 'outline'}

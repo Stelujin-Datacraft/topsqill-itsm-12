@@ -124,6 +124,7 @@ const APP_PREFIXES = [
   '/projects',
   '/organizations',
   '/settings',
+  '/billing',
   '/analytics-dashboard',
   '/data-table-builder',
   '/email-config',

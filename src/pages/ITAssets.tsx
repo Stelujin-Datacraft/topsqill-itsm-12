@@ -16,10 +16,12 @@ import { FormSyncPanel } from '@/components/itam/FormSyncPanel';
 import DashboardLayout from '@/components/DashboardLayout';
 import { ModuleGate } from '@/components/entitlements/ModuleGate';
 import { useEntitlements } from '@/hooks/useEntitlements';
+import { useAuth } from '@/contexts/AuthContext';
 
 const ITAssets = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const assetListRef = useRef<AssetListHandle>(null);
+  const canManageAssets = useAuth().userProfile?.role === 'admin';
   const discoveryLocked = useEntitlements().levelOf('asset-discovery') === 'none';
   const lockMark = discoveryLocked ? <Lock aria-label="Not in your plan" className="h-3 w-3 text-muted-foreground" /> : null;
   const discovery = (panel: React.ReactNode) => <ModuleGate module="asset-discovery" compact>{panel}</ModuleGate>;
@@ -28,7 +30,7 @@ const ITAssets = () => {
     <DashboardLayout
       title="IT Asset Management"
       description="Track, manage, and monitor all IT assets across your organization"
-      actions={activeTab === 'assets' ? (
+      actions={activeTab === 'assets' && canManageAssets ? (
         <Button onClick={() => assetListRef.current?.openAdd()}>
           <Plus className="icon-md me-2" />
           Add Asset

@@ -14,6 +14,7 @@ import { backend as supabase } from '@/services/api';
 import { RouteLoader } from '@/components/RouteLoader';
 import { ModulePathGate } from '@/components/entitlements/ModuleGate';
 import { APP_HOME_PATH } from '@/lib/appHome';
+import { isOnboardingEscapePath } from '@/lib/entitlements/onboarding';
 
 // Context to signal that we're inside ProtectedLayout
 // DashboardLayout checks this to avoid double-wrapping
@@ -302,14 +303,17 @@ const ProtectedLayout: React.FC = () => {
   }
 
   if (isNewUser) {
-    if (location.pathname !== '/build') {
+    const escape = isOnboardingEscapePath(location.pathname);
+    if (!escape && location.pathname !== '/build') {
       return <Navigate to="/build" replace />;
     }
 
+    const showSidebar = escape;
     return (
       <LayoutContext.Provider value={true}>
         <SidebarProvider>
           <div className={`h-screen flex w-full ${isImpersonating || isActingOnBehalf ? 'pt-12' : ''}`}>
+            {showSidebar ? <AppSidebar /> : null}
             <main className="flex-1 flex flex-col overflow-hidden min-h-0">
               <Suspense fallback={<ContentLoader />}>
                 <ModulePathGate><Outlet /></ModulePathGate>

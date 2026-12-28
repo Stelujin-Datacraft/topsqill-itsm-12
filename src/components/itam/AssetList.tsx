@@ -31,7 +31,7 @@ export interface AssetListHandle {
 }
 
 export const AssetList = forwardRef<AssetListHandle>(function AssetList(_, ref) {
-  const { assets, loading, createAsset, updateAsset, deleteAsset } = useITAssets();
+  const { assets, loading, createAsset, updateAsset, deleteAsset, canManageAssets } = useITAssets();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -85,6 +85,7 @@ export const AssetList = forwardRef<AssetListHandle>(function AssetList(_, ref) 
   };
 
   const handleSubmit = async () => {
+    if (!canManageAssets) return;
     const data: any = { ...formData };
     if (data.purchase_cost) data.purchase_cost = parseFloat(data.purchase_cost);
     else delete data.purchase_cost;
@@ -180,8 +181,12 @@ export const AssetList = forwardRef<AssetListHandle>(function AssetList(_, ref) 
                       <TableCell className="text-xs">{format(new Date(asset.created_at), 'MMM d, yyyy')}</TableCell>
                       <TableCell className="text-right" onClick={e => e.stopPropagation()}>
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" onClick={() => openEditDialog(asset)}><Edit className="icon-md text-module-reports" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => deleteAsset(asset.id)}><Trash2 className="icon-md text-module-compliance" /></Button>
+                          {canManageAssets && (
+                            <>
+                              <Button variant="ghost" size="icon" onClick={() => openEditDialog(asset)}><Edit className="icon-md text-module-reports" /></Button>
+                              <Button variant="ghost" size="icon" onClick={() => deleteAsset(asset.id)}><Trash2 className="icon-md text-module-compliance" /></Button>
+                            </>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

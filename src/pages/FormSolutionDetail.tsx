@@ -61,9 +61,11 @@ import { SolutionDialog } from '@/components/solutions/SolutionDialog';
 import { useProject } from '@/contexts/ProjectContext';
 import { useFormsData } from '@/hooks/useFormsData';
 import { useSolutions } from '@/hooks/useSolutions';
+import { useEntitlements } from '@/hooks/useEntitlements';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { cn } from '@/lib/utils';
 import { solutionColor } from '@/lib/solutions/solutionBoard';
+import { canManageInstalledSolution, formReadOnlyByGrant, isInstalledSolution } from '@/lib/solutions/solutionAccess';
 import type { Form } from '@/types/form';
 import { ReorderButtons } from '@/components/shared/ReorderButtons';
 import { StatusDot } from '@/components/shared/StatusDot';
@@ -80,6 +82,7 @@ const SolutionDetail = () => {
   const { forms, loading: formsLoading, loadForms } = useFormsData();
   const { busy: reorderBusy, move: moveFormOrder } = useListReorder('forms', () => loadForms(true));
   const { getVisibleResources, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const { solutionGrants, solutionGrantsEnforced, readOnlyFormIds } = useEntitlements();
   const {
     solutions,
     formSolutionIds,
@@ -100,8 +103,11 @@ const SolutionDetail = () => {
   const [exportOpen, setExportOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const canManage = isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update');
   const loadedSolution = solutions.find((item) => item.id === id) || null;
+  const canManageBoard = isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update');
+  const canManage =
+    canManageBoard &&
+    (!loadedSolution || canManageInstalledSolution(loadedSolution, solutionGrants, solutionGrantsEnforced));
   const visibleForms = useMemo(() => getVisibleResources('forms', forms), [getVisibleResources, forms]);
   const solutionForms = useMemo(
     () =>
@@ -116,7 +122,7 @@ const SolutionDetail = () => {
     if (!term) return solutionForms;
     return solutionForms.filter((form) => form.name.toLowerCase().includes(term) || (form.description || '').toLowerCase().includes(term));
   }, [solutionForms, query]);
-  const solution = loadedSolution && (canManage || solutionForms.length > 0) ? loadedSolution : null;
+  const solution = loadedSolution && (canManageBoard || solutionForms.length > 0) ? loadedSolution : null;
   const otherSolutions = sortBySavedOrder(
     solutions.filter((item) => item.id !== id),
     (a, b) => a.name.localeCompare(b.name),
@@ -185,9 +191,11 @@ const SolutionDetail = () => {
       <ListActionButton compact={compact} title="Copy Form ID" onClick={() => copyFormId(form.id)}>
         <Copy className="icon-md text-module-relationship" />
       </ListActionButton>
-      <ListActionButton compact={compact} title={t('forms.addRecord', 'Add record')} onClick={() => navigate(`/form/${form.id}`)}>
-        <Plus className="icon-md text-module-forms" />
-      </ListActionButton>
+      {!formReadOnlyByGrant(form.id, readOnlyFormIds) && (
+        <ListActionButton compact={compact} title={t('forms.addRecord', 'Add record')} onClick={() => navigate(`/form/${form.id}`)}>
+          <Plus className="icon-md text-module-forms" />
+        </ListActionButton>
+      )}
       <ListActionButton compact={compact} title={t('forms.viewRecords', 'View records')} onClick={() => navigate(`/form-submissions?formId=${form.id}`)}>
         <Database className="icon-md text-module-query" />
       </ListActionButton>
@@ -441,7 +449,7 @@ const SolutionDetail = () => {
             {solution.status === 'inactive' ? <Play className="icon-md me-2 text-module-workflows" /> : <Pause className="icon-md me-2 text-module-performance" />}
             {solution.status === 'inactive' ? 'Activate' : 'Inactive'}
           </Button>
-          {isOrgAdmin && (
+          {isOrgAdmin && !isInstalledSolution(solution) && (
             <Button variant="outline" onClick={() => setDeleteOpen(true)}>
               <Trash2 className="me-2 h-4 w-4 text-module-compliance" />
               {t('solutions.delete', 'Delete')}
@@ -488,6 +496,11 @@ const SolutionDetail = () => {
                 <Badge className={activeInactiveBadgeClass(solution.status || 'active')}>
                   {solution.status === 'inactive' ? 'Inactive' : 'Active'}
                 </Badge>
+                {isInstalledSolution(solution) && (
+                  <Badge variant="secondary" className="font-normal">
+                    {t('solutions.granted', 'Granted from Subscriptions')}
+                  </Badge>
+                )}
                 {t('solutions.formCount', '{{count}} form(s)', { count: solutionForms.length })}
               </span>
               <PageSearch

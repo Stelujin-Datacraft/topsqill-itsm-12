@@ -12,6 +12,8 @@ export interface Solution {
   created_at?: string;
   updated_at?: string;
   sort_order?: number | null;
+  is_catalog?: boolean;
+  catalog_solution_id?: string | null;
 }
 
 export interface SolutionFormLink {

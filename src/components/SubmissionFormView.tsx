@@ -25,6 +25,7 @@ import { useFormCalculations } from '@/hooks/useFormCalculations';
 import { notifyRecordChanged, notifyRecordsWritten } from '@/lib/calculations/runtime';
 import { FormRuleWorkflowTrigger } from '@/services/formRuleWorkflowTrigger';
 import { useAuth } from '@/contexts/AuthContext';
+import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useDelegation } from '@/contexts/DelegationContext';
 import { logRecordFieldChanges, detectRecordChanges } from '@/utils/recordHistoryLogger';
 import { useUsersAndGroups } from '@/hooks/useUsersAndGroups';
@@ -65,6 +66,7 @@ function StageHistoryWrapper({ field, submissionId, open, onClose }: { field: Fo
 
 export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewProps) {
   const { userProfile } = useAuth();
+  const { hasPermission, loading: accessLoading, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
   const { actingAs, delegationCoversScope } = useDelegation();
   const { getUserDisplayName, getGroupDisplayName } = useUsersAndGroups();
   const [submission, setSubmission] = useState<FormSubmission | null>(null);
@@ -244,9 +246,6 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         setCurrentPageId(pages[0].id);
       }
       
-      // Check if user can manage approval status (form owners, admins, or users with specific permissions)
-      checkApprovalPermissions(submissionData.form_id);
-      
       console.log('Form loaded successfully');
     } catch (error) {
       console.error('Error loading submission and form:', error);
@@ -260,22 +259,17 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
     }
   };
 
-  // Check if user can manage approval status
-  const checkApprovalPermissions = async (formId: string) => {
-    try {
-      // For now, allow all authenticated users to manage approval
-      // In production, this should check specific permissions
-      setCanManageApproval(true);
-      
-      // TODO: Implement proper permission checking based on:
-      // - Form ownership
-      // - Admin roles
-      // - Specific approval permissions
-    } catch (error) {
-      console.error('Error checking approval permissions:', error);
-      setCanManageApproval(false);
+  // Form owners, org/project admins, or users with update permission can manage approval.
+  useEffect(() => {
+    if (!form?.id || accessLoading) {
+      if (!form?.id) setCanManageApproval(false);
+      return;
     }
-  };
+    const isOwner = form.createdBy === userProfile?.id;
+    setCanManageApproval(
+      isOwner || isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update', form.id),
+    );
+  }, [form?.id, form?.createdBy, userProfile?.id, accessLoading, isOrgAdmin, isProjectAdmin]);
 
   // Get approval status badge properties
   const getApprovalStatusBadge = (status: string) => {
@@ -311,6 +305,14 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
   // Handle approval status change
   const handleApprovalStatusChange = async (newStatus: string) => {
     if (!submission) return;
+    if (!canManageApproval) {
+      toast({
+        title: "Access denied",
+        description: "You do not have permission to change this submission's approval status.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     try {
       setSaving(true);

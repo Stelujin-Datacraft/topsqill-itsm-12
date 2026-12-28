@@ -31,6 +31,7 @@ import { SolutionRowActions } from '@/components/solutions/SolutionRowActions';
 import { useProject } from '@/contexts/ProjectContext';
 import { useFormsData } from '@/hooks/useFormsData';
 import { useSolutions } from '@/hooks/useSolutions';
+import { useEntitlements } from '@/hooks/useEntitlements';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { cn } from '@/lib/utils';
 import { activeInactiveBadgeClass } from '@/lib/statusBadge';
@@ -42,6 +43,7 @@ import {
 } from '@/lib/solutions/solutionBoard';
 import { ReorderButtons } from '@/components/shared/ReorderButtons';
 import { useListReorder } from '@/hooks/useListReorder';
+import { canManageInstalledSolution, isInstalledSolution } from '@/lib/solutions/solutionAccess';
 
 type ViewMode = 'grid' | 'list';
 const VIEW_STORAGE_KEY = 'solutions-view-mode';
@@ -57,6 +59,7 @@ const Solutions = () => {
   const { currentProject } = useProject();
   const { forms, loading: formsLoading } = useFormsData();
   const { getVisibleResources, hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
+  const { solutionGrants, solutionGrantsEnforced } = useEntitlements();
   const {
     solutions,
     links,
@@ -82,6 +85,8 @@ const Solutions = () => {
 
   const canManage = isOrgAdmin || isProjectAdmin || hasPermission('forms', 'update');
   const canAdminSolutions = isOrgAdmin;
+  const canChangeSolution = (solution: Solution) =>
+    canManage && canManageInstalledSolution(solution, solutionGrants, solutionGrantsEnforced);
   const visibleForms = useMemo(() => getVisibleResources('forms', forms), [getVisibleResources, forms]);
   const columns = useMemo(
     () => columnsVisibleToViewer(groupFormsBySolution(solutions, links, visibleForms), canManage),
@@ -151,8 +156,8 @@ const Solutions = () => {
   const actionsFor = (solution: Solution, compact = false) => (
     <SolutionRowActions
       solution={solution}
-      canManage={canManage}
-      canDelete={canAdminSolutions}
+      canManage={canChangeSolution(solution)}
+      canDelete={canAdminSolutions && !isInstalledSolution(solution)}
       canDuplicate={canAdminSolutions}
       compact={compact}
       busy={busySolutionId === solution.id}
@@ -217,7 +222,12 @@ const Solutions = () => {
                 <Calendar className="h-3 w-3" />
                 {formatSolutionDate(solution!.created_at)}
               </span>
-              <Badge className={activeInactiveBadgeClass(solutionStatus(solution!))}>{solutionStatus(solution!)}</Badge>
+              <div className="flex items-center gap-1">
+                {isInstalledSolution(solution!) && (
+                  <Badge variant="secondary" className="font-normal">{t('solutions.granted', 'Granted')}</Badge>
+                )}
+                <Badge className={activeInactiveBadgeClass(solutionStatus(solution!))}>{solutionStatus(solution!)}</Badge>
+              </div>
             </div>
             <div className="flex flex-nowrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
               {actionsFor(solution!)}
@@ -258,6 +268,9 @@ const Solutions = () => {
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <Badge className={cn('text-xs', activeInactiveBadgeClass(solutionStatus(solution!)))}>{solutionStatus(solution!)}</Badge>
+                {isInstalledSolution(solution!) && (
+                  <Badge variant="secondary" className="font-normal">{t('solutions.granted', 'Granted')}</Badge>
+                )}
                 {formatSolutionDate(solution!.created_at) && (
                   <span className="flex items-center gap-1">
                     <Calendar className="icon-xs" />
@@ -314,7 +327,12 @@ const Solutions = () => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge className={activeInactiveBadgeClass(solutionStatus(solution!))}>{solutionStatus(solution!)}</Badge>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Badge className={activeInactiveBadgeClass(solutionStatus(solution!))}>{solutionStatus(solution!)}</Badge>
+                    {isInstalledSolution(solution!) && (
+                      <Badge variant="secondary" className="font-normal">{t('solutions.granted', 'Granted')}</Badge>
+                    )}
+                  </div>
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">

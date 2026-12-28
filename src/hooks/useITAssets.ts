@@ -136,8 +136,22 @@ export function useITAssets() {
     }
   }, [userProfile?.organization_id]);
 
+  const canManageAssets = userProfile?.role === 'admin';
+
+  const denyUnlessAdmin = () => {
+    toast({
+      title: 'Access denied',
+      description: 'Only organization administrators can change IT assets.',
+      variant: 'destructive',
+    });
+  };
+
   const createAsset = async (asset: Partial<ITAsset>) => {
     if (!userProfile) return;
+    if (!canManageAssets) {
+      denyUnlessAdmin();
+      return;
+    }
     try {
       const { error } = await supabase.from('it_assets').insert({
         ...asset,
@@ -153,6 +167,10 @@ export function useITAssets() {
   };
 
   const updateAsset = async (id: string, updates: Partial<ITAsset>) => {
+    if (!canManageAssets) {
+      denyUnlessAdmin();
+      return;
+    }
     try {
       const { error } = await supabase.from('it_assets').update(updates as any).eq('id', id);
       if (error) throw error;
@@ -164,6 +182,10 @@ export function useITAssets() {
   };
 
   const deleteAsset = async (id: string) => {
+    if (!canManageAssets) {
+      denyUnlessAdmin();
+      return;
+    }
     try {
       const { data, error } = await supabase.from('it_assets').delete().eq('id', id);
       if (error) throw error;
@@ -200,7 +222,7 @@ export function useITAssets() {
   }, [loadAssets, loadAgents]);
 
   return {
-    assets, agents, loading,
+    assets, agents, loading, canManageAssets,
     loadAssets, loadAgents,
     createAsset, updateAsset, deleteAsset,
     getAssetDetails,

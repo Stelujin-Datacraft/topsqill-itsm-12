@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import { engineDb, workflowDb } from './workflow-db';
+import { workflowDb } from './workflow-db';
 import { WorkflowExecutionContext, NodeExecutionResult } from './types';
 import { parseNodeConfig } from './utils';
 import { NodeConnections } from './nodeConnections';
@@ -229,7 +229,7 @@ export class NodeExecutors {
           };
 
           // Evaluate condition using the condition evaluator
-          const preparedConditions = await prepareTypedConditions(() => engineDb(), config.enhancedCondition, {
+          const preparedConditions = await prepareTypedConditions(() => workflowDb(), config.enhancedCondition, {
             formData: evaluationContext.formData,
             triggerData: context.triggerData,
             submissionId: context.submissionId,
@@ -294,7 +294,7 @@ export class NodeExecutors {
           };
 
           // Evaluate legacy condition
-          const preparedConditions = await prepareTypedConditions(() => engineDb(), config.conditionConfig, {
+          const preparedConditions = await prepareTypedConditions(() => workflowDb(), config.conditionConfig, {
             formData: evaluationContext.formData,
             triggerData: context.triggerData,
             submissionId: context.submissionId,
@@ -358,7 +358,7 @@ export class NodeExecutors {
         const newResumeAt = new Date(Date.now() + pollIntervalMinutes * 60 * 1000);
         
         // Update workflow execution to waiting status
-        await engineDb()
+        await workflowDb()
           .from('workflow_executions')
           .update({
             status: 'waiting',
@@ -381,7 +381,7 @@ export class NodeExecutors {
           .eq('id', context.executionId);
         
         // Log waiting status
-        await engineDb()
+        await workflowDb()
           .from('workflow_instance_logs')
           .insert({
             execution_id: context.executionId,
@@ -481,7 +481,7 @@ export class NodeExecutors {
       console.log(`📝 Marking ${nodeIds.length} nodes as ignored:`, nodeIds);
 
       // Get execution order for these entries
-      const { data: orderData } = await engineDb()
+      const { data: orderData } = await workflowDb()
         .rpc('get_next_execution_order', { exec_id: executionId });
       
       let executionOrder = orderData || 1;
@@ -502,7 +502,7 @@ export class NodeExecutors {
         duration_ms: 0
       }));
 
-      const { error } = await engineDb()
+      const { error } = await workflowDb()
         .from('workflow_instance_logs')
         .insert(logEntries);
 
@@ -552,7 +552,7 @@ export class NodeExecutors {
       console.log('⏳ Wait details:', waitDetails);
 
       // Update the workflow execution to 'waiting' status with scheduled resume time
-      const { error: updateError, data: updateData } = await engineDb()
+      const { error: updateError, data: updateData } = await workflowDb()
         .from('workflow_executions')
         .update({
           status: 'waiting',
@@ -576,7 +576,7 @@ export class NodeExecutors {
       console.log('✅ Workflow execution updated to waiting:', updateData);
 
       // Update the existing log entry to 'waiting' status (created by workflowExecutor)
-      const { error: logUpdateError } = await engineDb()
+      const { error: logUpdateError } = await workflowDb()
         .from('workflow_instance_logs')
         .update({
           status: 'waiting',
