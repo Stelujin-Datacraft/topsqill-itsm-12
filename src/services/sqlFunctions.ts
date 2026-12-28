@@ -523,7 +523,7 @@ function evaluatePostfixMath(postfix: any[]): any {
 /**
  * Split function arguments by comma, respecting nested parentheses and quotes
  */
-function splitArguments(argsStr: string): string[] {
+export function splitArguments(argsStr: string): string[] {
   const args: string[] = [];
   let current = '';
   let depth = 0;

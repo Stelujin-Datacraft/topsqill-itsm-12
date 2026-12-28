@@ -389,6 +389,23 @@ WHERE "description-field" LIKE '%keyword1%'
 ORDER BY submitted_at DESC
 ```
 
+### 4. Updating a Record from Its Linked Records
+
+An `UPDATE FORM` value can contain `SELECT` subqueries. Inside a subquery, `LINKED("Cross-reference")` limits the rows to the records linked on the record being updated. `EXISTS` and `NOT EXISTS` are also supported.
+
+```sql
+UPDATE FORM "Change Request"
+SET FIELD("Status") = CASE
+  WHEN (SELECT COUNT(*) FROM "Review Task" WHERE LINKED("Review Tasks")) > 0
+   AND (SELECT COUNT(*) FROM "Review Task"
+        WHERE LINKED("Review Tasks")
+          AND (FIELD("Status") != OPTION("Status", "Approved") OR FIELD("Status") IS NULL)) = 0
+  THEN OPTION("Status", "Approved")
+  ELSE OPTION("Status", "Pending")
+END
+WHERE submission_id = @submission_id
+```
+
 ## Integration with Other Fields
 
 ### Using Query Results in Forms

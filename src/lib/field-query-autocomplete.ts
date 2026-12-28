@@ -4,7 +4,7 @@ import type { EditorView } from '@uiw/react-codemirror';
 import { groupRef, optionRef, queryValueKind, userRef } from '@/lib/query-field-values';
 import { currentRef, fieldRef, linkedRef, type FieldQueryScope } from '@/lib/field-query-scope';
 import {
-  catalogFields, fieldForms, queryContext, queryRefs, resolveQueryNames,
+  catalogFields, contextAt, fieldForms, queryContext, queryRefs, resolveQueryNames,
   type QueryNameCatalog, type QueryRefKind,
 } from '@/lib/query-names';
 
@@ -46,7 +46,7 @@ export function namedSql(catalog: QueryNameCatalog, scope?: FieldQueryScope) {
     const line = ctx.state.doc.lineAt(ctx.pos);
     const before = ctx.state.sliceDoc(line.from, ctx.pos);
     const doc = ctx.state.doc.toString();
-    const qctx = queryContext(doc, catalog);
+    const qctx = contextAt(queryContext(doc, catalog), ctx.pos);
 
     const formsFor = (kind: QueryRefKind, alias?: string) => {
       const near = fieldForms(kind, qctx, catalog, alias);
@@ -55,7 +55,7 @@ export function namedSql(catalog: QueryNameCatalog, scope?: FieldQueryScope) {
         if (used) return [used, ...catalog.writable.filter(f => f !== used)];
       }
       if (alias && qctx.aliases.has(alias)) return near.slice(0, 1);
-      if ((kind === 'current' || kind === 'linked') && catalog.currentFormId) return near.slice(0, 1);
+      if ((kind === 'current' || kind === 'linked') && (catalog.currentFormId || qctx.outer)) return near.slice(0, 1);
       if (scope) return [...near, ...catalog.writable.filter(f => !near.includes(f))];
       return near.length ? near : catalog.writable;
     };

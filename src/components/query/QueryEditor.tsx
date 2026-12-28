@@ -448,6 +448,10 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
                     <div>SELECT * FROM "Form Name" WHERE FIELD("status") IN (OPTION("status", "Active"), OPTION("status", "Pending"))</div>
                     <div>SELECT * FROM "Form Name" WHERE FIELD("access") IN (USER("User Name"), GROUP("Group Name"))</div>
 
+                    <div className="font-semibold mt-2">UPDATE from Linked Records:</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("Count") = (SELECT COUNT(*) FROM "Linked Form" WHERE LINKED("Cross-reference")) WHERE submission_id = @submission_id</div>
+                    <div>UPDATE FORM "Form Name" SET FIELD("Status") = CASE WHEN EXISTS (SELECT * FROM "Linked Form" WHERE LINKED("Cross-reference")) AND NOT EXISTS (SELECT * FROM "Linked Form" WHERE LINKED("Cross-reference") AND FIELD("Status") != 'Approved') THEN 'Approved' ELSE 'Pending' END WHERE submission_id = @submission_id</div>
+
                     <div className="font-semibold mt-2">System Columns:</div>
                     <div>SELECT submission_id, submitted_by, submitted_at, FIELD("response") FROM "Form Name"</div>
                     
