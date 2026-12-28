@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { FieldConfiguration } from '../../hooks/useFieldConfiguration';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -13,15 +13,11 @@ import { useSavedQueries } from '@/hooks/useSavedQueries';
 import { useCurrentFormFields } from '@/hooks/useCurrentFormFields';
 import { QueryTemplates } from '@/components/query/QueryTemplates';
 import { schemaCache, type FormDefinition } from '@/services/schemaCache';
-import { buildFieldQueryScope, currentRef, fieldRef, isQueryInScope, linkedRef, queryableFields } from '@/lib/field-query-scope';
+import { buildFieldQueryScope, isQueryInScope } from '@/lib/field-query-scope';
 import { scopedSql } from '@/lib/field-query-autocomplete';
-import { FieldTypeIcon } from '@/components/FieldTypeLabel';
 import CodeMirror from '@uiw/react-codemirror';
 import { sql } from '@codemirror/lang-sql';
-import { Database, FileText, Eye, RefreshCw, Plus, Code2, HelpCircle, BookOpen, BarChart3, Search, Check, ExternalLink } from 'lucide-react';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { cn } from '@/lib/utils';
+import { Database, FileText, Eye, RefreshCw, Code2, HelpCircle, BarChart3, ExternalLink } from 'lucide-react';
 import { EditorView } from '@codemirror/view';
 import {
   Tooltip,
@@ -43,9 +39,6 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
   const customConfig = config.customConfig || {};
   const { savedQueries, isLoading: savedQueriesLoading } = useSavedQueries();
   const { formFieldOptions, currentForm } = useCurrentFormFields();
-  const [selectedFieldForInsert, setSelectedFieldForInsert] = useState<string>('');
-  const [fieldSearchOpen, setFieldSearchOpen] = useState(false);
-  const editorViewRef = useRef<EditorView | null>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
   const [schemaForms, setSchemaForms] = useState<Record<string, FormDefinition>>({});
   const [schemaLoading, setSchemaLoading] = useState(true);
@@ -74,35 +67,6 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
     ? savedQueries.filter(q => q.id === customConfig.savedQueryId || isQueryInScope(q.query, scope))
     : savedQueries, [savedQueries, scope, customConfig.savedQueryId]);
 
-  const helperGroups = useMemo(() => {
-    if (!scope) return [{ heading: 'Fields', items: formFieldOptions.map(f => ({ value: f.value, label: f.label, insert: fieldRef(f.value), type: f.type as string | undefined })) }];
-    return [
-      {
-        heading: `${scope.currentForm.name} fields`,
-        items: scope.fields.map(f => ({ value: f.id, label: f.label, insert: fieldRef(f.id), type: f.type })),
-      },
-      {
-        heading: 'Value on the open record',
-        items: scope.fields.map(f => ({ value: `current:${f.id}`, label: `${f.label} (this record)`, insert: currentRef(f.id), type: f.type })),
-      },
-      {
-        heading: 'Cross-references',
-        items: scope.crossRefs.flatMap(ref => [
-          { value: ref.field.id, label: ref.field.label, insert: fieldRef(ref.field.id), type: ref.field.type },
-          ...(ref.linkedForm ? [{ value: `linked:${ref.field.id}`, label: `${ref.field.label} (linked records filter)`, insert: linkedRef(ref.field.id), type: ref.field.type }] : []),
-        ]),
-      },
-      ...scope.linkedForms.filter(form => form.id !== scope.currentForm.id).map(form => ({
-        heading: `Linked form: ${form.name}`,
-        items: [
-          { value: `form:${form.id}`, label: `${form.name} (form ID)`, insert: `"${form.id}"`, type: undefined as string | undefined },
-          ...queryableFields(form).map(f => ({ value: f.id, label: `${form.name}: ${f.label}`, insert: fieldRef(f.id), type: f.type })),
-        ],
-      })),
-    ].filter(g => g.items.length);
-  }, [scope, formFieldOptions]);
-  const selectedHelper = helperGroups.flatMap(g => g.items).find(i => i.value === selectedFieldForInsert);
-
   const updateCustomConfig = (key: string, value: any) => {
     onUpdate({
       customConfig: {
@@ -121,48 +85,6 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
 
   const clearSavedQuery = () => {
     updateCustomConfig('savedQueryId', '');
-  };
-
-  const insertFieldIdAtCursor = () => {
-    if (!selectedFieldForInsert || !editorViewRef.current) return;
-    
-    const view = editorViewRef.current;
-    const selection = view.state.selection.main;
-    if (selectedHelper) {
-      const textToInsert = selectedHelper.insert;
-      
-      view.dispatch({
-        changes: {
-          from: selection.from,
-          to: selection.to,
-          insert: textToInsert
-        },
-        selection: { anchor: selection.from + textToInsert.length }
-      });
-      
-      const newQuery = view.state.doc.toString();
-      updateCustomConfig('query', newQuery);
-    }
-  };
-
-  const insertFormIdAtCursor = () => {
-    if (!currentForm?.id || !editorViewRef.current) return;
-    
-    const view = editorViewRef.current;
-    const selection = view.state.selection.main;
-    const textToInsert = `"${currentForm.id}"`;
-    
-    view.dispatch({
-      changes: {
-        from: selection.from,
-        to: selection.to,
-        insert: textToInsert
-      },
-      selection: { anchor: selection.from + textToInsert.length }
-    });
-    
-    const newQuery = view.state.doc.toString();
-    updateCustomConfig('query', newQuery);
   };
 
   const handleTemplateSelect = (query: string) => {
@@ -280,104 +202,6 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                 )}
               </div>
 
-              <div className="space-y-3 p-3 bg-muted/30 rounded-md border">
-                <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium">Query Helper</Label>
-                  <Badge variant="outline" className="text-xs">Insert IDs into query</Badge>
-                </div>
-                
-                <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Current Form ID</Label>
-                  <div className="flex gap-2">
-                    <Input 
-                      value={currentForm?.id || 'No form loaded'} 
-                      readOnly 
-                      className="flex-1 text-xs font-mono bg-background"
-                    />
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={insertFormIdAtCursor}
-                      disabled={!currentForm?.id}
-                      title="Insert form ID at cursor"
-                    >
-                      <Plus className="h-4 w-4 text-module-forms" />
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Insert Field ID</Label>
-                  <div className="flex gap-2">
-                    <Popover open={fieldSearchOpen} onOpenChange={setFieldSearchOpen}>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant="outline"
-                          role="combobox"
-                          aria-expanded={fieldSearchOpen}
-                          className="flex-1 justify-between font-normal"
-                        >
-                          {selectedHelper ? (
-                            <span className="truncate">
-                              {selectedHelper.label}
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground">Select a field...</span>
-                          )}
-                          <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-[400px] p-0" align="start">
-                        <Command>
-                          <CommandInput placeholder="Search fields..." />
-                          <CommandList className="max-h-[300px]">
-                            <CommandEmpty>No field found.</CommandEmpty>
-                            {helperGroups.map(group => (
-                            <CommandGroup key={group.heading} heading={group.heading}>
-                              {group.items.map((field) => (
-                                <CommandItem
-                                  key={field.value}
-                                  value={`${field.label} ${field.value}`}
-                                  onSelect={() => {
-                                    setSelectedFieldForInsert(field.value);
-                                    setFieldSearchOpen(false);
-                                  }}
-                                  className="flex items-center justify-between"
-                                >
-                                  {field.type && <FieldTypeIcon type={field.type} className="mr-2" />}
-                                  <div className="flex flex-col min-w-0 flex-1">
-                                    <span className="font-medium truncate">{field.label}</span>
-                                    <span className="text-xs text-muted-foreground font-mono truncate">{field.insert}</span>
-                                  </div>
-                                  <Check
-                                    className={cn( "ml-2 h-4 w-4 shrink-0",
-                                      selectedFieldForInsert === field.value ? "opacity-100" : "opacity-0"
-                                    )}
-                                  />
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                            ))}
-                          </CommandList>
-                        </Command>
-                      </PopoverContent>
-                    </Popover>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={insertFieldIdAtCursor}
-                      disabled={!selectedFieldForInsert}
-                      title="Insert field ID at cursor"
-                    >
-                      <Plus className="h-4 w-4 text-module-forms" />
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Search and select a field, then click + to insert its ID at the cursor position
-                  </p>
-                </div>
-              </div>
-
               <Separator />
 
               <div className="space-y-2">
@@ -390,9 +214,6 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                     onChange={(value) => {
                       if (value === (customConfig.query || '')) return;
                       onUpdate({ customConfig: { ...customConfig, query: value, savedQueryId: '' } });
-                    }}
-                    onCreateEditor={(view) => {
-                      editorViewRef.current = view;
                     }}
                     placeholder={'SELECT FIELD("field-id") FROM "form-id" WHERE...'}
                     basicSetup={{
