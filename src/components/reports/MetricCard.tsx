@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { evaluateRecordFilter, isTypedRecordFilter, prepareRecordFilters, type RecordFilterOptions } from '@/lib/record-filters';
 import { evaluateFilterCondition } from '@/utils/filterUtils';
 import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useReports } from '@/hooks/useReports';
+import { useRecordsVersion } from '@/hooks/useRecordChanges';
 import { backend as supabase } from '@/services/api';
 
 interface FormFieldData {
@@ -71,6 +72,8 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
   
   const { getFormSubmissionData, forms } = useReports();
   const filterIdentityVersion = useRecordFilterIdentity();
+  const recordsVersion = useRecordsVersion(config.formId);
+  const loadRequestRef = useRef(0);
 
   // Fetch form fields directly from Supabase
   useEffect(() => {
@@ -101,7 +104,7 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
   useEffect(() => {
     loadMetricData();
   }, [config.formId, config.field, config.aggregation, JSON.stringify(config.filters), formFields,
-    config.filters?.some(f => filterNeedsIdentity(f.operator)) ? filterIdentityVersion : 0]);
+    config.filters?.some(f => filterNeedsIdentity(f.operator)) ? filterIdentityVersion : 0, recordsVersion]);
 
   // Extract numeric value from field data based on field type
   const extractNumericValue = (rawValue: any, fieldType?: string): number => {
@@ -131,6 +134,7 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
   };
 
   const loadMetricData = async () => {
+    const request = ++loadRequestRef.current;
     if (!config.formId) {
       setLoading(false);
       return;
@@ -220,7 +224,7 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
           value = 0;
       }
 
-      setMetricValue(value);
+      if (request === loadRequestRef.current) setMetricValue(value);
     } catch (error) {
       console.error('Error loading metric data:', error);
     } finally {

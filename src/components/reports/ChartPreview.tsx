@@ -7,6 +7,7 @@ import { Edit, ArrowLeft, ChevronRight, Filter, RotateCcw, Layers, Eye } from 'l
 import { BarChart, Bar, XAxis, YAxis, PieChart as RechartsPieChart, Pie, Cell, LineChart as RechartsLineChart, Line, AreaChart as RechartsAreaChart, Area, ScatterChart as RechartsScatterChart, Scatter, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, FunnelChart, Funnel, Treemap, ResponsiveContainer, Tooltip } from 'recharts';
 import { useNavigate } from 'react-router-dom';
 import { useReports } from '@/hooks/useReports';
+import { useRecordsVersion } from '@/hooks/useRecordChanges';
 import { useFormsData } from '@/hooks/useFormsData';
 import { ChartConfig } from '@/types/reports';
 import { colorSchemes } from './ChartColorThemes';
@@ -41,6 +42,12 @@ export function ChartPreview({
   const navigate = useNavigate();
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const filterIdentityVersion = useRecordFilterIdentity();
+  const hasFixedData = Boolean((config as any).data);
+  const recordsVersion = useRecordsVersion(
+    hasFixedData ? null : config.formId,
+    hasFixedData || !config.crossRefConfig?.enabled ? null : config.crossRefConfig.targetFormId,
+  );
+  const loadedRecordsVersionRef = useRef(recordsVersion);
   const chartUsesIdentityFilters = Boolean(config.filters?.some(f => filterNeedsIdentity(f.operator)));
   const [chartData, setChartData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1108,6 +1115,8 @@ export function ChartPreview({
     }
     
     const currentLoadRequest = ++loadRequestRef.current;
+    const isLiveUpdate = loadedRecordsVersionRef.current !== recordsVersion;
+    loadedRecordsVersionRef.current = recordsVersion;
     
     const loadChartData = async () => {
       // Use sample data if provided, otherwise fetch from form
@@ -1337,7 +1346,8 @@ export function ChartPreview({
         }
       } catch (error) {
         console.error('Error loading chart data:', error);
-        if (currentLoadRequest === loadRequestRef.current) {
+        // Keep the chart on screen if only a background update failed.
+        if (currentLoadRequest === loadRequestRef.current && !isLiveUpdate) {
           setChartData([]);
         }
       } finally {
@@ -1362,7 +1372,7 @@ export function ChartPreview({
       }
     };
   // Use stable configDependencyKey instead of individual array/object dependencies
-  }, [configDependencyKey, getFormSubmissionData, getChartData, chartUsesIdentityFilters ? filterIdentityVersion : 0]);
+  }, [configDependencyKey, getFormSubmissionData, getChartData, chartUsesIdentityFilters ? filterIdentityVersion : 0, recordsVersion]);
   const processSubmissionData = (submissions: any[]) => {
     if (!submissions.length) {
       return [];

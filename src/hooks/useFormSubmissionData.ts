@@ -1,6 +1,7 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { backend as supabase } from '@/services/api';
 import { patchRows } from '@/hooks/useFreshCalculations';
+import { useOnRecordChanges } from '@/hooks/useRecordChanges';
 import { toast } from '@/hooks/use-toast';
 
 interface FormSubmission {
@@ -35,8 +36,6 @@ interface DatabaseSubmission {
 export function useFormSubmissionData(formId?: string) {
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(false);
-  const formIdRef = useRef(formId);
-  formIdRef.current = formId;
 
   const loadSubmissions = useCallback(async (selectedFormId: string, silent = false) => {
     if (!selectedFormId) return;
@@ -86,36 +85,9 @@ export function useFormSubmissionData(formId?: string) {
     }
   }, [formId, loadSubmissions]);
 
-  // Realtime subscription for instant updates
-  useEffect(() => {
-    if (!formId) return;
-
-    // One save can change many records, so wait for the last one before reloading.
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const channel = supabase
-      .channel(`form-submissions-realtime-${formId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'form_submissions',
-          filter: `form_id=eq.${formId}`,
-        },
-        () => {
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            if (formIdRef.current) void loadSubmissions(formIdRef.current, true);
-          }, 400);
-        }
-      )
-      .subscribe();
-
-    return () => {
-      clearTimeout(timer);
-      supabase.removeChannel(channel);
-    };
-  }, [formId, loadSubmissions]);
+  useOnRecordChanges([formId], () => {
+    if (formId) void loadSubmissions(formId, true);
+  });
 
   const applyChanges = useCallback((changes: Record<string, Record<string, any>>) => setSubmissions(prev => patchRows(prev, changes)), []);
 

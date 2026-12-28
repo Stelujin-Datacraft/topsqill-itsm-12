@@ -103,6 +103,9 @@ jobs:
       - name: Asset scoring query field calculations
         run: npx tsx --tsconfig tsconfig.app.json src/lib/grc/assetScoring.test.ts
 
+      - name: Live record updates in reports
+        run: npx tsx --tsconfig tsconfig.app.json src/lib/recordChanges.test.ts
+
       - name: Form calculations and backend copy in sync
         run: |
           npx tsx --tsconfig tsconfig.app.json src/lib/calculations/calculations.test.ts
