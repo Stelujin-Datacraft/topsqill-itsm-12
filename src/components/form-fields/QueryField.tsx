@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { replaceQueryVariables, extractQueryVariables } from '@/utils/queryVariables';
 import { hasFieldValue, isCurrentRecordUpdate, sameFieldValue, updateFormTarget } from '@/utils/currentRecordQuery';
 import { validateQuery, validateFieldFunctions } from '@/utils/queryValidator';
+import { currentRecordRefs, usesCurrentRecord } from '@/lib/field-query-scope';
 import { QueryResultChart } from '@/components/query/QueryResultChart';
 import { QueryResultPagination } from '@/components/query/QueryResultPagination';
 import { QueryResultFilters } from '@/components/query/QueryResultFilters';
@@ -78,6 +79,8 @@ export function QueryField({
     submissionId = ''
   } = customConfig;
   const writesCurrentRecord = isCurrentRecordUpdate(query);
+  const isSelectQuery = /^\s*SELECT\s/i.test(query);
+  const readsCurrentRecord = isSelectQuery && usesCurrentRecord(query);
 
   // Validate query on change
   useEffect(() => {
@@ -124,8 +127,8 @@ export function QueryField({
       if (usedVariables.length > 0) {
         console.log('🔄 Replacing query variables:', usedVariables);
         processedQuery = await replaceQueryVariables(query, {
-          formId: writesCurrentRecord ? currentFormId || formId : formId,
-          submissionId: writesCurrentRecord ? currentSubmissionId : submissionId,
+          formId: writesCurrentRecord ? currentFormId || formId : isSelectQuery ? formId || currentFormId : formId,
+          submissionId: writesCurrentRecord ? currentSubmissionId : isSelectQuery ? submissionId || currentSubmissionId : submissionId,
         });
         console.log('   Processed query:', processedQuery);
       }
@@ -136,7 +139,13 @@ export function QueryField({
             submissionId: currentSubmissionId,
             values: formDataRef.current || {},
           }
-        : undefined;
+        : isSelectQuery && currentFormId
+          ? {
+              formId: currentFormId,
+              submissionId: currentSubmissionId,
+              values: formDataRef.current || {},
+            }
+          : undefined;
       const result = await executeUserQuery(processedQuery, undefined, { currentRecord });
       console.log(`✅ QueryField: Query executed successfully in ${Date.now() - startTime}ms`);
       console.log('   Rows returned:', result.rows.length);
@@ -191,7 +200,7 @@ export function QueryField({
     } finally {
       setIsExecuting(false);
     }
-  }, [query, onChange, onFieldChange, toast, executeOn, targetFieldId, validationErrors, enableValidation, formId, submissionId, writesCurrentRecord, currentFormId, currentSubmissionId]);
+  }, [query, onChange, onFieldChange, toast, executeOn, targetFieldId, validationErrors, enableValidation, formId, submissionId, writesCurrentRecord, isSelectQuery, currentFormId, currentSubmissionId]);
 
   // Initialize hasExecutedOnLoad for field-change mode (needs to be ready before changes occur)
   useEffect(() => {
@@ -214,7 +223,7 @@ export function QueryField({
   const targetFieldValue = targetFieldId ? formData?.[targetFieldId] : undefined;
   
   useEffect(() => {
-    if (executeOn === 'field-change' && targetFieldId && hasExecutedOnLoad) {
+    if (executeOn === 'field-change' && targetFieldId && hasExecutedOnLoad && !readsCurrentRecord) {
       // Only execute if the target field value actually changed (not just formData reference)
       if (writesCurrentRecord && !observedTargetRef.current) {
         observedTargetRef.current = true;
@@ -241,7 +250,31 @@ export function QueryField({
         executeQuery();
       }
     }
-  }, [targetFieldValue, executeOn, targetFieldId, hasExecutedOnLoad, executeQuery, writesCurrentRecord, query]);
+  }, [targetFieldValue, executeOn, targetFieldId, hasExecutedOnLoad, executeQuery, writesCurrentRecord, readsCurrentRecord, query]);
+
+  // Re-run queries that read the open record whenever the fields they use change.
+  const recordRefs = readsCurrentRecord ? currentRecordRefs(query) : { current: [], linked: [] };
+  const watchedIds = [...recordRefs.current, ...recordRefs.linked, ...(targetFieldId ? [targetFieldId] : [])];
+  const recordSignature = readsCurrentRecord
+    ? JSON.stringify([currentSubmissionId ?? null, ...watchedIds.map(id => formData?.[id] ?? null)])
+    : '';
+  const lastRecordSignatureRef = useRef<string | null>(null);
+  const executeQueryRef = useRef(executeQuery);
+  executeQueryRef.current = executeQuery;
+  useEffect(() => {
+    if (!readsCurrentRecord || !hasExecutedOnLoad) return;
+    if (executeOn !== 'load' && executeOn !== 'field-change') return;
+    if (lastRecordSignatureRef.current === null && executeOn === 'load') {
+      lastRecordSignatureRef.current = recordSignature;
+      return;
+    }
+    if (lastRecordSignatureRef.current === recordSignature) return;
+    const timer = setTimeout(() => {
+      lastRecordSignatureRef.current = recordSignature;
+      executeQueryRef.current();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [recordSignature, readsCurrentRecord, hasExecutedOnLoad, executeOn]);
 
   // Auto-refresh interval - only if not submit mode
   useEffect(() => {

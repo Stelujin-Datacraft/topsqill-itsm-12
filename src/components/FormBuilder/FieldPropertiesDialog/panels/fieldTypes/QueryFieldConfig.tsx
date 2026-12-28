@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
 import { FieldConfiguration } from '../../hooks/useFieldConfiguration';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -12,9 +12,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSavedQueries } from '@/hooks/useSavedQueries';
 import { useCurrentFormFields } from '@/hooks/useCurrentFormFields';
 import { QueryTemplates } from '@/components/query/QueryTemplates';
+import { schemaCache, type FormDefinition } from '@/services/schemaCache';
+import { buildFieldQueryScope, currentRef, fieldRef, isQueryInScope, linkedRef, queryableFields } from '@/lib/field-query-scope';
+import { scopedSql } from '@/lib/field-query-autocomplete';
 import CodeMirror from '@uiw/react-codemirror';
 import { sql } from '@codemirror/lang-sql';
-import { Database, FileText, Eye, RefreshCw, Plus, Code2, HelpCircle, BookOpen, BarChart3, Search, Check } from 'lucide-react';
+import { Database, FileText, Eye, RefreshCw, Plus, Code2, HelpCircle, BookOpen, BarChart3, Search, Check, ExternalLink } from 'lucide-react';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
@@ -25,6 +28,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
+const FieldQueryBuilderDialog = lazy(() =>
+  import('@/components/query/FieldQueryBuilderDialog').then(m => ({ default: m.FieldQueryBuilderDialog })));
 
 interface QueryFieldConfigProps {
   config: FieldConfiguration;
@@ -39,6 +45,56 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
   const [selectedFieldForInsert, setSelectedFieldForInsert] = useState<string>('');
   const [fieldSearchOpen, setFieldSearchOpen] = useState(false);
   const editorViewRef = useRef<EditorView | null>(null);
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [schemaForms, setSchemaForms] = useState<Record<string, FormDefinition>>({});
+  const [schemaLoading, setSchemaLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    schemaCache.getCache()
+      .then(cache => { if (!cancelled) setSchemaForms(cache.forms); })
+      .finally(() => { if (!cancelled) setSchemaLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const scope = useMemo(() => currentForm?.id
+    ? buildFieldQueryScope({ id: currentForm.id, name: currentForm.name || 'Current form', fields: currentForm.fields || [] }, schemaForms)
+    : null, [currentForm?.id, currentForm?.name, currentForm?.fields, schemaForms]);
+
+  const editorExtensions = useMemo(() => [scope ? scopedSql(scope) : sql()], [scope]);
+
+  const scopedSavedQueries = useMemo(() => scope
+    ? savedQueries.filter(q => q.id === customConfig.savedQueryId || isQueryInScope(q.query, scope))
+    : savedQueries, [savedQueries, scope, customConfig.savedQueryId]);
+
+  const helperGroups = useMemo(() => {
+    if (!scope) return [{ heading: 'Fields', items: formFieldOptions.map(f => ({ value: f.value, label: f.label, insert: fieldRef(f.value) })) }];
+    return [
+      {
+        heading: `${scope.currentForm.name} fields`,
+        items: scope.fields.map(f => ({ value: f.id, label: f.label, insert: fieldRef(f.id) })),
+      },
+      {
+        heading: 'Value on the open record',
+        items: scope.fields.map(f => ({ value: `current:${f.id}`, label: `${f.label} (this record)`, insert: currentRef(f.id) })),
+      },
+      {
+        heading: 'Cross-references',
+        items: scope.crossRefs.flatMap(ref => [
+          { value: ref.field.id, label: ref.field.label, insert: fieldRef(ref.field.id) },
+          ...(ref.linkedForm ? [{ value: `linked:${ref.field.id}`, label: `${ref.field.label} (linked records filter)`, insert: linkedRef(ref.field.id) }] : []),
+        ]),
+      },
+      ...scope.linkedForms.filter(form => form.id !== scope.currentForm.id).map(form => ({
+        heading: `Linked form: ${form.name}`,
+        items: [
+          { value: `form:${form.id}`, label: `${form.name} (form ID)`, insert: `"${form.id}"` },
+          ...queryableFields(form).map(f => ({ value: f.id, label: `${form.name}: ${f.label}`, insert: fieldRef(f.id) })),
+        ],
+      })),
+    ].filter(g => g.items.length);
+  }, [scope, formFieldOptions]);
+  const selectedHelper = helperGroups.flatMap(g => g.items).find(i => i.value === selectedFieldForInsert);
 
   const updateCustomConfig = (key: string, value: any) => {
     onUpdate({
@@ -52,8 +108,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
   const handleSavedQuerySelect = (savedQueryId: string) => {
     const selectedQuery = savedQueries.find(q => q.id === savedQueryId);
     if (selectedQuery) {
-      updateCustomConfig('savedQueryId', savedQueryId);
-      updateCustomConfig('query', selectedQuery.query);
+      onUpdate({ customConfig: { ...customConfig, savedQueryId, query: selectedQuery.query } });
     }
   };
 
@@ -66,10 +121,8 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
     
     const view = editorViewRef.current;
     const selection = view.state.selection.main;
-    const fieldToInsert = formFieldOptions.find(f => f.value === selectedFieldForInsert);
-    
-    if (fieldToInsert) {
-      const textToInsert = `FIELD("${fieldToInsert.value}")`;
+    if (selectedHelper) {
+      const textToInsert = selectedHelper.insert;
       
       view.dispatch({
         changes: {
@@ -106,10 +159,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
   };
 
   const handleTemplateSelect = (query: string) => {
-    updateCustomConfig('query', query);
-    if (customConfig.savedQueryId) {
-      updateCustomConfig('savedQueryId', '');
-    }
+    onUpdate({ customConfig: { ...customConfig, query, savedQueryId: '' } });
   };
 
   return (
@@ -173,6 +223,19 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div className="flex items-center justify-between gap-3 p-3 rounded-md border border-primary/20 bg-primary/5">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-medium">Build with Query Builder</p>
+                  <p className="text-xs text-muted-foreground">
+                    Create and test a query using this form's fields, cross-references, and linked forms.
+                  </p>
+                </div>
+                <Button type="button" size="sm" onClick={() => setBuilderOpen(true)} disabled={!scope} className="shrink-0">
+                  <ExternalLink className="h-4 w-4 mr-2" />
+                  Open Query Builder
+                </Button>
+              </div>
+
               <div className="space-y-2">
                 <Label className="text-sm">Saved Queries (Optional)</Label>
                 <div className="flex gap-2">
@@ -184,7 +247,10 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                       <SelectValue placeholder={savedQueriesLoading ? "Loading..." : "Select a saved query"} />
                     </SelectTrigger>
                     <SelectContent>
-                      {savedQueries.map((query) => (
+                      {scopedSavedQueries.length === 0 && (
+                        <p className="px-2 py-1.5 text-xs text-muted-foreground">No saved queries for this form</p>
+                      )}
+                      {scopedSavedQueries.map((query) => (
                         <SelectItem key={query.id} value={query.id}>
                           <div className="flex items-center gap-2">
                             <FileText className="h-3 w-3" />
@@ -244,9 +310,9 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                           aria-expanded={fieldSearchOpen}
                           className="flex-1 justify-between font-normal"
                         >
-                          {selectedFieldForInsert ? (
+                          {selectedHelper ? (
                             <span className="truncate">
-                              {formFieldOptions.find(f => f.value === selectedFieldForInsert)?.label}
+                              {selectedHelper.label}
                             </span>
                           ) : (
                             <span className="text-muted-foreground">Select a field...</span>
@@ -259,11 +325,12 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                           <CommandInput placeholder="Search fields..." />
                           <CommandList className="max-h-[300px]">
                             <CommandEmpty>No field found.</CommandEmpty>
-                            <CommandGroup>
-                              {formFieldOptions.map((field) => (
+                            {helperGroups.map(group => (
+                            <CommandGroup key={group.heading} heading={group.heading}>
+                              {group.items.map((field) => (
                                 <CommandItem
                                   key={field.value}
-                                  value={field.label}
+                                  value={`${field.label} ${field.value}`}
                                   onSelect={() => {
                                     setSelectedFieldForInsert(field.value);
                                     setFieldSearchOpen(false);
@@ -272,7 +339,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                                 >
                                   <div className="flex flex-col min-w-0 flex-1">
                                     <span className="font-medium truncate">{field.label}</span>
-                                    <span className="text-xs text-muted-foreground font-mono truncate">{field.value}</span>
+                                    <span className="text-xs text-muted-foreground font-mono truncate">{field.insert}</span>
                                   </div>
                                   <Check
                                     className={cn( "ml-2 h-4 w-4 shrink-0",
@@ -282,6 +349,7 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                                 </CommandItem>
                               ))}
                             </CommandGroup>
+                            ))}
                           </CommandList>
                         </Command>
                       </PopoverContent>
@@ -310,17 +378,15 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
                   <CodeMirror
                     value={customConfig.query || ''}
                     height="200px"
-                    extensions={[sql()]}
+                    extensions={editorExtensions}
                     onChange={(value) => {
-                      updateCustomConfig('query', value);
-                      if (customConfig.savedQueryId) {
-                        updateCustomConfig('savedQueryId', '');
-                      }
+                      if (value === (customConfig.query || '')) return;
+                      onUpdate({ customConfig: { ...customConfig, query: value, savedQueryId: '' } });
                     }}
                     onCreateEditor={(view) => {
                       editorViewRef.current = view;
                     }}
-                    placeholder="SELECT * FROM form_submissions WHERE..."
+                    placeholder={'SELECT FIELD("field-id") FROM "form-id" WHERE...'}
                     basicSetup={{
                       lineNumbers: true,
                       highlightActiveLineGutter: false,
@@ -599,9 +665,25 @@ export function QueryFieldConfig({ config, onUpdate, errors }: QueryFieldConfigP
           <QueryTemplates 
             onSelectTemplate={handleTemplateSelect}
             currentFormId={currentForm?.id}
+            scope={scope || undefined}
           />
         </TabsContent>
       </Tabs>
+
+      {builderOpen && scope && (
+        <Suspense fallback={null}>
+          <FieldQueryBuilderDialog
+            open={builderOpen}
+            onOpenChange={setBuilderOpen}
+            scope={scope}
+            loading={schemaLoading}
+            fieldLabel={config.label}
+            query={customConfig.query || ''}
+            savedQueryId={customConfig.savedQueryId || ''}
+            onApply={(query, savedQueryId) => onUpdate({ customConfig: { ...customConfig, query, savedQueryId } })}
+          />
+        </Suspense>
+      )}
 
       {Object.keys(errors).length > 0 && (
         <Card className="border-destructive">

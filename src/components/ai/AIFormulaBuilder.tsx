@@ -43,6 +43,8 @@ interface AIFormulaBuilderProps {
   buttonLabel?: string;
   buttonVariant?: 'default' | 'outline' | 'ghost' | 'secondary';
   buttonSize?: 'default' | 'sm' | 'lg' | 'icon';
+  /** Limits the forms offered in SQL mode. */
+  allowedForms?: Array<{ id: string; name: string; fields: FormFieldInfo[] }>;
 }
 
 export function AIFormulaBuilder({
@@ -52,6 +54,7 @@ export function AIFormulaBuilder({
   buttonLabel,
   buttonVariant = 'outline',
   buttonSize = 'sm',
+  allowedForms,
 }: AIFormulaBuilderProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [prompt, setPrompt] = useState('');
@@ -72,7 +75,8 @@ export function AIFormulaBuilder({
   } | null>(null);
   const [copied, setCopied] = useState(false);
   const { generateFormula, isLoading } = useFormAI();
-  const { forms } = useForm();
+  const { forms: allForms } = useForm();
+  const forms = allowedForms || allForms;
 
   // Determine if this is SQL query mode (needs form selector)
   const isSqlMode = formulaType === 'sql_query';
@@ -112,6 +116,12 @@ export function AIFormulaBuilder({
         return;
       }
 
+      const scoped = allowedForms?.find(f => f.id === selectedFormId);
+      if (scoped) {
+        setFormFields(scoped.fields);
+        return;
+      }
+
       setLoadingFields(true);
       try {
         const { data, error } = await supabase
@@ -136,7 +146,7 @@ export function AIFormulaBuilder({
     };
 
     loadFormFields();
-  }, [selectedFormId, isSqlMode]);
+  }, [selectedFormId, isSqlMode, allowedForms]);
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {

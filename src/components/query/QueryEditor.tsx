@@ -11,6 +11,8 @@ import { formatSQL } from '@/utils/queryFormatter';
 import { KeyboardShortcutsDialog } from './KeyboardShortcutsDialog';
 import { useToast } from '@/hooks/use-toast';
 import { AIFormulaBuilder } from '@/components/ai/AIFormulaBuilder';
+import { scopedSql } from '@/lib/field-query-autocomplete';
+import { crossRefJoin, currentRef, fieldRef, linkedRecordsQuery, queryableFields, type FieldQueryScope } from '@/lib/field-query-scope';
 
 // Import CodeMirror editor
 import CodeMirror from '@uiw/react-codemirror';
@@ -24,6 +26,8 @@ interface QueryEditorProps {
   value: string;
   onChange: (value: string) => void;
   onSave: () => void;
+  /** When set, suggestions and examples are limited to this form and its cross-referenced forms. */
+  scope?: FieldQueryScope;
 }
 
 export interface QueryEditorRef {
@@ -36,7 +40,8 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
   isExecuting,
   value,
   onChange,
-  onSave
+  onSave,
+  scope
 }, ref) => {
   const editorViewRef = useRef<EditorView | null>(null);
   const [parseResult, setParseResult] = useState<ParseResult>({
@@ -179,7 +184,41 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
   }, [handleKeyDown]);
 
   // PERFORMANCE FIX: Memoize CodeMirror extensions to prevent recreation on every render
-  const editorExtensions = useMemo(() => [sql(), EditorView.lineWrapping], []);
+  const editorExtensions = useMemo(() => [scope ? scopedSql(scope) : sql(), EditorView.lineWrapping], [scope]);
+  const allowedForms = useMemo(() => scope
+    ? [scope.currentForm, ...scope.linkedForms.filter(f => f.id !== scope.currentForm.id)].map(form => ({
+        id: form.id,
+        name: form.name,
+        fields: queryableFields(form).map(f => ({ id: f.id, label: f.label, type: f.type })),
+      }))
+    : undefined, [scope]);
+  const scopedExamples = useMemo(() => {
+    if (!scope) return [];
+    const formId = scope.currentForm.id;
+    const sample = scope.fields.find(f => f.type !== 'query-field') || scope.fields[0];
+    const examples: Array<{ label: string; query: string }> = [
+      { label: `All ${scope.currentForm.name} records`, query: `SELECT *\nFROM "${formId}"\nLIMIT 10` },
+      { label: 'Only the open record', query: `SELECT *\nFROM "${formId}"\nWHERE submission_id = @submission_id` },
+    ];
+    if (sample) {
+      examples.push({
+        label: `Records with the same ${sample.label} as the open record`,
+        query: `SELECT ${fieldRef(sample.id)}\nFROM "${formId}"\nWHERE ${fieldRef(sample.id)} = ${currentRef(sample.id)}`,
+      });
+    }
+    for (const ref of scope.crossRefs) {
+      if (!ref.linkedForm) continue;
+      examples.push({ label: `Records linked through ${ref.field.label}`, query: linkedRecordsQuery(ref) });
+      const linkedField = queryableFields(ref.linkedForm).find(f => f.type !== 'query-field');
+      if (linkedField) {
+        examples.push({
+          label: `Join ${ref.linkedForm.name} through ${ref.field.label}`,
+          query: `SELECT submission_id, linked.${fieldRef(linkedField.id)}\nFROM "${formId}"\n${crossRefJoin(ref).trim()}`,
+        });
+      }
+    }
+    return examples;
+  }, [scope]);
   
   // PERFORMANCE FIX: Memoize onCreateEditor callback
   const handleEditorCreate = useCallback((view: EditorView) => {
@@ -228,6 +267,7 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
               }
             }}
             formulaType="sql_query"
+            allowedForms={allowedForms}
             buttonLabel="AI Query"
             buttonSize="sm"
           />
@@ -322,6 +362,23 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <div className="p-3 pt-0 space-y-1 text-xs text-muted-foreground font-mono max-h-[400px] overflow-y-auto">
+                    {scope && (
+                      <div className="space-y-2 mb-3">
+                        <div className="font-semibold mt-2">Queries for {scope.currentForm.name}:</div>
+                        <div className="font-sans">CURRENT("field") reads a field on the open record. LINKED("cross-reference") keeps only the records linked to the open record.</div>
+                        {scopedExamples.map(example => (
+                          <button
+                            key={example.label}
+                            type="button"
+                            className="block w-full text-left rounded border border-border p-2 hover:bg-muted/40"
+                            onClick={() => onChange(example.query)}
+                          >
+                            <span className="block font-sans font-medium text-foreground">{example.label}</span>
+                            <span className="block whitespace-pre-wrap break-all">{example.query}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     <div className="font-semibold mt-2">SELECT queries - Basic:</div>
                     <div>SELECT FIELD("field-uuid") FROM "form-uuid"</div>
                     <div>SELECT FIELD("name-field"), FIELD("email-field") FROM "form-uuid" WHERE FIELD("status") = 'active'</div>
@@ -397,6 +454,7 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
                     <div>UPDATE FORM "form-uuid" SET FIELD("grade") = CASE WHEN FIELD("score") &gt;= 90 THEN 'A' WHEN FIELD("score") &gt;= 80 THEN 'B' ELSE 'C' END WHERE submission_id = "uuid"</div>
                     <div>UPDATE FORM "form-uuid" SET FIELD("status") = CASE WHEN FIELD("paid") = 'true' THEN 'active' ELSE 'inactive' END WHERE FIELD("user-type") = 'customer'</div>
                     
+                    {!scope && (<>
                     <div className="font-semibold mt-2">Internal Database Queries - Users:</div>
                     <div>SELECT * FROM user_profiles WHERE organization_id = 'org-uuid'</div>
                     <div>SELECT COUNT(*) FROM user_profiles WHERE organization_id = 'org-uuid'</div>
@@ -437,6 +495,7 @@ export const QueryEditor = memo(forwardRef<QueryEditorRef, QueryEditorProps>(({
                     <div>SELECT * FROM reports WHERE organization_id = 'org-uuid'</div>
                     <div>SELECT COUNT(*) FROM reports WHERE organization_id = 'org-uuid'</div>
                     <div>SELECT name, description, created_at FROM reports WHERE project_id = 'project-uuid'</div>
+                    </>)}
                     
                   </div>
                 </CollapsibleContent>
