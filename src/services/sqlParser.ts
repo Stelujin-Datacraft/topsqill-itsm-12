@@ -16,6 +16,7 @@ import {
   evaluateUpdateFormula,
   evaluateWhereCondition,
   serializeFieldValue,
+  evaluateSubqueryValue,
 } from './sqlRowExpressions';
 import { parseUpdateFormQuery } from './sqlUpdateFormParser';
 import { findSubqueries, substituteSubqueries, usesUpdateSubqueries } from '@/lib/update-subqueries';
@@ -2687,10 +2688,9 @@ async function executeUpdateQuery(sql: string, currentRecord?: CurrentRecordCont
           }
           const resolved = resolveValueRefs(substituted.expr, updateOptions)
             .replace(/\bCURRENT\s*\(/gi, 'FIELD(');
-          const single = /^FIELD\("(__subquery_\d+)"\)$/.exec(resolved);
-          if (single) newValue = row[single[1]];
-          else if (/CASE\s+WHEN/i.test(resolved)) newValue = evaluateUpdateFormula(resolved, row, true);
-          else newValue = evaluateSelectExpression(resolved, row);
+          newValue = /CASE\s+WHEN/i.test(resolved)
+            ? evaluateUpdateFormula(resolved, row, true)
+            : evaluateSubqueryValue(resolved, row);
         } else if (valueExpression.startsWith('SUBQUERY::')) {
           console.log('🔍 UPDATE Executor - Evaluating SUBQUERY expression');
           const subqueryExpr = valueExpression.substring(10).trim();

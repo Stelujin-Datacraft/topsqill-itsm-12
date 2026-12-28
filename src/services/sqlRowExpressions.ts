@@ -1,4 +1,4 @@
-import { evaluateExpression } from './sqlFunctions';
+import { evaluateExpression, evaluateFunction, splitArguments } from './sqlFunctions';
 
 /**
  * Serialize field values properly for display in query results
@@ -133,10 +133,52 @@ export function evaluateSelectExpression(expr: string, row: any, fieldMetadata?:
   }
 }
 
+const SUBQUERY_REF = String.raw`FIELD\s*\(\s*"(__subquery_\d+)"\s*\)`;
+
+/** Resolve IS NULL and IN checks on subquery results, which may be numbers. */
+function inlineSubqueryChecks(condition: string, row: any): string {
+  return condition
+    .replace(new RegExp(String.raw`${SUBQUERY_REF}\s+IS\s+(NOT\s+)?NULL`, 'gi'), (_m, key, not) => {
+      const empty = row[key] === null || row[key] === undefined || row[key] === '';
+      return String(not ? !empty : empty);
+    })
+    .replace(new RegExp(String.raw`${SUBQUERY_REF}\s+(NOT\s+)?IN\s*\(([^)]*)\)`, 'gi'), (_m, key, not, list) => {
+      const values = list.split(',').map((v: string) => v.trim().replace(/^'|'$/g, ''));
+      const hit = row[key] !== null && row[key] !== undefined && values.includes(String(row[key]));
+      return String(not ? !hit : hit);
+    });
+}
+
+/** Evaluate an UPDATE FORM value that contains substituted subquery results. */
+export function evaluateSubqueryValue(expr: string, row: any): any {
+  const value = expr.trim();
+  if (/^(true|false)$/i.test(value)) return value.toLowerCase() === 'true';
+  if (/^null$/i.test(value)) return null;
+  const ref = /^FIELD\s*\(\s*["']([^"']+)["']\s*\)$/i.exec(value);
+  if (ref) return row[ref[1]] ?? null;
+  const call = /^(\w+)\s*\((.*)\)$/s.exec(value);
+  if (call && balanced(call[2]) && !/^(CASE|WEIGHTED_VALUE|FIELD_WEIGHTAGE)$/i.test(call[1])) {
+    const isIf = /^IF$/i.test(call[1]);
+    return evaluateFunction(call[1], splitArguments(call[2]).map((arg, i) => (
+      isIf && i === 0 ? evaluateWhereCondition(inlineSubqueryChecks(arg, row), row, true) : evaluateSubqueryValue(arg, row)
+    )));
+  }
+  return evaluateSelectExpression(value, row);
+}
+
+function balanced(text: string): boolean {
+  let depth = 0;
+  for (const c of text) {
+    if (c === '(') depth++;
+    else if (c === ')' && --depth < 0) return false;
+  }
+  return depth === 0;
+}
+
 /**
  * Evaluate CASE WHEN expressions
  */
-export function evaluateCaseExpression(caseExpr: string, row: any, allowNull = false): any {
+export function evaluateCaseExpression(caseExpr: string, row: any, subqueryMode = false): any {
   try {
     // Extract all WHEN ... THEN ... clauses
     const whenMatches = [...caseExpr.matchAll(/WHEN\s+(.+?)\s+THEN\s+(.+?)(?=\s+WHEN|\s+ELSE|\s+END)/gis)];
@@ -146,9 +188,9 @@ export function evaluateCaseExpression(caseExpr: string, row: any, allowNull = f
       const value = match[2].trim();
       
       // Evaluate condition
-      if (evaluateWhereCondition(condition, row, allowNull)) {
+      if (evaluateWhereCondition(subqueryMode ? inlineSubqueryChecks(condition, row) : condition, row, subqueryMode)) {
         // Evaluate and return the value
-        return evaluateSelectExpression(value, row);
+        return subqueryMode ? evaluateSubqueryValue(value, row) : evaluateSelectExpression(value, row);
       }
     }
     
@@ -156,7 +198,7 @@ export function evaluateCaseExpression(caseExpr: string, row: any, allowNull = f
     const elseMatch = caseExpr.match(/ELSE\s+(.+?)\s+END/is);
     if (elseMatch) {
       const elseValue = elseMatch[1].trim();
-      return evaluateSelectExpression(elseValue, row);
+      return subqueryMode ? evaluateSubqueryValue(elseValue, row) : evaluateSelectExpression(elseValue, row);
     }
     
     return null;
@@ -302,18 +344,18 @@ function topLevelCaseBlocks(expr: string): Array<{ start: number; end: number }>
  * A lone CASE keeps its own result type. CASE blocks joined with arithmetic, for example
  * CASE ... END + CASE ... END, are summed as numbers; blank or text results count as 0.
  */
-export function evaluateUpdateFormula(expr: string, row: any, allowNull = false): any {
+export function evaluateUpdateFormula(expr: string, row: any, subqueryMode = false): any {
   const trimmed = expr.trim();
   const blocks = topLevelCaseBlocks(trimmed);
   if (blocks.length === 1 && blocks[0].start === 0 && blocks[0].end === trimmed.length) {
-    return evaluateCaseExpression(trimmed, row, allowNull);
+    return evaluateCaseExpression(trimmed, row, subqueryMode);
   }
 
   let reduced = '';
   let cursor = 0;
   for (const block of blocks) {
     reduced += trimmed.slice(cursor, block.start);
-    reduced += String(numericOrZero(evaluateCaseExpression(trimmed.slice(block.start, block.end), row, allowNull)));
+    reduced += String(numericOrZero(evaluateCaseExpression(trimmed.slice(block.start, block.end), row, subqueryMode)));
     cursor = block.end;
   }
   reduced += trimmed.slice(cursor);
