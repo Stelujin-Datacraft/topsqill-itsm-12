@@ -75,8 +75,9 @@ async function bootstrapCredentialIntoMap(ref: string) {
     const v = await createSecretProviderFromEnv().get(ref);
     if (v) { map[ref] = v; return true; }
   } catch { /* continue */ }
-  if (process.env.ITAM_SYNC_BOOTSTRAP_ANON_GATEWAY === '1' && process.env.SUPABASE_ANON_KEY) {
-    map[ref] = process.env.SUPABASE_ANON_KEY;
+  // The Form API needs an API key with forms.read and submissions.read/create/update.
+  if (process.env.ITAM_SYNC_API_KEY) {
+    map[ref] = process.env.ITAM_SYNC_API_KEY;
     return true;
   }
   return false;
@@ -139,7 +140,6 @@ async function main() {
     process.env.ITAM_SYNC_BASE_URL = `${process.env.SUPABASE_URL.replace(/\/$/, '')}/functions/v1/form-api`;
   }
   if (!process.env.ITAM_SYNC_CREDENTIAL_REF) process.env.ITAM_SYNC_CREDENTIAL_REF = 'itam-sync-form-api-bearer';
-  if (!process.env.ITAM_SYNC_BOOTSTRAP_ANON_GATEWAY) process.env.ITAM_SYNC_BOOTSTRAP_ANON_GATEWAY = '1';
   if (process.env.ITAM_SYNC_REAL !== '1' && process.env.ITAM_SYNC_AUTO !== '0') {
     // Allow explicit run via npm script without exporting REAL when form is present — still require REAL=1 for honesty
   }
@@ -152,7 +152,7 @@ async function main() {
   const credOk = process.env.ITAM_SYNC_CREDENTIAL_REF
     ? await bootstrapCredentialIntoMap(process.env.ITAM_SYNC_CREDENTIAL_REF)
     : false;
-  if (!credOk) missing.push('SecretProvider entry for ITAM_SYNC_CREDENTIAL_REF');
+  if (!credOk) missing.push('ITAM_SYNC_API_KEY, or a SecretProvider entry for ITAM_SYNC_CREDENTIAL_REF');
 
   EVIDENCE.observed = {
     ITAM_SYNC_REAL: process.env.ITAM_SYNC_REAL === '1' ? '1' : 'MISSING',

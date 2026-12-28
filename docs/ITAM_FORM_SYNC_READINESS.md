@@ -314,9 +314,9 @@ Lab constants (required non-discovery form fields): status, department, country,
 3. Path overrides: `/forms`, `/forms/{formId}/fields`, `/forms/{formId}/records`, …
 4. `ITAM_SYNC_FORM_ID=<ITAM Asset form UUID>`
 5. `ITAM_SYNC_ORG_ID=<organization UUID>`
-6. `ITAM_SYNC_CREDENTIAL_REF` + SecretProvider entry
+6. `ITAM_SYNC_CREDENTIAL_REF` + SecretProvider entry holding a TopSqill API key (`tsk_…`) for that organization with `forms.read` and `submissions.read`, `create` and `update`. The public anon key is refused.
 7. Approve mappings under RBAC; dry-run before execute
-8. Re-run: `npm run test:itam:form-sync:real`
+8. Re-run: `npm run test:itam:form-sync:real` (set `ITAM_SYNC_API_KEY` if no SecretProvider is configured)
 
 See `backend/.env.vis.example`.
 
