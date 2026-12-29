@@ -6,6 +6,9 @@ import { VisAssistant, MockAIProvider } from '../ai/vis-assistant';
 import { RestConnector } from '../connectors/rest.connector';
 import { formApiErrorMessage, InternalApplicationConnector } from '../connectors/internal-app.connector';
 import { maskSecrets } from '../core/security/index';
+import { sealSecret } from '../security/secret-provider';
+import { createToolReader, testToolConnection, toolOf } from '../catalogue/tool-connection';
+import type { ToolList } from '../catalogue/tools';
 import { formApiAuth, isOwnFormApi, ownedBy, savedKeyAuth, visibleTo, type VisCaller } from '../security/vis-caller';
 import type {
   ClarificationAnswers,
@@ -345,14 +348,14 @@ export class VisService {
 
   createConnection(body: Record<string, unknown>) {
     let credentialRefId: string | null = null;
-    if (body.secret || body.credentials) {
+    const secret = body.secret || body.credentials;
+    if (secret) {
       const cred = this.store.create('credentials', {
         organizationId: body.organizationId || null,
         name: `${body.name || 'connection'}-secret`,
         type: body.authType || 'API_KEY',
         secretHandle: `local:${randomUUID()}`,
-        // Phase 1 local encrypted-at-rest placeholder — never returned via API
-        _secretPayload: body.secret || body.credentials,
+        _secretPayload: sealSecret(typeof secret === 'string' ? secret : JSON.stringify(secret)),
         metadata: { createdAt: new Date().toISOString() },
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -392,6 +395,7 @@ export class VisService {
     const existing = this.store.get('connections', id);
     if (!existing) throw new NotFoundException('Connection not found');
     this.store.remove('connections', id);
+    if (existing.credentialRefId) this.store.remove('credentials', String(existing.credentialRefId));
     this.audit(null, null, 'CONNECTION_DELETED', { id, name: existing.name }, existing.organizationId);
     return { ok: true, id };
   }
@@ -435,6 +439,7 @@ export class VisService {
       await this.signIn(connector, conn, String(conn.baseUrl || ''), ctx, caller);
       return connector.testConnection(ctx);
     }
+    if (toolOf(conn)) return testToolConnection(this.store, conn, caller?.organizationId || (conn.organizationId as string | null));
     const cfg = (conn.config || {}) as any;
     const listPath = String(cfg.listPath || '/');
     const connector = new RestConnector(
@@ -447,10 +452,10 @@ export class VisService {
     // Probe configured list path (CrowdStrike Mockoon devices), not bare /
     const res = await connector.read({ path: listPath }, ctx);
     return {
-      ok: res.status !== undefined && res.status < 500,
+      ok: res.ok,
       status: res.status,
       data: res.data,
-      error: res.error,
+      error: res.status === 401 || res.status === 403 ? `The sign-in was refused (HTTP ${res.status})` : res.error,
       probed: listPath,
     };
   }
@@ -589,9 +594,12 @@ export class VisService {
       targetFields = (cached?.fields as any[]) || [];
     }
     const design = h.design || ({} as any);
-    const crowdstrike =
+    const sourceDirection = (h.directions || [])[0];
+    const sourceTool = toolOf(this.store.get('connections', String(sourceDirection?.sourceConnectionId)));
+    const crowdstrike = !sourceTool && (
       design?.sourceHints?.system === 'CrowdStrike'
-      || /crowdstrike|falcon|mockoon|device/i.test(String(h.name || '') + String(h.promptText || ''));
+      || /crowdstrike|falcon|mockoon|device/i.test(String(h.name || '') + String(h.promptText || ''))
+    );
     const defaultSource = crowdstrike
       ? [
           { name: 'id' },
@@ -613,7 +621,7 @@ export class VisService {
     const fromSample =
       sampleRow && typeof sampleRow === 'object'
         ? Object.keys(sampleRow)
-            .filter((k) => typeof sampleRow[k] !== 'object')
+            .filter((k) => sampleRow[k] === null || typeof sampleRow[k] !== 'object')
             .map((name: string) => ({ name }))
         : Array.isArray((h as any).sourceFields)
           ? (h as any).sourceFields
@@ -636,8 +644,13 @@ export class VisService {
       if (direction) {
         const preferred = ['external_id', 'id', 'device_id', 'asset_id', 'hostname', 'serial_number', 'name'];
         const targetNames = targetFields.map((f: any) => String(f.name));
+        // A tool's records are matched on a field that is filled in, so running again updates instead of adding.
+        const idField = sourceTool?.lists.find((list) => list.key === direction.endpointConfig?.list)?.idField;
+        const used = mappings.filter((m) => m.enabled !== false);
+        const matchOn = sourceTool ? used.find((m) => m.sourceField === idField) || used[0] : undefined;
         const matchTarget =
-          preferred.find((p) => targetNames.some((n) => n.toLowerCase() === p.toLowerCase()))
+          matchOn?.targetField
+          || preferred.find((p) => targetNames.some((n) => n.toLowerCase() === p.toLowerCase()))
           || targetNames[0]
           || 'id';
         const directions = (h.directions || []).map((d: any, idx: number) =>
@@ -649,7 +662,7 @@ export class VisService {
                 matchingStrategy: {
                   ...(d.matchingStrategy || {}),
                   mode: d.matchingStrategy?.mode || 'SINGLE',
-                  sourceFields: crowdstrike ? ['id'] : (d.matchingStrategy?.sourceFields || ['id']),
+                  sourceFields: matchOn ? [matchOn.sourceField] : crowdstrike ? ['id'] : (d.matchingStrategy?.sourceFields || ['id']),
                   targetFields: [matchTarget],
                   ifFound: d.matchingStrategy?.ifFound || 'UPDATE',
                   ifNotFound: d.matchingStrategy?.ifNotFound || 'CREATE',
@@ -781,6 +794,20 @@ export class VisService {
       selectedFormId: body.selectedFormId,
     });
     return this.getIntegration(id);
+  }
+
+  /** Points an integration at one list of a catalogue tool. It starts without mappings, because they depend on the form. */
+  readFromToolList(id: string, list: ToolList) {
+    const directions = (this.getIntegration(id).directions || []).map((d: DirectionConfig, idx: number) => (idx === 0
+      ? {
+          ...d,
+          mappings: [],
+          endpointConfig: { list: list.key },
+          matchingStrategy: { ...d.matchingStrategy, mode: 'SINGLE' as const, sourceFields: [list.idField], ifFound: 'UPDATE' as const, ifNotFound: 'CREATE' as const },
+          schedule: { ...d.schedule, kind: 'MANUAL' as const, intervalMinutes: null },
+        }
+      : d));
+    this.patchCurrentVersion(id, { directions });
   }
 
   setMatchingStrategy(id: string, strategy: MatchingStrategy) {
@@ -1357,6 +1384,9 @@ export class VisService {
     warn: (message: string) => void,
   ): Promise<SourceReader> {
     const conn = this.sourceConnection(integrationId, direction, caller);
+    if (toolOf(conn)) {
+      return createToolReader(this.store, conn, direction, caller?.organizationId || (conn.organizationId as string | null));
+    }
     const baseUrl = String(conn.baseUrl);
     const connector = new RestConnector(
       { baseUrl, timeoutMs: 30000 },

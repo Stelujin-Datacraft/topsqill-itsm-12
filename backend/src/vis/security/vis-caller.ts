@@ -12,6 +12,7 @@ import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator';
 import { EntitlementsService } from '../../entitlements/entitlements.service';
 import type { ConnectorAuthConfig } from '../core/connectors/index';
+import { openSecret } from './secret-provider';
 import { getVisStore, type VisRecord, type VisStore } from '../store/vis.store';
 
 /** The signed-in person using Integration Studio. Background runs have no caller. */
@@ -69,8 +70,9 @@ export function savedKeyAuth(
 ): ConnectorAuthConfig | undefined {
   if (!conn.credentialRefId || conn.authType === 'NONE' || baseUrl !== String(conn.baseUrl || '')) return undefined;
   if (!organizationId || conn.organizationId !== organizationId) return undefined;
-  const secret = store.get('credentials', String(conn.credentialRefId))?._secretPayload;
-  if (typeof secret !== 'string' || !secret) return undefined;
+  const saved = store.get('credentials', String(conn.credentialRefId))?._secretPayload;
+  if (typeof saved !== 'string' || !saved) return undefined;
+  const secret = openSecret(saved);
   if (conn.authType === 'BASIC') {
     const [username, ...password] = secret.split(':');
     return { type: 'BASIC_AUTH', extra: { username, password: password.join(':') } };
