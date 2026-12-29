@@ -598,7 +598,7 @@
           "required": false,
           "page": "Score and Review",
           "enabled": false,
-          "tooltip": "Highest child score on relationships marked Rolls up. An administrator can change the SQL."
+          "tooltip": "Highest score from child relationships marked Rolls up, including a child that already rolled risk up from below. An administrator can change the SQL."
         },
         {
           "key": "days_until_review",
@@ -1142,7 +1142,7 @@
       "outputKey": "rolled_up_score",
       "executeOn": "linked-change",
       "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:rolled_up_score}}\") = (SELECT MAX(FIELD(\"{{field:grc.entity-relationship:child_entity_score}}\")) FROM \"{{form:grc.entity-relationship}}\" WHERE LINKED(\"{{field:child_relationships}}\") AND FIELD(\"{{field:grc.entity-relationship:rolls_up}}\") = 'Yes')\nWHERE submission_id = @submission_id",
-      "tooltip": "Sets Rolled-up Score to the highest child score on relationships marked Rolls up. Change this SQL to use Average or Weighted."
+      "tooltip": "Sets Rolled-up Score to the highest child score on relationships marked Rolls up. That child score already includes risk rolled up from further down. Change this SQL to use Average or Weighted."
     },
     {
       "formReferenceId": "grc.entity",
@@ -1230,8 +1230,9 @@
       "label": "Child Entity Score",
       "outputKey": "child_entity_score",
       "executeOn": "linked-change",
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:child_entity_score}}\") = (SELECT FIELD(\"{{field:grc.entity:entity_score}}\") FROM \"{{form:grc.entity}}\" WHERE submission_ref_id = JSON_UNQUOTE(JSON_EXTRACT(FIELD(\"{{field:child_entity}}\"), '$[0].submission_ref_id')))\nWHERE submission_id = @submission_id",
-      "tooltip": "Copies Entity Score from the child entity."
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:child_entity_score}}\") = (SELECT CASE WHEN FIELD(\"{{field:grc.entity:rolled_up_score}}\") > FIELD(\"{{field:grc.entity:entity_score}}\") THEN FIELD(\"{{field:grc.entity:rolled_up_score}}\") ELSE FIELD(\"{{field:grc.entity:entity_score}}\") END FROM \"{{form:grc.entity}}\" WHERE submission_ref_id = JSON_UNQUOTE(JSON_EXTRACT(FIELD(\"{{field:child_entity}}\"), '$[0].submission_ref_id')))\nWHERE submission_id = @submission_id",
+      "previousQuery": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:child_entity_score}}\") = (SELECT FIELD(\"{{field:grc.entity:entity_score}}\") FROM \"{{form:grc.entity}}\" WHERE submission_ref_id = JSON_UNQUOTE(JSON_EXTRACT(FIELD(\"{{field:child_entity}}\"), '$[0].submission_ref_id')))\nWHERE submission_id = @submission_id",
+      "tooltip": "Copies the higher of the child Entity Score and the child Rolled-up Score, so risk continues upstream."
     }
   ],
   "roles": [

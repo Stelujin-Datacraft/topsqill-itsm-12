@@ -99,6 +99,8 @@ export interface EntityCalculation {
   watchKey?: string;
   dailyRefresh?: boolean;
   query: string;
+  /** Earlier starter SQL. Provision replaces it only while the saved query is still this text. */
+  previousQuery?: string;
   tooltip: string;
 }
 
@@ -249,7 +251,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'entity_score', label: 'Entity Score', type: 'number', required: false, page: 'Score and Review', enabled: false, tooltip: 'Calculated from Criticality by a SQL query field. Low 25, Medium 50, High 75, Critical 100.' },
       { key: 'child_relationship_count', label: 'Child Relationship Count', type: 'number', required: false, page: 'Score and Review', enabled: false },
       { key: 'rollup_relationship_count', label: 'Roll-up Relationship Count', type: 'number', required: false, page: 'Score and Review', enabled: false },
-      { key: 'rolled_up_score', label: 'Rolled-up Score', type: 'number', required: false, page: 'Score and Review', enabled: false, tooltip: 'Highest child score on relationships marked Rolls up. An administrator can change the SQL.' },
+      { key: 'rolled_up_score', label: 'Rolled-up Score', type: 'number', required: false, page: 'Score and Review', enabled: false, tooltip: 'Highest score from child relationships marked Rolls up, including a child that already rolled risk up from below. An administrator can change the SQL.' },
       ...reviewFields('Score and Review'),
       { key: 'next_review_date', label: 'Next Review Date', type: 'date', required: false, page: 'Score and Review' },
       { key: 'review_frequency', label: 'Review Frequency', type: 'select', required: false, page: 'Score and Review', options: REVIEW_FREQUENCY_OPTIONS, defaultValue: 'Annual' },
@@ -381,7 +383,7 @@ export const ENTITY_CALCULATIONS: readonly EntityCalculation[] = [
       `SET FIELD("{{field:rolled_up_score}}") = (SELECT MAX(FIELD("{{field:${ENTITY_RELATIONSHIP_REFERENCE_ID}:child_entity_score}}")) FROM "{{form:${ENTITY_RELATIONSHIP_REFERENCE_ID}}}" WHERE LINKED("{{field:child_relationships}}") AND FIELD("{{field:${ENTITY_RELATIONSHIP_REFERENCE_ID}:rolls_up}}") = 'Yes')`,
       'WHERE submission_id = @submission_id',
     ].join('\n'),
-    tooltip: 'Sets Rolled-up Score to the highest child score on relationships marked Rolls up. Change this SQL to use Average or Weighted.',
+    tooltip: 'Sets Rolled-up Score to the highest child score on relationships marked Rolls up. That child score already includes risk rolled up from further down. Change this SQL to use Average or Weighted.',
   },
   ...reviewCalculations(ENTITY_REFERENCE_ID),
   ...reviewCalculations(ASSESSMENT_PACK_REFERENCE_ID),
@@ -395,10 +397,15 @@ export const ENTITY_CALCULATIONS: readonly EntityCalculation[] = [
     executeOn: 'linked-change',
     query: [
       'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:child_entity_score}}") = (SELECT CASE WHEN FIELD("{{field:${ENTITY_REFERENCE_ID}:rolled_up_score}}") > FIELD("{{field:${ENTITY_REFERENCE_ID}:entity_score}}") THEN FIELD("{{field:${ENTITY_REFERENCE_ID}:rolled_up_score}}") ELSE FIELD("{{field:${ENTITY_REFERENCE_ID}:entity_score}}") END FROM "{{form:${ENTITY_REFERENCE_ID}}}" WHERE submission_ref_id = JSON_UNQUOTE(JSON_EXTRACT(${field('child_entity')}, '$[0].submission_ref_id')))`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    previousQuery: [
+      'UPDATE FORM "{{form}}"',
       `SET FIELD("{{field:child_entity_score}}") = (SELECT FIELD("{{field:${ENTITY_REFERENCE_ID}:entity_score}}") FROM "{{form:${ENTITY_REFERENCE_ID}}}" WHERE submission_ref_id = JSON_UNQUOTE(JSON_EXTRACT(${field('child_entity')}, '$[0].submission_ref_id')))`,
       'WHERE submission_id = @submission_id',
     ].join('\n'),
-    tooltip: 'Copies Entity Score from the child entity.',
+    tooltip: 'Copies the higher of the child Entity Score and the child Rolled-up Score, so risk continues upstream.',
   },
 ];
 

@@ -11,6 +11,7 @@ import {
   isEntityManagementReference,
 } from '@/lib/grc/entityManagementCatalog';
 import { provisionEntityManagementIfMissing } from '@/lib/grc/provisionEntityManagement';
+import { resolveCalculationQuery } from '@/lib/grc/assetScoring';
 
 function memoryClient() {
   const tables: Record<string, any[]> = {
@@ -137,6 +138,30 @@ assert.ok(JSON.parse(child.custom_config).parentFieldId);
 const scoreQuery = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Rolled-up Score Calculation');
 assert.match(JSON.parse(scoreQuery.custom_config).query, /LINKED/);
 assert.equal(JSON.parse(scoreQuery.custom_config).executeOn, 'linked-change');
+const relationshipForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-relationship');
+const childScoreQuery = db.tables.form_fields.find((row) => row.form_id === relationshipForm.id && JSON.parse(row.custom_config).libraryKey === 'calc_child_entity_score');
+const rolledUpField = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Rolled-up Score');
+assert.ok(rolledUpField);
+assert.ok(JSON.parse(childScoreQuery.custom_config).query.includes(rolledUpField.id));
+
+const previousChildQuery = ENTITY_CALCULATIONS.find((calc) => calc.key === 'calc_child_entity_score')?.previousQuery;
+const formsByReference = new Map(db.tables.forms.map((row) => [row.reference_id, row]));
+const fieldId = (key: string, referenceId?: string) => {
+  const formId = formsByReference.get(referenceId || 'grc.entity-relationship')?.id;
+  const row = db.tables.form_fields.find((field) => field.form_id === formId && JSON.parse(field.custom_config).libraryKey === key);
+  return row?.id;
+};
+const resolvedPrevious = resolveCalculationQuery(previousChildQuery || '', {
+  formId: (referenceId) => (referenceId ? formsByReference.get(referenceId)?.id : relationshipForm.id),
+  fieldId,
+});
+const childScoreConfig = JSON.parse(childScoreQuery.custom_config);
+childScoreQuery.custom_config = JSON.stringify({ ...childScoreConfig, query: resolvedPrevious });
+await provisionEntityManagementIfMissing(db, input);
+assert.ok(JSON.parse(childScoreQuery.custom_config).query.includes(rolledUpField.id));
+childScoreQuery.custom_config = JSON.stringify({ ...JSON.parse(childScoreQuery.custom_config), query: 'UPDATE FORM "kept"' });
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(JSON.parse(childScoreQuery.custom_config).query, 'UPDATE FORM "kept"');
 
 const again = await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(again.createdReferenceIds, []);

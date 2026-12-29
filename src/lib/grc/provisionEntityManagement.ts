@@ -259,7 +259,7 @@ async function wireCalculations(client: DbClient, forms: Map<string, { id: strin
     const form = forms.get(calc.formReferenceId);
     if (!form) continue;
     const fields = await fieldsForForm(client, form.id);
-    if (fields.some((row) => libraryKeyOf(row) === calc.key)) continue;
+    const existing = fields.find((row) => libraryKeyOf(row) === calc.key);
     const idByKey = new Map<string, string>();
     for (const [referenceId, item] of forms) {
       const itemFields = referenceId === calc.formReferenceId ? fields : await fieldsForForm(client, item.id);
@@ -270,11 +270,24 @@ async function wireCalculations(client: DbClient, forms: Map<string, { id: strin
         idByKey.set(`${referenceId}:${key}`, row.id);
       }
     }
-    const query = resolveCalculationQuery(calc.query, {
-      formId: (referenceId) => (referenceId ? forms.get(referenceId)?.id : form.id),
-      fieldId: (key, referenceId) => (referenceId ? idByKey.get(`${referenceId}:${key}`) : idByKey.get(key)),
-    });
+    const lookup = {
+      formId: (referenceId?: string) => (referenceId ? forms.get(referenceId)?.id : form.id),
+      fieldId: (key: string, referenceId?: string) => (referenceId ? idByKey.get(`${referenceId}:${key}`) : idByKey.get(key)),
+    };
+    const query = resolveCalculationQuery(calc.query, lookup);
     if (!query) continue;
+    if (existing) {
+      const config = parseConfig(existing.custom_config);
+      const previous = calc.previousQuery ? resolveCalculationQuery(calc.previousQuery, lookup) : null;
+      if (previous && config.query === previous && config.query !== query) {
+        const { error } = await client.from('form_fields').update({
+          tooltip: calc.tooltip,
+          custom_config: JSON.stringify({ ...config, query }),
+        }).eq('id', existing.id);
+        if (error) throw new Error(error.message || `Failed to update ${calc.label}`);
+      }
+      continue;
+    }
     const output = fields.find((row) => libraryKeyOf(row) === calc.outputKey);
     const watch = calc.watchKey ? fields.find((row) => libraryKeyOf(row) === calc.watchKey) : output;
     const id = newRegulatoryId();
