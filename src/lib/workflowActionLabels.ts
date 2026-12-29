@@ -1,7 +1,7 @@
 export const WORKFLOW_ACTIONS: Record<string, { label: string; description: string }> = {
   send_notification: {
-    label: 'Send Email or Notification',
-    description: 'Notify users by email or with a message in the application.',
+    label: 'Send Email, Chat Message or Notification',
+    description: 'Notify users by email or in the application, or post in a Slack or Microsoft Teams channel.',
   },
   change_field_value: {
     label: 'Update Fields in Parent or Other Records',

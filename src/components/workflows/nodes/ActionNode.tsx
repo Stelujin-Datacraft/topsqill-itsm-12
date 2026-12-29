@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { Handle, Position } from '@xyflow/react';
 import { WORKFLOW_ACTIONS } from '@/lib/workflowActionLabels';
+import { chatDestination, isChatNotification } from '@/lib/workflowChat';
 import { Settings, Mail, MessageSquare, Webhook, FileText, Edit, Activity, Bell, Edit3, Link2, RefreshCcw, GitMerge } from 'lucide-react';
 
 interface ActionNodeProps {
@@ -104,6 +105,8 @@ export const ActionNode = React.memo(function ActionNode({ data }: ActionNodePro
       return config?.triggerTargetName ? `${target}: ${config.triggerTargetName}` : `Run ${runName}`;
     }
     
+    if (actionType === 'send_notification' && isChatNotification(config?.notificationConfig)) return chatDestination(config.notificationConfig);
+
     if (config?.targetFormName) {
       return `${actionLabel}: ${config.targetFormName}`;
     }
