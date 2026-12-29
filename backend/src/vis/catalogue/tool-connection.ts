@@ -4,12 +4,21 @@ import type { DirectionConfig } from '../core/types/index';
 import type { SourceReader } from '../executions/source-processor';
 import { openSecret } from '../security/secret-provider';
 import type { VisRecord, VisStore } from '../store/vis.store';
-import { ToolClient } from './tool-client';
+import { ToolClient, ToolError } from './tool-client';
 import { findTool, type ToolDefinition, type ToolList, type ToolValues } from './tools';
+
+/** What a catalogue connection keeps next to its encrypted sign-in. */
+interface ToolConfig {
+  tool?: string;
+  list?: string;
+  values?: ToolValues;
+}
+
+export const configOf = (conn: VisRecord | null | undefined): ToolConfig => (conn?.config as ToolConfig | undefined) || {};
 
 /** The catalogue tool a connection belongs to, or undefined for a connection set up by hand. */
 export function toolOf(conn: VisRecord | null | undefined): ToolDefinition | undefined {
-  return findTool((conn?.config as Record<string, unknown> | undefined)?.tool);
+  return findTool(configOf(conn).tool);
 }
 
 export function listOf(tool: ToolDefinition, key: unknown): ToolList {
@@ -23,7 +32,7 @@ export function savedValues(store: VisStore, conn: VisRecord, organizationId: st
   if (!organizationId || conn.organizationId !== organizationId) throw new NotFoundException('Connection not found');
   const sealed = store.get('credentials', String(conn.credentialRefId))?._secretPayload;
   if (typeof sealed !== 'string') throw new BadRequestException(`"${conn.name}" has no saved sign-in. Update it on the connection.`);
-  return { ...(conn.config as any).values, ...JSON.parse(openSecret(sealed)) };
+  return { ...configOf(conn).values, ...JSON.parse(openSecret(sealed)) };
 }
 
 const SAMPLE_SIZE = 25;
@@ -47,15 +56,16 @@ export async function readSample(client: ToolClient, list: ToolList): Promise<To
 
 export async function testToolConnection(store: VisStore, conn: VisRecord, organizationId: string | null | undefined) {
   const tool = toolOf(conn)!;
-  const list = listOf(tool, (conn.config as any).list);
+  const list = listOf(tool, configOf(conn).list);
   try {
     const client = new ToolClient(tool, savedValues(store, conn, organizationId));
     await client.check();
     const sample = await readSample(client, list);
     const note = sample.count ? `${tool.name} answered with ${list.label.toLowerCase()}.` : `${tool.name} answered, but has no ${list.label.toLowerCase()} this sign-in can see.`;
     return { ok: true, status: 200, data: { note }, probed: list.label };
-  } catch (error: any) {
-    return { ok: false, status: error?.httpStatus, error: error?.message || String(error), probed: list.label };
+  } catch (error) {
+    const status = error instanceof ToolError ? error.httpStatus : undefined;
+    return { ok: false, status, error: error instanceof Error ? error.message : String(error), probed: list.label };
   }
 }
 
@@ -66,7 +76,7 @@ export function createToolReader(
   organizationId: string | null | undefined,
 ): SourceReader {
   const tool = toolOf(conn)!;
-  const list = listOf(tool, direction.endpointConfig?.list ?? (conn.config as any).list);
+  const list = listOf(tool, direction.endpointConfig?.list ?? configOf(conn).list);
   const client = new ToolClient(tool, savedValues(store, conn, organizationId), true);
   // Tools leave out empty fields, which would otherwise fail as a field that does not exist.
   const empty = Object.fromEntries(

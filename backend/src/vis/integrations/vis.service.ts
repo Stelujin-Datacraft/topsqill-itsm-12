@@ -780,8 +780,11 @@ export class VisService {
     const h = this.getIntegration(id);
     const directions = (h.directions || []).map((d: DirectionConfig, idx: number) => {
       if (idx !== 0) return d;
+      const sameSource = !body.sourceConnectionId || body.sourceConnectionId === d.sourceConnectionId;
       return {
         ...d,
+        // Which list to read belongs to the previous source.
+        endpointConfig: sameSource ? d.endpointConfig : undefined,
         sourceConnectionId: body.sourceConnectionId ?? d.sourceConnectionId,
         targetConnectionId: body.targetConnectionId ?? d.targetConnectionId,
         selectedFormId: body.selectedFormId ?? d.selectedFormId,

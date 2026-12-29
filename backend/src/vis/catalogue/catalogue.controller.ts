@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { VisAccessGuard, VisCallerParam, type VisCaller } from '../security/vis-caller';
 import { CatalogueService } from './catalogue.service';
 
@@ -25,11 +25,6 @@ export class CatalogueController {
   @Post('connections/:id/sign-in')
   updateSignIn(@VisCallerParam() caller: VisCaller, @Param('id') id: string, @Body() body: { values?: Record<string, string> }) {
     return this.catalogue.updateSignIn(id, body, caller);
-  }
-
-  @Get('connections/:id/sample')
-  sample(@VisCallerParam() caller: VisCaller, @Param('id') id: string, @Query('list') list?: string) {
-    return this.catalogue.sampleOf(id, list, caller);
   }
 
   @Post('connections/:id/integrations')

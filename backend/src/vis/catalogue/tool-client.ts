@@ -13,6 +13,8 @@ export class ToolError extends BadRequestException {
 }
 
 const TIMEOUT_MS = 30_000;
+/** A connection test makes up to three requests, and the browser stops waiting after a minute. */
+const TEST_TIMEOUT_MS = 15_000;
 const MAX_WAIT_SECONDS = 60;
 const DEFAULT_TOKEN_SECONDS = 1800;
 const ATTEMPTS = 4;
@@ -36,7 +38,7 @@ export function checkValues(tool: ToolDefinition, input: unknown): ToolValues {
     const value = typeof given[field.key] === 'string' ? (given[field.key] as string).trim() : '';
     if (!value) throw new BadRequestException(`Enter the ${field.label}.`);
     // Control characters would let a value add its own request headers.
-    if (value.length > 4000 || /[\u0000-\u001f\u007f]/.test(value)) throw new BadRequestException(`The ${field.label} is not valid.`);
+    if (value.length > 4000 || /\p{Cc}/u.test(value)) throw new BadRequestException(`The ${field.label} is not valid.`);
     if (field.options && !field.options.some((option) => option.value === value)) {
       throw new BadRequestException(`Choose a ${field.label} from the list.`);
     }
@@ -188,7 +190,7 @@ export class ToolClient {
       const last = !this.patient || attempt >= ATTEMPTS;
       let wait = 2 ** attempt;
       try {
-        const res = await fetch(url, { ...init, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
+        const res = await fetch(url, { ...init, redirect: 'manual', signal: AbortSignal.timeout(this.patient ? TIMEOUT_MS : TEST_TIMEOUT_MS) });
         if (last || ![429, 502, 503, 504].includes(res.status)) return res;
         const asked = res.headers.get('retry-after');
         if (asked !== null && Number.isFinite(Number(asked))) wait = Number(asked);

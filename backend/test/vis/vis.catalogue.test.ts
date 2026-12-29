@@ -295,7 +295,6 @@ const tests: Array<[string, () => Promise<void>]> = [
     const { connection } = await connect('servicenow', 'incidents');
     calls = [];
     for (const attempt of [
-      catalogue.sampleOf(connection.id, undefined, caller('org-b')),
       catalogue.updateSignIn(connection.id, { values: answers('servicenow') }, caller('org-b')),
       catalogue.startIntegration(connection.id, { list: 'incidents' }, caller('org-b')),
     ]) await assert.rejects(attempt, /not found/i);
@@ -303,6 +302,21 @@ const tests: Array<[string, () => Promise<void>]> = [
     assert.deepEqual(calls, []);
     vis.deleteConnection(connection.id);
     assert.ok(!store.get('credentials', connection.credentialRefId));
+  }],
+
+  ['a list without records does not start an integration', async () => {
+    tool = () => ({ body: { result: [] } });
+    const { connection, sample } = await connect('servicenow', 'incidents');
+    assert.equal(sample.record, null);
+    const target: any = vis.createConnection({
+      organizationId: ORG, name: 'Form API', kind: 'INTERNAL_APPLICATION_API', baseUrl: `http://${APP}/api/form-api`, authType: 'NONE',
+    });
+    const before = store.list('integrations').length;
+    await assert.rejects(
+      catalogue.startIntegration(connection.id, { list: 'incidents', targetConnectionId: target.id }, caller()),
+      /has no incidents this sign-in can see/,
+    );
+    assert.equal(store.list('integrations').length, before);
   }],
 
   ['keys are encrypted, and keys saved before that still work', async () => {

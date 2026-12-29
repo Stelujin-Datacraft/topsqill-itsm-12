@@ -2,9 +2,9 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import { VisService } from '../integrations/vis.service';
 import { sealSecret } from '../security/secret-provider';
 import type { VisCaller } from '../security/vis-caller';
-import { getVisStore, type VisRecord } from '../store/vis.store';
+import { getVisStore } from '../store/vis.store';
 import { checkValues, ToolClient } from './tool-client';
-import { listOf, readSample, savedValues, toolOf, type ToolSample } from './tool-connection';
+import { configOf, listOf, readSample, savedValues, toolOf } from './tool-connection';
 import { findTool, TOOLS, type ToolDefinition, type ToolValues } from './tools';
 
 @Injectable()
@@ -48,13 +48,12 @@ export class CatalogueService {
   /** Replaces the sign-in, for example after a password change. The old one stays if the new one fails. */
   async updateSignIn(id: string, body: { values?: unknown }, caller: VisCaller) {
     const { conn, tool } = this.toolConnection(id, caller);
-    const { list } = conn.config as { list: string };
-    const { values, sample } = await this.signIn(tool, list, body?.values);
+    const { values, sample } = await this.signIn(tool, configOf(conn).list, body?.values);
     const { open, sealed } = this.split(tool, values);
     const updatedAt = new Date().toISOString();
     this.store.update('credentials', String(conn.credentialRefId), { _secretPayload: sealSecret(sealed), updatedAt });
     this.store.update('connections', id, {
-      baseUrl: tool.baseUrl(values), config: { ...(conn.config as object), values: open }, updatedAt,
+      baseUrl: tool.baseUrl(values), config: { ...configOf(conn), values: open }, updatedAt,
     });
     return { sample };
   }
@@ -65,7 +64,11 @@ export class CatalogueService {
     const list = listOf(tool, body?.list);
     const target = this.store.get('connections', String(body?.targetConnectionId));
     if (target?.kind !== 'INTERNAL_APPLICATION_API') throw new BadRequestException('Choose the Form API connection to write to');
-    const sample = await this.sample(conn, tool, list.key, caller);
+    const client = new ToolClient(tool, savedValues(this.store, conn, caller.organizationId));
+    const sample = await readSample(client, list);
+    if (!sample.record) {
+      throw new BadRequestException(`${tool.name} has no ${list.label.toLowerCase()} this sign-in can see, so there are no fields to match yet. Check its access, or add one in ${tool.name} and try again.`);
+    }
 
     const name = `${conn.name}: ${list.label}`;
     const prompt = `Read ${list.label.toLowerCase()} from ${tool.name} and create or update records in our internal form.`;
@@ -75,18 +78,8 @@ export class CatalogueService {
     this.vis.setDirectionConnections(integrationId, { sourceConnectionId: id, targetConnectionId: target.id });
     this.vis.readFromToolList(integrationId, list);
     this.vis.updateIntegration(integrationId, { name });
-    if (sample.record) this.vis.setSampleSourceData(integrationId, sample.record);
+    this.vis.setSampleSourceData(integrationId, sample.record);
     return { integrationId, sample };
-  }
-
-  /** The first records of a list, read with the saved sign-in. */
-  async sampleOf(id: string, listKey: string | undefined, caller: VisCaller): Promise<ToolSample> {
-    const { conn, tool } = this.toolConnection(id, caller);
-    return this.sample(conn, tool, listKey || String((conn.config as any).list), caller);
-  }
-
-  private sample(conn: VisRecord, tool: ToolDefinition, listKey: string, caller: VisCaller) {
-    return readSample(new ToolClient(tool, savedValues(this.store, conn, caller.organizationId)), listOf(tool, listKey));
   }
 
   private async signIn(tool: ToolDefinition, listKey: unknown, input: unknown) {
