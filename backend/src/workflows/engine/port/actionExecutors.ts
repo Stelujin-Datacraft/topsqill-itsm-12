@@ -2,6 +2,7 @@
 import { workflowDb } from './workflow-db';
 import { NodeExecutionContext } from './nodeExecutionContext';
 import { RecordActionExecutors } from './recordActionExecutors';
+import { isChatType, sendChatMessage } from '../../automation/chat-message';
 
 export interface ActionExecutionResult {
   success: boolean;
@@ -173,6 +174,12 @@ export class ActionExecutors {
       }
       
       console.log('📧 Final notification config:', JSON.stringify(notificationConfig, null, 2));
+
+      // A channel gets one message, so there are no recipients to look up.
+      if (isChatType(notificationConfig?.type)) {
+        const output = await sendChatMessage(context, notificationConfig);
+        return { success: true, output, actionDetails: { actionType: 'send_notification', result: 'success', notificationType: notificationConfig.type } };
+      }
 
       // For in-app notifications, subject and message are required
       if (notificationConfig?.type === 'in_app' || !notificationConfig?.type) {

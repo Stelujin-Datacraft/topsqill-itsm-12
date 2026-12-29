@@ -113,6 +113,39 @@ const RECORDS: Record<string, Record<string, (i: number) => Row>> = {
       'resource-groups': (i) => ({ id: `/subscriptions/${GUID}/resourceGroups/rg-sample-${i + 1}`, name: `rg-sample-${i + 1}`, type: 'Microsoft.Resources/resourceGroups', location: location(i), properties: { provisioningState: 'Succeeded' } }),
     };
   })(),
+  aws: (() => {
+    const region = 'ap-south-1';
+    const account = '000000000000';
+    const purpose = (i: number) => pick(['website', 'payroll', 'reports', 'mail'], i);
+    const tagged = (i: number, Name: string) => {
+      const Tag = { owner: pick(PEOPLE, i).name, environment: pick(['production', 'test'], i) };
+      return { Name, Tags: Object.entries({ Name, ...Tag }).map(([key, value]) => `${key}=${value}`), Tag };
+    };
+    const server = (i: number) => `i-${String(i + 1).padStart(17, '0')}`;
+    const kinds = [['ec2', 'instance/', 'server'], ['rds', 'db:', 'database'], ['lambda', 'function:', 'function'], ['s3', '', 'files']] as const;
+    return {
+      servers: (i) => ({
+        InstanceId: server(i), ...tagged(i, `${purpose(i)}-server-${i + 1}`), InstanceType: pick(['t3.medium', 'm6i.large'], i), State: { Code: i % 4 ? 16 : 80, Name: i % 4 ? 'running' : 'stopped' },
+        PlatformDetails: pick(['Linux/UNIX', 'Windows'], i), PrivateIpAddress: device(i).ip, PublicIpAddress: i % 3 ? null : `203.0.113.${10 + i}`, Placement: { AvailabilityZone: `${region}${pick(['a', 'b'], i)}` },
+        VpcId: 'vpc-00000000000000001', SecurityGroups: ['default'], LaunchTime: iso(i), Owner: account,
+      }),
+      databases: (i) => ({
+        DBInstanceIdentifier: `${purpose(i)}-db-${i + 1}`, DBInstanceArn: `arn:aws:rds:${region}:${account}:db:${purpose(i)}-db-${i + 1}`, ...tagged(i, `${purpose(i)}-db-${i + 1}`), Engine: pick(['postgres', 'mysql'], i), EngineVersion: pick(['16.4', '8.0.39'], i),
+        DBInstanceClass: 'db.t4g.medium', DBInstanceStatus: 'available', AllocatedStorage: 100 + i * 20, MultiAZ: i % 2 === 0, StorageEncrypted: true, PubliclyAccessible: false, InstanceCreateTime: iso(i),
+      }),
+      buckets: (i) => ({ Name: `sample-${purpose(i)}-files-${i + 1}`, CreationDate: iso(i), BucketRegion: region }),
+      functions: (i) => ({
+        FunctionName: `${purpose(i)}-task-${i + 1}`, FunctionArn: `arn:aws:lambda:${region}:${account}:function:${purpose(i)}-task-${i + 1}`, Runtime: pick(['nodejs22.x', 'python3.13'], i), Description: `Sample function ${i + 1}`,
+        MemorySize: 256, Timeout: 30, CodeSize: 48_000 + i * 1000, LastModified: `${day(i)}T09:15:00.000+0000`,
+      }),
+      users: (i) => ({ UserName: pick(PEOPLE, i).email.split('@')[0], UserId: `SAMPLE${1001 + i}`, Arn: `arn:aws:iam::${account}:user/${pick(PEOPLE, i).email.split('@')[0]}`, Path: '/', CreateDate: iso(i), PasswordLastUsed: i % 3 ? iso(i) : null }),
+      resources: (i) => {
+        const [Service, prefix, name] = pick(kinds, i);
+        const place = Service === 's3' ? '::' : `${region}:${account}:`;
+        return { ResourceARN: `arn:aws:${Service}:${place}${prefix}${purpose(i)}-${name}-${i + 1}`, Service, Region: Service === 's3' ? null : region, Account: Service === 's3' ? null : account, ...tagged(i, `${purpose(i)}-${name}-${i + 1}`) };
+      },
+    };
+  })(),
   crowdstrike: {
     hosts: (i) => ({ device_id: `d1${String(i + 1).padStart(30, '0')}`, hostname: device(i).name, platform_name: device(i).os === 'macOS' ? 'Mac' : device(i).os, os_version: device(i).os === 'macOS' ? 'Sonoma (14)' : device(i).name.startsWith('SERVER') ? 'Windows Server 2022' : 'Windows 11', local_ip: device(i).ip, serial_number: device(i).serial, system_manufacturer: device(i).maker, system_product_name: device(i).model, agent_version: '7.18.18604.0', status: 'normal', first_seen: '2026-11-02T08:00:00Z', last_seen: iso(i) }),
     vulnerabilities: (i) => {
@@ -164,7 +197,7 @@ const RECORDS: Record<string, Record<string, (i: number) => Row>> = {
 export function sampleValues(tool: ToolDefinition): ToolValues {
   return Object.fromEntries(tool.fields.map((field) => {
     const candidates = [field.options?.[0].value, 'sample', GUID, 'sample@example.com'];
-    return [field.key, candidates.find((value) => value && (!field.pattern || field.pattern.test(value)))!];
+    return [field.key, candidates.find((value) => value && (!field.pattern || field.pattern.test(value))) ?? 'sample'];
   }));
 }
 

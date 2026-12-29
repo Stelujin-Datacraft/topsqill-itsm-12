@@ -18,7 +18,9 @@ export interface ReadyTool {
   steps: string[];
   docsUrl: string;
   fields: ToolField[];
+  /** Empty for a tool that only takes messages. */
   lists: Array<{ key: string; label: string; access: string; note?: string }>;
+  sends?: boolean;
 }
 
 export interface VisConnection {
@@ -35,6 +37,18 @@ export interface ToolSample {
   record: Record<string, unknown> | null;
 }
 
+/** A tool that gives records answers with a sample of them, and one that takes messages with a note. */
+export interface Connected {
+  sample?: ToolSample;
+  note?: string;
+}
+
+export interface ChatChannel {
+  id: string;
+  name: string;
+  private: boolean;
+}
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const { data, error } = await request<T>(
     `/vis${path}`,
@@ -48,13 +62,16 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 export const catalogueApi = {
   tools: () => call<ReadyTool[]>('/catalogue'),
   connections: () => call<VisConnection[]>('/connections'),
-  connect: (tool: string, body: { name: string; list: string; values: Record<string, string> }) =>
-    call<{ connection: VisConnection; sample: ToolSample }>(`/catalogue/${tool}/connect`, body),
+  connect: (tool: string, body: { name: string; list?: string; values: Record<string, string> }) =>
+    call<{ connection: VisConnection } & Connected>(`/catalogue/${tool}/connect`, body),
   /** Made-up records, for trying a tool without an account. */
-  connectSample: (tool: string, list: string) =>
-    call<{ connection: VisConnection; sample: ToolSample }>(`/catalogue/${tool}/sample`, { list }),
+  connectSample: (tool: string, list?: string) =>
+    call<{ connection: VisConnection } & Connected>(`/catalogue/${tool}/sample`, { list }),
   updateSignIn: (connectionId: string, values: Record<string, string>) =>
-    call<{ sample: ToolSample }>(`/connections/${connectionId}/sign-in`, { values }),
+    call<Connected>(`/connections/${connectionId}/sign-in`, { values }),
+  channels: (connectionId: string) => call<ChatChannel[]>(`/connections/${connectionId}/channels`),
+  /** `sent` is false for sample data, where nothing leaves Topsqill. */
+  sendTestMessage: (connectionId: string, channel?: string) => call<{ sent: boolean }>(`/connections/${connectionId}/test-message`, { channel }),
   /** Creates the integration, and the Form API connection first when there is none yet. */
   startIntegration: async (connectionId: string, list: string) => {
     const target = await ensureFormApiTarget(await catalogueApi.connections(), (body) => call<VisConnection>('/connections', body));

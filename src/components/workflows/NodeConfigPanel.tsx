@@ -13,11 +13,13 @@ import { WorkflowNode } from '@/types/workflow';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check } from 'lucide-react';
 import { WORKFLOW_ACTIONS } from '@/lib/workflowActionLabels';
+import { isChatNotification, validateChatNotification } from '@/lib/workflowChat';
 import { FormSelector } from './FormSelector';
 import { UserSelector } from './UserSelector';
 import { EnhancedUserSelector } from './EnhancedUserSelector';
 import { FormStatusSelector } from './FormStatusSelector';
 import { FormFieldSelector } from './FormFieldSelector';
+import { ChatMessageConfig } from './ChatMessageConfig';
 import { WorkflowEmailTemplateSelector } from './WorkflowEmailTemplateSelector';
 import { EnhancedConditionBuilder } from './conditions/EnhancedConditionBuilder';
 import { resolveCrossRefLinkedForm } from '@/utils/crossRefConfig';
@@ -403,6 +405,13 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
     }
     if (node.type === 'action') {
       const actionType = localConfig?.actionType;
+      const chatError = actionType === 'send_notification' && isChatNotification(localConfig?.notificationConfig)
+        ? validateChatNotification(localConfig.notificationConfig)
+        : null;
+      if (chatError) {
+        toast({ title: "Error", description: chatError, variant: "destructive" });
+        return false;
+      }
       try {
         if (actionType === 'change_field_value') validateLinkedRecordFilter(localConfig?.recordFilter);
         if (actionType === 'create_combination_records') {
@@ -770,7 +779,8 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                     onValueChange={(value) => handleConfigUpdate('notificationConfig', { 
                       ...localConfig?.notificationConfig, 
                       type: value,
-                      ...(value === 'in_app' ? { emailTemplateId: undefined, emailTemplateName: undefined } : {})
+                      connectionId: undefined, connectionName: undefined, channelId: undefined, channelName: undefined,
+                      ...(value !== 'email' ? { emailTemplateId: undefined, emailTemplateName: undefined } : {})
                     })}
                   >
                     <SelectTrigger>
@@ -779,9 +789,20 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                     <SelectContent className="bg-background z-50">
                       <SelectItem value="email">Email</SelectItem>
                       <SelectItem value="in_app">In-App Notification</SelectItem>
+                      <SelectItem value="slack">Slack message</SelectItem>
+                      <SelectItem value="teams">Microsoft Teams message</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
+
+                {isChatNotification(localConfig?.notificationConfig) && (
+                  <ChatMessageConfig
+                    key={localConfig.notificationConfig.type}
+                    config={localConfig.notificationConfig}
+                    formFields={formFields}
+                    onChange={(config) => handleConfigUpdate('notificationConfig', config)}
+                  />
+                )}
 
                 {localConfig?.notificationConfig?.type === 'email' && (
                   <WorkflowEmailTemplateSelector
@@ -798,7 +819,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                   />
                 )}
 
-                {localConfig?.notificationConfig?.type !== 'email' && (
+                {['in_app', undefined].includes(localConfig?.notificationConfig?.type) && (
                   <div className="space-y-2">
                     <Label>Send To</Label>
                     <EnhancedUserSelector
@@ -814,7 +835,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                   </div>
                 )}
 
-                {localConfig?.notificationConfig?.type !== 'email' && (
+                {['in_app', undefined].includes(localConfig?.notificationConfig?.type) && (
                   <div>
                     <Label htmlFor="subject">Subject</Label>
                     <Input
@@ -829,7 +850,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                   </div>
                 )}
 
-                {localConfig?.notificationConfig?.type !== 'email' && (
+                {['in_app', undefined].includes(localConfig?.notificationConfig?.type) && (
                   <div>
                     <Label htmlFor="message">Message</Label>
                     <Textarea
@@ -845,7 +866,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                 )}
 
                 {((localConfig?.notificationConfig?.type === 'email' && localConfig?.notificationConfig?.emailTemplateId) ||
-                  (localConfig?.notificationConfig?.type !== 'email' && localConfig?.notificationConfig?.subject && localConfig?.notificationConfig?.message)) && (
+                  (localConfig?.notificationConfig?.type === 'in_app' && localConfig?.notificationConfig?.subject && localConfig?.notificationConfig?.message)) && (
                   <div className="text-xs text-blue-600 bg-blue-50 p-2 rounded">
                     <strong>Configuration:</strong> Send {localConfig.notificationConfig.type} notification 
                     {localConfig.notificationConfig.type === 'email' && localConfig.notificationConfig.emailTemplateName && (

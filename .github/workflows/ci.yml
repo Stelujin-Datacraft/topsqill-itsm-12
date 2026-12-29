@@ -46,6 +46,7 @@ jobs:
           npm run test:form-api
           npm run test:vis:form-runs
           npm run test:vis:catalogue
+          npm run test:vis:messages
           npx tsx test/entitlements/module-entitlements.test.ts
           npx tsx test/entitlements/solution-grants.test.ts
           npx tsx test/entitlements/billing-offer.test.ts

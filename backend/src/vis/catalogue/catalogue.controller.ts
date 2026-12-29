@@ -40,4 +40,14 @@ export class CatalogueController {
   ) {
     return this.catalogue.startIntegration(id, body, caller);
   }
+
+  @Get('connections/:id/channels')
+  channels(@VisCallerParam() caller: VisCaller, @Param('id') id: string) {
+    return this.catalogue.channels(id, caller);
+  }
+
+  @Post('connections/:id/test-message')
+  testMessage(@VisCallerParam() caller: VisCaller, @Param('id') id: string, @Body() body: { channel?: string }) {
+    return this.catalogue.testMessage(id, body, caller);
+  }
 }

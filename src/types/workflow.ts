@@ -76,7 +76,7 @@ export interface WorkflowNode {
     };
     // Notification configuration
     notificationConfig?: {
-      type: 'email' | 'sms' | 'in_app' | 'webhook';
+      type: 'email' | 'sms' | 'in_app' | 'webhook' | 'slack' | 'teams';
       message: string;
       recipients?: string[];
       recipientFieldPath?: string; // extract from form data

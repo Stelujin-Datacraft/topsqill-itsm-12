@@ -3,6 +3,7 @@
  * addresses, sign-in, lists and paging. Addresses are built from checked values, so a saved
  * key can only ever be sent to the tool it belongs to.
  */
+import { awsFetch } from './aws';
 
 export interface ToolField {
   key: string;
@@ -76,7 +77,12 @@ export interface ToolDefinition {
   omit?: string[];
   /** Read during the connection test when the lists do not reject a wrong sign-in. */
   checkPath?: string;
+  /** Reads the tool in another way than a plain web request. */
+  fetcher?: (values: ToolValues) => typeof fetch;
+  /** What can be read. Empty for a tool that only sends messages. */
   lists: ToolList[];
+  /** Workflows can post messages to this tool. */
+  sends?: boolean;
 }
 
 const GUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -154,6 +160,11 @@ const zohoList = (module: string, fields: string): ToolList => ({
 const azureList = (key: string, label: string, path: string): ToolList => ({
   key, label, path, pageSize: 1000, items: 'value', paging: { kind: 'link', at: 'nextLink' }, idField: 'id',
   access: 'The Reader role on the subscription.',
+});
+
+const awsList = (key: string, label: string, pageSize: number, idField: string, permission: string, note?: string): ToolList => ({
+  key, label, path: `/${key}?size={size}`, pageSize, items: 'items', paging: { kind: 'token', at: 'next', param: 'next' }, idField,
+  access: `The permission ${permission}.`, note,
 });
 
 export const TOOLS: ToolDefinition[] = [
@@ -317,6 +328,37 @@ export const TOOLS: ToolDefinition[] = [
     ],
   },
   {
+    key: 'aws',
+    name: 'Amazon Web Services',
+    signIn: 'Access key',
+    steps: [
+      'In the AWS console, open IAM, then Users, and create a user for Topsqill without console access.',
+      'Attach the AWS policy ViewOnlyAccess. To read tagged resources too, also attach ResourceGroupsandTagEditorReadOnlyAccess.',
+      'Open that user, then Security credentials, and create an access key. The secret is shown only once.',
+    ],
+    docsUrl: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html',
+    fields: [
+      {
+        key: 'region', label: 'Region', placeholder: 'ap-south-1', help: 'Such as ap-south-1 for Mumbai. Connect again for each other region you use.',
+        pattern: /^[a-z]{2}(-[a-z]+)+-\d$/, patternHint: 'a region code such as ap-south-1',
+      },
+      { key: 'accessKeyId', label: 'Access key ID', placeholder: 'AKIA...', pattern: /^AKIA[A-Z0-9]{12,28}$/, patternHint: 'the ID of a long-term access key, which starts with AKIA' },
+      { key: 'secretAccessKey', label: 'Secret access key', secret: true },
+    ],
+    baseUrl: (v) => `https://${v.region}.console.aws.amazon.com`,
+    // Amazon's SDK signs each request instead.
+    auth: { kind: 'headers', headers: () => ({}) },
+    fetcher: awsFetch,
+    lists: [
+      awsList('servers', 'Servers', 200, 'InstanceId', 'ec2:DescribeInstances'),
+      awsList('databases', 'Databases', 100, 'DBInstanceArn', 'rds:DescribeDBInstances'),
+      awsList('buckets', 'Storage buckets', 200, 'Name', 's3:ListAllMyBuckets', 'Buckets from every region are listed.'),
+      awsList('functions', 'Functions', 50, 'FunctionArn', 'lambda:ListFunctions'),
+      awsList('users', 'Users', 100, 'Arn', 'iam:ListUsers', 'Users belong to the whole account, not to one region.'),
+      awsList('resources', 'All tagged resources', 100, 'ResourceARN', 'tag:GetResources', 'AWS leaves out resources that never had a tag.'),
+    ],
+  },
+  {
     key: 'crowdstrike',
     name: 'CrowdStrike Falcon',
     signIn: 'API client',
@@ -467,6 +509,49 @@ export const TOOLS: ToolDefinition[] = [
       zohoList('Accounts', 'Account_Name,Industry,Phone,Website,Billing_City,Billing_Country,Owner,Created_Time,Modified_Time'),
       zohoList('Deals', 'Deal_Name,Stage,Amount,Closing_Date,Account_Name,Contact_Name,Owner,Created_Time,Modified_Time'),
     ],
+  },
+  {
+    key: 'slack',
+    name: 'Slack',
+    signIn: 'Bot token',
+    steps: [
+      'Open api.slack.com/apps and create an app from scratch in your workspace. Its name is what people see as the sender.',
+      'Under OAuth & Permissions, add these bot token scopes: chat:write, chat:write.public, channels:read and groups:read.',
+      'Choose Install to Workspace, then copy the Bot User OAuth Token.',
+      'For a private channel, invite the app there first by typing /invite and its name.',
+    ],
+    docsUrl: 'https://docs.slack.dev/quickstart/',
+    fields: [
+      { key: 'token', label: 'Bot token', placeholder: 'xoxb-...', secret: true, pattern: /^xoxb-[\w-]+$/, patternHint: 'the Bot User OAuth Token, which starts with xoxb-' },
+    ],
+    baseUrl: () => 'https://slack.com',
+    auth: { kind: 'headers', headers: (v) => ({ Authorization: `Bearer ${v.token}` }) },
+    lists: [],
+    sends: true,
+  },
+  {
+    key: 'teams',
+    name: 'Microsoft Teams',
+    signIn: 'Channel link',
+    steps: [
+      'In Teams, open the menu next to the channel and choose Workflows.',
+      'Pick "Send webhook alerts to a channel", then choose the team and channel and save.',
+      'Copy the link it shows and enter it here. Each channel has its own link.',
+    ],
+    docsUrl: 'https://support.microsoft.com/en-us/office/create-incoming-webhooks-with-workflows-for-microsoft-teams-8ae491c7-0394-4861-ba59-055e33f75498',
+    fields: [
+      { key: 'channel', label: 'Channel name', placeholder: 'IT Support', help: 'Only so that you can recognise it here.' },
+      {
+        key: 'link', label: 'Workflow link', secret: true, help: 'Anyone with this link can post in the channel, so it is saved like a password.',
+        // Only Microsoft's own addresses, so the message cannot be sent anywhere else.
+        pattern: /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(environment\.api\.powerplatform\.com|logic\.azure\.com)(:443)?\/\S+$/i,
+        patternHint: 'the link from a Teams workflow, on powerplatform.com or logic.azure.com. Older webhook.office.com links have stopped working',
+      },
+    ],
+    baseUrl: () => 'https://teams.microsoft.com',
+    auth: { kind: 'headers', headers: () => ({}) },
+    lists: [],
+    sends: true,
   },
 ];
 
