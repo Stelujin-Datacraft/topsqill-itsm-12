@@ -66,7 +66,7 @@ function sourceFieldsFromSampleJson(sampleJson: string): Array<{ name: string }>
         : parsed;
     if (row && typeof row === 'object' && !Array.isArray(row)) {
       return Object.keys(row)
-        .filter((k) => typeof (row as any)[k] !== 'object')
+        .filter((k) => (row as any)[k] === null || typeof (row as any)[k] !== 'object')
         .map((name) => ({ name }));
     }
   } catch {
@@ -197,7 +197,9 @@ export default function VisIntegrationDetail() {
         }
         // Prefill CrowdStrike sample when source looks like Falcon/Mockoon
         const sourceId = integ?.directions?.[0]?.sourceConnectionId;
-        if (sourceId) {
+        if (integ?.sourceSample) {
+          setSampleJson(JSON.stringify(integ.sourceSample, null, 2));
+        } else if (sourceId) {
           const conns = await visApi.listConnections();
           const source = conns.find((c: any) => c.id === sourceId);
           if (source && /crowdstrike|falcon|mockoon|device/i.test(String(source.name || ''))) {
@@ -1032,7 +1034,7 @@ export default function VisIntegrationDetail() {
             <div>
               <CardTitle className="text-base">Target form & schema</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Discover Forms, then select a form — schema and mappings load automatically.
+                Select a form. Its fields and mappings load automatically.
               </p>
             </div>
             <div className="flex gap-2">
@@ -1059,7 +1061,7 @@ export default function VisIntegrationDetail() {
                   }}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="CrowdStrike / Mockoon" />
+                    <SelectValue placeholder="Select source" />
                   </SelectTrigger>
                   <SelectContent>
                     {connections
@@ -1165,7 +1167,7 @@ export default function VisIntegrationDetail() {
             <div>
               <CardTitle className="text-base">AI field mapping</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Mockoon/CrowdStrike source fields → your discovered form fields (not Vulnerability defaults).
+                Source fields on the left, your form's fields on the right.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -1440,7 +1442,7 @@ export default function VisIntegrationDetail() {
             <CardHeader>
               <CardTitle className="text-base">Run</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Writes mapped CrowdStrike devices into your selected form. Dry Run never writes — this step does.
+                Writes the matched records into your selected form. Dry Run never writes — this step does.
               </p>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-3">

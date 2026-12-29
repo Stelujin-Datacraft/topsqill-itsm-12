@@ -120,6 +120,9 @@ export default function VisDashboard() {
       actions={
           <>
             <Button asChild variant="outline">
+              <Link to="/vis/catalogue">Browse catalogue</Link>
+            </Button>
+            <Button asChild variant="outline">
               <Link to="/vis/new">Describe</Link>
             </Button>
             {integrations.length > 0 && (
