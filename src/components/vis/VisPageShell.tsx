@@ -57,10 +57,9 @@ export function VisPageHeader(_props: {
 export function VisSubnav({
   active,
 }: {
-  active: 'dashboard' | 'catalogue' | 'integrations' | 'connections' | 'mid' | 'executions' | 'enterprise';
+  active: 'catalogue' | 'integrations' | 'connections' | 'mid' | 'executions' | 'enterprise';
 }) {
   const items = [
-    { id: 'dashboard' as const, label: 'Overview', to: '/vis' },
     { id: 'catalogue' as const, label: 'Catalogue', to: '/vis/catalogue' },
     { id: 'integrations' as const, label: 'Integrations', to: '/vis/integrations' },
     { id: 'connections' as const, label: 'Connections', to: '/vis/connections' },
