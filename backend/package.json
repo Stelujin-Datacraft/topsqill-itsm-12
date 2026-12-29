@@ -4,7 +4,7 @@
   "description": "NestJS backend API for TopSqill platform",
   "private": true,
   "scripts": {
-    "build": "nest build",
+    "build": "nest build && node scripts/build-mid-server.mjs",
     "start": "nest start",
     "start:dev": "TSC_COMPILE_ON_ERROR=true nest start --watch",
     "start:prod": "node dist/main",
@@ -14,6 +14,7 @@
     "test:vis:form-runs": "npx tsx test/vis/vis.form-runs.test.ts",
     "test:vis:catalogue": "npx tsx test/vis/vis.catalogue.test.ts",
     "test:vis:messages": "npx tsx test/vis/vis.messages.test.ts",
+    "test:vis:mid": "npx tsx test/vis/vis.mid.test.ts",
     "test:vis": "VIS_STORE_MEMORY=1 VIS_PERSISTENCE=memory npx tsx test/vis/vis.phase1.test.ts && VIS_STORE_MEMORY=1 VIS_PERSISTENCE=memory npx tsx test/vis/vis.phase2.test.ts && VIS_STORE_MEMORY=1 VIS_PERSISTENCE=memory VIS_PERF_COUNT=2000 npx tsx test/vis/vis.phase3.test.ts && VIS_STORE_MEMORY=1 VIS_PERSISTENCE=memory VIS_EVENT_LOAD=500 npx tsx test/vis/vis.phase4.test.ts && VIS_STORE_MEMORY=1 VIS_PERSISTENCE=memory npx tsx test/vis/vis.phase5-10.test.ts",
     "test:vis:phase3": "VIS_STORE_MEMORY=1 VIS_PERF_COUNT=2000 npx tsx test/vis/vis.phase3.test.ts && VIS_STORE_MEMORY=1 VIS_EVENT_LOAD=500 npx tsx test/vis/vis.phase4.test.ts",
     "test:vis:perf100k": "VIS_STORE_MEMORY=1 VIS_PERF_COUNT=100000 npx tsx test/vis/vis.phase3.test.ts",
@@ -66,6 +67,7 @@
     "bullmq": "^5.81.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
+    "fast-xml-parser": "^5.12.2",
     "hono": "^4.12.32",
     "ioredis": "^5.11.1",
     "nodemailer": "^6.9.16",
@@ -80,8 +82,16 @@
     "@nestjs/cli": "^10.4.9",
     "@nestjs/schematics": "^10.2.3",
     "@types/express": "^5.0.0",
+    "@types/mssql": "^12.3.2",
     "@types/node": "^22.10.2",
     "@types/nodemailer": "^6.4.17",
+    "esbuild": "^0.28.2",
+    "hdb": "^2.31.1",
+    "ldapts": "^9.3.11",
+    "mongodb": "^6.22.0",
+    "mssql": "^12.8.9",
+    "mysql2": "^3.27.0",
+    "oracledb": "^26.2.0",
     "typescript": "^5.7.2"
   }
 }

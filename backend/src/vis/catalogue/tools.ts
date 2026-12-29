@@ -4,6 +4,9 @@
  * key can only ever be sent to the tool it belongs to.
  */
 import { awsFetch } from './aws';
+import { graphList, graphSteps, GUID, MICROSOFT_FIELDS, microsoft, NAME, ZOHO_FIELDS, zohoAuth, zohoSteps } from './define';
+import { OWN_TOOLS } from './own-details';
+import { READY_MADE } from './ready-made';
 
 export interface ToolField {
   key: string;
@@ -17,21 +20,49 @@ export interface ToolField {
   options?: Array<{ value: string; label: string }>;
   pattern?: RegExp;
   patternHint?: string;
+  optional?: boolean;
+  /** Only asked when another field has one of these values. */
+  when?: { field: string; is: string[] };
+  /** Pasted from a file, so it may have several lines. */
+  multiline?: boolean;
+}
+
+/** Where a list that is asked for with a POST has got to. */
+export interface BodyPage {
+  /** Counts from 1. */
+  page: number;
+  /** Records already read. */
+  read: number;
+  size: number;
+  cursor: string;
+  token: string;
 }
 
 export type Paging =
   /** The response holds the address of the next page. */
-  | { kind: 'link'; at: string }
+  | { kind: 'link'; at: string; /** Copy only this parameter, for tools that name another server in the address. */ carry?: string }
+  /** The next address is in the `Link` response header. */
+  | { kind: 'header' }
   /** The response holds a token that is sent back as `param`. */
   | { kind: 'token'; at: string; param: string }
   /** `param` counts the records already read. */
   | { kind: 'offset'; param: string }
+  /** `param` counts pages. */
+  | { kind: 'page'; param: string; first?: number }
+  /** `param` is the `field` of the last record read. */
+  | { kind: 'last'; param: string; field: string }
+  /** For a list with a `body`, which places the position itself. Without `at`, reading stops at an empty page. */
+  | { kind: 'body'; at?: string; path?: string }
+  | { kind: 'custom'; next: (url: URL, body: unknown, read: number, count: number) => string | null }
   | { kind: 'none' };
 
 export interface ToolList {
   key: string;
   label: string;
-  /** `{size}` is replaced by the number of records to ask for. */
+  /**
+   * `{size}` is replaced by the number of records to ask for, `{now}` and `{ago30}` by a time, and
+   * `{field}` by what was entered. A full address is used as it is.
+   */
   path: string;
   pageSize: number;
   /** Where the records are in the response. Empty when the response is the list. */
@@ -41,6 +72,22 @@ export interface ToolList {
   idField: string;
   /** Object whose fields are lifted to the top level. */
   unwrap?: string;
+  /** Asks with a POST. Text is sent as it is, and an object as JSON or as a form. */
+  body?: (values: ToolValues, page: BodyPage) => string | Record<string, unknown>;
+  form?: boolean;
+  headers?: (values: ToolValues) => Record<string, string>;
+  /** Finds the records when they are not simply a list at `items`. */
+  rows?: (body: unknown, values: ToolValues) => Array<Record<string, unknown>>;
+  /** Reshapes one record before its fields are lifted. */
+  shape?: (record: Record<string, unknown>) => Record<string, unknown>;
+  /** The tool refuses to go further than this many records. */
+  max?: number;
+  /** Where the response says whether there is more. */
+  more?: string;
+  /** The tool leaves the list out when it is empty. */
+  omitsEmpty?: boolean;
+  /** Field names of a record, separated by commas. Used to make sample records. */
+  sample?: string;
   /** What the account needs before it can read this list. */
   access: string;
   note?: string;
@@ -48,11 +95,22 @@ export interface ToolList {
 
 export type ToolAuth =
   | { kind: 'basic'; username: string; password: string }
-  | { kind: 'headers'; headers: (values: ToolValues) => Record<string, string> }
+  | { kind: 'headers'; headers: (values: ToolValues, url: URL) => Record<string, string> }
+  /** The key can only be sent in the address. */
+  | { kind: 'query'; query: (values: ToolValues) => Record<string, string> }
   | {
       kind: 'token';
       url: (values: ToolValues) => string;
-      body: (values: ToolValues) => Record<string, string>;
+      body: (values: ToolValues) => Record<string, unknown>;
+      json?: boolean;
+      method?: 'GET';
+      headers?: (values: ToolValues) => Record<string, string>;
+      /** Where the token is in the answer. Empty when the answer is the token. */
+      at?: string;
+      /** How the token is sent, when it is not `Authorization: Bearer`. */
+      send?: (token: string, values: ToolValues) => Record<string, string>;
+      /** Values that change with every sign-in and have to be saved again. */
+      rotates?: Record<string, string>;
       /** Swaps a one-time code for values that keep working. */
       exchange?: {
         body: (values: ToolValues) => Record<string, string>;
@@ -83,45 +141,14 @@ export interface ToolDefinition {
   lists: ToolList[];
   /** Workflows can post messages to this tool. */
   sends?: boolean;
+  /**
+   * `either`: the address was typed in, so it may be public or only open inside a company network.
+   * `mid`: only a MID server can reach it. Otherwise the tool is reached over the internet.
+   */
+  reach?: 'either' | 'mid';
+  /** Adjusts a list to what was entered. */
+  resolve?: (list: ToolList, values: ToolValues) => ToolList;
 }
-
-const GUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const NAME = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i;
-
-const microsoft = (resource: string): ToolAuth => ({
-  kind: 'token',
-  url: (v) => `https://login.microsoftonline.com/${v.tenant}/oauth2/v2.0/token`,
-  body: (v) => ({
-    grant_type: 'client_credentials',
-    client_id: v.clientId,
-    client_secret: v.clientSecret,
-    scope: `${resource}/.default`,
-  }),
-});
-
-const MICROSOFT_FIELDS: ToolField[] = [
-  {
-    key: 'tenant', label: 'Tenant ID', placeholder: '00000000-0000-0000-0000-000000000000',
-    help: 'On the app registration\'s Overview page, "Directory (tenant) ID".',
-    pattern: GUID, patternHint: 'a tenant ID such as 00000000-0000-0000-0000-000000000000',
-  },
-  {
-    key: 'clientId', label: 'Application ID', placeholder: '00000000-0000-0000-0000-000000000000',
-    help: 'On the same page, "Application (client) ID".',
-    pattern: GUID, patternHint: 'an application ID such as 00000000-0000-0000-0000-000000000000',
-  },
-  { key: 'clientSecret', label: 'Client secret', help: 'The secret\'s Value, not its Secret ID.', secret: true },
-];
-
-const graphSteps = (permissions: string) => [
-  'In the Microsoft Entra admin centre, open App registrations and create an app for Topsqill.',
-  `Under API permissions, add these Microsoft Graph application permissions: ${permissions}. Then choose "Grant admin consent".`,
-  'Under Certificates & secrets, create a client secret and copy its Value.',
-];
-
-const graphList = (list: Pick<ToolList, 'key' | 'label' | 'path' | 'pageSize' | 'access'>): ToolList => ({
-  ...list, items: 'value', paging: { kind: 'link', at: '@odata.nextLink' }, idField: 'id',
-});
 
 const serviceNowList = (key: string, label: string, table: string, idField = 'number'): ToolList => ({
   key,
@@ -167,7 +194,7 @@ const awsList = (key: string, label: string, pageSize: number, idField: string, 
   access: `The permission ${permission}.`, note,
 });
 
-export const TOOLS: ToolDefinition[] = [
+const FIRST_TOOLS: ToolDefinition[] = [
   {
     key: 'servicenow',
     name: 'ServiceNow',
@@ -469,40 +496,11 @@ export const TOOLS: ToolDefinition[] = [
     key: 'zoho-crm',
     name: 'Zoho CRM',
     signIn: 'Self Client',
-    steps: [
-      'Open the Zoho API Console and create a Self Client. Copy its client ID and client secret.',
-      'Open Generate Code, enter the scope ZohoCRM.modules.READ, choose 10 minutes and create the code.',
-      'Enter the code here before it runs out. It works once, so make a new one if you need to try again.',
-    ],
+    steps: zohoSteps('ZohoCRM.modules.READ'),
     docsUrl: 'https://www.zoho.com/developer/oauth/self-client/authorization-code-flow.html',
-    fields: [
-      {
-        key: 'region', label: 'Data centre', help: 'The ending of the address you use to open Zoho.',
-        options: [
-          { value: 'com', label: 'United States (zoho.com)' },
-          { value: 'in', label: 'India (zoho.in)' },
-          { value: 'eu', label: 'Europe (zoho.eu)' },
-          { value: 'com.au', label: 'Australia (zoho.com.au)' },
-          { value: 'jp', label: 'Japan (zoho.jp)' },
-          { value: 'ca', label: 'Canada (zohocloud.ca)' },
-          { value: 'sa', label: 'Saudi Arabia (zoho.sa)' },
-        ],
-      },
-      { key: 'clientId', label: 'Client ID' },
-      { key: 'clientSecret', label: 'Client secret', secret: true },
-      { key: 'code', label: 'Generated code', secret: true, oneTime: true },
-    ],
+    fields: ZOHO_FIELDS,
     baseUrl: (v) => `https://www.zohoapis.${v.region}`,
-    auth: {
-      kind: 'token',
-      url: (v) => `https://accounts.${v.region === 'ca' ? 'zohocloud' : 'zoho'}.${v.region}/oauth/v2/token`,
-      body: (v) => ({ grant_type: 'refresh_token', client_id: v.clientId, client_secret: v.clientSecret, refresh_token: v.refreshToken }),
-      exchange: {
-        body: (v) => ({ grant_type: 'authorization_code', client_id: v.clientId, client_secret: v.clientSecret, code: v.code }),
-        keep: { refresh_token: 'refreshToken' },
-      },
-      scheme: 'Zoho-oauthtoken',
-    },
+    auth: zohoAuth,
     lists: [
       zohoList('Leads', 'First_Name,Last_Name,Company,Email,Phone,Mobile,Lead_Status,Lead_Source,Owner,Created_Time,Modified_Time'),
       zohoList('Contacts', 'First_Name,Last_Name,Account_Name,Email,Phone,Mobile,Title,Owner,Created_Time,Modified_Time'),
@@ -555,6 +553,16 @@ export const TOOLS: ToolDefinition[] = [
   },
 ];
 
+export const TOOLS: ToolDefinition[] = [...FIRST_TOOLS, ...READY_MADE];
+
+const BY_KEY = new Map([...TOOLS, ...OWN_TOOLS].map((tool) => [tool.key, tool]));
+
 export function findTool(key: unknown): ToolDefinition | undefined {
-  return TOOLS.find((tool) => tool.key === key);
+  return BY_KEY.get(String(key));
+}
+
+/** Every catalogue name, ready-made or with the person's own details. */
+export function catalogueSetups(): ToolDefinition[] {
+  const ready = new Map(TOOLS.map((tool) => [tool.name, tool]));
+  return OWN_TOOLS.length ? [...ready.values(), ...OWN_TOOLS.filter((tool) => !ready.has(tool.name))] : TOOLS;
 }
