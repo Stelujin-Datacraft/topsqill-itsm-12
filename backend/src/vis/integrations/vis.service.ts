@@ -7,6 +7,7 @@ import { RestConnector } from '../connectors/rest.connector';
 import { formApiErrorMessage, InternalApplicationConnector } from '../connectors/internal-app.connector';
 import { maskSecrets } from '../core/security/index';
 import { sealSecret } from '../security/secret-provider';
+import { MESSAGING_KIND, testChatConnection } from '../catalogue/chat';
 import { createToolReader, testToolConnection, toolOf } from '../catalogue/tool-connection';
 import type { ToolList } from '../catalogue/tools';
 import { formApiAuth, isOwnFormApi, ownedBy, savedKeyAuth, visibleTo, type VisCaller } from '../security/vis-caller';
@@ -439,6 +440,7 @@ export class VisService {
       await this.signIn(connector, conn, String(conn.baseUrl || ''), ctx, caller);
       return connector.testConnection(ctx);
     }
+    if (conn.kind === MESSAGING_KIND) return testChatConnection(this.store, conn, caller?.organizationId || (conn.organizationId as string | null));
     if (toolOf(conn)) return testToolConnection(this.store, conn, caller?.organizationId || (conn.organizationId as string | null));
     const cfg = (conn.config || {}) as any;
     const listPath = String(cfg.listPath || '/');
@@ -1349,7 +1351,7 @@ export class VisService {
   private sourceConnection(integrationId: string, direction: DirectionConfig, caller?: VisCaller): VisRecord {
     const conn = this.boundConnection(integrationId, direction.sourceConnectionId, caller);
     // A catalogue tool knows its own address, and has none while it uses sample data.
-    if (!conn || !(conn.baseUrl || toolOf(conn))) throw new BadRequestException('Choose a source connection before running this integration');
+    if (!conn || conn.kind === MESSAGING_KIND || !(conn.baseUrl || toolOf(conn))) throw new BadRequestException('Choose a source connection before running this integration');
     return conn;
   }
 

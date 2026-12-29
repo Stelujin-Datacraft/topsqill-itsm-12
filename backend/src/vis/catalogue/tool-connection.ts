@@ -31,13 +31,14 @@ export function listOf(tool: ToolDefinition, key: unknown): ToolList {
 }
 
 /** The saved sign-in. It is only used for the organization that saved it. */
-function savedValues(store: VisStore, conn: VisRecord, organizationId: string | null | undefined): ToolValues {
+export function savedValues(store: VisStore, conn: VisRecord, organizationId: string | null | undefined): ToolValues {
   if (!organizationId || conn.organizationId !== organizationId) throw new NotFoundException('Connection not found');
   const sealed = store.get('credentials', String(conn.credentialRefId))?._secretPayload;
   if (typeof sealed !== 'string') throw new BadRequestException(`"${conn.name}" has no saved sign-in. Update it on the connection.`);
   return { ...configOf(conn).values, ...JSON.parse(openSecret(sealed)) };
 }
 
+/** Reads the connection's lists. */
 export function savedClient(store: VisStore, conn: VisRecord, organizationId: string | null | undefined, patient = false): ToolClient {
   const tool = toolOf(conn)!;
   const values = savedValues(store, conn, organizationId);

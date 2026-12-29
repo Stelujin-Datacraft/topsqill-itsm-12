@@ -5,6 +5,8 @@
  */
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 
 process.env.VIS_STORE_MEMORY = '1';
 process.env.VIS_PERSISTENCE = 'memory';
@@ -13,12 +15,14 @@ process.env.VIS_SECRET_MASTER_KEY = 'test-key';
 import { authorizeFormApi, formApiSegments, handleFormApiRequest } from '../../src/engines/form-api.engine';
 import { CatalogueService } from '../../src/vis/catalogue/catalogue.service';
 import { createToolReader } from '../../src/vis/catalogue/tool-connection';
-import { TOOLS } from '../../src/vis/catalogue/tools';
+import { TOOLS as ALL_TOOLS } from '../../src/vis/catalogue/tools';
 import { VisService } from '../../src/vis/integrations/vis.service';
 import { openSecret, sealSecret } from '../../src/vis/security/secret-provider';
 import { getVisStore } from '../../src/vis/store/vis.store';
 import { inMemoryDatabase } from '../form-api/in-memory-database';
 
+/** Slack and Teams, which only take messages, are tested in vis.messages.test.ts. */
+const TOOLS = ALL_TOOLS.filter((definition) => !definition.sends);
 const ORG = 'org-a';
 const FORM = '00000000-0000-4000-8000-000000000001';
 const APP = 'app.test';
@@ -62,6 +66,7 @@ globalThis.fetch = (async (input: any, init: RequestInit = {}) => {
 function answers(key: string): Record<string, string> {
   const known: Record<string, string> = {
     instance: 'acme', site: 'acme', domain: 'acme', email: 'it@acme.test', tenant: GUID, clientId: GUID, subscription: GUID,
+    region: 'ap-south-1', accessKeyId: 'AKIA0000000000000000',
   };
   return Object.fromEntries(TOOLS.find((t) => t.key === key)!.fields.map((field) => [
     field.key, field.options?.[1].value ?? known[field.key] ?? (field.secret ? `${SECRET}-${field.key}` : 'reader'),
@@ -100,7 +105,7 @@ const values = () => tables.form_submissions.map((row) => row.submission_data);
 
 const tests: Array<[string, () => Promise<void>]> = [
   ['every tool signs in and reads its first list, and nothing secret is returned', async () => {
-    for (const definition of TOOLS) {
+    for (const definition of TOOLS.filter(({ fetcher }) => !fetcher)) {
       const { items } = definition.lists[0];
       const secrets = Object.entries(answers(definition.key)).filter(([key]) => definition.fields.find((f) => f.key === key)!.secret).map(([, v]) => v);
       tool = ({ method }) => {
@@ -186,6 +191,8 @@ const tests: Array<[string, () => Promise<void>]> = [
       ['salesforce', 'account', { domain: 'acme.evil' }],
       ['crowdstrike', 'hosts', { cloud: 'evil.test' }],
       ['zoho-crm', 'leads', { region: 'evil' }],
+      ['aws', 'servers', { region: 'evil.test/' }],
+      ['aws', 'servers', { accessKeyId: 'ASIA0000000000000000' }],
       ['entra-id', 'users', { tenant: '../evil' }],
       ['tenable', 'assets', { accessKey: 'a\r\nX-Other: 1' }],
       ['servicenow', 'incidents', { password: '  ' }],
@@ -193,7 +200,7 @@ const tests: Array<[string, () => Promise<void>]> = [
       await assert.rejects(connect(key, list, change as any), refused(/should be|from the list|not valid|Enter the/));
     }
     await assert.rejects(connect('servicenow', 'nothing'), refused(/Choose what to bring in/));
-    await assert.rejects(catalogue.connect('slack', {}, caller()), /cannot be connected yet/);
+    await assert.rejects(catalogue.connect('zendesk', {}, caller()), /cannot be connected yet/);
     assert.deepEqual(calls, []);
   }],
 
@@ -267,6 +274,75 @@ const tests: Array<[string, () => Promise<void>]> = [
     assert.equal(failed.status, 'FAILED');
     assert.match(failed.errorMessage, /did not accept the sign-in/);
     assert.equal(issued, 3);
+  }],
+
+  ['AWS is signed by its own SDK, read to the last page, and explains a refusal', async () => {
+    const asked: Array<{ service: string; form: URLSearchParams; body: any }> = [];
+    let refuse = '';
+    const server = createServer((req, res) => {
+      let text = '';
+      req.on('data', (chunk) => { text += chunk; });
+      req.on('end', () => {
+        const signed = /Credential=AKIA0{16}\/\d{8}\/([\w-]+)\/([\w-]+)\/aws4_request/.exec(String(req.headers.authorization));
+        assert.ok(signed, 'the request is not signed');
+        const form = new URLSearchParams(text);
+        asked.push({ service: signed[2], form, body: text.startsWith('{') ? JSON.parse(text) : null });
+        if (refuse) {
+          res.writeHead(refuse === 'UnauthorizedOperation' ? 403 : refuse === 'RequestLimitExceeded' ? 503 : 401);
+          return res.end(`<Response><Errors><Error><Code>${refuse}</Code><Message>AWS says no</Message></Error></Errors></Response>`);
+        }
+        if (signed[2] === 'tagging') {
+          res.setHeader('content-type', 'application/x-amz-json-1.1');
+          return res.end(JSON.stringify({ ResourceTagMappingList: [{ ResourceARN: 'arn:aws:s3:::files', Tags: [] }, { ResourceARN: 'arn:aws:rds:ap-south-1:1:db:main', Tags: [{ Key: 'Name', Value: 'Main' }] }], PaginationToken: '' }));
+        }
+        if (signed[2] === 'lambda') {
+          res.setHeader('content-type', 'application/json');
+          return res.end(JSON.stringify({ Functions: [{ FunctionName: 'f', FunctionArn: 'arn:f', Environment: { Variables: { DB_PASSWORD: SECRET } } }] }));
+        }
+        const instance = (id: string, name: string) => `<item><ownerId>1</ownerId><instancesSet><item><instanceId>${id}</instanceId><instanceState><code>16</code><name>running</name></instanceState><launchTime>2026-12-01T09:15:00.000Z</launchTime><tagSet><item><key>Name</key><value>${name}</value></item><item><key>owner</key><value>Asha</value></item></tagSet></item></instancesSet></item>`;
+        // The second page is empty, and there is still a third.
+        const pages: Record<string, string> = {
+          '': `<reservationSet>${instance('i-1', 'web')}</reservationSet><nextToken>two</nextToken>`,
+          two: '<reservationSet/><nextToken>three</nextToken>',
+          three: `<reservationSet>${instance('i-2', 'mail')}</reservationSet>`,
+        };
+        return res.end(`<DescribeInstancesResponse xmlns="http://ec2.amazonaws.com/doc/2016-11-15/">${pages[form.get('NextToken') || '']}</DescribeInstancesResponse>`);
+      });
+    });
+    await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+    process.env.AWS_ENDPOINT_URL = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      const { connection, sample } = await connect('aws', 'servers');
+      assert.ok(!JSON.stringify([connection, vis.listConnections()]).includes(SECRET));
+      assert.deepEqual(
+        ['InstanceId', 'Name', 'State.Name', 'LaunchTime', 'Tags', 'Tag.owner'].map((name) => sample.record[name]),
+        ['i-1', 'web', 'running', '2026-12-01T09:15:00.000Z', 'Name=web, owner=Asha', 'Asha'],
+      );
+      asked.length = 0;
+      const { run } = await runInto(connection.id, 'servers', [['InstanceId', 'Hostname'], ['Name', 'OS'], ['Tag.owner', 'Notes']]);
+      asked.length = 0;
+      assert.deepEqual(counts(await run()), ['SUCCESS', 2, 2, 0, 0, 0]);
+      assert.deepEqual(asked.map(({ service, form }) => [service, form.get('NextToken'), form.get('MaxResults')]), [['ec2', null, '200'], ['ec2', 'two', '200'], ['ec2', 'three', '200']]);
+      assert.deepEqual(values().map((v) => [v['f-host'], v['f-os'], v['f-notes']]), [['i-1', 'web', 'Asha'], ['i-2', 'mail', 'Asha']]);
+
+      const resources = await connect('aws', 'resources');
+      assert.deepEqual([resources.sample.count, resources.sample.record.Service, resources.sample.record.Name], [2, 'rds', 'Main']);
+      const functions = await connect('aws', 'functions');
+      assert.ok(functions.sample.record.FunctionName === 'f' && !JSON.stringify(functions).includes(SECRET), 'environment variables must not be read');
+
+      for (const [code, reason] of [
+        ['AuthFailure', /did not accept the sign-in.*AWS says no/], ['UnauthorizedOperation', /may not read servers \(ec2\)\. It needs: The permission ec2:DescribeInstances/], ['RequestLimitExceeded', /too many requests/],
+      ] as const) {
+        refuse = code;
+        await assert.rejects(connect('aws', 'servers'), refused(reason));
+      }
+      server.close();
+      server.closeAllConnections();
+      await assert.rejects(connect('aws', 'servers'), refused(/Could not reach/));
+    } finally {
+      delete process.env.AWS_ENDPOINT_URL;
+      server.close();
+    }
   }],
 
   ['the suggested match is a mapped field, so records are not added twice', async () => {

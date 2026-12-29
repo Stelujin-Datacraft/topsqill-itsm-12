@@ -93,13 +93,17 @@ export interface ToolPage {
 }
 
 export class ToolClient {
+  private readonly fetcher: typeof fetch;
+
   constructor(
     private readonly tool: ToolDefinition,
     private readonly values: ToolValues,
     /** Runs wait and try again when the tool is busy. A person setting it up gets the answer straight away. */
     private readonly patient = false,
-    private readonly fetcher: typeof fetch = (input, init) => fetch(input, init),
-  ) {}
+    fetcher?: typeof fetch,
+  ) {
+    this.fetcher = fetcher ?? tool.fetcher?.(values) ?? ((input, init) => fetch(input, init));
+  }
 
   /** Swaps a one-time code for values that can be saved. */
   async exchange(): Promise<ToolValues> {
@@ -201,7 +205,7 @@ export class ToolClient {
           const slow = (error as Error)?.name === 'TimeoutError';
           throw new ToolError(slow
             ? `${name} took too long to answer. Try again.`
-            : `Could not reach ${new URL(url).host}. Check the address you entered.`);
+            : `Could not reach ${new URL(url).host}. Check what you entered.`);
         }
       }
       await new Promise((resolve) => { setTimeout(resolve, Math.min(wait, MAX_WAIT_SECONDS) * 1000); });
