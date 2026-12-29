@@ -52,6 +52,7 @@ export interface VisStoreData {
   generatedTests: VisRecord[];
   generatedDocs: VisRecord[];
   healingActions: VisRecord[];
+  midServers: VisRecord[];
 }
 
 const EMPTY: VisStoreData = {
@@ -89,6 +90,7 @@ const EMPTY: VisStoreData = {
   generatedTests: [],
   generatedDocs: [],
   healingActions: [],
+  midServers: [],
 };
 
 function defaultPath(): string {
@@ -292,6 +294,7 @@ export class VisStore {
       || collection === 'metrics'
       || collection === 'traces'
       || collection === 'healingActions'
+      || collection === 'midServers'
     ) {
       this.schedulePersist();
     } else {
@@ -320,6 +323,7 @@ export class VisStore {
       || collection === 'metrics'
       || collection === 'traces'
       || collection === 'healingActions'
+      || collection === 'midServers'
     ) {
       this.schedulePersist();
     } else {

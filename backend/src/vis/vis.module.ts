@@ -8,6 +8,8 @@ import { VisService } from './integrations/vis.service';
 import { VisEnterpriseService } from './enterprise/vis-enterprise.service';
 import { CatalogueController } from './catalogue/catalogue.controller';
 import { CatalogueService } from './catalogue/catalogue.service';
+import { MidController } from './mid/mid.controller';
+import { MidService } from './mid/mid.service';
 import { VisAccessGuard } from './security/vis-caller';
 import { VisBootstrapService } from './store/vis-bootstrap.service';
 
@@ -15,12 +17,13 @@ import { VisBootstrapService } from './store/vis-bootstrap.service';
   controllers: [
     VisController,
     CatalogueController,
+    MidController,
     VisMocksController,
     VisEnvController,
     VisEventsController,
     VisEnterpriseController,
   ],
-  providers: [VisService, CatalogueService, VisEnterpriseService, VisBootstrapService, VisAccessGuard],
+  providers: [VisService, CatalogueService, MidService, VisEnterpriseService, VisBootstrapService, VisAccessGuard],
   exports: [VisService, VisEnterpriseService],
 })
 export class VisModule {}
