@@ -58,10 +58,27 @@ export function isOwnFormApi(baseUrl: string, appHosts: string[]): boolean {
 }
 
 /**
- * How Studio signs in to a Form API connection: the key saved on the connection,
- * otherwise the signed-in user's own session. A saved key is only used for the
- * organization that saved it, and only against the address it was saved for.
+ * The key saved on a connection. It is only used for the organization that saved
+ * it, and only against the address it was saved for.
  */
+export function savedKeyAuth(
+  store: VisStore,
+  conn: VisRecord,
+  baseUrl: string,
+  organizationId: string | null | undefined,
+): ConnectorAuthConfig | undefined {
+  if (!conn.credentialRefId || conn.authType === 'NONE' || baseUrl !== String(conn.baseUrl || '')) return undefined;
+  if (!organizationId || conn.organizationId !== organizationId) return undefined;
+  const secret = store.get('credentials', String(conn.credentialRefId))?._secretPayload;
+  if (typeof secret !== 'string' || !secret) return undefined;
+  if (conn.authType === 'BASIC') {
+    const [username, ...password] = secret.split(':');
+    return { type: 'BASIC_AUTH', extra: { username, password: password.join(':') } };
+  }
+  return { type: 'BEARER_TOKEN', extra: { token: secret } };
+}
+
+/** How Studio signs in to a Form API connection: its saved key, otherwise the signed-in user's own session. */
 export function formApiAuth(
   store: VisStore,
   conn: VisRecord | null | undefined,
@@ -70,14 +87,7 @@ export function formApiAuth(
   caller?: VisCaller,
 ): ConnectorAuthConfig | undefined {
   if (conn?.credentialRefId && conn.authType !== 'NONE' && baseUrl === String(conn.baseUrl || '')) {
-    if (!organizationId || conn.organizationId !== organizationId) return undefined;
-    const secret = store.get('credentials', String(conn.credentialRefId))?._secretPayload;
-    if (typeof secret !== 'string' || !secret) return undefined;
-    if (conn.authType === 'BASIC') {
-      const [username, ...password] = secret.split(':');
-      return { type: 'BASIC_AUTH', extra: { username, password: password.join(':') } };
-    }
-    return { type: 'BEARER_TOKEN', extra: { token: secret } };
+    return savedKeyAuth(store, conn, baseUrl, organizationId);
   }
   if (caller && isOwnFormApi(baseUrl, caller.appHosts)) {
     return { type: 'BEARER_TOKEN', extra: { token: caller.authorization.replace(/^Bearer\s+/i, '') } };

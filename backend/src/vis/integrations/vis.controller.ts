@@ -182,8 +182,12 @@ export class VisController {
   }
 
   @Post('executions/:id/retry-failed')
-  retryFailed(@Param('id') id: string, @Body() body?: { awaitCompletion?: boolean }) {
-    return this.vis.retryFailedRecords(id, body);
+  retryFailed(
+    @VisCallerParam() caller: VisCaller,
+    @Param('id') id: string,
+    @Body() body?: { awaitCompletion?: boolean },
+  ) {
+    return this.vis.retryFailedRecords(id, body, caller);
   }
 
   @Get('executions/:id/records/:recordId/trace')

@@ -18,7 +18,7 @@ import { RateLimiter } from './rate-limiter';
 import { CircuitBreaker } from './circuit-breaker';
 import { ConfigurableConcurrency } from './adaptive-concurrency';
 import { VisQueueManager, type RecordJob, type DeadLetterRecord } from './in-memory-queue';
-import { processRecord, type TargetAdapter, buildIdempotencyKey } from './record-pipeline';
+import { KeyedLock, processRecord, type TargetAdapter, buildIdempotencyKey } from './record-pipeline';
 import { paginateSource, type SourceReader } from './source-processor';
 import { withRetries, sleep } from './retry-manager';
 import { isRetryableStatus, classifyThrown } from './execution-errors';
@@ -86,10 +86,15 @@ export class ExecutionRunner {
   private activeWorkers = 0;
   private sourceDone = false;
   private pageIndex = 0;
+  private unnamedRecords = 0;
+  private readonly matchLock = new KeyedLock();
 
   constructor(private readonly opts: RunnerOptions) {
     const plan = opts.plan;
-    this.circuit = new CircuitBreaker(5, 15000, 2);
+    this.circuit = new CircuitBreaker(5, 15000, 2, (error) => (
+      // A record with bad values says nothing about the target, so it must not stop the good ones.
+      (error as any)?.retryable !== false
+    ));
     this.rateLimiter = new RateLimiter(
       plan.rateLimit.perMinute,
       plan.rateLimit.maxConcurrent,
@@ -161,10 +166,17 @@ export class ExecutionRunner {
       );
 
       // Source pagination → enqueue (with backpressure)
-      await this.sourceLoop();
+      let sourceError: unknown = null;
+      try {
+        await this.sourceLoop();
+      } catch (err) {
+        sourceError = err;
+      }
+      // Workers only stop once this is set, so it must also happen when the source fails.
       this.sourceDone = true;
 
       await Promise.all(workers);
+      if (sourceError && !this.cancelled) throw sourceError;
 
       if (this.cancelled) {
         this.metrics.complete();
@@ -189,12 +201,10 @@ export class ExecutionRunner {
     } catch (err) {
       const classified = classifyThrown(err, plan.correlationId);
       this.metrics.complete();
+      this.persistMetrics('FAILED');
       this.opts.callbacks.updateExecution(executionId, {
-        status: 'FAILED',
-        completedAt: new Date().toISOString(),
         errorMessage: classified.message,
         errorCode: classified.code,
-        metrics: this.metrics.snapshot(),
       });
       this.log('ERROR', 'fatal', classified.message, null, classified.code);
       return { status: 'FAILED', metrics: this.metrics.snapshot() };
@@ -223,7 +233,7 @@ export class ExecutionRunner {
         integrationId: this.opts.integrationId,
         correlationId: this.opts.plan.correlationId,
         credentialRefId: this.opts.credentialRefId || null,
-        sourceRecordId: String(dl.sourceRecord.id || dl.sourceRecord.vulnerability_id || 'unknown'),
+        sourceRecordId: this.sourceRecordId(dl.sourceRecord),
         sourceRecord: dl.sourceRecord,
         attempt: 1,
       });
@@ -246,6 +256,15 @@ export class ExecutionRunner {
     return { status: final, metrics: m };
   }
 
+  /** Records without an ID are told apart by what they are matched on, otherwise all but the first look already processed. */
+  private sourceRecordId(rec: Record<string, unknown>): string {
+    const id = rec.id ?? rec.vulnerability_id ?? rec.external_id;
+    if (id !== undefined && id !== null && id !== '') return String(id);
+    this.unnamedRecords += 1;
+    const values = this.opts.plan.matchingStrategy.sourceFields.map((field) => rec[field] ?? '');
+    return values.some((value) => value !== '') ? values.join('|') : `record ${this.unnamedRecords}`;
+  }
+
   private async sourceLoop(): Promise<void> {
     const { plan, source } = this.opts;
     const maxQueue = this.opts.maxQueueDepth ?? plan.batching.batchSize * 4;
@@ -266,7 +285,7 @@ export class ExecutionRunner {
 
       for (const rec of batch) {
         if (this.cancelled) break;
-        const sourceRecordId = String(rec.id ?? rec.vulnerability_id ?? rec.external_id ?? '');
+        const sourceRecordId = this.sourceRecordId(rec);
         this.trace(sourceRecordId, 'source', 'Source retrieved');
         this.queue.enqueueRecord({
           executionId: this.opts.executionId,
@@ -379,11 +398,13 @@ private async processJob(job: RecordJob, workerId: string): Promise<void> {
               target: this.opts.target,
               referenceCache: this.referenceCache,
               correlationId: job.correlationId,
+              matchLock: this.matchLock,
             });
             if (!r.ok) {
               const err: any = new Error(r.error?.message || 'Record processing failed');
               err.code = r.error?.code;
               err.retryable = r.error?.retryable;
+              err.httpStatus = r.error?.httpStatus;
               throw err;
             }
             return r;
@@ -409,7 +430,7 @@ private async processJob(job: RecordJob, workerId: string): Promise<void> {
               return true;
             }
             if (isRetryableStatus(e?.httpStatus)) return true;
-            if (e?.retryable) return true;
+            if (typeof e?.retryable === 'boolean') return e.retryable;
             const c = classifyThrown(err, job.correlationId);
             return c.retryable;
           },

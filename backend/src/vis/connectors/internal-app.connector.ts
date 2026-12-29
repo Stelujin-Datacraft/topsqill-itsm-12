@@ -243,6 +243,16 @@ export class InternalApplicationConnector implements IInternalApplicationConnect
     );
   }
 
+  /** Change only the given values. updateRecord replaces the whole record on the Form API. */
+  async patchRecord(formId: string, recordId: string, body: unknown, ctx: ConnectorContext) {
+    return this.rest.request(
+      'PATCH',
+      fillPath(this.config.paths.recordByIdPath, { formId, recordId }),
+      { body },
+      ctx,
+    );
+  }
+
   async deleteRecord(formId: string, recordId: string, ctx: ConnectorContext) {
     return this.rest.request(
       'DELETE',

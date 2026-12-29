@@ -13,14 +13,15 @@ export interface PipelineResult {
   targetPayload?: Record<string, unknown>;
   matchingKey?: string;
   existingTargetId?: string | null;
-  error?: { code: string; message: string; retryable: boolean };
+  error?: { code: string; message: string; retryable: boolean; httpStatus?: number };
   latencyMs: number;
 }
 
 export interface TargetAdapter {
   findByKeys(keys: Record<string, unknown>): Promise<{ id: string } | null>;
   create(payload: Record<string, unknown>): Promise<{ id: string; status?: number }>;
-  update(id: string, payload: Record<string, unknown>): Promise<{ id: string; status?: number }>;
+  /** `unchanged` means the record already had these values, so nothing was written. */
+  update(id: string, payload: Record<string, unknown>): Promise<{ id: string; status?: number; unchanged?: boolean }>;
   lookupReference?(hint: string, matchBy: string, value: string): Promise<string | null>;
 }
 
@@ -65,6 +66,22 @@ export function matchingKeyFrom(
   return { sourceKey: sourceParts.join('||'), targetQuery };
 }
 
+/** Runs work for the same key one at a time. */
+export class KeyedLock {
+  private readonly tails = new Map<string, Promise<unknown>>();
+
+  async run<T>(key: string, work: () => Promise<T>): Promise<T> {
+    const result = (this.tails.get(key) ?? Promise.resolve()).then(work);
+    const tail = result.catch(() => undefined);
+    this.tails.set(key, tail);
+    try {
+      return await result;
+    } finally {
+      if (this.tails.get(key) === tail) this.tails.delete(key);
+    }
+  }
+}
+
 export async function processRecord(input: {
   source: Record<string, unknown>;
   plan: ExecutionPlan;
@@ -72,10 +89,12 @@ export async function processRecord(input: {
   referenceCache: ReferenceCache;
   correlationId: string;
   knownExistingIds?: Map<string, string>;
+  /** Stops two source records with the same matching key from both being created. */
+  matchLock?: KeyedLock;
 }): Promise<PipelineResult> {
   const started = Date.now();
   try {
-    let mapped = mapRecord(input.source, input.plan.mappings);
+    const mapped = mapRecord(input.source, input.plan.mappings);
 
     // Reference lookups (cached)
     for (const m of input.plan.mappings) {
@@ -97,42 +116,45 @@ export async function processRecord(input: {
     }
 
     const { sourceKey, targetQuery } = matchingKeyFrom(input.source, mapped, input.plan);
-    let existingId = input.knownExistingIds?.get(sourceKey) || null;
-    if (!existingId) {
-      const found = await input.target.findByKeys(targetQuery);
-      existingId = found?.id || null;
-    }
+    const write = async (): Promise<PipelineResult> => {
+      let existingId = input.knownExistingIds?.get(sourceKey) || null;
+      if (!existingId) {
+        const found = await input.target.findByKeys(targetQuery);
+        existingId = found?.id || null;
+      }
 
-    if (existingId) {
-      if (input.plan.matchingStrategy.ifFound === 'UPDATE') {
-        const updated = await input.target.update(existingId, mapped);
+      if (existingId) {
+        if (input.plan.matchingStrategy.ifFound === 'UPDATE') {
+          const updated = await input.target.update(existingId, mapped);
+          return {
+            ok: true,
+            action: updated.unchanged ? 'SKIP' : 'UPDATE',
+            targetPayload: mapped,
+            matchingKey: sourceKey,
+            existingTargetId: updated.id,
+            latencyMs: Date.now() - started,
+          };
+        }
         return {
           ok: true,
-          action: 'UPDATE',
-          targetPayload: mapped,
+          action: 'SKIP',
           matchingKey: sourceKey,
-          existingTargetId: updated.id,
+          existingTargetId: existingId,
           latencyMs: Date.now() - started,
         };
       }
+
+      const created = await input.target.create(mapped);
       return {
         ok: true,
-        action: 'SKIP',
+        action: 'CREATE',
+        targetPayload: mapped,
         matchingKey: sourceKey,
-        existingTargetId: existingId,
+        existingTargetId: created.id,
         latencyMs: Date.now() - started,
       };
-    }
-
-    const created = await input.target.create(mapped);
-    return {
-      ok: true,
-      action: 'CREATE',
-      targetPayload: mapped,
-      matchingKey: sourceKey,
-      existingTargetId: created.id,
-      latencyMs: Date.now() - started,
     };
+    return await (input.matchLock ? input.matchLock.run(sourceKey, write) : write());
   } catch (err) {
     const classified = classifyThrown(err, input.correlationId);
     return {
@@ -140,7 +162,8 @@ export async function processRecord(input: {
       error: {
         code: (err as any)?.code || classified.code,
         message: classified.message,
-        retryable: classified.retryable,
+        retryable: (err as any)?.retryable ?? classified.retryable,
+        httpStatus: (err as any)?.httpStatus,
       },
       latencyMs: Date.now() - started,
     };

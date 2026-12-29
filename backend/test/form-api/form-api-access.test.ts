@@ -23,6 +23,7 @@ import { FormApiController } from '../../src/form-api/form-api.controller';
 import { FormApiGuard } from '../../src/form-api/form-api.guard';
 import { formApiAuth, isOwnFormApi, VisAccessGuard } from '../../src/vis/security/vis-caller';
 import { getVisStore } from '../../src/vis/store/vis.store';
+import { inMemoryDatabase } from './in-memory-database';
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const ORG_A = uuid(1);
@@ -40,7 +41,6 @@ const RECORD_B = uuid(43);
 
 let tables: Record<string, any[]>;
 let keys: Record<string, any>;
-let sequence = 100;
 
 function reset() {
   tables = {
@@ -63,54 +63,7 @@ function reset() {
   keys = {};
 }
 
-/** `canWrite: false` behaves like row-level security: the write succeeds but touches no row. */
-function database(canWrite = true): any {
-  return {
-    rpc: async (name: string, args: any) => {
-      assert.equal(name, 'validate_api_key');
-      const key = keys[args.key_hash_param];
-      return { data: key ? [key] : [], error: null };
-    },
-    from(table: string) {
-      const filters: Array<(row: any) => boolean> = [];
-      let operation = 'select';
-      let payload: any;
-      const run = () => {
-        let rows = tables[table].filter((row) => filters.every((f) => f(row)));
-        if (operation === 'insert') {
-          rows = [payload].flat().map((value: any) => ({ id: uuid(sequence++), ...value }));
-          tables[table].push(...rows);
-        } else if (operation !== 'select' && !canWrite) {
-          rows = [];
-        } else if (operation === 'update') {
-          rows.forEach((row) => Object.assign(row, payload));
-        } else if (operation === 'delete') {
-          tables[table] = tables[table].filter((row) => !rows.includes(row));
-        }
-        return { data: structuredClone(rows), error: null, count: rows.length };
-      };
-      const single = async () => {
-        const result = run();
-        return { ...result, data: result.data[0] ?? null };
-      };
-      const query: any = {
-        select: () => query,
-        order: () => query,
-        range: () => query,
-        limit: () => query,
-        eq: (column: string, value: any) => { filters.push((row) => row[column] === value); return query; },
-        in: (column: string, values: any[]) => { filters.push((row) => values.includes(row[column])); return query; },
-        insert: (value: any) => { operation = 'insert'; payload = value; return query; },
-        update: (value: any) => { operation = 'update'; payload = value; return query; },
-        delete: () => { operation = 'delete'; return query; },
-        maybeSingle: single,
-        single,
-        then: (resolve: any, reject: any) => Promise.resolve().then(run).then(resolve, reject),
-      };
-      return query;
-    },
-  };
-}
+const database = (canWrite = true) => inMemoryDatabase({ tables, keys }, canWrite);
 
 function addKey(value: string, overrides: any = {}) {
   keys[createHash('sha256').update(value).digest('hex')] = {
