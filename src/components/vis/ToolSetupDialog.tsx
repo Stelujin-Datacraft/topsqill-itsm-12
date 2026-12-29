@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, Loader2, Plus } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, FlaskConical, Loader2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -64,7 +64,7 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
   const [values, setValues] = useState<Record<string, string>>(() => connection?.config?.values || {});
   const [name, setName] = useState(connectionCount ? `${setup.name} ${connectionCount + 1}` : setup.name);
   const [list, setList] = useState(setup.lists[0].key);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'sign-in' | 'sample' | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const insecure = window.location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(window.location.hostname);
 
@@ -75,7 +75,7 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
       setProblem(missing.options ? `Choose the ${missing.label}.` : `Enter the ${missing.label}.`);
       return;
     }
-    setBusy(true);
+    setBusy('sign-in');
     setProblem(null);
     try {
       if (connection) {
@@ -87,12 +87,36 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
       }
     } catch (error) {
       setProblem(messageOf(error));
-      setBusy(false);
+      setBusy(null);
+    }
+  }
+
+  async function trySample() {
+    setBusy('sample');
+    setProblem(null);
+    try {
+      const result = await catalogueApi.connectSample(setup.key, list);
+      onDone(result.connection, result.sample);
+    } catch (error) {
+      setProblem(messageOf(error));
+      setBusy(null);
     }
   }
 
   return (
     <form onSubmit={submit} className="space-y-5" autoComplete="off" noValidate>
+      {!connection && (
+        <div className="flex flex-wrap items-center gap-3 rounded-md border border-primary/30 bg-primary/5 px-4 py-3">
+          <div className="min-w-0 flex-1 basis-60">
+            <p className="text-sm font-medium">No account yet?</p>
+            <p className="text-xs text-muted-foreground">Try every step with made-up {setup.name} records. Nothing is sent to {setup.name}.</p>
+          </div>
+          <Button type="button" variant="outline" onClick={() => void trySample()} disabled={Boolean(busy)}>
+            {busy === 'sample' ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <FlaskConical className="mr-1.5 size-4" />}
+            Try with sample data
+          </Button>
+        </div>
+      )}
       <div className="rounded-md border border-border bg-muted/30 px-4 py-3">
         <p className="text-sm font-medium">Get your sign-in details</p>
         <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground">
@@ -155,10 +179,10 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         <p className="mr-auto text-xs text-muted-foreground">Passwords and keys are encrypted when saved and never shown again.</p>
-        {onCancel && <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>Back</Button>}
-        <Button type="submit" disabled={busy}>
-          {busy && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-          {busy ? 'Checking the sign-in' : connection ? 'Test and save' : 'Test and connect'}
+        {onCancel && <Button type="button" variant="outline" onClick={onCancel} disabled={Boolean(busy)}>Back</Button>}
+        <Button type="submit" disabled={Boolean(busy)}>
+          {busy === 'sign-in' && <Loader2 className="mr-1.5 size-4 animate-spin" />}
+          {busy === 'sign-in' ? 'Checking the sign-in' : connection ? 'Test and save' : 'Test and connect'}
         </Button>
       </div>
     </form>
@@ -196,7 +220,7 @@ function BringIn({ setup, connection, sample, onBack }: {
         <div className="rounded-md border border-emerald-600/30 bg-emerald-600/5 px-4 py-3">
           <p className="flex items-center gap-2 text-sm font-medium">
             <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
-            {sample.count ? `Connected. ${setup.name} answered with ${label}, for example:` : `Connected, but this sign-in cannot see any ${label} yet.`}
+            {connection.config?.sample ? `Sample data. ${setup.name} gives ${label} like this:` : sample.count ? `Connected. ${setup.name} answered with ${label}, for example:` : `Connected, but this sign-in cannot see any ${label} yet.`}
           </p>
           {shown.length > 0 && (
             <dl className="mt-2 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
@@ -251,7 +275,7 @@ export function ToolSetupDialog({ tool, setup, connections, openConnectionId, on
             <ToolLogo name={tool.name} className="size-12" />
             <div className="min-w-0 space-y-1 text-left">
               <DialogTitle>
-                {view.name === 'update' ? `Update sign-in: ${view.connection.name}` : tool.name}
+                {view.name === 'update' ? `${view.connection.config?.sample ? 'Use a real account' : 'Update sign-in'}: ${view.connection.name}` : tool.name}
               </DialogTitle>
               <DialogDescription>
                 {tool.purpose}{setup ? `. Signs in with: ${setup.signIn.toLowerCase()}.` : `. ${tool.industry}.`}
@@ -296,9 +320,11 @@ export function ToolSetupDialog({ tool, setup, connections, openConnectionId, on
                 <li key={connection.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{connection.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{connection.baseUrl}</p>
+                    <p className="truncate text-xs text-muted-foreground">{connection.config?.sample ? 'Made-up records, no account' : connection.baseUrl}</p>
                   </div>
-                  <Button size="sm" variant="outline" onClick={() => setView({ name: 'update', connection })}>Update sign-in</Button>
+                  <Button size="sm" variant="outline" onClick={() => setView({ name: 'update', connection })}>
+                    {connection.config?.sample ? 'Use a real account' : 'Update sign-in'}
+                  </Button>
                   <Button size="sm" onClick={() => setView({ name: 'bring', connection })}>Bring in records</Button>
                 </li>
               ))}

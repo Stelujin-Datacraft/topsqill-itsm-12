@@ -3,9 +3,12 @@ import { VisService } from '../integrations/vis.service';
 import { sealSecret } from '../security/secret-provider';
 import type { VisCaller } from '../security/vis-caller';
 import { getVisStore } from '../store/vis.store';
+import { sampleFetch, sampleValues } from './samples';
 import { checkValues, ToolClient } from './tool-client';
-import { configOf, listOf, readSample, savedValues, toolOf } from './tool-connection';
+import { configOf, listOf, readSample, savedClient, toolOf } from './tool-connection';
 import { findTool, TOOLS, type ToolDefinition, type ToolValues } from './tools';
+
+const SAMPLE_SUFFIX = ' (sample data)';
 
 @Injectable()
 export class CatalogueService {
@@ -28,8 +31,7 @@ export class CatalogueService {
 
   /** Signs in and reads some records first. Nothing is saved unless that works. */
   async connect(key: string, body: { name?: string; list?: string; values?: unknown }, caller: VisCaller) {
-    const tool = findTool(key);
-    if (!tool) throw new NotFoundException('This tool cannot be connected yet');
+    const tool = this.tool(key);
     const list = listOf(tool, body?.list);
     const { values, sample } = await this.signIn(tool, body?.list, body?.values);
     const { open, sealed } = this.split(tool, values);
@@ -45,15 +47,37 @@ export class CatalogueService {
     return { connection, sample };
   }
 
-  /** Replaces the sign-in, for example after a password change. The old one stays if the new one fails. */
+  /** Connects made-up records, for trying a tool without an account. Nothing is sent to the tool. */
+  async connectSample(key: string, body: { name?: string; list?: string }, caller: VisCaller) {
+    const tool = this.tool(key);
+    const list = listOf(tool, body?.list);
+    const values = sampleValues(tool);
+    const sample = await readSample(new ToolClient(tool, values, false, sampleFetch(tool)), list);
+    const connection = this.vis.createConnection({
+      organizationId: caller.organizationId,
+      name: String(body?.name || '').trim().slice(0, 120) || `${tool.name}${SAMPLE_SUFFIX}`,
+      kind: 'REST_API',
+      authType: 'TOOL',
+      secret: JSON.stringify(values),
+      config: { tool: tool.key, list: list.key, sample: true },
+    });
+    return { connection, sample };
+  }
+
+  /**
+   * Replaces the sign-in, for example after a password change. The old one stays if the new one fails.
+   * A connection with sample data becomes a real one, and its integrations keep their mappings.
+   */
   async updateSignIn(id: string, body: { values?: unknown }, caller: VisCaller) {
     const { conn, tool } = this.toolConnection(id, caller);
     const { values, sample } = await this.signIn(tool, configOf(conn).list, body?.values);
     const { open, sealed } = this.split(tool, values);
     const updatedAt = new Date().toISOString();
     this.store.update('credentials', String(conn.credentialRefId), { _secretPayload: sealSecret(sealed), updatedAt });
+    const name = String(conn.name);
     this.store.update('connections', id, {
-      baseUrl: tool.baseUrl(values), config: { ...configOf(conn), values: open }, updatedAt,
+      name: configOf(conn).sample && name.endsWith(SAMPLE_SUFFIX) ? name.slice(0, -SAMPLE_SUFFIX.length) : name,
+      baseUrl: tool.baseUrl(values), config: { ...configOf(conn), values: open, sample: false }, updatedAt,
     });
     return { sample };
   }
@@ -64,8 +88,7 @@ export class CatalogueService {
     const list = listOf(tool, body?.list);
     const target = this.store.get('connections', String(body?.targetConnectionId));
     if (target?.kind !== 'INTERNAL_APPLICATION_API') throw new BadRequestException('Choose the Form API connection to write to');
-    const client = new ToolClient(tool, savedValues(this.store, conn, caller.organizationId));
-    const sample = await readSample(client, list);
+    const sample = await readSample(savedClient(this.store, conn, caller.organizationId), list);
     if (!sample.record) {
       throw new BadRequestException(`${tool.name} has no ${list.label.toLowerCase()} this sign-in can see, so there are no fields to match yet. Check its access, or add one in ${tool.name} and try again.`);
     }
@@ -98,6 +121,12 @@ export class CatalogueService {
       open: Object.fromEntries(entries.filter(([key]) => shown.has(key))),
       sealed: JSON.stringify(Object.fromEntries(entries.filter(([key]) => !shown.has(key)))),
     };
+  }
+
+  private tool(key: string): ToolDefinition {
+    const tool = findTool(key);
+    if (!tool) throw new NotFoundException('This tool cannot be connected yet');
+    return tool;
   }
 
   private toolConnection(id: string, caller: VisCaller) {

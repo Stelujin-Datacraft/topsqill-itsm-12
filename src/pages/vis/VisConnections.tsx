@@ -455,7 +455,7 @@ export default function VisConnections() {
                     </div>
                     <div className="text-xs text-muted-foreground break-all">
                       {toolName || `${c.kind} · ${c.authType}`}
-                      {c.baseUrl ? ` · ${c.baseUrl}` : ''}
+                      {c.config?.sample ? ' · sample data' : c.baseUrl ? ` · ${c.baseUrl}` : ''}
                       {listPath ? ` · list ${listPath}` : ''}
                     </div>
                     </div>
@@ -464,7 +464,7 @@ export default function VisConnections() {
                     <Badge variant="outline" className="font-normal text-[10px]">
                       {c.environment}
                     </Badge>
-                    {c.hasCredential && (
+                    {c.hasCredential && !c.config?.sample && (
                       <Badge variant="secondary" className="font-normal text-[10px]">
                         credential
                       </Badge>

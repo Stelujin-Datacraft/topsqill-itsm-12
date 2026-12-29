@@ -12,6 +12,7 @@ process.env.VIS_SECRET_MASTER_KEY = 'test-key';
 
 import { authorizeFormApi, formApiSegments, handleFormApiRequest } from '../../src/engines/form-api.engine';
 import { CatalogueService } from '../../src/vis/catalogue/catalogue.service';
+import { createToolReader } from '../../src/vis/catalogue/tool-connection';
 import { TOOLS } from '../../src/vis/catalogue/tools';
 import { VisService } from '../../src/vis/integrations/vis.service';
 import { openSecret, sealSecret } from '../../src/vis/security/secret-provider';
@@ -77,10 +78,12 @@ const refused = (pattern: RegExp) => (error: any) => {
 const connect = (key: string, list: string, change: Record<string, string> = {}) =>
   catalogue.connect(key, { list, values: { ...answers(key), ...change } }, caller()) as Promise<any>;
 
+const formTarget = () => vis.createConnection({
+  organizationId: ORG, name: 'Form API', kind: 'INTERNAL_APPLICATION_API', baseUrl: `http://${APP}/api/form-api`, authType: 'NONE',
+}) as any;
+
 async function runInto(connectionId: string, list: string, mappings: Array<[string, string]>) {
-  const target: any = vis.createConnection({
-    organizationId: ORG, name: 'Form API', kind: 'INTERNAL_APPLICATION_API', baseUrl: `http://${APP}/api/form-api`, authType: 'NONE',
-  });
+  const target: any = formTarget();
   const { integrationId } = await catalogue.startIntegration(connectionId, { list, targetConnectionId: target.id }, caller());
   vis.setDirectionConnections(integrationId, { selectedFormId: FORM });
   vis.saveMappings(integrationId, mappings.map(([sourceField, targetField], i) => ({
@@ -308,15 +311,50 @@ const tests: Array<[string, () => Promise<void>]> = [
     tool = () => ({ body: { result: [] } });
     const { connection, sample } = await connect('servicenow', 'incidents');
     assert.equal(sample.record, null);
-    const target: any = vis.createConnection({
-      organizationId: ORG, name: 'Form API', kind: 'INTERNAL_APPLICATION_API', baseUrl: `http://${APP}/api/form-api`, authType: 'NONE',
-    });
+    const target: any = formTarget();
     const before = store.list('integrations').length;
     await assert.rejects(
       catalogue.startIntegration(connection.id, { list: 'incidents', targetConnectionId: target.id }, caller()),
       /has no incidents this sign-in can see/,
     );
     assert.equal(store.list('integrations').length, before);
+  }],
+
+  ['every list of every tool can be tried with sample data, without contacting the tool', async () => {
+    for (const definition of TOOLS) {
+      const { connection } = await catalogue.connectSample(definition.key, { list: definition.lists[0].key }, caller()) as any;
+      assert.equal(connection.baseUrl, null);
+      assert.equal((await vis.testConnection(connection.id, caller()) as any).ok, true, definition.key);
+      for (const list of definition.lists) {
+        const name = `${definition.key} ${list.key}`;
+        const { sample } = await catalogue.startIntegration(connection.id, { list: list.key, targetConnectionId: formTarget().id }, caller());
+        assert.ok(sample.record![list.idField], `${name} has no ${list.idField}`);
+        const reader = createToolReader(store, store.get('connections', connection.id)!, { endpointConfig: { list: list.key } } as any, ORG);
+        const ids: unknown[] = [];
+        for (let page = await reader.readPage(); ; page = await reader.readPage()) {
+          ids.push(...page.items.map((item: any) => item[list.idField]));
+          if (page.done) break;
+        }
+        assert.equal(ids.length, name === 'jira projects' ? 3 : 12, name);
+        assert.equal(new Set(ids).size, ids.length, `${name} repeats a record`);
+      }
+    }
+    assert.deepEqual(calls, []);
+  }],
+
+  ['sample records reach a form once, and the connection can become a real one', async () => {
+    const { connection } = await catalogue.connectSample('servicenow', { list: 'incidents' }, caller()) as any;
+    const { run } = await runInto(connection.id, 'incidents', [['number', 'Hostname'], ['short_description', 'OS']]);
+    assert.deepEqual(counts(await run()), ['SUCCESS', 12, 12, 0, 0, 0]);
+    assert.deepEqual(counts(await run()).slice(0, 4), ['SUCCESS', 12, 0, 0]);
+    assert.deepEqual(calls, []);
+
+    tool = ({ url }) => ({ body: { result: Number(url.searchParams.get('sysparm_offset')) ? [] : [{ number: 'INC1', short_description: 'Real' }] } });
+    await catalogue.updateSignIn(connection.id, { values: answers('servicenow') }, caller());
+    assert.equal(calls[0].url.host, 'acme.service-now.com');
+    const real = store.get('connections', connection.id) as any;
+    assert.deepEqual([connection.name, real.name, real.config.sample], ['ServiceNow (sample data)', 'ServiceNow', false]);
+    assert.equal(counts(await run())[1], 1);
   }],
 
   ['keys are encrypted, and keys saved before that still work', async () => {

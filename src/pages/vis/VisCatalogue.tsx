@@ -53,19 +53,21 @@ export default function VisCatalogue() {
   const error = tools.error || connections.error;
 
   const setupByName = useMemo(() => new Map((tools.data || []).map((tool) => [tool.name, tool])), [tools.data]);
-  const connected = useMemo(
-    () => new Set((connections.data || []).map((connection) => connection.config?.tool).filter(Boolean)),
-    [connections.data],
-  );
+  const [connected, sampled] = useMemo(() => {
+    const toolsOf = (sample: boolean) => new Set(
+      (connections.data || []).filter((connection) => Boolean(connection.config?.sample) === sample).map((connection) => connection.config?.tool).filter(Boolean),
+    );
+    return [toolsOf(false), toolsOf(true)];
+  }, [connections.data]);
   const listed = useMemo(
     () => CATALOGUE_TOOLS
       .map((tool) => {
         const setup = setupByName.get(tool.name);
         const toolStatus: Status = !setup ? 'soon' : connected.has(setup.key) ? 'connected' : 'ready';
-        return { ...tool, status: toolStatus };
+        return { ...tool, status: toolStatus, sampled: Boolean(setup && sampled.has(setup.key)) };
       })
       .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)),
-    [setupByName, connected],
+    [setupByName, connected, sampled],
   );
 
   const matching = useMemo(
@@ -185,7 +187,10 @@ export default function VisCatalogue() {
                       <span className="block text-xs text-muted-foreground">
                         {tool.purpose}{tool.industry === EVERY_INDUSTRY ? '' : ` · ${tool.industry}`}
                       </span>
-                      <StatusBadge status={tool.status} />
+                      <span className="flex flex-wrap gap-1.5">
+                        <StatusBadge status={tool.status} />
+                        {tool.sampled && <Badge variant="outline" className="font-normal text-muted-foreground">Sample data</Badge>}
+                      </span>
                     </span>
                   </button>
                 </li>

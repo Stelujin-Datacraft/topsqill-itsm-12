@@ -22,6 +22,11 @@ export class CatalogueController {
     return this.catalogue.connect(tool, body, caller);
   }
 
+  @Post('catalogue/:tool/sample')
+  connectSample(@VisCallerParam() caller: VisCaller, @Param('tool') tool: string, @Body() body: { name?: string; list?: string }) {
+    return this.catalogue.connectSample(tool, body, caller);
+  }
+
   @Post('connections/:id/sign-in')
   updateSignIn(@VisCallerParam() caller: VisCaller, @Param('id') id: string, @Body() body: { values?: Record<string, string> }) {
     return this.catalogue.updateSignIn(id, body, caller);

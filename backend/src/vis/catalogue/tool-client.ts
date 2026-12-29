@@ -98,6 +98,7 @@ export class ToolClient {
     private readonly values: ToolValues,
     /** Runs wait and try again when the tool is busy. A person setting it up gets the answer straight away. */
     private readonly patient = false,
+    private readonly fetcher: typeof fetch = (input, init) => fetch(input, init),
   ) {}
 
   /** Swaps a one-time code for values that can be saved. */
@@ -190,7 +191,7 @@ export class ToolClient {
       const last = !this.patient || attempt >= ATTEMPTS;
       let wait = 2 ** attempt;
       try {
-        const res = await fetch(url, { ...init, redirect: 'manual', signal: AbortSignal.timeout(this.patient ? TIMEOUT_MS : TEST_TIMEOUT_MS) });
+        const res = await this.fetcher(url, { ...init, redirect: 'manual', signal: AbortSignal.timeout(this.patient ? TIMEOUT_MS : TEST_TIMEOUT_MS) });
         if (last || ![429, 502, 503, 504].includes(res.status)) return res;
         const asked = res.headers.get('retry-after');
         if (asked !== null && Number.isFinite(Number(asked))) wait = Number(asked);

@@ -26,7 +26,7 @@ export interface VisConnection {
   name: string;
   kind: string;
   baseUrl?: string | null;
-  config?: { tool?: string; list?: string; values?: Record<string, string> };
+  config?: { tool?: string; list?: string; values?: Record<string, string>; sample?: boolean };
 }
 
 export interface ToolSample {
@@ -50,6 +50,9 @@ export const catalogueApi = {
   connections: () => call<VisConnection[]>('/connections'),
   connect: (tool: string, body: { name: string; list: string; values: Record<string, string> }) =>
     call<{ connection: VisConnection; sample: ToolSample }>(`/catalogue/${tool}/connect`, body),
+  /** Made-up records, for trying a tool without an account. */
+  connectSample: (tool: string, list: string) =>
+    call<{ connection: VisConnection; sample: ToolSample }>(`/catalogue/${tool}/sample`, { list }),
   updateSignIn: (connectionId: string, values: Record<string, string>) =>
     call<{ sample: ToolSample }>(`/connections/${connectionId}/sign-in`, { values }),
   /** Creates the integration, and the Form API connection first when there is none yet. */

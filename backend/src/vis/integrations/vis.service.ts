@@ -1348,7 +1348,8 @@ export class VisService {
 
   private sourceConnection(integrationId: string, direction: DirectionConfig, caller?: VisCaller): VisRecord {
     const conn = this.boundConnection(integrationId, direction.sourceConnectionId, caller);
-    if (!conn?.baseUrl) throw new BadRequestException('Choose a source connection before running this integration');
+    // A catalogue tool knows its own address, and has none while it uses sample data.
+    if (!conn || !(conn.baseUrl || toolOf(conn))) throw new BadRequestException('Choose a source connection before running this integration');
     return conn;
   }
 

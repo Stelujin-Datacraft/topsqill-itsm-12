@@ -4,6 +4,7 @@ import type { DirectionConfig } from '../core/types/index';
 import type { SourceReader } from '../executions/source-processor';
 import { openSecret } from '../security/secret-provider';
 import type { VisRecord, VisStore } from '../store/vis.store';
+import { sampleFetch } from './samples';
 import { ToolClient, ToolError } from './tool-client';
 import { findTool, type ToolDefinition, type ToolList, type ToolValues } from './tools';
 
@@ -12,6 +13,8 @@ interface ToolConfig {
   tool?: string;
   list?: string;
   values?: ToolValues;
+  /** Uses made-up records instead of an account. */
+  sample?: boolean;
 }
 
 export const configOf = (conn: VisRecord | null | undefined): ToolConfig => (conn?.config as ToolConfig | undefined) || {};
@@ -28,11 +31,17 @@ export function listOf(tool: ToolDefinition, key: unknown): ToolList {
 }
 
 /** The saved sign-in. It is only used for the organization that saved it. */
-export function savedValues(store: VisStore, conn: VisRecord, organizationId: string | null | undefined): ToolValues {
+function savedValues(store: VisStore, conn: VisRecord, organizationId: string | null | undefined): ToolValues {
   if (!organizationId || conn.organizationId !== organizationId) throw new NotFoundException('Connection not found');
   const sealed = store.get('credentials', String(conn.credentialRefId))?._secretPayload;
   if (typeof sealed !== 'string') throw new BadRequestException(`"${conn.name}" has no saved sign-in. Update it on the connection.`);
   return { ...configOf(conn).values, ...JSON.parse(openSecret(sealed)) };
+}
+
+export function savedClient(store: VisStore, conn: VisRecord, organizationId: string | null | undefined, patient = false): ToolClient {
+  const tool = toolOf(conn)!;
+  const values = savedValues(store, conn, organizationId);
+  return configOf(conn).sample ? new ToolClient(tool, values, patient, sampleFetch(tool)) : new ToolClient(tool, values, patient);
 }
 
 const SAMPLE_SIZE = 25;
@@ -58,7 +67,7 @@ export async function testToolConnection(store: VisStore, conn: VisRecord, organ
   const tool = toolOf(conn)!;
   const list = listOf(tool, configOf(conn).list);
   try {
-    const client = new ToolClient(tool, savedValues(store, conn, organizationId));
+    const client = savedClient(store, conn, organizationId);
     await client.check();
     const sample = await readSample(client, list);
     const note = sample.count ? `${tool.name} answered with ${list.label.toLowerCase()}.` : `${tool.name} answered, but has no ${list.label.toLowerCase()} this sign-in can see.`;
@@ -77,7 +86,7 @@ export function createToolReader(
 ): SourceReader {
   const tool = toolOf(conn)!;
   const list = listOf(tool, direction.endpointConfig?.list ?? configOf(conn).list);
-  const client = new ToolClient(tool, savedValues(store, conn, organizationId), true);
+  const client = savedClient(store, conn, organizationId, true);
   // Tools leave out empty fields, which would otherwise fail as a field that does not exist.
   const empty = Object.fromEntries(
     (direction.mappings || [])
