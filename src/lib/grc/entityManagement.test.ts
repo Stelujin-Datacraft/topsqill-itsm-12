@@ -93,16 +93,20 @@ function memoryClient() {
   return { from, tables };
 }
 
-assert.equal(ENTITY_MANAGEMENT_FORMS.length, 6);
-assert.equal(ENTITY_MANAGEMENT_REFERENCE_IDS.length, 6);
-assert.equal(ENTITY_MANAGEMENT_FORMS.some((form) => form.name === 'Assessment Pack' || form.name === 'Scope Assignment'), false);
+assert.equal(ENTITY_MANAGEMENT_FORMS.length, 4);
+assert.equal(ENTITY_MANAGEMENT_REFERENCE_IDS.length, 4);
+assert.equal(ENTITY_MANAGEMENT_FORMS.some((form) => form.name === 'Assessment Pack' || form.name === 'Scope Assignment' || form.name === 'Entity Filter' || form.name === 'Entity Relationship'), false);
 assert.equal(isEntityManagementReference(ENTITY_REFERENCE_ID), true);
 assert.equal(ENTITY_ROLE_SPECS.length, 6);
 
 const entity = ENTITY_MANAGEMENT_FORMS.find((form) => form.referenceId === ENTITY_REFERENCE_ID)!;
 assert.equal(entity.fields.find((field) => field.label === 'Lifecycle Status')?.lifecycle, true);
 assert.equal(entity.fields.find((field) => field.label === 'Entity Evidence')?.type, 'file');
-assert.equal(entity.fields.find((field) => field.label === 'Downstream Relationships')?.type, 'child-cross-reference');
+assert.equal(entity.fields.find((field) => field.label === 'Downstream Entities')?.type, 'child-cross-reference');
+assert.equal(entity.fields.find((field) => field.label === 'Upstream Entity')?.page, 'Relationships');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Type')?.fields.find((field) => field.key === 'filter_field')?.page, 'Filter');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Class')?.fields.find((field) => field.key === 'matching_entities')?.type, 'child-cross-reference');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Tier')?.fields.find((field) => field.key === 'matching_entities')?.type, 'child-cross-reference');
 assert.equal(entity.fields.find((field) => field.label === 'Entity Classes')?.type, 'cross-reference');
 assert.equal(entity.fields.find((field) => field.label === 'Refers to Existing Record')?.type, 'select');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Class')?.previousName, 'Entity Type');
@@ -136,16 +140,16 @@ for (const [key, label] of [['asset_id', 'Asset ID'], ['asset_name', 'Asset Name
 }
 const created = await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(created.createdReferenceIds, ENTITY_MANAGEMENT_FORMS.map((form) => form.referenceId));
-assert.equal(db.tables.forms.length, 7);
+assert.equal(db.tables.forms.length, 5);
 assert.equal(db.tables.solutions[0].name, 'Entity Management');
-assert.equal(db.tables.solution_forms.length, 6);
+assert.equal(db.tables.solution_forms.length, 4);
 assert.equal(db.tables.roles.length, 6);
 assert.equal(db.tables.groups.length, 6);
-assert.equal(db.tables.workflows.length, 14);
-assert.equal(db.tables.dashboards.length, 6);
-assert.equal(db.tables.reports.length, 60);
-assert.equal(db.tables.report_components.length, 60);
-assert.equal(db.tables.form_submissions.length, 16);
+assert.equal(db.tables.workflows.length, 11);
+assert.equal(db.tables.dashboards.length, 4);
+assert.equal(db.tables.reports.length, 40);
+assert.equal(db.tables.report_components.length, 40);
+assert.equal(db.tables.form_submissions.length, 15);
 assert.equal(db.tables.forms.find((row) => row.reference_id === 'grc.entity-type')?.name, 'Entity Class');
 assert.equal(db.tables.forms.find((row) => row.reference_id === 'grc.entity-group')?.name, 'Entity Type');
 assert.ok(db.tables.form_fields.some((row) => row.form_id === assetFormId && row.label === 'Scoped Entities'));
@@ -156,7 +160,7 @@ const submitConfig = typeof submitCondition.config === 'string' ? JSON.parse(sub
 assert.equal(submitConfig.enhancedCondition.conditions.length, 2);
 assert.equal(submitConfig.enhancedCondition.conditions[1].fieldLevelCondition.operator, 'is_empty');
 assert.equal(submitConfig.enhancedCondition.conditions[1].fieldLevelCondition.fieldLabel, 'Scoped Entities');
-assert.equal(db.tables.forms.some((row) => row.reference_id === 'grc.entity-assessment-pack' || row.reference_id === 'grc.entity-scope-assignment'), false);
+assert.equal(db.tables.forms.some((row) => ['grc.entity-assessment-pack', 'grc.entity-scope-assignment', 'grc.entity-filter', 'grc.entity-relationship'].includes(row.reference_id)), false);
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Assessment Packs' || row.label === 'Scope Assignments'), false);
 assert.equal(db.tables.dashboards.every((row) => Boolean(row.form_id)), true);
 assert.equal(db.tables.workflows.every((row) => Boolean(row.form_id)), true);
@@ -164,35 +168,48 @@ assert.equal(db.tables.workflows.every((row) => Boolean(row.form_id)), true);
 const entityForm = db.tables.forms.find((row) => row.reference_id === ENTITY_REFERENCE_ID);
 const lifecycle = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Lifecycle Status');
 assert.equal(JSON.parse(lifecycle.custom_config).displayAsLifecycle, true);
-const child = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Downstream Relationships');
-assert.ok(JSON.parse(child.custom_config).parentFieldId);
+const child = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Downstream Entities');
+const parentField = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Upstream Entity');
+assert.equal(JSON.parse(child.custom_config).parentFieldId, parentField.id);
+const typeForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-group');
+const typeEntities = db.tables.form_fields.find((row) => row.form_id === typeForm.id && row.label === 'Entities');
+const entityTypesField = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Entity Types');
+assert.equal(JSON.parse(typeEntities.custom_config).parentFieldId, entityTypesField.id);
+const itType = db.tables.form_submissions.find((row) => row.form_id === typeForm.id && Object.values(JSON.parse(typeof row.submission_data === 'string' ? row.submission_data : JSON.stringify(row.submission_data))).includes('GROUP-IT'));
+const itData = typeof itType.submission_data === 'string' ? JSON.parse(itType.submission_data) : itType.submission_data;
+const filterField = db.tables.form_fields.find((row) => row.form_id === typeForm.id && JSON.parse(row.custom_config).libraryKey === 'filter_field');
+assert.equal(itData[filterField.id], 'Asset Criticality');
 const scoreQuery = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Rolled-up Score Calculation');
 assert.match(JSON.parse(scoreQuery.custom_config).query, /LINKED/);
 assert.equal(JSON.parse(scoreQuery.custom_config).executeOn, 'linked-change');
-const relationshipForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-relationship');
-const childScoreQuery = db.tables.form_fields.find((row) => row.form_id === relationshipForm.id && JSON.parse(row.custom_config).libraryKey === 'calc_child_entity_score');
-const rolledUpField = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Rolled-up Score');
-assert.ok(rolledUpField);
-assert.ok(JSON.parse(childScoreQuery.custom_config).query.includes(rolledUpField.id));
+const hierarchyField = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Hierarchy Score');
+assert.ok(hierarchyField);
+assert.ok(JSON.parse(scoreQuery.custom_config).query.includes(hierarchyField.id));
 
-const previousChildQuery = ENTITY_CALCULATIONS.find((calc) => calc.key === 'calc_child_entity_score')?.previousQuery;
+const previousRollupQuery = ENTITY_CALCULATIONS.find((calc) => calc.key === 'calc_rolled_up_score')?.previousQuery;
+db.tables.forms.push({ id: 'relationship-form', project_id: input.projectId, reference_id: 'grc.entity-relationship', name: 'Entity Relationship' });
+db.tables.form_fields.push(
+  { id: 'rel-child-score', form_id: 'relationship-form', label: 'Child Entity Score', custom_config: JSON.stringify({ libraryKey: 'child_entity_score' }) },
+  { id: 'rel-rolls-up', form_id: 'relationship-form', label: 'Rolls up', custom_config: JSON.stringify({ libraryKey: 'rolls_up' }) },
+);
 const formsByReference = new Map(db.tables.forms.map((row) => [row.reference_id, row]));
 const fieldId = (key: string, referenceId?: string) => {
-  const formId = formsByReference.get(referenceId || 'grc.entity-relationship')?.id;
-  const row = db.tables.form_fields.find((field) => field.form_id === formId && JSON.parse(field.custom_config).libraryKey === key);
+  const formId = formsByReference.get(referenceId || ENTITY_REFERENCE_ID)?.id;
+  const row = db.tables.form_fields.find((field) => field.form_id === formId && JSON.parse(field.custom_config || '{}').libraryKey === key);
   return row?.id;
 };
-const resolvedPrevious = resolveCalculationQuery(previousChildQuery || '', {
-  formId: (referenceId) => (referenceId ? formsByReference.get(referenceId)?.id : relationshipForm.id),
+const resolvedPrevious = resolveCalculationQuery(previousRollupQuery || '', {
+  formId: (referenceId) => (referenceId ? formsByReference.get(referenceId)?.id : entityForm.id),
   fieldId,
 });
-const childScoreConfig = JSON.parse(childScoreQuery.custom_config);
-childScoreQuery.custom_config = JSON.stringify({ ...childScoreConfig, query: resolvedPrevious });
+assert.ok(resolvedPrevious);
+scoreQuery.custom_config = JSON.stringify({ ...JSON.parse(scoreQuery.custom_config), query: resolvedPrevious });
 await provisionEntityManagementIfMissing(db, input);
-assert.ok(JSON.parse(childScoreQuery.custom_config).query.includes(rolledUpField.id));
-childScoreQuery.custom_config = JSON.stringify({ ...JSON.parse(childScoreQuery.custom_config), query: 'UPDATE FORM "kept"' });
+assert.ok(JSON.parse(scoreQuery.custom_config).query.includes(hierarchyField.id));
+assert.equal(db.tables.forms.some((row) => row.reference_id === 'grc.entity-relationship'), false);
+scoreQuery.custom_config = JSON.stringify({ ...JSON.parse(scoreQuery.custom_config), query: 'UPDATE FORM "kept"' });
 await provisionEntityManagementIfMissing(db, input);
-assert.equal(JSON.parse(childScoreQuery.custom_config).query, 'UPDATE FORM "kept"');
+assert.equal(JSON.parse(scoreQuery.custom_config).query, 'UPDATE FORM "kept"');
 
 db.tables.forms.push(
   { id: 'pack-form', project_id: input.projectId, reference_id: 'grc.entity-assessment-pack', name: 'Assessment Pack' },
@@ -208,10 +225,10 @@ const again = await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(again.createdReferenceIds, []);
 assert.equal(db.tables.forms.some((row) => row.name === 'Assessment Pack' || row.name === 'Scope Assignment'), false);
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Assessment Packs'), false);
-assert.equal(db.tables.forms.length, 7);
-assert.equal(db.tables.workflows.length, 14);
-assert.equal(db.tables.reports.length, 60);
-assert.equal(db.tables.form_submissions.length, 16);
+assert.equal(db.tables.forms.length, 5);
+assert.equal(db.tables.workflows.length, 11);
+assert.equal(db.tables.reports.length, 40);
+assert.equal(db.tables.form_submissions.length, 15);
 
 const classForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-type');
 classForm.name = 'Entity Type';

@@ -27,9 +27,7 @@ export const ENTITY_MANAGEMENT_REFERENCE_IDS = [
   ENTITY_TIER_REFERENCE_ID,
   ENTITY_CLASS_REFERENCE_ID,
   ENTITY_TYPE_REFERENCE_ID,
-  ENTITY_FILTER_REFERENCE_ID,
   ENTITY_REFERENCE_ID,
-  ENTITY_RELATIONSHIP_REFERENCE_ID,
 ] as const;
 
 /** Starter forms removed because entity scoping does not use them. */
@@ -44,12 +42,24 @@ export const RETIRED_ENTITY_FORMS = [
     name: 'Scope Assignment',
     workflowReferenceIds: ['grc.entity.agent.scope'],
   },
+  {
+    referenceId: ENTITY_FILTER_REFERENCE_ID,
+    name: 'Entity Filter',
+    workflowReferenceIds: ['grc.entity.agent.filter-submitted', 'grc.entity.agent.filter-review-due'],
+  },
+  {
+    referenceId: ENTITY_RELATIONSHIP_REFERENCE_ID,
+    name: 'Entity Relationship',
+    workflowReferenceIds: ['grc.entity.agent.relationship'],
+  },
 ] as const;
 
 export const RETIRED_ENTITY_FIELDS = [
   { formReferenceId: ENTITY_CLASS_REFERENCE_ID, key: 'assessment_packs', label: 'Assessment Packs' },
   { formReferenceId: ENTITY_TYPE_REFERENCE_ID, key: 'assessment_packs', label: 'Assessment Packs' },
   { formReferenceId: ENTITY_REFERENCE_ID, key: 'scope_assignments', label: 'Scope Assignments' },
+  { formReferenceId: ENTITY_REFERENCE_ID, key: 'parent_relationships', label: 'Upstream Relationships' },
+  { formReferenceId: ENTITY_REFERENCE_ID, key: 'parent_relationships', label: 'Parent Relationships' },
 ] as const;
 
 export const ENTITY_LIFECYCLE_OPTIONS = ['Draft', 'Active', 'Under Review', 'Suspended', 'Retired'] as const;
@@ -58,7 +68,7 @@ export const REVIEW_STANDING_OPTIONS = ['On Track', 'Due Soon', 'Overdue', 'No R
 export const YES_NO_OPTIONS = ['Yes', 'No'] as const;
 export const PREVIOUS_ROLLUP_METHOD_OPTIONS = ['Highest', 'Average', 'Weighted'] as const;
 export const ROLLUP_METHOD_OPTIONS = ['Highest', 'Average', 'Weighted', 'Lowest', 'Sum'] as const;
-export const SOURCE_FORM_OPTIONS = ['Asset Register', 'None'] as const;
+export const SOURCE_FORM_OPTIONS = ['Asset Register', 'Entity', 'None'] as const;
 export const FILTER_OPERATOR_OPTIONS = ['equals', 'not_equals', 'contains', 'is_empty', 'is_not_empty'] as const;
 export const PREVIOUS_ENTITY_PAGE_NAMES: Record<string, string> = {
   'Class Identification': 'Type Identification',
@@ -68,8 +78,18 @@ export const PREVIOUS_ENTITY_PAGE_NAMES: Record<string, string> = {
 export const ENTITY_CATEGORY_OPTIONS = [
   'Company', 'Department', 'Business Unit', 'Process', 'Location', 'Application', 'Asset', 'Vendor', 'Other',
 ] as const;
-export const RELATIONSHIP_TYPE_OPTIONS = ['Owns', 'Contains', 'Supports', 'Depends On', 'Located In', 'Reports To'] as const;
 export const REVIEW_FREQUENCY_OPTIONS = ['Monthly', 'Quarterly', 'Semi-Annual', 'Annual'] as const;
+
+function filterFields(entitiesTooltip: string): EntityFieldSpec[] {
+  return [
+    { key: 'source_form', label: 'Source Form', type: 'select', required: false, page: 'Filter', options: SOURCE_FORM_OPTIONS, defaultValue: 'None', tooltip: 'Form whose records this filter selects.' },
+    { key: 'filter_field', label: 'Filter Field', type: 'text', required: false, page: 'Filter', placeholder: 'Field label on the source form' },
+    { key: 'filter_operator', label: 'Filter Operator', type: 'select', required: false, page: 'Filter', options: FILTER_OPERATOR_OPTIONS, defaultValue: 'equals' },
+    { key: 'filter_value', label: 'Filter Value', type: 'text', required: false, page: 'Filter' },
+    { key: 'filter_active', label: 'Filter Active', type: 'select', required: false, page: 'Filter', options: YES_NO_OPTIONS, defaultValue: 'No' },
+    { key: 'matching_entities', label: 'Entities', type: 'child-cross-reference', required: false, page: 'Filter', tooltip: entitiesTooltip },
+  ];
+}
 
 export type EntityFieldType =
   | 'text'
@@ -142,6 +162,8 @@ export interface EntityCalculation {
   /** Earlier starter SQL. Provision replaces it only while the saved query is still this text. */
   previousQuery?: string;
   tooltip: string;
+  /** Starter calculation label from the previous release. Provision renames only this label. */
+  previousLabel?: string;
 }
 
 function reviewFields(page: string): EntityFieldSpec[] {
@@ -204,14 +226,16 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
   {
     referenceId: ENTITY_TIER_REFERENCE_ID,
     name: 'Entity Tier',
-    description: 'An optional reporting level for entity classes, such as Business, Application, or Asset. Tiers organize reporting. They do not calculate the score.',
+    description: 'An optional reporting level for entity classes, such as Business, Application, or Asset. Apply the filter on this tier to list matching entities. Tiers organize reporting. They do not calculate the score.',
+    previousDescription: 'An optional reporting level for entity classes, such as Business, Application, or Asset. Tiers organize reporting. They do not calculate the score.',
     submissionPrefix: 'ETR',
-    pages: ['Tier Identification', 'Lifecycle and Governance'],
+    pages: ['Tier Identification', 'Filter', 'Lifecycle and Governance'],
     fields: [
       { key: 'tier_id', label: 'Tier ID', type: 'text', required: true, page: 'Tier Identification', validation: uniqueText, placeholder: 'Stable tier identifier' },
       { key: 'tier_name', label: 'Tier Name', type: 'text', required: true, page: 'Tier Identification', validation: { trim: true } },
       { key: 'tier_level', label: 'Tier Level', type: 'number', required: true, page: 'Tier Identification', validation: { min: 1, message: 'Tier Level must be 1 or greater.' } },
       { key: 'description', label: 'Description', type: 'textarea', required: true, page: 'Tier Identification' },
+      ...filterFields('Entities whose Entity Tier is this tier. The list updates when an entity selects this tier.'),
       lifecycle('Lifecycle and Governance'),
       { key: 'tier_owner', label: 'Tier Owner', type: 'user-picker', required: true, page: 'Lifecycle and Governance' },
       { key: 'next_review_date', label: 'Next Review Date', type: 'date', required: false, page: 'Lifecycle and Governance' },
@@ -223,10 +247,10 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
     referenceId: ENTITY_CLASS_REFERENCE_ID,
     name: 'Entity Class',
     previousName: 'Entity Type',
-    description: 'A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class.',
-    previousDescription: 'A type an entity can have, such as Company, Department, Process, Asset, or Vendor. An entity may have more than one type.',
+    description: 'A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class. Apply the filter on this class to list matching entities.',
+    previousDescription: 'A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class.',
     submissionPrefix: 'ETY',
-    pages: ['Class Identification', 'Classification', 'Lifecycle and Governance'],
+    pages: ['Class Identification', 'Classification', 'Filter', 'Lifecycle and Governance'],
     fields: [
       { key: 'entity_type_id', label: 'Entity Class ID', type: 'text', required: true, page: 'Class Identification', validation: uniqueText, placeholder: 'Stable entity class identifier', previousLabel: 'Entity Type ID' },
       { key: 'entity_type_name', label: 'Entity Class Name', type: 'text', required: true, page: 'Class Identification', validation: { trim: true }, previousLabel: 'Entity Type Name' },
@@ -237,6 +261,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'is_root', label: 'Is Root', type: 'select', required: false, page: 'Classification', options: YES_NO_OPTIONS, defaultValue: 'No' },
       { key: 'default_entity_group', label: 'Default Entity Type', type: 'cross-reference', required: false, page: 'Classification', previousLabel: 'Default Entity Group' },
       { key: 'type_guidance', label: 'Class Guidance', type: 'textarea', required: false, page: 'Classification', previousLabel: 'Type Guidance' },
+      ...filterFields('Entities whose Entity Classes include this class. The list updates when an entity selects this class.'),
       lifecycle('Lifecycle and Governance'),
       { key: 'type_owner', label: 'Class Owner', type: 'user-picker', required: true, page: 'Lifecycle and Governance', previousLabel: 'Type Owner' },
       { key: 'effective_date', label: 'Effective Date', type: 'date', required: false, page: 'Lifecycle and Governance' },
@@ -249,10 +274,10 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
     referenceId: ENTITY_TYPE_REFERENCE_ID,
     name: 'Entity Type',
     previousName: 'Entity Group',
-    description: 'A grouping of entities that share entity classes and a roll-up method. Entity filters fill the type from a source form.',
-    previousDescription: 'A grouping of entities that share entity classes, assessment packs, and a roll-up method. Entity filters fill the type from a source form.',
+    description: 'A grouping of entities that share entity classes and a roll-up method. Apply the filter on this type to list matching entities.',
+    previousDescription: 'A grouping of entities that share entity classes and a roll-up method. Entity filters fill the type from a source form.',
     submissionPrefix: 'EGR',
-    pages: ['Type Identification', 'Roll-up', 'Lifecycle and Governance'],
+    pages: ['Type Identification', 'Roll-up', 'Filter', 'Lifecycle and Governance'],
     fields: [
       { key: 'entity_group_id', label: 'Entity Type ID', type: 'text', required: true, page: 'Type Identification', validation: uniqueText, placeholder: 'Stable entity type identifier', previousLabel: 'Entity Group ID' },
       { key: 'entity_group_name', label: 'Entity Type Name', type: 'text', required: true, page: 'Type Identification', validation: { trim: true }, previousLabel: 'Entity Group Name' },
@@ -260,6 +285,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'entity_types', label: 'Entity Classes', type: 'cross-reference', required: true, page: 'Roll-up', previousLabel: 'Entity Types' },
       { key: 'rollup_method', label: 'Roll-up Method', type: 'select', required: true, page: 'Roll-up', options: ROLLUP_METHOD_OPTIONS, defaultValue: 'Highest', tooltip: 'Highest, Average, Weighted, Lowest, or Sum. The starter SQL uses Highest. An administrator can change the SQL.' },
       { key: 'group_guidance', label: 'Type Guidance', type: 'textarea', required: false, page: 'Roll-up', previousLabel: 'Group Guidance' },
+      ...filterFields('Entities whose Entity Types include this type. The list updates when an entity selects this type.'),
       lifecycle('Lifecycle and Governance'),
       { key: 'group_owner', label: 'Type Owner', type: 'user-picker', required: true, page: 'Lifecycle and Governance', previousLabel: 'Group Owner' },
       { key: 'owning_team', label: 'Owning Team', type: 'group-picker', required: false, page: 'Lifecycle and Governance' },
@@ -269,36 +295,10 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
     ],
   },
   {
-    referenceId: ENTITY_FILTER_REFERENCE_ID,
-    name: 'Entity Filter',
-    description: 'Scopes an entity type from a source form. The starter filter selects Asset Register records whose Asset Criticality is Critical. The generation workflow creates one entity for each matching asset.',
-    previousDescription: 'Scopes an entity type from a source form. The starter filter selects Asset Register records whose final approved criticality is Critical. The generation workflow creates one entity for each matching asset.',
-    submissionPrefix: 'EFL',
-    pages: ['Filter Identification', 'Source and Condition', 'Lifecycle and Governance'],
-    fields: [
-      { key: 'filter_id', label: 'Filter ID', type: 'text', required: true, page: 'Filter Identification', validation: uniqueText, placeholder: 'Stable filter identifier' },
-      { key: 'filter_name', label: 'Filter Name', type: 'text', required: true, page: 'Filter Identification', validation: { trim: true } },
-      { key: 'description', label: 'Description', type: 'textarea', required: true, page: 'Filter Identification' },
-      { key: 'entity_type', label: 'Entity Type', type: 'cross-reference', required: true, page: 'Source and Condition' },
-      { key: 'entity_class', label: 'Entity Class', type: 'cross-reference', required: true, page: 'Source and Condition' },
-      { key: 'source_form', label: 'Source Form', type: 'select', required: true, page: 'Source and Condition', options: SOURCE_FORM_OPTIONS, defaultValue: 'Asset Register' },
-      { key: 'filter_field', label: 'Filter Field', type: 'text', required: true, page: 'Source and Condition', placeholder: 'Field label on the source form' },
-      { key: 'filter_operator', label: 'Filter Operator', type: 'select', required: true, page: 'Source and Condition', options: FILTER_OPERATOR_OPTIONS, defaultValue: 'equals' },
-      { key: 'filter_value', label: 'Filter Value', type: 'text', required: false, page: 'Source and Condition' },
-      { key: 'default_owner', label: 'Default Owner', type: 'user-picker', required: false, page: 'Source and Condition', tooltip: 'Used when the source record has no owner. The starter workflow copies the asset owner.' },
-      { key: 'filter_active', label: 'Filter Active', type: 'select', required: true, page: 'Source and Condition', options: YES_NO_OPTIONS, defaultValue: 'Yes' },
-      lifecycle('Lifecycle and Governance'),
-      { key: 'filter_owner', label: 'Filter Owner', type: 'user-picker', required: true, page: 'Lifecycle and Governance' },
-      { key: 'next_review_date', label: 'Next Review Date', type: 'date', required: false, page: 'Lifecycle and Governance' },
-      ...reviewFields('Lifecycle and Governance'),
-      { key: 'governance_notes', label: 'Governance Notes', type: 'textarea', required: false, page: 'Lifecycle and Governance' },
-    ],
-  },
-  {
     referenceId: ENTITY_REFERENCE_ID,
     name: 'Entity',
-    description: 'The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. An entity can refer to an existing Asset Register record.',
-    previousDescription: 'The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity.',
+    description: 'The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. Select the upstream entity on the child. The parent then lists that child automatically.',
+    previousDescription: 'The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. An entity can refer to an existing Asset Register record.',
     submissionPrefix: 'ENT',
     pages: ['Entity Identification', 'Classification and Ownership', 'Relationships', 'Score and Review', 'Lifecycle and Evidence'],
     fields: [
@@ -307,7 +307,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'description', label: 'Description', type: 'textarea', required: true, page: 'Entity Identification' },
       { key: 'entity_types', label: 'Entity Classes', type: 'cross-reference', required: true, page: 'Classification and Ownership', previousLabel: 'Entity Types', tooltip: 'Select every class that applies. An entity can have more than one class.' },
       { key: 'entity_groups', label: 'Entity Types', type: 'cross-reference', required: false, page: 'Classification and Ownership', previousLabel: 'Entity Groups', tooltip: 'Select every type that applies.', previousTooltip: 'Select every type that applies. Assessment packs come from those types.' },
-      { key: 'parent_entity', label: 'Upstream Entity', type: 'cross-reference', required: false, page: 'Classification and Ownership', previousLabel: 'Parent Entity', tooltip: 'The upstream entity in the hierarchy.' },
+      { key: 'entity_tier', label: 'Entity Tier', type: 'cross-reference', required: false, page: 'Classification and Ownership', tooltip: 'Optional reporting tier. The tier does not change the score.' },
       { key: 'refers_to_existing_record', label: 'Refers to Existing Record', type: 'select', required: false, page: 'Classification and Ownership', options: YES_NO_OPTIONS, defaultValue: 'No' },
       { key: 'source_form', label: 'Source Form', type: 'select', required: false, page: 'Classification and Ownership', options: SOURCE_FORM_OPTIONS, defaultValue: 'None' },
       { key: 'source_record_id', label: 'Source Record ID', type: 'text', required: false, page: 'Classification and Ownership', placeholder: 'Asset ID or other source record identifier', tooltip: 'Identifier of the existing record this entity refers to. Generation does not write back to that record.' },
@@ -316,12 +316,13 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'entity_reviewer', label: 'Entity Reviewer', type: 'user-picker', required: false, page: 'Classification and Ownership' },
       { key: 'owning_team', label: 'Owning Team', type: 'group-picker', required: false, page: 'Classification and Ownership' },
       { key: 'criticality', label: 'Criticality', type: 'select', required: true, page: 'Classification and Ownership', options: ENTITY_CRITICALITY_OPTIONS, defaultValue: 'Medium' },
-      { key: 'child_relationships', label: 'Downstream Relationships', type: 'child-cross-reference', required: false, page: 'Relationships', previousLabel: 'Child Relationships', tooltip: 'Relationships where this entity is the upstream entity. The list is maintained by the Upstream Entity field on Entity Relationship.' },
-      { key: 'parent_relationships', label: 'Upstream Relationships', type: 'child-cross-reference', required: false, page: 'Relationships', previousLabel: 'Parent Relationships', tooltip: 'Relationships where this entity is the downstream entity.' },
+      { key: 'parent_entity', label: 'Upstream Entity', type: 'cross-reference', required: false, page: 'Relationships', previousLabel: 'Parent Entity', tooltip: 'Select the upstream entity. This entity then appears on that parent as a downstream entity.', previousTooltip: 'The upstream entity in the hierarchy.' },
+      { key: 'child_relationships', label: 'Downstream Entities', type: 'child-cross-reference', required: false, page: 'Relationships', previousLabel: 'Downstream Relationships', tooltip: 'Entities whose Upstream Entity is this entity. The list updates when a child selects this entity as its parent.', previousTooltip: 'Relationships where this entity is the upstream entity. The list is maintained by the Upstream Entity field on Entity Relationship.' },
       { key: 'entity_score', label: 'Entity Score', type: 'number', required: false, page: 'Score and Review', enabled: false, tooltip: 'Calculated from Criticality by a SQL query field. Low 25, Medium 50, High 75, Critical 100.' },
-      { key: 'child_relationship_count', label: 'Child Relationship Count', type: 'number', required: false, page: 'Score and Review', enabled: false },
-      { key: 'rollup_relationship_count', label: 'Roll-up Relationship Count', type: 'number', required: false, page: 'Score and Review', enabled: false },
-      { key: 'rolled_up_score', label: 'Rolled-up Score', type: 'number', required: false, page: 'Score and Review', enabled: false, tooltip: 'Highest score from child relationships marked Rolls up, including a child that already rolled risk up from below. An administrator can change the SQL.' },
+      { key: 'child_relationship_count', label: 'Downstream Entity Count', type: 'number', required: false, page: 'Score and Review', enabled: false, previousLabel: 'Child Relationship Count' },
+      { key: 'rollup_relationship_count', label: 'Roll-up Entity Count', type: 'number', required: false, page: 'Score and Review', enabled: false, previousLabel: 'Roll-up Relationship Count' },
+      { key: 'rolled_up_score', label: 'Rolled-up Score', type: 'number', required: false, page: 'Score and Review', enabled: false, tooltip: 'Highest hierarchy score from downstream entities, including a child that already rolled risk up from below. An administrator can change the SQL.', previousTooltip: 'Highest score from child relationships marked Rolls up, including a child that already rolled risk up from below. An administrator can change the SQL.' },
+      { key: 'hierarchy_score', label: 'Hierarchy Score', type: 'number', required: false, page: 'Score and Review', enabled: false, tooltip: 'The higher of Entity Score and Rolled-up Score. Upstream entities roll this value up.' },
       ...reviewFields('Score and Review'),
       { key: 'next_review_date', label: 'Next Review Date', type: 'date', required: false, page: 'Score and Review' },
       { key: 'review_frequency', label: 'Review Frequency', type: 'select', required: false, page: 'Score and Review', options: REVIEW_FREQUENCY_OPTIONS, defaultValue: 'Annual' },
@@ -332,30 +333,6 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'lifecycle_comment', label: 'Lifecycle Comment', type: 'textarea', required: false, page: 'Lifecycle and Evidence' },
     ],
   },
-  {
-    referenceId: ENTITY_RELATIONSHIP_REFERENCE_ID,
-    name: 'Entity Relationship',
-    description: 'A link from a downstream entity to an upstream entity. Mark Rolls up when the downstream score should roll to the upstream entity.',
-    previousDescription: 'A link from a child entity to a parent entity. Mark Rolls up when the child score should roll to the parent.',
-    submissionPrefix: 'ERL',
-    pages: ['Relationship Identification', 'Roll-up', 'Lifecycle and Evidence'],
-    fields: [
-      { key: 'relationship_id', label: 'Relationship ID', type: 'text', required: true, page: 'Relationship Identification', validation: uniqueText, placeholder: 'Stable relationship identifier' },
-      { key: 'relationship_name', label: 'Relationship Name', type: 'text', required: true, page: 'Relationship Identification', validation: { trim: true } },
-      { key: 'child_entity', label: 'Downstream Entity', type: 'cross-reference', required: true, page: 'Relationship Identification', previousLabel: 'Child Entity' },
-      { key: 'parent_entity', label: 'Upstream Entity', type: 'cross-reference', required: true, page: 'Relationship Identification', previousLabel: 'Parent Entity' },
-      { key: 'relationship_type', label: 'Relationship Type', type: 'select', required: true, page: 'Relationship Identification', options: RELATIONSHIP_TYPE_OPTIONS },
-      { key: 'rolls_up', label: 'Rolls up', type: 'select', required: true, page: 'Roll-up', options: YES_NO_OPTIONS, defaultValue: 'Yes' },
-      { key: 'rollup_weight', label: 'Roll-up Weight', type: 'number', required: false, page: 'Roll-up', defaultValue: '1', validation: { min: 0, message: 'Weight must be zero or greater.' } },
-      { key: 'child_entity_score', label: 'Child Entity Score', type: 'number', required: false, page: 'Roll-up', enabled: false, tooltip: 'Copied from the child entity score by a SQL query field.' },
-      { key: 'relationship_owner', label: 'Relationship Owner', type: 'user-picker', required: true, page: 'Lifecycle and Evidence' },
-      lifecycle('Lifecycle and Evidence'),
-      { key: 'effective_from', label: 'Effective From', type: 'date', required: false, page: 'Lifecycle and Evidence' },
-      { key: 'effective_to', label: 'Effective To', type: 'date', required: false, page: 'Lifecycle and Evidence' },
-      { key: 'relationship_evidence', label: 'Relationship Evidence', type: 'file', required: false, page: 'Lifecycle and Evidence' },
-      { key: 'relationship_notes', label: 'Relationship Notes', type: 'textarea', required: false, page: 'Lifecycle and Evidence' },
-    ],
-  },
 ];
 
 export const ENTITY_CROSS_LINKS: readonly EntityCrossLink[] = [
@@ -363,20 +340,19 @@ export const ENTITY_CROSS_LINKS: readonly EntityCrossLink[] = [
   { sourceReferenceId: ENTITY_CLASS_REFERENCE_ID, libraryKey: 'parent_class', targetReferenceId: ENTITY_CLASS_REFERENCE_ID, targetFormName: 'Entity Class', displayKeys: ['entity_type_id', 'entity_type_name'] },
   { sourceReferenceId: ENTITY_CLASS_REFERENCE_ID, libraryKey: 'default_entity_group', targetReferenceId: ENTITY_TYPE_REFERENCE_ID, targetFormName: 'Entity Type', displayKeys: ['entity_group_id', 'entity_group_name'] },
   { sourceReferenceId: ENTITY_TYPE_REFERENCE_ID, libraryKey: 'entity_types', targetReferenceId: ENTITY_CLASS_REFERENCE_ID, targetFormName: 'Entity Class', displayKeys: ['entity_type_id', 'entity_type_name'] },
-  { sourceReferenceId: ENTITY_FILTER_REFERENCE_ID, libraryKey: 'entity_type', targetReferenceId: ENTITY_TYPE_REFERENCE_ID, targetFormName: 'Entity Type', displayKeys: ['entity_group_id', 'entity_group_name'] },
-  { sourceReferenceId: ENTITY_FILTER_REFERENCE_ID, libraryKey: 'entity_class', targetReferenceId: ENTITY_CLASS_REFERENCE_ID, targetFormName: 'Entity Class', displayKeys: ['entity_type_id', 'entity_type_name'] },
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'entity_types', targetReferenceId: ENTITY_CLASS_REFERENCE_ID, targetFormName: 'Entity Class', displayKeys: ['entity_type_id', 'entity_type_name', 'entity_category'] },
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'entity_groups', targetReferenceId: ENTITY_TYPE_REFERENCE_ID, targetFormName: 'Entity Type', displayKeys: ['entity_group_id', 'entity_group_name'] },
+  { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'entity_tier', targetReferenceId: ENTITY_TIER_REFERENCE_ID, targetFormName: 'Entity Tier', displayKeys: ['tier_id', 'tier_name'] },
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'parent_entity', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'linked_asset', targetReferenceId: 'grc.asset-register', targetFormName: 'Asset Register', displayKeys: ['asset_id', 'asset_name'] },
   { sourceReferenceId: 'grc.asset-register', libraryKey: 'scoped_entities', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
-  { sourceReferenceId: ENTITY_RELATIONSHIP_REFERENCE_ID, libraryKey: 'child_entity', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
-  { sourceReferenceId: ENTITY_RELATIONSHIP_REFERENCE_ID, libraryKey: 'parent_entity', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
 ];
 
 export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
-  { formReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'child_relationships', parentReferenceId: ENTITY_RELATIONSHIP_REFERENCE_ID, parentLibraryKey: 'parent_entity', displayKeys: ['relationship_id', 'relationship_name', 'rolls_up'] },
-  { formReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'parent_relationships', parentReferenceId: ENTITY_RELATIONSHIP_REFERENCE_ID, parentLibraryKey: 'child_entity', displayKeys: ['relationship_id', 'relationship_name', 'relationship_type'] },
+  { formReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'child_relationships', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'parent_entity', displayKeys: ['entity_id', 'entity_name'] },
+  { formReferenceId: ENTITY_TYPE_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'entity_groups', displayKeys: ['entity_id', 'entity_name'] },
+  { formReferenceId: ENTITY_CLASS_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'entity_types', displayKeys: ['entity_id', 'entity_name'] },
+  { formReferenceId: ENTITY_TIER_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'entity_tier', displayKeys: ['entity_id', 'entity_name'] },
 ];
 
 const field = (key: string) => `FIELD("{{field:${key}}}")`;
@@ -401,28 +377,40 @@ export const ENTITY_CALCULATIONS: readonly EntityCalculation[] = [
   {
     formReferenceId: ENTITY_REFERENCE_ID,
     key: 'calc_child_relationship_count',
-    label: 'Child Relationship Count',
+    label: 'Downstream Entity Count',
+    previousLabel: 'Child Relationship Count',
     outputKey: 'child_relationship_count',
     executeOn: 'linked-change',
     query: [
       'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:child_relationship_count}}") = ${linkedCount(ENTITY_REFERENCE_ID, 'child_relationships')}`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    previousQuery: [
+      'UPDATE FORM "{{form}}"',
       `SET FIELD("{{field:child_relationship_count}}") = ${linkedCount(ENTITY_RELATIONSHIP_REFERENCE_ID, 'child_relationships')}`,
       'WHERE submission_id = @submission_id',
     ].join('\n'),
-    tooltip: 'Counts relationships where this entity is the parent.',
+    tooltip: 'Counts entities whose Upstream Entity is this entity.',
   },
   {
     formReferenceId: ENTITY_REFERENCE_ID,
     key: 'calc_rollup_relationship_count',
-    label: 'Roll-up Relationship Count',
+    label: 'Roll-up Entity Count',
+    previousLabel: 'Roll-up Relationship Count',
     outputKey: 'rollup_relationship_count',
     executeOn: 'linked-change',
     query: [
       'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:rollup_relationship_count}}") = ${linkedCount(ENTITY_REFERENCE_ID, 'child_relationships')}`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    previousQuery: [
+      'UPDATE FORM "{{form}}"',
       `SET FIELD("{{field:rollup_relationship_count}}") = ${linkedCount(ENTITY_RELATIONSHIP_REFERENCE_ID, 'child_relationships', ` AND FIELD("{{field:${ENTITY_RELATIONSHIP_REFERENCE_ID}:rolls_up}}") = 'Yes'`)}`,
       'WHERE submission_id = @submission_id',
     ].join('\n'),
-    tooltip: 'Counts child relationships marked Rolls up.',
+    tooltip: 'Counts downstream entities. Each downstream entity rolls its hierarchy score up.',
   },
   {
     formReferenceId: ENTITY_REFERENCE_ID,
@@ -432,34 +420,33 @@ export const ENTITY_CALCULATIONS: readonly EntityCalculation[] = [
     executeOn: 'linked-change',
     query: [
       'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:rolled_up_score}}") = (SELECT MAX(FIELD("{{field:${ENTITY_REFERENCE_ID}:hierarchy_score}}")) FROM "{{form:${ENTITY_REFERENCE_ID}}}" WHERE LINKED("{{field:child_relationships}}"))`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    previousQuery: [
+      'UPDATE FORM "{{form}}"',
       `SET FIELD("{{field:rolled_up_score}}") = (SELECT MAX(FIELD("{{field:${ENTITY_RELATIONSHIP_REFERENCE_ID}:child_entity_score}}")) FROM "{{form:${ENTITY_RELATIONSHIP_REFERENCE_ID}}}" WHERE LINKED("{{field:child_relationships}}") AND FIELD("{{field:${ENTITY_RELATIONSHIP_REFERENCE_ID}:rolls_up}}") = 'Yes')`,
       'WHERE submission_id = @submission_id',
     ].join('\n'),
-    tooltip: 'Sets Rolled-up Score to the highest child score on relationships marked Rolls up. That child score already includes risk rolled up from further down. Change this SQL to use Average or Weighted.',
+    tooltip: 'Sets Rolled-up Score to the highest downstream Hierarchy Score. That score already includes risk rolled up from further down. Change this SQL to use Average or Weighted.',
+  },
+  {
+    formReferenceId: ENTITY_REFERENCE_ID,
+    key: 'calc_hierarchy_score',
+    label: 'Hierarchy Score Calculation',
+    outputKey: 'hierarchy_score',
+    executeOn: 'linked-change',
+    query: [
+      'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:hierarchy_score}}") = CASE WHEN ${field('rolled_up_score')} > ${field('entity_score')} THEN ${field('rolled_up_score')} ELSE ${field('entity_score')} END`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    tooltip: 'Sets Hierarchy Score to the higher of Entity Score and Rolled-up Score, so risk continues upstream.',
   },
   ...reviewCalculations(ENTITY_REFERENCE_ID),
   ...reviewCalculations(ENTITY_CLASS_REFERENCE_ID),
   ...reviewCalculations(ENTITY_TYPE_REFERENCE_ID),
   ...reviewCalculations(ENTITY_TIER_REFERENCE_ID),
-  ...reviewCalculations(ENTITY_FILTER_REFERENCE_ID),
-  {
-    formReferenceId: ENTITY_RELATIONSHIP_REFERENCE_ID,
-    key: 'calc_child_entity_score',
-    label: 'Child Entity Score',
-    outputKey: 'child_entity_score',
-    executeOn: 'linked-change',
-    query: [
-      'UPDATE FORM "{{form}}"',
-      `SET FIELD("{{field:child_entity_score}}") = (SELECT CASE WHEN FIELD("{{field:${ENTITY_REFERENCE_ID}:rolled_up_score}}") > FIELD("{{field:${ENTITY_REFERENCE_ID}:entity_score}}") THEN FIELD("{{field:${ENTITY_REFERENCE_ID}:rolled_up_score}}") ELSE FIELD("{{field:${ENTITY_REFERENCE_ID}:entity_score}}") END FROM "{{form:${ENTITY_REFERENCE_ID}}}" WHERE submission_ref_id = JSON_UNQUOTE(JSON_EXTRACT(${field('child_entity')}, '$[0].submission_ref_id')))`,
-      'WHERE submission_id = @submission_id',
-    ].join('\n'),
-    previousQuery: [
-      'UPDATE FORM "{{form}}"',
-      `SET FIELD("{{field:child_entity_score}}") = (SELECT FIELD("{{field:${ENTITY_REFERENCE_ID}:entity_score}}") FROM "{{form:${ENTITY_REFERENCE_ID}}}" WHERE submission_ref_id = JSON_UNQUOTE(JSON_EXTRACT(${field('child_entity')}, '$[0].submission_ref_id')))`,
-      'WHERE submission_id = @submission_id',
-    ].join('\n'),
-    tooltip: 'Copies the higher of the child Entity Score and the child Rolled-up Score, so risk continues upstream.',
-  },
 ];
 
 export const ENTITY_ROLE_SPECS = [
