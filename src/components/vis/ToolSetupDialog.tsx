@@ -1,20 +1,22 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, FlaskConical, Loader2, Plus } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, FlaskConical, Loader2, Plus, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ChannelPicker } from '@/components/vis/ChannelPicker';
 import { ToolLogo } from '@/components/vis/ToolLogo';
-import { catalogueApi, type ReadyTool, type ToolSample, type VisConnection } from '@/lib/vis/catalogueApi';
+import { catalogueApi, type Connected, type ReadyTool, type ToolSample, type VisConnection } from '@/lib/vis/catalogueApi';
 import type { CatalogueTool } from '@/lib/vis/catalogueTools';
 
 type View =
   | { name: 'connections' }
   | { name: 'new' }
   | { name: 'update'; connection: VisConnection }
-  | { name: 'bring'; connection: VisConnection; sample?: ToolSample };
+  /** Bring in records, or send a message. */
+  | ({ name: 'use'; connection: VisConnection } & Connected);
 
 interface ToolSetupDialogProps {
   tool: CatalogueTool;
@@ -58,12 +60,12 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
   /** Set when the sign-in of an existing connection is replaced. */
   connection?: VisConnection;
   connectionCount: number;
-  onDone: (connection: VisConnection, sample: ToolSample) => void;
+  onDone: (connection: VisConnection, result: Connected) => void;
   onCancel?: () => void;
 }) {
   const [values, setValues] = useState<Record<string, string>>(() => connection?.config?.values || {});
-  const [name, setName] = useState(connectionCount ? `${setup.name} ${connectionCount + 1}` : setup.name);
-  const [list, setList] = useState(setup.lists[0].key);
+  const [name, setName] = useState(setup.sends ? '' : connectionCount ? `${setup.name} ${connectionCount + 1}` : setup.name);
+  const [list, setList] = useState(setup.lists[0]?.key);
   const [busy, setBusy] = useState<'sign-in' | 'sample' | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const insecure = window.location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(window.location.hostname);
@@ -79,11 +81,10 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
     setProblem(null);
     try {
       if (connection) {
-        const { sample } = await catalogueApi.updateSignIn(connection.id, values);
-        onDone(connection, sample);
+        onDone(connection, await catalogueApi.updateSignIn(connection.id, values));
       } else {
         const result = await catalogueApi.connect(setup.key, { name, list, values });
-        onDone(result.connection, result.sample);
+        onDone(result.connection, result);
       }
     } catch (error) {
       setProblem(messageOf(error));
@@ -96,7 +97,7 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
     setProblem(null);
     try {
       const result = await catalogueApi.connectSample(setup.key, list);
-      onDone(result.connection, result.sample);
+      onDone(result.connection, result);
     } catch (error) {
       setProblem(messageOf(error));
       setBusy(null);
@@ -109,7 +110,7 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-primary/30 bg-primary/5 px-4 py-3">
           <div className="min-w-0 flex-1 basis-60">
             <p className="text-sm font-medium">No account yet?</p>
-            <p className="text-xs text-muted-foreground">Try every step with made-up {setup.name} records. Nothing is sent to {setup.name}.</p>
+            <p className="text-xs text-muted-foreground">{setup.sends ? 'Try every step and see what would be posted.' : `Try every step with made-up ${setup.name} records.`} Nothing is sent to {setup.name}.</p>
           </div>
           <Button type="button" variant="outline" onClick={() => void trySample()} disabled={Boolean(busy)}>
             {busy === 'sample' ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <FlaskConical className="mr-1.5 size-4" />}
@@ -159,11 +160,11 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
         ))}
         {!connection && (
           <>
-            <ListSelect setup={setup} value={list} onChange={setList} />
+            {list && <ListSelect setup={setup} value={list} onChange={setList} />}
             <div className="space-y-1.5">
               <Label htmlFor="tool-name">Connection name</Label>
-              <Input id="tool-name" value={name} onChange={(event) => setName(event.target.value)} />
-              <p className="text-xs text-muted-foreground">How it appears under Connections.</p>
+              <Input id="tool-name" value={name} placeholder={!setup.sends ? undefined : values.channel ? `${setup.name}: ${values.channel}` : setup.name} onChange={(event) => setName(event.target.value)} />
+              <p className="text-xs text-muted-foreground">How it appears under Connections{setup.sends ? ' and in workflows' : ''}.</p>
             </div>
           </>
         )}
@@ -175,10 +176,11 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
           This site is open over http, so what you enter here is not encrypted on its way to the server. Use a test account until https is set up.
         </p>
       )}
+      {setup.key === 'teams' && <p className="text-sm text-muted-foreground">To check the link, Topsqill posts one test message in the channel.</p>}
       {problem && <Problem>{problem}</Problem>}
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <p className="mr-auto text-xs text-muted-foreground">Passwords and keys are encrypted when saved and never shown again.</p>
+        <p className="mr-auto text-xs text-muted-foreground">Passwords, keys and secret links are encrypted when saved and never shown again.</p>
         {onCancel && <Button type="button" variant="outline" onClick={onCancel} disabled={Boolean(busy)}>Back</Button>}
         <Button type="submit" disabled={Boolean(busy)}>
           {busy === 'sign-in' && <Loader2 className="mr-1.5 size-4 animate-spin" />}
@@ -249,11 +251,72 @@ function BringIn({ setup, connection, sample, onBack }: {
   );
 }
 
+function SendMessage({ setup, connection, note, onBack }: {
+  setup: ReadyTool;
+  connection: VisConnection;
+  note?: string;
+  onBack: () => void;
+}) {
+  const [channel, setChannel] = useState<{ id: string; name: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [result, setResult] = useState<string | null>(null);
+  const picksChannel = setup.key === 'slack';
+  const place = channel ? `#${channel.name}` : connection.config?.values?.channel || 'the channel';
+
+  async function send() {
+    if (picksChannel && !channel) {
+      setProblem('Choose a channel.');
+      return;
+    }
+    setBusy(true);
+    setProblem(null);
+    setResult(null);
+    try {
+      const { sent } = await catalogueApi.sendTestMessage(connection.id, channel?.id);
+      setResult(sent ? `${setup.name} took the message. Check that it appears in ${place}.` : `This worked with sample data. With a real account, the message would now be in ${place}.`);
+    } catch (error) {
+      setProblem(messageOf(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      {note && (
+        <p className="flex items-center gap-2 rounded-md border border-emerald-600/30 bg-emerald-600/5 px-4 py-3 text-sm font-medium">
+          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" /> {note}
+        </p>
+      )}
+      {picksChannel && <ChannelPicker connectionId={connection.id} value={channel?.id} valueName={channel?.name} onChange={setChannel} />}
+      <div className="rounded-md border border-border bg-muted/30 px-4 py-3 text-sm">
+        <p className="font-medium">Send messages from a workflow</p>
+        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-muted-foreground">
+          <li>Open a workflow and add an action.</li>
+          <li>Choose "Send Email, Chat Message or Notification", then "{setup.name} message".</li>
+          <li>Choose this connection and write the message. It can include fields and a link to the record.</li>
+        </ol>
+      </div>
+      {result && <p role="status" className="text-sm text-emerald-700">{result}</p>}
+      {problem && <Problem>{problem}</Problem>}
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="outline" onClick={onBack} disabled={busy}>{note ? 'Done' : 'Back'}</Button>
+        <Button variant="outline" asChild><Link to="/workflows">Open workflows</Link></Button>
+        <Button onClick={() => void send()} disabled={busy}>
+          {busy ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <Send className="mr-1.5 size-4" />}
+          Send a test message
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export function ToolSetupDialog({ tool, setup, connections, openConnectionId, onChanged, onClose }: ToolSetupDialogProps) {
   const navigate = useNavigate();
   const [view, setView] = useState<View>(() => {
     const opened = connections.find((connection) => connection.id === openConnectionId);
-    if (opened) return { name: 'bring', connection: opened };
+    if (opened) return { name: 'use', connection: opened };
     return { name: connections.length ? 'connections' : 'new' };
   });
 
@@ -262,9 +325,9 @@ export function ToolSetupDialog({ tool, setup, connections, openConnectionId, on
     if (view.name === 'connections' && !connections.length) setView({ name: 'new' });
   }, [connections.length, view.name]);
 
-  function done(connection: VisConnection, sample: ToolSample) {
+  function done(connection: VisConnection, result: Connected) {
     onChanged();
-    setView({ name: 'bring', connection, sample });
+    setView({ name: 'use', connection, sample: result.sample, note: result.note });
   }
 
   return (
@@ -306,7 +369,14 @@ export function ToolSetupDialog({ tool, setup, connections, openConnectionId, on
             onDone={done}
             onCancel={connections.length ? () => setView({ name: 'connections' }) : undefined}
           />
-        ) : view.name === 'bring' ? (
+        ) : view.name === 'use' && setup.sends ? (
+          <SendMessage
+            setup={setup}
+            connection={view.connection}
+            note={view.note}
+            onBack={() => (view.note ? onClose() : setView({ name: 'connections' }))}
+          />
+        ) : view.name === 'use' ? (
           <BringIn
             setup={setup}
             connection={view.connection}
@@ -320,18 +390,18 @@ export function ToolSetupDialog({ tool, setup, connections, openConnectionId, on
                 <li key={connection.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{connection.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{connection.config?.sample ? 'Made-up records, no account' : connection.baseUrl}</p>
+                    <p className="truncate text-xs text-muted-foreground">{connection.config?.sample ? (setup.sends ? 'Sample data, nothing is sent' : 'Made-up records, no account') : connection.config?.values?.channel || connection.baseUrl}</p>
                   </div>
                   <Button size="sm" variant="outline" onClick={() => setView({ name: 'update', connection })}>
                     {connection.config?.sample ? 'Use a real account' : 'Update sign-in'}
                   </Button>
-                  <Button size="sm" onClick={() => setView({ name: 'bring', connection })}>Bring in records</Button>
+                  <Button size="sm" onClick={() => setView({ name: 'use', connection })}>{setup.sends ? 'Send a message' : 'Bring in records'}</Button>
                 </li>
               ))}
             </ul>
             <div className="flex justify-end">
               <Button variant="outline" onClick={() => setView({ name: 'new' })}>
-                <Plus className="mr-1.5 size-4" /> Connect another account
+                <Plus className="mr-1.5 size-4" /> Connect another {setup.key === 'teams' ? 'channel' : 'account'}
               </Button>
             </div>
           </div>

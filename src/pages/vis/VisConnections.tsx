@@ -434,6 +434,7 @@ export default function VisConnections() {
               {rows.map((c) => {
                 const isSource = c.kind === 'REST_API' || c.kind === 'DATABASE';
                 const isTarget = c.kind === 'INTERNAL_APPLICATION_API';
+                const isMessaging = c.kind === 'MESSAGING';
                 const listPath = c.config?.listPath;
                 const toolName = c.config?.tool ? toolNames[c.config.tool] || c.name : null;
                 return (
@@ -448,6 +449,9 @@ export default function VisConnections() {
                       <span className="font-medium text-sm">{c.name}</span>
                       {isSource && (
                         <Badge variant="secondary" className="font-normal text-[10px]">Source</Badge>
+                      )}
+                      {isMessaging && (
+                        <Badge variant="secondary" className="font-normal text-[10px]">Messages</Badge>
                       )}
                       {isTarget && (
                         <Badge variant="secondary" className="font-normal text-[10px]">Target</Badge>
@@ -469,12 +473,14 @@ export default function VisConnections() {
                         credential
                       </Badge>
                     )}
-                    <Button size="sm" variant="outline" onClick={() => test(c.id)}>
-                      Test
-                    </Button>
+                    {!isMessaging && (
+                      <Button size="sm" variant="outline" onClick={() => test(c.id)}>
+                        Test
+                      </Button>
+                    )}
                     {toolName && (
                       <Button size="sm" asChild>
-                        <Link to={`/vis/catalogue?connection=${c.id}`}>Bring in records</Link>
+                        <Link to={`/vis/catalogue?connection=${c.id}`}>{isMessaging ? 'Send a test message' : 'Bring in records'}</Link>
                       </Button>
                     )}
                     {isSource && !toolName && (

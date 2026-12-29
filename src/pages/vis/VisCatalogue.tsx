@@ -90,19 +90,20 @@ export default function VisCatalogue() {
 
   useEffect(() => setVisible(PAGE_SIZE), [term, industry, purpose, status]);
 
-  // Connections and other pages link here with the connection to bring records in from.
+  // Connections links here with the connection to use, and a workflow with the tool to connect.
   const linkedId = params.get('connection');
+  const linkedTool = params.get('tool');
   useEffect(() => {
-    if (!linkedId || opened || loading) return;
-    const key = connections.data?.find((connection) => connection.id === linkedId)?.config?.tool;
+    if (!(linkedId || linkedTool) || opened || loading) return;
+    const key = linkedTool || connections.data?.find((connection) => connection.id === linkedId)?.config?.tool;
     const setup = tools.data?.find((tool) => tool.key === key);
     const tool = setup && CATALOGUE_TOOLS.find((entry) => entry.name === setup.name);
     if (tool) setOpened(tool);
-  }, [linkedId, opened, loading, connections.data, tools.data]);
+  }, [linkedId, linkedTool, opened, loading, connections.data, tools.data]);
 
   function close() {
     setOpened(null);
-    if (linkedId) setParams({}, { replace: true });
+    if (linkedId || linkedTool) setParams({}, { replace: true });
   }
 
   const purposes = industry === ALL ? [] : CATALOGUE_INDUSTRIES.find((entry) => entry.name === industry)?.purposes || [];
@@ -111,7 +112,7 @@ export default function VisCatalogue() {
   return (
     <VisPageShell
       title="Catalogue"
-      description="Choose a tool, sign in, and bring its records into your forms."
+      description="Choose a tool, sign in, and bring its records into your forms or send messages to it."
     >
       <VisSubnav active="catalogue" />
 
