@@ -10,18 +10,23 @@ import {
   Put,
   Query,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import { Public } from '../../common/decorators/public.decorator';
+import { VisAccessGuard, VisCallerParam, type VisCaller } from '../security/vis-caller';
 import { VisService } from '../integrations/vis.service';
 
 /**
  * Phase 4 — Event / webhook APIs under /api/vis/*
+ * Signed-in users only, except the webhook, which other systems call and which
+ * checks the signature or key set on the integration.
  */
-@Public()
+@UseGuards(VisAccessGuard)
 @Controller('vis')
 export class VisEventsController {
   constructor(private readonly vis: VisService) {}
 
+  @Public()
   @Post('events/webhook/:endpointId')
   async webhook(
     @Param('endpointId') endpointId: string,
@@ -44,10 +49,11 @@ export class VisEventsController {
 
   @Get('events')
   listEvents(
+    @VisCallerParam() caller: VisCaller,
     @Query('integrationId') integrationId?: string,
     @Query('status') status?: string,
   ) {
-    return this.vis.listEvents({ integrationId, status });
+    return this.vis.visible(this.vis.listEvents({ integrationId, status }), caller.organizationId);
   }
 
   @Get('events/:id')
@@ -66,8 +72,8 @@ export class VisEventsController {
   }
 
   @Get('event-dead-letters')
-  eventDeadLetters(@Query('integrationId') integrationId?: string) {
-    return this.vis.listEventDeadLetters(integrationId);
+  eventDeadLetters(@VisCallerParam() caller: VisCaller, @Query('integrationId') integrationId?: string) {
+    return this.vis.visible(this.vis.listEventDeadLetters(integrationId), caller.organizationId);
   }
 
   @Get('integrations/:id/events')

@@ -1,16 +1,18 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { SupabaseService } from '../supabase/supabase.service';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { resolveActor, scopeForms } from '../engines/form-api.engine';
+import type { FormApiCaller } from './form-api.guard';
 
 @Injectable()
 export class FormApiService {
-  constructor(private readonly supabaseService: SupabaseService) {}
-
-  async listForms(opts?: { projectId?: string; status?: string; limit?: number }) {
-    const supabase = this.supabaseService.getServiceClient();
+  async listForms(caller: FormApiCaller, opts?: { projectId?: string; status?: string; limit?: number }) {
+    const supabase = caller.db;
     const limit = Math.min(500, Math.max(1, opts?.limit || 200));
-    let query = supabase
-      .from('forms')
-      .select('id, name, description, reference_id, status, project_id, organization_id, updated_at')
+    let query = scopeForms(
+      supabase
+        .from('forms')
+        .select('id, name, description, reference_id, status, project_id, organization_id, updated_at'),
+      caller,
+    )
       .order('updated_at', { ascending: false })
       .limit(limit);
     if (opts?.projectId) query = query.eq('project_id', opts.projectId);
@@ -20,21 +22,23 @@ export class FormApiService {
     return { data: data || [] };
   }
 
-  async getForm(formId: string) {
-    const supabase = this.supabaseService.getServiceClient();
+  async getForm(caller: FormApiCaller, formId: string) {
+    const supabase = caller.db;
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     let row: any = null;
     if (uuidRegex.test(formId)) {
-      const { data, error } = await supabase.from('forms').select('*').eq('id', formId).maybeSingle();
+      const { data, error } = await scopeForms(
+        supabase.from('forms').select('*').eq('id', formId),
+        caller,
+      ).maybeSingle();
       if (error) throw new Error(error.message);
       row = data;
     }
     if (!row) {
-      const { data, error } = await supabase
-        .from('forms')
-        .select('*')
-        .eq('reference_id', formId)
-        .maybeSingle();
+      const { data, error } = await scopeForms(
+        supabase.from('forms').select('*').eq('reference_id', formId),
+        caller,
+      ).maybeSingle();
       if (error) throw new Error(error.message);
       row = data;
     }
@@ -42,10 +46,10 @@ export class FormApiService {
     return { data: row };
   }
 
-  async getFormFields(formId: string) {
-    const form = await this.getForm(formId);
+  async getFormFields(caller: FormApiCaller, formId: string) {
+    const form = await this.getForm(caller, formId);
     const resolvedId = form.data.id;
-    const supabase = this.supabaseService.getServiceClient();
+    const supabase = caller.db;
     const { data, error } = await supabase
       .from('form_fields')
       .select('id, label, field_type, required, options, custom_config, field_order, form_id')
@@ -87,45 +91,10 @@ export class FormApiService {
     return { data: fields };
   }
 
-  async getFormSchema(formId: string) {
-    const [form, fields] = await Promise.all([
-      this.getForm(formId),
-      this.getFormFields(formId),
-    ]);
-    return { form: form.data, fields: fields.data };
-  }
-
-  async listRecords(formId: string, limit = 50, offset = 0) {
-    const form = await this.getForm(formId);
-    const supabase = this.supabaseService.getServiceClient();
-    const safeLimit = Math.min(1000, Math.max(1, limit));
-    const safeOffset = Math.max(0, offset);
-    const { data, count, error } = await supabase
-      .from('form_submissions')
-      .select('*', { count: 'exact' })
-      .eq('form_id', form.data.id)
-      .range(safeOffset, safeOffset + safeLimit - 1);
-    if (error) throw new Error(error.message);
-    return { data, count };
-  }
-
-  async getRecord(formId: string, recordId: string) {
-    const form = await this.getForm(formId);
-    const supabase = this.supabaseService.getServiceClient();
-    const { data, error } = await supabase
-      .from('form_submissions')
-      .select('*')
-      .eq('form_id', form.data.id)
-      .eq('id', recordId)
-      .single();
-    if (error) throw new NotFoundException('Record not found');
-    return { data };
-  }
-
-  async createRecord(formId: string, body: Record<string, unknown>) {
-    const form = await this.getForm(formId);
+  async createRecord(caller: FormApiCaller, formId: string, body: Record<string, unknown>) {
+    const form = await this.getForm(caller, formId);
     const resolvedId = form.data.id;
-    const supabase = this.supabaseService.getServiceClient();
+    const supabase = caller.db;
     let payload = (body as any)?.data && typeof (body as any).data === 'object'
       ? { ...(body as any).data }
       : { ...(body || {}) };
@@ -134,6 +103,7 @@ export class FormApiService {
     delete (payload as any).validate;
     delete (payload as any).data;
     delete (payload as any).approval_status;
+    delete (payload as any).submitted_by;
 
     // Integration Studio sends label/name keys — map to field IDs (same shape Form Builder stores)
     const useLabels = Boolean((body as any)?.useLabels) || Object.keys(payload).some(
@@ -158,48 +128,24 @@ export class FormApiService {
       payload = mapped;
     }
 
+    const submitter = await resolveActor(caller, (body as any)?.submitted_by);
+    if (submitter.error) throw new BadRequestException(submitter.error);
+
     // Match Form Builder insert shape (no approval_status required)
     const { data, error } = await supabase
       .from('form_submissions')
       .insert({
         form_id: resolvedId,
         submission_data: payload,
+        submitted_by: submitter.id,
         submitted_at: new Date().toISOString(),
       })
       .select()
       .single();
     if (error) {
+      if (error.code === '42501') throw new ForbiddenException('You do not have permission to add records to this form');
       throw new Error(`form_submissions insert failed: ${error.message}`);
     }
     return { data };
-  }
-
-  async updateRecord(formId: string, recordId: string, body: Record<string, unknown>) {
-    const form = await this.getForm(formId);
-    const supabase = this.supabaseService.getServiceClient();
-    const payload = (body as any)?.data && typeof (body as any).data === 'object'
-      ? (body as any).data
-      : body;
-    const { data, error } = await supabase
-      .from('form_submissions')
-      .update({ submission_data: payload })
-      .eq('form_id', form.data.id)
-      .eq('id', recordId)
-      .select()
-      .single();
-    if (error) throw new Error(error.message);
-    return { data };
-  }
-
-  async deleteRecord(formId: string, recordId: string) {
-    const form = await this.getForm(formId);
-    const supabase = this.supabaseService.getServiceClient();
-    const { error } = await supabase
-      .from('form_submissions')
-      .delete()
-      .eq('form_id', form.data.id)
-      .eq('id', recordId);
-    if (error) throw new Error(error.message);
-    return { success: true };
   }
 }

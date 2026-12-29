@@ -1,14 +1,14 @@
 /**
  * Phase 5–10 enterprise API surface — /api/vis/enterprise/*
  */
-import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
-import { Public } from '../../common/decorators/public.decorator';
+import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { VisEnterpriseService } from './vis-enterprise.service';
+import { VisAccessGuard } from '../security/vis-caller';
 import type { AuthPrincipal } from '../security/enterprise-security';
 import type { GovernanceEnvironment } from './types';
 import { getDeploymentTopology } from './ha';
 
-@Public()
+@UseGuards(VisAccessGuard)
 @Controller('vis/enterprise')
 export class VisEnterpriseController {
   constructor(private readonly ent: VisEnterpriseService) {}

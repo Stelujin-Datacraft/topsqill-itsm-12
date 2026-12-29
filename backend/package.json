@@ -9,6 +9,8 @@
     "start:dev": "TSC_COMPILE_ON_ERROR=true nest start --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+    "sync:form-api": "cp src/engines/form-api.engine.ts ../supabase/functions/form-api/handler.ts",
+    "test:form-api": "npx tsx test/form-api/form-api-access.test.ts",
     "test:vis": "VIS_STORE_MEMORY=1 VIS_PERSISTENCE=memory npx tsx test/vis/vis.phase1.test.ts && VIS_STORE_MEMORY=1 VIS_PERSISTENCE=memory npx tsx test/vis/vis.phase2.test.ts && VIS_STORE_MEMORY=1 VIS_PERSISTENCE=memory VIS_PERF_COUNT=2000 npx tsx test/vis/vis.phase3.test.ts && VIS_STORE_MEMORY=1 VIS_PERSISTENCE=memory VIS_EVENT_LOAD=500 npx tsx test/vis/vis.phase4.test.ts && VIS_STORE_MEMORY=1 VIS_PERSISTENCE=memory npx tsx test/vis/vis.phase5-10.test.ts",
     "test:vis:phase3": "VIS_STORE_MEMORY=1 VIS_PERF_COUNT=2000 npx tsx test/vis/vis.phase3.test.ts && VIS_STORE_MEMORY=1 VIS_EVENT_LOAD=500 npx tsx test/vis/vis.phase4.test.ts",
     "test:vis:perf100k": "VIS_STORE_MEMORY=1 VIS_PERF_COUNT=100000 npx tsx test/vis/vis.phase3.test.ts",

@@ -6,6 +6,7 @@ import { VisEventsController } from './events/vis-events.controller';
 import { VisEnterpriseController } from './enterprise/vis-enterprise.controller';
 import { VisService } from './integrations/vis.service';
 import { VisEnterpriseService } from './enterprise/vis-enterprise.service';
+import { VisAccessGuard } from './security/vis-caller';
 import { VisBootstrapService } from './store/vis-bootstrap.service';
 
 @Module({
@@ -16,7 +17,7 @@ import { VisBootstrapService } from './store/vis-bootstrap.service';
     VisEventsController,
     VisEnterpriseController,
   ],
-  providers: [VisService, VisEnterpriseService, VisBootstrapService],
+  providers: [VisService, VisEnterpriseService, VisBootstrapService, VisAccessGuard],
   exports: [VisService, VisEnterpriseService],
 })
 export class VisModule {}

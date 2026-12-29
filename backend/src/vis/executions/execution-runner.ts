@@ -7,6 +7,7 @@
  * Vendor-agnostic. No AI per record. Credentials never in queue payloads.
  */
 import type { ExecutionPlan, ExecutionStatus } from '../core/types/index';
+import type { ConnectorAuthConfig } from '../core/connectors/index';
 import type { VisStore } from '../store/vis.store';
 import { maskSecrets } from '../core/security/index';
 import { ExecutionPlanError } from './execution-plan';
@@ -609,7 +610,7 @@ export function createHttpInternalAppTargetAdapter(opts: {
     searchPath?: string;
   };
   allowPrivateNetwork?: boolean;
-  auth?: { type: string; extra?: Record<string, string> };
+  auth?: ConnectorAuthConfig;
 }): TargetAdapter {
   // Lazy require to avoid circular imports with connectors
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -633,7 +634,7 @@ export function createHttpInternalAppTargetAdapter(opts: {
   const ensureAuth = async () => {
     if (authed) return;
     await connector.connect(ctx);
-    if (opts.auth) await connector.authenticate(opts.auth as any, ctx);
+    if (opts.auth) await connector.authenticate(opts.auth, ctx);
     authed = true;
   };
 

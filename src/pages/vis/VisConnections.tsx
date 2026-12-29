@@ -556,7 +556,8 @@ export default function VisConnections() {
                 <code className="font-mono">{resolveFormApiBaseUrl()}</code> — not Mockoon port 3000.
               </span>
               <span className="block">
-                Auth: leave secret empty for a first reachability test, or paste a Bearer token from{' '}
+                Auth: leave as None to run as you. For runs started by a workflow, schedule or webhook,
+                choose API Key and paste a key with forms and submissions access from{' '}
                 <Link to="/integrations?tab=api-keys" className="underline text-foreground">
                   API keys &amp; connectors
                 </Link>

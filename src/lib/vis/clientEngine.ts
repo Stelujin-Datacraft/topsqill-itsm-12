@@ -219,7 +219,8 @@ async function buildAuthHeaders(conn: Row, store: Store): Promise<Record<string,
       return headers;
     }
   }
-  // Same-app Form API: forward the signed-in user's session JWT
+  // Only this app's own Form API may receive the user's session; other hosts need their own key.
+  if (!isSameAppFormApi(String(conn.baseUrl || ''))) return headers;
   try {
     const { rawSupabase } = await import('@/integrations/supabase/rawClient');
     const { data: { session } } = await rawSupabase.auth.getSession();
@@ -240,7 +241,7 @@ function isSameAppFormApi(baseUrl: string): boolean {
     const u = new URL(base);
     if (['localhost', '127.0.0.1'].includes(u.hostname)) return true;
     if (typeof window !== 'undefined' && window.location?.origin) {
-      return base.startsWith(window.location.origin);
+      return u.origin === window.location.origin;
     }
   } catch {
     /* ignore */
@@ -851,6 +852,23 @@ export const visClientEngine = {
         }
         const res = await fetch(url, { method: 'GET', headers, signal: controller.signal });
         clearTimeout(timer);
+        // Form API health is open to everyone, so also check that this connection may list forms.
+        if (res.ok && conn.kind === 'INTERNAL_APPLICATION_API') {
+          const formsPath = String(cfg.paths?.formsPath || '/forms');
+          const formsRes = await fetch(
+            `${baseUrl.replace(/\/$/, '')}${formsPath.startsWith('/') ? formsPath : `/${formsPath}`}?limit=1`,
+            { headers: { Accept: 'application/json', ...(await buildAuthHeaders(conn, loadStore())) } },
+          );
+          if (formsRes.status === 401 || formsRes.status === 403) {
+            const refusal = await formsRes.json().catch(() => ({}));
+            return {
+              ok: false,
+              status: formsRes.status,
+              error: refusal?.error?.message || 'The Form API needs a sign-in or an API key',
+              data: { mode: 'client-http', name: conn.name, probed: url },
+            };
+          }
+        }
         const authChallenge = res.status === 401 || res.status === 403;
         let bodyNote: string | undefined;
         try {
