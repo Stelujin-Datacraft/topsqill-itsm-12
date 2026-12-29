@@ -1,5 +1,15 @@
 /** Workflow steps that post in a chat channel instead of notifying users. */
-export const CHAT_NAMES = { slack: 'Slack', teams: 'Microsoft Teams' } as const;
+export const CHAT_NAMES = {
+  slack: 'Slack',
+  teams: 'Microsoft Teams',
+  'google-chat': 'Google Chat',
+  discord: 'Discord',
+  mattermost: 'Mattermost',
+  'rocket-chat': 'Rocket.Chat',
+  'zoho-cliq': 'Zoho Cliq',
+  telegram: 'Telegram',
+  webex: 'Webex',
+} as const;
 
 export interface ChatNotification {
   type: keyof typeof CHAT_NAMES;
@@ -26,6 +36,6 @@ export function validateChatNotification(config: ChatNotification): string | nul
 
 /** Where the message goes, for the box on the workflow drawing. */
 export function chatDestination(config: ChatNotification): string {
-  const place = config.type === 'slack' ? config.channelName && `#${config.channelName}` : config.connectionName?.replace(/^Microsoft Teams: /, '');
+  const place = config.type === 'slack' ? config.channelName && `#${config.channelName}` : config.connectionName?.replace(new RegExp(`^${CHAT_NAMES[config.type]}: `), '');
   return `Message in ${CHAT_NAMES[config.type]}${place ? `: ${place}` : ''}`;
 }

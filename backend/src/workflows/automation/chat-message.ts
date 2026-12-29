@@ -7,7 +7,10 @@ import { engineDb } from '../engine/port/workflow-db';
 import { formatDisplayValue } from '../engine/port/recordHistoryLogger';
 import { check, getWorkflow, isUuid, loadRecord, referenceIds } from './workflow-runtime';
 
-const CHAT_TYPES: Record<string, string> = { slack: 'Slack', teams: 'Microsoft Teams' };
+const CHAT_TYPES: Record<string, string> = {
+  slack: 'Slack', teams: 'Microsoft Teams', 'google-chat': 'Google Chat', discord: 'Discord', mattermost: 'Mattermost',
+  'rocket-chat': 'Rocket.Chat', 'zoho-cliq': 'Zoho Cliq', telegram: 'Telegram', webex: 'Webex',
+};
 const PLACEHOLDER = /\{\{\s*([^{}]+?)\s*\}\}/g;
 
 export const isChatType = (type: unknown): boolean => typeof type === 'string' && type in CHAT_TYPES;

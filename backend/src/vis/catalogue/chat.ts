@@ -1,9 +1,20 @@
 /** Posts messages to Slack and Microsoft Teams channels. */
 import { BadRequestException } from '@nestjs/common';
 import type { VisRecord, VisStore } from '../store/vis.store';
+import { midFetch } from '../mid/mid-fetch';
+import { publicFetch } from '../mid/http-request';
 import { ToolError } from './tool-client';
 import { configOf, savedValues, toolOf } from './tool-connection';
 import type { ToolDefinition, ToolValues } from './tools';
+
+type ChatReach = { mid?: string; organizationId?: string };
+
+/** Typed-in webhook addresses are checked like other addresses. Tests still stand in for fetch. */
+function chatFetch(reach?: ChatReach): typeof fetch {
+  if (reach?.mid && reach.organizationId) return midFetch(reach.mid, reach.organizationId);
+  if (process.env.VIS_STORE_MEMORY === '1') return fetch;
+  return publicFetch;
+}
 
 /** Kept apart from sources, so these connections are not offered where records are read. */
 export const MESSAGING_KIND = 'MESSAGING';
@@ -59,11 +70,11 @@ const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim().slice(0, 150)
  * Tries again only when the tool says it did not take the message. After a timeout the message
  * may already be in the channel, and sending it again would show it twice.
  */
-async function post(tool: ToolDefinition, url: string, init: RequestInit): Promise<Response> {
+async function post(tool: ToolDefinition, url: string, init: RequestInit, send: typeof fetch = fetch): Promise<Response> {
   for (let attempt = 1; ; attempt += 1) {
     let res: Response;
     try {
-      res = await fetch(url, { ...init, method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
+      res = await send(url, { ...init, method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
     } catch (error) {
       throw new ToolError((error as Error)?.name === 'TimeoutError'
         ? `${tool.name} took too long to answer, so the message may or may not have been posted.`
@@ -126,8 +137,8 @@ function teamsMessage({ title, text, link }: ChatMessage) {
   };
 }
 
-async function sendToTeams(tool: ToolDefinition, values: ToolValues, message: ChatMessage): Promise<void> {
-  const res = await post(tool, values.link, { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(teamsMessage(message)) });
+async function sendToTeams(tool: ToolDefinition, values: ToolValues, message: ChatMessage, send: typeof fetch = fetch): Promise<void> {
+  const res = await post(tool, values.link, { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(teamsMessage(message)) }, send);
   if (res.ok) return;
   if ([400, 401, 403, 404, 410].includes(res.status)) {
     throw new ToolError(`Microsoft Teams did not accept the message (HTTP ${res.status}). Check that the workflow is still turned on in Teams, and copy its link again.`, res.status);
@@ -139,28 +150,60 @@ async function sendToTeams(tool: ToolDefinition, values: ToolValues, message: Ch
 
 const HELLO: ChatMessage = { title: 'Topsqill is connected', text: 'This is a test message. Workflows can now post here.' };
 
+const plain = ({ title, text, link }: ChatMessage) => [title, text, link && `${link.label}: ${link.url}`].filter(Boolean).join('\n');
+
+async function postJson(tool: ToolDefinition, url: string, body: unknown, headers: Record<string, string> = {}, send: typeof fetch = fetch): Promise<void> {
+  const res = await post(tool, url, { headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) }, send);
+  if (res.ok) return;
+  throw new ToolError(`${tool.name} did not accept the message (HTTP ${res.status}). Check the sign-in and try again.`, res.status);
+}
+
+async function sendElsewhere(tool: ToolDefinition, values: ToolValues, message: ChatMessage, send: typeof fetch): Promise<void> {
+  const text = plain(message);
+  if (tool.key === 'telegram') {
+    await postJson(tool, `https://api.telegram.org/bot${values.token}/sendMessage`, { chat_id: values.chat, text }, {}, send);
+    return;
+  }
+  if (tool.key === 'webex') {
+    await postJson(tool, 'https://webexapis.com/v1/messages', { roomId: values.room, text }, { Authorization: `Bearer ${values.apiKey}` }, send);
+    return;
+  }
+  if (tool.key === 'discord') {
+    await postJson(tool, values.link, { content: text.slice(0, 1900) }, {}, send);
+    return;
+  }
+  await postJson(tool, values.link, { text }, {}, send);
+}
+
 export class ChatClient {
   constructor(
     private readonly tool: ToolDefinition,
     private readonly values: ToolValues,
     /** Shows what would be posted, and sends nothing. */
     private readonly sample = false,
+    private readonly reach?: ChatReach,
   ) {}
 
-  /** Checks the sign-in. A Teams link can only be checked by posting to it. */
+  /** Checks the sign-in. A link or a room can only be checked by posting to it. */
   async check(): Promise<string> {
     if (this.sample) return `Sample connection. Nothing is sent to ${this.tool.name}.`;
-    if (this.tool.key === 'teams') {
-      await sendToTeams(this.tool, this.values, HELLO);
-      return `Teams took a test message for ${this.values.channel}. Check that it appears there.`;
+    if (this.tool.key === 'slack') {
+      const { team, user } = await slack(this.tool, this.values, 'auth.test', {});
+      return `Signed in to ${team} as ${user}.`;
     }
-    const { team, user } = await slack(this.tool, this.values, 'auth.test', {});
-    return `Signed in to ${team} as ${user}.`;
+    if (this.tool.key === 'telegram') {
+      const res = await chatFetch(this.reach)(`https://api.telegram.org/bot${this.values.token}/getMe`, { redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const body = await res.json().catch(() => null) as { ok?: boolean; result?: { username?: string } } | null;
+      if (!body?.ok) throw new ToolError('Telegram did not accept the bot token. Copy it again from BotFather.', 401);
+      return `Signed in to Telegram as ${body.result?.username || 'the bot'}.`;
+    }
+    await this.send(undefined, HELLO);
+    return `${this.tool.name} took a test message for ${this.values.channel}. Check that it appears there.`;
   }
 
-  /** Channels to choose from. A Teams link already belongs to one channel. */
+  /** Channels to choose from. Other chat tools already belong to one channel. */
   async channels(): Promise<ChatChannel[]> {
-    if (this.tool.key === 'teams') return [];
+    if (this.tool.key !== 'slack') return [];
     if (this.sample) return SAMPLE_CHANNELS;
     const found: ChatChannel[] = [];
     let cursor = '';
@@ -178,8 +221,10 @@ export class ChatClient {
   async send(channel: string | undefined, message: ChatMessage = HELLO): Promise<{ sent: boolean }> {
     if (this.tool.key === 'slack' && !channel) throw new BadRequestException('Choose a Slack channel.');
     if (this.sample) return { sent: false };
-    if (this.tool.key === 'teams') await sendToTeams(this.tool, this.values, message);
-    else await slack(this.tool, this.values, 'chat.postMessage', { channel: channel!, text: slackMessage(message), unfurl_links: 'false', unfurl_media: 'false' });
+    const send = chatFetch(this.reach);
+    if (this.tool.key === 'teams') await sendToTeams(this.tool, this.values, message, send);
+    else if (this.tool.key === 'slack') await slack(this.tool, this.values, 'chat.postMessage', { channel: channel!, text: slackMessage(message), unfurl_links: 'false', unfurl_media: 'false' });
+    else await sendElsewhere(this.tool, this.values, message, send);
     return { sent: true };
   }
 }
@@ -188,7 +233,7 @@ export class ChatClient {
 export function savedChat(store: VisStore, conn: VisRecord, organizationId: string | null | undefined): ChatClient {
   const tool = toolOf(conn);
   if (!tool?.sends) throw new BadRequestException(`"${conn.name}" cannot send messages`);
-  return new ChatClient(tool, savedValues(store, conn, organizationId), configOf(conn).sample);
+  return new ChatClient(tool, savedValues(store, conn, organizationId), configOf(conn).sample, { mid: configOf(conn).mid, organizationId: organizationId || undefined });
 }
 
 export async function testChatConnection(store: VisStore, conn: VisRecord, organizationId: string | null | undefined) {
