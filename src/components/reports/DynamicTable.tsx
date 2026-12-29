@@ -23,6 +23,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { backend as supabase } from '@/services/api';
 import { useReports } from '@/hooks/useReports';
+import { useOnRecordChanges } from '@/hooks/useRecordChanges';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubmissionAccessFilter } from '@/hooks/useSubmissionAccessFilter';
@@ -669,6 +670,7 @@ export function DynamicTable({
       ]);
     }
   }, [config.formId]);
+  useOnRecordChanges([config.formId], () => void loadData(true));
   useEffect(() => {
     const handleCrossReference = (event: any) => {
       console.log('Cross-reference event received:', event.detail);

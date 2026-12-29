@@ -4,9 +4,8 @@ import { evaluateFilterCondition, extractComparableValue } from '@/utils/filterU
 import { evaluateRecordFilter, isTypedRecordFilter, prepareRecordFilters, type RecordFilterOptions } from '@/lib/record-filters';
 import { useRecordFilterIdentity } from '@/lib/record-filter-identity';
 import { patchRows } from '@/hooks/useFreshCalculations';
+import { useOnRecordChanges } from '@/hooks/useRecordChanges';
 import { filterNeedsIdentity } from '@/lib/typed-filters';
-
-const REALTIME_DELAY_MS = 400;
 
 interface SubmissionRow {
   id: string;
@@ -561,39 +560,12 @@ export function useTableData(
     }
   }, [formId, currentPage, pageSize, filters, drilldownFilters, joinConfig, loadData]);
 
-  // Realtime subscription for instant updates when submission data changes
-  useEffect(() => {
-    if (!formId) return;
-
-    // One save can change many records, so wait for the last one before reloading.
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const channel = supabase
-      .channel(`table-data-realtime-${formId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'form_submissions',
-          filter: `form_id=eq.${formId}`,
-        },
-        () => {
-          clearTimeout(timer);
-          timer = setTimeout(() => void loadData(
-            JSON.parse(filtersRef.current) as FilterGroup[],
-            JSON.parse(drilldownFiltersRef.current) as DrilldownFilter[],
-            joinConfigRef.current ? JSON.parse(joinConfigRef.current) as JoinConfig : undefined,
-            true
-          ), REALTIME_DELAY_MS);
-        }
-      )
-      .subscribe();
-
-    return () => {
-      clearTimeout(timer);
-      supabase.removeChannel(channel);
-    };
-  }, [formId, loadData]);
+  useOnRecordChanges([formId, ...(joinConfig?.enabled ? (joinConfig.joins || []).map(join => join.secondaryFormId) : [])], () => void loadData(
+    JSON.parse(filtersRef.current) as FilterGroup[],
+    JSON.parse(drilldownFiltersRef.current) as DrilldownFilter[],
+    joinConfigRef.current ? JSON.parse(joinConfigRef.current) as JoinConfig : undefined,
+    true
+  ));
 
   const filterIdentityVersion = useRecordFilterIdentity();
   const previousIdentityVersion = useRef(filterIdentityVersion);

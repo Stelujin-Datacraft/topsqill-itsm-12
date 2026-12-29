@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Play, RefreshCw, AlertCircle, Clock } from 'lucide-react';
 import { executeUserQuery, QueryResult } from '@/services/sqlParser';
 import { QueryChartConfig } from '@/types/reports';
+import { formsReadByQuery } from '@/lib/recordChanges';
+import { useOnRecordChanges } from '@/hooks/useRecordChanges';
 import { ChartFit } from '@/components/reports/ChartFit';
 import { cartesianMargin, categoryAxisHeight, chartLegend, numericYAxisWidth, pieChartLayout } from '@/components/reports/chartAxis';
 import { 
@@ -47,17 +49,23 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
   const lineStroke = colorful ? 'hsl(var(--primary))' : '#374151';
   const areaFill = colorful ? 'hsl(var(--primary))' : '#374151';
 
-  const executeQuery = useCallback(async () => {
+  const requestRef = useRef(0);
+
+  const executeQuery = useCallback(async (background = false) => {
     if (!query.trim()) {
       setError('No query defined');
       return;
     }
 
+    const request = ++requestRef.current;
     setIsExecuting(true);
-    setError(null);
+    if (!background) setError(null);
     
     try {
       const result = await executeUserQuery(query);
+      if (request !== requestRef.current) return;
+      // Keep the chart on screen if only a background update failed.
+      if (background && result.errors.length > 0) return;
       
       // Apply max results limit
       if (maxResults && result.rows.length > maxResults) {
@@ -67,14 +75,13 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
       setQueryResult(result);
       setLastExecuted(new Date().toLocaleTimeString());
       
-      if (result.errors.length > 0) {
-        setError(result.errors[0]);
-      }
+      setError(result.errors[0] ?? null);
     } catch (err) {
+      if (background || request !== requestRef.current) return;
       const errorMessage = err instanceof Error ? err.message : 'Failed to execute query';
       setError(errorMessage);
     } finally {
-      setIsExecuting(false);
+      if (request === requestRef.current) setIsExecuting(false);
     }
   }, [query, maxResults]);
 
@@ -85,6 +92,9 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
       executeQuery();
     }
   }, [executeOn, query, executeQuery]);
+
+  const liveFormIds = useMemo(() => (executeOn === 'load' ? formsReadByQuery(query) : []), [executeOn, query]);
+  useOnRecordChanges(liveFormIds, () => void executeQuery(true));
 
   // Set up refresh interval
   useEffect(() => {
@@ -654,7 +664,7 @@ export function QueryChartComponent({ config, embed }: QueryChartComponentProps)
             <Button
               size="sm"
               variant="outline"
-              onClick={executeQuery}
+              onClick={() => void executeQuery()}
               disabled={isExecuting}
               className="h-7 px-2"
             >
