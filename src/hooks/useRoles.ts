@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { backend as supabase } from '@/services/api';
 import { useOrganization } from '@/contexts/OrganizationContext';
+import { fetchRolePermissions } from '@/lib/roles/fetchRolePermissions';
 
 export interface Role {
   id: string;
@@ -52,7 +53,7 @@ export function useRoles() {
           ? supabase.from('user_profiles').select('id, first_name, last_name, email').in('id', creatorIds)
           : Promise.resolve({ data: [], error: null }),
         roleIds.length > 0
-          ? supabase.from('role_permissions').select('*').in('role_id', roleIds)
+          ? fetchRolePermissions(roleIds).then((data) => ({ data, error: null }))
           : Promise.resolve({ data: [], error: null })
       ]);
 

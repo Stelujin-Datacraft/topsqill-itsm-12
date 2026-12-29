@@ -2,6 +2,7 @@
  import { backend as supabase } from '@/services/api';
  import { useAuth } from '@/contexts/AuthContext';
  import { useProject } from '@/contexts/ProjectContext';
+ import { fetchRolePermissions } from '@/lib/roles/fetchRolePermissions';
  
  export interface CachedUserPermissions {
    userId: string;
@@ -107,10 +108,7 @@
        if (roleAssignments.length > 0) {
          const roleIds = roleAssignments.map(a => a.role_id);
          
-         const { data: rolePermissions } = await supabase
-           .from('role_permissions')
-           .select('*')
-           .in('role_id', roleIds);
+         const rolePermissions = await fetchRolePermissions(roleIds);
  
          // Group permissions by role
          const permsByRole = new Map<string, any[]>();

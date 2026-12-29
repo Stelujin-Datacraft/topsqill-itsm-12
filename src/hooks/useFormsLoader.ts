@@ -3,11 +3,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { backend as supabase } from '@/services/api';
 import { Form, FormField } from '@/types/form';
 import { toast } from '@/hooks/use-toast';
- import { useCachedUserPermissions } from './useCachedUserPermissions';
+import { useCachedUserPermissions } from './useCachedUserPermissions';
 import { provisionStandardLibraryIfMissing } from '@/lib/regulatory/provisionStandardLibrary';
 import { STANDARD_LIBRARY_REFERENCE_ID } from '@/lib/regulatory/standardLibraryForm';
 import { provisionRegulatoryRegistersIfMissing } from '@/lib/regulatory/provisionRegulatoryRegisters';
 import { provisionGrcFoundationIfMissing } from '@/lib/grc/provisionGrcFoundation';
+import { provisionEntityManagementIfMissing } from '@/lib/grc/provisionEntityManagement';
+import { fetchRolePermissions } from '@/lib/roles/fetchRolePermissions';
 import { canSeeLoadedForm } from '@/lib/regulatory/regulatoryFormAccess';
 import { createRunOncePerKey } from '@/lib/runOncePerKey';
 import { parseShareSettings } from '@/lib/formShareSettings';
@@ -88,6 +90,17 @@ async function provisionProjectForms(input: {
   } catch (foundationError) {
     retry = true;
     console.error('Failed to provision control objective and asset foundation forms:', foundationError);
+  }
+  try {
+    const entityManagement = await provisionEntityManagementIfMissing(supabase, {
+      organizationId,
+      projectId,
+      createdBy: userId,
+    });
+    created.push(...entityManagement.forms.filter((form) => entityManagement.createdReferenceIds.includes(String(form.reference_id))));
+  } catch (entityError) {
+    retry = true;
+    console.error('Failed to provision Entity Management:', entityError);
   }
   if (!retry) rememberProvisionCheck(organizationId, projectId);
   return { value: created, retry };
@@ -210,11 +223,7 @@ export function useFormsLoader() {
           if (roleAssignments && roleAssignments.length > 0) {
             hasRoleAssignments = true;
             const roleIds = roleAssignments.map(a => a.role_id);
-            const { data: perms } = await supabase
-              .from('role_permissions')
-              .select('*')
-              .in('role_id', roleIds)
-              .eq('resource_type', 'form');
+            const perms = await fetchRolePermissions(roleIds, 'form');
             
             perms?.forEach(perm => {
               if (perm.resource_id) {
