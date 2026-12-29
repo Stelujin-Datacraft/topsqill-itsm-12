@@ -93,15 +93,19 @@ function memoryClient() {
   return { from, tables };
 }
 
-assert.equal(ENTITY_MANAGEMENT_FORMS.length, 6);
-assert.equal(ENTITY_MANAGEMENT_REFERENCE_IDS.length, 6);
+assert.equal(ENTITY_MANAGEMENT_FORMS.length, 8);
+assert.equal(ENTITY_MANAGEMENT_REFERENCE_IDS.length, 8);
 assert.equal(isEntityManagementReference(ENTITY_REFERENCE_ID), true);
 assert.equal(ENTITY_ROLE_SPECS.length, 6);
 
 const entity = ENTITY_MANAGEMENT_FORMS.find((form) => form.referenceId === ENTITY_REFERENCE_ID)!;
 assert.equal(entity.fields.find((field) => field.label === 'Lifecycle Status')?.lifecycle, true);
 assert.equal(entity.fields.find((field) => field.label === 'Entity Evidence')?.type, 'file');
-assert.equal(entity.fields.find((field) => field.label === 'Child Relationships')?.type, 'child-cross-reference');
+assert.equal(entity.fields.find((field) => field.label === 'Downstream Relationships')?.type, 'child-cross-reference');
+assert.equal(entity.fields.find((field) => field.label === 'Entity Classes')?.type, 'cross-reference');
+assert.equal(entity.fields.find((field) => field.label === 'Refers to Existing Record')?.type, 'select');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Class')?.previousName, 'Entity Type');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Type')?.previousName, 'Entity Group');
 assert.ok(ENTITY_CALCULATIONS.some((calc) => calc.query.includes('LINKED(')));
 assert.ok(ENTITY_CALCULATIONS.every((calc) => calc.query.includes('UPDATE FORM')));
 
@@ -111,20 +115,48 @@ for (const form of ENTITY_MANAGEMENT_FORMS) {
 
 const input = { organizationId: 'org-1', projectId: 'project-1', createdBy: 'user-1' };
 const db = memoryClient();
+const assetFormId = 'asset-form';
+db.tables.forms.push({
+  id: assetFormId,
+  project_id: input.projectId,
+  reference_id: 'grc.asset-register',
+  name: 'Asset Register',
+  pages: JSON.stringify([{ id: 'page-classification-and-location', name: 'Classification and Location', order: 0, fields: [] }]),
+});
+for (const [key, label] of [['asset_id', 'Asset ID'], ['asset_name', 'Asset Name'], ['asset_owner', 'Asset Owner'], ['asset_criticality', 'Asset Criticality']] as const) {
+  db.tables.form_fields.push({
+    id: `asset-${key}`,
+    form_id: assetFormId,
+    label,
+    field_type: key === 'asset_criticality' ? 'select' : 'text',
+    custom_config: JSON.stringify({ libraryKey: key }),
+    field_order: db.tables.form_fields.length,
+  });
+}
 const created = await provisionEntityManagementIfMissing(db, input);
-assert.deepEqual(created.createdReferenceIds, [...ENTITY_MANAGEMENT_REFERENCE_IDS]);
-assert.equal(db.tables.forms.length, 6);
+assert.deepEqual(created.createdReferenceIds, ENTITY_MANAGEMENT_FORMS.map((form) => form.referenceId));
+assert.equal(db.tables.forms.length, 9);
 assert.equal(db.tables.solutions[0].name, 'Entity Management');
-assert.equal(db.tables.solution_forms.length, 6);
+assert.equal(db.tables.solution_forms.length, 8);
 assert.equal(db.tables.roles.length, 6);
 assert.equal(db.tables.groups.length, 6);
-assert.equal(db.tables.workflows.length, 11);
-assert.equal(db.tables.dashboards.length, 6);
-assert.equal(db.tables.reports.length, 60);
-assert.equal(db.tables.report_components.length, 60);
-assert.equal(db.tables.form_submissions.length, 16);
+assert.equal(db.tables.workflows.length, 17);
+assert.equal(db.tables.dashboards.length, 8);
+assert.equal(db.tables.reports.length, 80);
+assert.equal(db.tables.report_components.length, 80);
+assert.equal(db.tables.form_submissions.length, 20);
+assert.equal(db.tables.forms.find((row) => row.reference_id === 'grc.entity-type')?.name, 'Entity Class');
+assert.equal(db.tables.forms.find((row) => row.reference_id === 'grc.entity-group')?.name, 'Entity Type');
+assert.ok(db.tables.form_fields.some((row) => row.form_id === assetFormId && row.label === 'Scoped Entities'));
+assert.ok(db.tables.workflows.some((row) => row.reference_id === 'grc.entity.agent.critical-asset-daily'));
+const submitAgent = db.tables.workflows.find((row) => row.reference_id === 'grc.entity.agent.critical-asset-submit');
+const submitCondition = db.tables.workflow_nodes.find((row) => row.workflow_id === submitAgent.id && row.node_type === 'condition');
+const submitConfig = typeof submitCondition.config === 'string' ? JSON.parse(submitCondition.config) : submitCondition.config;
+assert.equal(submitConfig.enhancedCondition.conditions.length, 2);
+assert.equal(submitConfig.enhancedCondition.conditions[1].fieldLevelCondition.operator, 'is_empty');
+assert.equal(submitConfig.enhancedCondition.conditions[1].fieldLevelCondition.fieldLabel, 'Scoped Entities');
 const packForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-assessment-pack');
-const packTypes = db.tables.form_fields.find((row) => row.form_id === packForm.id && row.label === 'Applicable Entity Types');
+const packTypes = db.tables.form_fields.find((row) => row.form_id === packForm.id && row.label === 'Applicable Entity Classes');
 const linkedPack = db.tables.form_submissions.find((row) => row.form_id === packForm.id);
 assert.ok(Array.isArray(linkedPack.submission_data[packTypes.id]) && linkedPack.submission_data[packTypes.id].length > 0);
 assert.equal(db.tables.dashboards.every((row) => Boolean(row.form_id)), true);
@@ -133,7 +165,7 @@ assert.equal(db.tables.workflows.every((row) => Boolean(row.form_id)), true);
 const entityForm = db.tables.forms.find((row) => row.reference_id === ENTITY_REFERENCE_ID);
 const lifecycle = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Lifecycle Status');
 assert.equal(JSON.parse(lifecycle.custom_config).displayAsLifecycle, true);
-const child = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Child Relationships');
+const child = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Downstream Relationships');
 assert.ok(JSON.parse(child.custom_config).parentFieldId);
 const scoreQuery = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Rolled-up Score Calculation');
 assert.match(JSON.parse(scoreQuery.custom_config).query, /LINKED/);
@@ -165,9 +197,51 @@ assert.equal(JSON.parse(childScoreQuery.custom_config).query, 'UPDATE FORM "kept
 
 const again = await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(again.createdReferenceIds, []);
-assert.equal(db.tables.forms.length, 6);
-assert.equal(db.tables.workflows.length, 11);
-assert.equal(db.tables.reports.length, 60);
-assert.equal(db.tables.form_submissions.length, 16);
+assert.equal(db.tables.forms.length, 9);
+assert.equal(db.tables.workflows.length, 17);
+assert.equal(db.tables.reports.length, 80);
+assert.equal(db.tables.form_submissions.length, 20);
+
+const classForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-type');
+classForm.name = 'Entity Type';
+const classIdField = db.tables.form_fields.find((row) => row.form_id === classForm.id && JSON.parse(row.custom_config).libraryKey === 'entity_type_id');
+classIdField.label = 'Entity Type ID';
+const tierField = db.tables.form_fields.find((row) => row.form_id === classForm.id && JSON.parse(row.custom_config).libraryKey === 'entity_tier');
+db.tables.form_fields = db.tables.form_fields.filter((row) => row.id !== tierField.id);
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(classForm.name, 'Entity Class');
+assert.equal(classIdField.label, 'Entity Class ID');
+assert.ok(db.tables.form_fields.some((row) => row.form_id === classForm.id && JSON.parse(row.custom_config).libraryKey === 'entity_tier'));
+classForm.name = 'Custom classes';
+classIdField.label = 'Custom class id';
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(classForm.name, 'Custom classes');
+assert.equal(classIdField.label, 'Custom class id');
+
+submitCondition.label = 'Asset Criticality is Critical';
+submitCondition.config = {
+  formId: submitConfig.formId,
+  fieldId: submitConfig.fieldId,
+  fieldLabel: 'Asset Criticality',
+  fieldType: 'select',
+  operator: '==',
+  value: 'Critical',
+  enhancedCondition: {
+    systemType: 'field_level',
+    logicalOperator: 'AND',
+    conditions: [submitConfig.enhancedCondition.conditions[0]],
+  },
+};
+submitAgent.description = 'When an Asset Register record is submitted with Asset Criticality Critical, creates one entity that refers to that asset. An administrator can change the filter later.';
+await provisionEntityManagementIfMissing(db, input);
+const upgradedConfig = typeof submitCondition.config === 'string' ? JSON.parse(submitCondition.config) : submitCondition.config;
+assert.equal(submitCondition.label, 'Critical asset is not yet scoped');
+assert.equal(upgradedConfig.enhancedCondition.conditions.length, 2);
+assert.match(submitAgent.description, /Scoped Entities is empty/);
+submitCondition.label = 'Custom critical check';
+submitCondition.config = { custom: true };
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(submitCondition.label, 'Custom critical check');
+assert.deepEqual(submitCondition.config, { custom: true });
 
 console.log('Entity Management checks passed');
