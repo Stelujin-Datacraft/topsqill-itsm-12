@@ -5,7 +5,6 @@ import DashboardLayout from '@/components/DashboardLayout';
 import { FormsList } from '@/components/FormsList';
 import { PagePanel } from '@/components/shared/PagePanel';
 import { CreateFormDialog } from '@/components/CreateFormDialog';
-import { FormSubmissionsDialog } from '@/components/FormSubmissionsDialog';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -16,7 +15,7 @@ import {
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useProject } from '@/contexts/ProjectContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { BarChart3, History, Timer, MoreVertical, FileSpreadsheet } from 'lucide-react';
+import { History, Timer, MoreVertical, FileSpreadsheet } from 'lucide-react';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { AIFormGenerator } from '@/components/ai/AIFormGenerator';
 import { ExcelFormImporter } from '@/components/ExcelFormImporter';
@@ -74,14 +73,6 @@ const Forms = () => {
 
   const actions = (
     <div className="flex flex-wrap items-center gap-2">
-      {canReadForms && (
-        <FormSubmissionsDialog>
-          <Button variant="outline">
-            <BarChart3 className="icon-md me-2 text-module-reports" />
-            {t('forms.viewDataTables')}
-          </Button>
-        </FormSubmissionsDialog>
-      )}
       {canCreateForm && !permissionLoading && (
         <AIFormGenerator
           onApply={handleAIFormApply}

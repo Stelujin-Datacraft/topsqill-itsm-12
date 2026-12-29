@@ -129,7 +129,6 @@
     "title": "Formulare",
     "description": "Formulare für Datenerfassung erstellen und verwalten",
     "accessDeniedDesc": "Sie haben keine Berechtigung, Formulare in diesem Projekt anzuzeigen.",
-    "viewDataTables": "Datentabellen anzeigen",
     "generateWithAi": "Mit KI generieren",
     "importFromExcel": "Aus Excel importieren",
     "formHistory": "Formularverlauf",

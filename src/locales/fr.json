@@ -129,7 +129,6 @@
     "title": "Formulaires",
     "description": "Créez et gérez des formulaires pour la collecte de données",
     "accessDeniedDesc": "Vous n'avez pas la permission de voir les formulaires de ce projet.",
-    "viewDataTables": "Voir les tables de données",
     "generateWithAi": "Générer avec l'IA",
     "importFromExcel": "Importer depuis Excel",
     "formHistory": "Historique des formulaires",
