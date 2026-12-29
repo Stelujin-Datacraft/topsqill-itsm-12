@@ -118,8 +118,8 @@ const RECORDS: Record<string, Record<string, (i: number) => Row>> = {
     const account = '000000000000';
     const purpose = (i: number) => pick(['website', 'payroll', 'reports', 'mail'], i);
     const tagged = (i: number, Name: string) => {
-      const Tag = { Name, owner: pick(PEOPLE, i).name, environment: pick(['production', 'test'], i) };
-      return { Name, Tags: Object.entries(Tag).map(([key, value]) => `${key}=${value}`), Tag };
+      const Tag = { owner: pick(PEOPLE, i).name, environment: pick(['production', 'test'], i) };
+      return { Name, Tags: Object.entries({ Name, ...Tag }).map(([key, value]) => `${key}=${value}`), Tag };
     };
     const server = (i: number) => `i-${String(i + 1).padStart(17, '0')}`;
     const kinds = [['ec2', 'instance/', 'server'], ['rds', 'db:', 'database'], ['lambda', 'function:', 'function'], ['s3', '', 'files']] as const;

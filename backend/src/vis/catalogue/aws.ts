@@ -30,7 +30,7 @@ function withTags(record: Row, tags: Array<{ Key?: string; Value?: string }> | u
     ...record,
     Name: record.Name ?? named.find((tag) => tag.Key === 'Name')?.Value ?? null,
     Tags: named.map((tag) => `${tag.Key}=${tag.Value ?? ''}`),
-    Tag: Object.fromEntries(named.map((tag) => [tag.Key, tag.Value ?? ''])),
+    Tag: Object.fromEntries(named.filter((tag) => tag.Key !== 'Name').map((tag) => [tag.Key, tag.Value ?? ''])),
   };
 }
 

@@ -331,7 +331,7 @@ const tests: Array<[string, () => Promise<void>]> = [
       assert.ok(functions.sample.record.FunctionName === 'f' && !JSON.stringify(functions).includes(SECRET), 'environment variables must not be read');
 
       for (const [code, reason] of [
-        ['AuthFailure', /did not accept the sign-in.*AWS says no/], ['UnauthorizedOperation', /may not read servers \(ec2\)\. It needs: The permission ec2:DescribeInstances/], ['RequestLimitExceeded', /too many requests/],
+        ['AuthFailure', /did not accept the sign-in.*AWS says no/], ['UnauthorizedOperation', /may not read servers\. It needs: The permission ec2:DescribeInstances/], ['RequestLimitExceeded', /too many requests/],
       ] as const) {
         refuse = code;
         await assert.rejects(connect('aws', 'servers'), refused(reason));
