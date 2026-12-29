@@ -141,6 +141,7 @@ const VisDescribe = lazyWithRetry(() => import("./pages/vis/VisDescribe"));
 const VisIntegrationsList = lazyWithRetry(() => import("./pages/vis/VisIntegrationsList"));
 const VisIntegrationDetail = lazyWithRetry(() => import("./pages/vis/VisIntegrationDetail"));
 const VisConnections = lazyWithRetry(() => import("./pages/vis/VisConnections"));
+const VisCatalogue = lazyWithRetry(() => import("./pages/vis/VisCatalogue"));
 const VisExecutions = lazyWithRetry(() => import("./pages/vis/VisExecutions"));
 const VisEnterprise = lazyWithRetry(() => import("./pages/vis/VisEnterprise"));
 const ApiDocs = lazyWithRetry(() => import("./pages/ApiDocs"));
@@ -449,6 +450,7 @@ const App = () => (
                         <Route path="/vis/new" element={<VisDescribe />} />
                         <Route path="/vis/integrations" element={<VisIntegrationsList />} />
                         <Route path="/vis/integrations/:id" element={<VisIntegrationDetail />} />
+                        <Route path="/vis/catalogue" element={<VisCatalogue />} />
                         <Route path="/vis/connections" element={<VisConnections />} />
                         <Route path="/vis/executions" element={<VisExecutions />} />
                         <Route path="/vis/executions/:id" element={<VisExecutions />} />

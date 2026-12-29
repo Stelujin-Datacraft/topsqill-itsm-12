@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { visApi } from '@/lib/vis/api';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +25,9 @@ import {
 import { ArrowRight, Loader2, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { VisPageHeader, VisPageShell, VisSubnav } from '@/components/vis/VisPageShell';
-import { getFormApiUrl } from '@/services/api/apiClient';
+import { ToolLogo } from '@/components/vis/ToolLogo';
+import { catalogueApi } from '@/lib/vis/catalogueApi';
+import { ensureFormApiTarget, FORM_API_CONFIG, resolveFormApiBaseUrl } from '@/lib/vis/formApiTarget';
 
 const KINDS = [
   { value: 'REST_API', label: 'REST API (external source — e.g. CrowdStrike)' },
@@ -62,17 +64,6 @@ const EMPTY_FORM: FormState = {
   listPath: '',
 };
 
-/** Absolute Form API base — never CrowdStrike/Mockoon host. */
-function resolveFormApiBaseUrl(): string {
-  const configured = getFormApiUrl(); // e.g. /api/form-api or http://host/api/form-api
-  if (/^https?:\/\//i.test(configured)) return configured.replace(/\/$/, '');
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    const path = configured.startsWith('/') ? configured : `/${configured}`;
-    return `${window.location.origin}${path}`.replace(/\/$/, '');
-  }
-  return configured.replace(/\/$/, '');
-}
-
 export default function VisConnections() {
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -85,6 +76,8 @@ export default function VisConnections() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [activePreset, setActivePreset] = useState<PresetId>(null);
+  const [toolNames, setToolNames] = useState<Record<string, string>>({});
+  const [params, setParams] = useSearchParams();
 
   async function reload() {
     setRows(await visApi.listConnections());
@@ -112,6 +105,22 @@ export default function VisConnections() {
     };
   }, []);
 
+  useEffect(() => {
+    catalogueApi.tools()
+      .then((tools) => setToolNames(Object.fromEntries(tools.map((tool) => [tool.key, tool.name]))))
+      .catch(() => undefined);
+  }, []);
+
+  // The catalogue links here for a tool without a ready-made setup.
+  const newName = params.get('new');
+  useEffect(() => {
+    if (!newName) return;
+    setForm({ ...EMPTY_FORM, name: newName, authType: 'API_KEY', allowPrivateNetwork: false });
+    setActivePreset(null);
+    setOpen(true);
+    setParams({}, { replace: true });
+  }, [newName, setParams]);
+
   async function test(id: string) {
     try {
       const res = await visApi.testConnection(id);
@@ -136,32 +145,14 @@ export default function VisConnections() {
   async function useAsSource(connectionId: string) {
     setStartingId(connectionId);
     try {
-      let list = await visApi.listConnections();
-      let source = list.find((c: any) => c.id === connectionId);
+      const list = await visApi.listConnections();
+      const source = list.find((c: any) => c.id === connectionId);
       if (!source) throw new Error('Connection not found');
       if (source.kind !== 'REST_API' && source.kind !== 'DATABASE') {
         throw new Error('Only REST/Database connections can be used as source');
       }
 
-      let target = list.find((c: any) => {
-        if (c.kind !== 'INTERNAL_APPLICATION_API') return false;
-        const base = String(c.baseUrl || '');
-        const name = String(c.name || '').toLowerCase();
-        // Prefer real Form API targets — skip leftover lab stubs
-        if (base.startsWith('client://') || base.includes('/vis/mocks')) return false;
-        if (name.includes('mock internal')) return false;
-        return true;
-      });
-      if (!target) {
-        toast({
-          title: 'Form API connection required',
-          description:
-            'First create a Form API target (not CrowdStrike). The Form API preset fills the correct …/api/form-api URL.',
-          variant: 'destructive',
-        });
-        openNewConnection('form-api');
-        return;
-      }
+      const target = await ensureFormApiTarget(list, (body) => visApi.createConnection(body));
 
       const isCrowd =
         /crowdstrike|falcon|mockoon|device/i.test(String(source.name || ''))
@@ -316,14 +307,7 @@ export default function VisConnections() {
         config.listPath = form.listPath.trim();
       }
       if (form.kind === 'INTERNAL_APPLICATION_API') {
-        config.apiVersion = 'v1';
-        config.paths = {
-          healthPath: '/health',
-          formsPath: '/forms',
-          formFieldsPath: '/forms/{formId}/fields',
-          recordsPath: '/forms/{formId}/records',
-          recordByIdPath: '/forms/{formId}/records/{recordId}',
-        };
+        Object.assign(config, FORM_API_CONFIG);
       }
       const body: Record<string, unknown> = {
         name: form.name.trim(),
@@ -384,6 +368,9 @@ export default function VisConnections() {
               )}
               Reset studio
             </Button>
+            <Button variant="outline" asChild>
+              <Link to="/vis/catalogue">Browse catalogue</Link>
+            </Button>
             <Button onClick={() => openNewConnection()}>
               <Plus className="h-4 w-4 mr-1.5" />
               New Connection
@@ -394,7 +381,10 @@ export default function VisConnections() {
       <VisSubnav active="connections" />
 
       <div className="rounded-md border border-border bg-muted/30 px-3.5 py-3 text-sm space-y-2">
-        <p className="font-medium text-foreground">You need exactly 2 connections (source + target)</p>
+        <p className="text-foreground">
+          Connecting a known tool? <Link to="/vis/catalogue" className="underline underline-offset-2">Use the catalogue</Link>, which sets up both connections for you.
+        </p>
+        <p className="font-medium text-foreground">Setting one up by hand takes 2 connections (source + target)</p>
         <ol className="list-decimal pl-5 text-muted-foreground space-y-1 text-xs sm:text-sm">
           <li>
             <button type="button" className="underline underline-offset-2 text-foreground" onClick={() => openNewConnection('crowdstrike')}>
@@ -445,12 +435,15 @@ export default function VisConnections() {
                 const isSource = c.kind === 'REST_API' || c.kind === 'DATABASE';
                 const isTarget = c.kind === 'INTERNAL_APPLICATION_API';
                 const listPath = c.config?.listPath;
+                const toolName = c.config?.tool ? toolNames[c.config.tool] || c.name : null;
                 return (
                 <li
                   key={c.id}
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4"
                 >
-                  <div className="min-w-0 space-y-1">
+                  <div className="flex min-w-0 items-center gap-3">
+                    {toolName && <ToolLogo name={toolName} />}
+                    <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-sm">{c.name}</span>
                       {isSource && (
@@ -461,9 +454,10 @@ export default function VisConnections() {
                       )}
                     </div>
                     <div className="text-xs text-muted-foreground break-all">
-                      {c.kind} · {c.authType}
+                      {toolName || `${c.kind} · ${c.authType}`}
                       {c.baseUrl ? ` · ${c.baseUrl}` : ''}
                       {listPath ? ` · list ${listPath}` : ''}
+                    </div>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -478,7 +472,12 @@ export default function VisConnections() {
                     <Button size="sm" variant="outline" onClick={() => test(c.id)}>
                       Test
                     </Button>
-                    {isSource && (
+                    {toolName && (
+                      <Button size="sm" asChild>
+                        <Link to={`/vis/catalogue?connection=${c.id}`}>Bring in records</Link>
+                      </Button>
+                    )}
+                    {isSource && !toolName && (
                       <Button
                         size="sm"
                         onClick={() => void useAsSource(c.id)}
