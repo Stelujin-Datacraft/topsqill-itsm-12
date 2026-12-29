@@ -6,7 +6,7 @@ import { VisAssistant, MockAIProvider } from '../ai/vis-assistant';
 import { RestConnector } from '../connectors/rest.connector';
 import { formApiErrorMessage, InternalApplicationConnector } from '../connectors/internal-app.connector';
 import { maskSecrets } from '../core/security/index';
-import { formApiAuth, ownedBy, visibleTo, type VisCaller } from '../security/vis-caller';
+import { formApiAuth, isOwnFormApi, ownedBy, savedKeyAuth, visibleTo, type VisCaller } from '../security/vis-caller';
 import type {
   ClarificationAnswers,
   DirectionConfig,
@@ -27,11 +27,15 @@ import {
   createArraySourceReader,
   createStoreTargetAdapter,
   createHttpInternalAppTargetAdapter,
+  createFormApiTargetAdapter,
+  createRestSourceReader,
+  isFormApiUrl,
   failExecutionForPlanError,
   canCancel,
 } from '../executions/index';
 import type { DeadLetterRecord } from '../executions/in-memory-queue';
 import type { SourceReader } from '../executions/source-processor';
+import type { TargetAdapter } from '../executions/record-pipeline';
 import {
   EventIngestionService,
   getEventIngestionService,
@@ -39,6 +43,17 @@ import {
   defaultRealtimeConfig,
 } from '../events/index';
 import type { RealtimeEventConfig } from '../core/types/index';
+
+const FORM_API_PATHS = {
+  healthPath: '/health',
+  formsPath: '/forms',
+  formFieldsPath: '/forms/{formId}/fields',
+  recordsPath: '/forms/{formId}/records',
+  recordByIdPath: '/forms/{formId}/records/{recordId}',
+};
+
+/** Each record takes about two requests from the user's own request allowance, so this leaves half of it for the app. */
+const OWN_FORM_RECORDS_PER_MINUTE = 300;
 
 @Injectable()
 export class VisService {
@@ -413,13 +428,7 @@ export class VisService {
         {
           baseUrl: String(conn.baseUrl || ''),
           apiVersion: cfg.apiVersion || 'v1',
-          paths: cfg.paths || {
-            healthPath: '/health',
-            formsPath: '/forms',
-            formFieldsPath: '/forms/{formId}/fields',
-            recordsPath: '/forms/{formId}/records',
-            recordByIdPath: '/forms/{formId}/records/{recordId}',
-          },
+          paths: cfg.paths || FORM_API_PATHS,
         },
         { allowPrivateNetwork: allowPrivate },
       );
@@ -433,6 +442,8 @@ export class VisService {
       { allowPrivateNetwork: allowPrivate },
     );
     await connector.connect(ctx);
+    const auth = savedKeyAuth(this.store, conn, String(conn.baseUrl || ''), caller?.organizationId || (conn.organizationId as string | null));
+    if (auth) await connector.authenticate(auth, ctx);
     // Probe configured list path (CrowdStrike Mockoon devices), not bare /
     const res = await connector.read({ path: listPath }, ctx);
     return {
@@ -450,12 +461,7 @@ export class VisService {
     if (!conn && !baseUrlOverride) throw new NotFoundException('Connection not found');
     const baseUrl = baseUrlOverride || String(conn?.baseUrl || '');
     const cfg = ((conn?.config || {}) as any);
-    const paths = cfg.paths || {
-      formsPath: '/forms',
-      formFieldsPath: '/forms/{formId}/fields',
-      recordsPath: '/forms/{formId}/records',
-      recordByIdPath: '/forms/{formId}/records/{recordId}',
-    };
+    const paths = cfg.paths || FORM_API_PATHS;
     const connector = new InternalApplicationConnector(
       { baseUrl, apiVersion: cfg.apiVersion || 'v1', paths },
       { allowPrivateNetwork: Boolean(conn?.allowPrivateNetwork) || /localhost|127\.0\.0\.1/.test(baseUrl) },
@@ -480,12 +486,7 @@ export class VisService {
     const conn = this.store.get('connections', body.connectionId);
     if (!conn) throw new NotFoundException('Connection not found');
     const cfg = (conn.config || {}) as any;
-    const paths = cfg.paths || {
-      formsPath: '/forms',
-      formFieldsPath: '/forms/{formId}/fields',
-      recordsPath: '/forms/{formId}/records',
-      recordByIdPath: '/forms/{formId}/records/{recordId}',
-    };
+    const paths = cfg.paths || FORM_API_PATHS;
     const connector = new InternalApplicationConnector(
       { baseUrl: String(conn.baseUrl), apiVersion: cfg.apiVersion || 'v1', paths },
       { allowPrivateNetwork: Boolean(conn.allowPrivateNetwork) || /localhost|127\.0\.0\.1/.test(String(conn.baseUrl)) },
@@ -990,6 +991,9 @@ export class VisService {
     const direction = (hydrated.directions || [])[0] as DirectionConfig | undefined;
     if (!direction) throw new BadRequestException('No direction configuration');
 
+    if (!opts?.sourceRecords) this.sourceConnection(integrationId, direction, caller);
+    const targetConnection = this.targetConnection(integrationId, direction, caller);
+
     const correlationId = buildCorrelationId('INT-VUL');
     const execution = this.store.create('executions', {
       integrationId,
@@ -1028,13 +1032,12 @@ export class VisService {
         versionId: hydrated.version?.id ? String(hydrated.version.id) : null,
         versionNumber: hydrated.version?.version != null ? Number(hydrated.version.version) : null,
         design: hydrated.design,
-        direction: dirOverride,
+        direction: this.withinRequestAllowance(dirOverride, hydrated.design, targetConnection, caller),
         correlationId,
         sourceAuthType: hydrated.design.authHint,
         sourceCredentialRefId: null,
         sourceListPath:
-          (direction.endpointConfig as any)?.path
-          || '/vulnerabilities',
+          this.sourcePath(direction, this.store.get('connections', String(direction.sourceConnectionId))),
       });
     } catch (err) {
       const e = err instanceof Error ? err : new ExecutionPlanError(String(err));
@@ -1052,46 +1055,16 @@ export class VisService {
       return this.getExecution(execution.id);
     }
 
-    const formId = direction.selectedFormId || 'form-vulnerability';
-    const matchFields = plan.matchingStrategy.targetFields;
-    const targetConn = direction.targetConnectionId
-      ? this.store.get('connections', String(direction.targetConnectionId))
-      : null;
-    const target =
-      targetConn?.baseUrl
-      && (targetConn.kind === 'INTERNAL_APPLICATION_API' || targetConn.kind === 'REST_API')
-        ? createHttpInternalAppTargetAdapter({
-          baseUrl: String(targetConn.baseUrl),
-          formId,
-          matchFields,
-          allowPrivateNetwork: Boolean(targetConn.allowPrivateNetwork || targetConn.allowPrivateNet),
-          auth: targetConn.kind === 'INTERNAL_APPLICATION_API'
-            ? formApiAuth(
-              this.store,
-              targetConn,
-              String(targetConn.baseUrl),
-              caller?.organizationId || (this.store.get('integrations', integrationId)?.organizationId as string | null),
-              caller,
-            )
-            : undefined,
-          paths: targetConn.kind === 'INTERNAL_APPLICATION_API'
-            ? {
-              formsPath: '/api/forms',
-              formFieldsPath: '/api/forms/{formId}/fields',
-              recordsPath: '/api/forms/{formId}/records',
-              recordByIdPath: '/api/forms/{formId}/records/{recordId}',
-            }
-            : undefined,
-        })
-        : createStoreTargetAdapter(this.store, formId, matchFields);
-    const sourceRecords =
-      opts?.sourceRecords
-      || this.defaultMockSourceRecords();
-    const source: SourceReader = createArraySourceReader(sourceRecords);
+    const { target, isStore } = await this.buildTarget(integrationId, direction, plan.matchingStrategy.targetFields, caller);
+    const source = opts?.sourceRecords
+      ? createArraySourceReader(opts.sourceRecords)
+      : await this.buildSource(integrationId, direction, caller, (message) => {
+        this.log(execution.id, integrationId, correlationId, 'WARN', 'source', message);
+      });
 
-    const keys =
-      this.processedKeys.get(integrationId) || new Set<string>();
-    this.processedKeys.set(integrationId, keys);
+    // A real target is searched for each record, so a changed source record must not be skipped as already processed.
+    const keys = (isStore && this.processedKeys.get(integrationId)) || new Set<string>();
+    if (isStore) this.processedKeys.set(integrationId, keys);
 
     const runner = new ExecutionRunner({
       plan,
@@ -1178,7 +1151,7 @@ export class VisService {
     return this.getExecution(executionId);
   }
 
-  async retryFailedRecords(executionId: string, opts?: { awaitCompletion?: boolean }) {
+  async retryFailedRecords(executionId: string, opts?: { awaitCompletion?: boolean }, caller?: VisCaller) {
     const row = this.store.get('executions', executionId);
     if (!row) throw new NotFoundException('Execution not found');
     const integrationId = String(row.integrationId);
@@ -1194,6 +1167,7 @@ export class VisService {
     if (!dead.length) {
       throw new BadRequestException('No failed records to retry');
     }
+    const targetConnection = this.targetConnection(integrationId, direction, caller);
 
     const correlationId = String(row.correlationId || buildCorrelationId('INT-VUL'));
     const retryExec = this.store.create('executions', {
@@ -1218,12 +1192,11 @@ export class VisService {
       integrationId,
       versionId: hydrated.version?.id || null,
       design: hydrated.design,
-      direction,
+      direction: this.withinRequestAllowance(direction, hydrated.design, targetConnection, caller),
       correlationId,
     });
-    const formId = direction.selectedFormId || 'form-vulnerability';
-    const target = createStoreTargetAdapter(this.store, formId, plan.matchingStrategy.targetFields);
-    const keys = this.processedKeys.get(integrationId) || new Set<string>();
+    const { target, isStore } = await this.buildTarget(integrationId, direction, plan.matchingStrategy.targetFields, caller);
+    const keys = (isStore && this.processedKeys.get(integrationId)) || new Set<string>();
     // Allow retry of previously failed — remove only those keys that failed
     for (const d of dead) {
       const sid = String(d.sourceRecord?.id || d.sourceRecord?.vulnerability_id || '');
@@ -1336,14 +1309,95 @@ export class VisService {
     return logs.slice().reverse();
   }
 
-  /** Default demo source dataset (mock vulnerability API). */
-  private defaultMockSourceRecords(): Record<string, unknown>[] {
-    return [
-      { id: 'VUL-1001', severity: 'Critical', description: 'Apache vulnerability', team: 'Infrastructure', status: 'Open' },
-      { id: 'VUL-1002', severity: 'High', description: 'Outdated OpenSSL library', team: 'Platform', status: 'Open' },
-      { id: 'VUL-1003', severity: 'Medium', description: 'Missing security headers', team: 'Application', status: 'Open' },
-      { id: 'VUL-1004', severity: 'Low', description: 'Informational cookie flag', team: 'Application', status: 'Closed' },
-    ];
+  // ── Where a run reads from and writes to ───────────────────────────────
+  private boundConnection(integrationId: string, id: unknown, caller?: VisCaller): VisRecord | null {
+    const conn = id ? this.store.get('connections', String(id)) : null;
+    const owner = caller?.organizationId || (this.store.get('integrations', integrationId)?.organizationId as string | null);
+    return conn && (!owner || ownedBy(conn, owner)) ? conn : null;
+  }
+
+  private sourceConnection(integrationId: string, direction: DirectionConfig, caller?: VisCaller): VisRecord {
+    const conn = this.boundConnection(integrationId, direction.sourceConnectionId, caller);
+    if (!conn?.baseUrl) throw new BadRequestException('Choose a source connection before running this integration');
+    return conn;
+  }
+
+  /** Null only for in-process runs, which write to the in-memory store. */
+  private targetConnection(integrationId: string, direction: DirectionConfig, caller?: VisCaller): VisRecord | null {
+    const conn = this.boundConnection(integrationId, direction.targetConnectionId, caller);
+    if (conn?.baseUrl && ['INTERNAL_APPLICATION_API', 'REST_API'].includes(String(conn.kind))) {
+      if (!direction.selectedFormId) throw new BadRequestException('Choose a target form before running this integration');
+      return conn;
+    }
+    if (caller || direction.targetConnectionId) {
+      throw new BadRequestException('Choose a Form API target connection before running this integration');
+    }
+    return null;
+  }
+
+  private withinRequestAllowance(
+    direction: DirectionConfig,
+    design: IntegrationDesign,
+    target: VisRecord | null,
+    caller?: VisCaller,
+  ): DirectionConfig {
+    if (!caller || !target || !isOwnFormApi(String(target.baseUrl), caller.appHosts)) return direction;
+    const chosen = direction.rateLimitPerMinute || design.rateLimitPerMinute || OWN_FORM_RECORDS_PER_MINUTE;
+    return { ...direction, rateLimitPerMinute: Math.min(chosen, OWN_FORM_RECORDS_PER_MINUTE) };
+  }
+
+  private sourcePath(direction: DirectionConfig, conn: VisRecord | null): string {
+    return String((direction.endpointConfig as any)?.path || (conn?.config as any)?.listPath || '/');
+  }
+
+  private async buildSource(
+    integrationId: string,
+    direction: DirectionConfig,
+    caller: VisCaller | undefined,
+    warn: (message: string) => void,
+  ): Promise<SourceReader> {
+    const conn = this.sourceConnection(integrationId, direction, caller);
+    const baseUrl = String(conn.baseUrl);
+    const connector = new RestConnector(
+      { baseUrl, timeoutMs: 30000 },
+      { allowPrivateNetwork: Boolean(conn.allowPrivateNetwork) },
+    );
+    const auth = savedKeyAuth(this.store, conn, baseUrl, caller?.organizationId || (conn.organizationId as string | null));
+    if (auth) await connector.authenticate(auth, { correlationId: integrationId });
+    return createRestSourceReader({ connector, baseUrl, path: this.sourcePath(direction, conn), warn });
+  }
+
+  private async buildTarget(
+    integrationId: string,
+    direction: DirectionConfig,
+    matchFields: string[],
+    caller?: VisCaller,
+  ): Promise<{ target: TargetAdapter; isStore: boolean }> {
+    const formId = direction.selectedFormId || 'form-vulnerability';
+    const conn = this.targetConnection(integrationId, direction, caller);
+    if (!conn) return { target: createStoreTargetAdapter(this.store, formId, matchFields), isStore: true };
+
+    const baseUrl = String(conn.baseUrl);
+    const allowPrivateNetwork = Boolean(conn.allowPrivateNetwork || conn.allowPrivateNet);
+    const owner = caller?.organizationId || (this.store.get('integrations', integrationId)?.organizationId as string | null);
+    const auth = conn.kind === 'INTERNAL_APPLICATION_API'
+      ? formApiAuth(this.store, conn, baseUrl, owner, caller)
+      : undefined;
+    const paths = (conn.config as any)?.paths;
+
+    if (conn.kind === 'INTERNAL_APPLICATION_API' && isFormApiUrl(baseUrl)) {
+      const connector = new InternalApplicationConnector(
+        { baseUrl, paths: paths || FORM_API_PATHS, timeoutMs: 15000 },
+        { allowPrivateNetwork },
+      );
+      const ctx = { correlationId: integrationId };
+      if (auth) await connector.authenticate(auth, ctx);
+      return { target: createFormApiTargetAdapter({ connector, formId, matchFields }), isStore: false };
+    }
+    return {
+      target: createHttpInternalAppTargetAdapter({ baseUrl, formId, matchFields, allowPrivateNetwork, auth, paths }),
+      isStore: false,
+    };
   }
 
   // ── Phase 4 — Realtime / events ────────────────────────────────────────

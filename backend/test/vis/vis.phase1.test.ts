@@ -110,7 +110,13 @@ async function main() {
   assert(validated.ok === true, 'validated ok');
   assert(validated.integration.status === 'VALIDATED', 'status validated');
 
-  const exec = await vis.createExecution(created.id, { awaitCompletion: true });
+  const exec = await vis.createExecution(created.id, {
+    awaitCompletion: true,
+    sourceRecords: [
+      { id: 'VUL-1001', severity: 'Critical', description: 'Apache vulnerability', team: 'Infrastructure', status: 'Open' },
+      { id: 'VUL-1002', severity: 'High', description: 'Outdated OpenSSL library', team: 'Platform', status: 'Open' },
+    ],
+  });
   assert(exec.correlationId, 'correlation id');
   assert(['SUCCESS', 'PARTIAL_SUCCESS', 'FAILED'].includes(String(exec.status)), 'terminal status');
   const detail = vis.getExecution(String(exec.id));

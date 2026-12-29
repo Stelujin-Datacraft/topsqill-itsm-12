@@ -11,6 +11,7 @@ export class CircuitBreaker {
     private readonly failureThreshold = 5,
     private readonly cooldownMs = 15000,
     private readonly halfOpenMax = 2,
+    private readonly countsAsFailure: (error: unknown) => boolean = () => true,
   ) {}
 
   getState(): CircuitState {
@@ -35,7 +36,8 @@ export class CircuitBreaker {
       this.onSuccess();
       return result;
     } catch (e) {
-      this.onFailure();
+      if (this.countsAsFailure(e)) this.onFailure();
+      else this.onSuccess();
       throw e;
     }
   }

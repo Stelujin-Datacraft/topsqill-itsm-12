@@ -44,6 +44,7 @@ jobs:
           npx tsx test/health/health-crud.test.ts
           npx tsx test/common/user-throttler.test.ts
           npm run test:form-api
+          npm run test:vis:form-runs
           npx tsx test/entitlements/module-entitlements.test.ts
           npx tsx test/entitlements/solution-grants.test.ts
           npx tsx test/entitlements/billing-offer.test.ts

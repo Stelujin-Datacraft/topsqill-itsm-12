@@ -274,6 +274,16 @@ function parseSort(url: URL): { column: string; ascending: boolean } {
   return { column: sort, ascending: order === 'asc' };
 }
 
+// Helper: Match a field value from the URL. Numbers and yes/no values may be stored as text or as themselves.
+function filterByValue(query: any, fieldId: string, value: string): any {
+  const isTyped = value === 'true' || value === 'false' || (value !== '' && String(Number(value)) === value && Number.isFinite(Number(value)));
+  if (!isTyped) return query.contains('submission_data', { [fieldId]: value });
+  const either = [value, JSON.parse(value)].map((v) => (
+    `submission_data.cs.${JSON.stringify(JSON.stringify({ [fieldId]: v }))}`
+  ));
+  return query.or(either.join(','));
+}
+
 // Route handlers
 async function handleGetForms(caller: any, url: URL) {
   const supabase = caller.db;
@@ -412,7 +422,7 @@ async function handleGetRecords(caller: any, formIdOrRef: string, url: URL) {
   for (const [key, value] of url.searchParams.entries()) {
     if (key.startsWith('filter[') && key.endsWith(']')) {
       const fieldId = key.slice(7, -1);
-      query = query.contains('submission_data', { [fieldId]: value });
+      query = filterByValue(query, fieldId, value);
     }
   }
   
