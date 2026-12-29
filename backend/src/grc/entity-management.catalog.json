@@ -1,153 +1,6 @@
 {
   "forms": [
     {
-      "referenceId": "grc.entity-assessment-pack",
-      "name": "Assessment Pack",
-      "description": "A reusable assessment pack. Entity types choose which packs apply. An administrator can add another pack as a record.",
-      "previousDescription": "A reusable assessment pack. Entity groups choose which packs apply. An administrator can add another pack as a record.",
-      "submissionPrefix": "EPK",
-      "pages": [
-        "Pack Identification",
-        "Applicability",
-        "Lifecycle and Governance"
-      ],
-      "fields": [
-        {
-          "key": "pack_id",
-          "label": "Pack ID",
-          "type": "text",
-          "required": true,
-          "page": "Pack Identification",
-          "validation": {
-            "unique": true,
-            "trim": true
-          },
-          "placeholder": "Stable pack identifier"
-        },
-        {
-          "key": "pack_name",
-          "label": "Pack Name",
-          "type": "text",
-          "required": true,
-          "page": "Pack Identification",
-          "validation": {
-            "trim": true
-          }
-        },
-        {
-          "key": "pack_kind",
-          "label": "Pack Kind",
-          "type": "select",
-          "required": true,
-          "page": "Pack Identification",
-          "options": [
-            "IT risk",
-            "Operational risk",
-            "Vendor risk",
-            "Continuity",
-            "Other"
-          ]
-        },
-        {
-          "key": "description",
-          "label": "Description",
-          "type": "textarea",
-          "required": true,
-          "page": "Pack Identification"
-        },
-        {
-          "key": "applicable_entity_types",
-          "label": "Applicable Entity Classes",
-          "type": "cross-reference",
-          "required": false,
-          "page": "Applicability",
-          "previousLabel": "Applicable Entity Types"
-        },
-        {
-          "key": "pack_guidance",
-          "label": "Pack Guidance",
-          "type": "textarea",
-          "required": false,
-          "page": "Applicability"
-        },
-        {
-          "key": "supporting_evidence",
-          "label": "Pack Evidence",
-          "type": "file",
-          "required": false,
-          "page": "Applicability",
-          "tooltip": "Files that define this assessment pack."
-        },
-        {
-          "key": "lifecycle_status",
-          "label": "Lifecycle Status",
-          "type": "select",
-          "required": true,
-          "page": "Lifecycle and Governance",
-          "options": [
-            "Draft",
-            "Active",
-            "Under Review",
-            "Suspended",
-            "Retired"
-          ],
-          "defaultValue": "Draft",
-          "lifecycle": true,
-          "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
-        },
-        {
-          "key": "pack_owner",
-          "label": "Pack Owner",
-          "type": "user-picker",
-          "required": true,
-          "page": "Lifecycle and Governance"
-        },
-        {
-          "key": "effective_date",
-          "label": "Effective Date",
-          "type": "date",
-          "required": false,
-          "page": "Lifecycle and Governance"
-        },
-        {
-          "key": "next_review_date",
-          "label": "Next Review Date",
-          "type": "date",
-          "required": false,
-          "page": "Lifecycle and Governance"
-        },
-        {
-          "key": "days_until_review",
-          "label": "Days Until Review",
-          "type": "number",
-          "required": false,
-          "page": "Lifecycle and Governance",
-          "enabled": false
-        },
-        {
-          "key": "review_standing",
-          "label": "Review Standing",
-          "type": "select",
-          "required": false,
-          "page": "Lifecycle and Governance",
-          "options": [
-            "On Track",
-            "Due Soon",
-            "Overdue",
-            "No Review Date"
-          ],
-          "enabled": false
-        },
-        {
-          "key": "governance_notes",
-          "label": "Governance Notes",
-          "type": "textarea",
-          "required": false,
-          "page": "Lifecycle and Governance"
-        }
-      ]
-    },
-    {
       "referenceId": "grc.entity-tier",
       "name": "Entity Tier",
       "description": "An optional reporting level for entity classes, such as Business, Application, or Asset. Tiers organize reporting. They do not calculate the score.",
@@ -357,13 +210,6 @@
           "previousLabel": "Default Entity Group"
         },
         {
-          "key": "assessment_packs",
-          "label": "Assessment Packs",
-          "type": "cross-reference",
-          "required": false,
-          "page": "Classification"
-        },
-        {
           "key": "type_guidance",
           "label": "Class Guidance",
           "type": "textarea",
@@ -445,12 +291,12 @@
       "referenceId": "grc.entity-group",
       "name": "Entity Type",
       "previousName": "Entity Group",
-      "description": "A grouping of entities that share entity classes, assessment packs, and a roll-up method. Entity filters fill the type from a source form.",
-      "previousDescription": "A group of entity types that share an assessment pack and a roll-up method. Different groups can receive different assessments.",
+      "description": "A grouping of entities that share entity classes and a roll-up method. Entity filters fill the type from a source form.",
+      "previousDescription": "A grouping of entities that share entity classes, assessment packs, and a roll-up method. Entity filters fill the type from a source form.",
       "submissionPrefix": "EGR",
       "pages": [
         "Type Identification",
-        "Assessment and Roll-up",
+        "Roll-up",
         "Lifecycle and Governance"
       ],
       "fields": [
@@ -490,23 +336,15 @@
           "label": "Entity Classes",
           "type": "cross-reference",
           "required": true,
-          "page": "Assessment and Roll-up",
+          "page": "Roll-up",
           "previousLabel": "Entity Types"
-        },
-        {
-          "key": "assessment_packs",
-          "label": "Assessment Packs",
-          "type": "cross-reference",
-          "required": true,
-          "page": "Assessment and Roll-up",
-          "tooltip": "Packs mapped to this type. Later risk and control solutions generate one assessment path per entity in the type."
         },
         {
           "key": "rollup_method",
           "label": "Roll-up Method",
           "type": "select",
           "required": true,
-          "page": "Assessment and Roll-up",
+          "page": "Roll-up",
           "options": [
             "Highest",
             "Average",
@@ -522,7 +360,7 @@
           "label": "Type Guidance",
           "type": "textarea",
           "required": false,
-          "page": "Assessment and Roll-up",
+          "page": "Roll-up",
           "previousLabel": "Group Guidance"
         },
         {
@@ -833,7 +671,8 @@
           "required": false,
           "page": "Classification and Ownership",
           "previousLabel": "Entity Groups",
-          "tooltip": "Select every type that applies. Assessment packs come from those types."
+          "tooltip": "Select every type that applies.",
+          "previousTooltip": "Select every type that applies. Assessment packs come from those types."
         },
         {
           "key": "parent_entity",
@@ -937,13 +776,6 @@
           "page": "Relationships",
           "previousLabel": "Parent Relationships",
           "tooltip": "Relationships where this entity is the downstream entity."
-        },
-        {
-          "key": "scope_assignments",
-          "label": "Scope Assignments",
-          "type": "child-cross-reference",
-          "required": false,
-          "page": "Relationships"
         },
         {
           "key": "entity_score",
@@ -1221,127 +1053,9 @@
           "page": "Lifecycle and Evidence"
         }
       ]
-    },
-    {
-      "referenceId": "grc.entity-scope-assignment",
-      "name": "Scope Assignment",
-      "description": "Assigns a person or group to a role on one entity. Later solutions use these assignments for ownership and approval.",
-      "submissionPrefix": "ESA",
-      "pages": [
-        "Assignment",
-        "Lifecycle"
-      ],
-      "fields": [
-        {
-          "key": "assignment_id",
-          "label": "Assignment ID",
-          "type": "text",
-          "required": true,
-          "page": "Assignment",
-          "validation": {
-            "unique": true,
-            "trim": true
-          },
-          "placeholder": "Stable assignment identifier"
-        },
-        {
-          "key": "assignment_name",
-          "label": "Assignment Name",
-          "type": "text",
-          "required": true,
-          "page": "Assignment",
-          "validation": {
-            "trim": true
-          }
-        },
-        {
-          "key": "entity",
-          "label": "Entity",
-          "type": "cross-reference",
-          "required": true,
-          "page": "Assignment"
-        },
-        {
-          "key": "scope_role",
-          "label": "Scope Role",
-          "type": "select",
-          "required": true,
-          "page": "Assignment",
-          "options": [
-            "Administrator",
-            "Owner",
-            "Contributor",
-            "Reviewer",
-            "Approver",
-            "Viewer"
-          ]
-        },
-        {
-          "key": "assigned_user",
-          "label": "Assigned User",
-          "type": "user-picker",
-          "required": false,
-          "page": "Assignment"
-        },
-        {
-          "key": "assigned_group",
-          "label": "Assigned Group",
-          "type": "group-picker",
-          "required": false,
-          "page": "Assignment"
-        },
-        {
-          "key": "lifecycle_status",
-          "label": "Lifecycle Status",
-          "type": "select",
-          "required": true,
-          "page": "Lifecycle",
-          "options": [
-            "Draft",
-            "Active",
-            "Under Review",
-            "Suspended",
-            "Retired"
-          ],
-          "defaultValue": "Draft",
-          "lifecycle": true,
-          "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
-        },
-        {
-          "key": "start_date",
-          "label": "Start Date",
-          "type": "date",
-          "required": false,
-          "page": "Lifecycle"
-        },
-        {
-          "key": "end_date",
-          "label": "End Date",
-          "type": "date",
-          "required": false,
-          "page": "Lifecycle"
-        },
-        {
-          "key": "assignment_notes",
-          "label": "Assignment Notes",
-          "type": "textarea",
-          "required": false,
-          "page": "Lifecycle"
-        }
-      ]
     }
   ],
   "links": [
-    {
-      "sourceReferenceId": "grc.entity-assessment-pack",
-      "libraryKey": "applicable_entity_types",
-      "targetReferenceId": "grc.entity-type",
-      "targetFormName": "Entity Class",
-      "displayKeys": [
-        "entity_type_id",
-        "entity_type_name"
-      ]
-    },
     {
       "sourceReferenceId": "grc.entity-type",
       "libraryKey": "entity_tier",
@@ -1373,16 +1087,6 @@
       ]
     },
     {
-      "sourceReferenceId": "grc.entity-type",
-      "libraryKey": "assessment_packs",
-      "targetReferenceId": "grc.entity-assessment-pack",
-      "targetFormName": "Assessment Pack",
-      "displayKeys": [
-        "pack_id",
-        "pack_name"
-      ]
-    },
-    {
       "sourceReferenceId": "grc.entity-group",
       "libraryKey": "entity_types",
       "targetReferenceId": "grc.entity-type",
@@ -1390,16 +1094,6 @@
       "displayKeys": [
         "entity_type_id",
         "entity_type_name"
-      ]
-    },
-    {
-      "sourceReferenceId": "grc.entity-group",
-      "libraryKey": "assessment_packs",
-      "targetReferenceId": "grc.entity-assessment-pack",
-      "targetFormName": "Assessment Pack",
-      "displayKeys": [
-        "pack_id",
-        "pack_name"
       ]
     },
     {
@@ -1492,16 +1186,6 @@
         "entity_id",
         "entity_name"
       ]
-    },
-    {
-      "sourceReferenceId": "grc.entity-scope-assignment",
-      "libraryKey": "entity",
-      "targetReferenceId": "grc.entity",
-      "targetFormName": "Entity",
-      "displayKeys": [
-        "entity_id",
-        "entity_name"
-      ]
     }
   ],
   "childLinks": [
@@ -1525,16 +1209,6 @@
         "relationship_id",
         "relationship_name",
         "relationship_type"
-      ]
-    },
-    {
-      "formReferenceId": "grc.entity",
-      "libraryKey": "scope_assignments",
-      "parentReferenceId": "grc.entity-scope-assignment",
-      "parentLibraryKey": "entity",
-      "displayKeys": [
-        "assignment_id",
-        "scope_role"
       ]
     }
   ],
@@ -1588,26 +1262,6 @@
     },
     {
       "formReferenceId": "grc.entity",
-      "key": "calc_review_standing",
-      "label": "Review Standing Calculation",
-      "outputKey": "review_standing",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
-      "tooltip": "Sets Review Standing from Days Until Review."
-    },
-    {
-      "formReferenceId": "grc.entity-assessment-pack",
-      "key": "calc_days_until_review",
-      "label": "Days Until Review",
-      "outputKey": "days_until_review",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
-      "tooltip": "Days from today until Next Review Date. Recalculated each day."
-    },
-    {
-      "formReferenceId": "grc.entity-assessment-pack",
       "key": "calc_review_standing",
       "label": "Review Standing Calculation",
       "outputKey": "review_standing",
@@ -1754,32 +1408,6 @@
       ]
     }
   ],
-  "packs": [
-    {
-      "pack_id": "PACK-IT",
-      "pack_name": "IT risk",
-      "pack_kind": "IT risk",
-      "description": "Starter pack for asset and application entities."
-    },
-    {
-      "pack_id": "PACK-OPS",
-      "pack_name": "Operational risk",
-      "pack_kind": "Operational risk",
-      "description": "Starter pack for process, department, and business unit entities."
-    },
-    {
-      "pack_id": "PACK-VENDOR",
-      "pack_name": "Vendor risk",
-      "pack_kind": "Vendor risk",
-      "description": "Starter pack for vendor entities."
-    },
-    {
-      "pack_id": "PACK-BCP",
-      "pack_name": "Continuity",
-      "pack_kind": "Continuity",
-      "description": "Starter pack for critical process or location entities."
-    }
-  ],
   "types": [
     {
       "entity_type_id": "TYPE-COMPANY",
@@ -1839,9 +1467,6 @@
       "typeIds": [
         "TYPE-APP",
         "TYPE-ASSET"
-      ],
-      "packIds": [
-        "PACK-IT"
       ]
     },
     {
@@ -1855,9 +1480,6 @@
         "TYPE-BU",
         "TYPE-PROCESS",
         "TYPE-LOCATION"
-      ],
-      "packIds": [
-        "PACK-OPS"
       ]
     },
     {
@@ -1867,9 +1489,6 @@
       "rollup_method": "Highest",
       "typeIds": [
         "TYPE-VENDOR"
-      ],
-      "packIds": [
-        "PACK-VENDOR"
       ]
     },
     {
@@ -1881,9 +1500,6 @@
         "TYPE-PROCESS",
         "TYPE-LOCATION",
         "TYPE-APP"
-      ],
-      "packIds": [
-        "PACK-BCP"
       ]
     }
   ],
@@ -1957,39 +1573,45 @@
       "isRoot": "Yes"
     }
   },
-  "typePacks": {
-    "TYPE-COMPANY": [
-      "PACK-OPS"
-    ],
-    "TYPE-DEPT": [
-      "PACK-OPS"
-    ],
-    "TYPE-BU": [
-      "PACK-OPS"
-    ],
-    "TYPE-PROCESS": [
-      "PACK-OPS",
-      "PACK-BCP"
-    ],
-    "TYPE-LOCATION": [
-      "PACK-OPS",
-      "PACK-BCP"
-    ],
-    "TYPE-APP": [
-      "PACK-IT",
-      "PACK-BCP"
-    ],
-    "TYPE-ASSET": [
-      "PACK-IT"
-    ],
-    "TYPE-VENDOR": [
-      "PACK-VENDOR"
-    ]
-  },
   "previousPages": {
     "Class Identification": "Type Identification",
-    "Type Identification": "Group Identification"
+    "Type Identification": "Group Identification",
+    "Roll-up": "Assessment and Roll-up"
   },
+  "retiredForms": [
+    {
+      "referenceId": "grc.entity-assessment-pack",
+      "name": "Assessment Pack",
+      "workflowReferenceIds": [
+        "grc.entity.agent.pack-submitted",
+        "grc.entity.agent.pack-review-due"
+      ]
+    },
+    {
+      "referenceId": "grc.entity-scope-assignment",
+      "name": "Scope Assignment",
+      "workflowReferenceIds": [
+        "grc.entity.agent.scope"
+      ]
+    }
+  ],
+  "retiredFields": [
+    {
+      "formReferenceId": "grc.entity-type",
+      "key": "assessment_packs",
+      "label": "Assessment Packs"
+    },
+    {
+      "formReferenceId": "grc.entity-group",
+      "key": "assessment_packs",
+      "label": "Assessment Packs"
+    },
+    {
+      "formReferenceId": "grc.entity",
+      "key": "scope_assignments",
+      "label": "Scope Assignments"
+    }
+  ],
   "previousRollupOptions": [
     "Highest",
     "Average",
