@@ -791,6 +791,13 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
                       <SelectItem value="in_app">In-App Notification</SelectItem>
                       <SelectItem value="slack">Slack message</SelectItem>
                       <SelectItem value="teams">Microsoft Teams message</SelectItem>
+                      <SelectItem value="google-chat">Google Chat message</SelectItem>
+                      <SelectItem value="discord">Discord message</SelectItem>
+                      <SelectItem value="mattermost">Mattermost message</SelectItem>
+                      <SelectItem value="rocket-chat">Rocket.Chat message</SelectItem>
+                      <SelectItem value="zoho-cliq">Zoho Cliq message</SelectItem>
+                      <SelectItem value="telegram">Telegram message</SelectItem>
+                      <SelectItem value="webex">Webex message</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

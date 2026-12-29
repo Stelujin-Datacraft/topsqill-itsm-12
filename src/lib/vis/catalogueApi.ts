@@ -6,9 +6,12 @@ export interface ToolField {
   key: string;
   label: string;
   placeholder?: string;
-  help?: string;
   secret?: boolean;
   options?: Array<{ value: string; label: string }>;
+  optional?: boolean;
+  when?: { field: string; is: string[] };
+  multiline?: boolean;
+  help?: string;
 }
 
 export interface ReadyTool {
@@ -21,6 +24,8 @@ export interface ReadyTool {
   /** Empty for a tool that only takes messages. */
   lists: Array<{ key: string; label: string; access: string; note?: string }>;
   sends?: boolean;
+  reach?: 'internet' | 'either' | 'mid';
+  own?: boolean;
 }
 
 export interface VisConnection {
@@ -28,7 +33,7 @@ export interface VisConnection {
   name: string;
   kind: string;
   baseUrl?: string | null;
-  config?: { tool?: string; list?: string; values?: Record<string, string>; sample?: boolean };
+  config?: { tool?: string; list?: string; values?: Record<string, string>; sample?: boolean; mid?: string };
 }
 
 export interface ToolSample {
@@ -62,8 +67,15 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 export const catalogueApi = {
   tools: () => call<ReadyTool[]>('/catalogue'),
   connections: () => call<VisConnection[]>('/connections'),
-  connect: (tool: string, body: { name: string; list?: string; values: Record<string, string> }) =>
+  connect: (tool: string, body: { name: string; list?: string; values: Record<string, string>; mid?: string }) =>
     call<{ connection: VisConnection } & Connected>(`/catalogue/${tool}/connect`, body),
+  midServers: () => call<Array<{ id: string; name: string; online: boolean }>>('/mid-servers'),
+  addMidServer: (name: string) => call<{ id: string; name: string; key: string }>('/mid-servers', { name }),
+  newMidKey: (id: string) => call<{ id: string; name: string; key: string }>(`/mid-servers/${id}/key`, {}),
+  removeMidServer: async (id: string) => {
+    const { error } = await request(`/vis/mid-servers/${id}`, { method: 'DELETE' }, true);
+    if (error) throw new Error(error.message);
+  },
   /** Made-up records, for trying a tool without an account. */
   connectSample: (tool: string, list?: string) =>
     call<{ connection: VisConnection } & Connected>(`/catalogue/${tool}/sample`, { list }),

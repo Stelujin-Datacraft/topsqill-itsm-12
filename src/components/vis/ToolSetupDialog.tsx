@@ -6,6 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useQuery } from '@tanstack/react-query';
 import { ChannelPicker } from '@/components/vis/ChannelPicker';
 import { ToolLogo } from '@/components/vis/ToolLogo';
 import { catalogueApi, type Connected, type ReadyTool, type ToolSample, type VisConnection } from '@/lib/vis/catalogueApi';
@@ -66,13 +68,16 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
   const [values, setValues] = useState<Record<string, string>>(() => connection?.config?.values || {});
   const [name, setName] = useState(setup.sends ? '' : connectionCount ? `${setup.name} ${connectionCount + 1}` : setup.name);
   const [list, setList] = useState(setup.lists[0]?.key);
+  const [mid, setMid] = useState(connection?.config?.mid || '');
+  const servers = useQuery({ queryKey: ['vis-mid-servers'], queryFn: catalogueApi.midServers, enabled: setup.reach === 'either' || setup.reach === 'mid', retry: 1 });
   const [busy, setBusy] = useState<'sign-in' | 'sample' | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const insecure = window.location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(window.location.hostname);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const missing = setup.fields.find((field) => !values[field.key]?.trim());
+    const asked = setup.fields.filter((field) => !field.when || field.when.is.includes(values[field.when.field]));
+    const missing = asked.find((field) => !field.optional && !values[field.key]?.trim());
     if (missing) {
       setProblem(missing.options ? `Choose the ${missing.label}.` : `Enter the ${missing.label}.`);
       return;
@@ -83,7 +88,12 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
       if (connection) {
         onDone(connection, await catalogueApi.updateSignIn(connection.id, values));
       } else {
-        const result = await catalogueApi.connect(setup.key, { name, list, values });
+        if (setup.reach === 'mid' && !mid) {
+          setProblem('Choose a MID server.');
+          setBusy(null);
+          return;
+        }
+        const result = await catalogueApi.connect(setup.key, { name, list, values, mid: mid || undefined });
         onDone(result.connection, result);
       }
     } catch (error) {
@@ -134,9 +144,9 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {setup.fields.map((field) => (
-          <div key={field.key} className="space-y-1.5">
-            <Label htmlFor={`tool-${field.key}`}>{field.label}</Label>
+        {setup.fields.filter((field) => !field.when || field.when.is.includes(values[field.when.field])).map((field) => (
+          <div key={field.key} className={field.multiline ? 'space-y-1.5 sm:col-span-2' : 'space-y-1.5'}>
+            <Label htmlFor={`tool-${field.key}`}>{field.label}{field.optional ? ' (optional)' : ''}</Label>
             {field.options ? (
               <Select value={values[field.key] || ''} onValueChange={(value) => setValues((v) => ({ ...v, [field.key]: value }))}>
                 <SelectTrigger id={`tool-${field.key}`}><SelectValue placeholder="Choose" /></SelectTrigger>
@@ -144,6 +154,14 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
                   {field.options.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
                 </SelectContent>
               </Select>
+            ) : field.multiline ? (
+              <Textarea
+                id={`tool-${field.key}`}
+                spellCheck={false}
+                placeholder={field.placeholder}
+                value={values[field.key] || ''}
+                onChange={(event) => setValues((v) => ({ ...v, [field.key]: event.target.value }))}
+              />
             ) : (
               <Input
                 id={`tool-${field.key}`}
@@ -158,6 +176,19 @@ function SignInForm({ setup, connection, connectionCount, onDone, onCancel }: {
             {field.help && <p className="text-xs text-muted-foreground">{field.help}</p>}
           </div>
         ))}
+        {(setup.reach === 'either' || setup.reach === 'mid') && (
+          <div className="space-y-1.5">
+            <Label htmlFor="tool-mid">MID server{setup.reach === 'either' ? ' (optional)' : ''}</Label>
+            <Select value={mid || 'none'} onValueChange={(value) => setMid(value === 'none' ? '' : value)}>
+              <SelectTrigger id="tool-mid"><SelectValue placeholder="Choose" /></SelectTrigger>
+              <SelectContent>
+                {setup.reach === 'either' && <SelectItem value="none">Reach it directly</SelectItem>}
+                {(servers.data || []).map((server) => <SelectItem key={server.id} value={server.id}>{server.name}{server.online ? '' : ' (not connected)'}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">Use a MID server when the address is only open inside your network. <Link to="/vis/mid-servers" className="text-primary underline-offset-2 hover:underline">Manage MID servers</Link></p>
+          </div>
+        )}
         {!connection && (
           <>
             {list && <ListSelect setup={setup} value={list} onChange={setList} />}
@@ -349,15 +380,9 @@ export function ToolSetupDialog({ tool, setup, connections, openConnectionId, on
 
         {!setup ? (
           <div className="space-y-4">
-            <p className="text-sm">
-              <span className="font-medium">Coming soon.</span> We have not built a ready-made setup for {tool.name} yet.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              If it gives its records as JSON from a web address, with an API key or a user name and password, you can connect it yourself now.
-            </p>
-            <div className="flex justify-end gap-2">
+            <p className="text-sm">The setup for {tool.name} could not be loaded.</p>
+            <div className="flex justify-end">
               <Button variant="outline" onClick={onClose}>Close</Button>
-              <Button onClick={() => navigate(`/vis/connections?new=${encodeURIComponent(tool.name)}`)}>Connect it yourself</Button>
             </div>
           </div>
         ) : view.name === 'new' || view.name === 'update' ? (

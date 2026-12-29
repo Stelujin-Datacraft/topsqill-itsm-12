@@ -17,7 +17,7 @@ export class CatalogueController {
   connect(
     @VisCallerParam() caller: VisCaller,
     @Param('tool') tool: string,
-    @Body() body: { name?: string; list?: string; values?: Record<string, string> },
+    @Body() body: { name?: string; list?: string; values?: Record<string, string>; mid?: string },
   ) {
     return this.catalogue.connect(tool, body, caller);
   }

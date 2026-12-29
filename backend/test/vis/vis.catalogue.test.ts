@@ -5,6 +5,7 @@
  */
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
+import { generateKeyPairSync } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
@@ -15,14 +16,16 @@ process.env.VIS_SECRET_MASTER_KEY = 'test-key';
 import { authorizeFormApi, formApiSegments, handleFormApiRequest } from '../../src/engines/form-api.engine';
 import { CatalogueService } from '../../src/vis/catalogue/catalogue.service';
 import { createToolReader } from '../../src/vis/catalogue/tool-connection';
-import { TOOLS as ALL_TOOLS } from '../../src/vis/catalogue/tools';
+import { CATALOGUE_NAMES } from '../../src/vis/catalogue/catalogue-names';
+import { OWN_TOOLS } from '../../src/vis/catalogue/own-details';
+import { catalogueSetups, TOOLS as ALL_TOOLS } from '../../src/vis/catalogue/tools';
 import { VisService } from '../../src/vis/integrations/vis.service';
 import { openSecret, sealSecret } from '../../src/vis/security/secret-provider';
 import { getVisStore } from '../../src/vis/store/vis.store';
 import { inMemoryDatabase } from '../form-api/in-memory-database';
 
 /** Slack and Teams, which only take messages, are tested in vis.messages.test.ts. */
-const TOOLS = ALL_TOOLS.filter((definition) => !definition.sends);
+const TOOLS = [...ALL_TOOLS, ...OWN_TOOLS].filter((definition) => !definition.sends);
 const ORG = 'org-a';
 const FORM = '00000000-0000-4000-8000-000000000001';
 const APP = 'app.test';
@@ -30,7 +33,7 @@ const GUID = '11111111-2222-3333-4444-555555555555';
 const SECRET = 'sup3r-secret-value';
 
 type Answer = { status?: number; body?: unknown; headers?: Record<string, string> };
-type Call = { url: URL; method: string; headers: Headers; form: URLSearchParams };
+type Call = { url: URL; method: string; headers: Headers; form: URLSearchParams; body: string };
 
 let tables: Record<string, any[]>;
 let calls: Call[] = [];
@@ -54,7 +57,7 @@ async function formApi(url: URL, init: RequestInit): Promise<Response> {
 globalThis.fetch = (async (input: any, init: RequestInit = {}) => {
   const url = new URL(String(input));
   if (url.host === APP) return formApi(url, init);
-  const call = { url, method: init.method || 'GET', headers: new Headers(init.headers), form: new URLSearchParams(String(init.body || '')) };
+  const call = { url, method: init.method || 'GET', headers: new Headers(init.headers), form: new URLSearchParams(String(init.body || '')), body: String(init.body || '') };
   calls.push(call);
   assert.equal(url.protocol, 'https:');
   assert.equal(init.redirect, 'manual', 'a redirect must not carry the sign-in to another server');
@@ -62,15 +65,39 @@ globalThis.fetch = (async (input: any, init: RequestInit = {}) => {
   return new Response(body === undefined ? null : typeof body === 'string' ? body : JSON.stringify(body), { status, headers });
 }) as typeof fetch;
 
+const GOOGLE_KEY = JSON.stringify({ client_email: 'reader@example.com', private_key: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' }) });
+
 /** Answers for every field of a tool's setup form. */
 function answers(key: string): Record<string, string> {
   const known: Record<string, string> = {
     instance: 'acme', site: 'acme', domain: 'acme', email: 'it@acme.test', tenant: GUID, clientId: GUID, subscription: GUID,
-    region: 'ap-south-1', accessKeyId: 'AKIA0000000000000000',
+    region: 'ap-south-1', accessKeyId: 'AKIA0000000000000000', keyFile: GOOGLE_KEY, privateKey: JSON.parse(GOOGLE_KEY).private_key, server: 'https://reader.example.com',
+    path: '/records', query: 'SELECT id, name FROM items', port: '5432', host: 'db.example.com',
   };
-  return Object.fromEntries(TOOLS.find((t) => t.key === key)!.fields.map((field) => [
-    field.key, field.options?.[1].value ?? known[field.key] ?? (field.secret ? `${SECRET}-${field.key}` : 'reader'),
-  ]));
+  const definition = [...TOOLS, ...ALL_TOOLS, ...OWN_TOOLS].find((t) => t.key === key)!;
+  const pick = (field: (typeof definition.fields)[number], avoid: Set<string>) => {
+    const needed = definition.lists.some((list) => list.path.includes(`{${field.key}}`));
+    if (field.optional && !field.options && !needed) return '';
+    const preferred = field.options?.[1]?.value ?? known[field.key] ?? (field.secret ? `${SECRET}-${field.key}` : 'reader');
+    const candidates = [preferred, field.placeholder, 'https://reader.example.com', 'reader.example.com', GUID, 'reader@example.com', '1', '100', '/records', 'SELECT id FROM items', GOOGLE_KEY, 'AC' + 'a'.repeat(32), 'a'.repeat(32), 'team_reader', 'gh/acme', 'key-us21', '123-ABC-456', 'Reports/Assets.xlsx', 'https://acme.bitrix24.com/rest/1/abc123/', 'https://acme.myworkday.com/report', 'acme.okta.com', 'acme.eu.auth0.com', 'api-xxxxxxxx.duosecurity.com', 'api-acme.xdr.eu.paloaltonetworks.com', 'qualysapi.qg1.apps.qualys.in', 'api.us20.app.wiz.io', 'api44.sapsf.com', 'acme.greythr.com', 'acme.crm8.dynamics.com', 'api-in21.leadsquared.com', 'acme.operations.dynamics.com', 'acme.coupahost.com', 'acme.sharepoint.com', 'in.docusign.net', 'acme.cloud.databricks.com', 'acme.eu.qlikcloud.com', 'rest.iad-01.braze.com', 'https://chat.googleapis.com/v1/spaces/AAA/messages?key=SECRET-link&token=SECRET-link', 'https://discord.com/api/webhooks/1/SECRET-link', 'https://chat.example.com/hooks/SECRET-link', 'https://cliq.zoho.com/api/v2/channelsbyname/it/message?zapikey=SECRET-link', 'https://prod-00.westus.logic.azure.com/workflows/SECRET-link', 'xoxb-1-SECRET', 'https://chat.googleapis.com/v1/spaces/AAA/messages?key=abc&token=def', 'https://discord.com/api/webhooks/1/abc', 'https://chat.example.com/hooks/abc', 'https://cliq.zoho.com/api/v2/channelsbyname/it/message?zapikey=abc', 'https://prod-00.westus.logic.azure.com/workflows/abc', 'xoxb-1-abc'].filter(Boolean) as string[];
+    const fits = (value: string) => value && (!field.pattern || field.pattern.test(value)) && !avoid.has(value);
+    return candidates.find(fits) ?? preferred;
+  };
+  const open = new Set(definition.fields.filter((field) => !field.secret).map((field) => pick(field, new Set())));
+  return Object.fromEntries(definition.fields.map((field) => [field.key, pick(field, field.secret ? open : new Set())]));
+}
+
+function nest(path: string, rows: unknown) {
+  if (!path) return rows;
+  const parts = path.split('.');
+  const root: Record<string, unknown> = {};
+  let cursor = root;
+  for (const part of parts.slice(0, -1)) {
+    cursor[part] = {};
+    cursor = cursor[part] as Record<string, unknown>;
+  }
+  cursor[parts.at(-1)!] = rows;
+  return root;
 }
 
 const basic = (user: string, password: string) => `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`;
@@ -105,15 +132,48 @@ const values = () => tables.form_submissions.map((row) => row.submission_data);
 
 const tests: Array<[string, () => Promise<void>]> = [
   ['every tool signs in and reads its first list, and nothing secret is returned', async () => {
-    for (const definition of TOOLS.filter(({ fetcher }) => !fetcher)) {
+    for (const definition of TOOLS.filter(({ key, reach }) => key !== 'aws' && reach !== 'mid')) {
       const { items } = definition.lists[0];
-      const secrets = Object.entries(answers(definition.key)).filter(([key]) => definition.fields.find((f) => f.key === key)!.secret).map(([, v]) => v);
-      tool = ({ method }) => {
-        if (method === 'POST') return { body: { access_token: 'access', refresh_token: 'refresh-kept', expires_in: 3600 } };
-        const rows = [{ id: 1, name: 'One' }];
-        return { body: items ? { [items]: rows } : rows };
+      const secrets = Object.entries(answers(definition.key)).filter(([key, value]) => value && definition.fields.find((f) => f.key === key)!.secret).map(([, v]) => v);
+      tool = ({ method, url, body: sent }) => {
+        if (definition.key === 'geotab') {
+          const call = JSON.parse(sent || '{}');
+          if (call.method === 'Authenticate') return { body: { result: { credentials: { database: 'acme', userName: 'reader', sessionId: 'session' }, path: 'ThisServer' } } };
+          return { body: { result: [{ id: 'b1', name: 'One' }] } };
+        }
+        const tokenUrl = definition.auth.kind === 'token' ? new URL(definition.auth.url(answers(definition.key))) : null;
+        const signingIn = Boolean(tokenUrl && url.host === tokenUrl.host && url.pathname === tokenUrl.pathname && !/search_read|execute_kw|object/.test(sent));
+        if (signingIn) {
+          if (definition.auth.kind === 'token' && definition.auth.at === '') return { body: 'access-token' };
+          const body: Record<string, unknown> = { access_token: 'access', session_token: 'access', refresh_token: 'refresh-kept', expires_in: 3600, token: 'access', SessionId: 'access', result: 'access', credentials: { token: 'access' }, tokenInfo: { tokenValue: 'access' }, data: { access_token: 'access' } };
+          const path = definition.auth.kind === 'token' ? definition.auth.at : undefined;
+          if (path) {
+            const parts = path.split('.');
+            let cursor = body;
+            for (const part of parts.slice(0, -1)) { cursor[part] = cursor[part] && typeof cursor[part] === 'object' ? cursor[part] : {}; cursor = cursor[part] as Record<string, unknown>; }
+            cursor[parts.at(-1)!] = 'access';
+          }
+          return { body };
+        }
+        const rows = [{ id: 1, name: 'One', Id: 1, ID: '1', username: 'asha', customer: { id: 'c1', name: 'One' }, subscription: { id: 's1', name: 'One' }, invoice: { id: 'i1', name: 'One' }, product: { id: 'p1', name: 'One' }, contact: { id: 'k1', name: 'One' }, item: { id: 't1', name: 'One' } }];
+        const candidates = [
+          nest(items, rows),
+          { Users: { 1: rows[0] } },
+          { HOST_LIST_OUTPUT: { RESPONSE: { HOST_LIST: { HOST: rows[0] } } } },
+          { response: { result: [{ 1: [rows[0]] }] } },
+          { values: [['id', 'name'], [1, 'One']], text: [['id', 'name'], [1, 'One']] },
+          { resultSetMetaData: { rowType: [{ name: 'id' }] }, data: [['1']] },
+          { manifest: { schema: { columns: [{ name: 'id' }] } }, result: { data_array: [['1']] } },
+          { schema: { fields: [{ name: 'id' }] }, rows: [{ f: [{ v: '1' }] }] },
+          { data: { ownedWorkspaces: rows, sharedWorkspaces: [], ownedViews: rows, sharedViews: [] } },
+          { rows: [{ dimensionValues: [{ value: '2026-12-01' }], metricValues: [{ value: '1' }, { value: '1' }, { value: '1' }, { value: '1' }] }] },
+        ];
+        const list = definition.lists[0];
+        const body = list.rows ? candidates.find((candidate) => { try { return list.rows!(candidate, answers(definition.key)).length > 0; } catch { return false; } }) || candidates[0] : candidates[0];
+        return { body };
       };
-      const result = await connect(definition.key, definition.lists[0].key);
+      let result;
+      result = await connect(definition.key, definition.lists[0].key);
       assert.equal(result.sample.count, 1, definition.key);
       const shown = JSON.stringify([result, vis.listConnections(), store.list('audits')]);
       for (const secret of [...secrets, 'refresh-kept']) assert.ok(!shown.includes(secret), `${definition.key} returned a secret`);
@@ -121,8 +181,18 @@ const tests: Array<[string, () => Promise<void>]> = [
       for (const secret of secrets) assert.ok(!saved.includes(secret), `${definition.key} saved a secret as plain text`);
       assert.deepEqual((await vis.testConnection(result.connection.id, caller()) as any).ok, true, definition.key);
     }
+    for (const definition of [...ALL_TOOLS, ...OWN_TOOLS].filter((entry) => entry.sends)) {
+      tool = () => ({ body: { ok: true, result: { username: 'topsqill' } } });
+      const secrets = Object.entries(answers(definition.key)).filter(([key, value]) => value && definition.fields.find((f) => f.key === key)!.secret).map(([, v]) => v);
+      const result = await catalogue.connect(definition.key, { values: answers(definition.key) }, caller()) as any;
+      const shown = JSON.stringify([result, vis.listConnections(), store.list('audits')]);
+      for (const secret of secrets) assert.ok(!shown.includes(secret), `${definition.key} returned a secret`);
+    }
     const setup = JSON.stringify(catalogue.tools());
-    assert.ok(setup.includes('Instance name') && !setup.includes('pattern"'));
+    assert.ok(setup.includes('Instance name') && !setup.includes('"pattern":'));
+    const names = new Set(catalogueSetups().map((entry) => entry.name));
+    for (const entry of CATALOGUE_NAMES) assert.ok(names.has(entry.name), `${entry.name} has no setup`);
+    assert.equal(CATALOGUE_NAMES.length, 1325);
   }],
 
   ['each kind of sign-in is sent the way the tool expects', async () => {
@@ -200,7 +270,7 @@ const tests: Array<[string, () => Promise<void>]> = [
       await assert.rejects(connect(key, list, change as any), refused(/should be|from the list|not valid|Enter the/));
     }
     await assert.rejects(connect('servicenow', 'nothing'), refused(/Choose what to bring in/));
-    await assert.rejects(catalogue.connect('zendesk', {}, caller()), /cannot be connected yet/);
+    await assert.rejects(catalogue.connect('not-a-real-tool', {}, caller()), /cannot be connected yet/);
     assert.deepEqual(calls, []);
   }],
 

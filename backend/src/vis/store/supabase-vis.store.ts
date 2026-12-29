@@ -52,6 +52,7 @@ const ALL_COLLECTIONS: Collection[] = [
   'generatedTests',
   'generatedDocs',
   'healingActions',
+  'midServers',
 ];
 
 type VisDocumentRow = {

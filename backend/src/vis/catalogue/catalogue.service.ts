@@ -4,12 +4,21 @@ import { sealSecret } from '../security/secret-provider';
 import type { VisCaller } from '../security/vis-caller';
 import { getVisStore } from '../store/vis.store';
 import { ChatClient, MESSAGING_KIND, savedChat } from './chat';
-import { sampleFetch, sampleValues } from './samples';
-import { checkValues, ToolClient } from './tool-client';
-import { configOf, listOf, readSample, savedClient, toolOf } from './tool-connection';
-import { findTool, TOOLS, type ToolDefinition, type ToolValues } from './tools';
+import { sampleValues } from './samples';
+import { checkValues } from './tool-client';
+import { clientFor, clientOptions, configOf, listOf, readSample, savedClient, toolOf } from './tool-connection';
+import { catalogueSetups, findTool, type ToolDefinition, type ToolValues } from './tools';
+import { getVisStore as storeOf } from '../store/vis.store';
 
 const SAMPLE_SUFFIX = ' (sample data)';
+
+/** A saved address must not repeat a secret that was typed into it. */
+function shownAddress(tool: ToolDefinition, values: ToolValues): string {
+  const address = tool.baseUrl(values);
+  const secret = tool.fields.some((field) => field.secret && values[field.key] && address.includes(values[field.key]));
+  if (!secret) return address;
+  try { return new URL(address).origin; } catch { return tool.name; }
+}
 
 @Injectable()
 export class CatalogueService {
@@ -19,42 +28,45 @@ export class CatalogueService {
 
   /** What the setup form needs to know about each tool that can be connected. */
   tools() {
-    return TOOLS.map(({ key, name, signIn, steps, docsUrl, fields, lists, sends }) => ({
+    return catalogueSetups().map(({ key, name, signIn, steps, docsUrl, fields, lists, sends, reach }) => ({
       key,
       name,
       signIn,
       steps,
       docsUrl,
       sends: Boolean(sends),
+      reach: reach || 'internet',
+      own: signIn === 'Your details',
       fields: fields.map(({ pattern: _pattern, ...field }) => field),
       lists: lists.map((list) => ({ key: list.key, label: list.label, access: list.access, note: list.note })),
     }));
   }
 
   /** Signs in and reads some records first. Nothing is saved unless that works. */
-  async connect(key: string, body: { name?: string; list?: string; values?: unknown }, caller: VisCaller) {
+  async connect(key: string, body: { name?: string; list?: string; values?: unknown; mid?: string }, caller: VisCaller) {
     const tool = this.tool(key);
-    if (tool.sends) return this.connectChat(tool, body, caller);
+    const mid = this.mid(tool, body?.mid, caller);
+    if (tool.sends) return this.connectChat(tool, body, caller, false, mid);
     const list = listOf(tool, body?.list);
-    const { values, sample } = await this.signIn(tool, body?.list, body?.values);
+    const { values, sample } = await this.signIn(tool, body?.list, body?.values, mid, caller);
     const { open, sealed } = this.split(tool, values);
     const connection = this.vis.createConnection({
       organizationId: caller.organizationId,
       name: String(body?.name || '').trim().slice(0, 120) || tool.name,
       kind: 'REST_API',
-      baseUrl: tool.baseUrl(values),
+      baseUrl: shownAddress(tool, values),
       authType: 'TOOL',
       secret: sealed,
-      config: { tool: tool.key, list: list.key, values: open },
+      config: { tool: tool.key, list: list.key, values: open, ...(mid ? { mid } : {}) },
     });
     return { connection, sample };
   }
 
   /** Slack and Teams only take messages, so there are no records to read first. */
-  private async connectChat(tool: ToolDefinition, body: { name?: string; values?: unknown }, caller: VisCaller, sample = false) {
+  private async connectChat(tool: ToolDefinition, body: { name?: string; values?: unknown }, caller: VisCaller, sample = false, mid?: string) {
     const { values, note } = sample
       ? { values: sampleValues(tool), note: await new ChatClient(tool, {}, true).check() }
-      : await this.signInToChat(tool, body?.values);
+      : await this.signInToChat(tool, body?.values, mid, caller);
     const { open, sealed } = this.split(tool, values);
     const suggested = sample ? `${tool.name}${SAMPLE_SUFFIX}` : values.channel ? `${tool.name}: ${values.channel}` : tool.name;
     const connection = this.vis.createConnection({
@@ -63,7 +75,7 @@ export class CatalogueService {
       kind: MESSAGING_KIND,
       authType: 'TOOL',
       secret: sealed,
-      config: sample ? { tool: tool.key, sample } : { tool: tool.key, values: open },
+      config: sample ? { tool: tool.key, sample } : { tool: tool.key, values: open, ...(mid ? { mid } : {}) },
     });
     return { connection, note };
   }
@@ -74,7 +86,7 @@ export class CatalogueService {
     if (tool.sends) return this.connectChat(tool, body, caller, true);
     const values = sampleValues(tool);
     const list = listOf(tool, body?.list);
-    const sample = await readSample(new ToolClient(tool, values, false, sampleFetch(tool)), list);
+    const sample = await readSample(clientFor(tool, values, { sample: true }), list);
     const connection = this.vis.createConnection({
       organizationId: caller.organizationId,
       name: String(body?.name || '').trim().slice(0, 120) || `${tool.name}${SAMPLE_SUFFIX}`,
@@ -93,15 +105,15 @@ export class CatalogueService {
   async updateSignIn(id: string, body: { values?: unknown }, caller: VisCaller) {
     const { conn, tool } = this.toolConnection(id, caller);
     const { values, ...result } = tool.sends
-      ? await this.signInToChat(tool, body?.values)
-      : await this.signIn(tool, configOf(conn).list, body?.values);
+      ? await this.signInToChat(tool, body?.values, configOf(conn).mid, caller)
+      : await this.signIn(tool, configOf(conn).list, body?.values, configOf(conn).mid, caller);
     const { open, sealed } = this.split(tool, values);
     const updatedAt = new Date().toISOString();
     this.store.update('credentials', String(conn.credentialRefId), { _secretPayload: sealSecret(sealed), updatedAt });
     const name = String(conn.name);
     this.store.update('connections', id, {
       name: configOf(conn).sample && name.endsWith(SAMPLE_SUFFIX) ? name.slice(0, -SAMPLE_SUFFIX.length) : name,
-      baseUrl: tool.sends ? null : tool.baseUrl(values), config: { ...configOf(conn), values: open, sample: false }, updatedAt,
+      baseUrl: tool.sends ? null : shownAddress(tool, values), config: { ...configOf(conn), values: open, sample: false }, updatedAt,
     });
     return result;
   }
@@ -138,17 +150,27 @@ export class CatalogueService {
     return { integrationId, sample };
   }
 
-  private async signIn(tool: ToolDefinition, listKey: unknown, input: unknown) {
+  private async signIn(tool: ToolDefinition, listKey: unknown, input: unknown, mid: string | undefined, caller: VisCaller) {
     const list = listOf(tool, listKey);
-    const values = await new ToolClient(tool, checkValues(tool, input)).exchange();
-    const client = new ToolClient(tool, values);
+    const checked = checkValues(tool, input);
+    const client = clientFor(tool, checked, clientOptions(tool, checked, { mid, organizationId: caller.organizationId }));
+    await client.exchange();
     await client.check();
-    return { values, sample: await readSample(client, list) };
+    return { values: client.current, sample: await readSample(client, list) };
   }
 
-  private async signInToChat(tool: ToolDefinition, input: unknown) {
+  private async signInToChat(tool: ToolDefinition, input: unknown, mid?: string, caller?: VisCaller) {
     const values = checkValues(tool, input);
-    return { values, note: await new ChatClient(tool, values).check() };
+    return { values, note: await new ChatClient(tool, values, false, mid && caller ? { mid, organizationId: caller.organizationId } : undefined).check() };
+  }
+
+  private mid(tool: ToolDefinition, id: unknown, caller: VisCaller): string | undefined {
+    const chosen = typeof id === 'string' ? id.trim() : '';
+    if (tool.reach === 'mid' && !chosen) throw new BadRequestException(`Choose a MID server to reach ${tool.name}.`);
+    if (!chosen) return undefined;
+    const row = storeOf().get('midServers', chosen);
+    if (!row || row.organizationId !== caller.organizationId) throw new BadRequestException('Choose a MID server from the list.');
+    return chosen;
   }
 
   /** Splits what may be shown again on the form from what must be encrypted. */

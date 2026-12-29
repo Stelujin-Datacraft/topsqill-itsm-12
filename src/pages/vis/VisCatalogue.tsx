@@ -16,19 +16,19 @@ import { cn } from '@/lib/utils';
 const ALL = 'all';
 const PAGE_SIZE = 60;
 
-type Status = 'connected' | 'ready' | 'soon';
-const STATUS_ORDER: Status[] = ['connected', 'ready', 'soon'];
-const STATUS_LABEL: Record<Status, string> = { connected: 'Connected', ready: 'Ready to connect', soon: 'Coming soon' };
+type Status = 'connected' | 'ready' | 'details';
+const STATUS_ORDER: Status[] = ['connected', 'ready', 'details'];
+const STATUS_LABEL: Record<Status, string> = { connected: 'Connected', ready: 'Ready to connect', details: 'Needs your details' };
 
 function StatusBadge({ status }: { status: Status }) {
   return (
     <Badge
-      variant={status === 'soon' ? 'outline' : 'secondary'}
+      variant={status === 'details' ? 'outline' : 'secondary'}
       className={cn(
         'font-normal',
         status === 'connected' && 'bg-emerald-600/10 text-emerald-700 dark:text-emerald-400',
         status === 'ready' && 'bg-primary/10 text-primary',
-        status === 'soon' && 'text-muted-foreground',
+        status === 'details' && 'text-muted-foreground',
       )}
     >
       {STATUS_LABEL[status]}
@@ -63,7 +63,7 @@ export default function VisCatalogue() {
     () => CATALOGUE_TOOLS
       .map((tool) => {
         const setup = setupByName.get(tool.name);
-        const toolStatus: Status = !setup ? 'soon' : connected.has(setup.key) ? 'connected' : 'ready';
+        const toolStatus: Status = connected.has(setup?.key || '') ? 'connected' : !setup || setup.own ? 'details' : 'ready';
         return { ...tool, status: toolStatus, sampled: Boolean(setup && sampled.has(setup.key)) };
       })
       .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)),
@@ -77,7 +77,7 @@ export default function VisCatalogue() {
     [listed, industry, purpose, term],
   );
   const counts = useMemo(() => {
-    const totals = { all: matching.length, connected: 0, ready: 0, soon: 0 };
+    const totals = { all: matching.length, connected: 0, ready: 0, details: 0 };
     for (const tool of matching) totals[tool.status] += 1;
     return totals;
   }, [matching]);

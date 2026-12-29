@@ -85,7 +85,7 @@ export function ChatMessageConfig({ config, formFields, onChange }: ChatMessageC
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="chat-connection">{config.type === 'teams' ? 'Channel' : 'Connection'}</Label>
+        <Label htmlFor="chat-connection">{config.type === 'slack' ? 'Connection' : 'Channel'}</Label>
         <Select
           value={chosen?.id || ''}
           onValueChange={(connectionId) => update({
@@ -99,7 +99,7 @@ export function ChatMessageConfig({ config, formFields, onChange }: ChatMessageC
         </Select>
         {config.connectionId && !chosen && <p className="text-xs text-destructive">The connection this step used was deleted. Choose another one.</p>}
         {chosen?.config?.sample && <p className="text-xs text-muted-foreground">Sample connection: the run shows the message, and nothing is sent.</p>}
-        {config.type === 'teams' && <p className="text-xs text-muted-foreground">Each Teams channel is its own connection. {catalogueLink('Connect another channel')}</p>}
+        {config.type !== 'slack' && <p className="text-xs text-muted-foreground">Each channel is its own connection. {catalogueLink('Connect another channel')}</p>}
       </div>
 
       {config.type === 'slack' && chosen && (

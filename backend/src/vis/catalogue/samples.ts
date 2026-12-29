@@ -1,14 +1,12 @@
 /**
- * Sample data for trying a catalogue tool without an account. Each tool answers here in its own
- * format, so a trial goes through the same sign-in, paging and reading as a real account.
- * Nothing is sent to the tool. The people, companies and devices are made up.
+ * Sample data for trying a catalogue tool without an account. Records use the tool's own field
+ * names, so a mapping made with them also fits a real account. Nothing is sent to the tool.
+ * The people, companies and devices are made up.
  */
 import type { ToolDefinition, ToolList, ToolValues } from './tools';
 
 type Row = Record<string, unknown>;
 
-/** Small enough that a sample list takes several pages, as a real one does. */
-const PAGE = 5;
 const COUNT = 12;
 const GUID = '00000000-0000-4000-8000-000000000000';
 
@@ -196,43 +194,83 @@ const RECORDS: Record<string, Record<string, (i: number) => Row>> = {
 /** Stand-ins for what a person would type into the setup form. */
 export function sampleValues(tool: ToolDefinition): ToolValues {
   return Object.fromEntries(tool.fields.map((field) => {
-    const candidates = [field.options?.[0].value, 'sample', GUID, 'sample@example.com'];
+    const candidates = [field.options?.[0].value, 'sample', GUID, 'sample@example.com', 'https://sample.example.com', 'sample.example.com', '1'];
     return [field.key, candidates.find((value) => value && (!field.pattern || field.pattern.test(value))) ?? 'sample'];
   }));
 }
 
-function sampleRecords(tool: ToolDefinition, list: ToolList): Row[] {
+/** A believable value for a field, worked out from its name. */
+function guess(name: string, i: number, label: string): unknown {
+  const person = pick(PEOPLE, i);
+  const company = pick(COMPANIES, i);
+  const last = name.split('.').at(-1)!;
+  const word = last.replace(/([a-z\d])([A-Z])/g, '$1_$2').toLowerCase().replace(/[^a-z\d]+/g, '_').replace(/^_|_$/g, '');
+  const about = `${name} ${label}`.toLowerCase();
+  const has = (pattern: RegExp) => pattern.test(word);
+  const people = /user|people|person|employee|member|contact|customer|candidate|agent|staff|assignee|owner|requester|reporter|author|patient|student|learner|driver|lead|donor|constituent|guest|worker|applicant|buyer|technician|manager|recipient|creator|assigned/;
+
+  if (has(/(^|_)(email|mail|e_mail|upn|login|user_principal_name|username|user_name)(_|$)|email/)) return has(/user_?name|login/) && !has(/mail/) ? person.email.split('@')[0] : person.email;
+  if (has(/^(first|given)_?name|firstname|^given|^fname/)) return person.first;
+  if (has(/^(last|family|sur)_?name|lastname|surname|^family|^lname/)) return person.last;
+  if (has(/phone|mobile|(^|_)tel/)) return `+91 90000 000${two(i)}`;
+  if (has(/(_|^)(at|on|date|time|created|updated|modified|timestamp|datetime|since|until|due|start|end|seen|expires?|expiry|birthday|day|when|started|ended|closed|opened|timein|clock)$|date|_time|time_|timestamp|_ts$/)) return has(/date$/) || last === 'day' ? day(i) : iso(i);
+  if (has(/currency/)) return 'INR';
+  if (has(/amount|total|price|balance|cost|revenue|salary|value|spend|subtotal|charge|premium|_due|worth|budget/)) return 1500 + i * 725;
+  if (has(/^(is|has|are)_|active$|enabled|disabled|verified|archived|encrypted|deleted|^up$|private|completed$|online|compliant|managed|suspended|paid$|billable|published$|^on$|^hidden|^muted|^cancelled$/)) return i % 4 !== 3;
+  if (has(/percent|score|rating|progress|probability/)) return 60 + i * 3;
+  if (has(/count|quantity|qty|size|number_of|hours|minutes|duration|days|memory|ram|cpu|cores|storage|disk|stock|clicks|views|sent|opens|impressions|sessions|seats|on_hand|downloads|likes|distance|odometer|latitude|longitude|temp|humidity|speed|port$/)) return 2 + i * 3;
+  if (has(/severity|risk|criticality/)) return pick(['High', 'Medium', 'Low', 'Critical'], i);
+  if (has(/priority|urgency|impact/)) return pick(['High', 'Medium', 'Low'], i);
+  if (has(/status|state|stage|phase|lifecycle|result$|health|outcome/)) {
+    if (/invoice|payment|charge|transaction|payout|bill|order|settlement|refund/.test(about)) return pick(['Paid', 'Pending', 'Completed'], i);
+    if (/device|server|host|computer|machine|vm|instance|node|monitor|sensor|asset|equipment|vehicle/.test(about)) return pick(['Active', 'Active', 'Inactive'], i);
+    return pick(['Open', 'In progress', 'Closed'], i);
+  }
+  if (has(/^(country|country_code)$|country/)) return company.country;
+  if (has(/^city$|city|town|location|site|region|zone|address|place|area|office/)) return has(/ip|mac/) ? device(i).ip : company.city;
+  if (has(/department|division|team|group|organi[sz]ation_unit|category|class$|section/)) return person.department;
+  if (has(/(^|_)(company|account|organi[sz]ation|customer|client|vendor|supplier|employer|merchant|tenant|business|partner|payee)(_name)?$|company|vendor|supplier/) && !has(/(^|_)id$/)) return company.name;
+  if (has(/^(job_)?title$/) && people.test(about)) return person.title;
+  if (has(/job_title|position|role|designation|occupation/)) return person.title;
+  if (has(/ip$|^ip|ip_address|ipaddress|_ip/)) return device(i).ip;
+  if (has(/^mac|mac_/)) return `00:00:5E:00:53:${two(10 + i)}`;
+  if (has(/serial/)) return device(i).serial;
+  if (has(/manufacturer|vendor|make$|maker/)) return device(i).maker;
+  if (has(/model/)) return device(i).model;
+  if (has(/^os|os_|operating|platform/)) return device(i).os;
+  if (has(/version|release/)) return `${1 + (i % 4)}.${i}.0`;
+  if (has(/url|link|website|href|domain|uri$/)) return has(/domain/) ? `site${i + 1}.example.com` : `https://example.com/${word}/${i + 1}`;
+  if (has(/host|computer|device_name|machine|netbios|dns/) && !has(/id$/)) return device(i).name;
+  if (has(/cve/)) return pick(FLAWS, i)[0];
+  if (has(/language|locale/)) return 'en';
+  if (has(/colou?r/)) return pick(['Blue', 'White', 'Black'], i);
+  if (has(/^(type|kind|channel|source|method|mode|direction|event|action)$|_type$|_kind$|_source$|_method$/)) return pick(['Standard', 'Internal', 'External'], i);
+  if (has(/tags|labels|scopes/)) return pick(['sample', 'important'], i);
+  if (has(/(^|_)(id|uuid|guid|key|gid|sid|uid|urn|arn|code|ref|reference|identifier|no|number|num|pk|token|iid|sku|recid|slug|handle|index|barcode)$|^(id|ref)_|number$|_id_|^doc_?(entry|num)|hash/)) return `${(label.replace(/[^A-Za-z]/g, '').slice(0, 3) || 'REC').toUpperCase()}-${1001 + i}`;
+  if (has(/subject|title|summary|headline|question|topic|problem|issue|reason|short_desc/)) return /vulnerab|finding|alert|threat|detection|incident|offense|security/.test(about) ? pick(FLAWS, i)[1] : pick(PROBLEMS, i);
+  if (has(/description|body|content|comment|note|message|text|details|bio|snippet|memo|remarks/)) return `${pick(PROBLEMS, i)}. Sample record for trying Topsqill.`;
+  if (has(/^(name|display_?name|full_?name|label|real_?name)$|name$/)) {
+    if (people.test(about)) return person.name;
+    if (/device|server|host|computer|machine|vm|virtual|instance|node|endpoint|equipment/.test(about)) return device(i).name;
+    if (/account|compan|organi|vendor|supplier|tenant|partner|business|client/.test(about)) return company.name + (i < COMPANIES.length ? '' : ' Services');
+    if (/vulnerab|finding|alert|threat|detection|offense/.test(about)) return pick(FLAWS, i)[1];
+    return `${label.replace(/s$/, '')} ${i + 1}`;
+  }
+  if (people.test(word)) return person.name;
+  return `Sample ${i + 1}`;
+}
+
+function madeUp(list: ToolList, i: number): Row {
+  const names = (list.sample || 'id,name,status,created_at').split(',');
+  const row = Object.fromEntries(names.map((name) => [name, guess(name, i, list.label)]));
+  // Records are told apart by this field, so no two may be the same.
+  const id = row[list.idField];
+  const unique = typeof id === 'string' && id.includes(String(1001 + i));
+  return unique ? row : { ...row, [list.idField]: `${String(id ?? 'sample').split('@')[0].replace(/\s+/g, '-').toLowerCase()}-${i + 1}` };
+}
+
+export function sampleRecords(tool: ToolDefinition, list: ToolList): Row[] {
+  const known = RECORDS[tool.key]?.[list.key];
   const count = tool.key === 'jira' && list.key === 'projects' ? 3 : COUNT;
-  return Array.from({ length: count }, (_, i) => RECORDS[tool.key][list.key](i));
-}
-
-/** `put({}, 'a.b', 1)` gives `{ a: { b: 1 } }`. Names such as `@odata.nextLink` stay whole. */
-function put(body: Row, path: string, value: unknown): Row {
-  const [first, ...rest] = path.startsWith('@') ? [path] : path.split('.');
-  return { ...body, [first]: rest.length ? put((body[first] as Row) || {}, rest.join('.'), value) : value };
-}
-
-/** Takes the place of `fetch` for a connection that uses sample data. */
-export function sampleFetch(tool: ToolDefinition): typeof fetch {
-  return async (input, init) => {
-    if (init?.method === 'POST') return Response.json({ access_token: 'sample', refresh_token: 'sample', expires_in: 3600 });
-    const url = new URL(String(input));
-    const list = tool.lists.find((entry) => {
-      const address = new URL(`${tool.baseUrl(sampleValues(tool))}${entry.path}`);
-      return address.pathname === url.pathname && address.searchParams.get('q') === url.searchParams.get('q');
-    });
-    if (!list) return url.pathname === tool.checkPath ? Response.json({}) : Response.json({}, { status: 404 });
-
-    const { paging } = list;
-    const all = sampleRecords(tool, list);
-    if (paging.kind === 'none') return Response.json({ [list.items]: all });
-    const param = paging.kind === 'link' ? 'page' : paging.param;
-    const from = Number(url.searchParams.get(param)) || 0;
-    const records = all.slice(from, from + PAGE);
-    if (!list.items) return Response.json(records);
-    const body = { [list.items]: records };
-    if (paging.kind === 'offset' || from + PAGE >= all.length) return Response.json(body);
-    url.searchParams.set(param, String(from + PAGE));
-    return Response.json(put(body, paging.at, paging.kind === 'link' ? url.href : String(from + PAGE)));
-  };
+  return Array.from({ length: count }, (_, i) => (known ? known(i) : madeUp(list, i)));
 }

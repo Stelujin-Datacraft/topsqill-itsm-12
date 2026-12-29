@@ -2,19 +2,22 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { DirectionConfig } from '../core/types/index';
 import type { SourceReader } from '../executions/source-processor';
-import { openSecret } from '../security/secret-provider';
+import { openSecret, sealSecret } from '../security/secret-provider';
 import type { VisRecord, VisStore } from '../store/vis.store';
-import { sampleFetch } from './samples';
-import { ToolClient, ToolError } from './tool-client';
+import { directFetch, midFetch } from '../mid/mid-fetch';
+import { ToolClient, type ToolClientOptions } from './tool-client';
 import { findTool, type ToolDefinition, type ToolList, type ToolValues } from './tools';
+import { withOwnAuth } from './own-details';
 
 /** What a catalogue connection keeps next to its encrypted sign-in. */
-interface ToolConfig {
+export interface ToolConfig {
   tool?: string;
   list?: string;
   values?: ToolValues;
   /** Uses made-up records instead of an account. */
   sample?: boolean;
+  /** MID server that reaches this connection. */
+  mid?: string;
 }
 
 export const configOf = (conn: VisRecord | null | undefined): ToolConfig => (conn?.config as ToolConfig | undefined) || {};
@@ -38,11 +41,35 @@ export function savedValues(store: VisStore, conn: VisRecord, organizationId: st
   return { ...configOf(conn).values, ...JSON.parse(openSecret(sealed)) };
 }
 
+export function clientOptions(tool: ToolDefinition, values: ToolValues, conn: { mid?: string; organizationId?: string | null; sample?: boolean }, patient = false, store?: VisStore, credentialId?: string): ToolClientOptions {
+  const ready = withOwnAuth(tool, values);
+  const mid = conn.mid;
+  const fetcher = conn.sample ? undefined
+    : mid && conn.organizationId ? midFetch(mid, conn.organizationId, values)
+      : ready.reach === 'mid' ? undefined
+        : directFetch(ready.reach === 'either' || ready.fields.some((field) => field.key === 'server'));
+  return {
+    patient,
+    sample: Boolean(conn.sample),
+    fetcher: fetcher ?? ready.fetcher?.(values),
+    save: store && credentialId ? (next) => {
+      const sealed = store.get('credentials', credentialId);
+      if (!sealed) return;
+      const open = Object.fromEntries(ready.fields.filter((field) => !field.secret).map((field) => [field.key, next[field.key]]).filter(([, value]) => value));
+      store.update('credentials', credentialId, { _secretPayload: sealSecret(JSON.stringify(Object.fromEntries(Object.entries(next).filter(([key]) => !(key in open))))), updatedAt: new Date().toISOString() });
+    } : undefined,
+  };
+}
+
+export function clientFor(tool: ToolDefinition, values: ToolValues, options: ToolClientOptions): ToolClient {
+  return new ToolClient(withOwnAuth(tool, values), values, options);
+}
+
 /** Reads the connection's lists. */
 export function savedClient(store: VisStore, conn: VisRecord, organizationId: string | null | undefined, patient = false): ToolClient {
   const tool = toolOf(conn)!;
   const values = savedValues(store, conn, organizationId);
-  return configOf(conn).sample ? new ToolClient(tool, values, patient, sampleFetch(tool)) : new ToolClient(tool, values, patient);
+  return clientFor(tool, values, clientOptions(tool, values, { mid: configOf(conn).mid, organizationId, sample: configOf(conn).sample }, patient, store, String(conn.credentialRefId)));
 }
 
 const SAMPLE_SIZE = 25;
@@ -74,7 +101,7 @@ export async function testToolConnection(store: VisStore, conn: VisRecord, organ
     const note = sample.count ? `${tool.name} answered with ${list.label.toLowerCase()}.` : `${tool.name} answered, but has no ${list.label.toLowerCase()} this sign-in can see.`;
     return { ok: true, status: 200, data: { note }, probed: list.label };
   } catch (error) {
-    const status = error instanceof ToolError ? error.httpStatus : undefined;
+    const status = error instanceof Error && 'httpStatus' in error ? (error as { httpStatus?: number }).httpStatus : undefined;
     return { ok: false, status, error: error instanceof Error ? error.message : String(error), probed: list.label };
   }
 }
@@ -88,7 +115,6 @@ export function createToolReader(
   const tool = toolOf(conn)!;
   const list = listOf(tool, direction.endpointConfig?.list ?? configOf(conn).list);
   const client = savedClient(store, conn, organizationId, true);
-  // Tools leave out empty fields, which would otherwise fail as a field that does not exist.
   const empty = Object.fromEntries(
     (direction.mappings || [])
       .filter((mapping) => mapping.defaultValue === undefined)
