@@ -446,10 +446,13 @@
     {
       "referenceId": "grc.risk-assessment",
       "name": "Risk Assessment",
-      "description": "A risk assessment methodology, such as Operational Risk Assessment or IT Risk Assessment. Entities select the methodologies that apply. An administrator can add another methodology later.",
+      "description": "A risk assessment with its own methodology and questions, such as Operational Risk Assessment or IT Risk Assessment. Entities select the assessments that apply. An administrator can add another assessment later.",
+      "previousDescription": "A risk assessment methodology, such as Operational Risk Assessment or IT Risk Assessment. Entities select the methodologies that apply. An administrator can add another methodology later.",
       "submissionPrefix": "RAS",
       "pages": [
         "Identification",
+        "Methodology",
+        "Questions",
         "Entities",
         "Lifecycle and Governance"
       ],
@@ -484,12 +487,77 @@
           "page": "Identification"
         },
         {
+          "key": "methodology_standard",
+          "label": "Methodology Standard",
+          "type": "text",
+          "required": true,
+          "page": "Methodology",
+          "tooltip": "The standard or approach this assessment follows. Each assessment can use a different methodology."
+        },
+        {
+          "key": "assessment_approach",
+          "label": "Assessment Approach",
+          "type": "select",
+          "required": true,
+          "page": "Methodology",
+          "options": [
+            "Qualitative",
+            "Semi-quantitative",
+            "Quantitative"
+          ],
+          "defaultValue": "Semi-quantitative"
+        },
+        {
+          "key": "scoring_method",
+          "label": "Scoring Method",
+          "type": "textarea",
+          "required": true,
+          "page": "Methodology"
+        },
+        {
+          "key": "likelihood_scale",
+          "label": "Likelihood Scale",
+          "type": "textarea",
+          "required": true,
+          "page": "Methodology"
+        },
+        {
+          "key": "impact_scale",
+          "label": "Impact Scale",
+          "type": "textarea",
+          "required": true,
+          "page": "Methodology"
+        },
+        {
+          "key": "rating_scale",
+          "label": "Rating Scale",
+          "type": "textarea",
+          "required": true,
+          "page": "Methodology"
+        },
+        {
+          "key": "methodology_notes",
+          "label": "Methodology Notes",
+          "type": "textarea",
+          "required": false,
+          "page": "Methodology"
+        },
+        {
+          "key": "assessment_questions",
+          "label": "Questions",
+          "type": "child-cross-reference",
+          "required": false,
+          "page": "Questions",
+          "tooltip": "Questions for this assessment. Each assessment keeps its own question set."
+        },
+        {
           "key": "matching_entities",
           "label": "Entities",
           "type": "child-cross-reference",
           "required": false,
           "page": "Entities",
-          "tooltip": "Entities whose Risk Assessment includes this methodology. The list updates when an entity selects this methodology."
+          "tooltip": "Entities whose Risk Assessment includes this assessment. The list updates when an entity selects this assessment.",
+          "previousTooltip": "Entities whose Risk Assessment includes this methodology. The list updates when an entity selects this methodology."
         },
         {
           "key": "lifecycle_status",
@@ -559,6 +627,108 @@
           "page": "Lifecycle and Governance"
         }
       ]
+    },
+    {
+      "referenceId": "grc.risk-assessment-question",
+      "name": "Risk Assessment Question",
+      "description": "One question in a Risk Assessment. Each assessment has its own questions. An administrator can change the question text, response type, and guidance later.",
+      "submissionPrefix": "RAQ",
+      "pages": [
+        "Question",
+        "Lifecycle"
+      ],
+      "fields": [
+        {
+          "key": "question_id",
+          "label": "Question ID",
+          "type": "text",
+          "required": true,
+          "page": "Question",
+          "validation": {
+            "unique": true,
+            "trim": true
+          },
+          "placeholder": "Stable question identifier"
+        },
+        {
+          "key": "risk_assessment",
+          "label": "Risk Assessment",
+          "type": "cross-reference",
+          "required": true,
+          "page": "Question",
+          "tooltip": "The assessment this question belongs to."
+        },
+        {
+          "key": "question_order",
+          "label": "Question Order",
+          "type": "number",
+          "required": true,
+          "page": "Question"
+        },
+        {
+          "key": "question_category",
+          "label": "Question Category",
+          "type": "text",
+          "required": true,
+          "page": "Question"
+        },
+        {
+          "key": "question_text",
+          "label": "Question",
+          "type": "text",
+          "required": true,
+          "page": "Question"
+        },
+        {
+          "key": "response_type",
+          "label": "Response Type",
+          "type": "select",
+          "required": true,
+          "page": "Question",
+          "options": [
+            "Yes or No",
+            "Rating 1 to 5",
+            "Text"
+          ],
+          "defaultValue": "Text"
+        },
+        {
+          "key": "guidance",
+          "label": "Guidance",
+          "type": "textarea",
+          "required": false,
+          "page": "Question"
+        },
+        {
+          "key": "required_question",
+          "label": "Required",
+          "type": "select",
+          "required": true,
+          "page": "Question",
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "defaultValue": "Yes"
+        },
+        {
+          "key": "lifecycle_status",
+          "label": "Lifecycle Status",
+          "type": "select",
+          "required": true,
+          "page": "Lifecycle",
+          "options": [
+            "Draft",
+            "Active",
+            "Under Review",
+            "Suspended",
+            "Retired"
+          ],
+          "defaultValue": "Draft",
+          "lifecycle": true,
+          "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
+        }
+      ]
     }
   ],
   "links": [
@@ -575,6 +745,16 @@
     {
       "sourceReferenceId": "grc.entity",
       "libraryKey": "risk_assessments",
+      "targetReferenceId": "grc.risk-assessment",
+      "targetFormName": "Risk Assessment",
+      "displayKeys": [
+        "risk_assessment_id",
+        "risk_assessment_name"
+      ]
+    },
+    {
+      "sourceReferenceId": "grc.risk-assessment-question",
+      "libraryKey": "risk_assessment",
       "targetReferenceId": "grc.risk-assessment",
       "targetFormName": "Risk Assessment",
       "displayKeys": [
@@ -642,6 +822,16 @@
       "displayKeys": [
         "entity_id",
         "entity_name"
+      ]
+    },
+    {
+      "formReferenceId": "grc.risk-assessment",
+      "libraryKey": "assessment_questions",
+      "parentReferenceId": "grc.risk-assessment-question",
+      "parentLibraryKey": "risk_assessment",
+      "displayKeys": [
+        "question_id",
+        "question_text"
       ]
     }
   ],
@@ -835,24 +1025,524 @@
     {
       "risk_assessment_id": "RAS-OPS",
       "risk_assessment_name": "Operational Risk Assessment",
-      "description": "Methodology for organisation, process, and location entities, including HR."
+      "description": "Risk and control self-assessment for organisation, process, and location entities, including HR.",
+      "methodology_standard": "Basel operational risk event types, COSO inherent and residual risk, and RCSA.",
+      "assessment_approach": "Semi-quantitative",
+      "scoring_method": "Rate inherent likelihood and impact before controls. Rate control effectiveness from evidence of operation. Rate residual likelihood and impact after those controls. Compare residual risk with appetite.",
+      "likelihood_scale": "1 Rare, 2 Unlikely, 3 Possible, 4 Likely, 5 Almost certain, over the next 12 months.",
+      "impact_scale": "1 Insignificant, 2 Minor, 3 Moderate, 4 Major, 5 Severe. Consider financial, customer, regulatory, people, and operational impact.",
+      "rating_scale": "Score = Likelihood x Impact. 1 to 4 Low, 5 to 9 Medium, 10 to 16 High, 17 to 25 Very High. Review any risk with Impact 5 on its own, even when the score is lower.",
+      "methodology_notes": "Classify each risk under a Basel event type: internal fraud; external fraud; employment practices and workplace safety; clients, products, and business practices; damage to physical assets; business disruption and system failures; execution, delivery, and process management. Inherent risk is the exposure before controls. Residual risk is the exposure after controls as they actually operate."
     },
     {
       "risk_assessment_id": "RAS-IT",
       "risk_assessment_name": "IT Risk Assessment",
-      "description": "Methodology for technology entities, including the IT Department."
+      "description": "Information security risk assessment for technology entities, including the IT Department.",
+      "methodology_standard": "NIST SP 800-30 Revision 1 and ISO/IEC 27005.",
+      "assessment_approach": "Semi-quantitative",
+      "scoring_method": "Identify threat sources, threat events, and vulnerabilities. Rate likelihood and the confidentiality, integrity, and availability impact. Risk is a function of likelihood and impact.",
+      "likelihood_scale": "1 Rare, 2 Unlikely, 3 Possible, 4 Likely, 5 Almost certain, over the next 12 months.",
+      "impact_scale": "1 Insignificant, 2 Minor, 3 Moderate, 4 Major, 5 Severe. Rate confidentiality, integrity, and availability separately, then use the highest of the three as Impact.",
+      "rating_scale": "Score = Likelihood x Impact. 1 to 4 Low, 5 to 9 Medium, 10 to 16 High, 17 to 25 Very High. Review any risk with Impact 5 on its own, even when the score is lower.",
+      "methodology_notes": "Threat sources include hostile cyber or physical attack, human error, structural failure of hardware, software, or environmental controls, and natural or man-made disaster. The analysis is threat-oriented and covers the information and systems this entity depends on."
     },
     {
       "risk_assessment_id": "RAS-VENDOR",
       "risk_assessment_name": "Vendor Risk Assessment",
-      "description": "Methodology for vendor entities."
+      "description": "Third-party risk assessment for vendor entities and services the organisation depends on.",
+      "methodology_standard": "Third-party risk due diligence covering service criticality, data access, control evidence, and subcontracting.",
+      "assessment_approach": "Semi-quantitative",
+      "scoring_method": "Rate inherent vendor risk from criticality, data access, and substitutability. Review control evidence. Rate residual vendor risk after those controls and contract protections.",
+      "likelihood_scale": "1 Rare, 2 Unlikely, 3 Possible, 4 Likely, 5 Almost certain, over the next 12 months.",
+      "impact_scale": "1 Insignificant, 2 Minor, 3 Moderate, 4 Major, 5 Severe. Consider service disruption, data compromise, regulatory exposure, and customer harm.",
+      "rating_scale": "Score = Likelihood x Impact. 1 to 4 Low, 5 to 9 Medium, 10 to 16 High, 17 to 25 Very High. Review any risk with Impact 5 on its own, even when the score is lower.",
+      "methodology_notes": "Assess the vendor before onboarding and again when the service, data, or subcontractors change. Residual risk stays with the organisation even when the activity is outsourced."
     },
     {
       "risk_assessment_id": "RAS-BCP",
       "risk_assessment_name": "Continuity Assessment",
-      "description": "Methodology for continuity of critical processes, locations, and applications."
+      "description": "Business continuity assessment for critical processes, locations, and applications.",
+      "methodology_standard": "Business impact analysis with recovery time, recovery point, and dependency review.",
+      "assessment_approach": "Semi-quantitative",
+      "scoring_method": "Identify time-critical activities. Rate impact over 4 hours, 1 day, and 1 week. Set required RTO and RPO. Rate residual continuity risk after recovery arrangements and test evidence.",
+      "likelihood_scale": "1 Rare, 2 Unlikely, 3 Possible, 4 Likely, 5 Almost certain, over the next 12 months.",
+      "impact_scale": "1 Insignificant, 2 Minor, 3 Moderate, 4 Major, 5 Severe. Consider operational, customer, regulatory, and financial impact of disruption.",
+      "rating_scale": "Score = Likelihood x Impact. 1 to 4 Low, 5 to 9 Medium, 10 to 16 High, 17 to 25 Very High. Review any risk with Impact 5 on its own, even when the score is lower.",
+      "methodology_notes": "RTO is the target time to restore the activity. RPO is the maximum acceptable data loss measured in time. A recovery arrangement that has not been tested does not reduce residual risk."
+    },
+    {
+      "risk_assessment_id": "RAS-FRAUD",
+      "risk_assessment_name": "Fraud Risk Assessment",
+      "description": "Fraud risk assessment for entities where incentive, opportunity, or override could lead to fraud.",
+      "methodology_standard": "Fraud risk assessment using incentive, opportunity, and rationalisation, with preventive and detective controls.",
+      "assessment_approach": "Qualitative",
+      "scoring_method": "Identify fraud schemes. Assess incentive, opportunity, and rationalisation. Rate residual fraud risk after preventive and detective controls that have evidence of operation.",
+      "likelihood_scale": "1 Rare, 2 Unlikely, 3 Possible, 4 Likely, 5 Almost certain, over the next 12 months.",
+      "impact_scale": "1 Insignificant, 2 Minor, 3 Moderate, 4 Major, 5 Severe. Consider financial loss, regulatory action, and reputational harm.",
+      "rating_scale": "Score = Likelihood x Impact. 1 to 4 Low, 5 to 9 Medium, 10 to 16 High, 17 to 25 Very High. Review any risk with Impact 5 on its own, even when the score is lower.",
+      "methodology_notes": "Cover internal fraud and external fraud. Management override of controls is assessed even when routine controls exist."
+    },
+    {
+      "risk_assessment_id": "RAS-COMP",
+      "risk_assessment_name": "Compliance Risk Assessment",
+      "description": "Compliance risk assessment for entities that must meet regulatory or policy obligations.",
+      "methodology_standard": "Obligation mapping, control evidence, breach impact, and residual compliance risk.",
+      "assessment_approach": "Semi-quantitative",
+      "scoring_method": "Identify applicable obligations. Record which obligations are not fully met. Rate likelihood of a breach and the impact of that breach. Rate residual compliance risk after evidenced controls.",
+      "likelihood_scale": "1 Rare, 2 Unlikely, 3 Possible, 4 Likely, 5 Almost certain, over the next 12 months.",
+      "impact_scale": "1 Insignificant, 2 Minor, 3 Moderate, 4 Major, 5 Severe. Consider fine, sanction, licence restriction, customer redress, and operational restriction.",
+      "rating_scale": "Score = Likelihood x Impact. 1 to 4 Low, 5 to 9 Medium, 10 to 16 High, 17 to 25 Very High. Review any risk with Impact 5 on its own, even when the score is lower.",
+      "methodology_notes": "An obligation is met only when current evidence shows the control operates. A policy statement without evidence does not reduce residual risk."
     }
   ],
+  "questions": [
+    {
+      "question_id": "Q-OPS-01",
+      "assessmentId": "RAS-OPS",
+      "question_order": "1",
+      "question_category": "Scope",
+      "question_text": "Which Basel event types apply to this entity?",
+      "response_type": "Text",
+      "guidance": "Use one or more of the seven Basel event types. Assess every type that the entity can cause or suffer.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-OPS-02",
+      "assessmentId": "RAS-OPS",
+      "question_order": "2",
+      "question_category": "Inherent risk",
+      "question_text": "What is the inherent likelihood of a reasonably severe operational event in the next 12 months?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Rate the event before considering controls. Use the assessment likelihood scale.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-OPS-03",
+      "assessmentId": "RAS-OPS",
+      "question_order": "3",
+      "question_category": "Inherent risk",
+      "question_text": "What is the inherent impact of that event?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Use the highest of financial, customer, regulatory, people, and operational impact.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-OPS-04",
+      "assessmentId": "RAS-OPS",
+      "question_order": "4",
+      "question_category": "Controls",
+      "question_text": "Which controls currently reduce this risk, and do they operate as designed?",
+      "response_type": "Text",
+      "guidance": "Name the control, the owner, and the latest evidence that it operated. Design on paper is not enough.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-OPS-05",
+      "assessmentId": "RAS-OPS",
+      "question_order": "5",
+      "question_category": "Residual risk",
+      "question_text": "What is the residual likelihood after those controls?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Rate the likelihood that remains when controls operate as they do today.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-OPS-06",
+      "assessmentId": "RAS-OPS",
+      "question_order": "6",
+      "question_category": "Residual risk",
+      "question_text": "What is the residual impact after those controls?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Do not reduce impact only because several controls exist. Use evidence of operating effectiveness.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-OPS-07",
+      "assessmentId": "RAS-OPS",
+      "question_order": "7",
+      "question_category": "History",
+      "question_text": "What losses, incidents, or key risk indicator breaches occurred in the last 12 months?",
+      "response_type": "Text",
+      "guidance": "Include near misses when they show the control did not operate.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-OPS-08",
+      "assessmentId": "RAS-OPS",
+      "question_order": "8",
+      "question_category": "Action",
+      "question_text": "What further action is required, who owns it, and by when?",
+      "response_type": "Text",
+      "guidance": "Record the action, owner, and due date. Leave blank only when residual risk is within appetite and no action is needed.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-IT-01",
+      "assessmentId": "RAS-IT",
+      "question_order": "1",
+      "question_category": "Assets",
+      "question_text": "What information and systems does this entity depend on?",
+      "response_type": "Text",
+      "guidance": "Name the systems, data, and services whose loss would affect this entity.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-IT-02",
+      "assessmentId": "RAS-IT",
+      "question_order": "2",
+      "question_category": "Impact",
+      "question_text": "What is the confidentiality, integrity, and availability impact if those systems fail or are compromised?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Rate each of confidentiality, integrity, and availability. The assessment Impact is the highest of the three.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-IT-03",
+      "assessmentId": "RAS-IT",
+      "question_order": "3",
+      "question_category": "Threat",
+      "question_text": "Which threat sources are relevant to this entity?",
+      "response_type": "Text",
+      "guidance": "Consider hostile cyber or physical attack, human error, hardware or software failure, environmental control failure, and disaster.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-IT-04",
+      "assessmentId": "RAS-IT",
+      "question_order": "4",
+      "question_category": "Vulnerability",
+      "question_text": "Which vulnerabilities could those threat sources exploit?",
+      "response_type": "Text",
+      "guidance": "Include missing patches, weak access, exposed services, untested recovery, and third-party dependencies.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-IT-05",
+      "assessmentId": "RAS-IT",
+      "question_order": "5",
+      "question_category": "Likelihood",
+      "question_text": "How likely is the threat event after existing safeguards?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Use the assessment likelihood scale. Consider how often the vulnerability is exposed.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-IT-06",
+      "assessmentId": "RAS-IT",
+      "question_order": "6",
+      "question_category": "Risk",
+      "question_text": "What is the resulting IT risk level?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Combine likelihood and impact using the assessment rating scale, then record the rating in the guidance notes if the response is a rating.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-IT-07",
+      "assessmentId": "RAS-IT",
+      "question_order": "7",
+      "question_category": "Controls",
+      "question_text": "Which safeguards are missing or not operating effectively?",
+      "response_type": "Text",
+      "guidance": "Name the gap and the evidence. A planned control that is not yet operating is a gap.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-IT-08",
+      "assessmentId": "RAS-IT",
+      "question_order": "8",
+      "question_category": "Action",
+      "question_text": "What risk response is recommended?",
+      "response_type": "Text",
+      "guidance": "State whether to mitigate, transfer, avoid, or accept, and the action owner.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-VEN-01",
+      "assessmentId": "RAS-VENDOR",
+      "question_order": "1",
+      "question_category": "Service",
+      "question_text": "What service does the vendor provide, and how critical is it to this entity?",
+      "response_type": "Text",
+      "guidance": "State the service, the business process it supports, and whether a substitute exists.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-VEN-02",
+      "assessmentId": "RAS-VENDOR",
+      "question_order": "2",
+      "question_category": "Data",
+      "question_text": "What data does the vendor access, store, or process?",
+      "response_type": "Text",
+      "guidance": "Include personal, confidential, and restricted data, and where the data is held.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-VEN-03",
+      "assessmentId": "RAS-VENDOR",
+      "question_order": "3",
+      "question_category": "Inherent risk",
+      "question_text": "What is the inherent vendor risk before due diligence?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Rate from criticality, data access, and how hard the vendor is to replace.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-VEN-04",
+      "assessmentId": "RAS-VENDOR",
+      "question_order": "4",
+      "question_category": "Controls",
+      "question_text": "Which security, privacy, and continuity controls has the vendor evidenced?",
+      "response_type": "Text",
+      "guidance": "Record the evidence and its date. A questionnaire answer without evidence is not a control.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-VEN-05",
+      "assessmentId": "RAS-VENDOR",
+      "question_order": "5",
+      "question_category": "Subcontracting",
+      "question_text": "Do subcontractors affect the service or the data?",
+      "response_type": "Yes or No",
+      "guidance": "If yes, name the subcontractor and the activity in the assessment notes.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-VEN-06",
+      "assessmentId": "RAS-VENDOR",
+      "question_order": "6",
+      "question_category": "Residual risk",
+      "question_text": "What residual vendor risk remains after controls and contract protections?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Outsourcing the activity does not transfer accountability for residual risk.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-VEN-07",
+      "assessmentId": "RAS-VENDOR",
+      "question_order": "7",
+      "question_category": "Action",
+      "question_text": "What contract, monitoring, or exit actions are required?",
+      "response_type": "Text",
+      "guidance": "Include review frequency, service levels, audit rights, and exit steps.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-BCP-01",
+      "assessmentId": "RAS-BCP",
+      "question_order": "1",
+      "question_category": "Scope",
+      "question_text": "Which activities of this entity are time-critical?",
+      "response_type": "Text",
+      "guidance": "List the activities that must be restored first.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-BCP-02",
+      "assessmentId": "RAS-BCP",
+      "question_order": "2",
+      "question_category": "Impact",
+      "question_text": "What is the impact if the activity is unavailable for 4 hours, 1 day, and 1 week?",
+      "response_type": "Text",
+      "guidance": "Rate each period. Use the highest period that breaches appetite as the continuity impact.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-BCP-03",
+      "assessmentId": "RAS-BCP",
+      "question_order": "3",
+      "question_category": "Recovery",
+      "question_text": "What are the required recovery time and recovery point?",
+      "response_type": "Text",
+      "guidance": "RTO is the target restoration time. RPO is the maximum acceptable data loss measured in time.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-BCP-04",
+      "assessmentId": "RAS-BCP",
+      "question_order": "4",
+      "question_category": "Dependency",
+      "question_text": "Which dependencies or single points of failure affect recovery?",
+      "response_type": "Text",
+      "guidance": "Include people, sites, systems, vendors, and data flows.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-BCP-05",
+      "assessmentId": "RAS-BCP",
+      "question_order": "5",
+      "question_category": "Evidence",
+      "question_text": "Are backup, failover, and recovery tests in place and current?",
+      "response_type": "Yes or No",
+      "guidance": "A plan that has not been tested does not reduce residual risk.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-BCP-06",
+      "assessmentId": "RAS-BCP",
+      "question_order": "6",
+      "question_category": "Residual risk",
+      "question_text": "What residual continuity risk remains after the current recovery arrangements?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Use test results and known gaps, not the existence of a plan alone.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-BCP-07",
+      "assessmentId": "RAS-BCP",
+      "question_order": "7",
+      "question_category": "Action",
+      "question_text": "What recovery actions are required, and who owns them?",
+      "response_type": "Text",
+      "guidance": "Include test actions, dependency actions, and the due date.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-FRD-01",
+      "assessmentId": "RAS-FRAUD",
+      "question_order": "1",
+      "question_category": "Scheme",
+      "question_text": "Which fraud schemes could affect this entity?",
+      "response_type": "Text",
+      "guidance": "Cover internal fraud and external fraud, including payment, procurement, payroll, and data misuse.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-FRD-02",
+      "assessmentId": "RAS-FRAUD",
+      "question_order": "2",
+      "question_category": "Incentive",
+      "question_text": "What incentive or pressure could lead someone to commit fraud here?",
+      "response_type": "Text",
+      "guidance": "Consider targets, conflicts of interest, and financial pressure.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-FRD-03",
+      "assessmentId": "RAS-FRAUD",
+      "question_order": "3",
+      "question_category": "Opportunity",
+      "question_text": "What opportunity exists because of weak segregation, access, or monitoring?",
+      "response_type": "Text",
+      "guidance": "Name the process step where one person can initiate and conceal the act.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-FRD-04",
+      "assessmentId": "RAS-FRAUD",
+      "question_order": "4",
+      "question_category": "Override",
+      "question_text": "Can management or a privileged user override the controls?",
+      "response_type": "Yes or No",
+      "guidance": "If yes, describe the override path and who can use it.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-FRD-05",
+      "assessmentId": "RAS-FRAUD",
+      "question_order": "5",
+      "question_category": "Controls",
+      "question_text": "Which preventive and detective controls operate, and what evidence shows that?",
+      "response_type": "Text",
+      "guidance": "Include access review, reconciliation, whistleblowing, and exception monitoring.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-FRD-06",
+      "assessmentId": "RAS-FRAUD",
+      "question_order": "6",
+      "question_category": "Residual risk",
+      "question_text": "What residual fraud risk remains?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Rate after controls that have evidence of operation.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-FRD-07",
+      "assessmentId": "RAS-FRAUD",
+      "question_order": "7",
+      "question_category": "Action",
+      "question_text": "What investigation or control action is required?",
+      "response_type": "Text",
+      "guidance": "Record the action, owner, and due date.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-CMP-01",
+      "assessmentId": "RAS-COMP",
+      "question_order": "1",
+      "question_category": "Obligations",
+      "question_text": "Which regulations, licences, and internal policies apply to this entity?",
+      "response_type": "Text",
+      "guidance": "List the obligations that this entity must meet.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-CMP-02",
+      "assessmentId": "RAS-COMP",
+      "question_order": "2",
+      "question_category": "Gaps",
+      "question_text": "Which obligations are not fully met?",
+      "response_type": "Text",
+      "guidance": "Name the obligation and the missing evidence or control.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-CMP-03",
+      "assessmentId": "RAS-COMP",
+      "question_order": "3",
+      "question_category": "Impact",
+      "question_text": "What is the impact of a breach?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Consider fine, sanction, licence restriction, redress, and operational restriction.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-CMP-04",
+      "assessmentId": "RAS-COMP",
+      "question_order": "4",
+      "question_category": "Likelihood",
+      "question_text": "How likely is a breach given the controls that operate today?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Use current evidence, not the existence of a policy.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-CMP-05",
+      "assessmentId": "RAS-COMP",
+      "question_order": "5",
+      "question_category": "Evidence",
+      "question_text": "What evidence shows that each material obligation is met?",
+      "response_type": "Text",
+      "guidance": "Record the evidence name, owner, and date.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-CMP-06",
+      "assessmentId": "RAS-COMP",
+      "question_order": "6",
+      "question_category": "Residual risk",
+      "question_text": "What residual compliance risk remains?",
+      "response_type": "Rating 1 to 5",
+      "guidance": "Rate after evidenced controls only.",
+      "required_question": "Yes"
+    },
+    {
+      "question_id": "Q-CMP-07",
+      "assessmentId": "RAS-COMP",
+      "question_order": "7",
+      "question_category": "Action",
+      "question_text": "What remediation is required, and by when?",
+      "response_type": "Text",
+      "guidance": "Record the action, owner, and due date.",
+      "required_question": "Yes"
+    }
+  ],
+  "previousAssessmentDescriptions": {
+    "RAS-OPS": "Methodology for organisation, process, and location entities, including HR.",
+    "RAS-IT": "Methodology for technology entities, including the IT Department.",
+    "RAS-VENDOR": "Methodology for vendor entities.",
+    "RAS-BCP": "Methodology for continuity of critical processes, locations, and applications."
+  },
   "groupAssessments": [
     {
       "groupId": "GROUP-OPS",

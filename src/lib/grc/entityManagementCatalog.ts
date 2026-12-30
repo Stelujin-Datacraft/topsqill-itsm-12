@@ -1,3 +1,9 @@
+import {
+  ASSESSMENT_APPROACH_OPTIONS,
+  QUESTION_REQUIRED_OPTIONS,
+  QUESTION_RESPONSE_OPTIONS,
+} from '@/lib/grc/riskAssessmentStarters';
+
 /**
  * Entity Management is the first GRC solution. Forms, links, calculations,
  * workflows, roles, and reports are starter configuration. An administrator
@@ -12,6 +18,7 @@ export const ASSESSMENT_PACK_REFERENCE_ID = 'grc.entity-assessment-pack';
 export const ENTITY_CLASS_REFERENCE_ID = 'grc.entity-type';
 export const ENTITY_GROUP_REFERENCE_ID = 'grc.entity-group';
 export const RISK_ASSESSMENT_REFERENCE_ID = 'grc.risk-assessment';
+export const RISK_ASSESSMENT_QUESTION_REFERENCE_ID = 'grc.risk-assessment-question';
 export const ENTITY_TIER_REFERENCE_ID = 'grc.entity-tier';
 export const ENTITY_FILTER_REFERENCE_ID = 'grc.entity-filter';
 export const ENTITY_REFERENCE_ID = 'grc.entity';
@@ -24,6 +31,7 @@ export const ENTITY_GROUP_PREVIOUS_NAME = 'Entity Type';
 export const ENTITY_MANAGEMENT_REFERENCE_IDS = [
   ENTITY_GROUP_REFERENCE_ID,
   RISK_ASSESSMENT_REFERENCE_ID,
+  RISK_ASSESSMENT_QUESTION_REFERENCE_ID,
   ENTITY_REFERENCE_ID,
 ] as const;
 
@@ -87,6 +95,7 @@ export const YES_NO_OPTIONS = ['Yes', 'No'] as const;
 export const PREVIOUS_ROLLUP_METHOD_OPTIONS = ['Highest', 'Average', 'Weighted'] as const;
 export const ROLLUP_METHOD_OPTIONS = ['Highest', 'Average', 'Weighted', 'Lowest', 'Sum'] as const;
 export const SOURCE_FORM_OPTIONS = ['Asset Register', 'Entity', 'None'] as const;
+export { ASSESSMENT_APPROACH_OPTIONS, QUESTION_RESPONSE_OPTIONS, QUESTION_REQUIRED_OPTIONS } from '@/lib/grc/riskAssessmentStarters';
 export const PREVIOUS_ENTITY_PAGE_NAMES: Record<string, string> = {
   'Group Identification': 'Type Identification',
   'Roll-up': 'Assessment and Roll-up',
@@ -298,14 +307,23 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
   {
     referenceId: RISK_ASSESSMENT_REFERENCE_ID,
     name: 'Risk Assessment',
-    description: 'A risk assessment methodology, such as Operational Risk Assessment or IT Risk Assessment. Entities select the methodologies that apply. An administrator can add another methodology later.',
+    description: 'A risk assessment with its own methodology and questions, such as Operational Risk Assessment or IT Risk Assessment. Entities select the assessments that apply. An administrator can add another assessment later.',
+    previousDescription: 'A risk assessment methodology, such as Operational Risk Assessment or IT Risk Assessment. Entities select the methodologies that apply. An administrator can add another methodology later.',
     submissionPrefix: 'RAS',
-    pages: ['Identification', 'Entities', 'Lifecycle and Governance'],
+    pages: ['Identification', 'Methodology', 'Questions', 'Entities', 'Lifecycle and Governance'],
     fields: [
       { key: 'risk_assessment_id', label: 'Risk Assessment ID', type: 'text', required: true, page: 'Identification', validation: uniqueText, placeholder: 'Stable risk assessment identifier' },
       { key: 'risk_assessment_name', label: 'Risk Assessment Name', type: 'text', required: true, page: 'Identification', validation: { trim: true } },
       { key: 'description', label: 'Description', type: 'textarea', required: true, page: 'Identification' },
-      { key: 'matching_entities', label: 'Entities', type: 'child-cross-reference', required: false, page: 'Entities', tooltip: 'Entities whose Risk Assessment includes this methodology. The list updates when an entity selects this methodology.' },
+      { key: 'methodology_standard', label: 'Methodology Standard', type: 'text', required: true, page: 'Methodology', tooltip: 'The standard or approach this assessment follows. Each assessment can use a different methodology.' },
+      { key: 'assessment_approach', label: 'Assessment Approach', type: 'select', required: true, page: 'Methodology', options: ASSESSMENT_APPROACH_OPTIONS, defaultValue: 'Semi-quantitative' },
+      { key: 'scoring_method', label: 'Scoring Method', type: 'textarea', required: true, page: 'Methodology' },
+      { key: 'likelihood_scale', label: 'Likelihood Scale', type: 'textarea', required: true, page: 'Methodology' },
+      { key: 'impact_scale', label: 'Impact Scale', type: 'textarea', required: true, page: 'Methodology' },
+      { key: 'rating_scale', label: 'Rating Scale', type: 'textarea', required: true, page: 'Methodology' },
+      { key: 'methodology_notes', label: 'Methodology Notes', type: 'textarea', required: false, page: 'Methodology' },
+      { key: 'assessment_questions', label: 'Questions', type: 'child-cross-reference', required: false, page: 'Questions', tooltip: 'Questions for this assessment. Each assessment keeps its own question set.' },
+      { key: 'matching_entities', label: 'Entities', type: 'child-cross-reference', required: false, page: 'Entities', tooltip: 'Entities whose Risk Assessment includes this assessment. The list updates when an entity selects this assessment.', previousTooltip: 'Entities whose Risk Assessment includes this methodology. The list updates when an entity selects this methodology.' },
       lifecycle('Lifecycle and Governance'),
       { key: 'assessment_owner', label: 'Assessment Owner', type: 'user-picker', required: true, page: 'Lifecycle and Governance' },
       { key: 'owning_team', label: 'Owning Team', type: 'group-picker', required: false, page: 'Lifecycle and Governance' },
@@ -314,11 +332,30 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'governance_notes', label: 'Governance Notes', type: 'textarea', required: false, page: 'Lifecycle and Governance' },
     ],
   },
+  {
+    referenceId: RISK_ASSESSMENT_QUESTION_REFERENCE_ID,
+    name: 'Risk Assessment Question',
+    description: 'One question in a Risk Assessment. Each assessment has its own questions. An administrator can change the question text, response type, and guidance later.',
+    submissionPrefix: 'RAQ',
+    pages: ['Question', 'Lifecycle'],
+    fields: [
+      { key: 'question_id', label: 'Question ID', type: 'text', required: true, page: 'Question', validation: uniqueText, placeholder: 'Stable question identifier' },
+      { key: 'risk_assessment', label: 'Risk Assessment', type: 'cross-reference', required: true, page: 'Question', tooltip: 'The assessment this question belongs to.' },
+      { key: 'question_order', label: 'Question Order', type: 'number', required: true, page: 'Question' },
+      { key: 'question_category', label: 'Question Category', type: 'text', required: true, page: 'Question' },
+      { key: 'question_text', label: 'Question', type: 'text', required: true, page: 'Question' },
+      { key: 'response_type', label: 'Response Type', type: 'select', required: true, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, defaultValue: 'Text' },
+      { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question' },
+      { key: 'required_question', label: 'Required', type: 'select', required: true, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, defaultValue: 'Yes' },
+      lifecycle('Lifecycle'),
+    ],
+  },
 ];
 
 export const ENTITY_CROSS_LINKS: readonly EntityCrossLink[] = [
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'entity_groups', targetReferenceId: ENTITY_GROUP_REFERENCE_ID, targetFormName: 'Entity Group', displayKeys: ['entity_group_id', 'entity_group_name'] },
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'risk_assessments', targetReferenceId: RISK_ASSESSMENT_REFERENCE_ID, targetFormName: 'Risk Assessment', displayKeys: ['risk_assessment_id', 'risk_assessment_name'] },
+  { sourceReferenceId: RISK_ASSESSMENT_QUESTION_REFERENCE_ID, libraryKey: 'risk_assessment', targetReferenceId: RISK_ASSESSMENT_REFERENCE_ID, targetFormName: 'Risk Assessment', displayKeys: ['risk_assessment_id', 'risk_assessment_name'] },
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'parent_entity', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'linked_asset', targetReferenceId: 'grc.asset-register', targetFormName: 'Asset Register', displayKeys: ['asset_id', 'asset_name'] },
   { sourceReferenceId: 'grc.asset-register', libraryKey: 'scoped_entities', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
@@ -328,6 +365,7 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
   { formReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'child_relationships', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'parent_entity', displayKeys: ['entity_id', 'entity_name'] },
   { formReferenceId: ENTITY_GROUP_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'entity_groups', displayKeys: ['entity_id', 'entity_name'] },
   { formReferenceId: RISK_ASSESSMENT_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'risk_assessments', displayKeys: ['entity_id', 'entity_name'] },
+  { formReferenceId: RISK_ASSESSMENT_REFERENCE_ID, libraryKey: 'assessment_questions', parentReferenceId: RISK_ASSESSMENT_QUESTION_REFERENCE_ID, parentLibraryKey: 'risk_assessment', displayKeys: ['question_id', 'question_text'] },
 ];
 
 const field = (key: string) => `FIELD("{{field:${key}}}")`;
@@ -439,12 +477,7 @@ export const ENTITY_STARTER_GROUPS = [
   { entity_group_id: 'GROUP-BCP', entity_group_name: 'Continuity', description: 'Critical process, location, and application entities.', rollup_method: 'Highest' },
 ] as const;
 
-export const ENTITY_STARTER_ASSESSMENTS = [
-  { risk_assessment_id: 'RAS-OPS', risk_assessment_name: 'Operational Risk Assessment', description: 'Methodology for organisation, process, and location entities, including HR.' },
-  { risk_assessment_id: 'RAS-IT', risk_assessment_name: 'IT Risk Assessment', description: 'Methodology for technology entities, including the IT Department.' },
-  { risk_assessment_id: 'RAS-VENDOR', risk_assessment_name: 'Vendor Risk Assessment', description: 'Methodology for vendor entities.' },
-  { risk_assessment_id: 'RAS-BCP', risk_assessment_name: 'Continuity Assessment', description: 'Methodology for continuity of critical processes, locations, and applications.' },
-] as const;
+export { ENTITY_STARTER_ASSESSMENTS, ENTITY_STARTER_QUESTIONS, PREVIOUS_ASSESSMENT_DESCRIPTIONS } from '@/lib/grc/riskAssessmentStarters';
 
 /** Earlier starter groups that named a methodology. Empty Risk Assessment is filled from these groups. */
 export const ENTITY_GROUP_ASSESSMENTS = [

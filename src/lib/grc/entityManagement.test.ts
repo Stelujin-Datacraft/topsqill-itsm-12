@@ -93,8 +93,8 @@ function memoryClient() {
   return { from, tables };
 }
 
-assert.equal(ENTITY_MANAGEMENT_FORMS.length, 3);
-assert.equal(ENTITY_MANAGEMENT_REFERENCE_IDS.length, 3);
+assert.equal(ENTITY_MANAGEMENT_FORMS.length, 4);
+assert.equal(ENTITY_MANAGEMENT_REFERENCE_IDS.length, 4);
 assert.equal(ENTITY_MANAGEMENT_FORMS.some((form) => form.name === 'Assessment Pack' || form.name === 'Scope Assignment' || form.name === 'Entity Filter' || form.name === 'Entity Relationship' || form.name === 'Entity Class' || form.name === 'Entity Tier' || form.name === 'Entity Type'), false);
 assert.equal(isEntityManagementReference(ENTITY_REFERENCE_ID), true);
 assert.equal(isEntityManagementReference('grc.entity-type'), true);
@@ -118,6 +118,8 @@ assert.equal(entity.fields.find((field) => field.label === 'Risk Assessment')?.t
 assert.equal(entity.fields.find((field) => field.label === 'Risk Assessment')?.required, true);
 assert.equal(entity.fields.find((field) => field.label === 'Risk Assessment')?.page, 'Classification and Ownership');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment')?.fields.find((field) => field.key === 'matching_entities')?.type, 'child-cross-reference');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment')?.fields.find((field) => field.key === 'assessment_questions')?.type, 'child-cross-reference');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'risk_assessment')?.type, 'cross-reference');
 assert.equal(entity.fields.some((field) => field.key === 'entity_types' || field.key === 'entity_tier'), false);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Group')?.fields.some((field) => field.key === 'entity_types'), false);
 assert.equal(entity.fields.find((field) => field.label === 'Refers to Existing Record')?.type, 'select');
@@ -151,16 +153,16 @@ for (const [key, label] of [['asset_id', 'Asset ID'], ['asset_name', 'Asset Name
 }
 const created = await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(created.createdReferenceIds, ENTITY_MANAGEMENT_FORMS.map((form) => form.referenceId));
-assert.equal(db.tables.forms.length, 4);
+assert.equal(db.tables.forms.length, 5);
 assert.equal(db.tables.solutions[0].name, 'Entity Management');
-assert.equal(db.tables.solution_forms.length, 3);
+assert.equal(db.tables.solution_forms.length, 4);
 assert.equal(db.tables.roles.length, 6);
 assert.equal(db.tables.groups.length, 6);
 assert.equal(db.tables.workflows.length, 9);
-assert.equal(db.tables.dashboards.length, 3);
-assert.equal(db.tables.reports.length, 30);
-assert.equal(db.tables.report_components.length, 30);
-assert.equal(db.tables.form_submissions.length, 8);
+assert.equal(db.tables.dashboards.length, 4);
+assert.equal(db.tables.reports.length, 40);
+assert.equal(db.tables.report_components.length, 40);
+assert.equal(db.tables.form_submissions.length, 54);
 assert.equal(db.tables.forms.some((row) => row.reference_id === 'grc.entity-type' || row.reference_id === 'grc.entity-tier'), false);
 assert.equal(db.tables.forms.find((row) => row.reference_id === 'grc.entity-group')?.name, 'Entity Group');
 assert.ok(db.tables.form_fields.some((row) => row.form_id === assetFormId && row.label === 'Scoped Entities'));
@@ -199,7 +201,30 @@ assert.equal(JSON.parse(riskAssessmentField.custom_config).targetFormId, assessm
 assert.equal(JSON.parse(assessmentEntities.custom_config).parentFieldId, riskAssessmentField.id);
 const classificationFields = JSON.parse(entityForm.pages).find((page: { name: string }) => page.name === 'Classification and Ownership')?.fields || [];
 assert.equal(classificationFields.indexOf(riskAssessmentField.id), classificationFields.indexOf(entityGroupsField.id) + 1);
-assert.equal(db.tables.form_submissions.filter((row) => row.form_id === assessmentForm.id).length, 4);
+assert.equal(db.tables.form_submissions.filter((row) => row.form_id === assessmentForm.id).length, 6);
+const questionForm = db.tables.forms.find((row) => row.reference_id === 'grc.risk-assessment-question');
+assert.equal(db.tables.form_submissions.filter((row) => row.form_id === questionForm.id).length, 44);
+const opsAssessmentRow = db.tables.form_submissions.find((row) => {
+  const codeField = db.tables.form_fields.find((field) => field.form_id === assessmentForm.id && JSON.parse(field.custom_config).libraryKey === 'risk_assessment_id');
+  return row.form_id === assessmentForm.id && row.submission_data[codeField.id] === 'RAS-OPS';
+});
+const itAssessmentRow = db.tables.form_submissions.find((row) => {
+  const codeField = db.tables.form_fields.find((field) => field.form_id === assessmentForm.id && JSON.parse(field.custom_config).libraryKey === 'risk_assessment_id');
+  return row.form_id === assessmentForm.id && row.submission_data[codeField.id] === 'RAS-IT';
+});
+const standardField = db.tables.form_fields.find((field) => field.form_id === assessmentForm.id && JSON.parse(field.custom_config).libraryKey === 'methodology_standard');
+assert.match(String(opsAssessmentRow.submission_data[standardField.id]), /Basel/);
+assert.match(String(itAssessmentRow.submission_data[standardField.id]), /NIST/);
+assert.notEqual(opsAssessmentRow.submission_data[standardField.id], itAssessmentRow.submission_data[standardField.id]);
+const assessmentQuestions = db.tables.form_fields.find((row) => row.form_id === assessmentForm.id && row.label === 'Questions');
+const questionAssessment = db.tables.form_fields.find((row) => row.form_id === questionForm.id && row.label === 'Risk Assessment');
+assert.equal(JSON.parse(assessmentQuestions.custom_config).parentFieldId, questionAssessment.id);
+const questionLinkField = questionAssessment.id;
+const opsQuestions = db.tables.form_submissions.filter((row) => row.form_id === questionForm.id && Array.isArray(row.submission_data[questionLinkField]) && row.submission_data[questionLinkField][0]?.id === opsAssessmentRow.id);
+const itQuestions = db.tables.form_submissions.filter((row) => row.form_id === questionForm.id && Array.isArray(row.submission_data[questionLinkField]) && row.submission_data[questionLinkField][0]?.id === itAssessmentRow.id);
+assert.equal(opsQuestions.length, 8);
+assert.equal(itQuestions.length, 8);
+assert.notEqual(opsQuestions[0].submission_data[db.tables.form_fields.find((field) => field.form_id === questionForm.id && field.label === 'Question').id], itQuestions[0].submission_data[db.tables.form_fields.find((field) => field.form_id === questionForm.id && field.label === 'Question').id]);
 assert.equal(db.tables.form_fields.some((row) => row.form_id === groupForm.id && JSON.parse(row.custom_config).libraryKey === 'filter_field'), false);
 assert.equal(JSON.parse(groupForm.pages).some((page: { name: string }) => page.name === 'Filter'), false);
 assert.equal(JSON.parse(groupForm.pages).some((page: { name: string }) => page.name === 'Entities'), true);
@@ -257,10 +282,10 @@ assert.equal(db.tables.forms.some((row) => row.name === 'Assessment Pack' || row
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Assessment Packs'), false);
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Filter Field'), false);
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Entity Classes' || row.label === 'Entity Tier'), false);
-assert.equal(db.tables.forms.length, 4);
+assert.equal(db.tables.forms.length, 5);
 assert.equal(db.tables.workflows.length, 9);
-assert.equal(db.tables.reports.length, 30);
-assert.equal(db.tables.form_submissions.length, 8);
+assert.equal(db.tables.reports.length, 40);
+assert.equal(db.tables.form_submissions.length, 54);
 
 db.tables.forms.push({ id: 'legacy-class-form', project_id: input.projectId, reference_id: 'grc.entity-type', name: 'Entity Type' });
 await provisionEntityManagementIfMissing(db, input);

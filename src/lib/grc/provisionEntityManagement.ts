@@ -12,10 +12,13 @@ import {
   ENTITY_SOLUTION_NAME,
   ENTITY_STARTER_GROUPS,
   ENTITY_STARTER_ASSESSMENTS,
+  ENTITY_STARTER_QUESTIONS,
+  PREVIOUS_ASSESSMENT_DESCRIPTIONS,
   ENTITY_GROUP_ASSESSMENTS,
   ENTITY_REFERENCE_ID,
   ENTITY_GROUP_REFERENCE_ID,
   RISK_ASSESSMENT_REFERENCE_ID,
+  RISK_ASSESSMENT_QUESTION_REFERENCE_ID,
   ENTITY_RELATIONSHIP_REFERENCE_ID,
   RETIRED_ENTITY_FIELDS,
   RETIRED_ENTITY_FORMS,
@@ -1484,7 +1487,97 @@ async function seedStarterRecords(
   const groupForm = forms.get(ENTITY_GROUP_REFERENCE_ID);
   if (groupForm) await seedForm(client, input, groupForm.id, ENTITY_STARTER_GROUPS, 'group_owner');
   const assessmentForm = forms.get(RISK_ASSESSMENT_REFERENCE_ID);
-  if (assessmentForm) await seedForm(client, input, assessmentForm.id, ENTITY_STARTER_ASSESSMENTS, 'assessment_owner');
+  if (assessmentForm) await ensureStarterAssessments(client, input, assessmentForm.id);
+  const questionForm = forms.get(RISK_ASSESSMENT_QUESTION_REFERENCE_ID);
+  if (assessmentForm && questionForm) await ensureStarterQuestions(client, input, assessmentForm.id, questionForm.id);
+}
+
+async function ensureStarterAssessments(client: DbClient, input: ProvisionEntityInput, formId: string) {
+  const fields = await fieldsForForm(client, formId);
+  const idByKey = new Map(fields.map((row) => [libraryKeyOf(row), row.id]));
+  const codeField = idByKey.get('risk_assessment_id');
+  if (!codeField) return;
+  const existing = await submissionsFor(client, formId);
+  const byCode = new Map(existing.map((row) => [String(parseSubmission(row.submission_data)[codeField] || ''), row]));
+  const missing = ENTITY_STARTER_ASSESSMENTS.filter((row) => !byCode.has(row.risk_assessment_id));
+  if (missing.length > 0) {
+    const submissions = missing.map((row) => {
+      const submission: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(row)) {
+        const id = idByKey.get(key);
+        if (id) submission[id] = value;
+      }
+      const lifecycle = idByKey.get('lifecycle_status');
+      if (lifecycle) submission[lifecycle] = 'Active';
+      const owner = idByKey.get('assessment_owner');
+      if (owner) submission[owner] = input.createdBy;
+      return { form_id: formId, submission_data: submission, submitted_by: input.createdBy };
+    });
+    const { error } = await client.from('form_submissions').insert(submissions);
+    if (error) throw new Error(error.message || 'Failed to add starter risk assessments');
+  }
+
+  const methodologyKeys = ['description', 'methodology_standard', 'assessment_approach', 'scoring_method', 'likelihood_scale', 'impact_scale', 'rating_scale', 'methodology_notes'] as const;
+  const refreshed = missing.length > 0 ? await submissionsFor(client, formId) : existing;
+  for (const starter of ENTITY_STARTER_ASSESSMENTS) {
+    const row = refreshed.find((item) => String(parseSubmission(item.submission_data)[codeField] || '') === starter.risk_assessment_id);
+    if (!row) continue;
+    const data = parseSubmission(row.submission_data);
+    const patch: Record<string, unknown> = { ...data };
+    let changed = false;
+    for (const key of methodologyKeys) {
+      const fieldId = idByKey.get(key);
+      if (!fieldId) continue;
+      const current = patch[fieldId];
+      const previousDescription = key === 'description' ? PREVIOUS_ASSESSMENT_DESCRIPTIONS[starter.risk_assessment_id] : undefined;
+      const stillPrevious = previousDescription !== undefined && current === previousDescription;
+      if (!stillPrevious && current !== undefined && current !== null && String(current).trim() !== '') continue;
+      patch[fieldId] = starter[key];
+      changed = true;
+    }
+    if (!changed) continue;
+    const { error } = await client.from('form_submissions').update({ submission_data: patch }).eq('id', row.id);
+    if (error) throw new Error(error.message || 'Failed to fill risk assessment methodology');
+  }
+}
+
+async function ensureStarterQuestions(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  assessmentFormId: string,
+  questionFormId: string,
+) {
+  const assessmentFields = await fieldsForForm(client, assessmentFormId);
+  const questionFields = await fieldsForForm(client, questionFormId);
+  const assessmentCode = assessmentFields.find((row) => libraryKeyOf(row) === 'risk_assessment_id')?.id;
+  const questionCode = questionFields.find((row) => libraryKeyOf(row) === 'question_id')?.id;
+  const assessmentLink = questionFields.find((row) => libraryKeyOf(row) === 'risk_assessment')?.id;
+  if (!assessmentCode || !questionCode || !assessmentLink) return;
+  const assessments = await submissionsFor(client, assessmentFormId);
+  const assessmentByCode = new Map(assessments.map((row) => [String(parseSubmission(row.submission_data)[assessmentCode] || ''), row]));
+  const existing = await submissionsFor(client, questionFormId);
+  const existingCodes = new Set(existing.map((row) => String(parseSubmission(row.submission_data)[questionCode] || '')));
+  const idByKey = new Map(questionFields.map((row) => [libraryKeyOf(row), row.id]));
+  const submissions = ENTITY_STARTER_QUESTIONS.flatMap((question) => {
+    if (existingCodes.has(question.question_id)) return [];
+    const assessment = assessmentByCode.get(question.assessmentId);
+    if (!assessment) return [];
+    const submission: Record<string, unknown> = {
+      [assessmentLink]: crossRefValue([assessment], assessmentFormId),
+    };
+    for (const [key, value] of Object.entries(question)) {
+      if (key === 'assessmentId') continue;
+      const id = idByKey.get(key);
+      if (!id) continue;
+      submission[id] = key === 'question_order' ? Number(value) : value;
+    }
+    const lifecycle = idByKey.get('lifecycle_status');
+    if (lifecycle) submission[lifecycle] = 'Active';
+    return [{ form_id: questionFormId, submission_data: submission, submitted_by: input.createdBy }];
+  });
+  if (submissions.length === 0) return;
+  const { error } = await client.from('form_submissions').insert(submissions);
+  if (error) throw new Error(error.message || 'Failed to add starter risk assessment questions');
 }
 
 function linkedIds(value: unknown): string[] {
