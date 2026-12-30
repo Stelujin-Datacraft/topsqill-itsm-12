@@ -3,12 +3,12 @@
     {
       "referenceId": "grc.entity-tier",
       "name": "Entity Tier",
-      "description": "An optional reporting level for entity classes, such as Business, Application, or Asset. Apply the filter on this tier to list matching entities. Tiers organize reporting. They do not calculate the score.",
-      "previousDescription": "An optional reporting level for entity classes, such as Business, Application, or Asset. Tiers organize reporting. They do not calculate the score.",
+      "description": "An optional reporting level for entity classes, such as Business, Application, or Asset. The Entities cross-reference lists entities on this tier. Use the filter on that cross-reference to narrow the list. Tiers organize reporting. They do not calculate the score.",
+      "previousDescription": "An optional reporting level for entity classes, such as Business, Application, or Asset. Apply the filter on this tier to list matching entities. Tiers organize reporting. They do not calculate the score.",
       "submissionPrefix": "ETR",
       "pages": [
         "Tier Identification",
-        "Filter",
+        "Entities",
         "Lifecycle and Governance"
       ],
       "fields": [
@@ -53,68 +53,13 @@
           "page": "Tier Identification"
         },
         {
-          "key": "source_form",
-          "label": "Source Form",
-          "type": "select",
-          "required": false,
-          "page": "Filter",
-          "options": [
-            "Asset Register",
-            "Entity",
-            "None"
-          ],
-          "defaultValue": "None",
-          "tooltip": "Form whose records this filter selects."
-        },
-        {
-          "key": "filter_field",
-          "label": "Filter Field",
-          "type": "text",
-          "required": false,
-          "page": "Filter",
-          "placeholder": "Field label on the source form"
-        },
-        {
-          "key": "filter_operator",
-          "label": "Filter Operator",
-          "type": "select",
-          "required": false,
-          "page": "Filter",
-          "options": [
-            "equals",
-            "not_equals",
-            "contains",
-            "is_empty",
-            "is_not_empty"
-          ],
-          "defaultValue": "equals"
-        },
-        {
-          "key": "filter_value",
-          "label": "Filter Value",
-          "type": "text",
-          "required": false,
-          "page": "Filter"
-        },
-        {
-          "key": "filter_active",
-          "label": "Filter Active",
-          "type": "select",
-          "required": false,
-          "page": "Filter",
-          "options": [
-            "Yes",
-            "No"
-          ],
-          "defaultValue": "No"
-        },
-        {
           "key": "matching_entities",
           "label": "Entities",
           "type": "child-cross-reference",
           "required": false,
-          "page": "Filter",
-          "tooltip": "Entities whose Entity Tier is this tier. The list updates when an entity selects this tier."
+          "page": "Entities",
+          "tooltip": "Entities whose Entity Tier is this tier. The list updates when an entity selects this tier. Use the filter on this cross-reference to narrow the list.",
+          "previousTooltip": "Entities whose Entity Tier is this tier. The list updates when an entity selects this tier."
         },
         {
           "key": "lifecycle_status",
@@ -182,13 +127,13 @@
       "referenceId": "grc.entity-type",
       "name": "Entity Class",
       "previousName": "Entity Type",
-      "description": "A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class. Apply the filter on this class to list matching entities.",
-      "previousDescription": "A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class.",
+      "description": "A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class. The Entities cross-reference lists entities in this class. Use the filter on that cross-reference to narrow the list.",
+      "previousDescription": "A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class. Apply the filter on this class to list matching entities.",
       "submissionPrefix": "ETY",
       "pages": [
         "Class Identification",
         "Classification",
-        "Filter",
+        "Entities",
         "Lifecycle and Governance"
       ],
       "fields": [
@@ -285,68 +230,13 @@
           "previousLabel": "Type Guidance"
         },
         {
-          "key": "source_form",
-          "label": "Source Form",
-          "type": "select",
-          "required": false,
-          "page": "Filter",
-          "options": [
-            "Asset Register",
-            "Entity",
-            "None"
-          ],
-          "defaultValue": "None",
-          "tooltip": "Form whose records this filter selects."
-        },
-        {
-          "key": "filter_field",
-          "label": "Filter Field",
-          "type": "text",
-          "required": false,
-          "page": "Filter",
-          "placeholder": "Field label on the source form"
-        },
-        {
-          "key": "filter_operator",
-          "label": "Filter Operator",
-          "type": "select",
-          "required": false,
-          "page": "Filter",
-          "options": [
-            "equals",
-            "not_equals",
-            "contains",
-            "is_empty",
-            "is_not_empty"
-          ],
-          "defaultValue": "equals"
-        },
-        {
-          "key": "filter_value",
-          "label": "Filter Value",
-          "type": "text",
-          "required": false,
-          "page": "Filter"
-        },
-        {
-          "key": "filter_active",
-          "label": "Filter Active",
-          "type": "select",
-          "required": false,
-          "page": "Filter",
-          "options": [
-            "Yes",
-            "No"
-          ],
-          "defaultValue": "No"
-        },
-        {
           "key": "matching_entities",
           "label": "Entities",
           "type": "child-cross-reference",
           "required": false,
-          "page": "Filter",
-          "tooltip": "Entities whose Entity Classes include this class. The list updates when an entity selects this class."
+          "page": "Entities",
+          "tooltip": "Entities whose Entity Classes include this class. The list updates when an entity selects this class. Use the filter on this cross-reference to narrow the list.",
+          "previousTooltip": "Entities whose Entity Classes include this class. The list updates when an entity selects this class."
         },
         {
           "key": "lifecycle_status",
@@ -422,13 +312,13 @@
       "referenceId": "grc.entity-group",
       "name": "Entity Type",
       "previousName": "Entity Group",
-      "description": "A grouping of entities that share entity classes and a roll-up method. Apply the filter on this type to list matching entities.",
-      "previousDescription": "A grouping of entities that share entity classes and a roll-up method. Entity filters fill the type from a source form.",
+      "description": "A grouping of entities that share entity classes and a roll-up method. The Entities cross-reference lists entities in this type. Use the filter on that cross-reference to narrow the list.",
+      "previousDescription": "A grouping of entities that share entity classes and a roll-up method. Apply the filter on this type to list matching entities.",
       "submissionPrefix": "EGR",
       "pages": [
         "Type Identification",
         "Roll-up",
-        "Filter",
+        "Entities",
         "Lifecycle and Governance"
       ],
       "fields": [
@@ -496,68 +386,13 @@
           "previousLabel": "Group Guidance"
         },
         {
-          "key": "source_form",
-          "label": "Source Form",
-          "type": "select",
-          "required": false,
-          "page": "Filter",
-          "options": [
-            "Asset Register",
-            "Entity",
-            "None"
-          ],
-          "defaultValue": "None",
-          "tooltip": "Form whose records this filter selects."
-        },
-        {
-          "key": "filter_field",
-          "label": "Filter Field",
-          "type": "text",
-          "required": false,
-          "page": "Filter",
-          "placeholder": "Field label on the source form"
-        },
-        {
-          "key": "filter_operator",
-          "label": "Filter Operator",
-          "type": "select",
-          "required": false,
-          "page": "Filter",
-          "options": [
-            "equals",
-            "not_equals",
-            "contains",
-            "is_empty",
-            "is_not_empty"
-          ],
-          "defaultValue": "equals"
-        },
-        {
-          "key": "filter_value",
-          "label": "Filter Value",
-          "type": "text",
-          "required": false,
-          "page": "Filter"
-        },
-        {
-          "key": "filter_active",
-          "label": "Filter Active",
-          "type": "select",
-          "required": false,
-          "page": "Filter",
-          "options": [
-            "Yes",
-            "No"
-          ],
-          "defaultValue": "No"
-        },
-        {
           "key": "matching_entities",
           "label": "Entities",
           "type": "child-cross-reference",
           "required": false,
-          "page": "Filter",
-          "tooltip": "Entities whose Entity Types include this type. The list updates when an entity selects this type."
+          "page": "Entities",
+          "tooltip": "Entities whose Entity Types include this type. The list updates when an entity selects this type. Use the filter on this cross-reference to narrow the list.",
+          "previousTooltip": "Entities whose Entity Types include this type. The list updates when an entity selects this type."
         },
         {
           "key": "lifecycle_status",
@@ -1374,18 +1209,6 @@
       "description": "Asset classes."
     }
   ],
-  "filters": [
-    {
-      "filter_id": "FILTER-CRITICAL-ASSET",
-      "filter_name": "Critical assets",
-      "description": "Creates one entity for each Asset Register record whose Asset Criticality is Critical. The entity refers to that asset. The asset record is not changed except for the Scoped Entities link.",
-      "source_form": "Asset Register",
-      "filter_field": "Asset Criticality",
-      "filter_operator": "equals",
-      "filter_value": "Critical",
-      "filter_active": "Yes"
-    }
-  ],
   "classScope": {
     "TYPE-COMPANY": {
       "tierId": "TIER-BUSINESS",
@@ -1427,7 +1250,8 @@
   "previousPages": {
     "Class Identification": "Type Identification",
     "Type Identification": "Group Identification",
-    "Roll-up": "Assessment and Roll-up"
+    "Roll-up": "Assessment and Roll-up",
+    "Entities": "Filter"
   },
   "retiredForms": [
     {
@@ -1486,6 +1310,81 @@
       "formReferenceId": "grc.entity",
       "key": "parent_relationships",
       "label": "Parent Relationships"
+    },
+    {
+      "formReferenceId": "grc.entity-group",
+      "key": "source_form",
+      "label": "Source Form"
+    },
+    {
+      "formReferenceId": "grc.entity-group",
+      "key": "filter_field",
+      "label": "Filter Field"
+    },
+    {
+      "formReferenceId": "grc.entity-group",
+      "key": "filter_operator",
+      "label": "Filter Operator"
+    },
+    {
+      "formReferenceId": "grc.entity-group",
+      "key": "filter_value",
+      "label": "Filter Value"
+    },
+    {
+      "formReferenceId": "grc.entity-group",
+      "key": "filter_active",
+      "label": "Filter Active"
+    },
+    {
+      "formReferenceId": "grc.entity-type",
+      "key": "source_form",
+      "label": "Source Form"
+    },
+    {
+      "formReferenceId": "grc.entity-type",
+      "key": "filter_field",
+      "label": "Filter Field"
+    },
+    {
+      "formReferenceId": "grc.entity-type",
+      "key": "filter_operator",
+      "label": "Filter Operator"
+    },
+    {
+      "formReferenceId": "grc.entity-type",
+      "key": "filter_value",
+      "label": "Filter Value"
+    },
+    {
+      "formReferenceId": "grc.entity-type",
+      "key": "filter_active",
+      "label": "Filter Active"
+    },
+    {
+      "formReferenceId": "grc.entity-tier",
+      "key": "source_form",
+      "label": "Source Form"
+    },
+    {
+      "formReferenceId": "grc.entity-tier",
+      "key": "filter_field",
+      "label": "Filter Field"
+    },
+    {
+      "formReferenceId": "grc.entity-tier",
+      "key": "filter_operator",
+      "label": "Filter Operator"
+    },
+    {
+      "formReferenceId": "grc.entity-tier",
+      "key": "filter_value",
+      "label": "Filter Value"
+    },
+    {
+      "formReferenceId": "grc.entity-tier",
+      "key": "filter_active",
+      "label": "Filter Active"
     }
   ],
   "previousRollupOptions": [

@@ -104,7 +104,8 @@ assert.equal(entity.fields.find((field) => field.label === 'Lifecycle Status')?.
 assert.equal(entity.fields.find((field) => field.label === 'Entity Evidence')?.type, 'file');
 assert.equal(entity.fields.find((field) => field.label === 'Downstream Entities')?.type, 'child-cross-reference');
 assert.equal(entity.fields.find((field) => field.label === 'Upstream Entity')?.page, 'Relationships');
-assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Type')?.fields.find((field) => field.key === 'filter_field')?.page, 'Filter');
+assert.equal(ENTITY_MANAGEMENT_FORMS.some((form) => form.fields.some((field) => field.key === 'filter_field' || field.key === 'filter_value' || field.key === 'filter_active')), false);
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Type')?.fields.find((field) => field.key === 'matching_entities')?.page, 'Entities');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Class')?.fields.find((field) => field.key === 'matching_entities')?.type, 'child-cross-reference');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Tier')?.fields.find((field) => field.key === 'matching_entities')?.type, 'child-cross-reference');
 assert.equal(entity.fields.find((field) => field.label === 'Entity Classes')?.type, 'cross-reference');
@@ -175,10 +176,9 @@ const typeForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-
 const typeEntities = db.tables.form_fields.find((row) => row.form_id === typeForm.id && row.label === 'Entities');
 const entityTypesField = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Entity Types');
 assert.equal(JSON.parse(typeEntities.custom_config).parentFieldId, entityTypesField.id);
-const itType = db.tables.form_submissions.find((row) => row.form_id === typeForm.id && Object.values(JSON.parse(typeof row.submission_data === 'string' ? row.submission_data : JSON.stringify(row.submission_data))).includes('GROUP-IT'));
-const itData = typeof itType.submission_data === 'string' ? JSON.parse(itType.submission_data) : itType.submission_data;
-const filterField = db.tables.form_fields.find((row) => row.form_id === typeForm.id && JSON.parse(row.custom_config).libraryKey === 'filter_field');
-assert.equal(itData[filterField.id], 'Asset Criticality');
+assert.equal(db.tables.form_fields.some((row) => row.form_id === typeForm.id && JSON.parse(row.custom_config).libraryKey === 'filter_field'), false);
+assert.equal(JSON.parse(typeForm.pages).some((page: { name: string }) => page.name === 'Filter'), false);
+assert.equal(JSON.parse(typeForm.pages).some((page: { name: string }) => page.name === 'Entities'), true);
 const scoreQuery = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Rolled-up Score Calculation');
 assert.match(JSON.parse(scoreQuery.custom_config).query, /LINKED/);
 assert.equal(JSON.parse(scoreQuery.custom_config).executeOn, 'linked-change');
@@ -217,6 +217,7 @@ db.tables.forms.push(
 );
 db.tables.form_fields.push(
   { id: 'pack-field', form_id: classFormIdForRetire(), label: 'Assessment Packs', custom_config: JSON.stringify({ libraryKey: 'assessment_packs' }) },
+  { id: 'old-filter-field', form_id: db.tables.forms.find((row) => row.reference_id === 'grc.entity-group')!.id, label: 'Filter Field', custom_config: JSON.stringify({ libraryKey: 'filter_field' }) },
 );
 function classFormIdForRetire() {
   return db.tables.forms.find((row) => row.reference_id === 'grc.entity-type')!.id;
@@ -225,6 +226,7 @@ const again = await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(again.createdReferenceIds, []);
 assert.equal(db.tables.forms.some((row) => row.name === 'Assessment Pack' || row.name === 'Scope Assignment'), false);
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Assessment Packs'), false);
+assert.equal(db.tables.form_fields.some((row) => row.label === 'Filter Field'), false);
 assert.equal(db.tables.forms.length, 5);
 assert.equal(db.tables.workflows.length, 11);
 assert.equal(db.tables.reports.length, 40);

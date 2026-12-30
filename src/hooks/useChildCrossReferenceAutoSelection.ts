@@ -108,16 +108,15 @@ export function useChildCrossReferenceAutoSelection({
             }
 
             if (foundCurrentRecord) {
-              // Create display data from submission data
-              const displayData: Record<string, any> = {};
+              // Keep the full submission so a cross-reference filter can read fields that are not display columns.
+              const displayData: Record<string, any> = { ...submissionData };
               
               if (displayColumns.length > 0) {
                 for (const column of displayColumns) {
-                  displayData[column] = submissionData[column] || '-';
+                  if (displayData[column] === undefined || displayData[column] === null || displayData[column] === '') {
+                    displayData[column] = '-';
+                  }
                 }
-              } else {
-                // If no display columns specified, include basic submission data
-                displayData.submission_data = submissionData;
               }
 
               matchingSubmissions.push({
