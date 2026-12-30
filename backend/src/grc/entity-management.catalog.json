@@ -1,161 +1,38 @@
 {
   "forms": [
     {
-      "referenceId": "grc.entity-tier",
-      "name": "Entity Tier",
-      "description": "An optional reporting level for entity classes, such as Business, Application, or Asset. The Entities cross-reference lists entities on this tier. Use the filter on that cross-reference to narrow the list. Tiers organize reporting. They do not calculate the score.",
-      "previousDescription": "An optional reporting level for entity classes, such as Business, Application, or Asset. Apply the filter on this tier to list matching entities. Tiers organize reporting. They do not calculate the score.",
-      "submissionPrefix": "ETR",
-      "pages": [
-        "Tier Identification",
-        "Entities",
-        "Lifecycle and Governance"
-      ],
-      "fields": [
-        {
-          "key": "tier_id",
-          "label": "Tier ID",
-          "type": "text",
-          "required": true,
-          "page": "Tier Identification",
-          "validation": {
-            "unique": true,
-            "trim": true
-          },
-          "placeholder": "Stable tier identifier"
-        },
-        {
-          "key": "tier_name",
-          "label": "Tier Name",
-          "type": "text",
-          "required": true,
-          "page": "Tier Identification",
-          "validation": {
-            "trim": true
-          }
-        },
-        {
-          "key": "tier_level",
-          "label": "Tier Level",
-          "type": "number",
-          "required": true,
-          "page": "Tier Identification",
-          "validation": {
-            "min": 1,
-            "message": "Tier Level must be 1 or greater."
-          }
-        },
-        {
-          "key": "description",
-          "label": "Description",
-          "type": "textarea",
-          "required": true,
-          "page": "Tier Identification"
-        },
-        {
-          "key": "matching_entities",
-          "label": "Entities",
-          "type": "child-cross-reference",
-          "required": false,
-          "page": "Entities",
-          "tooltip": "Entities whose Entity Tier is this tier. The list updates when an entity selects this tier. Use the filter on this cross-reference to narrow the list.",
-          "previousTooltip": "Entities whose Entity Tier is this tier. The list updates when an entity selects this tier."
-        },
-        {
-          "key": "lifecycle_status",
-          "label": "Lifecycle Status",
-          "type": "select",
-          "required": true,
-          "page": "Lifecycle and Governance",
-          "options": [
-            "Draft",
-            "Active",
-            "Under Review",
-            "Suspended",
-            "Retired"
-          ],
-          "defaultValue": "Draft",
-          "lifecycle": true,
-          "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
-        },
-        {
-          "key": "tier_owner",
-          "label": "Tier Owner",
-          "type": "user-picker",
-          "required": true,
-          "page": "Lifecycle and Governance"
-        },
-        {
-          "key": "next_review_date",
-          "label": "Next Review Date",
-          "type": "date",
-          "required": false,
-          "page": "Lifecycle and Governance"
-        },
-        {
-          "key": "days_until_review",
-          "label": "Days Until Review",
-          "type": "number",
-          "required": false,
-          "page": "Lifecycle and Governance",
-          "enabled": false
-        },
-        {
-          "key": "review_standing",
-          "label": "Review Standing",
-          "type": "select",
-          "required": false,
-          "page": "Lifecycle and Governance",
-          "options": [
-            "On Track",
-            "Due Soon",
-            "Overdue",
-            "No Review Date"
-          ],
-          "enabled": false
-        },
-        {
-          "key": "governance_notes",
-          "label": "Governance Notes",
-          "type": "textarea",
-          "required": false,
-          "page": "Lifecycle and Governance"
-        }
-      ]
-    },
-    {
-      "referenceId": "grc.entity-type",
-      "name": "Entity Class",
+      "referenceId": "grc.entity-group",
+      "name": "Entity Group",
       "previousName": "Entity Type",
-      "description": "A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class. The Entities cross-reference lists entities in this class. Use the filter on that cross-reference to narrow the list.",
-      "previousDescription": "A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class. Apply the filter on this class to list matching entities.",
-      "submissionPrefix": "ETY",
+      "description": "A grouping of similar entities, such as Departments, and a roll-up method. The Entities cross-reference lists entities in this group. Use the filter on that cross-reference to narrow the list.",
+      "previousDescription": "A grouping of entities that share entity classes and a roll-up method. The Entities cross-reference lists entities in this type. Use the filter on that cross-reference to narrow the list.",
+      "submissionPrefix": "EGR",
       "pages": [
-        "Class Identification",
-        "Classification",
+        "Group Identification",
+        "Roll-up",
         "Entities",
         "Lifecycle and Governance"
       ],
       "fields": [
         {
-          "key": "entity_type_id",
-          "label": "Entity Class ID",
+          "key": "entity_group_id",
+          "label": "Entity Group ID",
           "type": "text",
           "required": true,
-          "page": "Class Identification",
+          "page": "Group Identification",
           "validation": {
             "unique": true,
             "trim": true
           },
-          "placeholder": "Stable entity class identifier",
+          "placeholder": "Stable entity group identifier",
           "previousLabel": "Entity Type ID"
         },
         {
-          "key": "entity_type_name",
-          "label": "Entity Class Name",
+          "key": "entity_group_name",
+          "label": "Entity Group Name",
           "type": "text",
           "required": true,
-          "page": "Class Identification",
+          "page": "Group Identification",
           "validation": {
             "trim": true
           },
@@ -166,200 +43,7 @@
           "label": "Description",
           "type": "textarea",
           "required": true,
-          "page": "Class Identification"
-        },
-        {
-          "key": "entity_category",
-          "label": "Entity Category",
-          "type": "select",
-          "required": true,
-          "page": "Classification",
-          "options": [
-            "Company",
-            "Department",
-            "Business Unit",
-            "Process",
-            "Location",
-            "Application",
-            "Asset",
-            "Vendor",
-            "Other"
-          ]
-        },
-        {
-          "key": "entity_tier",
-          "label": "Entity Tier",
-          "type": "cross-reference",
-          "required": false,
-          "page": "Classification",
-          "tooltip": "Optional reporting tier. The tier does not change the score."
-        },
-        {
-          "key": "parent_class",
-          "label": "Parent Class",
-          "type": "cross-reference",
-          "required": false,
-          "page": "Classification"
-        },
-        {
-          "key": "is_root",
-          "label": "Is Root",
-          "type": "select",
-          "required": false,
-          "page": "Classification",
-          "options": [
-            "Yes",
-            "No"
-          ],
-          "defaultValue": "No"
-        },
-        {
-          "key": "default_entity_group",
-          "label": "Default Entity Type",
-          "type": "cross-reference",
-          "required": false,
-          "page": "Classification",
-          "previousLabel": "Default Entity Group"
-        },
-        {
-          "key": "type_guidance",
-          "label": "Class Guidance",
-          "type": "textarea",
-          "required": false,
-          "page": "Classification",
-          "previousLabel": "Type Guidance"
-        },
-        {
-          "key": "matching_entities",
-          "label": "Entities",
-          "type": "child-cross-reference",
-          "required": false,
-          "page": "Entities",
-          "tooltip": "Entities whose Entity Classes include this class. The list updates when an entity selects this class. Use the filter on this cross-reference to narrow the list.",
-          "previousTooltip": "Entities whose Entity Classes include this class. The list updates when an entity selects this class."
-        },
-        {
-          "key": "lifecycle_status",
-          "label": "Lifecycle Status",
-          "type": "select",
-          "required": true,
-          "page": "Lifecycle and Governance",
-          "options": [
-            "Draft",
-            "Active",
-            "Under Review",
-            "Suspended",
-            "Retired"
-          ],
-          "defaultValue": "Draft",
-          "lifecycle": true,
-          "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
-        },
-        {
-          "key": "type_owner",
-          "label": "Class Owner",
-          "type": "user-picker",
-          "required": true,
-          "page": "Lifecycle and Governance",
-          "previousLabel": "Type Owner"
-        },
-        {
-          "key": "effective_date",
-          "label": "Effective Date",
-          "type": "date",
-          "required": false,
-          "page": "Lifecycle and Governance"
-        },
-        {
-          "key": "next_review_date",
-          "label": "Next Review Date",
-          "type": "date",
-          "required": false,
-          "page": "Lifecycle and Governance"
-        },
-        {
-          "key": "days_until_review",
-          "label": "Days Until Review",
-          "type": "number",
-          "required": false,
-          "page": "Lifecycle and Governance",
-          "enabled": false
-        },
-        {
-          "key": "review_standing",
-          "label": "Review Standing",
-          "type": "select",
-          "required": false,
-          "page": "Lifecycle and Governance",
-          "options": [
-            "On Track",
-            "Due Soon",
-            "Overdue",
-            "No Review Date"
-          ],
-          "enabled": false
-        },
-        {
-          "key": "governance_notes",
-          "label": "Governance Notes",
-          "type": "textarea",
-          "required": false,
-          "page": "Lifecycle and Governance"
-        }
-      ]
-    },
-    {
-      "referenceId": "grc.entity-group",
-      "name": "Entity Type",
-      "previousName": "Entity Group",
-      "description": "A grouping of entities that share entity classes and a roll-up method. The Entities cross-reference lists entities in this type. Use the filter on that cross-reference to narrow the list.",
-      "previousDescription": "A grouping of entities that share entity classes and a roll-up method. Apply the filter on this type to list matching entities.",
-      "submissionPrefix": "EGR",
-      "pages": [
-        "Type Identification",
-        "Roll-up",
-        "Entities",
-        "Lifecycle and Governance"
-      ],
-      "fields": [
-        {
-          "key": "entity_group_id",
-          "label": "Entity Type ID",
-          "type": "text",
-          "required": true,
-          "page": "Type Identification",
-          "validation": {
-            "unique": true,
-            "trim": true
-          },
-          "placeholder": "Stable entity type identifier",
-          "previousLabel": "Entity Group ID"
-        },
-        {
-          "key": "entity_group_name",
-          "label": "Entity Type Name",
-          "type": "text",
-          "required": true,
-          "page": "Type Identification",
-          "validation": {
-            "trim": true
-          },
-          "previousLabel": "Entity Group Name"
-        },
-        {
-          "key": "description",
-          "label": "Description",
-          "type": "textarea",
-          "required": true,
-          "page": "Type Identification"
-        },
-        {
-          "key": "entity_types",
-          "label": "Entity Classes",
-          "type": "cross-reference",
-          "required": true,
-          "page": "Roll-up",
-          "previousLabel": "Entity Types"
+          "page": "Group Identification"
         },
         {
           "key": "rollup_method",
@@ -379,11 +63,11 @@
         },
         {
           "key": "group_guidance",
-          "label": "Type Guidance",
+          "label": "Group Guidance",
           "type": "textarea",
           "required": false,
           "page": "Roll-up",
-          "previousLabel": "Group Guidance"
+          "previousLabel": "Type Guidance"
         },
         {
           "key": "matching_entities",
@@ -391,8 +75,8 @@
           "type": "child-cross-reference",
           "required": false,
           "page": "Entities",
-          "tooltip": "Entities whose Entity Types include this type. The list updates when an entity selects this type. Use the filter on this cross-reference to narrow the list.",
-          "previousTooltip": "Entities whose Entity Types include this type. The list updates when an entity selects this type."
+          "tooltip": "Entities whose Entity Groups include this group. The list updates when an entity selects this group. Use the filter on this cross-reference to narrow the list.",
+          "previousTooltip": "Entities whose Entity Groups include this group. The list updates when an entity selects this group."
         },
         {
           "key": "lifecycle_status",
@@ -413,11 +97,11 @@
         },
         {
           "key": "group_owner",
-          "label": "Type Owner",
+          "label": "Group Owner",
           "type": "user-picker",
           "required": true,
           "page": "Lifecycle and Governance",
-          "previousLabel": "Group Owner"
+          "previousLabel": "Type Owner"
         },
         {
           "key": "owning_team",
@@ -508,31 +192,14 @@
           "page": "Entity Identification"
         },
         {
-          "key": "entity_types",
-          "label": "Entity Classes",
+          "key": "entity_groups",
+          "label": "Entity Groups",
           "type": "cross-reference",
           "required": true,
           "page": "Classification and Ownership",
           "previousLabel": "Entity Types",
-          "tooltip": "Select every class that applies. An entity can have more than one class."
-        },
-        {
-          "key": "entity_groups",
-          "label": "Entity Types",
-          "type": "cross-reference",
-          "required": false,
-          "page": "Classification and Ownership",
-          "previousLabel": "Entity Groups",
-          "tooltip": "Select every type that applies.",
-          "previousTooltip": "Select every type that applies. Assessment packs come from those types."
-        },
-        {
-          "key": "entity_tier",
-          "label": "Entity Tier",
-          "type": "cross-reference",
-          "required": false,
-          "page": "Classification and Ownership",
-          "tooltip": "Optional reporting tier. The tier does not change the score."
+          "tooltip": "Select every group that applies. An entity can belong to more than one group.",
+          "previousTooltip": "Select every type that applies."
         },
         {
           "key": "refers_to_existing_record",
@@ -771,74 +438,13 @@
   ],
   "links": [
     {
-      "sourceReferenceId": "grc.entity-type",
-      "libraryKey": "entity_tier",
-      "targetReferenceId": "grc.entity-tier",
-      "targetFormName": "Entity Tier",
-      "displayKeys": [
-        "tier_id",
-        "tier_name"
-      ]
-    },
-    {
-      "sourceReferenceId": "grc.entity-type",
-      "libraryKey": "parent_class",
-      "targetReferenceId": "grc.entity-type",
-      "targetFormName": "Entity Class",
-      "displayKeys": [
-        "entity_type_id",
-        "entity_type_name"
-      ]
-    },
-    {
-      "sourceReferenceId": "grc.entity-type",
-      "libraryKey": "default_entity_group",
-      "targetReferenceId": "grc.entity-group",
-      "targetFormName": "Entity Type",
-      "displayKeys": [
-        "entity_group_id",
-        "entity_group_name"
-      ]
-    },
-    {
-      "sourceReferenceId": "grc.entity-group",
-      "libraryKey": "entity_types",
-      "targetReferenceId": "grc.entity-type",
-      "targetFormName": "Entity Class",
-      "displayKeys": [
-        "entity_type_id",
-        "entity_type_name"
-      ]
-    },
-    {
-      "sourceReferenceId": "grc.entity",
-      "libraryKey": "entity_types",
-      "targetReferenceId": "grc.entity-type",
-      "targetFormName": "Entity Class",
-      "displayKeys": [
-        "entity_type_id",
-        "entity_type_name",
-        "entity_category"
-      ]
-    },
-    {
       "sourceReferenceId": "grc.entity",
       "libraryKey": "entity_groups",
       "targetReferenceId": "grc.entity-group",
-      "targetFormName": "Entity Type",
+      "targetFormName": "Entity Group",
       "displayKeys": [
         "entity_group_id",
         "entity_group_name"
-      ]
-    },
-    {
-      "sourceReferenceId": "grc.entity",
-      "libraryKey": "entity_tier",
-      "targetReferenceId": "grc.entity-tier",
-      "targetFormName": "Entity Tier",
-      "displayKeys": [
-        "tier_id",
-        "tier_name"
       ]
     },
     {
@@ -888,26 +494,6 @@
       "libraryKey": "matching_entities",
       "parentReferenceId": "grc.entity",
       "parentLibraryKey": "entity_groups",
-      "displayKeys": [
-        "entity_id",
-        "entity_name"
-      ]
-    },
-    {
-      "formReferenceId": "grc.entity-type",
-      "libraryKey": "matching_entities",
-      "parentReferenceId": "grc.entity",
-      "parentLibraryKey": "entity_types",
-      "displayKeys": [
-        "entity_id",
-        "entity_name"
-      ]
-    },
-    {
-      "formReferenceId": "grc.entity-tier",
-      "libraryKey": "matching_entities",
-      "parentReferenceId": "grc.entity",
-      "parentLibraryKey": "entity_tier",
       "displayKeys": [
         "entity_id",
         "entity_name"
@@ -987,26 +573,6 @@
       "tooltip": "Sets Review Standing from Days Until Review."
     },
     {
-      "formReferenceId": "grc.entity-type",
-      "key": "calc_days_until_review",
-      "label": "Days Until Review",
-      "outputKey": "days_until_review",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
-      "tooltip": "Days from today until Next Review Date. Recalculated each day."
-    },
-    {
-      "formReferenceId": "grc.entity-type",
-      "key": "calc_review_standing",
-      "label": "Review Standing Calculation",
-      "outputKey": "review_standing",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
-      "tooltip": "Sets Review Standing from Days Until Review."
-    },
-    {
       "formReferenceId": "grc.entity-group",
       "key": "calc_days_until_review",
       "label": "Days Until Review",
@@ -1018,26 +584,6 @@
     },
     {
       "formReferenceId": "grc.entity-group",
-      "key": "calc_review_standing",
-      "label": "Review Standing Calculation",
-      "outputKey": "review_standing",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
-      "tooltip": "Sets Review Standing from Days Until Review."
-    },
-    {
-      "formReferenceId": "grc.entity-tier",
-      "key": "calc_days_until_review",
-      "label": "Days Until Review",
-      "outputKey": "days_until_review",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
-      "tooltip": "Days from today until Next Review Date. Recalculated each day."
-    },
-    {
-      "formReferenceId": "grc.entity-tier",
       "key": "calc_review_standing",
       "label": "Review Standing Calculation",
       "outputKey": "review_standing",
@@ -1094,162 +640,34 @@
       ]
     }
   ],
-  "types": [
-    {
-      "entity_type_id": "TYPE-COMPANY",
-      "entity_type_name": "Company",
-      "entity_category": "Company",
-      "description": "The organisation as a whole."
-    },
-    {
-      "entity_type_id": "TYPE-DEPT",
-      "entity_type_name": "Department",
-      "entity_category": "Department",
-      "description": "A department inside the organisation."
-    },
-    {
-      "entity_type_id": "TYPE-BU",
-      "entity_type_name": "Business Unit",
-      "entity_category": "Business Unit",
-      "description": "A business unit."
-    },
-    {
-      "entity_type_id": "TYPE-PROCESS",
-      "entity_type_name": "Process",
-      "entity_category": "Process",
-      "description": "A business or operational process."
-    },
-    {
-      "entity_type_id": "TYPE-LOCATION",
-      "entity_type_name": "Location",
-      "entity_category": "Location",
-      "description": "A site or location."
-    },
-    {
-      "entity_type_id": "TYPE-APP",
-      "entity_type_name": "Application",
-      "entity_category": "Application",
-      "description": "A business application."
-    },
-    {
-      "entity_type_id": "TYPE-ASSET",
-      "entity_type_name": "Asset",
-      "entity_category": "Asset",
-      "description": "An asset. An Asset Register record can be linked as this entity."
-    },
-    {
-      "entity_type_id": "TYPE-VENDOR",
-      "entity_type_name": "Vendor",
-      "entity_category": "Vendor",
-      "description": "A third party or vendor."
-    }
-  ],
   "groups": [
     {
       "entity_group_id": "GROUP-IT",
       "entity_group_name": "IT risk",
       "description": "Application and asset entities.",
-      "rollup_method": "Highest",
-      "typeIds": [
-        "TYPE-APP",
-        "TYPE-ASSET"
-      ]
+      "rollup_method": "Highest"
     },
     {
       "entity_group_id": "GROUP-OPS",
       "entity_group_name": "Operational risk",
       "description": "Organisation, process, and location entities.",
-      "rollup_method": "Highest",
-      "typeIds": [
-        "TYPE-COMPANY",
-        "TYPE-DEPT",
-        "TYPE-BU",
-        "TYPE-PROCESS",
-        "TYPE-LOCATION"
-      ]
+      "rollup_method": "Highest"
     },
     {
       "entity_group_id": "GROUP-VENDOR",
       "entity_group_name": "Vendor risk",
       "description": "Vendor entities.",
-      "rollup_method": "Highest",
-      "typeIds": [
-        "TYPE-VENDOR"
-      ]
+      "rollup_method": "Highest"
     },
     {
       "entity_group_id": "GROUP-BCP",
       "entity_group_name": "Continuity",
       "description": "Critical process, location, and application entities.",
-      "rollup_method": "Highest",
-      "typeIds": [
-        "TYPE-PROCESS",
-        "TYPE-LOCATION",
-        "TYPE-APP"
-      ]
+      "rollup_method": "Highest"
     }
   ],
-  "tiers": [
-    {
-      "tier_id": "TIER-BUSINESS",
-      "tier_name": "Business",
-      "tier_level": "1",
-      "description": "Organisation, department, process, location, and vendor classes."
-    },
-    {
-      "tier_id": "TIER-APPLICATION",
-      "tier_name": "Application",
-      "tier_level": "2",
-      "description": "Application classes."
-    },
-    {
-      "tier_id": "TIER-ASSET",
-      "tier_name": "Asset",
-      "tier_level": "3",
-      "description": "Asset classes."
-    }
-  ],
-  "classScope": {
-    "TYPE-COMPANY": {
-      "tierId": "TIER-BUSINESS",
-      "isRoot": "Yes"
-    },
-    "TYPE-DEPT": {
-      "tierId": "TIER-BUSINESS",
-      "parentId": "TYPE-COMPANY",
-      "isRoot": "No"
-    },
-    "TYPE-BU": {
-      "tierId": "TIER-BUSINESS",
-      "parentId": "TYPE-COMPANY",
-      "isRoot": "No"
-    },
-    "TYPE-PROCESS": {
-      "tierId": "TIER-BUSINESS",
-      "parentId": "TYPE-DEPT",
-      "isRoot": "No"
-    },
-    "TYPE-LOCATION": {
-      "tierId": "TIER-BUSINESS",
-      "parentId": "TYPE-COMPANY",
-      "isRoot": "No"
-    },
-    "TYPE-APP": {
-      "tierId": "TIER-APPLICATION",
-      "isRoot": "Yes"
-    },
-    "TYPE-ASSET": {
-      "tierId": "TIER-ASSET",
-      "isRoot": "Yes"
-    },
-    "TYPE-VENDOR": {
-      "tierId": "TIER-BUSINESS",
-      "isRoot": "Yes"
-    }
-  },
   "previousPages": {
-    "Class Identification": "Type Identification",
-    "Type Identification": "Group Identification",
+    "Group Identification": "Type Identification",
     "Roll-up": "Assessment and Roll-up",
     "Entities": "Filter"
   },
@@ -1282,6 +700,25 @@
       "name": "Entity Relationship",
       "workflowReferenceIds": [
         "grc.entity.agent.relationship"
+      ]
+    },
+    {
+      "referenceId": "grc.entity-type",
+      "name": "Entity Class",
+      "previousNames": [
+        "Entity Type"
+      ],
+      "workflowReferenceIds": [
+        "grc.entity.agent.type-submitted",
+        "grc.entity.agent.type-review-due"
+      ]
+    },
+    {
+      "referenceId": "grc.entity-tier",
+      "name": "Entity Tier",
+      "workflowReferenceIds": [
+        "grc.entity.agent.tier-submitted",
+        "grc.entity.agent.tier-review-due"
       ]
     }
   ],
@@ -1337,54 +774,29 @@
       "label": "Filter Active"
     },
     {
-      "formReferenceId": "grc.entity-type",
-      "key": "source_form",
-      "label": "Source Form"
+      "formReferenceId": "grc.entity-group",
+      "key": "entity_types",
+      "label": "Entity Classes"
     },
     {
-      "formReferenceId": "grc.entity-type",
-      "key": "filter_field",
-      "label": "Filter Field"
+      "formReferenceId": "grc.entity-group",
+      "key": "entity_types",
+      "label": "Entity Types"
     },
     {
-      "formReferenceId": "grc.entity-type",
-      "key": "filter_operator",
-      "label": "Filter Operator"
+      "formReferenceId": "grc.entity",
+      "key": "entity_types",
+      "label": "Entity Classes"
     },
     {
-      "formReferenceId": "grc.entity-type",
-      "key": "filter_value",
-      "label": "Filter Value"
+      "formReferenceId": "grc.entity",
+      "key": "entity_types",
+      "label": "Entity Types"
     },
     {
-      "formReferenceId": "grc.entity-type",
-      "key": "filter_active",
-      "label": "Filter Active"
-    },
-    {
-      "formReferenceId": "grc.entity-tier",
-      "key": "source_form",
-      "label": "Source Form"
-    },
-    {
-      "formReferenceId": "grc.entity-tier",
-      "key": "filter_field",
-      "label": "Filter Field"
-    },
-    {
-      "formReferenceId": "grc.entity-tier",
-      "key": "filter_operator",
-      "label": "Filter Operator"
-    },
-    {
-      "formReferenceId": "grc.entity-tier",
-      "key": "filter_value",
-      "label": "Filter Value"
-    },
-    {
-      "formReferenceId": "grc.entity-tier",
-      "key": "filter_active",
-      "label": "Filter Active"
+      "formReferenceId": "grc.entity",
+      "key": "entity_tier",
+      "label": "Entity Tier"
     }
   ],
   "previousRollupOptions": [

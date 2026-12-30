@@ -93,10 +93,12 @@ function memoryClient() {
   return { from, tables };
 }
 
-assert.equal(ENTITY_MANAGEMENT_FORMS.length, 4);
-assert.equal(ENTITY_MANAGEMENT_REFERENCE_IDS.length, 4);
-assert.equal(ENTITY_MANAGEMENT_FORMS.some((form) => form.name === 'Assessment Pack' || form.name === 'Scope Assignment' || form.name === 'Entity Filter' || form.name === 'Entity Relationship'), false);
+assert.equal(ENTITY_MANAGEMENT_FORMS.length, 2);
+assert.equal(ENTITY_MANAGEMENT_REFERENCE_IDS.length, 2);
+assert.equal(ENTITY_MANAGEMENT_FORMS.some((form) => form.name === 'Assessment Pack' || form.name === 'Scope Assignment' || form.name === 'Entity Filter' || form.name === 'Entity Relationship' || form.name === 'Entity Class' || form.name === 'Entity Tier' || form.name === 'Entity Type'), false);
 assert.equal(isEntityManagementReference(ENTITY_REFERENCE_ID), true);
+assert.equal(isEntityManagementReference('grc.entity-type'), true);
+assert.equal(isEntityManagementReference('grc.entity-tier'), true);
 assert.equal(ENTITY_ROLE_SPECS.length, 6);
 
 const entity = ENTITY_MANAGEMENT_FORMS.find((form) => form.referenceId === ENTITY_REFERENCE_ID)!;
@@ -105,13 +107,14 @@ assert.equal(entity.fields.find((field) => field.label === 'Entity Evidence')?.t
 assert.equal(entity.fields.find((field) => field.label === 'Downstream Entities')?.type, 'child-cross-reference');
 assert.equal(entity.fields.find((field) => field.label === 'Upstream Entity')?.page, 'Relationships');
 assert.equal(ENTITY_MANAGEMENT_FORMS.some((form) => form.fields.some((field) => field.key === 'filter_field' || field.key === 'filter_value' || field.key === 'filter_active')), false);
-assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Type')?.fields.find((field) => field.key === 'matching_entities')?.page, 'Entities');
-assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Class')?.fields.find((field) => field.key === 'matching_entities')?.type, 'child-cross-reference');
-assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Tier')?.fields.find((field) => field.key === 'matching_entities')?.type, 'child-cross-reference');
-assert.equal(entity.fields.find((field) => field.label === 'Entity Classes')?.type, 'cross-reference');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Group')?.fields.find((field) => field.key === 'matching_entities')?.page, 'Entities');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Group')?.fields.find((field) => field.key === 'matching_entities')?.type, 'child-cross-reference');
+assert.equal(entity.fields.find((field) => field.label === 'Entity Groups')?.type, 'cross-reference');
+assert.equal(entity.fields.find((field) => field.label === 'Entity Groups')?.required, true);
+assert.equal(entity.fields.some((field) => field.key === 'entity_types' || field.key === 'entity_tier'), false);
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Group')?.fields.some((field) => field.key === 'entity_types'), false);
 assert.equal(entity.fields.find((field) => field.label === 'Refers to Existing Record')?.type, 'select');
-assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Class')?.previousName, 'Entity Type');
-assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Type')?.previousName, 'Entity Group');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Group')?.previousName, 'Entity Type');
 assert.ok(ENTITY_CALCULATIONS.some((calc) => calc.query.includes('LINKED(')));
 assert.ok(ENTITY_CALCULATIONS.every((calc) => calc.query.includes('UPDATE FORM')));
 
@@ -141,18 +144,18 @@ for (const [key, label] of [['asset_id', 'Asset ID'], ['asset_name', 'Asset Name
 }
 const created = await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(created.createdReferenceIds, ENTITY_MANAGEMENT_FORMS.map((form) => form.referenceId));
-assert.equal(db.tables.forms.length, 5);
+assert.equal(db.tables.forms.length, 3);
 assert.equal(db.tables.solutions[0].name, 'Entity Management');
-assert.equal(db.tables.solution_forms.length, 4);
+assert.equal(db.tables.solution_forms.length, 2);
 assert.equal(db.tables.roles.length, 6);
 assert.equal(db.tables.groups.length, 6);
-assert.equal(db.tables.workflows.length, 11);
-assert.equal(db.tables.dashboards.length, 4);
-assert.equal(db.tables.reports.length, 40);
-assert.equal(db.tables.report_components.length, 40);
-assert.equal(db.tables.form_submissions.length, 15);
-assert.equal(db.tables.forms.find((row) => row.reference_id === 'grc.entity-type')?.name, 'Entity Class');
-assert.equal(db.tables.forms.find((row) => row.reference_id === 'grc.entity-group')?.name, 'Entity Type');
+assert.equal(db.tables.workflows.length, 7);
+assert.equal(db.tables.dashboards.length, 2);
+assert.equal(db.tables.reports.length, 20);
+assert.equal(db.tables.report_components.length, 20);
+assert.equal(db.tables.form_submissions.length, 4);
+assert.equal(db.tables.forms.some((row) => row.reference_id === 'grc.entity-type' || row.reference_id === 'grc.entity-tier'), false);
+assert.equal(db.tables.forms.find((row) => row.reference_id === 'grc.entity-group')?.name, 'Entity Group');
 assert.ok(db.tables.form_fields.some((row) => row.form_id === assetFormId && row.label === 'Scoped Entities'));
 assert.ok(db.tables.workflows.some((row) => row.reference_id === 'grc.entity.agent.critical-asset-daily'));
 const submitAgent = db.tables.workflows.find((row) => row.reference_id === 'grc.entity.agent.critical-asset-submit');
@@ -161,8 +164,8 @@ const submitConfig = typeof submitCondition.config === 'string' ? JSON.parse(sub
 assert.equal(submitConfig.enhancedCondition.conditions.length, 2);
 assert.equal(submitConfig.enhancedCondition.conditions[1].fieldLevelCondition.operator, 'is_empty');
 assert.equal(submitConfig.enhancedCondition.conditions[1].fieldLevelCondition.fieldLabel, 'Scoped Entities');
-assert.equal(db.tables.forms.some((row) => ['grc.entity-assessment-pack', 'grc.entity-scope-assignment', 'grc.entity-filter', 'grc.entity-relationship'].includes(row.reference_id)), false);
-assert.equal(db.tables.form_fields.some((row) => row.label === 'Assessment Packs' || row.label === 'Scope Assignments'), false);
+assert.equal(db.tables.forms.some((row) => ['grc.entity-assessment-pack', 'grc.entity-scope-assignment', 'grc.entity-filter', 'grc.entity-relationship', 'grc.entity-type', 'grc.entity-tier'].includes(row.reference_id)), false);
+assert.equal(db.tables.form_fields.some((row) => row.label === 'Assessment Packs' || row.label === 'Scope Assignments' || row.label === 'Entity Classes' || row.label === 'Entity Tier'), false);
 assert.equal(db.tables.dashboards.every((row) => Boolean(row.form_id)), true);
 assert.equal(db.tables.workflows.every((row) => Boolean(row.form_id)), true);
 
@@ -172,13 +175,15 @@ assert.equal(JSON.parse(lifecycle.custom_config).displayAsLifecycle, true);
 const child = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Downstream Entities');
 const parentField = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Upstream Entity');
 assert.equal(JSON.parse(child.custom_config).parentFieldId, parentField.id);
-const typeForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-group');
-const typeEntities = db.tables.form_fields.find((row) => row.form_id === typeForm.id && row.label === 'Entities');
-const entityTypesField = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Entity Types');
-assert.equal(JSON.parse(typeEntities.custom_config).parentFieldId, entityTypesField.id);
-assert.equal(db.tables.form_fields.some((row) => row.form_id === typeForm.id && JSON.parse(row.custom_config).libraryKey === 'filter_field'), false);
-assert.equal(JSON.parse(typeForm.pages).some((page: { name: string }) => page.name === 'Filter'), false);
-assert.equal(JSON.parse(typeForm.pages).some((page: { name: string }) => page.name === 'Entities'), true);
+const groupForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-group');
+const groupEntities = db.tables.form_fields.find((row) => row.form_id === groupForm.id && row.label === 'Entities');
+const entityGroupsField = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Entity Groups');
+assert.equal(JSON.parse(groupEntities.custom_config).parentFieldId, entityGroupsField.id);
+assert.equal(entityGroupsField.required, true);
+assert.equal(db.tables.form_fields.some((row) => row.form_id === groupForm.id && JSON.parse(row.custom_config).libraryKey === 'filter_field'), false);
+assert.equal(JSON.parse(groupForm.pages).some((page: { name: string }) => page.name === 'Filter'), false);
+assert.equal(JSON.parse(groupForm.pages).some((page: { name: string }) => page.name === 'Entities'), true);
+assert.equal(JSON.parse(groupForm.pages).some((page: { name: string }) => page.name === 'Group Identification'), true);
 const scoreQuery = db.tables.form_fields.find((row) => row.form_id === entityForm.id && row.label === 'Rolled-up Score Calculation');
 assert.match(JSON.parse(scoreQuery.custom_config).query, /LINKED/);
 assert.equal(JSON.parse(scoreQuery.custom_config).executeOn, 'linked-change');
@@ -215,38 +220,55 @@ db.tables.forms.push(
   { id: 'pack-form', project_id: input.projectId, reference_id: 'grc.entity-assessment-pack', name: 'Assessment Pack' },
   { id: 'scope-form', project_id: input.projectId, reference_id: 'grc.entity-scope-assignment', name: 'Scope Assignment' },
 );
-db.tables.form_fields.push(
-  { id: 'pack-field', form_id: classFormIdForRetire(), label: 'Assessment Packs', custom_config: JSON.stringify({ libraryKey: 'assessment_packs' }) },
-  { id: 'old-filter-field', form_id: db.tables.forms.find((row) => row.reference_id === 'grc.entity-group')!.id, label: 'Filter Field', custom_config: JSON.stringify({ libraryKey: 'filter_field' }) },
+db.tables.forms.push(
+  { id: 'class-form', project_id: input.projectId, reference_id: 'grc.entity-type', name: 'Entity Class' },
+  { id: 'tier-form', project_id: input.projectId, reference_id: 'grc.entity-tier', name: 'Entity Tier' },
 );
-function classFormIdForRetire() {
-  return db.tables.forms.find((row) => row.reference_id === 'grc.entity-type')!.id;
-}
+db.tables.form_fields.push(
+  { id: 'pack-field', form_id: 'class-form', label: 'Assessment Packs', custom_config: JSON.stringify({ libraryKey: 'assessment_packs' }) },
+  { id: 'old-filter-field', form_id: db.tables.forms.find((row) => row.reference_id === 'grc.entity-group')!.id, label: 'Filter Field', custom_config: JSON.stringify({ libraryKey: 'filter_field' }) },
+  { id: 'old-class-field', form_id: entityForm.id, label: 'Entity Classes', required: true, custom_config: JSON.stringify({ libraryKey: 'entity_types' }) },
+  { id: 'old-tier-field', form_id: entityForm.id, label: 'Entity Tier', required: false, custom_config: JSON.stringify({ libraryKey: 'entity_tier' }) },
+  { id: 'old-group-class-field', form_id: db.tables.forms.find((row) => row.reference_id === 'grc.entity-group')!.id, label: 'Entity Classes', required: true, custom_config: JSON.stringify({ libraryKey: 'entity_types' }) },
+);
 const again = await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(again.createdReferenceIds, []);
-assert.equal(db.tables.forms.some((row) => row.name === 'Assessment Pack' || row.name === 'Scope Assignment'), false);
+assert.equal(db.tables.forms.some((row) => row.name === 'Assessment Pack' || row.name === 'Scope Assignment' || row.name === 'Entity Class' || row.name === 'Entity Tier'), false);
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Assessment Packs'), false);
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Filter Field'), false);
-assert.equal(db.tables.forms.length, 5);
-assert.equal(db.tables.workflows.length, 11);
-assert.equal(db.tables.reports.length, 40);
-assert.equal(db.tables.form_submissions.length, 15);
+assert.equal(db.tables.form_fields.some((row) => row.label === 'Entity Classes' || row.label === 'Entity Tier'), false);
+assert.equal(db.tables.forms.length, 3);
+assert.equal(db.tables.workflows.length, 7);
+assert.equal(db.tables.reports.length, 20);
+assert.equal(db.tables.form_submissions.length, 4);
 
-const classForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-type');
-classForm.name = 'Entity Type';
-const classIdField = db.tables.form_fields.find((row) => row.form_id === classForm.id && JSON.parse(row.custom_config).libraryKey === 'entity_type_id');
-classIdField.label = 'Entity Type ID';
-const tierField = db.tables.form_fields.find((row) => row.form_id === classForm.id && JSON.parse(row.custom_config).libraryKey === 'entity_tier');
-db.tables.form_fields = db.tables.form_fields.filter((row) => row.id !== tierField.id);
+db.tables.forms.push({ id: 'legacy-class-form', project_id: input.projectId, reference_id: 'grc.entity-type', name: 'Entity Type' });
 await provisionEntityManagementIfMissing(db, input);
-assert.equal(classForm.name, 'Entity Class');
-assert.equal(classIdField.label, 'Entity Class ID');
-assert.ok(db.tables.form_fields.some((row) => row.form_id === classForm.id && JSON.parse(row.custom_config).libraryKey === 'entity_tier'));
-classForm.name = 'Custom classes';
-classIdField.label = 'Custom class id';
+assert.equal(db.tables.forms.some((row) => row.reference_id === 'grc.entity-type'), false);
+
+db.tables.forms.push({ id: 'custom-class-form', project_id: input.projectId, reference_id: 'grc.entity-type', name: 'Custom classes' });
 await provisionEntityManagementIfMissing(db, input);
-assert.equal(classForm.name, 'Custom classes');
-assert.equal(classIdField.label, 'Custom class id');
+assert.equal(db.tables.forms.find((row) => row.id === 'custom-class-form')?.name, 'Custom classes');
+db.tables.forms = db.tables.forms.filter((row) => row.id !== 'custom-class-form');
+
+const renamedGroup = db.tables.forms.find((row) => row.reference_id === 'grc.entity-group');
+renamedGroup.name = 'Entity Type';
+const groupIdField = db.tables.form_fields.find((row) => row.form_id === renamedGroup.id && JSON.parse(row.custom_config).libraryKey === 'entity_group_id');
+groupIdField.label = 'Entity Type ID';
+entityGroupsField.label = 'Entity Types';
+entityGroupsField.required = false;
+entityGroupsField.tooltip = 'Select every type that applies.';
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(renamedGroup.name, 'Entity Group');
+assert.equal(groupIdField.label, 'Entity Group ID');
+assert.equal(entityGroupsField.label, 'Entity Groups');
+assert.equal(entityGroupsField.required, true);
+assert.equal(entityGroupsField.tooltip, 'Select every group that applies. An entity can belong to more than one group.');
+renamedGroup.name = 'Custom groups';
+groupIdField.label = 'Custom group id';
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(renamedGroup.name, 'Custom groups');
+assert.equal(groupIdField.label, 'Custom group id');
 
 submitCondition.label = 'Asset Criticality is Critical';
 submitCondition.config = {

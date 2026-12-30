@@ -10,17 +10,12 @@ import {
   ENTITY_MANAGEMENT_REFERENCE_IDS,
   ENTITY_ROLE_SPECS,
   ENTITY_SOLUTION_NAME,
-  ENTITY_STARTER_TYPES,
   ENTITY_STARTER_GROUPS,
-  ENTITY_STARTER_TIERS,
-  ENTITY_STARTER_CLASS_SCOPE,
   ENTITY_REFERENCE_ID,
-  ENTITY_CLASS_REFERENCE_ID,
+  ENTITY_GROUP_REFERENCE_ID,
   ENTITY_RELATIONSHIP_REFERENCE_ID,
   RETIRED_ENTITY_FIELDS,
   RETIRED_ENTITY_FORMS,
-  ENTITY_TYPE_REFERENCE_ID,
-  ENTITY_TIER_REFERENCE_ID,
   PREVIOUS_ENTITY_PAGE_NAMES,
   PREVIOUS_ROLLUP_METHOD_OPTIONS,
   type EntityFormSpec,
@@ -105,12 +100,6 @@ function firstReference(value: unknown): { id?: string; submission_ref_id?: stri
   return null;
 }
 
-function referenceMatches(value: unknown, row: { id: string; submission_ref_id?: string | null }) {
-  const ref = firstReference(value);
-  if (!ref) return false;
-  return ref.id === row.id || Boolean(row.submission_ref_id && ref.submission_ref_id === row.submission_ref_id);
-}
-
 /** Copies Entity Relationship parents onto Upstream Entity before that form is retired. */
 async function migrateRelationshipParents(client: DbClient, projectId: string) {
   const relationship = await findForm(client, projectId, ENTITY_RELATIONSHIP_REFERENCE_ID);
@@ -170,7 +159,8 @@ async function retireRemovedForms(client: DbClient, projectId: string) {
     }
 
     const form = await findForm(client, projectId, retired.referenceId);
-    if (!form || form.name !== retired.name) continue;
+    const retiredNames: string[] = [retired.name, ...('previousNames' in retired ? retired.previousNames : [])];
+    if (!form || !retiredNames.includes(String(form.name || ''))) continue;
     await client.from('solution_forms').delete().eq('form_id', form.id);
     await client.from('form_submissions').delete().eq('form_id', form.id);
     await client.from('form_fields').delete().eq('form_id', form.id);
@@ -187,7 +177,7 @@ async function findForm(client: DbClient, projectId: string, referenceId: string
 }
 
 async function fieldsForForm(client: DbClient, formId: string) {
-  const { data, error } = await client.from('form_fields').select('id, form_id, label, field_type, custom_config, field_order, options, tooltip').eq('form_id', formId);
+  const { data, error } = await client.from('form_fields').select('id, form_id, label, field_type, custom_config, field_order, options, tooltip, required').eq('form_id', formId);
   if (error) throw new Error(error.message || 'Failed to load form fields');
   return (data || []) as Array<Record<string, any>>;
 }
@@ -273,6 +263,9 @@ async function upgradeExistingForm(
       const fieldPatch: Record<string, unknown> = {};
       if (item.previousLabel && existing.label === item.previousLabel) fieldPatch.label = item.label;
       if (item.previousTooltip && existing.tooltip === item.previousTooltip) fieldPatch.tooltip = item.tooltip || '';
+      if (item.key === 'entity_groups' && item.required && existing.required !== true && [item.label, item.previousLabel].includes(existing.label)) {
+        fieldPatch.required = true;
+      }
       if (item.key === 'rollup_method') {
         const current = optionValues(existing.options);
         if (current.length === PREVIOUS_ROLLUP_METHOD_OPTIONS.length && PREVIOUS_ROLLUP_METHOD_OPTIONS.every((option, index) => current[index] === option)) {
@@ -624,8 +617,9 @@ async function ensureSolution(
   const { data, error } = await client.from('solutions').select('id, name, description').eq('project_id', input.projectId).eq('name', ENTITY_SOLUTION_NAME).limit(1);
   if (error) throw new Error(error.message || 'Failed to look up Entity Management');
   let solution = Array.isArray(data) ? data[0] : data;
-  const solutionDescription = 'Backbone scope for GRC. Entity classes, types, tiers, and entities.';
+  const solutionDescription = 'Backbone scope for GRC. Entity groups and entities.';
   const previousSolutionDescriptions = [
+    'Backbone scope for GRC. Entity classes, types, tiers, and entities.',
     'Backbone scope for GRC. Entity classes, types, tiers, filters, entities, and relationships.',
     'Backbone scope for GRC. Entity classes, types, tiers, filters, entities, relationships, assessment packs, and scope assignments.',
     'Backbone scope for GRC. Entities, types, groups, relationships, assessment packs, and scope assignments.',
@@ -740,7 +734,7 @@ async function ensureWorkflows(
     formName: 'Entity',
     ownerFieldId: owner.id,
     subject: 'Entity submitted',
-        message: 'An entity record was submitted. Review the owner, classes, types, and next review date.',
+        message: 'An entity record was submitted. Review the owner, groups, and next review date.',
   });
   await ensureNotifyWorkflow(client, input, {
     referenceId: 'grc.entity.agent.active',
@@ -753,7 +747,7 @@ async function ensureWorkflows(
     conditionLabel: 'Lifecycle Status',
     conditionValue: 'Active',
     subject: 'Entity is active',
-    message: 'This entity is Active. Confirm the owner, classes, types, and review date.',
+    message: 'This entity is Active. Confirm the owner, groups, and review date.',
   });
   if (standing) {
     await ensureScheduleWorkflow(client, input, {
@@ -767,9 +761,7 @@ async function ensureWorkflows(
   }
 
   const reviewAgents = [
-    { referenceId: ENTITY_CLASS_REFERENCE_ID, slug: 'type', name: 'Entity Class', ownerKey: 'type_owner' },
-    { referenceId: ENTITY_TYPE_REFERENCE_ID, slug: 'group', name: 'Entity Type', ownerKey: 'group_owner' },
-    { referenceId: ENTITY_TIER_REFERENCE_ID, slug: 'tier', name: 'Entity Tier', ownerKey: 'tier_owner' },
+    { referenceId: ENTITY_GROUP_REFERENCE_ID, slug: 'group', name: 'Entity Group', ownerKey: 'group_owner' },
   ];
   for (const item of reviewAgents) {
     const form = forms.get(item.referenceId);
@@ -807,10 +799,8 @@ async function ensureWorkflows(
 
 async function renameStarterWorkflows(client: DbClient, projectId: string) {
   const renames = [
-    { referenceId: 'grc.entity.agent.type-submitted', from: 'Entity Type agent', to: 'Entity Class agent', previousDescription: 'Notifies the submitter when a entity type is submitted.', description: 'Notifies the submitter when a entity class is submitted.' },
-    { referenceId: 'grc.entity.agent.type-review-due', from: 'Entity Type review agent', to: 'Entity Class review agent', previousDescription: 'Each day, notifies the submitter when Entity Type Review Standing is Overdue.', description: 'Each day, notifies the submitter when Entity Class Review Standing is Overdue.' },
-    { referenceId: 'grc.entity.agent.group-submitted', from: 'Entity Group agent', to: 'Entity Type agent', previousDescription: 'Notifies the submitter when a entity group is submitted.', description: 'Notifies the submitter when a entity type is submitted.' },
-    { referenceId: 'grc.entity.agent.group-review-due', from: 'Entity Group review agent', to: 'Entity Type review agent', previousDescription: 'Each day, notifies the submitter when Entity Group Review Standing is Overdue.', description: 'Each day, notifies the submitter when Entity Type Review Standing is Overdue.' },
+    { referenceId: 'grc.entity.agent.group-submitted', from: 'Entity Type agent', to: 'Entity Group agent', previousDescription: 'Notifies the submitter when a entity type is submitted.', description: 'Notifies the submitter when a entity group is submitted.' },
+    { referenceId: 'grc.entity.agent.group-review-due', from: 'Entity Type review agent', to: 'Entity Group review agent', previousDescription: 'Each day, notifies the submitter when Entity Type Review Standing is Overdue.', description: 'Each day, notifies the submitter when Entity Group Review Standing is Overdue.' },
   ];
   for (const item of renames) {
     const { data, error } = await client.from('workflows').select('id, name, description').eq('project_id', projectId).eq('reference_id', item.referenceId).limit(1);
@@ -1072,21 +1062,30 @@ async function upgradeCriticalAssetSubmitWorkflow(
   if (error) throw new Error(error.message || 'Failed to update the critical asset entity agent condition');
 }
 
-async function upgradeCriticalAssetTier(client: DbClient, workflowId: string, tierFieldId?: string, tierValue?: unknown) {
-  if (!tierFieldId || !tierValue) return;
+async function upgradeCriticalAssetScope(
+  client: DbClient,
+  workflowId: string,
+  entityFieldIds: Set<string>,
+  groupFieldId?: string,
+  groupValue?: unknown,
+) {
   const { data: nodes, error } = await client.from('workflow_nodes').select('id, node_type, config').eq('workflow_id', workflowId);
   if (error) throw new Error(error.message || 'Failed to read the critical asset workflow');
   const actionNode = (Array.isArray(nodes) ? nodes : []).find((row) => row.node_type === 'action');
   if (!actionNode) return;
   const config = typeof actionNode.config === 'string' ? JSON.parse(actionNode.config) : actionNode.config;
-  const values = Array.isArray(config?.fieldValues) ? config.fieldValues as Array<{ fieldId?: string; staticValue?: unknown }> : [];
-  if (values.some((item) => item.fieldId === tierFieldId)) return;
+  const values = Array.isArray(config?.fieldValues) ? config.fieldValues as Array<{ fieldId?: string; valueType?: string; staticValue?: unknown }> : [];
   const starter = values.some((item) => item.staticValue === 'Generated from the Asset Register by the critical asset entity filter.');
   if (!starter) return;
+  const next = values.filter((item) => item.fieldId && entityFieldIds.has(item.fieldId));
+  if (groupFieldId && groupValue && !next.some((item) => item.fieldId === groupFieldId)) {
+    next.push({ fieldId: groupFieldId, valueType: 'static', staticValue: groupValue });
+  }
+  if (JSON.stringify(next) === JSON.stringify(values)) return;
   const { error: updateError } = await client.from('workflow_nodes').update({
-    config: { ...config, fieldValues: [...values, { fieldId: tierFieldId, valueType: 'static', staticValue: tierValue }] },
+    config: { ...config, fieldValues: next },
   }).eq('id', actionNode.id);
-  if (updateError) throw new Error(updateError.message || 'Failed to add Entity Tier to the critical asset workflow');
+  if (updateError) throw new Error(updateError.message || 'Failed to update the critical asset workflow');
 }
 
 async function recordByCode(client: DbClient, formId: string, codeKey: string, code: string) {
@@ -1122,9 +1121,8 @@ async function ensureCriticalAssetWorkflows(
 ) {
   const asset = forms.get(ASSET_REGISTER_REFERENCE_ID);
   const entity = forms.get(ENTITY_REFERENCE_ID);
-  const classForm = forms.get(ENTITY_CLASS_REFERENCE_ID);
-  const typeForm = forms.get(ENTITY_TYPE_REFERENCE_ID);
-  if (!asset || !entity || !classForm || !typeForm) return;
+  const groupForm = forms.get(ENTITY_GROUP_REFERENCE_ID);
+  if (!asset || !entity || !groupForm) return;
 
   const assetFields = await fieldsForForm(client, asset.id);
   const entityFields = await fieldsForForm(client, entity.id);
@@ -1137,13 +1135,10 @@ async function ensureCriticalAssetWorkflows(
   const assetOwner = assetKey('asset_owner');
   if (!criticalityId || !scopedId || !assetId || !assetName || !assetOwner) return;
 
-  const assetClass = await recordByCode(client, classForm.id, 'entity_type_id', 'TYPE-ASSET');
-  const itType = await recordByCode(client, typeForm.id, 'entity_group_id', 'GROUP-IT');
-  const tierForm = forms.get(ENTITY_TIER_REFERENCE_ID);
-  const assetTier = tierForm ? await recordByCode(client, tierForm.id, 'tier_id', 'TIER-ASSET') : null;
-  if (!assetClass || !itType) return;
+  const itGroup = await recordByCode(client, groupForm.id, 'entity_group_id', 'GROUP-IT');
+  if (!itGroup) return;
 
-  const requiredTargets = ['entity_id', 'entity_name', 'entity_owner', 'source_record_id', 'criticality', 'description', 'entity_types', 'entity_groups', 'refers_to_existing_record', 'source_form', 'lifecycle_status'];
+  const requiredTargets = ['entity_id', 'entity_name', 'entity_owner', 'source_record_id', 'criticality', 'description', 'entity_groups', 'refers_to_existing_record', 'source_form', 'lifecycle_status'];
   if (requiredTargets.some((key) => !entityKey(key))) return;
 
   const action = linkedRecordAction({
@@ -1159,9 +1154,7 @@ async function ensureCriticalAssetWorkflows(
     ],
     values: [
       { fieldId: entityKey('description')!, staticValue: 'Generated from the Asset Register by the critical asset entity filter.' },
-      { fieldId: entityKey('entity_types')!, staticValue: crossRefValue([assetClass], classForm.id) },
-      { fieldId: entityKey('entity_groups')!, staticValue: crossRefValue([itType], typeForm.id) },
-      ...(entityKey('entity_tier') && assetTier && tierForm ? [{ fieldId: entityKey('entity_tier')!, staticValue: crossRefValue([assetTier], tierForm.id) }] : []),
+      { fieldId: entityKey('entity_groups')!, staticValue: crossRefValue([itGroup], groupForm.id) },
       { fieldId: entityKey('refers_to_existing_record')!, staticValue: 'Yes' },
       { fieldId: entityKey('source_form')!, staticValue: 'Asset Register' },
       { fieldId: entityKey('lifecycle_status')!, staticValue: 'Active' },
@@ -1179,8 +1172,9 @@ async function ensureCriticalAssetWorkflows(
     criticalityFieldId: criticalityId,
     scopedFieldId: scopedId,
     action,
-    tierFieldId: entityKey('entity_tier'),
-    tierValue: entityKey('entity_tier') && assetTier && tierForm ? crossRefValue([assetTier], tierForm.id) : undefined,
+    entityFieldIds: new Set(entityFields.map((row) => String(row.id))),
+    groupFieldId: entityKey('entity_groups'),
+    groupValue: crossRefValue([itGroup], groupForm.id),
   });
   await ensureAssetGenerationWorkflow(client, input, {
     referenceId: 'grc.entity.agent.critical-asset-daily',
@@ -1192,8 +1186,9 @@ async function ensureCriticalAssetWorkflows(
     criticalityFieldId: criticalityId,
     scopedFieldId: scopedId,
     action,
-    tierFieldId: entityKey('entity_tier'),
-    tierValue: entityKey('entity_tier') && assetTier && tierForm ? crossRefValue([assetTier], tierForm.id) : undefined,
+    entityFieldIds: new Set(entityFields.map((row) => String(row.id))),
+    groupFieldId: entityKey('entity_groups'),
+    groupValue: crossRefValue([itGroup], groupForm.id),
   });
 }
 
@@ -1211,8 +1206,9 @@ async function ensureAssetGenerationWorkflow(
     criticalityFieldId: string;
     scopedFieldId?: string;
     action: Record<string, unknown>;
-    tierFieldId?: string;
-    tierValue?: unknown;
+    entityFieldIds: Set<string>;
+    groupFieldId?: string;
+    groupValue?: unknown;
   },
 ) {
   const existing = await findWorkflow(client, input.projectId, spec.referenceId);
@@ -1220,7 +1216,7 @@ async function ensureAssetGenerationWorkflow(
     if (spec.trigger === 'submit' && spec.scopedFieldId) {
       await upgradeCriticalAssetSubmitWorkflow(client, existing.id, spec);
     }
-    await upgradeCriticalAssetTier(client, existing.id, spec.tierFieldId, spec.tierValue);
+    await upgradeCriticalAssetScope(client, existing.id, spec.entityFieldIds, spec.groupFieldId, spec.groupValue);
     return;
   }
   const { data: workflow, error } = await client.from('workflows').insert({
@@ -1449,21 +1445,8 @@ async function seedStarterRecords(
   input: ProvisionEntityInput,
   forms: Map<string, { id: string } & Record<string, unknown>>,
 ) {
-  const classForm = forms.get(ENTITY_CLASS_REFERENCE_ID);
-  const typeForm = forms.get(ENTITY_TYPE_REFERENCE_ID);
-  const tierForm = forms.get(ENTITY_TIER_REFERENCE_ID);
-  if (classForm) await seedForm(client, input, classForm.id, ENTITY_STARTER_TYPES, 'type_owner');
-  if (typeForm) {
-    await seedForm(
-      client,
-      input,
-      typeForm.id,
-      ENTITY_STARTER_GROUPS.map(({ typeIds: _typeIds, ...row }) => row),
-      'group_owner',
-    );
-  }
-  if (tierForm) await seedForm(client, input, tierForm.id, ENTITY_STARTER_TIERS, 'tier_owner');
-  await linkStarterScope(client, forms);
+  const groupForm = forms.get(ENTITY_GROUP_REFERENCE_ID);
+  if (groupForm) await seedForm(client, input, groupForm.id, ENTITY_STARTER_GROUPS, 'group_owner');
 }
 
 function parseSubmission(raw: unknown): Record<string, unknown> {
@@ -1488,103 +1471,6 @@ async function submissionsFor(client: DbClient, formId: string) {
   const { data, error } = await client.from('form_submissions').select('id, submission_ref_id, submission_data').eq('form_id', formId);
   if (error) throw new Error(error.message || 'Failed to load starter records');
   return (data || []) as Array<{ id: string; submission_ref_id?: string | null; submission_data?: unknown }>;
-}
-
-async function linkStarterScope(
-  client: DbClient,
-  forms: Map<string, { id: string } & Record<string, unknown>>,
-) {
-  const classForm = forms.get(ENTITY_CLASS_REFERENCE_ID);
-  const typeForm = forms.get(ENTITY_TYPE_REFERENCE_ID);
-  const tierForm = forms.get(ENTITY_TIER_REFERENCE_ID);
-  const entityForm = forms.get(ENTITY_REFERENCE_ID);
-  if (!classForm || !typeForm) return;
-
-  const classFields = await fieldsForForm(client, classForm.id);
-  const typeFields = await fieldsForForm(client, typeForm.id);
-  const classKey = (key: string) => classFields.find((row) => libraryKeyOf(row) === key)?.id;
-  const typeKey = (key: string) => typeFields.find((row) => libraryKeyOf(row) === key)?.id;
-  const classIdField = classKey('entity_type_id');
-  const typeIdField = typeKey('entity_group_id');
-  if (!classIdField || !typeIdField) return;
-
-  const classes = await submissionsFor(client, classForm.id);
-  const types = await submissionsFor(client, typeForm.id);
-  const classByCode = new Map(classes.map((row) => [String(parseSubmission(row.submission_data)[classIdField] || ''), row]));
-  const typeByCode = new Map(types.map((row) => [String(parseSubmission(row.submission_data)[typeIdField] || ''), row]));
-
-  const write = async (row: { id: string; submission_data?: unknown }, patch: Record<string, unknown>) => {
-    const current = parseSubmission(row.submission_data);
-    const next = { ...current, ...patch };
-    if (JSON.stringify(current) === JSON.stringify(next)) return;
-    const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', row.id);
-    if (error) throw new Error(error.message || 'Failed to link starter records');
-    row.submission_data = next;
-  };
-
-  const classTypeField = classKey('default_entity_group');
-  const classTierField = classKey('entity_tier');
-  const classParentField = classKey('parent_class');
-  const classRootField = classKey('is_root');
-  const tierFields = tierForm ? await fieldsForForm(client, tierForm.id) : [];
-  const tierIdField = tierFields.find((row) => libraryKeyOf(row) === 'tier_id')?.id;
-  const tiers = tierForm && tierIdField ? await submissionsFor(client, tierForm.id) : [];
-  const tierByCode = new Map(tiers.map((row) => [String(parseSubmission(row.submission_data)[tierIdField!] || ''), row]));
-
-  for (const entityClass of ENTITY_STARTER_TYPES) {
-    const row = classByCode.get(entityClass.entity_type_id);
-    if (!row) continue;
-    const current = parseSubmission(row.submission_data);
-    const patch: Record<string, unknown> = {};
-    if (classTypeField && !(Array.isArray(current[classTypeField]) && (current[classTypeField] as unknown[]).length > 0)) {
-      const entityType = ENTITY_STARTER_GROUPS.find((item) => (item.typeIds as readonly string[]).includes(entityClass.entity_type_id) && item.entity_group_id !== 'GROUP-BCP')
-        || ENTITY_STARTER_GROUPS.find((item) => (item.typeIds as readonly string[]).includes(entityClass.entity_type_id));
-      const linked = entityType ? typeByCode.get(entityType.entity_group_id) : undefined;
-      if (linked) patch[classTypeField] = crossRefValue([linked], typeForm.id);
-    }
-    const scope = ENTITY_STARTER_CLASS_SCOPE[entityClass.entity_type_id];
-    if (scope && classRootField && !current[classRootField]) patch[classRootField] = scope.isRoot;
-    if (scope && classTierField && tierForm && !(Array.isArray(current[classTierField]) && (current[classTierField] as unknown[]).length > 0)) {
-      const tier = tierByCode.get(scope.tierId);
-      if (tier) patch[classTierField] = crossRefValue([tier], tierForm.id);
-    }
-    if (scope?.parentId && classParentField && !(Array.isArray(current[classParentField]) && (current[classParentField] as unknown[]).length > 0)) {
-      const parent = classByCode.get(scope.parentId);
-      if (parent) patch[classParentField] = crossRefValue([parent], classForm.id);
-    }
-    if (Object.keys(patch).length > 0) await write(row, patch);
-  }
-
-  const typeClassesField = typeKey('entity_types');
-  for (const entityType of ENTITY_STARTER_GROUPS) {
-    const row = typeByCode.get(entityType.entity_group_id);
-    if (!row) continue;
-    const current = parseSubmission(row.submission_data);
-    const patch: Record<string, unknown> = {};
-    if (typeClassesField && !(Array.isArray(current[typeClassesField]) && (current[typeClassesField] as unknown[]).length > 0)) {
-      const linked = entityType.typeIds.map((classId) => classByCode.get(classId)).filter(Boolean) as Array<{ id: string; submission_ref_id?: string | null }>;
-      if (linked.length > 0) patch[typeClassesField] = crossRefValue(linked, classForm.id);
-    }
-    if (Object.keys(patch).length > 0) await write(row, patch);
-  }
-
-  if (entityForm && tierForm) {
-    const entityFields = await fieldsForForm(client, entityForm.id);
-    const entityClassesField = entityFields.find((row) => libraryKeyOf(row) === 'entity_types')?.id;
-    const entityTierField = entityFields.find((row) => libraryKeyOf(row) === 'entity_tier')?.id;
-    if (entityClassesField && entityTierField && classTierField) {
-      const entities = await submissionsFor(client, entityForm.id);
-      for (const entity of entities) {
-        const current = parseSubmission(entity.submission_data);
-        if (Array.isArray(current[entityTierField]) && (current[entityTierField] as unknown[]).length > 0) continue;
-        const linkedClass = classes.find((row) => referenceMatches(current[entityClassesField], row));
-        if (!linkedClass) continue;
-        const classTier = parseSubmission(linkedClass.submission_data)[classTierField];
-        if (!Array.isArray(classTier) || classTier.length === 0) continue;
-        await write(entity, { [entityTierField]: classTier });
-      }
-    }
-  }
 }
 
 async function seedForm(
