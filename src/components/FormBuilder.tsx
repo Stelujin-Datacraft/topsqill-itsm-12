@@ -18,6 +18,7 @@ import { AIRuleSuggester } from './ai/AIRuleSuggester';
 import { FormNavigationPanel } from './FormNavigationPanel';
 import { Zap, Users, Settings, Save, ArrowLeft, Undo2, Bookmark } from 'lucide-react';
 import { FormRecordMenuPanel } from './FormBuilder/FormRecordMenuPanel';
+import { LoadDummyDataButton } from './FormBuilder/LoadDummyDataButton';
 import { toast } from '@/hooks/use-toast';
 import { schemaCache } from '@/services/schemaCache';
 
@@ -493,6 +494,11 @@ function FormBuilderContent({
                   <Save className="h-3.5 w-3.5" />
                   {state.isPublishing ? 'Publishing...' : state.isSaving ? 'Saving...' : state.isCreating ? 'Create & Publish' : 'Save & Publish'}
                 </Button>
+                <LoadDummyDataButton
+                  form={currentForm}
+                  disabled={state.isSaving || state.isPublishing || state.isCreating}
+                  needsSave={snapshot.isDirty}
+                />
                 <Button variant="outline" size="sm" onClick={() => navigate('/forms')}>
                   <ArrowLeft className="h-3.5 w-3.5 mr-1" />
                   Back
