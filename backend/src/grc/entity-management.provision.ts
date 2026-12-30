@@ -22,11 +22,18 @@ const ENTITY_SOLUTION_NAME = 'Entity Management';
 const ENTITY_STARTER_PACKS = catalog.packs;
 const ENTITY_STARTER_TYPES = catalog.types;
 const ENTITY_STARTER_GROUPS = catalog.groups;
+const ENTITY_STARTER_TIERS = catalog.tiers;
+const ENTITY_STARTER_FILTERS = catalog.filters;
+const ENTITY_STARTER_CLASS_SCOPE = catalog.classScope as Record<string, { tierId: string; parentId?: string; isRoot: string }>;
 const ENTITY_TYPE_PACK_IDS = catalog.typePacks as Record<string, readonly string[]>;
+const PREVIOUS_ENTITY_PAGE_NAMES = catalog.previousPages as Record<string, string>;
+const PREVIOUS_ROLLUP_METHOD_OPTIONS = catalog.previousRollupOptions as readonly string[];
 const ENTITY_REFERENCE_ID = 'grc.entity';
 const ASSESSMENT_PACK_REFERENCE_ID = 'grc.entity-assessment-pack';
 const ENTITY_TYPE_REFERENCE_ID = 'grc.entity-type';
 const ENTITY_GROUP_REFERENCE_ID = 'grc.entity-group';
+const ENTITY_TIER_REFERENCE_ID = 'grc.entity-tier';
+const ENTITY_FILTER_REFERENCE_ID = 'grc.entity-filter';
 const ENTITY_MANAGEMENT_REFERENCE_IDS = ENTITY_MANAGEMENT_FORMS.map((form) => form.referenceId);
 
 function newRegulatoryId(): string {
@@ -88,6 +95,8 @@ interface EntityFormSpec {
   description: string;
   submissionPrefix: string;
   pages: readonly string[];
+  previousName?: string;
+  previousDescription?: string;
   fields: ReadonlyArray<{
     key: string;
     label: string;
@@ -101,6 +110,7 @@ interface EntityFormSpec {
     validation?: { unique?: boolean; trim?: boolean; min?: number; message?: string };
     enabled?: boolean;
     lifecycle?: boolean;
+    previousLabel?: string;
   }>;
 }
 
@@ -120,8 +130,8 @@ export interface ProvisionEntityResult {
 
 /**
  * Creates the Entity Management solution when it is missing.
- * Existing forms, queries, workflows, roles, and reports are left in place
- * so an administrator's later edits are kept.
+ * Existing starter names and missing fields are upgraded.
+ * An administrator's renamed forms, edited queries, and filled records are kept.
  */
 export async function provisionEntityManagementIfMissing(
   client: DbClient,
@@ -134,6 +144,7 @@ export async function provisionEntityManagementIfMissing(
     let form = await findForm(client, input.projectId, spec.referenceId);
     if (form) {
       await ensureRegulatoryFormFillAccess(client, form.id, form.permissions);
+      form = await upgradeExistingForm(client, form, spec);
     } else {
       form = await insertForm(client, input, spec);
       createdReferenceIds.push(spec.referenceId);
@@ -146,16 +157,19 @@ export async function provisionEntityManagementIfMissing(
     if (form.reference_id) formsByReference.set(String(form.reference_id), form);
   }
   const assetRegister = await findForm(client, input.projectId, ASSET_REGISTER_REFERENCE_ID);
-  if (assetRegister) formsByReference.set(ASSET_REGISTER_REFERENCE_ID, assetRegister);
+  if (assetRegister) {
+    const upgradedAsset = await ensureAssetScopedEntitiesField(client, assetRegister);
+    formsByReference.set(ASSET_REGISTER_REFERENCE_ID, upgradedAsset);
+  }
 
   await wireCrossLinks(client, formsByReference);
   await wireChildLinks(client, formsByReference);
   await wireCalculations(client, formsByReference);
   const solutionId = await ensureSolution(client, input, forms);
+  await seedStarterRecords(client, input, formsByReference);
   await ensureWorkflows(client, input, formsByReference);
   await ensureReports(client, input, formsByReference);
   await ensureAccess(client, input, forms, solutionId);
-  await seedStarterRecords(client, input, formsByReference);
 
   return { createdReferenceIds, forms };
 }
@@ -170,7 +184,7 @@ async function findForm(client: DbClient, projectId: string, referenceId: string
 }
 
 async function fieldsForForm(client: DbClient, formId: string) {
-  const { data, error } = await client.from('form_fields').select('id, form_id, label, field_type, custom_config, field_order').eq('form_id', formId);
+  const { data, error } = await client.from('form_fields').select('id, form_id, label, field_type, custom_config, field_order, options, tooltip').eq('form_id', formId);
   if (error) throw new Error(error.message || 'Failed to load form fields');
   return (data || []) as Array<Record<string, any>>;
 }
@@ -192,6 +206,127 @@ function parseConfig(raw: unknown): Record<string, any> {
 function libraryKeyOf(row: Record<string, any>): string | undefined {
   const key = parseConfig(row.custom_config).libraryKey;
   return typeof key === 'string' ? key : undefined;
+}
+
+function fieldRow(formId: string, item: EntityFormSpec['fields'][number], id: string, order: number) {
+  return {
+    id,
+    form_id: formId,
+    field_type: item.type,
+    label: item.label,
+    placeholder: item.placeholder || '',
+    required: item.required,
+    default_value: item.defaultValue ?? null,
+    options: item.options ? JSON.stringify(optionList(item.options)) : null,
+    validation: item.validation ? JSON.stringify(item.validation) : null,
+    permissions: JSON.stringify({ read: ['*'], write: ['*'] }),
+    triggers: JSON.stringify([]),
+    is_visible: true,
+    is_enabled: item.enabled !== false,
+    current_value: '',
+    tooltip: item.tooltip || '',
+    error_message: '',
+    field_order: order,
+    custom_config: JSON.stringify({
+      libraryKey: item.key,
+      ...(item.lifecycle ? { displayAsLifecycle: true, requireCommentOnChange: true, slaWarningHours: 48 } : {}),
+      ...(item.type === 'file' ? { maxFiles: 5, maxFileSizeMB: 10, acceptedTypes: '' } : {}),
+    }),
+  };
+}
+
+function optionValues(raw: unknown): string[] {
+  const parsed = typeof raw === 'string' ? (() => { try { return JSON.parse(raw); } catch { return []; } })() : raw;
+  if (!Array.isArray(parsed)) return [];
+  return parsed.map((item) => (typeof item === 'string' ? item : String(item?.value || item?.label || ''))).filter(Boolean);
+}
+
+async function upgradeExistingForm(
+  client: DbClient,
+  form: { id: string; reference_id?: string; name?: string; description?: string; pages?: unknown } & Record<string, unknown>,
+  spec: EntityFormSpec,
+) {
+  const patch: Record<string, unknown> = {};
+  if (spec.previousName && form.name === spec.previousName) patch.name = spec.name;
+  if (spec.previousDescription && form.description === spec.previousDescription) patch.description = spec.description;
+
+  let pages = parsePages(form.pages);
+  let pagesChanged = false;
+  for (const page of pages) {
+    const previous = page.name ? Object.entries(PREVIOUS_ENTITY_PAGE_NAMES).find(([, oldName]) => oldName === page.name) : undefined;
+    if (previous && spec.pages.includes(previous[0]) && !pages.some((item) => item.name === previous[0])) {
+      page.name = previous[0];
+      pagesChanged = true;
+    }
+  }
+
+  const fields = await fieldsForForm(client, form.id);
+  const byKey = new Map(fields.map((row) => [libraryKeyOf(row), row]));
+  let nextOrder = fields.reduce((max, row) => Math.max(max, Number(row.field_order) || 0), 0);
+
+  for (const item of spec.fields) {
+    const existing = byKey.get(item.key);
+    if (existing) {
+      const fieldPatch: Record<string, unknown> = {};
+      if (item.previousLabel && existing.label === item.previousLabel) fieldPatch.label = item.label;
+      if (item.key === 'rollup_method') {
+        const current = optionValues(existing.options);
+        if (current.length === PREVIOUS_ROLLUP_METHOD_OPTIONS.length && PREVIOUS_ROLLUP_METHOD_OPTIONS.every((option, index) => current[index] === option)) {
+          fieldPatch.options = JSON.stringify(optionList(item.options || []));
+        }
+      }
+      if (Object.keys(fieldPatch).length > 0) {
+        const { error } = await client.from('form_fields').update(fieldPatch).eq('id', existing.id);
+        if (error) throw new Error(error.message || `Failed to update ${item.label}`);
+      }
+      continue;
+    }
+    nextOrder += 1;
+    const id = newRegulatoryId();
+    const { error } = await client.from('form_fields').insert(fieldRow(form.id, item, id, nextOrder));
+    if (error) throw new Error(error.message || `Failed to add ${item.label}`);
+    let page = pages.find((entry) => entry.name === item.page);
+    if (!page) {
+      page = { id: pageIdForName(item.page), name: item.page, order: pages.length, fields: [] };
+      pages.push(page);
+    }
+    page.fields.push(id);
+    pagesChanged = true;
+  }
+
+  if (pagesChanged) patch.pages = JSON.stringify(pages);
+  if (Object.keys(patch).length === 0) return form;
+  const { error } = await client.from('forms').update(patch).eq('id', form.id);
+  if (error) throw new Error(error.message || `Failed to upgrade ${spec.name}`);
+  return { ...form, ...patch };
+}
+
+async function ensureAssetScopedEntitiesField(
+  client: DbClient,
+  form: { id: string; pages?: unknown } & Record<string, unknown>,
+) {
+  const fields = await fieldsForForm(client, form.id);
+  if (fields.some((row) => libraryKeyOf(row) === 'scoped_entities')) return form;
+  const id = newRegulatoryId();
+  const order = fields.reduce((max, row) => Math.max(max, Number(row.field_order) || 0), 0) + 1;
+  const { error } = await client.from('form_fields').insert(fieldRow(form.id, {
+    key: 'scoped_entities',
+    label: 'Scoped Entities',
+    type: 'cross-reference',
+    required: false,
+    page: 'Classification and Location',
+    tooltip: 'Entities generated from this asset. The critical-asset filter writes this link and does not change the other asset fields.',
+  }, id, order));
+  if (error) throw new Error(error.message || 'Failed to add Scoped Entities');
+  const pages = parsePages(form.pages);
+  const page = pages.find((entry) => entry.name === 'Classification and Location') || pages[pages.length - 1];
+  if (page) {
+    page.fields.push(id);
+    const { error: pageError } = await client.from('forms').update({ pages: JSON.stringify(pages) }).eq('id', form.id);
+    if (pageError) throw new Error(pageError.message || 'Failed to place Scoped Entities');
+    return { ...form, pages: JSON.stringify(pages) };
+  }
+  return form;
 }
 
 async function insertForm(client: DbClient, input: ProvisionEntityInput, spec: EntityFormSpec) {
@@ -287,7 +422,13 @@ async function wireCrossLinks(client: DbClient, forms: Map<string, { id: string 
     const displayColumns = await displayColumnIds(client, target.id, link.displayKeys);
     if (displayColumns.length !== link.displayKeys.length) continue;
     const config = parseConfig(row.custom_config);
-    if (config.targetFormId === target.id && Array.isArray(config.displayColumns) && config.displayColumns.length === displayColumns.length) continue;
+    const starterTargetNames = new Set([link.targetFormName, 'Entity Type', 'Entity Group']);
+    if (
+      config.targetFormId === target.id
+      && Array.isArray(config.displayColumns)
+      && config.displayColumns.length === displayColumns.length
+      && (!config.targetFormName || config.targetFormName === link.targetFormName || !starterTargetNames.has(String(config.targetFormName)))
+    ) continue;
     const { error } = await client.from('form_fields').update({
       custom_config: JSON.stringify({
         ...config,
@@ -445,7 +586,7 @@ async function ensureSolution(
       organization_id: input.organizationId,
       project_id: input.projectId,
       name: ENTITY_SOLUTION_NAME,
-      description: 'Backbone scope for GRC. Entities, types, groups, relationships, assessment packs, and scope assignments.',
+      description: 'Backbone scope for GRC. Entity classes, types, tiers, filters, entities, relationships, assessment packs, and scope assignments.',
       color: 'teal',
       created_by: input.createdBy,
     }).select().single();
@@ -547,7 +688,7 @@ async function ensureWorkflows(
     formName: 'Entity',
     ownerFieldId: owner.id,
     subject: 'Entity submitted',
-    message: 'An entity record was submitted. Review the owner, types, and next review date.',
+    message: 'An entity record was submitted. Review the owner, classes, types, and next review date.',
   });
   await ensureNotifyWorkflow(client, input, {
     referenceId: 'grc.entity.agent.active',
@@ -560,7 +701,7 @@ async function ensureWorkflows(
     conditionLabel: 'Lifecycle Status',
     conditionValue: 'Active',
     subject: 'Entity is active',
-    message: 'This entity is Active. Confirm the owner, types, and review date.',
+    message: 'This entity is Active. Confirm the owner, classes, types, and review date.',
   });
   if (standing) {
     await ensureScheduleWorkflow(client, input, {
@@ -586,7 +727,7 @@ async function ensureWorkflows(
         formName: 'Entity Relationship',
         ownerFieldId: relOwner.id,
         subject: 'Entity relationship submitted',
-        message: 'A relationship was submitted. Confirm the parent, the child, and whether the score rolls up.',
+        message: 'A relationship was submitted. Confirm the upstream entity, the downstream entity, and whether the score rolls up.',
       });
     }
   }
@@ -611,8 +752,10 @@ async function ensureWorkflows(
 
   const reviewAgents = [
     { referenceId: ASSESSMENT_PACK_REFERENCE_ID, slug: 'pack', name: 'Assessment Pack', ownerKey: 'pack_owner' },
-    { referenceId: ENTITY_TYPE_REFERENCE_ID, slug: 'type', name: 'Entity Type', ownerKey: 'type_owner' },
-    { referenceId: ENTITY_GROUP_REFERENCE_ID, slug: 'group', name: 'Entity Group', ownerKey: 'group_owner' },
+    { referenceId: ENTITY_TYPE_REFERENCE_ID, slug: 'type', name: 'Entity Class', ownerKey: 'type_owner' },
+    { referenceId: ENTITY_GROUP_REFERENCE_ID, slug: 'group', name: 'Entity Type', ownerKey: 'group_owner' },
+    { referenceId: ENTITY_TIER_REFERENCE_ID, slug: 'tier', name: 'Entity Tier', ownerKey: 'tier_owner' },
+    { referenceId: ENTITY_FILTER_REFERENCE_ID, slug: 'filter', name: 'Entity Filter', ownerKey: 'filter_owner' },
   ];
   for (const item of reviewAgents) {
     const form = forms.get(item.referenceId);
@@ -642,6 +785,30 @@ async function ensureWorkflows(
         standingFieldId: standing.id,
       });
     }
+  }
+
+  await ensureCriticalAssetWorkflows(client, input, forms);
+  await renameStarterWorkflows(client, input.projectId);
+}
+
+async function renameStarterWorkflows(client: DbClient, projectId: string) {
+  const renames = [
+    { referenceId: 'grc.entity.agent.type-submitted', from: 'Entity Type agent', to: 'Entity Class agent', previousDescription: 'Notifies the submitter when a entity type is submitted.', description: 'Notifies the submitter when a entity class is submitted.' },
+    { referenceId: 'grc.entity.agent.type-review-due', from: 'Entity Type review agent', to: 'Entity Class review agent', previousDescription: 'Each day, notifies the submitter when Entity Type Review Standing is Overdue.', description: 'Each day, notifies the submitter when Entity Class Review Standing is Overdue.' },
+    { referenceId: 'grc.entity.agent.group-submitted', from: 'Entity Group agent', to: 'Entity Type agent', previousDescription: 'Notifies the submitter when a entity group is submitted.', description: 'Notifies the submitter when a entity type is submitted.' },
+    { referenceId: 'grc.entity.agent.group-review-due', from: 'Entity Group review agent', to: 'Entity Type review agent', previousDescription: 'Each day, notifies the submitter when Entity Group Review Standing is Overdue.', description: 'Each day, notifies the submitter when Entity Type Review Standing is Overdue.' },
+  ];
+  for (const item of renames) {
+    const { data, error } = await client.from('workflows').select('id, name, description').eq('project_id', projectId).eq('reference_id', item.referenceId).limit(1);
+    if (error) throw new Error(error.message || `Failed to look up ${item.referenceId}`);
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row) continue;
+    const patch: Record<string, string> = {};
+    if (row.name === item.from) patch.name = item.to;
+    if (row.description === item.previousDescription && (row.name === item.from || row.name === item.to)) patch.description = item.description;
+    if (Object.keys(patch).length === 0) continue;
+    const { error: updateError } = await client.from('workflows').update(patch).eq('id', row.id);
+    if (updateError) throw new Error(updateError.message || `Failed to rename ${item.to}`);
   }
 }
 
@@ -820,6 +987,275 @@ async function ensureScheduleWorkflow(
   if (connectionError) throw new Error(connectionError.message || `Failed to connect ${spec.name}`);
 }
 
+function criticalAssetSubmitCondition(formId: string, criticalityFieldId: string, scopedFieldId: string) {
+  return {
+    formId,
+    fieldId: criticalityFieldId,
+    fieldLabel: 'Asset Criticality',
+    fieldType: 'select',
+    operator: '==',
+    value: 'Critical',
+    enhancedCondition: {
+      systemType: 'field_level',
+      logicalOperator: 'AND',
+      conditions: [
+        {
+          id: 'cond_main',
+          systemType: 'field_level',
+          fieldLevelCondition: {
+            formId,
+            fieldId: criticalityFieldId,
+            fieldLabel: 'Asset Criticality',
+            fieldType: 'select',
+            operator: '==',
+            value: 'Critical',
+          },
+        },
+        {
+          id: 'cond_scoped',
+          systemType: 'field_level',
+          fieldLevelCondition: {
+            formId,
+            fieldId: scopedFieldId,
+            fieldLabel: 'Scoped Entities',
+            fieldType: 'cross-reference',
+            operator: 'is_empty',
+            value: '',
+          },
+        },
+      ],
+    },
+  };
+}
+
+async function upgradeCriticalAssetSubmitWorkflow(
+  client: DbClient,
+  workflowId: string,
+  spec: { formId: string; criticalityFieldId: string; scopedFieldId?: string; description: string; previousDescription?: string },
+) {
+  if (!spec.scopedFieldId) return;
+  const { data: workflowRows } = await client.from('workflows').select('id, description').eq('id', workflowId).limit(1);
+  const workflow = Array.isArray(workflowRows) ? workflowRows[0] : workflowRows;
+  if (spec.previousDescription && workflow?.description === spec.previousDescription) {
+    const { error } = await client.from('workflows').update({ description: spec.description }).eq('id', workflowId);
+    if (error) throw new Error(error.message || 'Failed to update the critical asset entity agent');
+  }
+  const { data: nodes, error: nodeError } = await client.from('workflow_nodes').select('id, label, node_type, config').eq('workflow_id', workflowId);
+  if (nodeError) throw new Error(nodeError.message || 'Failed to read the critical asset entity agent');
+  const condition = (Array.isArray(nodes) ? nodes : []).find((row: { node_type?: string }) => row.node_type === 'condition');
+  if (!condition || condition.label !== 'Asset Criticality is Critical') return;
+  const config = typeof condition.config === 'string' ? JSON.parse(condition.config) : condition.config;
+  const conditions = config?.enhancedCondition?.conditions;
+  const onlyCritical = Array.isArray(conditions)
+    && conditions.length === 1
+    && conditions[0]?.fieldLevelCondition?.fieldId === spec.criticalityFieldId
+    && conditions[0]?.fieldLevelCondition?.value === 'Critical';
+  if (!onlyCritical) return;
+  const { error } = await client.from('workflow_nodes').update({
+    label: 'Critical asset is not yet scoped',
+    config: criticalAssetSubmitCondition(spec.formId, spec.criticalityFieldId, spec.scopedFieldId),
+  }).eq('id', condition.id);
+  if (error) throw new Error(error.message || 'Failed to update the critical asset entity agent condition');
+}
+
+async function recordByCode(client: DbClient, formId: string, codeKey: string, code: string) {
+  const fields = await fieldsForForm(client, formId);
+  const codeField = fields.find((row) => libraryKeyOf(row) === codeKey);
+  if (!codeField) return null;
+  const rows = await submissionsFor(client, formId);
+  return rows.find((row) => String(parseSubmission(row.submission_data)[codeField.id] || '') === code) || null;
+}
+
+function linkedRecordAction(spec: {
+  entityFormId: string;
+  scopedFieldId: string;
+  mappings: Array<{ sourceFieldId: string; targetFieldId: string }>;
+  values: Array<{ fieldId: string; staticValue: unknown }>;
+}) {
+  return {
+    actionType: 'create_linked_record',
+    crossReferenceFieldId: spec.scopedFieldId,
+    targetFormId: spec.entityFormId,
+    recordCount: 1,
+    autoLinkBack: true,
+    fieldMappings: spec.mappings,
+    fieldValues: spec.values.map((item) => ({ fieldId: item.fieldId, valueType: 'static', staticValue: item.staticValue })),
+  };
+}
+
+async function ensureCriticalAssetWorkflows(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  forms: Map<string, { id: string } & Record<string, unknown>>,
+) {
+  const asset = forms.get(ASSET_REGISTER_REFERENCE_ID);
+  const entity = forms.get(ENTITY_REFERENCE_ID);
+  const classForm = forms.get(ENTITY_TYPE_REFERENCE_ID);
+  const typeForm = forms.get(ENTITY_GROUP_REFERENCE_ID);
+  if (!asset || !entity || !classForm || !typeForm) return;
+
+  const assetFields = await fieldsForForm(client, asset.id);
+  const entityFields = await fieldsForForm(client, entity.id);
+  const assetKey = (key: string) => assetFields.find((row) => libraryKeyOf(row) === key)?.id;
+  const entityKey = (key: string) => entityFields.find((row) => libraryKeyOf(row) === key)?.id;
+  const criticalityId = assetKey('asset_criticality');
+  const scopedId = assetKey('scoped_entities');
+  const assetId = assetKey('asset_id');
+  const assetName = assetKey('asset_name');
+  const assetOwner = assetKey('asset_owner');
+  if (!criticalityId || !scopedId || !assetId || !assetName || !assetOwner) return;
+
+  const assetClass = await recordByCode(client, classForm.id, 'entity_type_id', 'TYPE-ASSET');
+  const itType = await recordByCode(client, typeForm.id, 'entity_group_id', 'GROUP-IT');
+  if (!assetClass || !itType) return;
+
+  const requiredTargets = ['entity_id', 'entity_name', 'entity_owner', 'source_record_id', 'criticality', 'description', 'entity_types', 'entity_groups', 'refers_to_existing_record', 'source_form', 'lifecycle_status'];
+  if (requiredTargets.some((key) => !entityKey(key))) return;
+
+  const action = linkedRecordAction({
+    entityFormId: entity.id,
+    scopedFieldId: scopedId,
+    mappings: [
+      { sourceFieldId: assetId, targetFieldId: entityKey('entity_id')! },
+      { sourceFieldId: assetName, targetFieldId: entityKey('entity_name')! },
+      { sourceFieldId: assetOwner, targetFieldId: entityKey('entity_owner')! },
+      { sourceFieldId: assetId, targetFieldId: entityKey('source_record_id')! },
+      { sourceFieldId: criticalityId, targetFieldId: entityKey('criticality')! },
+    ],
+    values: [
+      { fieldId: entityKey('description')!, staticValue: 'Generated from the Asset Register by the critical asset entity filter.' },
+      { fieldId: entityKey('entity_types')!, staticValue: crossRefValue([assetClass], classForm.id) },
+      { fieldId: entityKey('entity_groups')!, staticValue: crossRefValue([itType], typeForm.id) },
+      { fieldId: entityKey('refers_to_existing_record')!, staticValue: 'Yes' },
+      { fieldId: entityKey('source_form')!, staticValue: 'Asset Register' },
+      { fieldId: entityKey('lifecycle_status')!, staticValue: 'Active' },
+    ],
+  });
+
+  await ensureAssetGenerationWorkflow(client, input, {
+    referenceId: 'grc.entity.agent.critical-asset-submit',
+    name: 'Critical asset entity agent',
+    description: 'When an Asset Register record is submitted with Asset Criticality Critical and Scoped Entities is empty, creates one entity that refers to that asset. An administrator can change the filter later.',
+    previousDescription: 'When an Asset Register record is submitted with Asset Criticality Critical, creates one entity that refers to that asset. An administrator can change the filter later.',
+    formId: asset.id,
+    formName: 'Asset Register',
+    trigger: 'submit',
+    criticalityFieldId: criticalityId,
+    scopedFieldId: scopedId,
+    action,
+  });
+  await ensureAssetGenerationWorkflow(client, input, {
+    referenceId: 'grc.entity.agent.critical-asset-daily',
+    name: 'Critical asset scope agent',
+    description: 'Each day, creates one entity for each Asset Register record whose Asset Criticality is Critical and that does not already have a scoped entity.',
+    formId: asset.id,
+    formName: 'Asset Register',
+    trigger: 'schedule',
+    criticalityFieldId: criticalityId,
+    scopedFieldId: scopedId,
+    action,
+  });
+}
+
+async function ensureAssetGenerationWorkflow(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  spec: {
+    referenceId: string;
+    name: string;
+    description: string;
+    formId: string;
+    formName: string;
+    trigger: 'submit' | 'schedule';
+    previousDescription?: string;
+    criticalityFieldId: string;
+    scopedFieldId?: string;
+    action: Record<string, unknown>;
+  },
+) {
+  const existing = await findWorkflow(client, input.projectId, spec.referenceId);
+  if (existing) {
+    if (spec.trigger === 'submit' && spec.scopedFieldId) {
+      await upgradeCriticalAssetSubmitWorkflow(client, existing.id, spec);
+    }
+    return;
+  }
+  const { data: workflow, error } = await client.from('workflows').insert({
+    name: spec.name,
+    description: spec.description,
+    organization_id: input.organizationId,
+    project_id: input.projectId,
+    created_by: input.createdBy,
+    status: 'active',
+    reference_id: spec.referenceId,
+    form_id: spec.formId,
+    enrollment_mode: 'once_per_record',
+    notify_on_failure: true,
+  }).select().single();
+  if (error || !workflow) throw new Error(error?.message || `Failed to create ${spec.name}`);
+
+  const startId = newRegulatoryId();
+  const conditionId = newRegulatoryId();
+  const actionId = newRegulatoryId();
+  const endId = newRegulatoryId();
+  const skipId = newRegulatoryId();
+  const startConfig = spec.trigger === 'schedule'
+    ? {
+      triggerType: 'schedule',
+      triggerFormId: spec.formId,
+      triggerFormName: spec.formName,
+      scheduleRunMode: 'records',
+      schedule: { frequency: 'daily', time: '07:00', interval: 1, timezone: 'Asia/Kolkata' },
+      scheduleFilter: {
+        conditions: [
+          { field: spec.criticalityFieldId, operator: 'equals', value: 'Critical', fieldType: 'select' },
+          { field: spec.scopedFieldId, operator: 'is_empty', value: '', fieldType: 'cross-reference' },
+        ],
+        logic: '1 AND 2',
+      },
+    }
+    : { triggerType: 'form_submission', triggerFormId: spec.formId, triggerFormName: spec.formName };
+
+  const nodes = [
+    { id: startId, workflow_id: workflow.id, node_type: 'start', label: 'Start', position_x: 80, position_y: 40, config: startConfig },
+    ...(spec.trigger === 'submit' ? [{
+      id: conditionId, workflow_id: workflow.id, node_type: 'condition', label: 'Critical asset is not yet scoped', position_x: 80, position_y: 160,
+      config: criticalAssetSubmitCondition(spec.formId, spec.criticalityFieldId, spec.scopedFieldId || ''),
+    }] : []),
+    { id: actionId, workflow_id: workflow.id, node_type: 'action', label: 'Create entity', position_x: 80, position_y: 280, config: spec.action },
+    { id: endId, workflow_id: workflow.id, node_type: 'end', label: 'Complete', position_x: 80, position_y: 400, config: {} },
+    ...(spec.trigger === 'submit' ? [{ id: skipId, workflow_id: workflow.id, node_type: 'end', label: 'Skipped', position_x: 280, position_y: 280, config: {} }] : []),
+  ];
+  const { error: nodeError } = await client.from('workflow_nodes').insert(nodes);
+  if (nodeError) throw new Error(nodeError.message || `Failed to create ${spec.name} steps`);
+  const connections = spec.trigger === 'submit'
+    ? [
+      { workflow_id: workflow.id, source_node_id: startId, target_node_id: conditionId },
+      { workflow_id: workflow.id, source_node_id: conditionId, target_node_id: actionId, condition_type: 'true', source_handle: 'true' },
+      { workflow_id: workflow.id, source_node_id: conditionId, target_node_id: skipId, condition_type: 'false', source_handle: 'false' },
+      { workflow_id: workflow.id, source_node_id: actionId, target_node_id: endId },
+    ]
+    : [
+      { workflow_id: workflow.id, source_node_id: startId, target_node_id: actionId },
+      { workflow_id: workflow.id, source_node_id: actionId, target_node_id: endId },
+    ];
+  const { error: connectionError } = await client.from('workflow_connections').insert(connections);
+  if (connectionError) throw new Error(connectionError.message || `Failed to connect ${spec.name}`);
+  if (spec.trigger === 'submit') {
+    const { error: triggerError } = await client.from('workflow_triggers').insert({
+      organization_id: input.organizationId,
+      trigger_id: `${workflow.id}_onFormSubmit_${spec.formId}`,
+      target_workflow_id: workflow.id,
+      trigger_type: 'onFormSubmit',
+      source_form_id: spec.formId,
+      is_active: true,
+      created_by: input.createdBy,
+      metadata: { nodeId: startId, nodeType: 'start' },
+    });
+    if (triggerError) throw new Error(triggerError.message || `Failed to trigger ${spec.name}`);
+  }
+}
+
 async function ensureReports(
   client: DbClient,
   input: ProvisionEntityInput,
@@ -830,6 +1266,16 @@ async function ensureReports(
     if (!form) continue;
     const dashboardRef = `grc.entity.dashboard.${referenceId}`;
     let dashboard = await findByReference(client, 'dashboards', input.projectId, dashboardRef);
+    const formSpec = ENTITY_MANAGEMENT_FORMS.find((item) => item.referenceId === referenceId);
+    if (dashboard && formSpec?.previousName && dashboard.name === `${formSpec.previousName} dashboard`) {
+      const nextName = `${formSpec.name} dashboard`;
+      const { error: renameError } = await client.from('dashboards').update({
+        name: nextName,
+        description: `Starter reports for ${formSpec.name}. An administrator can change these reports later.`,
+      }).eq('id', dashboard.id);
+      if (renameError) throw new Error(renameError.message || `Failed to rename ${nextName}`);
+      dashboard = { ...dashboard, name: nextName };
+    }
     if (!dashboard) {
       const inserted = await client.from('dashboards').insert({
         name: `${String(form.name || referenceId)} dashboard`,
@@ -851,6 +1297,12 @@ async function ensureReports(
     for (const [index, spec] of reports.entries()) {
       const reportRef = `grc.entity.report.${referenceId}.${index + 1}`;
       let report = await findByReference(client, 'reports', input.projectId, reportRef);
+      if (report && formSpec?.previousName && String(report.name || '').startsWith(`${formSpec.previousName} `)) {
+        const nextName = `${formSpec.name}${String(report.name).slice(formSpec.previousName.length)}`;
+        const { error: renameError } = await client.from('reports').update({ name: nextName, description: nextName }).eq('id', report.id);
+        if (renameError) throw new Error(renameError.message || `Failed to rename ${nextName}`);
+        report = { ...report, name: nextName };
+      }
       if (!report) {
         const inserted = await client.from('reports').insert({
           name: spec.name,
@@ -879,7 +1331,7 @@ async function ensureReports(
 }
 
 async function findByReference(client: DbClient, table: string, projectId: string, referenceId: string) {
-  const { data, error } = await client.from(table).select('id, reference_id').eq('project_id', projectId).eq('reference_id', referenceId).limit(1);
+  const { data, error } = await client.from(table).select('id, reference_id, name').eq('project_id', projectId).eq('reference_id', referenceId).limit(1);
   if (error) throw new Error(error.message || `Failed to look up ${referenceId}`);
   const row = Array.isArray(data) ? data[0] : data;
   return row || null;
@@ -957,6 +1409,8 @@ async function seedStarterRecords(
   const packForm = forms.get(ASSESSMENT_PACK_REFERENCE_ID);
   const typeForm = forms.get(ENTITY_TYPE_REFERENCE_ID);
   const groupForm = forms.get(ENTITY_GROUP_REFERENCE_ID);
+  const tierForm = forms.get(ENTITY_TIER_REFERENCE_ID);
+  const filterForm = forms.get(ENTITY_FILTER_REFERENCE_ID);
   if (packForm) await seedForm(client, input, packForm.id, ENTITY_STARTER_PACKS, 'pack_owner');
   if (typeForm) await seedForm(client, input, typeForm.id, ENTITY_STARTER_TYPES, 'type_owner');
   if (groupForm) {
@@ -968,6 +1422,8 @@ async function seedStarterRecords(
       'group_owner',
     );
   }
+  if (tierForm) await seedForm(client, input, tierForm.id, ENTITY_STARTER_TIERS, 'tier_owner');
+  if (filterForm) await seedForm(client, input, filterForm.id, ENTITY_STARTER_FILTERS, 'filter_owner');
   await linkStarterScope(client, forms);
 }
 
@@ -1065,6 +1521,23 @@ async function linkStarterScope(
       const linked = group ? groupByCode.get(group.entity_group_id) : undefined;
       if (linked) patch[typeGroupField] = crossRefValue([linked], groupForm.id);
     }
+    const scope = ENTITY_STARTER_CLASS_SCOPE[type.entity_type_id];
+    const tierField = typeKey('entity_tier');
+    const parentField = typeKey('parent_class');
+    const rootField = typeKey('is_root');
+    const tierForm = forms.get(ENTITY_TIER_REFERENCE_ID);
+    if (scope && rootField && !current[rootField]) patch[rootField] = scope.isRoot;
+    if (scope && tierField && tierForm && !(Array.isArray(current[tierField]) && (current[tierField] as unknown[]).length > 0)) {
+      const tierFields = await fieldsForForm(client, tierForm.id);
+      const tierIdField = tierFields.find((field) => libraryKeyOf(field) === 'tier_id')?.id;
+      const tierRows = tierIdField ? await submissionsFor(client, tierForm.id) : [];
+      const tier = tierRows.find((item) => String(parseSubmission(item.submission_data)[tierIdField!] || '') === scope.tierId);
+      if (tier) patch[tierField] = crossRefValue([tier], tierForm.id);
+    }
+    if (scope?.parentId && parentField && !(Array.isArray(current[parentField]) && (current[parentField] as unknown[]).length > 0)) {
+      const parent = typeByCode.get(scope.parentId);
+      if (parent) patch[parentField] = crossRefValue([parent], typeForm.id);
+    }
     if (Object.keys(patch).length > 0) await write(row, patch);
   }
 
@@ -1084,6 +1557,32 @@ async function linkStarterScope(
       if (linked.length > 0) patch[groupPacksField] = crossRefValue(linked, packForm.id);
     }
     if (Object.keys(patch).length > 0) await write(row, patch);
+  }
+
+  const filterForm = forms.get(ENTITY_FILTER_REFERENCE_ID);
+  if (filterForm) {
+    const filterFields = await fieldsForForm(client, filterForm.id);
+    const filterIdField = filterFields.find((row) => libraryKeyOf(row) === 'filter_id')?.id;
+    const filterTypeField = filterFields.find((row) => libraryKeyOf(row) === 'entity_type')?.id;
+    const filterClassField = filterFields.find((row) => libraryKeyOf(row) === 'entity_class')?.id;
+    if (filterIdField) {
+      const filters = await submissionsFor(client, filterForm.id);
+      for (const filter of ENTITY_STARTER_FILTERS) {
+        const row = filters.find((item) => String(parseSubmission(item.submission_data)[filterIdField] || '') === filter.filter_id);
+        if (!row) continue;
+        const current = parseSubmission(row.submission_data);
+        const patch: Record<string, unknown> = {};
+        const entityType = groupByCode.get('GROUP-IT');
+        const entityClass = typeByCode.get('TYPE-ASSET');
+        if (filterTypeField && entityType && !(Array.isArray(current[filterTypeField]) && (current[filterTypeField] as unknown[]).length > 0)) {
+          patch[filterTypeField] = crossRefValue([entityType], groupForm.id);
+        }
+        if (filterClassField && entityClass && !(Array.isArray(current[filterClassField]) && (current[filterClassField] as unknown[]).length > 0)) {
+          patch[filterClassField] = crossRefValue([entityClass], typeForm.id);
+        }
+        if (Object.keys(patch).length > 0) await write(row, patch);
+      }
+    }
   }
 }
 
