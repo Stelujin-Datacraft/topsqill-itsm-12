@@ -99,7 +99,7 @@ export const YES_NO_OPTIONS = ['Yes', 'No'] as const;
 export const PREVIOUS_ROLLUP_METHOD_OPTIONS = ['Highest', 'Average', 'Weighted'] as const;
 export const ROLLUP_METHOD_OPTIONS = ['Highest', 'Average', 'Weighted', 'Lowest', 'Sum'] as const;
 export const SOURCE_FORM_OPTIONS = ['Asset Register', 'Entity', 'None'] as const;
-export { ASSESSMENT_APPROACH_OPTIONS, QUESTION_RESPONSE_OPTIONS, QUESTION_REQUIRED_OPTIONS } from '@/lib/grc/riskAssessmentStarters';
+export { ASSESSMENT_APPROACH_OPTIONS, QUESTION_RESPONSE_OPTIONS, PREVIOUS_QUESTION_RESPONSE_OPTIONS, QUESTION_REQUIRED_OPTIONS } from '@/lib/grc/riskAssessmentStarters';
 export const ANSWER_RATING_OPTIONS = ['1', '2', '3', '4', '5'] as const;
 export const PREVIOUS_ENTITY_PAGE_NAMES: Record<string, string> = {
   'Group Identification': 'Type Identification',
@@ -179,6 +179,8 @@ export interface EntityChildLink {
     responseTypeKey: string;
     answerKeys: Readonly<Record<string, string>>;
     notesKey?: string;
+    customValuesKey?: string;
+    evidenceKey?: string;
   };
 }
 
@@ -359,6 +361,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_category', label: 'Question Category', type: 'text', required: true, page: 'Question' },
       { key: 'question_text', label: 'Question', type: 'text', required: true, page: 'Question' },
       { key: 'response_type', label: 'Response Type', type: 'select', required: true, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, defaultValue: 'Text' },
+      { key: 'custom_values', label: 'Custom Values', type: 'textarea', required: false, page: 'Question', placeholder: 'One value per line', tooltip: 'Used when Response Type is Custom Values. Enter one choice per line, for example Mitigate, Transfer, Avoid, and Accept.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question' },
       { key: 'required_question', label: 'Required', type: 'select', required: true, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, defaultValue: 'Yes' },
       lifecycle('Lifecycle'),
@@ -377,7 +380,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'questionnaire_owner', label: 'Questionnaire Owner', type: 'user-picker', required: false, page: 'Questionnaire', tooltip: 'Copied from the Entity Owner. This person answers the questions.' },
       { key: 'questionnaire_record', label: 'Questionnaire Record', type: 'cross-reference', required: false, page: 'Questionnaire', readOnly: true, tooltip: 'This questionnaire. Answer generation uses it so each answer links back to this questionnaire.' },
       { key: 'questions', label: 'Source Questions', previousLabel: 'Questions', type: 'cross-reference', required: false, page: 'Questionnaire', visible: false, readOnly: true, tooltip: 'Source questions used by the answer generation workflow.' },
-      { key: 'answers', label: 'Questions and Answers', previousLabel: 'Answers', type: 'child-cross-reference', required: false, page: 'Questions', readOnly: true, tooltip: 'Edit the Answer and Notes cells beside each question. The response is saved on that question’s answer record.', previousTooltip: 'Click the Answer cell beside a question to record the response, notes, and evidence.' },
+      { key: 'answers', label: 'Questions and Answers', previousLabel: 'Answers', type: 'child-cross-reference', required: false, page: 'Questions', readOnly: true, tooltip: 'Edit the answer, notes, and evidence beside each question. The response is saved on that question’s answer record.', previousTooltip: 'Edit the Answer and Notes cells beside each question. The response is saved on that question’s answer record.' },
       lifecycle('Lifecycle'),
     ],
   },
@@ -395,11 +398,13 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_category', label: 'Question Category', type: 'text', required: false, page: 'Question', readOnly: true },
       { key: 'question_text', label: 'Question', type: 'textarea', required: true, page: 'Question', readOnly: true },
       { key: 'response_type', label: 'Response Type', type: 'select', required: false, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, readOnly: true },
+      { key: 'custom_values', label: 'Custom Values', type: 'textarea', required: false, page: 'Question', readOnly: true, tooltip: 'Copied from the question. These are the choices for a Custom Values response.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question', readOnly: true },
       { key: 'required_question', label: 'Required', type: 'select', required: false, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, readOnly: true },
       { key: 'answer_yes_no', label: 'Yes or No Answer', type: 'select', required: false, page: 'Answer', options: YES_NO_OPTIONS, tooltip: 'Use this when Response Type is Yes or No.' },
       { key: 'answer_rating', label: 'Rating Answer', type: 'select', required: false, page: 'Answer', options: ANSWER_RATING_OPTIONS, tooltip: 'Use this when Response Type is Rating 1 to 5.' },
       { key: 'answer_text', label: 'Text Answer', type: 'textarea', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Text, or to add detail to another answer.' },
+      { key: 'answer_custom', label: 'Custom Value Answer', type: 'text', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Custom Values. The choices are the Custom Values copied from the question.' },
       { key: 'answer_notes', label: 'Notes', type: 'textarea', required: false, page: 'Answer' },
       { key: 'answer_evidence', label: 'Evidence', type: 'file', required: false, page: 'Answer', tooltip: 'Evidence for this answer. This is separate from the entity evidence file.' },
       lifecycle('Lifecycle'),
@@ -438,8 +443,10 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
     responseEditor: {
       questionKey: 'question_text',
       responseTypeKey: 'response_type',
-      answerKeys: { Text: 'answer_text', 'Yes or No': 'answer_yes_no', 'Rating 1 to 5': 'answer_rating' },
+      answerKeys: { Text: 'answer_text', 'Yes or No': 'answer_yes_no', 'Rating 1 to 5': 'answer_rating', 'Custom Values': 'answer_custom' },
       notesKey: 'answer_notes',
+      customValuesKey: 'custom_values',
+      evidenceKey: 'answer_evidence',
     },
   },
 ];

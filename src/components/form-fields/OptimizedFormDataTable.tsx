@@ -20,8 +20,9 @@ import type { TypedConditionMetadata } from '@/types/formConditions';
 import { useFormConditionContext } from './FormConditionContext';
 import { conditionOperatorLabel } from '@/lib/form-conditions';
 import { recordMatchesConfiguredFilters } from '@/lib/crossReferenceRecordFilters';
-import { crossReferenceNote, getCrossReferenceResponse, type CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
+import { crossReferenceEvidence, crossReferenceNote, getCrossReferenceResponse, type CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
 import { CrossReferenceResponseCell } from './CrossReferenceResponseCell';
+import { CrossReferenceEvidenceCell } from './CrossReferenceEvidenceCell';
 import { useProject } from '@/contexts/ProjectContext';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 interface FilterCondition extends TypedConditionMetadata {
@@ -1187,7 +1188,7 @@ export function OptimizedFormDataTable({
                         </TableCell>;
               })}
                     {responseEditor && (() => {
-                      const { fieldId, value, control } = getCrossReferenceResponse(responseEditor, row);
+                      const { fieldId, value, control, choices } = getCrossReferenceResponse(responseEditor, row);
                       const question = String(row[responseEditor.questionFieldId] || '');
                       const field = formFields.find((item) => item.id === fieldId);
                       return <TableCell className="min-w-[14rem] px-3 py-1.5 align-top">
@@ -1198,7 +1199,7 @@ export function OptimizedFormDataTable({
                             fieldId={fieldId}
                             value={value}
                             control={control}
-                            options={field?.options}
+                            options={choices.length > 0 ? choices : field?.options}
                             label={`Answer for ${question || row.submission_ref_id}`}
                             disabled={!canEditResponses}
                             onSaved={(id, values) => onResponseSaved?.(id, values)}
@@ -1211,6 +1212,15 @@ export function OptimizedFormDataTable({
                             control="text"
                             options={[]}
                             label={`Notes for ${question || row.submission_ref_id}`}
+                            disabled={!canEditResponses}
+                            onSaved={(id, values) => onResponseSaved?.(id, values)}
+                          />}
+                          {responseEditor.evidenceFieldId && <CrossReferenceEvidenceCell
+                            recordId={row.id}
+                            formId={config.targetFormId}
+                            fieldId={responseEditor.evidenceFieldId}
+                            value={crossReferenceEvidence(responseEditor, row)}
+                            label={`Evidence for ${question || row.submission_ref_id}`}
                             disabled={!canEditResponses}
                             onSaved={(id, values) => onResponseSaved?.(id, values)}
                           />}

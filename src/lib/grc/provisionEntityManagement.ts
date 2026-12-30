@@ -26,6 +26,7 @@ import {
   RETIRED_ENTITY_FORMS,
   PREVIOUS_ENTITY_PAGE_NAMES,
   PREVIOUS_ROLLUP_METHOD_OPTIONS,
+  PREVIOUS_QUESTION_RESPONSE_OPTIONS,
   type EntityFormSpec,
   type EntityFieldSpec,
 } from '@/lib/grc/entityManagementCatalog';
@@ -186,6 +187,28 @@ async function findForm(client: DbClient, projectId: string, referenceId: string
   return (row || null) as ({ id: string; reference_id?: string; permissions?: unknown } & Record<string, unknown>) | null;
 }
 
+async function placeFieldAfter(
+  client: DbClient,
+  field: Record<string, any>,
+  anchor: Record<string, any> | undefined,
+  fields: Array<Record<string, any>>,
+) {
+  if (!anchor || field.label === undefined) return;
+  const anchorOrder = Number(anchor.field_order) || 0;
+  const current = Number(field.field_order) || 0;
+  if (current <= anchorOrder + 1) return;
+  for (const row of fields) {
+    const order = Number(row.field_order) || 0;
+    if (row.id === field.id || order <= anchorOrder) continue;
+    const { error } = await client.from('form_fields').update({ field_order: order + 1 }).eq('id', row.id);
+    if (error) throw new Error(error.message || 'Failed to place the field');
+    row.field_order = order + 1;
+  }
+  const { error } = await client.from('form_fields').update({ field_order: anchorOrder + 1 }).eq('id', field.id);
+  if (error) throw new Error(error.message || 'Failed to place the field');
+  field.field_order = anchorOrder + 1;
+}
+
 async function fieldsForForm(client: DbClient, formId: string) {
   const { data, error } = await client.from('form_fields').select('id, form_id, label, field_type, custom_config, field_order, options, tooltip, required').eq('form_id', formId);
   if (error) throw new Error(error.message || 'Failed to load form fields');
@@ -296,6 +319,12 @@ async function upgradeExistingForm(
           fieldPatch.options = JSON.stringify(optionList(item.options || []));
         }
       }
+      if (item.key === 'response_type') {
+        const current = optionValues(existing.options);
+        if (current.length === PREVIOUS_QUESTION_RESPONSE_OPTIONS.length && PREVIOUS_QUESTION_RESPONSE_OPTIONS.every((option, index) => current[index] === option)) {
+          fieldPatch.options = JSON.stringify(optionList(item.options || []));
+        }
+      }
       if (Object.keys(fieldPatch).length > 0) {
         const { error } = await client.from('form_fields').update(fieldPatch).eq('id', existing.id);
         if (error) throw new Error(error.message || `Failed to update ${item.label}`);
@@ -313,6 +342,10 @@ async function upgradeExistingForm(
           if (!target.fields.includes(existing.id)) target.fields.push(existing.id);
           pagesChanged = true;
         }
+      }
+      if (item.key === 'custom_values' || item.key === 'answer_custom') {
+        const anchorKey = item.key === 'custom_values' ? 'response_type' : 'answer_text';
+        if (existing.label === item.label) await placeFieldAfter(client, existing, byKey.get(anchorKey), fields);
       }
       continue;
     }
@@ -334,6 +367,13 @@ async function upgradeExistingForm(
         page.fields.splice(groupIndex + 1, 0, id);
       }
     }
+    const anchorKey = item.key === 'custom_values' ? 'response_type' : item.key === 'answer_custom' ? 'answer_text' : '';
+    const anchor = anchorKey ? byKey.get(anchorKey) : undefined;
+    if (anchor && page.fields.includes(anchor.id)) {
+      page.fields = page.fields.filter((fieldId) => fieldId !== id);
+      page.fields.splice(page.fields.indexOf(anchor.id) + 1, 0, id);
+    }
+    if (anchor) await placeFieldAfter(client, { id, field_order: nextOrder, label: item.label }, anchor, [...fields, { id, field_order: nextOrder }]);
     pagesChanged = true;
   }
 
@@ -535,8 +575,16 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
     const config = parseConfig(row.custom_config);
     const alreadyLinked = config.parentFormId === parent.id && config.parentFieldId === parentField.id;
     const editor = link.responseEditor;
-    const currentEditor = config.responseEditor && typeof config.responseEditor === 'object' ? config.responseEditor as { notesFieldId?: string } : null;
-    const installEditor = Boolean(editor && (!('responseEditor' in config) || (currentEditor && editor.notesKey && !currentEditor.notesFieldId)));
+    const currentEditor = config.responseEditor && typeof config.responseEditor === 'object'
+      ? config.responseEditor as { notesFieldId?: string; customValuesFieldId?: string; evidenceFieldId?: string; answerFieldIds?: Record<string, string> }
+      : null;
+    const missingEditorKey = Boolean(currentEditor && (
+      (editor?.notesKey && !currentEditor.notesFieldId)
+      || (editor?.customValuesKey && !currentEditor.customValuesFieldId)
+      || (editor?.evidenceKey && !currentEditor.evidenceFieldId)
+      || (editor?.answerKeys['Custom Values'] && !currentEditor.answerFieldIds?.['Custom Values'])
+    ));
+    const installEditor = Boolean(editor && (!('responseEditor' in config) || missingEditorKey));
     if (alreadyLinked && !installEditor) continue;
     const columnFor = (key: string) => parentFields.find((item) => libraryKeyOf(item) === key)?.id;
     const responseEditor = installEditor && editor ? {
@@ -545,6 +593,8 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       responseTypeFieldId: columnFor(editor.responseTypeKey),
       answerFieldIds: Object.fromEntries(Object.entries(editor.answerKeys).map(([type, key]) => [type, columnFor(key)])),
       ...(editor.notesKey ? { notesFieldId: columnFor(editor.notesKey) } : {}),
+      ...(editor.customValuesKey ? { customValuesFieldId: columnFor(editor.customValuesKey) } : {}),
+      ...(editor.evidenceKey ? { evidenceFieldId: columnFor(editor.evidenceKey) } : {}),
     } : undefined;
     const { error } = await client.from('form_fields').update({
       custom_config: JSON.stringify({
@@ -1608,9 +1658,39 @@ async function ensureStarterQuestions(
     if (lifecycle) submission[lifecycle] = 'Active';
     return [{ form_id: questionFormId, submission_data: submission, submitted_by: input.createdBy }];
   });
-  if (submissions.length === 0) return;
-  const { error } = await client.from('form_submissions').insert(submissions);
-  if (error) throw new Error(error.message || 'Failed to add starter risk assessment questions');
+  if (submissions.length > 0) {
+    const { error } = await client.from('form_submissions').insert(submissions);
+    if (error) throw new Error(error.message || 'Failed to add starter risk assessment questions');
+  }
+  await fillStarterCustomValues(client, existing, idByKey, questionCode);
+}
+
+/** Adds Custom Values to the unchanged starter question that asks for a risk response. */
+async function fillStarterCustomValues(
+  client: DbClient,
+  questions: Array<{ id: string; submission_data?: unknown }>,
+  idByKey: Map<string | undefined, string>,
+  questionCode: string,
+) {
+  const starter = ENTITY_STARTER_QUESTIONS.find((question) => question.question_id === 'Q-IT-08');
+  const customField = idByKey.get('custom_values');
+  const typeField = idByKey.get('response_type');
+  const textField = idByKey.get('question_text');
+  if (!starter?.custom_values || !customField || !typeField || !textField) return;
+  for (const row of questions) {
+    const data = parseSubmission(row.submission_data);
+    if (String(data[questionCode] || '') !== starter.question_id) continue;
+    if (String(data[textField] || '') !== starter.question_text) continue;
+    const currentType = String(data[typeField] || '');
+    const currentValues = String(data[customField] || '').trim();
+    if (currentValues && currentType === 'Custom Values') continue;
+    if (currentValues && currentType !== 'Custom Values') continue;
+    if (!['Text', 'Rating 1 to 5', 'Custom Values', ''].includes(currentType)) continue;
+    const next = { ...data, [customField]: starter.custom_values, [typeField]: 'Custom Values' };
+    const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', row.id);
+    if (error) throw new Error(error.message || 'Failed to set starter custom values');
+    row.submission_data = next;
+  }
 }
 
 function linkedIds(value: unknown): string[] {
@@ -1853,13 +1933,20 @@ async function ensureEntityQuestionnaires(
           const data = parseSubmission(answer.submission_data);
           return linkMatches(data[answerKeys.get('questionnaire')!], questionnaire!) && linkMatches(data[answerKeys.get('source_question')!], question);
         });
-        if (exists) continue;
+        if (exists) {
+          const existingAnswer = answers.find((answer) => {
+            const data = parseSubmission(answer.submission_data);
+            return linkMatches(data[answerKeys.get('questionnaire')!], questionnaire!) && linkMatches(data[answerKeys.get('source_question')!], question);
+          });
+          if (existingAnswer) await copyQuestionChoicesOntoAnswer(client, existingAnswer, question, questionKeys, answerKeys);
+          continue;
+        }
         const questionData = parseSubmission(question.submission_data);
         const submission: Record<string, unknown> = {
           [answerKeys.get('questionnaire')!]: crossRefValue([questionnaire], questionnaireForm.id),
           [answerKeys.get('source_question')!]: crossRefValue([question], questionForm.id),
         };
-        for (const key of ['question_id', 'question_order', 'question_category', 'question_text', 'response_type', 'guidance', 'required_question']) {
+        for (const key of ['question_id', 'question_order', 'question_category', 'question_text', 'response_type', 'custom_values', 'guidance', 'required_question']) {
           const sourceId = questionKeys.get(key);
           const targetId = answerKeys.get(key);
           if (sourceId && targetId && questionData[sourceId] !== undefined) submission[targetId] = questionData[sourceId];
@@ -1876,6 +1963,44 @@ async function ensureEntityQuestionnaires(
       }
     }
   }
+}
+
+function answerHasResponse(data: Record<string, unknown>, answerKeys: Map<string | undefined, string>): boolean {
+  for (const key of ['answer_yes_no', 'answer_rating', 'answer_text', 'answer_custom', 'answer_notes']) {
+    const fieldId = answerKeys.get(key);
+    if (fieldId && String(data[fieldId] || '').trim() && String(data[fieldId]).trim() !== '-') return true;
+  }
+  const evidenceId = answerKeys.get('answer_evidence');
+  return Boolean(evidenceId && Array.isArray(data[evidenceId]) && (data[evidenceId] as unknown[]).length > 0);
+}
+
+async function copyQuestionChoicesOntoAnswer(
+  client: DbClient,
+  answer: { id: string; submission_data?: unknown },
+  question: { submission_data?: unknown },
+  questionKeys: Map<string | undefined, string>,
+  answerKeys: Map<string | undefined, string>,
+) {
+  const questionData = parseSubmission(question.submission_data);
+  const data = parseSubmission(answer.submission_data);
+  const next = { ...data };
+  let changed = false;
+  const sourceValues = questionKeys.get('custom_values');
+  const targetValues = answerKeys.get('custom_values');
+  if (sourceValues && targetValues && questionData[sourceValues] && !String(data[targetValues] || '').trim()) {
+    next[targetValues] = questionData[sourceValues];
+    changed = true;
+  }
+  const sourceType = questionKeys.get('response_type');
+  const targetType = answerKeys.get('response_type');
+  if (sourceType && targetType && questionData[sourceType] && data[targetType] !== questionData[sourceType] && !answerHasResponse(data, answerKeys)) {
+    next[targetType] = questionData[sourceType];
+    changed = true;
+  }
+  if (!changed) return;
+  const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', answer.id);
+  if (error) throw new Error(error.message || 'Failed to copy question choices onto the answer');
+  answer.submission_data = next;
 }
 
 async function ensureQuestionnaireWorkflows(
@@ -1960,6 +2085,7 @@ async function ensureQuestionnaireWorkflows(
       { sourceFieldId: questionKeys.get('question_category'), targetFieldId: answerKeys.get('question_category') },
       { sourceFieldId: questionKeys.get('question_text'), targetFieldId: answerKeys.get('question_text') },
       { sourceFieldId: questionKeys.get('response_type'), targetFieldId: answerKeys.get('response_type') },
+      { sourceFieldId: questionKeys.get('custom_values'), targetFieldId: answerKeys.get('custom_values') },
       { sourceFieldId: questionKeys.get('guidance'), targetFieldId: answerKeys.get('guidance') },
       { sourceFieldId: questionKeys.get('required_question'), targetFieldId: answerKeys.get('required_question') },
     ],
@@ -2021,6 +2147,28 @@ async function ensureQuestionnaireWorkflows(
     action: answerAction,
     actionLabel: 'Create answers',
   });
+  await addMissingAnswerMapping(client, input.projectId, questionKeys.get('custom_values'), answerKeys.get('custom_values'));
+}
+
+async function addMissingAnswerMapping(
+  client: DbClient,
+  projectId: string,
+  sourceFieldId: string | undefined,
+  targetFieldId: string | undefined,
+) {
+  if (!sourceFieldId || !targetFieldId) return;
+  const workflow = await findWorkflow(client, projectId, 'grc.entity.agent.questionnaire-answers-daily');
+  if (!workflow) return;
+  const { data, error } = await client.from('workflow_nodes').select('id, config').eq('workflow_id', workflow.id).eq('node_type', 'action');
+  if (error) throw new Error(error.message || 'Failed to read the answer workflow');
+  for (const node of data || []) {
+    const config = typeof node.config === 'string' ? JSON.parse(node.config) : node.config;
+    const mappings = Array.isArray(config?.linkedFormFieldMappings) ? config.linkedFormFieldMappings : [];
+    if (mappings.some((item: { targetFieldId?: string }) => item.targetFieldId === targetFieldId)) continue;
+    const next = { ...config, linkedFormFieldMappings: [...mappings, { sourceFieldId, targetFieldId }] };
+    const updated = await client.from('workflow_nodes').update({ config: next }).eq('id', node.id);
+    if (updated.error) throw new Error(updated.error.message || 'Failed to copy Custom Values onto new answers');
+  }
 }
 
 async function ensureActionWorkflow(

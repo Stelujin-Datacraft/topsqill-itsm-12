@@ -707,9 +707,19 @@
           "options": [
             "Yes or No",
             "Rating 1 to 5",
-            "Text"
+            "Text",
+            "Custom Values"
           ],
           "defaultValue": "Text"
+        },
+        {
+          "key": "custom_values",
+          "label": "Custom Values",
+          "type": "textarea",
+          "required": false,
+          "page": "Question",
+          "placeholder": "One value per line",
+          "tooltip": "Used when Response Type is Custom Values. Enter one choice per line, for example Mitigate, Transfer, Avoid, and Accept."
         },
         {
           "key": "guidance",
@@ -822,8 +832,8 @@
           "required": false,
           "page": "Questions",
           "readOnly": true,
-          "tooltip": "Edit the Answer and Notes cells beside each question. The response is saved on that question’s answer record.",
-          "previousTooltip": "Click the Answer cell beside a question to record the response, notes, and evidence."
+          "tooltip": "Edit the answer, notes, and evidence beside each question. The response is saved on that question’s answer record.",
+          "previousTooltip": "Edit the Answer and Notes cells beside each question. The response is saved on that question’s answer record."
         },
         {
           "key": "lifecycle_status",
@@ -911,9 +921,19 @@
           "options": [
             "Yes or No",
             "Rating 1 to 5",
-            "Text"
+            "Text",
+            "Custom Values"
           ],
           "readOnly": true
+        },
+        {
+          "key": "custom_values",
+          "label": "Custom Values",
+          "type": "textarea",
+          "required": false,
+          "page": "Question",
+          "readOnly": true,
+          "tooltip": "Copied from the question. These are the choices for a Custom Values response."
         },
         {
           "key": "guidance",
@@ -969,6 +989,14 @@
           "required": false,
           "page": "Answer",
           "tooltip": "Use this when Response Type is Text, or to add detail to another answer."
+        },
+        {
+          "key": "answer_custom",
+          "label": "Custom Value Answer",
+          "type": "text",
+          "required": false,
+          "page": "Answer",
+          "tooltip": "Use this when Response Type is Custom Values. The choices are the Custom Values copied from the question."
         },
         {
           "key": "answer_notes",
@@ -1202,9 +1230,12 @@
         "answerKeys": {
           "Text": "answer_text",
           "Yes or No": "answer_yes_no",
-          "Rating 1 to 5": "answer_rating"
+          "Rating 1 to 5": "answer_rating",
+          "Custom Values": "answer_custom"
         },
-        "notesKey": "answer_notes"
+        "notesKey": "answer_notes",
+        "customValuesKey": "custom_values",
+        "evidenceKey": "answer_evidence"
       }
     }
   ],
@@ -1625,9 +1656,10 @@
       "question_order": "8",
       "question_category": "Action",
       "question_text": "What risk response is recommended?",
-      "response_type": "Text",
+      "response_type": "Custom Values",
       "guidance": "State whether to mitigate, transfer, avoid, or accept, and the action owner.",
-      "required_question": "Yes"
+      "required_question": "Yes",
+      "custom_values": "Mitigate\nTransfer\nAvoid\nAccept"
     },
     {
       "question_id": "Q-VEN-01",
@@ -2071,6 +2103,11 @@
     "Highest",
     "Average",
     "Weighted"
+  ],
+  "previousQuestionResponseOptions": [
+    "Yes or No",
+    "Rating 1 to 5",
+    "Text"
   ],
   "answerRatingOptions": [
     "1",

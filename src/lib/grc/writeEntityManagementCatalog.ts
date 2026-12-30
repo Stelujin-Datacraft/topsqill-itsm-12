@@ -15,6 +15,7 @@ import {
   RETIRED_ENTITY_FIELDS,
   RETIRED_ENTITY_FORMS,
   PREVIOUS_ROLLUP_METHOD_OPTIONS,
+  PREVIOUS_QUESTION_RESPONSE_OPTIONS,
   ANSWER_RATING_OPTIONS,
 } from './entityManagementCatalog';
 
@@ -33,6 +34,7 @@ const catalog = {
   retiredForms: RETIRED_ENTITY_FORMS,
   retiredFields: RETIRED_ENTITY_FIELDS,
   previousRollupOptions: PREVIOUS_ROLLUP_METHOD_OPTIONS,
+  previousQuestionResponseOptions: PREVIOUS_QUESTION_RESPONSE_OPTIONS,
   answerRatingOptions: ANSWER_RATING_OPTIONS,
 };
 

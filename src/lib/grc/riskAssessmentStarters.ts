@@ -5,7 +5,9 @@
  */
 
 export const ASSESSMENT_APPROACH_OPTIONS = ['Qualitative', 'Semi-quantitative', 'Quantitative'] as const;
-export const QUESTION_RESPONSE_OPTIONS = ['Yes or No', 'Rating 1 to 5', 'Text'] as const;
+export const QUESTION_RESPONSE_OPTIONS = ['Yes or No', 'Rating 1 to 5', 'Text', 'Custom Values'] as const;
+export const PREVIOUS_QUESTION_RESPONSE_OPTIONS = ['Yes or No', 'Rating 1 to 5', 'Text'] as const;
+export const RISK_RESPONSE_CUSTOM_VALUES = 'Mitigate\nTransfer\nAvoid\nAccept';
 export const QUESTION_REQUIRED_OPTIONS = ['Yes', 'No'] as const;
 
 export interface RiskAssessmentStarter {
@@ -30,6 +32,7 @@ export interface RiskAssessmentQuestionStarter {
   response_type: string;
   guidance: string;
   required_question: string;
+  custom_values?: string;
 }
 
 const ratingScale = 'Score = Likelihood x Impact. 1 to 4 Low, 5 to 9 Medium, 10 to 16 High, 17 to 25 Very High. Review any risk with Impact 5 on its own, even when the score is lower.';
@@ -121,7 +124,7 @@ export const ENTITY_STARTER_ASSESSMENTS: readonly RiskAssessmentStarter[] = [
 function questions(
   assessmentId: string,
   prefix: string,
-  rows: Array<[string, string, string, string]>,
+  rows: Array<[string, string, string, string, string?]>,
 ): RiskAssessmentQuestionStarter[] {
   return rows.map((row, index) => ({
     question_id: `${prefix}-${String(index + 1).padStart(2, '0')}`,
@@ -132,6 +135,7 @@ function questions(
     response_type: row[2],
     guidance: row[3],
     required_question: 'Yes',
+    ...(row[4] ? { custom_values: row[4] } : {}),
   }));
 }
 
@@ -154,7 +158,7 @@ export const ENTITY_STARTER_QUESTIONS: readonly RiskAssessmentQuestionStarter[] 
     ['Likelihood', 'How likely is the threat event after existing safeguards?', 'Rating 1 to 5', 'Use the assessment likelihood scale. Consider how often the vulnerability is exposed.'],
     ['Risk', 'What is the resulting IT risk level?', 'Rating 1 to 5', 'Combine likelihood and impact using the assessment rating scale, then record the rating in the guidance notes if the response is a rating.'],
     ['Controls', 'Which safeguards are missing or not operating effectively?', 'Text', 'Name the gap and the evidence. A planned control that is not yet operating is a gap.'],
-    ['Action', 'What risk response is recommended?', 'Text', 'State whether to mitigate, transfer, avoid, or accept, and the action owner.'],
+    ['Action', 'What risk response is recommended?', 'Custom Values', 'State whether to mitigate, transfer, avoid, or accept, and the action owner.', RISK_RESPONSE_CUSTOM_VALUES],
   ]),
   ...questions('RAS-VENDOR', 'Q-VEN', [
     ['Service', 'What service does the vendor provide, and how critical is it to this entity?', 'Text', 'State the service, the business process it supports, and whether a substitute exists.'],

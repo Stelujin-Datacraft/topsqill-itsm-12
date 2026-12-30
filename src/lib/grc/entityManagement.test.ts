@@ -122,6 +122,9 @@ assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessme
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'risk_assessment')?.type, 'cross-reference');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Questionnaire')?.fields.find((field) => field.key === 'answers')?.type, 'child-cross-reference');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_evidence')?.type, 'file');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'response_type')?.options?.includes('Custom Values'), true);
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_values')?.type, 'textarea');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_custom')?.type, 'text');
 assert.equal(entity.fields.find((field) => field.key === 'questionnaires')?.type, 'child-cross-reference');
 assert.equal(entity.fields.some((field) => field.key === 'entity_types' || field.key === 'entity_tier'), false);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Group')?.fields.some((field) => field.key === 'entity_types'), false);
@@ -421,9 +424,19 @@ assert.deepEqual(responseEditor, {
     Text: answerField('answer_text').id,
     'Yes or No': answerField('answer_yes_no').id,
     'Rating 1 to 5': answerField('answer_rating').id,
+    'Custom Values': answerField('answer_custom').id,
   },
   notesFieldId: answerField('answer_notes').id,
+  customValuesFieldId: answerField('custom_values').id,
+  evidenceFieldId: answerField('answer_evidence').id,
 });
+const itQuestionField = (key: string) => db.tables.form_fields.find(
+  (row) => row.form_id === questionForm.id && JSON.parse(row.custom_config).libraryKey === key,
+);
+const itQuestion = db.tables.form_submissions.find((row) => row.form_id === questionForm.id && row.submission_data[itQuestionField('question_id').id] === 'Q-IT-08');
+assert.equal(itQuestion.submission_data[itQuestionField('response_type').id], 'Custom Values');
+assert.equal(itQuestion.submission_data[itQuestionField('custom_values').id], 'Mitigate\nTransfer\nAvoid\nAccept');
+assert.ok(JSON.parse(db.tables.form_fields.find((row) => row.form_id === questionForm.id && row.label === 'Response Type').options).some((option) => (option.value || option) === 'Custom Values'));
 
 // Upgrade the previously provisioned layout in place without touching answer data or workflow IDs.
 const textAnswer = answerField('answer_text').id;
