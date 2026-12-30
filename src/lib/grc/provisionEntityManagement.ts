@@ -299,7 +299,7 @@ async function upgradeExistingForm(
     if (existing) {
       const fieldPatch: Record<string, unknown> = {};
       if (item.previousLabel && existing.label === item.previousLabel) fieldPatch.label = item.label;
-      if (item.visible === false && existing.is_visible !== false && [item.label, item.previousLabel].includes(existing.label)) fieldPatch.is_visible = false;
+      if (item.visible === false && existing.is_visible !== false) fieldPatch.is_visible = false;
       if (item.previousTooltip && existing.tooltip === item.previousTooltip) fieldPatch.tooltip = item.tooltip || '';
       if (item.key === 'entity_groups' && item.required && existing.required !== true && [item.label, item.previousLabel].includes(existing.label)) {
         fieldPatch.required = true;

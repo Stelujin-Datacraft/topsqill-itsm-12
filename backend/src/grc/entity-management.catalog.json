@@ -215,6 +215,7 @@
           "type": "cross-reference",
           "required": false,
           "page": "Questionnaires",
+          "visible": false,
           "readOnly": true,
           "tooltip": "This entity. Questionnaire generation uses it so each questionnaire links back to this entity. An administrator can change the workflow later."
         },

@@ -118,6 +118,7 @@ assert.equal(entity.fields.find((field) => field.label === 'Entity Groups')?.req
 assert.equal(entity.fields.find((field) => field.label === 'Risk Assessment')?.type, 'cross-reference');
 assert.equal(entity.fields.find((field) => field.label === 'Risk Assessment')?.required, true);
 assert.equal(entity.fields.find((field) => field.label === 'Risk Assessment')?.page, 'Classification and Ownership');
+assert.equal(entity.fields.find((field) => field.key === 'entity_record')?.visible, false);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment')?.fields.find((field) => field.key === 'matching_entities')?.type, 'child-cross-reference');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment')?.fields.find((field) => field.key === 'assessment_questions')?.type, 'child-cross-reference');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'risk_assessment')?.type, 'cross-reference');
