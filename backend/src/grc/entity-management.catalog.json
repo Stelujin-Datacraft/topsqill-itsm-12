@@ -3,10 +3,12 @@
     {
       "referenceId": "grc.entity-tier",
       "name": "Entity Tier",
-      "description": "An optional reporting level for entity classes, such as Business, Application, or Asset. Tiers organize reporting. They do not calculate the score.",
+      "description": "An optional reporting level for entity classes, such as Business, Application, or Asset. Apply the filter on this tier to list matching entities. Tiers organize reporting. They do not calculate the score.",
+      "previousDescription": "An optional reporting level for entity classes, such as Business, Application, or Asset. Tiers organize reporting. They do not calculate the score.",
       "submissionPrefix": "ETR",
       "pages": [
         "Tier Identification",
+        "Filter",
         "Lifecycle and Governance"
       ],
       "fields": [
@@ -49,6 +51,70 @@
           "type": "textarea",
           "required": true,
           "page": "Tier Identification"
+        },
+        {
+          "key": "source_form",
+          "label": "Source Form",
+          "type": "select",
+          "required": false,
+          "page": "Filter",
+          "options": [
+            "Asset Register",
+            "Entity",
+            "None"
+          ],
+          "defaultValue": "None",
+          "tooltip": "Form whose records this filter selects."
+        },
+        {
+          "key": "filter_field",
+          "label": "Filter Field",
+          "type": "text",
+          "required": false,
+          "page": "Filter",
+          "placeholder": "Field label on the source form"
+        },
+        {
+          "key": "filter_operator",
+          "label": "Filter Operator",
+          "type": "select",
+          "required": false,
+          "page": "Filter",
+          "options": [
+            "equals",
+            "not_equals",
+            "contains",
+            "is_empty",
+            "is_not_empty"
+          ],
+          "defaultValue": "equals"
+        },
+        {
+          "key": "filter_value",
+          "label": "Filter Value",
+          "type": "text",
+          "required": false,
+          "page": "Filter"
+        },
+        {
+          "key": "filter_active",
+          "label": "Filter Active",
+          "type": "select",
+          "required": false,
+          "page": "Filter",
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "defaultValue": "No"
+        },
+        {
+          "key": "matching_entities",
+          "label": "Entities",
+          "type": "child-cross-reference",
+          "required": false,
+          "page": "Filter",
+          "tooltip": "Entities whose Entity Tier is this tier. The list updates when an entity selects this tier."
         },
         {
           "key": "lifecycle_status",
@@ -116,12 +182,13 @@
       "referenceId": "grc.entity-type",
       "name": "Entity Class",
       "previousName": "Entity Type",
-      "description": "A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class.",
-      "previousDescription": "A type an entity can have, such as Company, Department, Process, Asset, or Vendor. An entity may have more than one type.",
+      "description": "A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class. Apply the filter on this class to list matching entities.",
+      "previousDescription": "A class tags an entity, such as Company, Department, Application, Asset, or Vendor. An entity may have more than one class.",
       "submissionPrefix": "ETY",
       "pages": [
         "Class Identification",
         "Classification",
+        "Filter",
         "Lifecycle and Governance"
       ],
       "fields": [
@@ -218,6 +285,70 @@
           "previousLabel": "Type Guidance"
         },
         {
+          "key": "source_form",
+          "label": "Source Form",
+          "type": "select",
+          "required": false,
+          "page": "Filter",
+          "options": [
+            "Asset Register",
+            "Entity",
+            "None"
+          ],
+          "defaultValue": "None",
+          "tooltip": "Form whose records this filter selects."
+        },
+        {
+          "key": "filter_field",
+          "label": "Filter Field",
+          "type": "text",
+          "required": false,
+          "page": "Filter",
+          "placeholder": "Field label on the source form"
+        },
+        {
+          "key": "filter_operator",
+          "label": "Filter Operator",
+          "type": "select",
+          "required": false,
+          "page": "Filter",
+          "options": [
+            "equals",
+            "not_equals",
+            "contains",
+            "is_empty",
+            "is_not_empty"
+          ],
+          "defaultValue": "equals"
+        },
+        {
+          "key": "filter_value",
+          "label": "Filter Value",
+          "type": "text",
+          "required": false,
+          "page": "Filter"
+        },
+        {
+          "key": "filter_active",
+          "label": "Filter Active",
+          "type": "select",
+          "required": false,
+          "page": "Filter",
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "defaultValue": "No"
+        },
+        {
+          "key": "matching_entities",
+          "label": "Entities",
+          "type": "child-cross-reference",
+          "required": false,
+          "page": "Filter",
+          "tooltip": "Entities whose Entity Classes include this class. The list updates when an entity selects this class."
+        },
+        {
           "key": "lifecycle_status",
           "label": "Lifecycle Status",
           "type": "select",
@@ -291,12 +422,13 @@
       "referenceId": "grc.entity-group",
       "name": "Entity Type",
       "previousName": "Entity Group",
-      "description": "A grouping of entities that share entity classes and a roll-up method. Entity filters fill the type from a source form.",
-      "previousDescription": "A grouping of entities that share entity classes, assessment packs, and a roll-up method. Entity filters fill the type from a source form.",
+      "description": "A grouping of entities that share entity classes and a roll-up method. Apply the filter on this type to list matching entities.",
+      "previousDescription": "A grouping of entities that share entity classes and a roll-up method. Entity filters fill the type from a source form.",
       "submissionPrefix": "EGR",
       "pages": [
         "Type Identification",
         "Roll-up",
+        "Filter",
         "Lifecycle and Governance"
       ],
       "fields": [
@@ -362,6 +494,70 @@
           "required": false,
           "page": "Roll-up",
           "previousLabel": "Group Guidance"
+        },
+        {
+          "key": "source_form",
+          "label": "Source Form",
+          "type": "select",
+          "required": false,
+          "page": "Filter",
+          "options": [
+            "Asset Register",
+            "Entity",
+            "None"
+          ],
+          "defaultValue": "None",
+          "tooltip": "Form whose records this filter selects."
+        },
+        {
+          "key": "filter_field",
+          "label": "Filter Field",
+          "type": "text",
+          "required": false,
+          "page": "Filter",
+          "placeholder": "Field label on the source form"
+        },
+        {
+          "key": "filter_operator",
+          "label": "Filter Operator",
+          "type": "select",
+          "required": false,
+          "page": "Filter",
+          "options": [
+            "equals",
+            "not_equals",
+            "contains",
+            "is_empty",
+            "is_not_empty"
+          ],
+          "defaultValue": "equals"
+        },
+        {
+          "key": "filter_value",
+          "label": "Filter Value",
+          "type": "text",
+          "required": false,
+          "page": "Filter"
+        },
+        {
+          "key": "filter_active",
+          "label": "Filter Active",
+          "type": "select",
+          "required": false,
+          "page": "Filter",
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "defaultValue": "No"
+        },
+        {
+          "key": "matching_entities",
+          "label": "Entities",
+          "type": "child-cross-reference",
+          "required": false,
+          "page": "Filter",
+          "tooltip": "Entities whose Entity Types include this type. The list updates when an entity selects this type."
         },
         {
           "key": "lifecycle_status",
@@ -434,189 +630,10 @@
       ]
     },
     {
-      "referenceId": "grc.entity-filter",
-      "name": "Entity Filter",
-      "description": "Scopes an entity type from a source form. The starter filter selects Asset Register records whose Asset Criticality is Critical. The generation workflow creates one entity for each matching asset.",
-      "previousDescription": "Scopes an entity type from a source form. The starter filter selects Asset Register records whose final approved criticality is Critical. The generation workflow creates one entity for each matching asset.",
-      "submissionPrefix": "EFL",
-      "pages": [
-        "Filter Identification",
-        "Source and Condition",
-        "Lifecycle and Governance"
-      ],
-      "fields": [
-        {
-          "key": "filter_id",
-          "label": "Filter ID",
-          "type": "text",
-          "required": true,
-          "page": "Filter Identification",
-          "validation": {
-            "unique": true,
-            "trim": true
-          },
-          "placeholder": "Stable filter identifier"
-        },
-        {
-          "key": "filter_name",
-          "label": "Filter Name",
-          "type": "text",
-          "required": true,
-          "page": "Filter Identification",
-          "validation": {
-            "trim": true
-          }
-        },
-        {
-          "key": "description",
-          "label": "Description",
-          "type": "textarea",
-          "required": true,
-          "page": "Filter Identification"
-        },
-        {
-          "key": "entity_type",
-          "label": "Entity Type",
-          "type": "cross-reference",
-          "required": true,
-          "page": "Source and Condition"
-        },
-        {
-          "key": "entity_class",
-          "label": "Entity Class",
-          "type": "cross-reference",
-          "required": true,
-          "page": "Source and Condition"
-        },
-        {
-          "key": "source_form",
-          "label": "Source Form",
-          "type": "select",
-          "required": true,
-          "page": "Source and Condition",
-          "options": [
-            "Asset Register",
-            "None"
-          ],
-          "defaultValue": "Asset Register"
-        },
-        {
-          "key": "filter_field",
-          "label": "Filter Field",
-          "type": "text",
-          "required": true,
-          "page": "Source and Condition",
-          "placeholder": "Field label on the source form"
-        },
-        {
-          "key": "filter_operator",
-          "label": "Filter Operator",
-          "type": "select",
-          "required": true,
-          "page": "Source and Condition",
-          "options": [
-            "equals",
-            "not_equals",
-            "contains",
-            "is_empty",
-            "is_not_empty"
-          ],
-          "defaultValue": "equals"
-        },
-        {
-          "key": "filter_value",
-          "label": "Filter Value",
-          "type": "text",
-          "required": false,
-          "page": "Source and Condition"
-        },
-        {
-          "key": "default_owner",
-          "label": "Default Owner",
-          "type": "user-picker",
-          "required": false,
-          "page": "Source and Condition",
-          "tooltip": "Used when the source record has no owner. The starter workflow copies the asset owner."
-        },
-        {
-          "key": "filter_active",
-          "label": "Filter Active",
-          "type": "select",
-          "required": true,
-          "page": "Source and Condition",
-          "options": [
-            "Yes",
-            "No"
-          ],
-          "defaultValue": "Yes"
-        },
-        {
-          "key": "lifecycle_status",
-          "label": "Lifecycle Status",
-          "type": "select",
-          "required": true,
-          "page": "Lifecycle and Governance",
-          "options": [
-            "Draft",
-            "Active",
-            "Under Review",
-            "Suspended",
-            "Retired"
-          ],
-          "defaultValue": "Draft",
-          "lifecycle": true,
-          "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
-        },
-        {
-          "key": "filter_owner",
-          "label": "Filter Owner",
-          "type": "user-picker",
-          "required": true,
-          "page": "Lifecycle and Governance"
-        },
-        {
-          "key": "next_review_date",
-          "label": "Next Review Date",
-          "type": "date",
-          "required": false,
-          "page": "Lifecycle and Governance"
-        },
-        {
-          "key": "days_until_review",
-          "label": "Days Until Review",
-          "type": "number",
-          "required": false,
-          "page": "Lifecycle and Governance",
-          "enabled": false
-        },
-        {
-          "key": "review_standing",
-          "label": "Review Standing",
-          "type": "select",
-          "required": false,
-          "page": "Lifecycle and Governance",
-          "options": [
-            "On Track",
-            "Due Soon",
-            "Overdue",
-            "No Review Date"
-          ],
-          "enabled": false
-        },
-        {
-          "key": "governance_notes",
-          "label": "Governance Notes",
-          "type": "textarea",
-          "required": false,
-          "page": "Lifecycle and Governance"
-        }
-      ]
-    },
-    {
       "referenceId": "grc.entity",
       "name": "Entity",
-      "description": "The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. An entity can refer to an existing Asset Register record.",
-      "previousDescription": "The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity.",
+      "description": "The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. Select the upstream entity on the child. The parent then lists that child automatically.",
+      "previousDescription": "The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. An entity can refer to an existing Asset Register record.",
       "submissionPrefix": "ENT",
       "pages": [
         "Entity Identification",
@@ -675,13 +692,12 @@
           "previousTooltip": "Select every type that applies. Assessment packs come from those types."
         },
         {
-          "key": "parent_entity",
-          "label": "Upstream Entity",
+          "key": "entity_tier",
+          "label": "Entity Tier",
           "type": "cross-reference",
           "required": false,
           "page": "Classification and Ownership",
-          "previousLabel": "Parent Entity",
-          "tooltip": "The upstream entity in the hierarchy."
+          "tooltip": "Optional reporting tier. The tier does not change the score."
         },
         {
           "key": "refers_to_existing_record",
@@ -703,6 +719,7 @@
           "page": "Classification and Ownership",
           "options": [
             "Asset Register",
+            "Entity",
             "None"
           ],
           "defaultValue": "None"
@@ -760,22 +777,24 @@
           "defaultValue": "Medium"
         },
         {
-          "key": "child_relationships",
-          "label": "Downstream Relationships",
-          "type": "child-cross-reference",
+          "key": "parent_entity",
+          "label": "Upstream Entity",
+          "type": "cross-reference",
           "required": false,
           "page": "Relationships",
-          "previousLabel": "Child Relationships",
-          "tooltip": "Relationships where this entity is the upstream entity. The list is maintained by the Upstream Entity field on Entity Relationship."
+          "previousLabel": "Parent Entity",
+          "tooltip": "Select the upstream entity. This entity then appears on that parent as a downstream entity.",
+          "previousTooltip": "The upstream entity in the hierarchy."
         },
         {
-          "key": "parent_relationships",
-          "label": "Upstream Relationships",
+          "key": "child_relationships",
+          "label": "Downstream Entities",
           "type": "child-cross-reference",
           "required": false,
           "page": "Relationships",
-          "previousLabel": "Parent Relationships",
-          "tooltip": "Relationships where this entity is the downstream entity."
+          "previousLabel": "Downstream Relationships",
+          "tooltip": "Entities whose Upstream Entity is this entity. The list updates when a child selects this entity as its parent.",
+          "previousTooltip": "Relationships where this entity is the upstream entity. The list is maintained by the Upstream Entity field on Entity Relationship."
         },
         {
           "key": "entity_score",
@@ -788,19 +807,21 @@
         },
         {
           "key": "child_relationship_count",
-          "label": "Child Relationship Count",
+          "label": "Downstream Entity Count",
           "type": "number",
           "required": false,
           "page": "Score and Review",
-          "enabled": false
+          "enabled": false,
+          "previousLabel": "Child Relationship Count"
         },
         {
           "key": "rollup_relationship_count",
-          "label": "Roll-up Relationship Count",
+          "label": "Roll-up Entity Count",
           "type": "number",
           "required": false,
           "page": "Score and Review",
-          "enabled": false
+          "enabled": false,
+          "previousLabel": "Roll-up Relationship Count"
         },
         {
           "key": "rolled_up_score",
@@ -809,7 +830,17 @@
           "required": false,
           "page": "Score and Review",
           "enabled": false,
-          "tooltip": "Highest score from child relationships marked Rolls up, including a child that already rolled risk up from below. An administrator can change the SQL."
+          "tooltip": "Highest hierarchy score from downstream entities, including a child that already rolled risk up from below. An administrator can change the SQL.",
+          "previousTooltip": "Highest score from child relationships marked Rolls up, including a child that already rolled risk up from below. An administrator can change the SQL."
+        },
+        {
+          "key": "hierarchy_score",
+          "label": "Hierarchy Score",
+          "type": "number",
+          "required": false,
+          "page": "Score and Review",
+          "enabled": false,
+          "tooltip": "The higher of Entity Score and Rolled-up Score. Upstream entities roll this value up."
         },
         {
           "key": "days_until_review",
@@ -901,158 +932,6 @@
           "page": "Lifecycle and Evidence"
         }
       ]
-    },
-    {
-      "referenceId": "grc.entity-relationship",
-      "name": "Entity Relationship",
-      "description": "A link from a downstream entity to an upstream entity. Mark Rolls up when the downstream score should roll to the upstream entity.",
-      "previousDescription": "A link from a child entity to a parent entity. Mark Rolls up when the child score should roll to the parent.",
-      "submissionPrefix": "ERL",
-      "pages": [
-        "Relationship Identification",
-        "Roll-up",
-        "Lifecycle and Evidence"
-      ],
-      "fields": [
-        {
-          "key": "relationship_id",
-          "label": "Relationship ID",
-          "type": "text",
-          "required": true,
-          "page": "Relationship Identification",
-          "validation": {
-            "unique": true,
-            "trim": true
-          },
-          "placeholder": "Stable relationship identifier"
-        },
-        {
-          "key": "relationship_name",
-          "label": "Relationship Name",
-          "type": "text",
-          "required": true,
-          "page": "Relationship Identification",
-          "validation": {
-            "trim": true
-          }
-        },
-        {
-          "key": "child_entity",
-          "label": "Downstream Entity",
-          "type": "cross-reference",
-          "required": true,
-          "page": "Relationship Identification",
-          "previousLabel": "Child Entity"
-        },
-        {
-          "key": "parent_entity",
-          "label": "Upstream Entity",
-          "type": "cross-reference",
-          "required": true,
-          "page": "Relationship Identification",
-          "previousLabel": "Parent Entity"
-        },
-        {
-          "key": "relationship_type",
-          "label": "Relationship Type",
-          "type": "select",
-          "required": true,
-          "page": "Relationship Identification",
-          "options": [
-            "Owns",
-            "Contains",
-            "Supports",
-            "Depends On",
-            "Located In",
-            "Reports To"
-          ]
-        },
-        {
-          "key": "rolls_up",
-          "label": "Rolls up",
-          "type": "select",
-          "required": true,
-          "page": "Roll-up",
-          "options": [
-            "Yes",
-            "No"
-          ],
-          "defaultValue": "Yes"
-        },
-        {
-          "key": "rollup_weight",
-          "label": "Roll-up Weight",
-          "type": "number",
-          "required": false,
-          "page": "Roll-up",
-          "defaultValue": "1",
-          "validation": {
-            "min": 0,
-            "message": "Weight must be zero or greater."
-          }
-        },
-        {
-          "key": "child_entity_score",
-          "label": "Child Entity Score",
-          "type": "number",
-          "required": false,
-          "page": "Roll-up",
-          "enabled": false,
-          "tooltip": "Copied from the child entity score by a SQL query field."
-        },
-        {
-          "key": "relationship_owner",
-          "label": "Relationship Owner",
-          "type": "user-picker",
-          "required": true,
-          "page": "Lifecycle and Evidence"
-        },
-        {
-          "key": "lifecycle_status",
-          "label": "Lifecycle Status",
-          "type": "select",
-          "required": true,
-          "page": "Lifecycle and Evidence",
-          "options": [
-            "Draft",
-            "Active",
-            "Under Review",
-            "Suspended",
-            "Retired"
-          ],
-          "defaultValue": "Draft",
-          "lifecycle": true,
-          "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
-        },
-        {
-          "key": "effective_from",
-          "label": "Effective From",
-          "type": "date",
-          "required": false,
-          "page": "Lifecycle and Evidence"
-        },
-        {
-          "key": "effective_to",
-          "label": "Effective To",
-          "type": "date",
-          "required": false,
-          "page": "Lifecycle and Evidence"
-        },
-        {
-          "key": "relationship_evidence",
-          "label": "Relationship Evidence",
-          "type": "file",
-          "required": false,
-          "page": "Lifecycle and Evidence"
-        },
-        {
-          "key": "relationship_notes",
-          "label": "Relationship Notes",
-          "type": "textarea",
-          "required": false,
-          "page": "Lifecycle and Evidence"
-        }
-      ]
     }
   ],
   "links": [
@@ -1097,26 +976,6 @@
       ]
     },
     {
-      "sourceReferenceId": "grc.entity-filter",
-      "libraryKey": "entity_type",
-      "targetReferenceId": "grc.entity-group",
-      "targetFormName": "Entity Type",
-      "displayKeys": [
-        "entity_group_id",
-        "entity_group_name"
-      ]
-    },
-    {
-      "sourceReferenceId": "grc.entity-filter",
-      "libraryKey": "entity_class",
-      "targetReferenceId": "grc.entity-type",
-      "targetFormName": "Entity Class",
-      "displayKeys": [
-        "entity_type_id",
-        "entity_type_name"
-      ]
-    },
-    {
       "sourceReferenceId": "grc.entity",
       "libraryKey": "entity_types",
       "targetReferenceId": "grc.entity-type",
@@ -1135,6 +994,16 @@
       "displayKeys": [
         "entity_group_id",
         "entity_group_name"
+      ]
+    },
+    {
+      "sourceReferenceId": "grc.entity",
+      "libraryKey": "entity_tier",
+      "targetReferenceId": "grc.entity-tier",
+      "targetFormName": "Entity Tier",
+      "displayKeys": [
+        "tier_id",
+        "tier_name"
       ]
     },
     {
@@ -1166,49 +1035,47 @@
         "entity_id",
         "entity_name"
       ]
-    },
-    {
-      "sourceReferenceId": "grc.entity-relationship",
-      "libraryKey": "child_entity",
-      "targetReferenceId": "grc.entity",
-      "targetFormName": "Entity",
-      "displayKeys": [
-        "entity_id",
-        "entity_name"
-      ]
-    },
-    {
-      "sourceReferenceId": "grc.entity-relationship",
-      "libraryKey": "parent_entity",
-      "targetReferenceId": "grc.entity",
-      "targetFormName": "Entity",
-      "displayKeys": [
-        "entity_id",
-        "entity_name"
-      ]
     }
   ],
   "childLinks": [
     {
       "formReferenceId": "grc.entity",
       "libraryKey": "child_relationships",
-      "parentReferenceId": "grc.entity-relationship",
+      "parentReferenceId": "grc.entity",
       "parentLibraryKey": "parent_entity",
       "displayKeys": [
-        "relationship_id",
-        "relationship_name",
-        "rolls_up"
+        "entity_id",
+        "entity_name"
       ]
     },
     {
-      "formReferenceId": "grc.entity",
-      "libraryKey": "parent_relationships",
-      "parentReferenceId": "grc.entity-relationship",
-      "parentLibraryKey": "child_entity",
+      "formReferenceId": "grc.entity-group",
+      "libraryKey": "matching_entities",
+      "parentReferenceId": "grc.entity",
+      "parentLibraryKey": "entity_groups",
       "displayKeys": [
-        "relationship_id",
-        "relationship_name",
-        "relationship_type"
+        "entity_id",
+        "entity_name"
+      ]
+    },
+    {
+      "formReferenceId": "grc.entity-type",
+      "libraryKey": "matching_entities",
+      "parentReferenceId": "grc.entity",
+      "parentLibraryKey": "entity_types",
+      "displayKeys": [
+        "entity_id",
+        "entity_name"
+      ]
+    },
+    {
+      "formReferenceId": "grc.entity-tier",
+      "libraryKey": "matching_entities",
+      "parentReferenceId": "grc.entity",
+      "parentLibraryKey": "entity_tier",
+      "displayKeys": [
+        "entity_id",
+        "entity_name"
       ]
     }
   ],
@@ -1226,20 +1093,24 @@
     {
       "formReferenceId": "grc.entity",
       "key": "calc_child_relationship_count",
-      "label": "Child Relationship Count",
+      "label": "Downstream Entity Count",
+      "previousLabel": "Child Relationship Count",
       "outputKey": "child_relationship_count",
       "executeOn": "linked-change",
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:child_relationship_count}}\") = (SELECT COUNT(*) FROM \"{{form:grc.entity-relationship}}\" WHERE LINKED(\"{{field:child_relationships}}\"))\nWHERE submission_id = @submission_id",
-      "tooltip": "Counts relationships where this entity is the parent."
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:child_relationship_count}}\") = (SELECT COUNT(*) FROM \"{{form:grc.entity}}\" WHERE LINKED(\"{{field:child_relationships}}\"))\nWHERE submission_id = @submission_id",
+      "previousQuery": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:child_relationship_count}}\") = (SELECT COUNT(*) FROM \"{{form:grc.entity-relationship}}\" WHERE LINKED(\"{{field:child_relationships}}\"))\nWHERE submission_id = @submission_id",
+      "tooltip": "Counts entities whose Upstream Entity is this entity."
     },
     {
       "formReferenceId": "grc.entity",
       "key": "calc_rollup_relationship_count",
-      "label": "Roll-up Relationship Count",
+      "label": "Roll-up Entity Count",
+      "previousLabel": "Roll-up Relationship Count",
       "outputKey": "rollup_relationship_count",
       "executeOn": "linked-change",
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:rollup_relationship_count}}\") = (SELECT COUNT(*) FROM \"{{form:grc.entity-relationship}}\" WHERE LINKED(\"{{field:child_relationships}}\") AND FIELD(\"{{field:grc.entity-relationship:rolls_up}}\") = 'Yes')\nWHERE submission_id = @submission_id",
-      "tooltip": "Counts child relationships marked Rolls up."
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:rollup_relationship_count}}\") = (SELECT COUNT(*) FROM \"{{form:grc.entity}}\" WHERE LINKED(\"{{field:child_relationships}}\"))\nWHERE submission_id = @submission_id",
+      "previousQuery": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:rollup_relationship_count}}\") = (SELECT COUNT(*) FROM \"{{form:grc.entity-relationship}}\" WHERE LINKED(\"{{field:child_relationships}}\") AND FIELD(\"{{field:grc.entity-relationship:rolls_up}}\") = 'Yes')\nWHERE submission_id = @submission_id",
+      "tooltip": "Counts downstream entities. Each downstream entity rolls its hierarchy score up."
     },
     {
       "formReferenceId": "grc.entity",
@@ -1247,118 +1118,98 @@
       "label": "Rolled-up Score Calculation",
       "outputKey": "rolled_up_score",
       "executeOn": "linked-change",
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:rolled_up_score}}\") = (SELECT MAX(FIELD(\"{{field:grc.entity-relationship:child_entity_score}}\")) FROM \"{{form:grc.entity-relationship}}\" WHERE LINKED(\"{{field:child_relationships}}\") AND FIELD(\"{{field:grc.entity-relationship:rolls_up}}\") = 'Yes')\nWHERE submission_id = @submission_id",
-      "tooltip": "Sets Rolled-up Score to the highest child score on relationships marked Rolls up. That child score already includes risk rolled up from further down. Change this SQL to use Average or Weighted."
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:rolled_up_score}}\") = (SELECT MAX(FIELD(\"{{field:grc.entity:hierarchy_score}}\")) FROM \"{{form:grc.entity}}\" WHERE LINKED(\"{{field:child_relationships}}\"))\nWHERE submission_id = @submission_id",
+      "previousQuery": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:rolled_up_score}}\") = (SELECT MAX(FIELD(\"{{field:grc.entity-relationship:child_entity_score}}\")) FROM \"{{form:grc.entity-relationship}}\" WHERE LINKED(\"{{field:child_relationships}}\") AND FIELD(\"{{field:grc.entity-relationship:rolls_up}}\") = 'Yes')\nWHERE submission_id = @submission_id",
+      "tooltip": "Sets Rolled-up Score to the highest downstream Hierarchy Score. That score already includes risk rolled up from further down. Change this SQL to use Average or Weighted."
     },
     {
       "formReferenceId": "grc.entity",
-      "key": "calc_days_until_review",
-      "label": "Days Until Review",
-      "outputKey": "days_until_review",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
-      "tooltip": "Days from today until Next Review Date. Recalculated each day."
-    },
-    {
-      "formReferenceId": "grc.entity",
-      "key": "calc_review_standing",
-      "label": "Review Standing Calculation",
-      "outputKey": "review_standing",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
-      "tooltip": "Sets Review Standing from Days Until Review."
-    },
-    {
-      "formReferenceId": "grc.entity-type",
-      "key": "calc_days_until_review",
-      "label": "Days Until Review",
-      "outputKey": "days_until_review",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
-      "tooltip": "Days from today until Next Review Date. Recalculated each day."
-    },
-    {
-      "formReferenceId": "grc.entity-type",
-      "key": "calc_review_standing",
-      "label": "Review Standing Calculation",
-      "outputKey": "review_standing",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
-      "tooltip": "Sets Review Standing from Days Until Review."
-    },
-    {
-      "formReferenceId": "grc.entity-group",
-      "key": "calc_days_until_review",
-      "label": "Days Until Review",
-      "outputKey": "days_until_review",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
-      "tooltip": "Days from today until Next Review Date. Recalculated each day."
-    },
-    {
-      "formReferenceId": "grc.entity-group",
-      "key": "calc_review_standing",
-      "label": "Review Standing Calculation",
-      "outputKey": "review_standing",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
-      "tooltip": "Sets Review Standing from Days Until Review."
-    },
-    {
-      "formReferenceId": "grc.entity-tier",
-      "key": "calc_days_until_review",
-      "label": "Days Until Review",
-      "outputKey": "days_until_review",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
-      "tooltip": "Days from today until Next Review Date. Recalculated each day."
-    },
-    {
-      "formReferenceId": "grc.entity-tier",
-      "key": "calc_review_standing",
-      "label": "Review Standing Calculation",
-      "outputKey": "review_standing",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
-      "tooltip": "Sets Review Standing from Days Until Review."
-    },
-    {
-      "formReferenceId": "grc.entity-filter",
-      "key": "calc_days_until_review",
-      "label": "Days Until Review",
-      "outputKey": "days_until_review",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
-      "tooltip": "Days from today until Next Review Date. Recalculated each day."
-    },
-    {
-      "formReferenceId": "grc.entity-filter",
-      "key": "calc_review_standing",
-      "label": "Review Standing Calculation",
-      "outputKey": "review_standing",
-      "executeOn": "load",
-      "dailyRefresh": true,
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
-      "tooltip": "Sets Review Standing from Days Until Review."
-    },
-    {
-      "formReferenceId": "grc.entity-relationship",
-      "key": "calc_child_entity_score",
-      "label": "Child Entity Score",
-      "outputKey": "child_entity_score",
+      "key": "calc_hierarchy_score",
+      "label": "Hierarchy Score Calculation",
+      "outputKey": "hierarchy_score",
       "executeOn": "linked-change",
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:child_entity_score}}\") = (SELECT CASE WHEN FIELD(\"{{field:grc.entity:rolled_up_score}}\") > FIELD(\"{{field:grc.entity:entity_score}}\") THEN FIELD(\"{{field:grc.entity:rolled_up_score}}\") ELSE FIELD(\"{{field:grc.entity:entity_score}}\") END FROM \"{{form:grc.entity}}\" WHERE submission_ref_id = JSON_UNQUOTE(JSON_EXTRACT(FIELD(\"{{field:child_entity}}\"), '$[0].submission_ref_id')))\nWHERE submission_id = @submission_id",
-      "previousQuery": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:child_entity_score}}\") = (SELECT FIELD(\"{{field:grc.entity:entity_score}}\") FROM \"{{form:grc.entity}}\" WHERE submission_ref_id = JSON_UNQUOTE(JSON_EXTRACT(FIELD(\"{{field:child_entity}}\"), '$[0].submission_ref_id')))\nWHERE submission_id = @submission_id",
-      "tooltip": "Copies the higher of the child Entity Score and the child Rolled-up Score, so risk continues upstream."
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:hierarchy_score}}\") = CASE WHEN FIELD(\"{{field:rolled_up_score}}\") > FIELD(\"{{field:entity_score}}\") THEN FIELD(\"{{field:rolled_up_score}}\") ELSE FIELD(\"{{field:entity_score}}\") END\nWHERE submission_id = @submission_id",
+      "tooltip": "Sets Hierarchy Score to the higher of Entity Score and Rolled-up Score, so risk continues upstream."
+    },
+    {
+      "formReferenceId": "grc.entity",
+      "key": "calc_days_until_review",
+      "label": "Days Until Review",
+      "outputKey": "days_until_review",
+      "executeOn": "load",
+      "dailyRefresh": true,
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
+      "tooltip": "Days from today until Next Review Date. Recalculated each day."
+    },
+    {
+      "formReferenceId": "grc.entity",
+      "key": "calc_review_standing",
+      "label": "Review Standing Calculation",
+      "outputKey": "review_standing",
+      "executeOn": "load",
+      "dailyRefresh": true,
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
+      "tooltip": "Sets Review Standing from Days Until Review."
+    },
+    {
+      "formReferenceId": "grc.entity-type",
+      "key": "calc_days_until_review",
+      "label": "Days Until Review",
+      "outputKey": "days_until_review",
+      "executeOn": "load",
+      "dailyRefresh": true,
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
+      "tooltip": "Days from today until Next Review Date. Recalculated each day."
+    },
+    {
+      "formReferenceId": "grc.entity-type",
+      "key": "calc_review_standing",
+      "label": "Review Standing Calculation",
+      "outputKey": "review_standing",
+      "executeOn": "load",
+      "dailyRefresh": true,
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
+      "tooltip": "Sets Review Standing from Days Until Review."
+    },
+    {
+      "formReferenceId": "grc.entity-group",
+      "key": "calc_days_until_review",
+      "label": "Days Until Review",
+      "outputKey": "days_until_review",
+      "executeOn": "load",
+      "dailyRefresh": true,
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
+      "tooltip": "Days from today until Next Review Date. Recalculated each day."
+    },
+    {
+      "formReferenceId": "grc.entity-group",
+      "key": "calc_review_standing",
+      "label": "Review Standing Calculation",
+      "outputKey": "review_standing",
+      "executeOn": "load",
+      "dailyRefresh": true,
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
+      "tooltip": "Sets Review Standing from Days Until Review."
+    },
+    {
+      "formReferenceId": "grc.entity-tier",
+      "key": "calc_days_until_review",
+      "label": "Days Until Review",
+      "outputKey": "days_until_review",
+      "executeOn": "load",
+      "dailyRefresh": true,
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
+      "tooltip": "Days from today until Next Review Date. Recalculated each day."
+    },
+    {
+      "formReferenceId": "grc.entity-tier",
+      "key": "calc_review_standing",
+      "label": "Review Standing Calculation",
+      "outputKey": "review_standing",
+      "executeOn": "load",
+      "dailyRefresh": true,
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
+      "tooltip": "Sets Review Standing from Days Until Review."
     }
   ],
   "roles": [
@@ -1593,6 +1444,21 @@
       "workflowReferenceIds": [
         "grc.entity.agent.scope"
       ]
+    },
+    {
+      "referenceId": "grc.entity-filter",
+      "name": "Entity Filter",
+      "workflowReferenceIds": [
+        "grc.entity.agent.filter-submitted",
+        "grc.entity.agent.filter-review-due"
+      ]
+    },
+    {
+      "referenceId": "grc.entity-relationship",
+      "name": "Entity Relationship",
+      "workflowReferenceIds": [
+        "grc.entity.agent.relationship"
+      ]
     }
   ],
   "retiredFields": [
@@ -1610,6 +1476,16 @@
       "formReferenceId": "grc.entity",
       "key": "scope_assignments",
       "label": "Scope Assignments"
+    },
+    {
+      "formReferenceId": "grc.entity",
+      "key": "parent_relationships",
+      "label": "Upstream Relationships"
+    },
+    {
+      "formReferenceId": "grc.entity",
+      "key": "parent_relationships",
+      "label": "Parent Relationships"
     }
   ],
   "previousRollupOptions": [
