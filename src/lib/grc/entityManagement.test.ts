@@ -93,8 +93,9 @@ function memoryClient() {
   return { from, tables };
 }
 
-assert.equal(ENTITY_MANAGEMENT_FORMS.length, 8);
-assert.equal(ENTITY_MANAGEMENT_REFERENCE_IDS.length, 8);
+assert.equal(ENTITY_MANAGEMENT_FORMS.length, 6);
+assert.equal(ENTITY_MANAGEMENT_REFERENCE_IDS.length, 6);
+assert.equal(ENTITY_MANAGEMENT_FORMS.some((form) => form.name === 'Assessment Pack' || form.name === 'Scope Assignment'), false);
 assert.equal(isEntityManagementReference(ENTITY_REFERENCE_ID), true);
 assert.equal(ENTITY_ROLE_SPECS.length, 6);
 
@@ -135,16 +136,16 @@ for (const [key, label] of [['asset_id', 'Asset ID'], ['asset_name', 'Asset Name
 }
 const created = await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(created.createdReferenceIds, ENTITY_MANAGEMENT_FORMS.map((form) => form.referenceId));
-assert.equal(db.tables.forms.length, 9);
+assert.equal(db.tables.forms.length, 7);
 assert.equal(db.tables.solutions[0].name, 'Entity Management');
-assert.equal(db.tables.solution_forms.length, 8);
+assert.equal(db.tables.solution_forms.length, 6);
 assert.equal(db.tables.roles.length, 6);
 assert.equal(db.tables.groups.length, 6);
-assert.equal(db.tables.workflows.length, 17);
-assert.equal(db.tables.dashboards.length, 8);
-assert.equal(db.tables.reports.length, 80);
-assert.equal(db.tables.report_components.length, 80);
-assert.equal(db.tables.form_submissions.length, 20);
+assert.equal(db.tables.workflows.length, 14);
+assert.equal(db.tables.dashboards.length, 6);
+assert.equal(db.tables.reports.length, 60);
+assert.equal(db.tables.report_components.length, 60);
+assert.equal(db.tables.form_submissions.length, 16);
 assert.equal(db.tables.forms.find((row) => row.reference_id === 'grc.entity-type')?.name, 'Entity Class');
 assert.equal(db.tables.forms.find((row) => row.reference_id === 'grc.entity-group')?.name, 'Entity Type');
 assert.ok(db.tables.form_fields.some((row) => row.form_id === assetFormId && row.label === 'Scoped Entities'));
@@ -155,10 +156,8 @@ const submitConfig = typeof submitCondition.config === 'string' ? JSON.parse(sub
 assert.equal(submitConfig.enhancedCondition.conditions.length, 2);
 assert.equal(submitConfig.enhancedCondition.conditions[1].fieldLevelCondition.operator, 'is_empty');
 assert.equal(submitConfig.enhancedCondition.conditions[1].fieldLevelCondition.fieldLabel, 'Scoped Entities');
-const packForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-assessment-pack');
-const packTypes = db.tables.form_fields.find((row) => row.form_id === packForm.id && row.label === 'Applicable Entity Classes');
-const linkedPack = db.tables.form_submissions.find((row) => row.form_id === packForm.id);
-assert.ok(Array.isArray(linkedPack.submission_data[packTypes.id]) && linkedPack.submission_data[packTypes.id].length > 0);
+assert.equal(db.tables.forms.some((row) => row.reference_id === 'grc.entity-assessment-pack' || row.reference_id === 'grc.entity-scope-assignment'), false);
+assert.equal(db.tables.form_fields.some((row) => row.label === 'Assessment Packs' || row.label === 'Scope Assignments'), false);
 assert.equal(db.tables.dashboards.every((row) => Boolean(row.form_id)), true);
 assert.equal(db.tables.workflows.every((row) => Boolean(row.form_id)), true);
 
@@ -195,12 +194,24 @@ childScoreQuery.custom_config = JSON.stringify({ ...JSON.parse(childScoreQuery.c
 await provisionEntityManagementIfMissing(db, input);
 assert.equal(JSON.parse(childScoreQuery.custom_config).query, 'UPDATE FORM "kept"');
 
+db.tables.forms.push(
+  { id: 'pack-form', project_id: input.projectId, reference_id: 'grc.entity-assessment-pack', name: 'Assessment Pack' },
+  { id: 'scope-form', project_id: input.projectId, reference_id: 'grc.entity-scope-assignment', name: 'Scope Assignment' },
+);
+db.tables.form_fields.push(
+  { id: 'pack-field', form_id: classFormIdForRetire(), label: 'Assessment Packs', custom_config: JSON.stringify({ libraryKey: 'assessment_packs' }) },
+);
+function classFormIdForRetire() {
+  return db.tables.forms.find((row) => row.reference_id === 'grc.entity-type')!.id;
+}
 const again = await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(again.createdReferenceIds, []);
-assert.equal(db.tables.forms.length, 9);
-assert.equal(db.tables.workflows.length, 17);
-assert.equal(db.tables.reports.length, 80);
-assert.equal(db.tables.form_submissions.length, 20);
+assert.equal(db.tables.forms.some((row) => row.name === 'Assessment Pack' || row.name === 'Scope Assignment'), false);
+assert.equal(db.tables.form_fields.some((row) => row.label === 'Assessment Packs'), false);
+assert.equal(db.tables.forms.length, 7);
+assert.equal(db.tables.workflows.length, 14);
+assert.equal(db.tables.reports.length, 60);
+assert.equal(db.tables.form_submissions.length, 16);
 
 const classForm = db.tables.forms.find((row) => row.reference_id === 'grc.entity-type');
 classForm.name = 'Entity Type';

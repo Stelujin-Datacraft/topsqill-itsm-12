@@ -10,16 +10,15 @@ import {
   ENTITY_MANAGEMENT_REFERENCE_IDS,
   ENTITY_ROLE_SPECS,
   ENTITY_SOLUTION_NAME,
-  ENTITY_STARTER_PACKS,
   ENTITY_STARTER_TYPES,
   ENTITY_STARTER_GROUPS,
   ENTITY_STARTER_TIERS,
   ENTITY_STARTER_FILTERS,
   ENTITY_STARTER_CLASS_SCOPE,
-  ENTITY_TYPE_PACK_IDS,
   ENTITY_REFERENCE_ID,
-  ASSESSMENT_PACK_REFERENCE_ID,
   ENTITY_CLASS_REFERENCE_ID,
+  RETIRED_ENTITY_FIELDS,
+  RETIRED_ENTITY_FORMS,
   ENTITY_TYPE_REFERENCE_ID,
   ENTITY_TIER_REFERENCE_ID,
   ENTITY_FILTER_REFERENCE_ID,
@@ -54,6 +53,8 @@ export async function provisionEntityManagementIfMissing(
 ): Promise<ProvisionEntityResult> {
   const createdReferenceIds: string[] = [];
   const forms: ProvisionEntityResult['forms'] = [];
+
+  await retireRemovedForms(client, input.projectId);
 
   for (const spec of ENTITY_MANAGEMENT_FORMS) {
     let form = await findForm(client, input.projectId, spec.referenceId);
@@ -90,6 +91,39 @@ export async function provisionEntityManagementIfMissing(
 }
 
 export { ENTITY_MANAGEMENT_REFERENCE_IDS };
+
+async function retireRemovedForms(client: DbClient, projectId: string) {
+  for (const retired of RETIRED_ENTITY_FORMS) {
+    for (const workflowRef of retired.workflowReferenceIds) {
+      const workflow = await findByReference(client, 'workflows', projectId, workflowRef);
+      if (!workflow) continue;
+      await client.from('workflow_triggers').delete().eq('target_workflow_id', workflow.id);
+      await client.from('workflow_connections').delete().eq('workflow_id', workflow.id);
+      await client.from('workflow_nodes').delete().eq('workflow_id', workflow.id);
+      const { error } = await client.from('workflows').delete().eq('id', workflow.id);
+      if (error) throw new Error(error.message || `Failed to remove ${retired.name} workflow`);
+    }
+
+    const dashboard = await findByReference(client, 'dashboards', projectId, `grc.entity.dashboard.${retired.referenceId}`);
+    if (dashboard) {
+      const { data: reports } = await client.from('reports').select('id').eq('dashboard_id', dashboard.id);
+      for (const report of reports || []) {
+        await client.from('report_components').delete().eq('report_id', report.id);
+        await client.from('reports').delete().eq('id', report.id);
+      }
+      const { error } = await client.from('dashboards').delete().eq('id', dashboard.id);
+      if (error) throw new Error(error.message || `Failed to remove ${retired.name} dashboard`);
+    }
+
+    const form = await findForm(client, projectId, retired.referenceId);
+    if (!form || form.name !== retired.name) continue;
+    await client.from('solution_forms').delete().eq('form_id', form.id);
+    await client.from('form_submissions').delete().eq('form_id', form.id);
+    await client.from('form_fields').delete().eq('form_id', form.id);
+    const { error } = await client.from('forms').delete().eq('id', form.id);
+    if (error) throw new Error(error.message || `Failed to remove ${retired.name}`);
+  }
+}
 
 async function findForm(client: DbClient, projectId: string, referenceId: string) {
   const { data, error } = await client.from('forms').select('*').eq('project_id', projectId).eq('reference_id', referenceId).limit(1);
@@ -184,6 +218,7 @@ async function upgradeExistingForm(
     if (existing) {
       const fieldPatch: Record<string, unknown> = {};
       if (item.previousLabel && existing.label === item.previousLabel) fieldPatch.label = item.label;
+      if (item.previousTooltip && existing.tooltip === item.previousTooltip) fieldPatch.tooltip = item.tooltip || '';
       if (item.key === 'rollup_method') {
         const current = optionValues(existing.options);
         if (current.length === PREVIOUS_ROLLUP_METHOD_OPTIONS.length && PREVIOUS_ROLLUP_METHOD_OPTIONS.every((option, index) => current[index] === option)) {
@@ -206,6 +241,16 @@ async function upgradeExistingForm(
       pages.push(page);
     }
     page.fields.push(id);
+    pagesChanged = true;
+  }
+
+  const retired = RETIRED_ENTITY_FIELDS.filter((item) => item.formReferenceId === spec.referenceId);
+  for (const item of retired) {
+    const existing = byKey.get(item.key);
+    if (!existing || existing.label !== item.label) continue;
+    const { error } = await client.from('form_fields').delete().eq('id', existing.id);
+    if (error) throw new Error(error.message || `Failed to remove ${item.label}`);
+    for (const page of pages) page.fields = (page.fields || []).filter((fieldId) => fieldId !== existing.id);
     pagesChanged = true;
   }
 
@@ -493,20 +538,28 @@ async function ensureSolution(
   input: ProvisionEntityInput,
   forms: Array<{ id: string }>,
 ) {
-  const { data, error } = await client.from('solutions').select('id, name').eq('project_id', input.projectId).eq('name', ENTITY_SOLUTION_NAME).limit(1);
+  const { data, error } = await client.from('solutions').select('id, name, description').eq('project_id', input.projectId).eq('name', ENTITY_SOLUTION_NAME).limit(1);
   if (error) throw new Error(error.message || 'Failed to look up Entity Management');
   let solution = Array.isArray(data) ? data[0] : data;
+  const solutionDescription = 'Backbone scope for GRC. Entity classes, types, tiers, filters, entities, and relationships.';
+  const previousSolutionDescriptions = [
+    'Backbone scope for GRC. Entity classes, types, tiers, filters, entities, relationships, assessment packs, and scope assignments.',
+    'Backbone scope for GRC. Entities, types, groups, relationships, assessment packs, and scope assignments.',
+  ];
   if (!solution) {
     const inserted = await client.from('solutions').insert({
       organization_id: input.organizationId,
       project_id: input.projectId,
       name: ENTITY_SOLUTION_NAME,
-      description: 'Backbone scope for GRC. Entity classes, types, tiers, filters, entities, relationships, assessment packs, and scope assignments.',
+      description: solutionDescription,
       color: 'teal',
       created_by: input.createdBy,
     }).select().single();
     if (inserted.error || !inserted.data) throw new Error(inserted.error?.message || 'Failed to create Entity Management');
     solution = inserted.data;
+  } else if (previousSolutionDescriptions.includes(String(solution.description || ''))) {
+    const { error: descriptionError } = await client.from('solutions').update({ description: solutionDescription }).eq('id', solution.id);
+    if (descriptionError) throw new Error(descriptionError.message || 'Failed to update Entity Management');
   }
   for (const form of forms) {
     const { error: linkError } = await client.from('solution_forms').upsert(
@@ -647,26 +700,7 @@ async function ensureWorkflows(
     }
   }
 
-  const scope = forms.get('grc.entity-scope-assignment');
-  if (scope) {
-    const scopeFields = await fieldsForForm(client, scope.id);
-    const assigned = scopeFields.find((row) => libraryKeyOf(row) === 'assigned_user');
-    if (assigned) {
-      await ensureNotifyWorkflow(client, input, {
-        referenceId: 'grc.entity.agent.scope',
-        name: 'Scope assignment agent',
-        description: 'Notifies the submitter when a scope assignment is submitted.',
-        formId: scope.id,
-        formName: 'Scope Assignment',
-        ownerFieldId: assigned.id,
-        subject: 'Scope assignment submitted',
-        message: 'A scope assignment was submitted. Open the record to review the entity and role.',
-      });
-    }
-  }
-
   const reviewAgents = [
-    { referenceId: ASSESSMENT_PACK_REFERENCE_ID, slug: 'pack', name: 'Assessment Pack', ownerKey: 'pack_owner' },
     { referenceId: ENTITY_CLASS_REFERENCE_ID, slug: 'type', name: 'Entity Class', ownerKey: 'type_owner' },
     { referenceId: ENTITY_TYPE_REFERENCE_ID, slug: 'group', name: 'Entity Type', ownerKey: 'group_owner' },
     { referenceId: ENTITY_TIER_REFERENCE_ID, slug: 'tier', name: 'Entity Tier', ownerKey: 'tier_owner' },
@@ -1323,19 +1357,17 @@ async function seedStarterRecords(
   input: ProvisionEntityInput,
   forms: Map<string, { id: string } & Record<string, unknown>>,
 ) {
-  const packForm = forms.get(ASSESSMENT_PACK_REFERENCE_ID);
   const classForm = forms.get(ENTITY_CLASS_REFERENCE_ID);
   const typeForm = forms.get(ENTITY_TYPE_REFERENCE_ID);
   const tierForm = forms.get(ENTITY_TIER_REFERENCE_ID);
   const filterForm = forms.get(ENTITY_FILTER_REFERENCE_ID);
-  if (packForm) await seedForm(client, input, packForm.id, ENTITY_STARTER_PACKS, 'pack_owner');
   if (classForm) await seedForm(client, input, classForm.id, ENTITY_STARTER_TYPES, 'type_owner');
   if (typeForm) {
     await seedForm(
       client,
       input,
       typeForm.id,
-      ENTITY_STARTER_GROUPS.map(({ typeIds: _typeIds, packIds: _packIds, ...row }) => row),
+      ENTITY_STARTER_GROUPS.map(({ typeIds: _typeIds, ...row }) => row),
       'group_owner',
     );
   }
@@ -1372,28 +1404,22 @@ async function linkStarterScope(
   client: DbClient,
   forms: Map<string, { id: string } & Record<string, unknown>>,
 ) {
-  const packForm = forms.get(ASSESSMENT_PACK_REFERENCE_ID);
   const classForm = forms.get(ENTITY_CLASS_REFERENCE_ID);
   const typeForm = forms.get(ENTITY_TYPE_REFERENCE_ID);
   const tierForm = forms.get(ENTITY_TIER_REFERENCE_ID);
   const filterForm = forms.get(ENTITY_FILTER_REFERENCE_ID);
-  if (!packForm || !classForm || !typeForm) return;
+  if (!classForm || !typeForm) return;
 
-  const packFields = await fieldsForForm(client, packForm.id);
   const classFields = await fieldsForForm(client, classForm.id);
   const typeFields = await fieldsForForm(client, typeForm.id);
-  const packKey = (key: string) => packFields.find((row) => libraryKeyOf(row) === key)?.id;
   const classKey = (key: string) => classFields.find((row) => libraryKeyOf(row) === key)?.id;
   const typeKey = (key: string) => typeFields.find((row) => libraryKeyOf(row) === key)?.id;
-  const packIdField = packKey('pack_id');
   const classIdField = classKey('entity_type_id');
   const typeIdField = typeKey('entity_group_id');
-  if (!packIdField || !classIdField || !typeIdField) return;
+  if (!classIdField || !typeIdField) return;
 
-  const packs = await submissionsFor(client, packForm.id);
   const classes = await submissionsFor(client, classForm.id);
   const types = await submissionsFor(client, typeForm.id);
-  const packByCode = new Map(packs.map((row) => [String(parseSubmission(row.submission_data)[packIdField] || ''), row]));
   const classByCode = new Map(classes.map((row) => [String(parseSubmission(row.submission_data)[classIdField] || ''), row]));
   const typeByCode = new Map(types.map((row) => [String(parseSubmission(row.submission_data)[typeIdField] || ''), row]));
 
@@ -1406,22 +1432,6 @@ async function linkStarterScope(
     row.submission_data = next;
   };
 
-  const packTypesField = packKey('applicable_entity_types');
-  if (packTypesField) {
-    for (const pack of ENTITY_STARTER_PACKS) {
-      const row = packByCode.get(pack.pack_id);
-      if (!row) continue;
-      const current = parseSubmission(row.submission_data);
-      if (Array.isArray(current[packTypesField]) && (current[packTypesField] as unknown[]).length > 0) continue;
-      const linked = Object.entries(ENTITY_TYPE_PACK_IDS)
-        .filter(([, packIds]) => packIds.includes(pack.pack_id))
-        .map(([classId]) => classByCode.get(classId))
-        .filter(Boolean) as Array<{ id: string; submission_ref_id?: string | null }>;
-      if (linked.length > 0) await write(row, { [packTypesField]: crossRefValue(linked, classForm.id) });
-    }
-  }
-
-  const classPacksField = classKey('assessment_packs');
   const classTypeField = classKey('default_entity_group');
   const classTierField = classKey('entity_tier');
   const classParentField = classKey('parent_class');
@@ -1436,12 +1446,6 @@ async function linkStarterScope(
     if (!row) continue;
     const current = parseSubmission(row.submission_data);
     const patch: Record<string, unknown> = {};
-    if (classPacksField && !(Array.isArray(current[classPacksField]) && (current[classPacksField] as unknown[]).length > 0)) {
-      const linked = (ENTITY_TYPE_PACK_IDS[entityClass.entity_type_id] || [])
-        .map((packId) => packByCode.get(packId))
-        .filter(Boolean) as Array<{ id: string; submission_ref_id?: string | null }>;
-      if (linked.length > 0) patch[classPacksField] = crossRefValue(linked, packForm.id);
-    }
     if (classTypeField && !(Array.isArray(current[classTypeField]) && (current[classTypeField] as unknown[]).length > 0)) {
       const entityType = ENTITY_STARTER_GROUPS.find((item) => (item.typeIds as readonly string[]).includes(entityClass.entity_type_id) && item.entity_group_id !== 'GROUP-BCP')
         || ENTITY_STARTER_GROUPS.find((item) => (item.typeIds as readonly string[]).includes(entityClass.entity_type_id));
@@ -1462,7 +1466,6 @@ async function linkStarterScope(
   }
 
   const typeClassesField = typeKey('entity_types');
-  const typePacksField = typeKey('assessment_packs');
   for (const entityType of ENTITY_STARTER_GROUPS) {
     const row = typeByCode.get(entityType.entity_group_id);
     if (!row) continue;
@@ -1471,10 +1474,6 @@ async function linkStarterScope(
     if (typeClassesField && !(Array.isArray(current[typeClassesField]) && (current[typeClassesField] as unknown[]).length > 0)) {
       const linked = entityType.typeIds.map((classId) => classByCode.get(classId)).filter(Boolean) as Array<{ id: string; submission_ref_id?: string | null }>;
       if (linked.length > 0) patch[typeClassesField] = crossRefValue(linked, classForm.id);
-    }
-    if (typePacksField && !(Array.isArray(current[typePacksField]) && (current[typePacksField] as unknown[]).length > 0)) {
-      const linked = entityType.packIds.map((packId) => packByCode.get(packId)).filter(Boolean) as Array<{ id: string; submission_ref_id?: string | null }>;
-      if (linked.length > 0) patch[typePacksField] = crossRefValue(linked, packForm.id);
     }
     if (Object.keys(patch).length > 0) await write(row, patch);
   }
