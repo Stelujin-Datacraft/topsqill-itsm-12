@@ -201,6 +201,14 @@
           "previousTooltip": "Select every type that applies."
         },
         {
+          "key": "risk_assessments",
+          "label": "Risk Assessment",
+          "type": "cross-reference",
+          "required": true,
+          "page": "Classification and Ownership",
+          "tooltip": "Select every methodology that applies, such as Operational Risk Assessment or IT Risk Assessment. This is separate from Entity Group."
+        },
+        {
           "key": "refers_to_existing_record",
           "label": "Refers to Existing Record",
           "type": "select",
@@ -434,6 +442,123 @@
           "page": "Lifecycle and Evidence"
         }
       ]
+    },
+    {
+      "referenceId": "grc.risk-assessment",
+      "name": "Risk Assessment",
+      "description": "A risk assessment methodology, such as Operational Risk Assessment or IT Risk Assessment. Entities select the methodologies that apply. An administrator can add another methodology later.",
+      "submissionPrefix": "RAS",
+      "pages": [
+        "Identification",
+        "Entities",
+        "Lifecycle and Governance"
+      ],
+      "fields": [
+        {
+          "key": "risk_assessment_id",
+          "label": "Risk Assessment ID",
+          "type": "text",
+          "required": true,
+          "page": "Identification",
+          "validation": {
+            "unique": true,
+            "trim": true
+          },
+          "placeholder": "Stable risk assessment identifier"
+        },
+        {
+          "key": "risk_assessment_name",
+          "label": "Risk Assessment Name",
+          "type": "text",
+          "required": true,
+          "page": "Identification",
+          "validation": {
+            "trim": true
+          }
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "textarea",
+          "required": true,
+          "page": "Identification"
+        },
+        {
+          "key": "matching_entities",
+          "label": "Entities",
+          "type": "child-cross-reference",
+          "required": false,
+          "page": "Entities",
+          "tooltip": "Entities whose Risk Assessment includes this methodology. The list updates when an entity selects this methodology."
+        },
+        {
+          "key": "lifecycle_status",
+          "label": "Lifecycle Status",
+          "type": "select",
+          "required": true,
+          "page": "Lifecycle and Governance",
+          "options": [
+            "Draft",
+            "Active",
+            "Under Review",
+            "Suspended",
+            "Retired"
+          ],
+          "defaultValue": "Draft",
+          "lifecycle": true,
+          "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
+        },
+        {
+          "key": "assessment_owner",
+          "label": "Assessment Owner",
+          "type": "user-picker",
+          "required": true,
+          "page": "Lifecycle and Governance"
+        },
+        {
+          "key": "owning_team",
+          "label": "Owning Team",
+          "type": "group-picker",
+          "required": false,
+          "page": "Lifecycle and Governance"
+        },
+        {
+          "key": "next_review_date",
+          "label": "Next Review Date",
+          "type": "date",
+          "required": false,
+          "page": "Lifecycle and Governance"
+        },
+        {
+          "key": "days_until_review",
+          "label": "Days Until Review",
+          "type": "number",
+          "required": false,
+          "page": "Lifecycle and Governance",
+          "enabled": false
+        },
+        {
+          "key": "review_standing",
+          "label": "Review Standing",
+          "type": "select",
+          "required": false,
+          "page": "Lifecycle and Governance",
+          "options": [
+            "On Track",
+            "Due Soon",
+            "Overdue",
+            "No Review Date"
+          ],
+          "enabled": false
+        },
+        {
+          "key": "governance_notes",
+          "label": "Governance Notes",
+          "type": "textarea",
+          "required": false,
+          "page": "Lifecycle and Governance"
+        }
+      ]
     }
   ],
   "links": [
@@ -445,6 +570,16 @@
       "displayKeys": [
         "entity_group_id",
         "entity_group_name"
+      ]
+    },
+    {
+      "sourceReferenceId": "grc.entity",
+      "libraryKey": "risk_assessments",
+      "targetReferenceId": "grc.risk-assessment",
+      "targetFormName": "Risk Assessment",
+      "displayKeys": [
+        "risk_assessment_id",
+        "risk_assessment_name"
       ]
     },
     {
@@ -494,6 +629,16 @@
       "libraryKey": "matching_entities",
       "parentReferenceId": "grc.entity",
       "parentLibraryKey": "entity_groups",
+      "displayKeys": [
+        "entity_id",
+        "entity_name"
+      ]
+    },
+    {
+      "formReferenceId": "grc.risk-assessment",
+      "libraryKey": "matching_entities",
+      "parentReferenceId": "grc.entity",
+      "parentLibraryKey": "risk_assessments",
       "displayKeys": [
         "entity_id",
         "entity_name"
@@ -591,6 +736,26 @@
       "dailyRefresh": true,
       "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
       "tooltip": "Sets Review Standing from Days Until Review."
+    },
+    {
+      "formReferenceId": "grc.risk-assessment",
+      "key": "calc_days_until_review",
+      "label": "Days Until Review",
+      "outputKey": "days_until_review",
+      "executeOn": "load",
+      "dailyRefresh": true,
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:days_until_review}}\") = DATEDIFF(FIELD(\"{{field:next_review_date}}\"), TODAY())\nWHERE submission_id = @submission_id",
+      "tooltip": "Days from today until Next Review Date. Recalculated each day."
+    },
+    {
+      "formReferenceId": "grc.risk-assessment",
+      "key": "calc_review_standing",
+      "label": "Review Standing Calculation",
+      "outputKey": "review_standing",
+      "executeOn": "load",
+      "dailyRefresh": true,
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
+      "tooltip": "Sets Review Standing from Days Until Review."
     }
   ],
   "roles": [
@@ -664,6 +829,46 @@
       "entity_group_name": "Continuity",
       "description": "Critical process, location, and application entities.",
       "rollup_method": "Highest"
+    }
+  ],
+  "assessments": [
+    {
+      "risk_assessment_id": "RAS-OPS",
+      "risk_assessment_name": "Operational Risk Assessment",
+      "description": "Methodology for organisation, process, and location entities, including HR."
+    },
+    {
+      "risk_assessment_id": "RAS-IT",
+      "risk_assessment_name": "IT Risk Assessment",
+      "description": "Methodology for technology entities, including the IT Department."
+    },
+    {
+      "risk_assessment_id": "RAS-VENDOR",
+      "risk_assessment_name": "Vendor Risk Assessment",
+      "description": "Methodology for vendor entities."
+    },
+    {
+      "risk_assessment_id": "RAS-BCP",
+      "risk_assessment_name": "Continuity Assessment",
+      "description": "Methodology for continuity of critical processes, locations, and applications."
+    }
+  ],
+  "groupAssessments": [
+    {
+      "groupId": "GROUP-OPS",
+      "assessmentId": "RAS-OPS"
+    },
+    {
+      "groupId": "GROUP-IT",
+      "assessmentId": "RAS-IT"
+    },
+    {
+      "groupId": "GROUP-VENDOR",
+      "assessmentId": "RAS-VENDOR"
+    },
+    {
+      "groupId": "GROUP-BCP",
+      "assessmentId": "RAS-BCP"
     }
   ],
   "previousPages": {

@@ -11,8 +11,11 @@ import {
   ENTITY_ROLE_SPECS,
   ENTITY_SOLUTION_NAME,
   ENTITY_STARTER_GROUPS,
+  ENTITY_STARTER_ASSESSMENTS,
+  ENTITY_GROUP_ASSESSMENTS,
   ENTITY_REFERENCE_ID,
   ENTITY_GROUP_REFERENCE_ID,
+  RISK_ASSESSMENT_REFERENCE_ID,
   ENTITY_RELATIONSHIP_REFERENCE_ID,
   RETIRED_ENTITY_FIELDS,
   RETIRED_ENTITY_FORMS,
@@ -83,6 +86,7 @@ export async function provisionEntityManagementIfMissing(
   await retireRemovedForms(client, input.projectId);
   const solutionId = await ensureSolution(client, input, forms);
   await seedStarterRecords(client, input, formsByReference);
+  await fillEmptyRiskAssessments(client, formsByReference);
   await ensureWorkflows(client, input, formsByReference);
   await ensureReports(client, input, formsByReference);
   await ensureAccess(client, input, forms, solutionId);
@@ -315,6 +319,14 @@ async function upgradeExistingForm(
       pages.push(page);
     }
     page.fields.push(id);
+    if (item.key === 'risk_assessments') {
+      const groupField = byKey.get('entity_groups');
+      if (groupField && page.fields.includes(groupField.id)) {
+        page.fields = page.fields.filter((fieldId) => fieldId !== id);
+        const groupIndex = page.fields.indexOf(groupField.id);
+        page.fields.splice(groupIndex + 1, 0, id);
+      }
+    }
     pagesChanged = true;
   }
 
@@ -625,8 +637,9 @@ async function ensureSolution(
   const { data, error } = await client.from('solutions').select('id, name, description').eq('project_id', input.projectId).eq('name', ENTITY_SOLUTION_NAME).limit(1);
   if (error) throw new Error(error.message || 'Failed to look up Entity Management');
   let solution = Array.isArray(data) ? data[0] : data;
-  const solutionDescription = 'Backbone scope for GRC. Entity groups and entities.';
+  const solutionDescription = 'Backbone scope for GRC. Entity groups, risk assessments, and entities.';
   const previousSolutionDescriptions = [
+    'Backbone scope for GRC. Entity groups and entities.',
     'Backbone scope for GRC. Entity classes, types, tiers, and entities.',
     'Backbone scope for GRC. Entity classes, types, tiers, filters, entities, and relationships.',
     'Backbone scope for GRC. Entity classes, types, tiers, filters, entities, relationships, assessment packs, and scope assignments.',
@@ -770,6 +783,7 @@ async function ensureWorkflows(
 
   const reviewAgents = [
     { referenceId: ENTITY_GROUP_REFERENCE_ID, slug: 'group', name: 'Entity Group', ownerKey: 'group_owner' },
+    { referenceId: RISK_ASSESSMENT_REFERENCE_ID, slug: 'assessment', name: 'Risk Assessment', ownerKey: 'assessment_owner' },
   ];
   for (const item of reviewAgents) {
     const form = forms.get(item.referenceId);
@@ -1076,6 +1090,8 @@ async function upgradeCriticalAssetScope(
   entityFieldIds: Set<string>,
   groupFieldId?: string,
   groupValue?: unknown,
+  assessmentFieldId?: string,
+  assessmentValue?: unknown,
 ) {
   const { data: nodes, error } = await client.from('workflow_nodes').select('id, node_type, config').eq('workflow_id', workflowId);
   if (error) throw new Error(error.message || 'Failed to read the critical asset workflow');
@@ -1088,6 +1104,9 @@ async function upgradeCriticalAssetScope(
   const next = values.filter((item) => item.fieldId && entityFieldIds.has(item.fieldId));
   if (groupFieldId && groupValue && !next.some((item) => item.fieldId === groupFieldId)) {
     next.push({ fieldId: groupFieldId, valueType: 'static', staticValue: groupValue });
+  }
+  if (assessmentFieldId && assessmentValue && !next.some((item) => item.fieldId === assessmentFieldId)) {
+    next.push({ fieldId: assessmentFieldId, valueType: 'static', staticValue: assessmentValue });
   }
   if (JSON.stringify(next) === JSON.stringify(values)) return;
   const { error: updateError } = await client.from('workflow_nodes').update({
@@ -1130,7 +1149,8 @@ async function ensureCriticalAssetWorkflows(
   const asset = forms.get(ASSET_REGISTER_REFERENCE_ID);
   const entity = forms.get(ENTITY_REFERENCE_ID);
   const groupForm = forms.get(ENTITY_GROUP_REFERENCE_ID);
-  if (!asset || !entity || !groupForm) return;
+  const assessmentForm = forms.get(RISK_ASSESSMENT_REFERENCE_ID);
+  if (!asset || !entity || !groupForm || !assessmentForm) return;
 
   const assetFields = await fieldsForForm(client, asset.id);
   const entityFields = await fieldsForForm(client, entity.id);
@@ -1144,9 +1164,10 @@ async function ensureCriticalAssetWorkflows(
   if (!criticalityId || !scopedId || !assetId || !assetName || !assetOwner) return;
 
   const itGroup = await recordByCode(client, groupForm.id, 'entity_group_id', 'GROUP-IT');
-  if (!itGroup) return;
+  const itAssessment = await recordByCode(client, assessmentForm.id, 'risk_assessment_id', 'RAS-IT');
+  if (!itGroup || !itAssessment) return;
 
-  const requiredTargets = ['entity_id', 'entity_name', 'entity_owner', 'source_record_id', 'criticality', 'description', 'entity_groups', 'refers_to_existing_record', 'source_form', 'lifecycle_status'];
+  const requiredTargets = ['entity_id', 'entity_name', 'entity_owner', 'source_record_id', 'criticality', 'description', 'entity_groups', 'risk_assessments', 'refers_to_existing_record', 'source_form', 'lifecycle_status'];
   if (requiredTargets.some((key) => !entityKey(key))) return;
 
   const action = linkedRecordAction({
@@ -1163,6 +1184,7 @@ async function ensureCriticalAssetWorkflows(
     values: [
       { fieldId: entityKey('description')!, staticValue: 'Generated from the Asset Register by the critical asset entity filter.' },
       { fieldId: entityKey('entity_groups')!, staticValue: crossRefValue([itGroup], groupForm.id) },
+      { fieldId: entityKey('risk_assessments')!, staticValue: crossRefValue([itAssessment], assessmentForm.id) },
       { fieldId: entityKey('refers_to_existing_record')!, staticValue: 'Yes' },
       { fieldId: entityKey('source_form')!, staticValue: 'Asset Register' },
       { fieldId: entityKey('lifecycle_status')!, staticValue: 'Active' },
@@ -1183,6 +1205,8 @@ async function ensureCriticalAssetWorkflows(
     entityFieldIds: new Set(entityFields.map((row) => String(row.id))),
     groupFieldId: entityKey('entity_groups'),
     groupValue: crossRefValue([itGroup], groupForm.id),
+    assessmentFieldId: entityKey('risk_assessments'),
+    assessmentValue: crossRefValue([itAssessment], assessmentForm.id),
   });
   await ensureAssetGenerationWorkflow(client, input, {
     referenceId: 'grc.entity.agent.critical-asset-daily',
@@ -1197,6 +1221,8 @@ async function ensureCriticalAssetWorkflows(
     entityFieldIds: new Set(entityFields.map((row) => String(row.id))),
     groupFieldId: entityKey('entity_groups'),
     groupValue: crossRefValue([itGroup], groupForm.id),
+    assessmentFieldId: entityKey('risk_assessments'),
+    assessmentValue: crossRefValue([itAssessment], assessmentForm.id),
   });
 }
 
@@ -1217,6 +1243,8 @@ async function ensureAssetGenerationWorkflow(
     entityFieldIds: Set<string>;
     groupFieldId?: string;
     groupValue?: unknown;
+    assessmentFieldId?: string;
+    assessmentValue?: unknown;
   },
 ) {
   const existing = await findWorkflow(client, input.projectId, spec.referenceId);
@@ -1224,7 +1252,7 @@ async function ensureAssetGenerationWorkflow(
     if (spec.trigger === 'submit' && spec.scopedFieldId) {
       await upgradeCriticalAssetSubmitWorkflow(client, existing.id, spec);
     }
-    await upgradeCriticalAssetScope(client, existing.id, spec.entityFieldIds, spec.groupFieldId, spec.groupValue);
+    await upgradeCriticalAssetScope(client, existing.id, spec.entityFieldIds, spec.groupFieldId, spec.groupValue, spec.assessmentFieldId, spec.assessmentValue);
     return;
   }
   const { data: workflow, error } = await client.from('workflows').insert({
@@ -1455,6 +1483,65 @@ async function seedStarterRecords(
 ) {
   const groupForm = forms.get(ENTITY_GROUP_REFERENCE_ID);
   if (groupForm) await seedForm(client, input, groupForm.id, ENTITY_STARTER_GROUPS, 'group_owner');
+  const assessmentForm = forms.get(RISK_ASSESSMENT_REFERENCE_ID);
+  if (assessmentForm) await seedForm(client, input, assessmentForm.id, ENTITY_STARTER_ASSESSMENTS, 'assessment_owner');
+}
+
+function linkedIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (typeof item === 'string' && item) return [item];
+    if (item && typeof item === 'object' && 'id' in item && typeof item.id === 'string') return [item.id];
+    return [];
+  });
+}
+
+/** Fills Risk Assessment from the earlier starter groups when the entity has not selected a methodology yet. */
+async function fillEmptyRiskAssessments(
+  client: DbClient,
+  forms: Map<string, { id: string } & Record<string, unknown>>,
+) {
+  const entityForm = forms.get(ENTITY_REFERENCE_ID);
+  const groupForm = forms.get(ENTITY_GROUP_REFERENCE_ID);
+  const assessmentForm = forms.get(RISK_ASSESSMENT_REFERENCE_ID);
+  if (!entityForm || !groupForm || !assessmentForm) return;
+
+  const entityFields = await fieldsForForm(client, entityForm.id);
+  const groupFieldId = entityFields.find((row) => libraryKeyOf(row) === 'entity_groups')?.id;
+  const assessmentFieldId = entityFields.find((row) => libraryKeyOf(row) === 'risk_assessments')?.id;
+  if (!groupFieldId || !assessmentFieldId) return;
+
+  const groups = await submissionsFor(client, groupForm.id);
+  const assessments = await submissionsFor(client, assessmentForm.id);
+  const groupFields = await fieldsForForm(client, groupForm.id);
+  const assessmentFields = await fieldsForForm(client, assessmentForm.id);
+  const groupCodeField = groupFields.find((row) => libraryKeyOf(row) === 'entity_group_id')?.id;
+  const assessmentCodeField = assessmentFields.find((row) => libraryKeyOf(row) === 'risk_assessment_id')?.id;
+  if (!groupCodeField || !assessmentCodeField) return;
+
+  const assessmentByCode = new Map(assessments.map((row) => [String(parseSubmission(row.submission_data)[assessmentCodeField] || ''), row]));
+  const assessmentIdByGroupId = new Map<string, string>();
+  for (const group of groups) {
+    const code = String(parseSubmission(group.submission_data)[groupCodeField] || '');
+    const mapped = ENTITY_GROUP_ASSESSMENTS.find((item) => item.groupId === code);
+    const assessment = mapped ? assessmentByCode.get(mapped.assessmentId) : undefined;
+    if (assessment) assessmentIdByGroupId.set(group.id, assessment.id);
+  }
+
+  const entities = await submissionsFor(client, entityForm.id);
+  for (const entity of entities) {
+    const data = parseSubmission(entity.submission_data);
+    if (linkedIds(data[assessmentFieldId]).length > 0) continue;
+    const selected = linkedIds(data[groupFieldId])
+      .map((groupId) => assessments.find((row) => row.id === assessmentIdByGroupId.get(groupId)))
+      .filter((row): row is { id: string; submission_ref_id?: string | null } => Boolean(row));
+    const unique = [...new Map(selected.map((row) => [row.id, row])).values()];
+    if (unique.length === 0) continue;
+    const { error } = await client.from('form_submissions').update({
+      submission_data: { ...data, [assessmentFieldId]: crossRefValue(unique, assessmentForm.id) },
+    }).eq('id', entity.id);
+    if (error) throw new Error(error.message || 'Failed to set Risk Assessment');
+  }
 }
 
 function parseSubmission(raw: unknown): Record<string, unknown> {

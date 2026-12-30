@@ -11,6 +11,7 @@ export const ENTITY_SOLUTION_REFERENCE = 'grc.entity-management';
 export const ASSESSMENT_PACK_REFERENCE_ID = 'grc.entity-assessment-pack';
 export const ENTITY_CLASS_REFERENCE_ID = 'grc.entity-type';
 export const ENTITY_GROUP_REFERENCE_ID = 'grc.entity-group';
+export const RISK_ASSESSMENT_REFERENCE_ID = 'grc.risk-assessment';
 export const ENTITY_TIER_REFERENCE_ID = 'grc.entity-tier';
 export const ENTITY_FILTER_REFERENCE_ID = 'grc.entity-filter';
 export const ENTITY_REFERENCE_ID = 'grc.entity';
@@ -22,6 +23,7 @@ export const ENTITY_GROUP_PREVIOUS_NAME = 'Entity Type';
 
 export const ENTITY_MANAGEMENT_REFERENCE_IDS = [
   ENTITY_GROUP_REFERENCE_ID,
+  RISK_ASSESSMENT_REFERENCE_ID,
   ENTITY_REFERENCE_ID,
 ] as const;
 
@@ -267,6 +269,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'entity_name', label: 'Entity Name', type: 'text', required: true, page: 'Entity Identification', validation: { trim: true } },
       { key: 'description', label: 'Description', type: 'textarea', required: true, page: 'Entity Identification' },
       { key: 'entity_groups', label: 'Entity Groups', type: 'cross-reference', required: true, page: 'Classification and Ownership', previousLabel: 'Entity Types', tooltip: 'Select every group that applies. An entity can belong to more than one group.', previousTooltip: 'Select every type that applies.' },
+      { key: 'risk_assessments', label: 'Risk Assessment', type: 'cross-reference', required: true, page: 'Classification and Ownership', tooltip: 'Select every methodology that applies, such as Operational Risk Assessment or IT Risk Assessment. This is separate from Entity Group.' },
       { key: 'refers_to_existing_record', label: 'Refers to Existing Record', type: 'select', required: false, page: 'Classification and Ownership', options: YES_NO_OPTIONS, defaultValue: 'No' },
       { key: 'source_form', label: 'Source Form', type: 'select', required: false, page: 'Classification and Ownership', options: SOURCE_FORM_OPTIONS, defaultValue: 'None' },
       { key: 'source_record_id', label: 'Source Record ID', type: 'text', required: false, page: 'Classification and Ownership', placeholder: 'Asset ID or other source record identifier', tooltip: 'Identifier of the existing record this entity refers to. Generation does not write back to that record.' },
@@ -292,10 +295,30 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'lifecycle_comment', label: 'Lifecycle Comment', type: 'textarea', required: false, page: 'Lifecycle and Evidence' },
     ],
   },
+  {
+    referenceId: RISK_ASSESSMENT_REFERENCE_ID,
+    name: 'Risk Assessment',
+    description: 'A risk assessment methodology, such as Operational Risk Assessment or IT Risk Assessment. Entities select the methodologies that apply. An administrator can add another methodology later.',
+    submissionPrefix: 'RAS',
+    pages: ['Identification', 'Entities', 'Lifecycle and Governance'],
+    fields: [
+      { key: 'risk_assessment_id', label: 'Risk Assessment ID', type: 'text', required: true, page: 'Identification', validation: uniqueText, placeholder: 'Stable risk assessment identifier' },
+      { key: 'risk_assessment_name', label: 'Risk Assessment Name', type: 'text', required: true, page: 'Identification', validation: { trim: true } },
+      { key: 'description', label: 'Description', type: 'textarea', required: true, page: 'Identification' },
+      { key: 'matching_entities', label: 'Entities', type: 'child-cross-reference', required: false, page: 'Entities', tooltip: 'Entities whose Risk Assessment includes this methodology. The list updates when an entity selects this methodology.' },
+      lifecycle('Lifecycle and Governance'),
+      { key: 'assessment_owner', label: 'Assessment Owner', type: 'user-picker', required: true, page: 'Lifecycle and Governance' },
+      { key: 'owning_team', label: 'Owning Team', type: 'group-picker', required: false, page: 'Lifecycle and Governance' },
+      { key: 'next_review_date', label: 'Next Review Date', type: 'date', required: false, page: 'Lifecycle and Governance' },
+      ...reviewFields('Lifecycle and Governance'),
+      { key: 'governance_notes', label: 'Governance Notes', type: 'textarea', required: false, page: 'Lifecycle and Governance' },
+    ],
+  },
 ];
 
 export const ENTITY_CROSS_LINKS: readonly EntityCrossLink[] = [
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'entity_groups', targetReferenceId: ENTITY_GROUP_REFERENCE_ID, targetFormName: 'Entity Group', displayKeys: ['entity_group_id', 'entity_group_name'] },
+  { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'risk_assessments', targetReferenceId: RISK_ASSESSMENT_REFERENCE_ID, targetFormName: 'Risk Assessment', displayKeys: ['risk_assessment_id', 'risk_assessment_name'] },
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'parent_entity', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'linked_asset', targetReferenceId: 'grc.asset-register', targetFormName: 'Asset Register', displayKeys: ['asset_id', 'asset_name'] },
   { sourceReferenceId: 'grc.asset-register', libraryKey: 'scoped_entities', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
@@ -304,6 +327,7 @@ export const ENTITY_CROSS_LINKS: readonly EntityCrossLink[] = [
 export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
   { formReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'child_relationships', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'parent_entity', displayKeys: ['entity_id', 'entity_name'] },
   { formReferenceId: ENTITY_GROUP_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'entity_groups', displayKeys: ['entity_id', 'entity_name'] },
+  { formReferenceId: RISK_ASSESSMENT_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'risk_assessments', displayKeys: ['entity_id', 'entity_name'] },
 ];
 
 const field = (key: string) => `FIELD("{{field:${key}}}")`;
@@ -396,6 +420,7 @@ export const ENTITY_CALCULATIONS: readonly EntityCalculation[] = [
   },
   ...reviewCalculations(ENTITY_REFERENCE_ID),
   ...reviewCalculations(ENTITY_GROUP_REFERENCE_ID),
+  ...reviewCalculations(RISK_ASSESSMENT_REFERENCE_ID),
 ];
 
 export const ENTITY_ROLE_SPECS = [
@@ -412,6 +437,21 @@ export const ENTITY_STARTER_GROUPS = [
   { entity_group_id: 'GROUP-OPS', entity_group_name: 'Operational risk', description: 'Organisation, process, and location entities.', rollup_method: 'Highest' },
   { entity_group_id: 'GROUP-VENDOR', entity_group_name: 'Vendor risk', description: 'Vendor entities.', rollup_method: 'Highest' },
   { entity_group_id: 'GROUP-BCP', entity_group_name: 'Continuity', description: 'Critical process, location, and application entities.', rollup_method: 'Highest' },
+] as const;
+
+export const ENTITY_STARTER_ASSESSMENTS = [
+  { risk_assessment_id: 'RAS-OPS', risk_assessment_name: 'Operational Risk Assessment', description: 'Methodology for organisation, process, and location entities, including HR.' },
+  { risk_assessment_id: 'RAS-IT', risk_assessment_name: 'IT Risk Assessment', description: 'Methodology for technology entities, including the IT Department.' },
+  { risk_assessment_id: 'RAS-VENDOR', risk_assessment_name: 'Vendor Risk Assessment', description: 'Methodology for vendor entities.' },
+  { risk_assessment_id: 'RAS-BCP', risk_assessment_name: 'Continuity Assessment', description: 'Methodology for continuity of critical processes, locations, and applications.' },
+] as const;
+
+/** Earlier starter groups that named a methodology. Empty Risk Assessment is filled from these groups. */
+export const ENTITY_GROUP_ASSESSMENTS = [
+  { groupId: 'GROUP-OPS', assessmentId: 'RAS-OPS' },
+  { groupId: 'GROUP-IT', assessmentId: 'RAS-IT' },
+  { groupId: 'GROUP-VENDOR', assessmentId: 'RAS-VENDOR' },
+  { groupId: 'GROUP-BCP', assessmentId: 'RAS-BCP' },
 ] as const;
 
 export function isEntityManagementReference(referenceId: unknown): boolean {
