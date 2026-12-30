@@ -437,6 +437,18 @@ async function upgradeExistingForm(
     pagesChanged = true;
   }
 
+  const starterPageNames = new Set(spec.pages);
+  if (pages.length === spec.pages.length && pages.every((page) => starterPageNames.has(page.name || ''))) {
+    const ordered = spec.pages.map((name, order) => {
+      const page = pages.find((item) => item.name === name)!;
+      return { ...page, order };
+    });
+    if (ordered.some((page, index) => page.name !== pages[index]?.name)) {
+      pages = ordered;
+      pagesChanged = true;
+    }
+  }
+
   if (pagesChanged) patch.pages = JSON.stringify(pages);
   if (Object.keys(patch).length === 0) return form;
   const { error } = await client.from('forms').update(patch).eq('id', form.id);

@@ -199,6 +199,7 @@ const assessmentEntities = db.tables.form_fields.find((row) => row.form_id === a
 assert.equal(riskAssessmentField.required, true);
 assert.equal(JSON.parse(riskAssessmentField.custom_config).targetFormId, assessmentForm.id);
 assert.equal(JSON.parse(assessmentEntities.custom_config).parentFieldId, riskAssessmentField.id);
+assert.deepEqual(JSON.parse(assessmentForm.pages).map((page: { name: string }) => page.name), ['Identification', 'Methodology', 'Questions', 'Entities', 'Lifecycle and Governance']);
 const classificationFields = JSON.parse(entityForm.pages).find((page: { name: string }) => page.name === 'Classification and Ownership')?.fields || [];
 assert.equal(classificationFields.indexOf(riskAssessmentField.id), classificationFields.indexOf(entityGroupsField.id) + 1);
 assert.equal(db.tables.form_submissions.filter((row) => row.form_id === assessmentForm.id).length, 6);
@@ -282,6 +283,15 @@ assert.equal(db.tables.forms.some((row) => row.name === 'Assessment Pack' || row
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Assessment Packs'), false);
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Filter Field'), false);
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Entity Classes' || row.label === 'Entity Tier'), false);
+assessmentForm.pages = JSON.stringify([
+  { id: 'page-identification', name: 'Identification', order: 0, fields: [] },
+  { id: 'page-entities', name: 'Entities', order: 1, fields: [] },
+  { id: 'page-lifecycle-and-governance', name: 'Lifecycle and Governance', order: 2, fields: [] },
+  { id: 'page-methodology', name: 'Methodology', order: 3, fields: [] },
+  { id: 'page-questions', name: 'Questions', order: 4, fields: [] },
+]);
+await provisionEntityManagementIfMissing(db, input);
+assert.deepEqual(JSON.parse(db.tables.forms.find((row) => row.reference_id === 'grc.risk-assessment').pages).map((page: { name: string }) => page.name), ['Identification', 'Methodology', 'Questions', 'Entities', 'Lifecycle and Governance']);
 assert.equal(db.tables.forms.length, 5);
 assert.equal(db.tables.workflows.length, 9);
 assert.equal(db.tables.reports.length, 40);
