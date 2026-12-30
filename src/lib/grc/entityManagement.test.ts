@@ -122,6 +122,8 @@ assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessme
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment')?.fields.find((field) => field.key === 'assessment_questions')?.type, 'child-cross-reference');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'risk_assessment')?.type, 'cross-reference');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Questionnaire')?.fields.find((field) => field.key === 'answers')?.type, 'child-cross-reference');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Questionnaire')?.fields.find((field) => field.key === 'risk_assessment')?.visible, false);
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Questionnaire')?.fields.find((field) => field.key === 'questionnaire_record')?.visible, false);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_evidence')?.type, 'file');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'response_type')?.options?.includes('Custom Values'), true);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_values')?.type, 'textarea');
@@ -417,6 +419,8 @@ const answerField = (key: string) => db.tables.form_fields.find(
 const sourceQuestions = questionnaireField('questions');
 const answersGrid = questionnaireField('answers');
 assert.equal(sourceQuestions.is_visible, false);
+assert.equal(questionnaireField('risk_assessment').is_visible, false);
+assert.equal(questionnaireField('questionnaire_record').is_visible, false);
 assert.deepEqual(JSON.parse(questionnaireForm.pages).map((page) => page.name), ['Questionnaire', 'Questions', 'Lifecycle']);
 assert.deepEqual(JSON.parse(questionnaireForm.pages).find(page => page.name === 'Questions').fields, [answersGrid.id]);
 const { responseEditor, ...oldConfig } = JSON.parse(answersGrid.custom_config);

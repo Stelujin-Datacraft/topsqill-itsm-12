@@ -415,10 +415,10 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
     fields: [
       { key: 'questionnaire_name', label: 'Questionnaire Name', type: 'text', required: true, page: 'Questionnaire', validation: { trim: true } },
       { key: 'entity', label: 'Entity', type: 'cross-reference', required: true, page: 'Questionnaire', tooltip: 'The entity this questionnaire was generated for.' },
-      { key: 'risk_assessment', label: 'Risk Assessment', type: 'cross-reference', required: true, page: 'Questionnaire', adminOnly: true, tooltip: 'The assessment whose questions were copied onto this questionnaire.' },
+      { key: 'risk_assessment', label: 'Risk Assessment', type: 'cross-reference', required: true, page: 'Questionnaire', visible: false, adminOnly: true, tooltip: 'The assessment whose questions were copied onto this questionnaire.' },
       { key: 'questionnaire_owner', label: 'Questionnaire Owner', type: 'user-picker', required: false, page: 'Questionnaire', tooltip: 'Copied from the Entity Owner. This person answers the questions.' },
       { key: 'questionnaire_reviewer', label: 'Questionnaire Reviewer', type: 'user-picker', required: false, page: 'Questionnaire', tooltip: 'The person who reviews the questionnaire after the owner sends it for review.' },
-      { key: 'questionnaire_record', label: 'Questionnaire Record', type: 'cross-reference', required: false, page: 'Questionnaire', readOnly: true, adminOnly: true, tooltip: 'This questionnaire. Answer generation uses it so each answer links back to this questionnaire.' },
+      { key: 'questionnaire_record', label: 'Questionnaire Record', type: 'cross-reference', required: false, page: 'Questionnaire', visible: false, readOnly: true, adminOnly: true, tooltip: 'This questionnaire. Answer generation uses it so each answer links back to this questionnaire.' },
       { key: 'questions', label: 'Source Questions', previousLabel: 'Questions', type: 'cross-reference', required: false, page: 'Questionnaire', visible: false, readOnly: true, tooltip: 'Source questions used by the answer generation workflow.' },
       { key: 'questions_total', label: 'Questions', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Number of questions on this questionnaire.' },
       { key: 'questions_answered', label: 'Answered', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Questions that already have an answer.' },

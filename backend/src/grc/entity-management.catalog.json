@@ -846,6 +846,7 @@
           "type": "cross-reference",
           "required": true,
           "page": "Questionnaire",
+          "visible": false,
           "adminOnly": true,
           "tooltip": "The assessment whose questions were copied onto this questionnaire."
         },
@@ -871,6 +872,7 @@
           "type": "cross-reference",
           "required": false,
           "page": "Questionnaire",
+          "visible": false,
           "readOnly": true,
           "adminOnly": true,
           "tooltip": "This questionnaire. Answer generation uses it so each answer links back to this questionnaire."

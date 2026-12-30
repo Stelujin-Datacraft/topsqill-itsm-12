@@ -212,7 +212,7 @@ async function placeFieldAfter(
 }
 
 async function fieldsForForm(client: DbClient, formId: string) {
-  const { data, error } = await client.from('form_fields').select('id, form_id, label, field_type, custom_config, field_order, options, tooltip, required').eq('form_id', formId);
+  const { data, error } = await client.from('form_fields').select('id, form_id, label, field_type, custom_config, field_order, options, tooltip, required, is_visible').eq('form_id', formId);
   if (error) throw new Error(error.message || 'Failed to load form fields');
   return (data || []) as Array<Record<string, any>>;
 }
@@ -299,7 +299,7 @@ async function upgradeExistingForm(
     if (existing) {
       const fieldPatch: Record<string, unknown> = {};
       if (item.previousLabel && existing.label === item.previousLabel) fieldPatch.label = item.label;
-      if (item.visible === false && item.previousLabel === existing.label) fieldPatch.is_visible = false;
+      if (item.visible === false && existing.is_visible !== false && [item.label, item.previousLabel].includes(existing.label)) fieldPatch.is_visible = false;
       if (item.previousTooltip && existing.tooltip === item.previousTooltip) fieldPatch.tooltip = item.tooltip || '';
       if (item.key === 'entity_groups' && item.required && existing.required !== true && [item.label, item.previousLabel].includes(existing.label)) {
         fieldPatch.required = true;
