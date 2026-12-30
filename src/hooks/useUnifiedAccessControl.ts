@@ -4,6 +4,7 @@ import { backend as supabase } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProject } from '@/contexts/ProjectContext';
 import { useEffectiveUser } from '@/hooks/useEffectiveUser';
+import { fetchRolePermissions } from '@/lib/roles/fetchRolePermissions';
 import { toast } from 'sonner';
 import { isGrcFoundationReference } from '@/lib/grc/foundationCatalog';
 import { isRegulatoryRegisterReference } from '@/lib/regulatory/regulatoryFormAccess';
@@ -146,10 +147,7 @@ export function useUnifiedAccessControl(projectId?: string, userId?: string) {
       if (roleAssignments && roleAssignments.length > 0) {
         const roleIds = roleAssignments.map(assignment => assignment.role_id);
         
-        const { data: rolePermissions } = await supabase
-          .from('role_permissions')
-          .select('*')
-          .in('role_id', roleIds);
+        const rolePermissions = await fetchRolePermissions(roleIds);
 
         rolePermissions?.forEach(perm => {
           if (!rolePermissionsMap.has(perm.role_id)) {

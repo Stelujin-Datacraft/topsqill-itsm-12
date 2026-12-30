@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Form } from '@/types/form';
 import { isGrcFoundationReference } from '@/lib/grc/foundationCatalog';
 import { isRegulatoryRegisterReference } from '@/lib/regulatory/regulatoryFormAccess';
+import { fetchRolePermissions } from '@/lib/roles/fetchRolePermissions';
 import { backend as supabase } from '@/services/api';
 import { useProject } from './ProjectContext';
 import { logFormAuditEvent } from '@/utils/formAuditLogger';
@@ -192,13 +193,8 @@ export const FormProvider: React.FC<FormProviderProps> = ({ children }) => {
       const hasRoleAssignments = (roleAssignmentsResult.data?.length ?? 0) > 0;
       if (hasRoleAssignments) {
         const roleIds = roleAssignmentsResult.data!.map((a: any) => a.role_id);
-        const { data: rolePerms } = await supabase
-          .from('role_permissions')
-          .select('resource_id, permission_type')
-          .in('role_id', roleIds)
-          .eq('resource_type', 'form')
-          .eq('permission_type', 'read');
-        rolePerms?.forEach((p: any) => {
+        const rolePerms = await fetchRolePermissions(roleIds, { resourceType: 'form', permissionType: 'read' });
+        rolePerms.forEach((p) => {
           if (p.resource_id) roleFormIds.add(p.resource_id);
         });
       }

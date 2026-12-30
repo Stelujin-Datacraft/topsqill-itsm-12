@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { backend as supabase } from '@/services/api';
+import { fetchRolePermissions } from '@/lib/roles/fetchRolePermissions';
 
 interface UserProfile {
   id: string;
@@ -183,19 +184,10 @@ export function useInvestigateAccess(selectedUserId: string | null) {
       // Fetch resource-specific permissions from roles
       let resourcePerms: ResourcePermission[] = [];
       if (roleIds.length > 0) {
-        const { data: rolePermsData, error: rolePermsError } = await supabase
-          .from('role_permissions')
-          .select(`
-            resource_type,
-            resource_id,
-            permission_type,
-            roles (
-              name
-            )
-          `)
-          .in('role_id', roleIds);
+        const rolePermsData = await fetchRolePermissions(roleIds);
+        const roleNames = new Map((roleData || []).map((row: any) => [row.role_id, row.roles?.name || 'Unknown']));
 
-        if (!rolePermsError && rolePermsData) {
+        if (rolePermsData) {
           // Fetch resource names for forms, workflows, reports
           const formIds = rolePermsData.filter(p => p.resource_type === 'form').map(p => p.resource_id).filter(Boolean);
           const workflowIds = rolePermsData.filter(p => p.resource_type === 'workflow').map(p => p.resource_id).filter(Boolean);
@@ -217,7 +209,7 @@ export function useInvestigateAccess(selectedUserId: string | null) {
             resource_id: p.resource_id || '',
             resource_name: resourceNames[p.resource_id || ''] || 'Unknown',
             permission_type: p.permission_type,
-            role_name: (p.roles as any)?.name || 'Unknown'
+            role_name: String(roleNames.get(p.role_id) || 'Unknown')
           }));
         }
       }

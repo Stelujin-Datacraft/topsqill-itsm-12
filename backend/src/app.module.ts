@@ -35,6 +35,7 @@ import { ModuleEntitlementGuard } from './entitlements/module-entitlement.guard'
 import { HealthController } from './health.controller';
 import { RegulatoryFormsBootstrap } from './regulatory/regulatory-forms.bootstrap';
 import { GrcFoundationBootstrap } from './grc/grc-foundation.bootstrap';
+import { EntityManagementBootstrap } from './grc/entity-management.bootstrap';
 import { resolve } from 'path';
 
 const envFilePath = [
@@ -98,6 +99,7 @@ const envFilePath = [
   providers: [
     RegulatoryFormsBootstrap,
     GrcFoundationBootstrap,
+    EntityManagementBootstrap,
     {
       provide: APP_GUARD,
       useClass: UserThrottlerGuard,

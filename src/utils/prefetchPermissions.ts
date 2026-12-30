@@ -1,5 +1,6 @@
  import { QueryClient } from '@tanstack/react-query';
  import { backend as supabase } from '@/services/api';
+import { fetchRolePermissions } from '@/lib/roles/fetchRolePermissions';
  
  /**
  * Prefetches user permissions into React Query cache immediately after login.
@@ -90,10 +91,7 @@
          if (roleAssignments.length > 0) {
            const roleIds = roleAssignments.map(a => a.role_id);
            
-           const { data: rolePermissions } = await supabase
-             .from('role_permissions')
-             .select('*')
-             .in('role_id', roleIds);
+           const rolePermissions = await fetchRolePermissions(roleIds);
  
            const permsByRole = new Map<string, any[]>();
            rolePermissions?.forEach(perm => {

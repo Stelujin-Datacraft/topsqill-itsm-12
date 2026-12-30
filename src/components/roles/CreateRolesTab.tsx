@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Plus, Edit, Trash2, Save, X, Shield, Users, FileText, Workflow, BarChart, FolderOpen, BookOpen, LayoutDashboard, Briefcase, AlertTriangle } from 'lucide-react';
 import { useRoles, Role } from '@/hooks/useRoles';
+import { fetchRolePermissions } from '@/lib/roles/fetchRolePermissions';
 import { useCreateRole } from '@/hooks/useCreateRole';
 import { useProject } from '@/contexts/ProjectContext';
 import { useFormsData } from '@/hooks/useFormsData';
@@ -364,10 +365,7 @@ export function CreateRolesTab() {
         .select('user_id')
         .eq('role_id', roleToDelete.id);
 
-      const { data: revokedPermissions } = await supabase
-        .from('role_permissions')
-        .select('resource_type, resource_id, permission_type')
-        .eq('role_id', roleToDelete.id);
+      const revokedPermissions = await fetchRolePermissions([roleToDelete.id]);
 
       const affectedUserIds = Array.from(
         new Set((affectedAssignments || []).map((a: any) => a.user_id).filter(Boolean))
