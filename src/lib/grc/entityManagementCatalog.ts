@@ -19,6 +19,8 @@ export const ENTITY_CLASS_REFERENCE_ID = 'grc.entity-type';
 export const ENTITY_GROUP_REFERENCE_ID = 'grc.entity-group';
 export const RISK_ASSESSMENT_REFERENCE_ID = 'grc.risk-assessment';
 export const RISK_ASSESSMENT_QUESTION_REFERENCE_ID = 'grc.risk-assessment-question';
+export const ENTITY_QUESTIONNAIRE_REFERENCE_ID = 'grc.entity-questionnaire';
+export const QUESTIONNAIRE_ANSWER_REFERENCE_ID = 'grc.questionnaire-answer';
 export const ENTITY_TIER_REFERENCE_ID = 'grc.entity-tier';
 export const ENTITY_FILTER_REFERENCE_ID = 'grc.entity-filter';
 export const ENTITY_REFERENCE_ID = 'grc.entity';
@@ -32,6 +34,8 @@ export const ENTITY_MANAGEMENT_REFERENCE_IDS = [
   ENTITY_GROUP_REFERENCE_ID,
   RISK_ASSESSMENT_REFERENCE_ID,
   RISK_ASSESSMENT_QUESTION_REFERENCE_ID,
+  ENTITY_QUESTIONNAIRE_REFERENCE_ID,
+  QUESTIONNAIRE_ANSWER_REFERENCE_ID,
   ENTITY_REFERENCE_ID,
 ] as const;
 
@@ -96,6 +100,7 @@ export const PREVIOUS_ROLLUP_METHOD_OPTIONS = ['Highest', 'Average', 'Weighted']
 export const ROLLUP_METHOD_OPTIONS = ['Highest', 'Average', 'Weighted', 'Lowest', 'Sum'] as const;
 export const SOURCE_FORM_OPTIONS = ['Asset Register', 'Entity', 'None'] as const;
 export { ASSESSMENT_APPROACH_OPTIONS, QUESTION_RESPONSE_OPTIONS, QUESTION_REQUIRED_OPTIONS } from '@/lib/grc/riskAssessmentStarters';
+export const ANSWER_RATING_OPTIONS = ['1', '2', '3', '4', '5'] as const;
 export const PREVIOUS_ENTITY_PAGE_NAMES: Record<string, string> = {
   'Group Identification': 'Type Identification',
   'Roll-up': 'Assessment and Roll-up',
@@ -272,13 +277,15 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
     description: 'The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. Select the upstream entity on the child. The parent then lists that child automatically.',
     previousDescription: 'The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. An entity can refer to an existing Asset Register record.',
     submissionPrefix: 'ENT',
-    pages: ['Entity Identification', 'Classification and Ownership', 'Score and Review', 'Lifecycle and Evidence'],
+    pages: ['Entity Identification', 'Classification and Ownership', 'Questionnaires', 'Score and Review', 'Lifecycle and Evidence'],
     fields: [
       { key: 'entity_id', label: 'Entity ID', type: 'text', required: true, page: 'Entity Identification', validation: uniqueText, placeholder: 'Stable entity identifier' },
       { key: 'entity_name', label: 'Entity Name', type: 'text', required: true, page: 'Entity Identification', validation: { trim: true } },
       { key: 'description', label: 'Description', type: 'textarea', required: true, page: 'Entity Identification' },
       { key: 'entity_groups', label: 'Entity Groups', type: 'cross-reference', required: true, page: 'Classification and Ownership', previousLabel: 'Entity Types', tooltip: 'Select every group that applies. An entity can belong to more than one group.', previousTooltip: 'Select every type that applies.' },
-      { key: 'risk_assessments', label: 'Risk Assessment', type: 'cross-reference', required: true, page: 'Classification and Ownership', tooltip: 'Select every methodology that applies, such as Operational Risk Assessment or IT Risk Assessment. This is separate from Entity Group.' },
+      { key: 'risk_assessments', label: 'Risk Assessment', type: 'cross-reference', required: true, page: 'Classification and Ownership', tooltip: 'Select every methodology that applies, such as Operational Risk Assessment or IT Risk Assessment. This is separate from Entity Group. Each selected assessment gets its own questionnaire.' },
+      { key: 'entity_record', label: 'Entity Record', type: 'cross-reference', required: false, page: 'Questionnaires', readOnly: true, tooltip: 'This entity. Questionnaire generation uses it so each questionnaire links back to this entity. An administrator can change the workflow later.' },
+      { key: 'questionnaires', label: 'Questionnaires', type: 'child-cross-reference', required: false, page: 'Questionnaires', readOnly: true, tooltip: 'Questionnaires generated for this entity, one for each selected Risk Assessment. The entity owner answers the questions on those questionnaires.' },
       { key: 'refers_to_existing_record', label: 'Refers to Existing Record', type: 'select', required: false, page: 'Classification and Ownership', options: YES_NO_OPTIONS, defaultValue: 'No' },
       { key: 'source_form', label: 'Source Form', type: 'select', required: false, page: 'Classification and Ownership', options: SOURCE_FORM_OPTIONS, defaultValue: 'None' },
       { key: 'source_record_id', label: 'Source Record ID', type: 'text', required: false, page: 'Classification and Ownership', placeholder: 'Asset ID or other source record identifier', tooltip: 'Identifier of the existing record this entity refers to. Generation does not write back to that record.' },
@@ -350,6 +357,47 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       lifecycle('Lifecycle'),
     ],
   },
+  {
+    referenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID,
+    name: 'Entity Questionnaire',
+    description: 'A questionnaire generated for one entity and one Risk Assessment. Questions are copied from that assessment. The entity owner answers them. Answers are not written on the shared Risk Assessment Question.',
+    submissionPrefix: 'EQR',
+    pages: ['Questionnaire', 'Questions', 'Answers', 'Lifecycle'],
+    fields: [
+      { key: 'questionnaire_name', label: 'Questionnaire Name', type: 'text', required: true, page: 'Questionnaire', validation: { trim: true } },
+      { key: 'entity', label: 'Entity', type: 'cross-reference', required: true, page: 'Questionnaire', tooltip: 'The entity this questionnaire was generated for.' },
+      { key: 'risk_assessment', label: 'Risk Assessment', type: 'cross-reference', required: true, page: 'Questionnaire', tooltip: 'The assessment whose questions were copied onto this questionnaire.' },
+      { key: 'questionnaire_owner', label: 'Questionnaire Owner', type: 'user-picker', required: false, page: 'Questionnaire', tooltip: 'Copied from the Entity Owner. This person answers the questions.' },
+      { key: 'questionnaire_record', label: 'Questionnaire Record', type: 'cross-reference', required: false, page: 'Questionnaire', readOnly: true, tooltip: 'This questionnaire. Answer generation uses it so each answer links back to this questionnaire.' },
+      { key: 'questions', label: 'Questions', type: 'cross-reference', required: false, page: 'Questions', tooltip: 'Questions copied from the selected Risk Assessment. Generation links them here and then creates one answer for each question.' },
+      { key: 'answers', label: 'Answers', type: 'child-cross-reference', required: false, page: 'Answers', readOnly: true, tooltip: 'One answer record for each question. Open an answer to record the response, notes, and evidence.' },
+      lifecycle('Lifecycle'),
+    ],
+  },
+  {
+    referenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID,
+    name: 'Questionnaire Answer',
+    description: 'The entity owner answer to one questionnaire question. The question text is copied from the Risk Assessment Question. The shared question is not changed.',
+    submissionPrefix: 'QAN',
+    pages: ['Question', 'Answer', 'Lifecycle'],
+    fields: [
+      { key: 'questionnaire', label: 'Questionnaire', type: 'cross-reference', required: true, page: 'Question' },
+      { key: 'source_question', label: 'Source Question', type: 'cross-reference', required: false, page: 'Question', tooltip: 'The Risk Assessment Question this answer was copied from.' },
+      { key: 'question_id', label: 'Question ID', type: 'text', required: false, page: 'Question', readOnly: true },
+      { key: 'question_order', label: 'Question Order', type: 'number', required: false, page: 'Question', readOnly: true },
+      { key: 'question_category', label: 'Question Category', type: 'text', required: false, page: 'Question', readOnly: true },
+      { key: 'question_text', label: 'Question', type: 'textarea', required: true, page: 'Question', readOnly: true },
+      { key: 'response_type', label: 'Response Type', type: 'select', required: false, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, readOnly: true },
+      { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question', readOnly: true },
+      { key: 'required_question', label: 'Required', type: 'select', required: false, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, readOnly: true },
+      { key: 'answer_yes_no', label: 'Yes or No Answer', type: 'select', required: false, page: 'Answer', options: YES_NO_OPTIONS, tooltip: 'Use this when Response Type is Yes or No.' },
+      { key: 'answer_rating', label: 'Rating Answer', type: 'select', required: false, page: 'Answer', options: ANSWER_RATING_OPTIONS, tooltip: 'Use this when Response Type is Rating 1 to 5.' },
+      { key: 'answer_text', label: 'Text Answer', type: 'textarea', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Text, or to add detail to another answer.' },
+      { key: 'answer_notes', label: 'Notes', type: 'textarea', required: false, page: 'Answer' },
+      { key: 'answer_evidence', label: 'Evidence', type: 'file', required: false, page: 'Answer', tooltip: 'Evidence for this answer. This is separate from the entity evidence file.' },
+      lifecycle('Lifecycle'),
+    ],
+  },
 ];
 
 export const ENTITY_CROSS_LINKS: readonly EntityCrossLink[] = [
@@ -358,6 +406,13 @@ export const ENTITY_CROSS_LINKS: readonly EntityCrossLink[] = [
   { sourceReferenceId: RISK_ASSESSMENT_QUESTION_REFERENCE_ID, libraryKey: 'risk_assessment', targetReferenceId: RISK_ASSESSMENT_REFERENCE_ID, targetFormName: 'Risk Assessment', displayKeys: ['risk_assessment_id', 'risk_assessment_name'] },
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'parent_entity', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
   { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'linked_asset', targetReferenceId: 'grc.asset-register', targetFormName: 'Asset Register', displayKeys: ['asset_id', 'asset_name'] },
+  { sourceReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'entity_record', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
+  { sourceReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID, libraryKey: 'entity', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
+  { sourceReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID, libraryKey: 'risk_assessment', targetReferenceId: RISK_ASSESSMENT_REFERENCE_ID, targetFormName: 'Risk Assessment', displayKeys: ['risk_assessment_id', 'risk_assessment_name'] },
+  { sourceReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID, libraryKey: 'questionnaire_record', targetReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID, targetFormName: 'Entity Questionnaire', displayKeys: ['questionnaire_name'] },
+  { sourceReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID, libraryKey: 'questions', targetReferenceId: RISK_ASSESSMENT_QUESTION_REFERENCE_ID, targetFormName: 'Risk Assessment Question', displayKeys: ['question_id', 'question_text'] },
+  { sourceReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID, libraryKey: 'questionnaire', targetReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID, targetFormName: 'Entity Questionnaire', displayKeys: ['questionnaire_name'] },
+  { sourceReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID, libraryKey: 'source_question', targetReferenceId: RISK_ASSESSMENT_QUESTION_REFERENCE_ID, targetFormName: 'Risk Assessment Question', displayKeys: ['question_id', 'question_text'] },
   { sourceReferenceId: 'grc.asset-register', libraryKey: 'scoped_entities', targetReferenceId: ENTITY_REFERENCE_ID, targetFormName: 'Entity', displayKeys: ['entity_id', 'entity_name'] },
 ];
 
@@ -366,6 +421,8 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
   { formReferenceId: ENTITY_GROUP_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'entity_groups', displayKeys: ['entity_id', 'entity_name'] },
   { formReferenceId: RISK_ASSESSMENT_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'risk_assessments', displayKeys: ['entity_id', 'entity_name'] },
   { formReferenceId: RISK_ASSESSMENT_REFERENCE_ID, libraryKey: 'assessment_questions', parentReferenceId: RISK_ASSESSMENT_QUESTION_REFERENCE_ID, parentLibraryKey: 'risk_assessment', displayKeys: ['question_id', 'question_text'] },
+  { formReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'questionnaires', parentReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID, parentLibraryKey: 'entity', displayKeys: ['questionnaire_name', 'risk_assessment'] },
+  { formReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID, libraryKey: 'answers', parentReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID, parentLibraryKey: 'questionnaire', displayKeys: ['question_id', 'question_text', 'response_type'] },
 ];
 
 const field = (key: string) => `FIELD("{{field:${key}}}")`;

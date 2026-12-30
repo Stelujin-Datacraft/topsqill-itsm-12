@@ -157,6 +157,7 @@
       "pages": [
         "Entity Identification",
         "Classification and Ownership",
+        "Questionnaires",
         "Score and Review",
         "Lifecycle and Evidence"
       ],
@@ -206,7 +207,25 @@
           "type": "cross-reference",
           "required": true,
           "page": "Classification and Ownership",
-          "tooltip": "Select every methodology that applies, such as Operational Risk Assessment or IT Risk Assessment. This is separate from Entity Group."
+          "tooltip": "Select every methodology that applies, such as Operational Risk Assessment or IT Risk Assessment. This is separate from Entity Group. Each selected assessment gets its own questionnaire."
+        },
+        {
+          "key": "entity_record",
+          "label": "Entity Record",
+          "type": "cross-reference",
+          "required": false,
+          "page": "Questionnaires",
+          "readOnly": true,
+          "tooltip": "This entity. Questionnaire generation uses it so each questionnaire links back to this entity. An administrator can change the workflow later."
+        },
+        {
+          "key": "questionnaires",
+          "label": "Questionnaires",
+          "type": "child-cross-reference",
+          "required": false,
+          "page": "Questionnaires",
+          "readOnly": true,
+          "tooltip": "Questionnaires generated for this entity, one for each selected Risk Assessment. The entity owner answers the questions on those questionnaires."
         },
         {
           "key": "refers_to_existing_record",
@@ -729,6 +748,257 @@
           "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
         }
       ]
+    },
+    {
+      "referenceId": "grc.entity-questionnaire",
+      "name": "Entity Questionnaire",
+      "description": "A questionnaire generated for one entity and one Risk Assessment. Questions are copied from that assessment. The entity owner answers them. Answers are not written on the shared Risk Assessment Question.",
+      "submissionPrefix": "EQR",
+      "pages": [
+        "Questionnaire",
+        "Questions",
+        "Answers",
+        "Lifecycle"
+      ],
+      "fields": [
+        {
+          "key": "questionnaire_name",
+          "label": "Questionnaire Name",
+          "type": "text",
+          "required": true,
+          "page": "Questionnaire",
+          "validation": {
+            "trim": true
+          }
+        },
+        {
+          "key": "entity",
+          "label": "Entity",
+          "type": "cross-reference",
+          "required": true,
+          "page": "Questionnaire",
+          "tooltip": "The entity this questionnaire was generated for."
+        },
+        {
+          "key": "risk_assessment",
+          "label": "Risk Assessment",
+          "type": "cross-reference",
+          "required": true,
+          "page": "Questionnaire",
+          "tooltip": "The assessment whose questions were copied onto this questionnaire."
+        },
+        {
+          "key": "questionnaire_owner",
+          "label": "Questionnaire Owner",
+          "type": "user-picker",
+          "required": false,
+          "page": "Questionnaire",
+          "tooltip": "Copied from the Entity Owner. This person answers the questions."
+        },
+        {
+          "key": "questionnaire_record",
+          "label": "Questionnaire Record",
+          "type": "cross-reference",
+          "required": false,
+          "page": "Questionnaire",
+          "readOnly": true,
+          "tooltip": "This questionnaire. Answer generation uses it so each answer links back to this questionnaire."
+        },
+        {
+          "key": "questions",
+          "label": "Questions",
+          "type": "cross-reference",
+          "required": false,
+          "page": "Questions",
+          "tooltip": "Questions copied from the selected Risk Assessment. Generation links them here and then creates one answer for each question."
+        },
+        {
+          "key": "answers",
+          "label": "Answers",
+          "type": "child-cross-reference",
+          "required": false,
+          "page": "Answers",
+          "readOnly": true,
+          "tooltip": "One answer record for each question. Open an answer to record the response, notes, and evidence."
+        },
+        {
+          "key": "lifecycle_status",
+          "label": "Lifecycle Status",
+          "type": "select",
+          "required": true,
+          "page": "Lifecycle",
+          "options": [
+            "Draft",
+            "Active",
+            "Under Review",
+            "Suspended",
+            "Retired"
+          ],
+          "defaultValue": "Draft",
+          "lifecycle": true,
+          "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
+        }
+      ]
+    },
+    {
+      "referenceId": "grc.questionnaire-answer",
+      "name": "Questionnaire Answer",
+      "description": "The entity owner answer to one questionnaire question. The question text is copied from the Risk Assessment Question. The shared question is not changed.",
+      "submissionPrefix": "QAN",
+      "pages": [
+        "Question",
+        "Answer",
+        "Lifecycle"
+      ],
+      "fields": [
+        {
+          "key": "questionnaire",
+          "label": "Questionnaire",
+          "type": "cross-reference",
+          "required": true,
+          "page": "Question"
+        },
+        {
+          "key": "source_question",
+          "label": "Source Question",
+          "type": "cross-reference",
+          "required": false,
+          "page": "Question",
+          "tooltip": "The Risk Assessment Question this answer was copied from."
+        },
+        {
+          "key": "question_id",
+          "label": "Question ID",
+          "type": "text",
+          "required": false,
+          "page": "Question",
+          "readOnly": true
+        },
+        {
+          "key": "question_order",
+          "label": "Question Order",
+          "type": "number",
+          "required": false,
+          "page": "Question",
+          "readOnly": true
+        },
+        {
+          "key": "question_category",
+          "label": "Question Category",
+          "type": "text",
+          "required": false,
+          "page": "Question",
+          "readOnly": true
+        },
+        {
+          "key": "question_text",
+          "label": "Question",
+          "type": "textarea",
+          "required": true,
+          "page": "Question",
+          "readOnly": true
+        },
+        {
+          "key": "response_type",
+          "label": "Response Type",
+          "type": "select",
+          "required": false,
+          "page": "Question",
+          "options": [
+            "Yes or No",
+            "Rating 1 to 5",
+            "Text"
+          ],
+          "readOnly": true
+        },
+        {
+          "key": "guidance",
+          "label": "Guidance",
+          "type": "textarea",
+          "required": false,
+          "page": "Question",
+          "readOnly": true
+        },
+        {
+          "key": "required_question",
+          "label": "Required",
+          "type": "select",
+          "required": false,
+          "page": "Question",
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "readOnly": true
+        },
+        {
+          "key": "answer_yes_no",
+          "label": "Yes or No Answer",
+          "type": "select",
+          "required": false,
+          "page": "Answer",
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "tooltip": "Use this when Response Type is Yes or No."
+        },
+        {
+          "key": "answer_rating",
+          "label": "Rating Answer",
+          "type": "select",
+          "required": false,
+          "page": "Answer",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "tooltip": "Use this when Response Type is Rating 1 to 5."
+        },
+        {
+          "key": "answer_text",
+          "label": "Text Answer",
+          "type": "textarea",
+          "required": false,
+          "page": "Answer",
+          "tooltip": "Use this when Response Type is Text, or to add detail to another answer."
+        },
+        {
+          "key": "answer_notes",
+          "label": "Notes",
+          "type": "textarea",
+          "required": false,
+          "page": "Answer"
+        },
+        {
+          "key": "answer_evidence",
+          "label": "Evidence",
+          "type": "file",
+          "required": false,
+          "page": "Answer",
+          "tooltip": "Evidence for this answer. This is separate from the entity evidence file."
+        },
+        {
+          "key": "lifecycle_status",
+          "label": "Lifecycle Status",
+          "type": "select",
+          "required": true,
+          "page": "Lifecycle",
+          "options": [
+            "Draft",
+            "Active",
+            "Under Review",
+            "Suspended",
+            "Retired"
+          ],
+          "defaultValue": "Draft",
+          "lifecycle": true,
+          "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
+        }
+      ]
     }
   ],
   "links": [
@@ -783,6 +1053,74 @@
       ]
     },
     {
+      "sourceReferenceId": "grc.entity",
+      "libraryKey": "entity_record",
+      "targetReferenceId": "grc.entity",
+      "targetFormName": "Entity",
+      "displayKeys": [
+        "entity_id",
+        "entity_name"
+      ]
+    },
+    {
+      "sourceReferenceId": "grc.entity-questionnaire",
+      "libraryKey": "entity",
+      "targetReferenceId": "grc.entity",
+      "targetFormName": "Entity",
+      "displayKeys": [
+        "entity_id",
+        "entity_name"
+      ]
+    },
+    {
+      "sourceReferenceId": "grc.entity-questionnaire",
+      "libraryKey": "risk_assessment",
+      "targetReferenceId": "grc.risk-assessment",
+      "targetFormName": "Risk Assessment",
+      "displayKeys": [
+        "risk_assessment_id",
+        "risk_assessment_name"
+      ]
+    },
+    {
+      "sourceReferenceId": "grc.entity-questionnaire",
+      "libraryKey": "questionnaire_record",
+      "targetReferenceId": "grc.entity-questionnaire",
+      "targetFormName": "Entity Questionnaire",
+      "displayKeys": [
+        "questionnaire_name"
+      ]
+    },
+    {
+      "sourceReferenceId": "grc.entity-questionnaire",
+      "libraryKey": "questions",
+      "targetReferenceId": "grc.risk-assessment-question",
+      "targetFormName": "Risk Assessment Question",
+      "displayKeys": [
+        "question_id",
+        "question_text"
+      ]
+    },
+    {
+      "sourceReferenceId": "grc.questionnaire-answer",
+      "libraryKey": "questionnaire",
+      "targetReferenceId": "grc.entity-questionnaire",
+      "targetFormName": "Entity Questionnaire",
+      "displayKeys": [
+        "questionnaire_name"
+      ]
+    },
+    {
+      "sourceReferenceId": "grc.questionnaire-answer",
+      "libraryKey": "source_question",
+      "targetReferenceId": "grc.risk-assessment-question",
+      "targetFormName": "Risk Assessment Question",
+      "displayKeys": [
+        "question_id",
+        "question_text"
+      ]
+    },
+    {
       "sourceReferenceId": "grc.asset-register",
       "libraryKey": "scoped_entities",
       "targetReferenceId": "grc.entity",
@@ -832,6 +1170,27 @@
       "displayKeys": [
         "question_id",
         "question_text"
+      ]
+    },
+    {
+      "formReferenceId": "grc.entity",
+      "libraryKey": "questionnaires",
+      "parentReferenceId": "grc.entity-questionnaire",
+      "parentLibraryKey": "entity",
+      "displayKeys": [
+        "questionnaire_name",
+        "risk_assessment"
+      ]
+    },
+    {
+      "formReferenceId": "grc.entity-questionnaire",
+      "libraryKey": "answers",
+      "parentReferenceId": "grc.questionnaire-answer",
+      "parentLibraryKey": "questionnaire",
+      "displayKeys": [
+        "question_id",
+        "question_text",
+        "response_type"
       ]
     }
   ],
@@ -1698,5 +2057,12 @@
     "Highest",
     "Average",
     "Weighted"
+  ],
+  "answerRatingOptions": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
   ]
 }

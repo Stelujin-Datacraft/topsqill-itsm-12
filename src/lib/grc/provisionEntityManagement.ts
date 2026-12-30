@@ -19,6 +19,8 @@ import {
   ENTITY_GROUP_REFERENCE_ID,
   RISK_ASSESSMENT_REFERENCE_ID,
   RISK_ASSESSMENT_QUESTION_REFERENCE_ID,
+  ENTITY_QUESTIONNAIRE_REFERENCE_ID,
+  QUESTIONNAIRE_ANSWER_REFERENCE_ID,
   ENTITY_RELATIONSHIP_REFERENCE_ID,
   RETIRED_ENTITY_FIELDS,
   RETIRED_ENTITY_FORMS,
@@ -90,6 +92,7 @@ export async function provisionEntityManagementIfMissing(
   const solutionId = await ensureSolution(client, input, forms);
   await seedStarterRecords(client, input, formsByReference);
   await fillEmptyRiskAssessments(client, formsByReference);
+  await ensureEntityQuestionnaires(client, input, formsByReference);
   await ensureWorkflows(client, input, formsByReference);
   await ensureReports(client, input, formsByReference);
   await ensureAccess(client, input, forms, solutionId);
@@ -831,6 +834,7 @@ async function ensureWorkflows(
   }
 
   await ensureCriticalAssetWorkflows(client, input, forms);
+  await ensureQuestionnaireWorkflows(client, input, forms);
   await renameStarterWorkflows(client, input.projectId);
 }
 
@@ -1703,4 +1707,376 @@ async function seedForm(
   });
   const { error: insertError } = await client.from('form_submissions').insert(submissions);
   if (insertError) throw new Error(insertError.message || 'Failed to add starter records');
+}
+
+function keyMap(fields: Array<Record<string, any>>) {
+  return new Map(fields.map((row) => [libraryKeyOf(row), String(row.id)]));
+}
+
+function linkMatches(value: unknown, row: { id: string; submission_ref_id?: string | null }) {
+  if (!Array.isArray(value)) return false;
+  return value.some((item) => {
+    if (typeof item === 'string') return item === row.id || item === row.submission_ref_id;
+    if (!item || typeof item !== 'object') return false;
+    const link = item as { id?: string; submission_ref_id?: string };
+    return link.id === row.id || link.submission_ref_id === row.id || (row.submission_ref_id != null && link.submission_ref_id === row.submission_ref_id);
+  });
+}
+
+/**
+ * Creates one questionnaire per entity and selected Risk Assessment, then one
+ * answer per question on that assessment. Existing answers are left unchanged.
+ * Template questions stay on the Risk Assessment and are not updated.
+ */
+async function ensureEntityQuestionnaires(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  forms: Map<string, { id: string } & Record<string, unknown>>,
+) {
+  const entityForm = forms.get(ENTITY_REFERENCE_ID);
+  const assessmentForm = forms.get(RISK_ASSESSMENT_REFERENCE_ID);
+  const questionForm = forms.get(RISK_ASSESSMENT_QUESTION_REFERENCE_ID);
+  const questionnaireForm = forms.get(ENTITY_QUESTIONNAIRE_REFERENCE_ID);
+  const answerForm = forms.get(QUESTIONNAIRE_ANSWER_REFERENCE_ID);
+  if (!entityForm || !assessmentForm || !questionForm || !questionnaireForm || !answerForm) return;
+
+  const entityKeys = keyMap(await fieldsForForm(client, entityForm.id));
+  const assessmentKeys = keyMap(await fieldsForForm(client, assessmentForm.id));
+  const questionKeys = keyMap(await fieldsForForm(client, questionForm.id));
+  const questionnaireKeys = keyMap(await fieldsForForm(client, questionnaireForm.id));
+  const answerKeys = keyMap(await fieldsForForm(client, answerForm.id));
+  const required = [
+    entityKeys.get('entity_record'),
+    entityKeys.get('risk_assessments'),
+    entityKeys.get('entity_name'),
+    assessmentKeys.get('risk_assessment_name'),
+    questionKeys.get('risk_assessment'),
+    questionnaireKeys.get('entity'),
+    questionnaireKeys.get('risk_assessment'),
+    questionnaireKeys.get('questions'),
+    questionnaireKeys.get('questionnaire_record'),
+    questionnaireKeys.get('questionnaire_name'),
+    answerKeys.get('questionnaire'),
+    answerKeys.get('source_question'),
+    answerKeys.get('question_text'),
+  ];
+  if (required.some((id) => !id)) return;
+
+  let entities = await submissionsFor(client, entityForm.id);
+  for (const entity of entities) {
+    const data = parseSubmission(entity.submission_data);
+    const selfField = entityKeys.get('entity_record')!;
+    if (linkMatches(data[selfField], entity)) continue;
+    const next = { ...data, [selfField]: crossRefValue([entity], entityForm.id) };
+    const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', entity.id);
+    if (error) throw new Error(error.message || 'Failed to set Entity Record');
+    entity.submission_data = next;
+  }
+
+  const assessments = await submissionsFor(client, assessmentForm.id);
+  const questions = await submissionsFor(client, questionForm.id);
+  let questionnaires = await submissionsFor(client, questionnaireForm.id);
+  let answers = await submissionsFor(client, answerForm.id);
+
+  for (const entity of entities) {
+    const entityData = parseSubmission(entity.submission_data);
+    const selected = assessments.filter((assessment) => linkMatches(entityData[entityKeys.get('risk_assessments')!], assessment));
+    for (const assessment of selected) {
+      const assessmentData = parseSubmission(assessment.submission_data);
+      const assessmentQuestions = questions.filter((question) => linkMatches(parseSubmission(question.submission_data)[questionKeys.get('risk_assessment')!], assessment));
+      let questionnaire = questionnaires.find((row) => {
+        const data = parseSubmission(row.submission_data);
+        return linkMatches(data[questionnaireKeys.get('entity')!], entity) && linkMatches(data[questionnaireKeys.get('risk_assessment')!], assessment);
+      });
+      if (!questionnaire) {
+        const assessmentName = String(assessmentData[assessmentKeys.get('risk_assessment_name')!] || 'Risk Assessment');
+        const entityName = String(entityData[entityKeys.get('entity_name')!] || 'Entity');
+        const submission: Record<string, unknown> = {
+          [questionnaireKeys.get('questionnaire_name')!]: `${entityName} — ${assessmentName}`,
+          [questionnaireKeys.get('entity')!]: crossRefValue([entity], entityForm.id),
+          [questionnaireKeys.get('risk_assessment')!]: crossRefValue([assessment], assessmentForm.id),
+          [questionnaireKeys.get('questions')!]: crossRefValue(assessmentQuestions, questionForm.id),
+        };
+        const ownerField = questionnaireKeys.get('questionnaire_owner');
+        const entityOwner = entityKeys.get('entity_owner');
+        if (ownerField && entityOwner && entityData[entityOwner]) submission[ownerField] = entityData[entityOwner];
+        const lifecycle = questionnaireKeys.get('lifecycle_status');
+        if (lifecycle) submission[lifecycle] = 'Draft';
+        const inserted = await client.from('form_submissions').insert({
+          form_id: questionnaireForm.id,
+          submission_data: submission,
+          submitted_by: input.createdBy,
+        }).select().single();
+        if (inserted.error || !inserted.data) throw new Error(inserted.error?.message || 'Failed to create questionnaire');
+        questionnaire = inserted.data;
+        questionnaires.push(questionnaire);
+      } else {
+        const data = parseSubmission(questionnaire.submission_data);
+        const currentQuestions = data[questionnaireKeys.get('questions')!];
+        const missing = assessmentQuestions.filter((question) => !linkMatches(currentQuestions, question));
+        if (missing.length > 0) {
+          const linked = Array.isArray(currentQuestions) ? [...currentQuestions, ...crossRefValue(missing, questionForm.id)] : crossRefValue(assessmentQuestions, questionForm.id);
+          const next = { ...data, [questionnaireKeys.get('questions')!]: linked };
+          const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', questionnaire.id);
+          if (error) throw new Error(error.message || 'Failed to link questionnaire questions');
+          questionnaire.submission_data = next;
+        }
+      }
+
+      const questionnaireData = parseSubmission(questionnaire.submission_data);
+      if (!linkMatches(questionnaireData[questionnaireKeys.get('questionnaire_record')!], questionnaire)) {
+        const next = { ...questionnaireData, [questionnaireKeys.get('questionnaire_record')!]: crossRefValue([questionnaire], questionnaireForm.id) };
+        const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', questionnaire.id);
+        if (error) throw new Error(error.message || 'Failed to set Questionnaire Record');
+        questionnaire.submission_data = next;
+      }
+
+      for (const question of assessmentQuestions) {
+        const exists = answers.some((answer) => {
+          const data = parseSubmission(answer.submission_data);
+          return linkMatches(data[answerKeys.get('questionnaire')!], questionnaire!) && linkMatches(data[answerKeys.get('source_question')!], question);
+        });
+        if (exists) continue;
+        const questionData = parseSubmission(question.submission_data);
+        const submission: Record<string, unknown> = {
+          [answerKeys.get('questionnaire')!]: crossRefValue([questionnaire], questionnaireForm.id),
+          [answerKeys.get('source_question')!]: crossRefValue([question], questionForm.id),
+        };
+        for (const key of ['question_id', 'question_order', 'question_category', 'question_text', 'response_type', 'guidance', 'required_question']) {
+          const sourceId = questionKeys.get(key);
+          const targetId = answerKeys.get(key);
+          if (sourceId && targetId && questionData[sourceId] !== undefined) submission[targetId] = questionData[sourceId];
+        }
+        const lifecycle = answerKeys.get('lifecycle_status');
+        if (lifecycle) submission[lifecycle] = 'Draft';
+        const inserted = await client.from('form_submissions').insert({
+          form_id: answerForm.id,
+          submission_data: submission,
+          submitted_by: input.createdBy,
+        }).select().single();
+        if (inserted.error || !inserted.data) throw new Error(inserted.error?.message || 'Failed to create questionnaire answer');
+        answers.push(inserted.data);
+      }
+    }
+  }
+}
+
+async function ensureQuestionnaireWorkflows(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  forms: Map<string, { id: string } & Record<string, unknown>>,
+) {
+  const entity = forms.get(ENTITY_REFERENCE_ID);
+  const assessment = forms.get(RISK_ASSESSMENT_REFERENCE_ID);
+  const question = forms.get(RISK_ASSESSMENT_QUESTION_REFERENCE_ID);
+  const questionnaire = forms.get(ENTITY_QUESTIONNAIRE_REFERENCE_ID);
+  const answer = forms.get(QUESTIONNAIRE_ANSWER_REFERENCE_ID);
+  if (!entity || !assessment || !question || !questionnaire || !answer) return;
+
+  const entityKeys = keyMap(await fieldsForForm(client, entity.id));
+  const assessmentKeys = keyMap(await fieldsForForm(client, assessment.id));
+  const questionKeys = keyMap(await fieldsForForm(client, question.id));
+  const questionnaireKeys = keyMap(await fieldsForForm(client, questionnaire.id));
+  const answerKeys = keyMap(await fieldsForForm(client, answer.id));
+
+  const questionnaireAction = {
+    actionType: 'create_combination_records',
+    combinationMode: 'dual',
+    sourceCrossRefFieldId: entityKeys.get('risk_assessments'),
+    sourceLinkedFormId: assessment.id,
+    sourceLinkedFormName: 'Risk Assessment',
+    secondSourceCrossRefFieldId: entityKeys.get('entity_record'),
+    secondSourceLinkedFormId: entity.id,
+    secondSourceLinkedFormName: 'Entity',
+    targetFormId: questionnaire.id,
+    targetFormName: 'Entity Questionnaire',
+    preventDuplicates: true,
+    targetLinkFields: [
+      { targetFieldId: questionnaireKeys.get('risk_assessment'), targetFieldName: 'Risk Assessment', linkTo: 'first_source', linkedFormId: assessment.id, linkedFormName: 'Risk Assessment' },
+      { targetFieldId: questionnaireKeys.get('entity'), targetFieldName: 'Entity', linkTo: 'second_source', linkedFormId: entity.id, linkedFormName: 'Entity' },
+    ],
+    fieldMappings: [
+      { sourceFieldId: entityKeys.get('entity_owner'), targetFieldId: questionnaireKeys.get('questionnaire_owner') },
+    ],
+    linkedFormFieldMappings: [
+      { sourceFieldId: assessmentKeys.get('risk_assessment_name'), targetFieldId: questionnaireKeys.get('questionnaire_name') },
+    ],
+  };
+
+  const linkQuestionsAction = {
+    actionType: 'link_existing_record',
+    crossReferenceFieldId: questionnaireKeys.get('questions'),
+    targetFormId: question.id,
+    targetFormName: 'Risk Assessment Question',
+    linkRecordFilter: {
+      conditions: [{
+        field: questionKeys.get('risk_assessment'),
+        operator: 'equals',
+        valueType: 'parent',
+        parentField: questionnaireKeys.get('risk_assessment'),
+        fieldType: 'cross-reference',
+        value: '',
+      }],
+      logic: '',
+    },
+  };
+
+  const answerAction = {
+    actionType: 'create_combination_records',
+    combinationMode: 'dual',
+    sourceCrossRefFieldId: questionnaireKeys.get('questions'),
+    sourceLinkedFormId: question.id,
+    sourceLinkedFormName: 'Risk Assessment Question',
+    secondSourceCrossRefFieldId: questionnaireKeys.get('questionnaire_record'),
+    secondSourceLinkedFormId: questionnaire.id,
+    secondSourceLinkedFormName: 'Entity Questionnaire',
+    targetFormId: answer.id,
+    targetFormName: 'Questionnaire Answer',
+    preventDuplicates: true,
+    targetLinkFields: [
+      { targetFieldId: answerKeys.get('source_question'), targetFieldName: 'Source Question', linkTo: 'first_source', linkedFormId: question.id, linkedFormName: 'Risk Assessment Question' },
+      { targetFieldId: answerKeys.get('questionnaire'), targetFieldName: 'Questionnaire', linkTo: 'second_source', linkedFormId: questionnaire.id, linkedFormName: 'Entity Questionnaire' },
+    ],
+    linkedFormFieldMappings: [
+      { sourceFieldId: questionKeys.get('question_id'), targetFieldId: answerKeys.get('question_id') },
+      { sourceFieldId: questionKeys.get('question_order'), targetFieldId: answerKeys.get('question_order') },
+      { sourceFieldId: questionKeys.get('question_category'), targetFieldId: answerKeys.get('question_category') },
+      { sourceFieldId: questionKeys.get('question_text'), targetFieldId: answerKeys.get('question_text') },
+      { sourceFieldId: questionKeys.get('response_type'), targetFieldId: answerKeys.get('response_type') },
+      { sourceFieldId: questionKeys.get('guidance'), targetFieldId: answerKeys.get('guidance') },
+      { sourceFieldId: questionKeys.get('required_question'), targetFieldId: answerKeys.get('required_question') },
+    ],
+  };
+
+  if (!questionnaireAction.sourceCrossRefFieldId || !questionnaireAction.secondSourceCrossRefFieldId || !answerAction.sourceCrossRefFieldId) return;
+
+  await ensureActionWorkflow(client, input, {
+    referenceId: 'grc.entity.agent.questionnaire-submit',
+    name: 'Entity questionnaire agent',
+    description: 'When an entity is submitted, creates one questionnaire for each selected Risk Assessment. Duplicate questionnaires for the same entity and assessment are skipped. An administrator can change the mappings later.',
+    formId: entity.id,
+    formName: 'Entity',
+    trigger: 'submit',
+    action: questionnaireAction,
+    actionLabel: 'Create questionnaires',
+  });
+  await ensureActionWorkflow(client, input, {
+    referenceId: 'grc.entity.agent.questionnaire-daily',
+    name: 'Entity questionnaire schedule',
+    description: 'Each day, creates a missing questionnaire for each Risk Assessment selected on an entity.',
+    formId: entity.id,
+    formName: 'Entity',
+    trigger: 'schedule',
+    scheduleFilterField: entityKeys.get('risk_assessments'),
+    scheduleFilterType: 'cross-reference',
+    action: questionnaireAction,
+    actionLabel: 'Create questionnaires',
+  });
+  await ensureActionWorkflow(client, input, {
+    referenceId: 'grc.entity.agent.questionnaire-questions',
+    name: 'Questionnaire question agent',
+    description: 'When a questionnaire is submitted, links the questions that belong to its Risk Assessment.',
+    formId: questionnaire.id,
+    formName: 'Entity Questionnaire',
+    trigger: 'submit',
+    action: linkQuestionsAction,
+    actionLabel: 'Link assessment questions',
+  });
+  await ensureActionWorkflow(client, input, {
+    referenceId: 'grc.entity.agent.questionnaire-questions-daily',
+    name: 'Questionnaire question schedule',
+    description: 'Each day, links Risk Assessment questions onto questionnaires that do not yet list them.',
+    formId: questionnaire.id,
+    formName: 'Entity Questionnaire',
+    trigger: 'schedule',
+    action: linkQuestionsAction,
+    actionLabel: 'Link assessment questions',
+  });
+  await ensureActionWorkflow(client, input, {
+    referenceId: 'grc.entity.agent.questionnaire-answers-daily',
+    name: 'Questionnaire answer schedule',
+    description: 'Each day, creates one answer for each linked question that does not already have an answer. The owner then fills Answer, Notes, and Evidence.',
+    formId: questionnaire.id,
+    formName: 'Entity Questionnaire',
+    trigger: 'schedule',
+    scheduleFilterField: questionnaireKeys.get('questions'),
+    scheduleFilterType: 'cross-reference',
+    action: answerAction,
+    actionLabel: 'Create answers',
+  });
+}
+
+async function ensureActionWorkflow(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  spec: {
+    referenceId: string;
+    name: string;
+    description: string;
+    formId: string;
+    formName: string;
+    trigger: 'submit' | 'schedule';
+    scheduleFilterField?: string;
+    scheduleFilterType?: string;
+    action: Record<string, unknown>;
+    actionLabel: string;
+  },
+) {
+  if (await findWorkflow(client, input.projectId, spec.referenceId)) return;
+  const { data: workflow, error } = await client.from('workflows').insert({
+    name: spec.name,
+    description: spec.description,
+    organization_id: input.organizationId,
+    project_id: input.projectId,
+    created_by: input.createdBy,
+    status: 'active',
+    reference_id: spec.referenceId,
+    form_id: spec.formId,
+    enrollment_mode: 'allow_always',
+    notify_on_failure: true,
+  }).select().single();
+  if (error || !workflow) throw new Error(error?.message || `Failed to create ${spec.name}`);
+
+  const startId = newRegulatoryId();
+  const actionId = newRegulatoryId();
+  const endId = newRegulatoryId();
+  const startConfig = spec.trigger === 'schedule'
+    ? {
+      triggerType: 'schedule',
+      triggerFormId: spec.formId,
+      triggerFormName: spec.formName,
+      scheduleRunMode: 'records',
+      schedule: { frequency: 'daily', time: '06:30', interval: 1, timezone: 'Asia/Kolkata' },
+      ...(spec.scheduleFilterField ? {
+        scheduleFilter: {
+          conditions: [{ field: spec.scheduleFilterField, operator: 'is_not_empty', value: '', fieldType: spec.scheduleFilterType || 'cross-reference' }],
+        },
+      } : {}),
+    }
+    : { triggerType: 'form_submission', triggerFormId: spec.formId, triggerFormName: spec.formName };
+
+  const { error: nodeError } = await client.from('workflow_nodes').insert([
+    { id: startId, workflow_id: workflow.id, node_type: 'start', label: 'Start', position_x: 80, position_y: 40, config: startConfig },
+    { id: actionId, workflow_id: workflow.id, node_type: 'action', label: spec.actionLabel, position_x: 80, position_y: 180, config: spec.action },
+    { id: endId, workflow_id: workflow.id, node_type: 'end', label: 'Complete', position_x: 80, position_y: 320, config: {} },
+  ]);
+  if (nodeError) throw new Error(nodeError.message || `Failed to create ${spec.name} steps`);
+  const { error: connectionError } = await client.from('workflow_connections').insert([
+    { workflow_id: workflow.id, source_node_id: startId, target_node_id: actionId },
+    { workflow_id: workflow.id, source_node_id: actionId, target_node_id: endId },
+  ]);
+  if (connectionError) throw new Error(connectionError.message || `Failed to connect ${spec.name}`);
+  if (spec.trigger === 'submit') {
+    const { error: triggerError } = await client.from('workflow_triggers').insert({
+      organization_id: input.organizationId,
+      trigger_id: `${workflow.id}_onFormSubmit_${spec.formId}`,
+      target_workflow_id: workflow.id,
+      trigger_type: 'onFormSubmit',
+      source_form_id: spec.formId,
+      is_active: true,
+      created_by: input.createdBy,
+      metadata: { nodeId: startId, nodeType: 'start' },
+    });
+    if (triggerError) throw new Error(triggerError.message || `Failed to trigger ${spec.name}`);
+  }
 }
