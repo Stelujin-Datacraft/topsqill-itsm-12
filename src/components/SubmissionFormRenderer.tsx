@@ -3,6 +3,7 @@ import { FormFieldsRenderer } from './FormFieldsRenderer';
 import { Form, FormField } from '@/types/form';
 import type { CalculationCoordinator } from '@/lib/calculations/coordinator';
 import { fieldSpansFormColumns } from '@/lib/crossReferenceLayout';
+import { calculationShownOnTarget, queryFieldSpansFormColumns } from '@/lib/calculationFieldDisplay';
 
 interface SubmissionFormRendererProps {
   form: Form;
@@ -96,6 +97,7 @@ export function SubmissionFormRenderer({
                   showAIAutoFill={false}
                   onRequestEdit={onRequestEdit}
                   calculations={calculations}
+                  formFields={form.fields}
                 />
               </div>
             ))}
@@ -107,7 +109,11 @@ export function SubmissionFormRenderer({
 
     // Process fields in their original order
     pageFields.forEach((field) => {
-      if (fieldSpansFormColumns(field, fullWidthTypes)) {
+      if (calculationShownOnTarget(field, form.fields, fieldStates)) return;
+      const spansForm = field.type === 'query-field'
+        ? queryFieldSpansFormColumns(field, form.fields) || Boolean(field.isFullWidth) || field.fieldCategory === 'full-width'
+        : fieldSpansFormColumns(field, fullWidthTypes);
+      if (spansForm) {
         // Flush any accumulated standard fields first
         flushStandardFields();
         
@@ -133,6 +139,7 @@ export function SubmissionFormRenderer({
               showAIAutoFill={false}
               onRequestEdit={onRequestEdit}
               calculations={calculations}
+              formFields={form.fields}
             />
           </div>
         );

@@ -6,6 +6,7 @@ import { GripVertical, Settings, Trash2, Copy, Check, Lock } from 'lucide-react'
 import { isSystemStatusField } from '@/lib/systemStatusField';
 import { fieldSpansFormColumns } from '@/lib/crossReferenceLayout';
 import { toast } from '@/hooks/use-toast';
+import { queryFieldSpansFormColumns } from '@/lib/calculationFieldDisplay';
 // Full-width field types that should span all columns
 const fullWidthTypes = [
   'header', 'description', 'section-break', 'horizontal-line', 'rich-text', 
@@ -21,6 +22,7 @@ interface FieldRendererProps {
   onFieldClick: (field: FormField) => void;
   onFieldDelete: (fieldId: string) => void;
   columnLayout?: 1 | 2 | 3;
+  formFields?: FormField[];
 }
 export function FieldRenderer({
   field,
@@ -29,10 +31,13 @@ export function FieldRenderer({
   highlightedFieldId,
   onFieldClick,
   onFieldDelete,
-  columnLayout = 1
+  columnLayout = 1,
+  formFields = [],
 }: FieldRendererProps) {
   // Check if a field should be full-width
-  const isFullWidth = fieldSpansFormColumns(field, fullWidthTypes);
+  const isFullWidth = field.type === 'query-field'
+    ? queryFieldSpansFormColumns(field, formFields.length ? formFields : [field]) || Boolean(field.isFullWidth) || field.fieldCategory === 'full-width'
+    : fieldSpansFormColumns(field, fullWidthTypes);
   
   // Get style for grid column span
   const getGridStyle = (): React.CSSProperties | undefined => {

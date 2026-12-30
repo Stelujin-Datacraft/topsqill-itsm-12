@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Form, FormField } from '@/types/form';
 import { FormFieldsRenderer } from './FormFieldsRenderer';
+import { calculationShownOnTarget, queryFieldSpansFormColumns } from '@/lib/calculationFieldDisplay';
 import { FormPagination } from './FormPagination';
 import { FormNavigationPanel } from './FormNavigationPanel';
 import { AIAutoFillInput } from './form-fields/AIAutoFillInput';
@@ -503,6 +504,9 @@ export function FormViewLayoutRenderer({
     const isFullWidthField = (field: FormField) => {
       const fullWidthTypes = ['header', 'description', 'section-break', 'horizontal-line', 'rich-text', 'record-table', 
         'cross-reference', 'matrix-grid', 'child-cross-reference', 'approval', 'geo-location', 'query-field', 'workflow-trigger'];
+      if (field.type === 'query-field') {
+        return queryFieldSpansFormColumns(field, Array.isArray(form.fields) ? form.fields : []) || Boolean(field.isFullWidth) || field.fieldCategory === 'full-width';
+      }
       return fieldSpansFormColumns(field, fullWidthTypes);
     };
 
@@ -532,6 +536,7 @@ export function FormViewLayoutRenderer({
                   allFormFields={allFormFields}
                   highlightedFieldId={highlightedFieldId}
                   formId={form.id}
+                  formFields={Array.isArray(form.fields) ? form.fields : []}
                   showAIAutoFill={false}
                 />
               </div>
@@ -548,6 +553,7 @@ export function FormViewLayoutRenderer({
       const isVisible = fieldState?.isVisible ?? field.isVisible ?? true;
 
       if (!isVisible) return;
+      if (calculationShownOnTarget(field, Array.isArray(form.fields) ? form.fields : [], fieldStates)) return;
 
       if (isFullWidthField(field)) {
         // Flush any buffered standard fields first
@@ -570,6 +576,7 @@ export function FormViewLayoutRenderer({
               allFormFields={allFormFields}
               highlightedFieldId={highlightedFieldId}
               formId={form.id}
+              formFields={Array.isArray(form.fields) ? form.fields : []}
               showAIAutoFill={false}
             />
           </div>
@@ -613,7 +620,7 @@ export function FormViewLayoutRenderer({
         <div className={`print:hidden ${navigationVisible ? "lg:col-span-1" : ""} h-full overflow-hidden`}>
           <FormNavigationPanel
             pages={pages}
-            fields={Array.isArray(form.fields) ? form.fields : []}
+            fields={(Array.isArray(form.fields) ? form.fields : []).filter((field) => !calculationShownOnTarget(field, form.fields || [], fieldStates))}
             currentPageId={currentPageId}
             selectedField={selectedField}
             onPageChange={handlePageChange}

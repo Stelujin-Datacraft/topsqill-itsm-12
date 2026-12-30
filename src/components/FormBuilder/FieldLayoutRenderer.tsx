@@ -16,6 +16,7 @@ interface FieldLayoutRendererProps {
   onDragEnd: (result: any) => void;
   pages?: FormPage[];
   currentPageId?: string;
+  formFields?: FormField[];
 }
 
 export function FieldLayoutRenderer({
@@ -28,6 +29,7 @@ export function FieldLayoutRenderer({
   onDragEnd,
   pages,
   currentPageId,
+  formFields,
 }: FieldLayoutRendererProps) {
   if (fields.length === 0) {
     return (
@@ -99,6 +101,7 @@ export function FieldLayoutRenderer({
                 onFieldClick={onFieldClick}
                 onFieldDelete={onFieldDelete}
                 columnLayout={columnLayout}
+                formFields={formFields || fields}
               />
             ))}
             {provided.placeholder}
