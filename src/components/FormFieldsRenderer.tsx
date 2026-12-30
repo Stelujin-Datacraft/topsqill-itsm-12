@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { FormField } from '@/types/form';
 import { urlProtocolError } from '@/lib/urlFieldValidation';
 import { fieldSpansFormColumns } from '@/lib/crossReferenceLayout';
+import { calculationShownOnTarget, calculationTooltipForField, calculationsWritingField, queryFieldSpansFormColumns } from '@/lib/calculationFieldDisplay';
+import { CalculationFieldError, CalculationRefreshButton } from '@/components/form-fields/CalculationRefreshButton';
 
 /**
  * Auto-vanishing validation hint that shows both min and max limits in one message.
@@ -139,6 +141,8 @@ interface FormFieldsRendererProps {
   onSave?: (formData: Record<string, any>) => void;
   showButtons?: boolean;
   allFormFields?: ParsedFieldReference[];
+  /** Full form field list, used when `fields` is only the current page or one field. */
+  formFields?: FormField[];
   highlightedFieldId?: string | null;
   formId?: string;
   currentSubmissionId?: string;
@@ -160,6 +164,7 @@ function FormFieldsRendererContent({
   onSave,
   showButtons = true,
   allFormFields = [],
+  formFields,
   highlightedFieldId,
   formId,
   currentSubmissionId,
@@ -171,6 +176,10 @@ function FormFieldsRendererContent({
 }: FormFieldsRendererProps) {
   // Defensive: ensure fields is always an array
   const safeFields = Array.isArray(fields) ? fields : [];
+  const knownFields = formFields && formFields.length > 0
+    ? formFields
+    : (allFormFields.map((item) => item?.originalField).filter(Boolean) as FormField[]);
+  const displayFields = knownFields.length > 0 ? knownFields : safeFields;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -209,7 +218,7 @@ function FormFieldsRendererContent({
         ...field,
         label: fieldState.label || field.label,
         options: fieldState.options !== undefined ? fieldState.options : field.options,
-        tooltip: fieldState.tooltip || field.tooltip,
+        tooltip: fieldState.tooltip || calculationTooltipForField(field, displayFields) || field.tooltip,
         errorMessage: fieldState.errorMessage || field.errorMessage,
       },
       value: formData[field.id],
@@ -1206,15 +1215,30 @@ case 'query-field':
       
       <div className={`grid gap-6 ${ columns === 1 ? 'grid-cols-1' : columns === 2 ? 'grid-cols-2' : 'grid-cols-3' }`}>
         {safeFields.map((field) => {
+          if (calculationShownOnTarget(field, displayFields, fieldStates)) return null;
           const fullWidthTypes = ['header', 'description', 'section-break', 'horizontal-line', 'rich-text', 'record-table', 'cross-reference', 'matrix-grid', 'child-cross-reference', 'approval', 'geo-location', 'query-field', 'workflow-trigger', 'full-width-container'];
-          const spanFull = columns > 1 && fieldSpansFormColumns(field, fullWidthTypes);
+          const spanFull = columns > 1 && (field.type === 'query-field'
+            ? queryFieldSpansFormColumns(field, displayFields) || Boolean(field.isFullWidth) || field.fieldCategory === 'full-width'
+            : fieldSpansFormColumns(field, fullWidthTypes));
+          const writers = calculationsWritingField(field.id, displayFields);
+          const shownField = writers.length > 0
+            ? { ...field, tooltip: calculationTooltipForField(field, displayFields) || field.tooltip }
+            : field;
           return (
           <div 
             key={field.id} 
             id={`field-${field.id}`}
             className={`space-y-2 transition-all duration-300 ${spanFull ? 'col-span-full' : ''} ${ highlightedFieldId === field.id ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20 dark:ring-blue-400 rounded-lg p-3 animate-pulse' : '' }`}
           >
-            {renderField(field)}
+            {writers.length > 0 ? (
+              <div className="relative pr-8">
+                {renderField(shownField)}
+                <div className="absolute right-0 top-0">
+                  <CalculationRefreshButton fieldId={field.id} formFields={displayFields} calculations={calculations} />
+                </div>
+                <CalculationFieldError fieldId={field.id} formFields={displayFields} calculations={calculations} />
+              </div>
+            ) : renderField(field)}
           </div>
           );
         })}

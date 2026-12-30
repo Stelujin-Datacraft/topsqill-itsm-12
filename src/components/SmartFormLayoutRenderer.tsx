@@ -141,6 +141,7 @@ export function SmartFormLayoutRenderer({
             onSubmit={submitCalculated}
             showButtons={false}
             formId={form.id}
+            formFields={form.fields}
             formName={form.name}
             formDescription={form.description}
           />
@@ -164,6 +165,7 @@ export function SmartFormLayoutRenderer({
             onSubmit={submitCalculated}
             showButtons={false}
             formId={form.id}
+            formFields={form.fields}
             formName={form.name}
             formDescription={form.description}
             showAIAutoFill={false}

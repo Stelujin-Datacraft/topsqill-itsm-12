@@ -7,6 +7,7 @@ import { useFormConditionIdentity } from './form-fields/FormConditionContext';
 import { Button } from '@/components/ui/button';
 import { Form, FormField } from '@/types/form';
 import { FormFieldsRenderer } from './FormFieldsRenderer';
+import { calculationShownOnTarget, queryFieldSpansFormColumns } from '@/lib/calculationFieldDisplay';
 import { FormPagination } from './FormPagination';
 import { FormNavigationPanel } from './FormNavigationPanel';
 import { AIAutoFillInput } from './form-fields/AIAutoFillInput';
@@ -336,6 +337,9 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
     const isFullWidthField = (field: FormField) => {
       const fullWidthTypes = ['header', 'description', 'section-break', 'horizontal-line', 'rich-text', 'record-table', 'matrix-grid', 
         'cross-reference', 'child-cross-reference', 'approval', 'geo-location', 'query-field', 'workflow-trigger'];
+      if (field.type === 'query-field') {
+        return queryFieldSpansFormColumns(field, Array.isArray(form.fields) ? form.fields : []) || Boolean(field.isFullWidth) || field.fieldCategory === 'full-width';
+      }
       return fieldSpansFormColumns(field, fullWidthTypes);
     };
 
@@ -362,6 +366,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
                   onSubmit={() => {}}
                   showButtons={false}
                   formId={form.id}
+                  formFields={Array.isArray(form.fields) ? form.fields : []}
                   highlightedFieldId={highlightedFieldId}
                   showAIAutoFill={false}
                 />
@@ -379,6 +384,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
       const isVisible = fieldState?.isVisible ?? field.isVisible ?? true;
 
       if (!isVisible) return;
+      if (calculationShownOnTarget(field, Array.isArray(form.fields) ? form.fields : [], fieldStates)) return;
 
       if (isFullWidthField(field)) {
         // Flush any buffered standard fields first
@@ -398,6 +404,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
               onSubmit={() => {}}
               showButtons={false}
               formId={form.id}
+              formFields={Array.isArray(form.fields) ? form.fields : []}
               highlightedFieldId={highlightedFieldId}
               showAIAutoFill={false}
             />
@@ -424,7 +431,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
         <div className={`${navigationVisible ? "lg:col-span-1" : ""} h-full overflow-hidden`}>
           <FormNavigationPanel
             pages={Array.isArray(pages) ? pages : []}
-            fields={Array.isArray(form.fields) ? form.fields : []}
+            fields={(Array.isArray(form.fields) ? form.fields : []).filter((field) => !calculationShownOnTarget(field, form.fields || [], fieldStates))}
             currentPageId={currentPageId}
             selectedField={selectedField}
             onPageChange={handlePageChange}

@@ -22,6 +22,7 @@ import { backend as supabase } from '@/services/api';
 import { toast } from '@/hooks/use-toast';
 import { WorkflowExecutionService } from '@/services/workflowExecution';
 import { useFormCalculations } from '@/hooks/useFormCalculations';
+import { calculationShownOnTarget } from '@/lib/calculationFieldDisplay';
 import { notifyRecordChanged, notifyRecordsWritten } from '@/lib/calculations/runtime';
 import { FormRuleWorkflowTrigger } from '@/services/formRuleWorkflowTrigger';
 import { useAuth } from '@/contexts/AuthContext';
@@ -903,7 +904,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         <div className={`${navigationVisible ? "lg:col-span-1" : ""} overflow-hidden min-h-0`}>
           <FormNavigationPanel
             pages={pages}
-            fields={form?.fields || []}
+            fields={(form?.fields || []).filter((field) => !calculationShownOnTarget(field, form?.fields || [], fieldStates))}
             currentPageId={currentPageId}
             selectedField={selectedField}
             onPageChange={handlePageChange}

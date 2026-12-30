@@ -254,6 +254,7 @@ export function PublicFormSubmissionView({ form, onSubmit, initialData = {}, isE
               calculations={calculations}
               onSubmit={handleFormSubmit}
               formId={form.id}
+              formFields={form.fields}
             />
           </CardContent>
         </Card>

@@ -599,7 +599,7 @@ function FormBuilderContent({
                   {/* Scrollable Form Fields */}
                   <div className="flex-1 overflow-y-auto p-4">
                     <div className="min-h-full">
-                      {currentPageFields.length > 0 ? <FieldLayoutRenderer fields={currentPageFields} pages={pages} currentPageId={state.currentPageId} columnLayout={workingForm?.layout?.columns as (1 | 2 | 3) || state.columnLayout} selectedFieldId={state.selectedField?.id} highlightedFieldId={state.highlightedFieldId} onFieldClick={field => {
+                      {currentPageFields.length > 0 ? <FieldLayoutRenderer fields={currentPageFields} formFields={workingForm?.fields || currentPageFields} pages={pages} currentPageId={state.currentPageId} columnLayout={workingForm?.layout?.columns as (1 | 2 | 3) || state.columnLayout} selectedFieldId={state.selectedField?.id} highlightedFieldId={state.highlightedFieldId} onFieldClick={field => {
                       state.setSelectedField(field);
                       state.setShowFieldProperties(true);
                     }} onFieldDelete={fieldOperations.handleFieldDelete} onDragEnd={fieldOperations.handleDragEnd} /> : <div className="text-center py-12 text-muted-foreground">
