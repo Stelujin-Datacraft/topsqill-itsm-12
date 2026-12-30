@@ -104,6 +104,7 @@ interface EntityFormSpec {
     validation?: { unique?: boolean; trim?: boolean; min?: number; message?: string };
     enabled?: boolean;
     lifecycle?: boolean;
+    readOnly?: boolean;
     previousLabel?: string;
     previousTooltip?: string;
   }>;
@@ -311,6 +312,7 @@ function fieldRow(formId: string, item: EntityFormSpec['fields'][number], id: st
       libraryKey: item.key,
       ...(item.lifecycle ? { displayAsLifecycle: true, requireCommentOnChange: true, slaWarningHours: 48 } : {}),
       ...(item.type === 'file' ? { maxFiles: 5, maxFileSizeMB: 10, acceptedTypes: '' } : {}),
+      ...(item.readOnly ? { readOnly: true } : {}),
     }),
   };
 }
@@ -352,6 +354,12 @@ async function upgradeExistingForm(
       if (item.previousTooltip && existing.tooltip === item.previousTooltip) fieldPatch.tooltip = item.tooltip || '';
       if (item.key === 'entity_groups' && item.required && existing.required !== true && [item.label, item.previousLabel].includes(existing.label)) {
         fieldPatch.required = true;
+      }
+      if (item.readOnly && [item.label, item.previousLabel].includes(existing.label)) {
+        const config = parseConfig(existing.custom_config);
+        if (config.readOnly === undefined) {
+          fieldPatch.custom_config = JSON.stringify({ ...config, readOnly: true });
+        }
       }
       if (item.key === 'rollup_method') {
         const current = optionValues(existing.options);
@@ -467,6 +475,7 @@ async function insertForm(client: DbClient, input: ProvisionEntityInput, spec: E
       libraryKey: item.key,
       ...(item.lifecycle ? { displayAsLifecycle: true, requireCommentOnChange: true, slaWarningHours: 48 } : {}),
       ...(item.type === 'file' ? { maxFiles: 5, maxFileSizeMB: 10, acceptedTypes: '' } : {}),
+      ...(item.readOnly ? { readOnly: true } : {}),
     },
   }));
   const pages = spec.pages.map((name, order) => ({

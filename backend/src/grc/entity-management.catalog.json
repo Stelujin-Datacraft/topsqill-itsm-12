@@ -157,7 +157,6 @@
       "pages": [
         "Entity Identification",
         "Classification and Ownership",
-        "Relationships",
         "Score and Review",
         "Lifecycle and Evidence"
       ],
@@ -283,7 +282,7 @@
           "label": "Upstream Entity",
           "type": "cross-reference",
           "required": false,
-          "page": "Relationships",
+          "page": "Classification and Ownership",
           "previousLabel": "Parent Entity",
           "tooltip": "Select the upstream entity. This entity then appears on that parent as a downstream entity.",
           "previousTooltip": "The upstream entity in the hierarchy."
@@ -293,7 +292,8 @@
           "label": "Downstream Entities",
           "type": "child-cross-reference",
           "required": false,
-          "page": "Relationships",
+          "page": "Classification and Ownership",
+          "readOnly": true,
           "previousLabel": "Downstream Relationships",
           "tooltip": "Entities whose Upstream Entity is this entity. The list updates when a child selects this entity as its parent.",
           "previousTooltip": "Relationships where this entity is the upstream entity. The list is maintained by the Upstream Entity field on Entity Relationship."

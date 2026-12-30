@@ -124,6 +124,8 @@ export interface EntityFieldSpec {
   validation?: { unique?: boolean; trim?: boolean; min?: number; message?: string };
   enabled?: boolean;
   lifecycle?: boolean;
+  /** Starter read-only setting. Provision applies it only when the field has not been given a read-only value. */
+  readOnly?: boolean;
   /** Starter label from the previous Entity Management release. Provision renames only this label. */
   previousLabel?: string;
   /** Starter tooltip from the previous Entity Management release. Provision updates only this tooltip. */
@@ -259,7 +261,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
     description: 'The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. Select the upstream entity on the child. The parent then lists that child automatically.',
     previousDescription: 'The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. An entity can refer to an existing Asset Register record.',
     submissionPrefix: 'ENT',
-    pages: ['Entity Identification', 'Classification and Ownership', 'Relationships', 'Score and Review', 'Lifecycle and Evidence'],
+    pages: ['Entity Identification', 'Classification and Ownership', 'Score and Review', 'Lifecycle and Evidence'],
     fields: [
       { key: 'entity_id', label: 'Entity ID', type: 'text', required: true, page: 'Entity Identification', validation: uniqueText, placeholder: 'Stable entity identifier' },
       { key: 'entity_name', label: 'Entity Name', type: 'text', required: true, page: 'Entity Identification', validation: { trim: true } },
@@ -273,8 +275,8 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'entity_reviewer', label: 'Entity Reviewer', type: 'user-picker', required: false, page: 'Classification and Ownership' },
       { key: 'owning_team', label: 'Owning Team', type: 'group-picker', required: false, page: 'Classification and Ownership' },
       { key: 'criticality', label: 'Criticality', type: 'select', required: true, page: 'Classification and Ownership', options: ENTITY_CRITICALITY_OPTIONS, defaultValue: 'Medium' },
-      { key: 'parent_entity', label: 'Upstream Entity', type: 'cross-reference', required: false, page: 'Relationships', previousLabel: 'Parent Entity', tooltip: 'Select the upstream entity. This entity then appears on that parent as a downstream entity.', previousTooltip: 'The upstream entity in the hierarchy.' },
-      { key: 'child_relationships', label: 'Downstream Entities', type: 'child-cross-reference', required: false, page: 'Relationships', previousLabel: 'Downstream Relationships', tooltip: 'Entities whose Upstream Entity is this entity. The list updates when a child selects this entity as its parent.', previousTooltip: 'Relationships where this entity is the upstream entity. The list is maintained by the Upstream Entity field on Entity Relationship.' },
+      { key: 'parent_entity', label: 'Upstream Entity', type: 'cross-reference', required: false, page: 'Classification and Ownership', previousLabel: 'Parent Entity', tooltip: 'Select the upstream entity. This entity then appears on that parent as a downstream entity.', previousTooltip: 'The upstream entity in the hierarchy.' },
+      { key: 'child_relationships', label: 'Downstream Entities', type: 'child-cross-reference', required: false, page: 'Classification and Ownership', readOnly: true, previousLabel: 'Downstream Relationships', tooltip: 'Entities whose Upstream Entity is this entity. The list updates when a child selects this entity as its parent.', previousTooltip: 'Relationships where this entity is the upstream entity. The list is maintained by the Upstream Entity field on Entity Relationship.' },
       { key: 'entity_score', label: 'Entity Score', type: 'number', required: false, page: 'Score and Review', enabled: false, tooltip: 'Calculated from Criticality by a SQL query field. Low 25, Medium 50, High 75, Critical 100.' },
       { key: 'child_relationship_count', label: 'Downstream Entity Count', type: 'number', required: false, page: 'Score and Review', enabled: false, previousLabel: 'Child Relationship Count' },
       { key: 'rollup_relationship_count', label: 'Roll-up Entity Count', type: 'number', required: false, page: 'Score and Review', enabled: false, previousLabel: 'Roll-up Relationship Count' },

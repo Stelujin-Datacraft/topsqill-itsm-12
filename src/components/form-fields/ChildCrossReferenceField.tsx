@@ -79,7 +79,9 @@ export function ChildCrossReferenceField({
   // Check if user has permission to create records in the target form (based on read access)
   // For users with roles, check both top-level AND specific form permission
   // This ensures role-based users can only create records in forms they have explicit access to
-  const canCreateRecord = !isPreview && targetForm && hasPermission('forms', 'read', targetForm.id);
+  const readOnly = field.customConfig?.readOnly === true;
+  const locked = Boolean(disabled) || readOnly;
+  const canCreateRecord = !isPreview && !readOnly && targetForm && hasPermission('forms', 'read', targetForm.id);
 
   const handleCreateRecord = () => {
     setCreateDialogOpen(true);
@@ -166,7 +168,7 @@ export function ChildCrossReferenceField({
 
   // Show the optimized data table with auto-generated configuration
   return <div className="w-full space-y-2">
-      <OptimizedFormDataTable config={tableConfig} fieldType="child-cross-reference" value={value} onChange={handleSelectionChange} autoSelectedRecords={autoSelectedRecords} isAutoSelectionLoading={autoSelectionLoading} key={refreshTrigger} canCreateRecord={canCreateRecord} onCreateRecord={handleCreateRecord} createRecordLabel="Create & Link" createRecordDisabled={disabled} disabled={disabled} onRequestEdit={onRequestEdit ? (action) => { setPendingAction(action); onRequestEdit(); } : undefined} pendingAction={pendingAction} onPendingActionHandled={() => setPendingAction(null)} />
+      <OptimizedFormDataTable config={tableConfig} fieldType="child-cross-reference" value={value} onChange={handleSelectionChange} autoSelectedRecords={autoSelectedRecords} isAutoSelectionLoading={autoSelectionLoading} key={refreshTrigger} canCreateRecord={canCreateRecord} onCreateRecord={handleCreateRecord} createRecordLabel="Create & Link" createRecordDisabled={locked} disabled={locked} onRequestEdit={!readOnly && onRequestEdit ? (action) => { setPendingAction(action); onRequestEdit(); } : undefined} pendingAction={pendingAction} onPendingActionHandled={() => setPendingAction(null)} />
       
       {error && <p className="text-sm text-red-500">{error}</p>}
 
