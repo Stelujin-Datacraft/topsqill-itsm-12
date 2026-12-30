@@ -58,7 +58,8 @@
           "type": "child-cross-reference",
           "required": false,
           "page": "Entities",
-          "tooltip": "Entities whose Entity Tier is this tier. The list updates when an entity selects this tier. Use the filter on this cross-reference to narrow the list."
+          "tooltip": "Entities whose Entity Tier is this tier. The list updates when an entity selects this tier. Use the filter on this cross-reference to narrow the list.",
+          "previousTooltip": "Entities whose Entity Tier is this tier. The list updates when an entity selects this tier."
         },
         {
           "key": "lifecycle_status",
@@ -234,7 +235,8 @@
           "type": "child-cross-reference",
           "required": false,
           "page": "Entities",
-          "tooltip": "Entities whose Entity Classes include this class. The list updates when an entity selects this class. Use the filter on this cross-reference to narrow the list."
+          "tooltip": "Entities whose Entity Classes include this class. The list updates when an entity selects this class. Use the filter on this cross-reference to narrow the list.",
+          "previousTooltip": "Entities whose Entity Classes include this class. The list updates when an entity selects this class."
         },
         {
           "key": "lifecycle_status",
@@ -389,7 +391,8 @@
           "type": "child-cross-reference",
           "required": false,
           "page": "Entities",
-          "tooltip": "Entities whose Entity Types include this type. The list updates when an entity selects this type. Use the filter on this cross-reference to narrow the list."
+          "tooltip": "Entities whose Entity Types include this type. The list updates when an entity selects this type. Use the filter on this cross-reference to narrow the list.",
+          "previousTooltip": "Entities whose Entity Types include this type. The list updates when an entity selects this type."
         },
         {
           "key": "lifecycle_status",
