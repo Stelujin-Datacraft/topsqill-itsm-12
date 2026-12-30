@@ -377,9 +377,10 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
 
     const states: Record<string, any> = {};
     form.fields.forEach(field => {
+      const isReadOnly = field.customConfig?.readOnly === true;
       states[field.id] = {
         isVisible: field.isVisible !== false,
-        isEnabled: isEditing ? (field.isEnabled !== false) : false, // Read-only when not editing
+        isEnabled: isEditing && !isReadOnly ? (field.isEnabled !== false) : false, // Read-only fields stay locked while the record is edited
         label: field.label,
         options: field.options,
         tooltip: field.tooltip,
