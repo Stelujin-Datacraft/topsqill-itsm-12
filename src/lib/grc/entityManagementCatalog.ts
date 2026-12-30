@@ -139,6 +139,7 @@ export interface EntityFieldSpec {
   tooltip?: string;
   validation?: { unique?: boolean; trim?: boolean; min?: number; message?: string };
   enabled?: boolean;
+  visible?: boolean;
   lifecycle?: boolean;
   /** Starter read-only setting. Provision applies it only when the field has not been given a read-only value. */
   readOnly?: boolean;
@@ -173,6 +174,11 @@ export interface EntityChildLink {
   parentReferenceId: string;
   parentLibraryKey: string;
   displayKeys: readonly string[];
+  responseEditor?: {
+    questionKey: string;
+    responseTypeKey: string;
+    answerKeys: Readonly<Record<string, string>>;
+  };
 }
 
 export interface EntityCalculation {
@@ -362,15 +368,15 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
     name: 'Entity Questionnaire',
     description: 'A questionnaire generated for one entity and one Risk Assessment. Questions are copied from that assessment. The entity owner answers them. Answers are not written on the shared Risk Assessment Question.',
     submissionPrefix: 'EQR',
-    pages: ['Questionnaire', 'Questions', 'Answers', 'Lifecycle'],
+    pages: ['Questionnaire', 'Questions', 'Lifecycle'],
     fields: [
       { key: 'questionnaire_name', label: 'Questionnaire Name', type: 'text', required: true, page: 'Questionnaire', validation: { trim: true } },
       { key: 'entity', label: 'Entity', type: 'cross-reference', required: true, page: 'Questionnaire', tooltip: 'The entity this questionnaire was generated for.' },
       { key: 'risk_assessment', label: 'Risk Assessment', type: 'cross-reference', required: true, page: 'Questionnaire', tooltip: 'The assessment whose questions were copied onto this questionnaire.' },
       { key: 'questionnaire_owner', label: 'Questionnaire Owner', type: 'user-picker', required: false, page: 'Questionnaire', tooltip: 'Copied from the Entity Owner. This person answers the questions.' },
       { key: 'questionnaire_record', label: 'Questionnaire Record', type: 'cross-reference', required: false, page: 'Questionnaire', readOnly: true, tooltip: 'This questionnaire. Answer generation uses it so each answer links back to this questionnaire.' },
-      { key: 'questions', label: 'Questions', type: 'cross-reference', required: false, page: 'Questions', tooltip: 'Questions copied from the selected Risk Assessment. Generation links them here and then creates one answer for each question.' },
-      { key: 'answers', label: 'Answers', type: 'child-cross-reference', required: false, page: 'Answers', readOnly: true, tooltip: 'One answer record for each question. Open an answer to record the response, notes, and evidence.' },
+      { key: 'questions', label: 'Source Questions', previousLabel: 'Questions', type: 'cross-reference', required: false, page: 'Questionnaire', visible: false, readOnly: true, tooltip: 'Source questions used by the answer generation workflow.' },
+      { key: 'answers', label: 'Questions and Answers', previousLabel: 'Answers', type: 'child-cross-reference', required: false, page: 'Questions', readOnly: true, tooltip: 'Click the Answer cell beside a question to record the response, notes, and evidence.', previousTooltip: 'One answer record for each question. Open an answer to record the response, notes, and evidence.' },
       lifecycle('Lifecycle'),
     ],
   },
@@ -422,7 +428,18 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
   { formReferenceId: RISK_ASSESSMENT_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'risk_assessments', displayKeys: ['entity_id', 'entity_name'] },
   { formReferenceId: RISK_ASSESSMENT_REFERENCE_ID, libraryKey: 'assessment_questions', parentReferenceId: RISK_ASSESSMENT_QUESTION_REFERENCE_ID, parentLibraryKey: 'risk_assessment', displayKeys: ['question_id', 'question_text'] },
   { formReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'questionnaires', parentReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID, parentLibraryKey: 'entity', displayKeys: ['questionnaire_name', 'risk_assessment'] },
-  { formReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID, libraryKey: 'answers', parentReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID, parentLibraryKey: 'questionnaire', displayKeys: ['question_id', 'question_text', 'response_type'] },
+  {
+    formReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID,
+    libraryKey: 'answers',
+    parentReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID,
+    parentLibraryKey: 'questionnaire',
+    displayKeys: ['question_id', 'question_text', 'response_type'],
+    responseEditor: {
+      questionKey: 'question_text',
+      responseTypeKey: 'response_type',
+      answerKeys: { Text: 'answer_text', 'Yes or No': 'answer_yes_no', 'Rating 1 to 5': 'answer_rating' },
+    },
+  },
 ];
 
 const field = (key: string) => `FIELD("{{field:${key}}}")`;

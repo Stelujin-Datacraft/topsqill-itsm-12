@@ -757,7 +757,6 @@
       "pages": [
         "Questionnaire",
         "Questions",
-        "Answers",
         "Lifecycle"
       ],
       "fields": [
@@ -806,20 +805,25 @@
         },
         {
           "key": "questions",
-          "label": "Questions",
+          "label": "Source Questions",
+          "previousLabel": "Questions",
           "type": "cross-reference",
           "required": false,
-          "page": "Questions",
-          "tooltip": "Questions copied from the selected Risk Assessment. Generation links them here and then creates one answer for each question."
+          "page": "Questionnaire",
+          "visible": false,
+          "readOnly": true,
+          "tooltip": "Source questions used by the answer generation workflow."
         },
         {
           "key": "answers",
-          "label": "Answers",
+          "label": "Questions and Answers",
+          "previousLabel": "Answers",
           "type": "child-cross-reference",
           "required": false,
-          "page": "Answers",
+          "page": "Questions",
           "readOnly": true,
-          "tooltip": "One answer record for each question. Open an answer to record the response, notes, and evidence."
+          "tooltip": "Click the Answer cell beside a question to record the response, notes, and evidence.",
+          "previousTooltip": "One answer record for each question. Open an answer to record the response, notes, and evidence."
         },
         {
           "key": "lifecycle_status",
@@ -1191,7 +1195,16 @@
         "question_id",
         "question_text",
         "response_type"
-      ]
+      ],
+      "responseEditor": {
+        "questionKey": "question_text",
+        "responseTypeKey": "response_type",
+        "answerKeys": {
+          "Text": "answer_text",
+          "Yes or No": "answer_yes_no",
+          "Rating 1 to 5": "answer_rating"
+        }
+      }
     }
   ],
   "calculations": [

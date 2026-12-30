@@ -1,4 +1,5 @@
 import type { TypedConditionMetadata, TypedConditionOperator } from './formConditions';
+import type { CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
 
 export interface ValidationRule {
   id: string;
@@ -408,6 +409,7 @@ export interface FormField {
     // Child Cross-Reference specific
     isChildField?: boolean;
     parentFormId?: string;
+    responseEditor?: CrossReferenceResponseEditor | false;
     parentFieldId?: string;
     parentFormName?: string;
     

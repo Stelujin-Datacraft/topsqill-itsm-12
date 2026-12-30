@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, ChevronLeft, ChevronRight, Database, LinkIcon, RefreshCw, Plus, X, Maximize2, Minimize2 } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Database, LinkIcon, RefreshCw, Plus, X, Maximize2, Minimize2, Pencil } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FormReferenceTag } from '@/components/FormReferenceTag';
 import { OptimizedFilterControls } from './components/OptimizedFilterControls';
@@ -20,6 +20,11 @@ import type { TypedConditionMetadata } from '@/types/formConditions';
 import { useFormConditionContext } from './FormConditionContext';
 import { conditionOperatorLabel } from '@/lib/form-conditions';
 import { recordMatchesConfiguredFilters } from '@/lib/crossReferenceRecordFilters';
+import { getCrossReferenceResponse, type CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
+
+const ResponseRecordEditor = React.lazy(() =>
+  import('@/components/SubmissionFormView').then(module => ({ default: module.SubmissionFormView }))
+);
 interface FilterCondition extends TypedConditionMetadata {
   id: string;
   field: string;
@@ -81,6 +86,8 @@ interface OptimizedFormDataTableProps {
   onRequestEdit?: (action: 'select' | 'create') => void;
   pendingAction?: 'select' | 'create' | null;
   onPendingActionHandled?: () => void;
+  responseEditor?: CrossReferenceResponseEditor;
+  onResponseSaved?: (id: string, values: Record<string, unknown>) => void;
 }
 interface SelectedRecord {
   id: string;
@@ -105,6 +112,8 @@ export function OptimizedFormDataTable({
   onRequestEdit,
   pendingAction = null,
   onPendingActionHandled,
+  responseEditor,
+  onResponseSaved,
 }: OptimizedFormDataTableProps) {
   const actionsAvailable = !disabled || Boolean(onRequestEdit);
   const conditionContext = useFormConditionContext();
@@ -118,6 +127,9 @@ export function OptimizedFormDataTable({
   const [isSelectionModalOpen, setIsSelectionModalOpen] = useState(false);
   const [selectionExpanded, setSelectionExpanded] = useState(false);
   const [fieldExpanded, setFieldExpanded] = useState(false);
+  const [editingResponse, setEditingResponse] = useState<{ id: string; fieldId: string; question: string } | null>(null);
+  const responseTrigger = useRef<HTMLButtonElement>(null);
+  const showExpanded = fieldExpanded && !editingResponse;
   const [selectionFiltersOpen, setSelectionFiltersOpen] = useState(false);
   const [selectionDialogWidth, setSelectionDialogWidth] = useState<number | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -739,7 +751,7 @@ export function OptimizedFormDataTable({
       targetForm?.reference_id,
     ) || submissionRefId || ''
   );
-  const isSingleLayout = isCrossReference && config.selectionLayout === 'single';
+  const isSingleLayout = isCrossReference && config.selectionLayout === 'single' && !responseEditor;
   const singleFieldId = config.singleDisplayField || visibleColumns[0] || '';
 
   const formatPlainValue = (value: unknown, fieldType?: string) => {
@@ -814,8 +826,10 @@ export function OptimizedFormDataTable({
     </TableRow>
   );
 
-  const selectedRows = selectedRecords.map((record) => {
-    const loaded = data.find((item) => item.id === record.id);
+  const selectedRows = (responseEditor ? autoSelectedRecords : selectedRecords).map((record) => {
+    // The response grid uses the live, reverse-linked answers, not saved selections
+    // or the independently paginated list used by the record picker.
+    const loaded = !responseEditor && data.find((item) => item.id === record.id);
     if (loaded) return loaded;
     return {
       id: record.id,
@@ -842,8 +856,8 @@ export function OptimizedFormDataTable({
       </Card>;
   }
   return <>
-    {fieldExpanded && <div className="fixed inset-0 z-[60] bg-slate-900/40" onClick={() => setFieldExpanded(false)} />}
-    <Card ref={cardRef} className={fieldExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-primary/30 bg-primary/[0.04] shadow-2xl" : isCrossReference ? `${isSingleLayout ? "w-full min-w-0 overflow-hidden" : "w-max min-w-full overflow-visible"} border-primary/25 border-l-4 border-l-primary bg-primary/[0.04] shadow-sm` : "w-full"}>
+    {showExpanded && <div className="fixed inset-0 z-[60] bg-slate-900/40" onClick={() => setFieldExpanded(false)} />}
+    <Card ref={cardRef} className={showExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-primary/30 bg-primary/[0.04] shadow-2xl" : isCrossReference ? `${isSingleLayout || responseEditor ? "w-full min-w-0 overflow-hidden" : "w-max min-w-full overflow-visible"} border-primary/25 border-l-4 border-l-primary bg-primary/[0.04] shadow-sm` : "w-full"}>
       <CardHeader className={isCrossReference ? "bg-primary/10 px-3 py-3 sm:px-4 sm:py-3" : "pb-4"}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex shrink-0 items-center gap-2">
@@ -1051,7 +1065,7 @@ export function OptimizedFormDataTable({
         </div>
       </CardHeader>
       
-      <CardContent className={fieldExpanded ? "flex-1 overflow-auto" : isCrossReference ? "px-3 pb-3 pt-2 sm:px-4 sm:pb-3" : undefined}>
+      <CardContent className={showExpanded ? "flex-1 overflow-auto" : isCrossReference ? "px-3 pb-3 pt-2 sm:px-4 sm:pb-3" : undefined}>
         {/* Error Display */}
         {error && <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded text-red-700">
             <strong>Error:</strong> {error}
@@ -1118,8 +1132,8 @@ export function OptimizedFormDataTable({
             </div>
           </div>
         ) : (
-        <div className={isCrossReference ? "w-max min-w-full overflow-x-auto rounded-lg border border-primary/20 bg-background" : "mt-4 overflow-x-auto rounded-lg border border-border"}>
-          <Table className={isCrossReference ? "w-max min-w-full" : undefined} wrapperClassName={isCrossReference ? "w-max min-w-full" : undefined}>
+        <div className={responseEditor ? "w-full overflow-x-auto rounded-lg border border-primary/20 bg-background" : isCrossReference ? "w-max min-w-full overflow-x-auto rounded-lg border border-primary/20 bg-background" : "mt-4 overflow-x-auto rounded-lg border border-border"}>
+          <Table className={responseEditor ? "min-w-[34rem]" : isCrossReference ? "w-max min-w-full" : undefined} wrapperClassName={isCrossReference && !responseEditor ? "w-max min-w-full" : undefined}>
             <TableHeader>
               <TableRow className={isCrossReference ? "bg-primary/15" : "bg-primary/5"}>
                 <TableHead className={isCrossReference ? `${packedColumn} text-primary` : "w-32"}>Ref ID</TableHead>
@@ -1129,6 +1143,7 @@ export function OptimizedFormDataTable({
                       {config.enableSorting && !isCrossReference && getSortIcon(fieldId, sortConditions)}
                     </div>
                   </TableHead>)}
+                {responseEditor && <TableHead className="min-w-[9rem] text-primary">Answer</TableHead>}
                 {isCrossReference && !disabled && <TableHead className="w-px px-2 py-1.5"><span className="sr-only">Remove</span></TableHead>}
                 {isCrossReference && <TableHead className={fillColumn} />}
                 {!isCrossReference && <TableHead>Status</TableHead>}
@@ -1136,15 +1151,15 @@ export function OptimizedFormDataTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {loading && !(isCrossReference && selectedRecords.length > 0) ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left" : "py-8 text-center"}>
+              {(responseEditor ? isAutoSelectionLoading && displayData.length === 0 : loading && !(isCrossReference && selectedRecords.length > 0)) ? <TableRow>
+                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 1 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left" : "py-8 text-center"}>
                     <div className={`flex items-center gap-2 ${isCrossReference ? "justify-start" : "justify-center"}`}>
                       <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-primary"></div>
                       Loading...
                     </div>
                   </TableCell>
                 </TableRow> : displayData.length === 0 ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left text-gray-500" : "py-8 text-center text-gray-500"}>
+                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 1 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left text-gray-500" : "py-8 text-center text-gray-500"}>
                     {error ? 'Error loading data' : isCrossReference ? 'No records selected' : 'No submissions have been made yet!'}
                     {config.isParentReference && !error && !isCrossReference && <div className="mt-1 text-sm">
                         Parent form records will appear here when available
@@ -1167,10 +1182,28 @@ export function OptimizedFormDataTable({
                     {visibleColumns.map((fieldId) => {
                 const field = formFields.find(f => f.id === fieldId);
                 const isHyperlink = config.hyperlinkField === fieldId;
-                return <TableCell key={fieldId} className={isCrossReference ? packedColumn : undefined}>
+                return <TableCell key={fieldId} className={fieldId === responseEditor?.questionFieldId ? "min-w-[10rem] whitespace-normal break-words px-3 py-1.5" : isCrossReference ? packedColumn : undefined}>
                           {renderCellWithHyperlink(row, fieldId, field?.field_type, isHyperlink)}
                         </TableCell>;
               })}
+                    {responseEditor && (() => {
+                      const { fieldId, value } = getCrossReferenceResponse(responseEditor, row);
+                      const question = String(row[responseEditor.questionFieldId] || '');
+                      return <TableCell className="min-w-[9rem] px-3 py-1.5">
+                        {fieldId ? <button
+                          type="button"
+                          className="inline-flex max-w-full items-center gap-2 rounded px-2 py-1 text-left text-primary hover:bg-primary/10 focus-visible:outline focus-visible:outline-2"
+                          aria-label={`${value ? 'Edit' : 'Enter'} answer for ${question || row.submission_ref_id}`}
+                          onClick={event => {
+                            responseTrigger.current = event.currentTarget;
+                            setEditingResponse({ id: row.id, fieldId, question });
+                          }}
+                        >
+                          <Pencil className="h-3.5 w-3.5 shrink-0" />
+                          <span className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{value || 'Enter answer'}</span>
+                        </button> : '—'}
+                      </TableCell>;
+                    })()}
                     {isCrossReference && !disabled && <TableCell className="w-px px-2 py-1.5">
                       <Button type="button" variant="ghost" size="sm" className="h-7 w-7 p-0 text-primary hover:bg-primary/10" onClick={() => handleRemoveSelectedRecord(row.id)} title="Remove selected record">
                         <X className="h-3.5 w-3.5" />
@@ -1188,6 +1221,39 @@ export function OptimizedFormDataTable({
           </Table>
         </div>
         )}
+        {responseEditor && <Dialog open={Boolean(editingResponse)} onOpenChange={open => { if (!open) setEditingResponse(null); }}>
+          <DialogContent
+            className="flex h-[min(90dvh,48rem)] w-[calc(100%_-_2rem)] max-w-5xl flex-col overflow-hidden"
+            hideCloseButton
+            onCloseAutoFocus={event => {
+              event.preventDefault();
+              responseTrigger.current?.focus();
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Answer question</DialogTitle>
+              <DialogDescription>{editingResponse?.question || 'Edit the response, notes, or evidence.'}</DialogDescription>
+            </DialogHeader>
+            {editingResponse && <div className="min-h-0 flex-1">
+              <React.Suspense fallback={<p>Loading answer…</p>}>
+                <ResponseRecordEditor
+                  key={editingResponse.id}
+                  submissionId={editingResponse.id}
+                  onBack={() => setEditingResponse(null)}
+                  responseEditor={{
+                    formId: config.targetFormId,
+                    fieldId: editingResponse.fieldId,
+                    alternativeFieldIds: Object.values(responseEditor.answerFieldIds).filter(id => id !== editingResponse.fieldId),
+                    onSaved: (id, values) => {
+                      onResponseSaved?.(id, values);
+                      setEditingResponse(null);
+                    },
+                  }}
+                />
+              </React.Suspense>
+            </div>}
+          </DialogContent>
+        </Dialog>}
 
         {/* Pagination for non-cross-reference only */}
         {!isCrossReference && totalPages > 1 && <div className="flex items-center justify-between mt-4">

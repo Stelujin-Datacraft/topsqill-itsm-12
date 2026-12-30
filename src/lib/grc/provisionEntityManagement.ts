@@ -224,7 +224,7 @@ function fieldRow(formId: string, item: EntityFieldSpec, id: string, order: numb
     validation: item.validation ? JSON.stringify(item.validation) : null,
     permissions: JSON.stringify({ read: ['*'], write: ['*'] }),
     triggers: JSON.stringify([]),
-    is_visible: true,
+    is_visible: item.visible !== false,
     is_enabled: item.enabled !== false,
     current_value: '',
     tooltip: item.tooltip || '',
@@ -273,6 +273,7 @@ async function upgradeExistingForm(
     if (existing) {
       const fieldPatch: Record<string, unknown> = {};
       if (item.previousLabel && existing.label === item.previousLabel) fieldPatch.label = item.label;
+      if (item.visible === false && item.previousLabel === existing.label) fieldPatch.is_visible = false;
       if (item.previousTooltip && existing.tooltip === item.previousTooltip) fieldPatch.tooltip = item.tooltip || '';
       if (item.key === 'entity_groups' && item.required && existing.required !== true && [item.label, item.previousLabel].includes(existing.label)) {
         fieldPatch.required = true;
@@ -411,6 +412,7 @@ async function insertForm(client: DbClient, input: ProvisionEntityInput, spec: E
     options: item.options ? optionList(item.options) : undefined,
     validation: item.validation,
     enabled: item.enabled !== false,
+    visible: item.visible !== false,
     tooltip: item.tooltip || '',
     pageId: pageIdForName(item.page),
     customConfig: {
@@ -458,7 +460,7 @@ async function insertForm(client: DbClient, input: ProvisionEntityInput, spec: E
     validation: item.validation ? JSON.stringify(item.validation) : null,
     permissions: JSON.stringify({ read: ['*'], write: ['*'] }),
     triggers: JSON.stringify([]),
-    is_visible: true,
+    is_visible: item.visible,
     is_enabled: item.enabled,
     current_value: '',
     tooltip: item.tooltip,
@@ -531,18 +533,30 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
     if (!row) continue;
     const displayColumns = await displayColumnIds(client, parent.id, link.displayKeys);
     const config = parseConfig(row.custom_config);
-    if (config.parentFormId === parent.id && config.parentFieldId === parentField.id) continue;
+    const alreadyLinked = config.parentFormId === parent.id && config.parentFieldId === parentField.id;
+    const editor = link.responseEditor;
+    const installEditor = editor && !('responseEditor' in config);
+    if (alreadyLinked && !installEditor) continue;
+    const columnFor = (key: string) => parentFields.find((item) => libraryKeyOf(item) === key)?.id;
+    const responseEditor = installEditor ? {
+      questionFieldId: columnFor(editor.questionKey),
+      responseTypeFieldId: columnFor(editor.responseTypeKey),
+      answerFieldIds: Object.fromEntries(Object.entries(editor.answerKeys).map(([type, key]) => [type, columnFor(key)])),
+    } : undefined;
     const { error } = await client.from('form_fields').update({
       custom_config: JSON.stringify({
         ...config,
-        libraryKey: link.libraryKey,
-        parentFormId: parent.id,
-        parentFieldId: parentField.id,
-        targetFormId: parent.id,
-        displayColumns,
-        tableDisplayFields: displayColumns,
-        enableSorting: true,
-        enableSearch: true,
+        ...(!alreadyLinked && {
+          libraryKey: link.libraryKey,
+          parentFormId: parent.id,
+          parentFieldId: parentField.id,
+          targetFormId: parent.id,
+          displayColumns,
+          tableDisplayFields: displayColumns,
+          enableSorting: true,
+          enableSearch: true,
+        }),
+        ...(responseEditor && { responseEditor }),
       }),
     }).eq('id', row.id);
     if (error) throw new Error(error.message || 'Failed to configure child cross-reference');

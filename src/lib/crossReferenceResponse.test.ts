@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { getCrossReferenceResponse } from './crossReferenceResponse';
+
+const editor = {
+  questionFieldId: 'question',
+  responseTypeFieldId: 'type',
+  answerFieldIds: { Text: 'text', 'Yes or No': 'binary', 'Rating 1 to 5': 'rating' },
+};
+
+assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Text', text: 'Example response' }), {
+  fieldId: 'text', value: 'Example response',
+});
+assert.deepEqual(getCrossReferenceResponse(editor, { type: { value: 'Yes or No' }, binary: 'No', text: 'detail' }), {
+  fieldId: 'binary', value: 'No',
+});
+assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Rating 1 to 5', rating: 4 }), {
+  fieldId: 'rating', value: '4',
+});
+assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Rating 1 to 5', text: 'detail' }), {
+  fieldId: 'rating', value: '',
+});
+assert.deepEqual(getCrossReferenceResponse(editor, { text: 'Legacy response' }), {
+  fieldId: 'text', value: 'Legacy response',
+});

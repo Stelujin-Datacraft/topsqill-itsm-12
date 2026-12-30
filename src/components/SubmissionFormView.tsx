@@ -44,6 +44,12 @@ import { loadFormConditionIdentity } from '@/lib/form-condition-identity';
 interface SubmissionFormViewProps {
   submissionId: string;
   onBack?: () => void;
+  responseEditor?: {
+    formId: string;
+    fieldId: string;
+    alternativeFieldIds: string[];
+    onSaved: (id: string, values: Record<string, unknown>) => void;
+  };
 }
 
 interface FormSubmission {
@@ -65,7 +71,7 @@ function StageHistoryWrapper({ field, submissionId, open, onClose }: { field: Fo
   return <LifecycleHistoryDialog open={open} onClose={onClose} history={history} loading={loading} fieldLabel={field.label} />;
 }
 
-export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewProps) {
+export function SubmissionFormView({ submissionId, onBack, responseEditor }: SubmissionFormViewProps) {
   const { userProfile } = useAuth();
   const { hasPermission, loading: accessLoading, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl();
   const { actingAs, delegationCoversScope } = useDelegation();
@@ -73,7 +79,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
   const [submission, setSubmission] = useState<FormSubmission | null>(null);
   const [form, setForm] = useState<Form | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(Boolean(responseEditor));
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [fieldStates, setFieldStates] = useState<Record<string, any>>({});
   const [saving, setSaving] = useState(false);
@@ -126,6 +132,9 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
       if (submissionError) {
         console.error('Error loading submission:', submissionError);
         throw submissionError;
+      }
+      if (responseEditor && submissionData.form_id !== responseEditor.formId) {
+        throw new Error('The answer does not belong to the configured response form.');
       }
 
       console.log('Loaded submission data:', submissionData);
@@ -244,7 +253,8 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
         : [{ id: 'default', name: 'Form', order: 0, fields: transformedForm.fields.map(f => f.id) }];
       
       if (pages.length > 0 && !currentPageId) {
-        setCurrentPageId(pages[0].id);
+        const answerPage = responseEditor && pages.find(page => page.fields.includes(responseEditor.fieldId));
+        setCurrentPageId(answerPage ? answerPage.id : pages[0].id);
       }
       
       console.log('Form loaded successfully');
@@ -379,7 +389,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
     form.fields.forEach(field => {
       const isReadOnly = field.customConfig?.readOnly === true;
       states[field.id] = {
-        isVisible: field.isVisible !== false,
+        isVisible: field.isVisible !== false && !responseEditor?.alternativeFieldIds.includes(field.id),
         isEnabled: isEditing && !isReadOnly ? (field.isEnabled !== false) : false, // Read-only fields stay locked while the record is edited
         label: field.label,
         options: field.options,
@@ -511,10 +521,14 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
       }
       console.log('Saving submission with data:', prepared, 'status:', statusOverride);
 
-      const { error } = await supabase
+      const update = supabase
         .from('form_submissions')
         .update(updatePayload)
         .eq('id', submission.id);
+      // Row policies can reject a write by updating zero rows without returning an error.
+      const { error } = responseEditor
+        ? await update.eq('form_id', responseEditor.formId).select('id').single()
+        : await update;
 
       if (error) {
         console.error('Error updating submission:', error);
@@ -600,6 +614,7 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
       } : null);
 
       setIsEditing(false);
+      responseEditor?.onSaved(submission.id, prepared);
     } catch (error) {
       console.error('Error updating submission:', error);
       toast({
@@ -761,11 +776,11 @@ export function SubmissionFormView({ submissionId, onBack }: SubmissionFormViewP
             {isEditing ? (
               <Button
                 size="sm"
-                onClick={() => handleSave('pending')}
+                onClick={() => handleSave(responseEditor ? undefined : 'pending')}
                 disabled={saving}
               >
                 <Send className="h-4 w-4 mr-1" />
-                {saving ? 'Submitting...' : 'Submit'}
+                {responseEditor ? (saving ? 'Saving...' : 'Save Answer') : (saving ? 'Submitting...' : 'Submit')}
               </Button>
             ) : (
               <Button size="sm" onClick={() => setIsEditing(true)}>

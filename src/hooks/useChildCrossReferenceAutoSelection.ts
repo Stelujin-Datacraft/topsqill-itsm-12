@@ -15,6 +15,7 @@ interface UseChildCrossReferenceAutoSelectionProps {
   crossReferenceFieldId?: string;
   displayColumns?: string[];
   enabled?: boolean;
+  matchConfiguredFieldOnly?: boolean;
 }
 
 export function useChildCrossReferenceAutoSelection({
@@ -23,7 +24,8 @@ export function useChildCrossReferenceAutoSelection({
   parentFormId,
   crossReferenceFieldId,
   displayColumns = [],
-  enabled = true
+  enabled = true,
+  matchConfiguredFieldOnly = false,
 }: UseChildCrossReferenceAutoSelectionProps) {
   const [autoSelectedRecords, setAutoSelectedRecords] = useState<AutoSelectedRecord[]>([]);
   const [loading, setLoading] = useState(false);
@@ -35,6 +37,7 @@ export function useChildCrossReferenceAutoSelection({
       return;
     }
 
+    let active = true;
     const fetchAutoSelectedRecords = async () => {
       try {
         setLoading(true);
@@ -80,6 +83,7 @@ export function useChildCrossReferenceAutoSelection({
             
             // Check all fields in submission data for cross-reference arrays
             for (const [fieldKey, fieldValue] of Object.entries(submissionData)) {
+              if (matchConfiguredFieldOnly && fieldKey !== crossReferenceFieldId) continue;
               if (Array.isArray(fieldValue)) {
                 console.log(`Checking field ${fieldKey} with ${fieldValue.length} items for current submission`);
                 
@@ -87,13 +91,14 @@ export function useChildCrossReferenceAutoSelection({
                 const containsCurrentRecord = fieldValue.some(item => {
                   if (typeof item === 'object' && item !== null) {
                     // Handle object format {id, submission_ref_id, displayData}
-                    const matches = item.id === currentSubmissionId || 
-                                   item.submission_ref_id === currentSubmissionRefId?.data?.submission_ref_id;
+                    const ref = currentSubmissionRefId.data?.submission_ref_id;
+                    const matches = item.id === currentSubmissionId || (ref && item.submission_ref_id === ref);
                     console.log(`Checking item:`, item, 'matches:', matches);
                     return matches;
                   } else {
                     // Handle simple ID format
-                    const matches = item === currentSubmissionId || item === currentSubmissionRefId?.data?.submission_ref_id;
+                    const ref = currentSubmissionRefId.data?.submission_ref_id;
+                    const matches = item === currentSubmissionId || (ref && item === ref);
                     console.log(`Checking simple item:`, item, 'matches:', matches);
                     return matches;
                   }
@@ -130,19 +135,28 @@ export function useChildCrossReferenceAutoSelection({
         }
 
         console.log('Auto-selected records found:', matchingSubmissions.length);
-        setAutoSelectedRecords(matchingSubmissions);
+        if (active) setAutoSelectedRecords(matchingSubmissions);
 
       } catch (err) {
         console.error('Error fetching auto-selected records:', err);
-        setError(err instanceof Error ? err.message : 'Failed to fetch auto-selected records');
-        setAutoSelectedRecords([]);
+        if (active) {
+          setError(err instanceof Error ? err.message : 'Failed to fetch auto-selected records');
+          setAutoSelectedRecords([]);
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchAutoSelectedRecords();
-  }, [currentFormId, currentSubmissionId, parentFormId, crossReferenceFieldId, displayColumns, enabled]);
+    return () => { active = false; };
+  }, [currentFormId, currentSubmissionId, parentFormId, crossReferenceFieldId, displayColumns, enabled, matchConfiguredFieldOnly]);
+
+  const updateRecord = (recordId: string, displayData: Record<string, unknown>) => {
+    setAutoSelectedRecords(records => records.map(record => (
+      record.id === recordId ? { ...record, displayData } : record
+    )));
+  };
 
   const refetch = () => {
     if (enabled && currentFormId && parentFormId && currentSubmissionId) {
@@ -266,6 +280,7 @@ export function useChildCrossReferenceAutoSelection({
 
   return {
     autoSelectedRecords,
+    updateRecord,
     loading,
     error,
     refetch

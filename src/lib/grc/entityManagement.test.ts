@@ -401,7 +401,53 @@ assert.ok(hrAnswers.every((row) => String(row.submission_data[questionText.id] |
 const questionAnswerField = db.tables.form_fields.find((row) => row.form_id === questionForm.id && row.label === 'Question');
 assert.equal(db.tables.form_fields.some((row) => row.form_id === questionForm.id && row.label === 'Text Answer'), false);
 assert.ok(questionAnswerField);
+
+const questionnaireField = (key: string) => db.tables.form_fields.find(
+  row => row.form_id === questionnaireForm.id && JSON.parse(row.custom_config).libraryKey === key,
+);
+const answerField = (key: string) => db.tables.form_fields.find(
+  row => row.form_id === answerForm.id && JSON.parse(row.custom_config).libraryKey === key,
+);
+const sourceQuestions = questionnaireField('questions');
+const answersGrid = questionnaireField('answers');
+assert.equal(sourceQuestions.is_visible, false);
+assert.deepEqual(JSON.parse(questionnaireForm.pages).map((page) => page.name), ['Questionnaire', 'Questions', 'Lifecycle']);
+assert.deepEqual(JSON.parse(questionnaireForm.pages).find(page => page.name === 'Questions').fields, [answersGrid.id]);
+const { responseEditor, ...oldConfig } = JSON.parse(answersGrid.custom_config);
+assert.deepEqual(responseEditor, {
+  questionFieldId: questionText.id,
+  responseTypeFieldId: answerField('response_type').id,
+  answerFieldIds: {
+    Text: answerField('answer_text').id,
+    'Yes or No': answerField('answer_yes_no').id,
+    'Rating 1 to 5': answerField('answer_rating').id,
+  },
+});
+
+// Upgrade the previously provisioned layout in place without touching answer data or workflow IDs.
+const textAnswer = answerField('answer_text').id;
+hrAnswers[0].submission_data[textAnswer] = 'Existing response';
+const originalLinks = hrQuestionnaires[0].submission_data[sourceQuestions.id];
+const originalWorkflows = db.tables.workflows.map(row => row.id);
+const oldPages = JSON.parse(questionnaireForm.pages);
+oldPages.find(page => page.name === 'Questionnaire').fields =
+  oldPages.find(page => page.name === 'Questionnaire').fields.filter(id => id !== sourceQuestions.id);
+oldPages.find(page => page.name === 'Questions').fields = [sourceQuestions.id];
+oldPages.splice(2, 0, { id: 'page-answers', name: 'Answers', order: 2, fields: [answersGrid.id] });
+questionnaireForm.pages = JSON.stringify(oldPages.map((page, order) => ({ ...page, order })));
+sourceQuestions.label = 'Questions';
+sourceQuestions.is_visible = true;
+answersGrid.label = 'Answers';
+answersGrid.custom_config = JSON.stringify(oldConfig);
 await provisionEntityManagementIfMissing(db, input);
+assert.deepEqual(JSON.parse(questionnaireForm.pages).map((page) => page.name), ['Questionnaire', 'Questions', 'Lifecycle']);
+assert.deepEqual(JSON.parse(questionnaireForm.pages).find(page => page.name === 'Questions').fields, [answersGrid.id]);
+assert.equal(questionnaireField('questions').id, sourceQuestions.id);
+assert.equal(questionnaireField('questions').is_visible, false);
+assert.deepEqual(JSON.parse(questionnaireField('answers').custom_config).responseEditor, responseEditor);
+assert.equal(hrAnswers[0].submission_data[textAnswer], 'Existing response');
+assert.deepEqual(hrQuestionnaires[0].submission_data[sourceQuestions.id], originalLinks);
+assert.deepEqual(db.tables.workflows.map(row => row.id), originalWorkflows);
 assert.equal(db.tables.form_submissions.filter((row) => row.form_id === questionnaireForm.id).length, 1);
 assert.equal(db.tables.form_submissions.filter((row) => row.form_id === answerForm.id).length, 8);
 
