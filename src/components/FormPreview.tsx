@@ -14,6 +14,7 @@ import { Separator } from '@/components/ui/separator';
 import { validateFieldValue } from '@/utils/fieldValidation';
 import { LifecycleStatusBar } from './LifecycleStatusBar';
 import { useLifecycleFields } from '@/hooks/useLifecycleFields';
+import { fieldSpansFormColumns } from '@/lib/crossReferenceLayout';
 
 interface FormPreviewProps {
   form: Form;
@@ -335,7 +336,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
     const isFullWidthField = (field: FormField) => {
       const fullWidthTypes = ['header', 'description', 'section-break', 'horizontal-line', 'rich-text', 'record-table', 'matrix-grid', 
         'cross-reference', 'child-cross-reference', 'approval', 'geo-location', 'query-field', 'workflow-trigger'];
-      return fullWidthTypes.includes(field.type) || field.isFullWidth || field.fieldCategory === 'full-width';
+      return fieldSpansFormColumns(field, fullWidthTypes);
     };
 
     // Flush standard fields into a proper grid
