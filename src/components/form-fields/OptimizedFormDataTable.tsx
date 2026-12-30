@@ -27,7 +27,7 @@ import { CrossReferenceResponseCell } from './CrossReferenceResponseCell';
 import { CrossReferenceGridExtras } from './CrossReferenceGridExtras';
 import { useProject } from '@/contexts/ProjectContext';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
-import { useAuth } from '@/contexts/AuthContext';
+import { useEffectiveUser } from '@/hooks/useEffectiveUser';
 interface FilterCondition extends TypedConditionMetadata {
   id: string;
   field: string;
@@ -132,8 +132,8 @@ export function OptimizedFormDataTable({
   const conditionContext = useFormConditionContext();
   const { currentProject } = useProject();
   const { hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl(currentProject?.id);
-  const { userProfile } = useAuth();
-  const canSeeAdminFields = isOrgAdmin || isProjectAdmin || userProfile?.role === 'admin';
+  const { effectiveRole } = useEffectiveUser();
+  const canSeeAdminFields = isOrgAdmin || isProjectAdmin || effectiveRole === 'admin';
   const hideRecordLinks = Boolean(responseEditor && !canSeeAdminFields);
   const canEditResponses = Boolean(responseEditor && hasPermission('forms', 'update', config.targetFormId));
   const { getUserDisplayName, getGroupDisplayName } = useUsersAndGroups();
@@ -1195,7 +1195,7 @@ export function OptimizedFormDataTable({
                   </TableCell>
                   </TableRow> : displayData.map((row, index) => <TableRow key={row.id || index} className={isCrossReference ? "bg-background hover:bg-primary/5" : undefined}>
                     <TableCell className={isCrossReference ? `${packedColumn} font-mono text-sm text-primary` : "font-mono text-sm"}>
-                      {isCrossReference ? <span className="inline-flex rounded-md bg-primary/10 px-2 py-0.5 font-mono text-xs font-medium text-primary">{renderCellWithHyperlink(
+                      {isCrossReference ? <span className={`inline-flex rounded-md px-2 py-0.5 font-mono text-xs font-medium ${hideRecordLinks ? 'bg-muted text-foreground' : 'bg-primary/10 text-primary'}`}>{renderCellWithHyperlink(
                         row, 
                         'submission_ref_id', 
                         undefined, 
