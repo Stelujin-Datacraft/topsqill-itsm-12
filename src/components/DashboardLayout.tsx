@@ -15,6 +15,8 @@ interface DashboardLayoutProps {
   /** Rendered beside the title, before the page actions. */
   back?: React.ReactNode;
   contentClassName?: string;
+  /** Tighter header and page padding for record forms. */
+  compact?: boolean;
 }
 
 /**
@@ -29,6 +31,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   actions,
   back,
   contentClassName,
+  compact = false,
 }) => {
   const { isImpersonating } = useImpersonation();
   const { isActingOnBehalf } = useDelegation();
@@ -37,13 +40,13 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   // Content with header - shared between both modes
   const content = (
     <>
-      <header className="sticky top-0 z-20 border-b border-border/60 bg-background/90 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75 px-4 py-3 sm:py-3.5 shrink-0 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+      <header className={cn("sticky top-0 z-20 border-b border-border/60 bg-background/90 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75 shrink-0 shadow-xs", compact ? "px-3 py-1" : "px-4 py-3 sm:py-3.5")}>
+        <div className={cn("flex flex-col sm:flex-row sm:items-center sm:justify-between", compact ? "gap-1" : "gap-3")}>
+          <div className={cn("flex min-w-0 flex-1 items-center", compact ? "gap-2" : "gap-3 sm:gap-4")}>
             <SidebarTrigger className="shrink-0" />
             {back ? <div className="shrink-0">{back}</div> : null}
             <div className="min-w-0 flex-1">
-              {title && <h1 className="page-header-title truncate" title={title}>{title}</h1>}
+              {title && <h1 className={cn(compact ? "truncate text-sm font-semibold text-primary" : "page-header-title truncate")} title={title}>{title}</h1>}
               {description && <p className="page-header-description line-clamp-2 mt-0.5">{description}</p>}
             </div>
           </div>
@@ -59,7 +62,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           )}
         </div>
       </header>
-      <div className={cn('flex-1 p-4 sm:p-6 lg:p-8 overflow-auto min-h-0 flex flex-col app-shell-bg', contentClassName)}>
+      <div className={cn('flex-1 overflow-auto min-h-0 flex flex-col app-shell-bg', compact ? 'p-2' : 'p-4 sm:p-6 lg:p-8', contentClassName)}>
         {children}
       </div>
     </>
