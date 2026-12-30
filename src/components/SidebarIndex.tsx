@@ -34,7 +34,7 @@ interface SidebarIndexProps {
 function applyPreferences(items: SidebarIndexItem[], preferences: Array<{ item_key: string; label: string | null; sort_order: number }>) {
   if (preferences.length === 0) return items;
   const byKey = new Map(preferences.map((item) => [item.item_key, item]));
-  return items
+  const result = items
     .map((item, index) => ({ item, index }))
     .sort((left, right) => {
       const leftPref = byKey.get(left.item.url);
@@ -48,6 +48,19 @@ function applyPreferences(items: SidebarIndexItem[], preferences: Array<{ item_k
       const label = byKey.get(item.url)?.label?.trim();
       return label ? { ...item, title: label } : item;
     });
+  if (!byKey.has('/templates')) {
+    const templatesAt = orderedIndex(result, '/templates');
+    const formsAt = orderedIndex(result, '/forms');
+    if (templatesAt >= 0 && formsAt >= 0 && templatesAt !== formsAt + 1) {
+      const [templates] = result.splice(templatesAt, 1);
+      result.splice(orderedIndex(result, '/forms') + 1, 0, templates);
+    }
+  }
+  return result;
+}
+
+function orderedIndex(items: SidebarIndexItem[], url: string) {
+  return items.findIndex((item) => item.url === url);
 }
 
 export function SidebarIndex({ items, isAdmin, query, onQueryChange }: SidebarIndexProps) {

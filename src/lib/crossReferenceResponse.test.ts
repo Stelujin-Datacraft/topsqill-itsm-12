@@ -1,5 +1,15 @@
 import assert from 'node:assert/strict';
 import { crossReferenceEvidence, getCrossReferenceResponse, parseCustomValues } from './crossReferenceResponse';
+import { parseScaleChoices } from './questionnaireScore';
+
+assert.deepEqual(
+  parseScaleChoices('1 Rare, 2 Unlikely, 3 Possible, 4 Likely, 5 Almost certain, over the next 12 months.'),
+  ['1 Rare', '2 Unlikely', '3 Possible', '4 Likely', '5 Almost certain'],
+);
+assert.deepEqual(
+  parseScaleChoices('1 Insignificant, 2 Minor, 3 Moderate, 4 Major, 5 Severe. Consider fine, sanction, licence restriction, customer redress, and operational restriction.'),
+  ['1 Insignificant', '2 Minor', '3 Moderate', '4 Major', '5 Severe'],
+);
 
 const editor = {
   questionFieldId: 'question',
@@ -7,6 +17,7 @@ const editor = {
   answerFieldIds: { Text: 'text', 'Yes or No': 'binary', 'Rating 1 to 5': 'rating', 'Custom Values': 'custom' },
   customValuesFieldId: 'choices',
   evidenceFieldId: 'evidence',
+  ratingChoicesFieldId: 'ratingChoices',
 };
 
 assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Text', text: 'Example response' }), {
@@ -27,6 +38,9 @@ assert.deepEqual(getCrossReferenceResponse(editor, { type: { value: 'Yes or No' 
 });
 assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Rating 1 to 5', rating: 4 }), {
   fieldId: 'rating', value: '4', control: 'select', choices: [],
+});
+assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Rating 1 to 5', rating: '4', ratingChoices: '1 Rare\n2 Unlikely\n3 Possible\n4 Likely\n5 Almost certain' }), {
+  fieldId: 'rating', value: '4 Likely', control: 'select', choices: ['1 Rare', '2 Unlikely', '3 Possible', '4 Likely', '5 Almost certain'],
 });
 assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Rating 1 to 5', text: 'detail' }), {
   fieldId: 'rating', value: '', control: 'select', choices: [],

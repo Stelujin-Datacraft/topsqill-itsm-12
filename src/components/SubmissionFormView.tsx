@@ -388,8 +388,9 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
     const states: Record<string, any> = {};
     form.fields.forEach(field => {
       const isReadOnly = field.customConfig?.readOnly === true;
+      const canSeeAdminFields = isOrgAdmin || isProjectAdmin || userProfile?.role === 'admin';
       states[field.id] = {
-        isVisible: field.isVisible !== false && !responseEditor?.alternativeFieldIds.includes(field.id),
+        isVisible: field.isVisible !== false && !responseEditor?.alternativeFieldIds.includes(field.id) && !(field.customConfig?.adminOnly && !canSeeAdminFields),
         isEnabled: isEditing && !isReadOnly ? (field.isEnabled !== false) : false, // Read-only fields stay locked while the record is edited
         label: field.label,
         options: field.options,
@@ -410,7 +411,7 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
     if (form) {
       initializeFieldStates();
     }
-  }, [form, isEditing]);
+  }, [form, isEditing, isOrgAdmin, isProjectAdmin, userProfile?.role]);
 
   const handleFieldChange = (fieldId: string, value: any) => {
     console.log('Field change:', fieldId, value);

@@ -117,6 +117,7 @@ interface EntityFormSpec {
     readOnly?: boolean;
     previousLabel?: string;
     previousTooltip?: string;
+    adminOnly?: boolean;
   }>;
 }
 
@@ -347,6 +348,7 @@ function fieldRow(formId: string, item: EntityFormSpec['fields'][number], id: st
       ...(item.lifecycle ? { displayAsLifecycle: true, requireCommentOnChange: true, slaWarningHours: 48 } : {}),
       ...(item.type === 'file' ? { maxFiles: 5, maxFileSizeMB: 10, acceptedTypes: '' } : {}),
       ...(item.readOnly ? { readOnly: true } : {}),
+      ...(item.adminOnly ? { adminOnly: true } : {}),
     }),
   };
 }
@@ -394,6 +396,18 @@ async function upgradeExistingForm(
         const config = parseConfig(existing.custom_config);
         if (config.readOnly === undefined) {
           fieldPatch.custom_config = JSON.stringify({ ...config, readOnly: true });
+        }
+      }
+      if (item.adminOnly) {
+        const config = parseConfig(fieldPatch.custom_config ?? existing.custom_config);
+        if (config.adminOnly !== true) fieldPatch.custom_config = JSON.stringify({ ...config, adminOnly: true });
+      }
+      if (spec.referenceId === ENTITY_QUESTIONNAIRE_REFERENCE_ID && item.key === 'lifecycle_status' && item.options) {
+        const current = optionValues(existing.options);
+        const previous = ['Draft', 'Active', 'Under Review', 'Suspended', 'Retired'];
+        if (current.length === previous.length && previous.every((option, index) => current[index] === option)) {
+          fieldPatch.options = JSON.stringify(optionList(item.options));
+          fieldPatch.default_value = item.defaultValue || 'Assigned';
         }
       }
       if (item.key === 'rollup_method') {
@@ -548,6 +562,7 @@ async function insertForm(client: DbClient, input: ProvisionEntityInput, spec: E
       ...(item.lifecycle ? { displayAsLifecycle: true, requireCommentOnChange: true, slaWarningHours: 48 } : {}),
       ...(item.type === 'file' ? { maxFiles: 5, maxFileSizeMB: 10, acceptedTypes: '' } : {}),
       ...(item.readOnly ? { readOnly: true } : {}),
+      ...(item.adminOnly ? { adminOnly: true } : {}),
     },
   }));
   const pages = spec.pages.map((name, order) => ({
@@ -664,12 +679,14 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
     const alreadyLinked = config.parentFormId === parent.id && config.parentFieldId === parentField.id;
     const editor = link.responseEditor;
     const currentEditor = config.responseEditor && typeof config.responseEditor === 'object'
-      ? config.responseEditor as { notesFieldId?: string; customValuesFieldId?: string; evidenceFieldId?: string; answerFieldIds?: Record<string, string> }
+      ? config.responseEditor as { notesFieldId?: string; customValuesFieldId?: string; evidenceFieldId?: string; ratingChoicesFieldId?: string; weightedScoreFieldId?: string; answerFieldIds?: Record<string, string> }
       : null;
     const missingEditorKey = Boolean(currentEditor && (
       (editor?.notesKey && !currentEditor.notesFieldId)
       || (editor?.customValuesKey && !currentEditor.customValuesFieldId)
       || (editor?.evidenceKey && !currentEditor.evidenceFieldId)
+      || (editor?.ratingChoicesKey && !currentEditor.ratingChoicesFieldId)
+      || (editor?.weightedScoreKey && !currentEditor.weightedScoreFieldId)
       || (editor?.answerKeys?.['Custom Values'] && !currentEditor.answerFieldIds?.['Custom Values'])
     ));
     const installEditor = Boolean(editor && (!('responseEditor' in config) || missingEditorKey));
@@ -683,6 +700,12 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       ...(editor.notesKey ? { notesFieldId: columnFor(editor.notesKey) } : {}),
       ...(editor.customValuesKey ? { customValuesFieldId: columnFor(editor.customValuesKey) } : {}),
       ...(editor.evidenceKey ? { evidenceFieldId: columnFor(editor.evidenceKey) } : {}),
+      ...(editor.ratingChoicesKey ? { ratingChoicesFieldId: columnFor(editor.ratingChoicesKey) } : {}),
+      ...(editor.questionWeightKey ? { questionWeightFieldId: columnFor(editor.questionWeightKey) } : {}),
+      ...(editor.valueWeightsKey ? { valueWeightsFieldId: columnFor(editor.valueWeightsKey) } : {}),
+      ...(editor.answerCompleteKey ? { answerCompleteFieldId: columnFor(editor.answerCompleteKey) } : {}),
+      ...(editor.answerScoreKey ? { answerScoreFieldId: columnFor(editor.answerScoreKey) } : {}),
+      ...(editor.weightedScoreKey ? { weightedScoreFieldId: columnFor(editor.weightedScoreKey) } : {}),
     } : undefined;
     const { error } = await client.from('form_fields').update({
       custom_config: JSON.stringify({
@@ -1034,6 +1057,7 @@ async function ensureNotifyWorkflow(
     conditionFieldId?: string;
     conditionLabel?: string;
     conditionValue?: string;
+    recipientFieldId?: string;
   },
 ) {
   if (await findWorkflow(client, input.projectId, spec.referenceId)) return;
@@ -1094,7 +1118,9 @@ async function ensureNotifyWorkflow(
           type: 'in_app',
           subject: spec.subject,
           message: spec.message,
-          recipientConfig: { type: 'form_submitter', emails: [] },
+          recipientConfig: spec.recipientFieldId
+            ? { type: 'dynamic', emails: [], dynamicFieldPath: spec.recipientFieldId }
+            : { type: 'form_submitter', emails: [] },
         },
       },
     },
@@ -1953,6 +1979,7 @@ async function ensureEntityQuestionnaires(
 
   const assessments = await submissionsFor(client, assessmentForm.id);
   const questions = await submissionsFor(client, questionForm.id);
+  await fillQuestionScoring(client, questions, assessments, assessmentKeys, questionKeys);
   const questionnaires = await submissionsFor(client, questionnaireForm.id);
   const answers = await submissionsFor(client, answerForm.id);
 
@@ -1979,7 +2006,7 @@ async function ensureEntityQuestionnaires(
         const entityOwner = entityKeys.get('entity_owner');
         if (ownerField && entityOwner && entityData[entityOwner]) submission[ownerField] = entityData[entityOwner];
         const lifecycle = questionnaireKeys.get('lifecycle_status');
-        if (lifecycle) submission[lifecycle] = 'Draft';
+        if (lifecycle) submission[lifecycle] = 'Assigned';
         const inserted = await client.from('form_submissions').insert({
           form_id: questionnaireForm.id,
           submission_data: submission,
@@ -1997,6 +2024,17 @@ async function ensureEntityQuestionnaires(
           const next = { ...data, [questionnaireKeys.get('questions')!]: linked };
           const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', questionnaire.id);
           if (error) throw new Error(error.message || 'Failed to link questionnaire questions');
+          questionnaire.submission_data = next;
+        }
+      }
+
+      const questionnaireLifecycle = questionnaireKeys.get('lifecycle_status');
+      if (questionnaireLifecycle) {
+        const data = parseSubmission(questionnaire.submission_data);
+        if (data[questionnaireLifecycle] === 'Draft') {
+          const next = { ...data, [questionnaireLifecycle]: 'Assigned' };
+          const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', questionnaire.id);
+          if (error) throw new Error(error.message || 'Failed to set questionnaire lifecycle');
           questionnaire.submission_data = next;
         }
       }
@@ -2027,11 +2065,12 @@ async function ensureEntityQuestionnaires(
           [answerKeys.get('questionnaire')!]: crossRefValue([questionnaire], questionnaireForm.id),
           [answerKeys.get('source_question')!]: crossRefValue([question], questionForm.id),
         };
-        for (const key of ['question_id', 'question_order', 'question_category', 'question_text', 'response_type', 'custom_values', 'guidance', 'required_question']) {
+        for (const key of ['question_id', 'question_order', 'question_category', 'question_text', 'response_type', 'custom_values', 'rating_choices', 'question_weight', 'value_weights', 'guidance', 'required_question']) {
           const sourceId = questionKeys.get(key);
           const targetId = answerKeys.get(key);
           if (sourceId && targetId && questionData[sourceId] !== undefined) submission[targetId] = questionData[sourceId];
         }
+        applyAnswerScore(submission, answerKeys);
         const lifecycle = answerKeys.get('lifecycle_status');
         if (lifecycle) submission[lifecycle] = 'Draft';
         const inserted = await client.from('form_submissions').insert({
@@ -2066,12 +2105,16 @@ async function copyQuestionChoicesOntoAnswer(
   const data = parseSubmission(answer.submission_data);
   const next = { ...data };
   let changed = false;
-  const sourceValues = questionKeys.get('custom_values');
-  const targetValues = answerKeys.get('custom_values');
-  if (sourceValues && targetValues && questionData[sourceValues] && !String(data[targetValues] || '').trim()) {
-    next[targetValues] = questionData[sourceValues];
-    changed = true;
+  for (const key of ['custom_values', 'rating_choices', 'question_weight', 'value_weights']) {
+    const sourceId = questionKeys.get(key);
+    const targetId = answerKeys.get(key);
+    const refreshCopy = key === 'rating_choices' || key === 'value_weights' || key === 'question_weight';
+    if (sourceId && targetId && questionData[sourceId] !== undefined && questionData[sourceId] !== '' && (refreshCopy ? String(data[targetId] ?? '') !== String(questionData[sourceId]) : !String(data[targetId] ?? '').trim())) {
+      next[targetId] = questionData[sourceId];
+      changed = true;
+    }
   }
+  if (applyAnswerScore(next, answerKeys, data)) changed = true;
   const sourceType = questionKeys.get('response_type');
   const targetType = answerKeys.get('response_type');
   if (sourceType && targetType && questionData[sourceType] && data[targetType] !== questionData[sourceType] && !answerHasResponse(data, answerKeys)) {
@@ -2167,6 +2210,9 @@ async function ensureQuestionnaireWorkflows(
       { sourceFieldId: questionKeys.get('question_text'), targetFieldId: answerKeys.get('question_text') },
       { sourceFieldId: questionKeys.get('response_type'), targetFieldId: answerKeys.get('response_type') },
       { sourceFieldId: questionKeys.get('custom_values'), targetFieldId: answerKeys.get('custom_values') },
+      { sourceFieldId: questionKeys.get('rating_choices'), targetFieldId: answerKeys.get('rating_choices') },
+      { sourceFieldId: questionKeys.get('question_weight'), targetFieldId: answerKeys.get('question_weight') },
+      { sourceFieldId: questionKeys.get('value_weights'), targetFieldId: answerKeys.get('value_weights') },
       { sourceFieldId: questionKeys.get('guidance'), targetFieldId: answerKeys.get('guidance') },
       { sourceFieldId: questionKeys.get('required_question'), targetFieldId: answerKeys.get('required_question') },
     ],
@@ -2229,6 +2275,240 @@ async function ensureQuestionnaireWorkflows(
     actionLabel: 'Create answers',
   });
   await addMissingAnswerMapping(client, input.projectId, questionKeys.get('custom_values'), answerKeys.get('custom_values'));
+  await addMissingAnswerMapping(client, input.projectId, questionKeys.get('rating_choices'), answerKeys.get('rating_choices'));
+  await addMissingAnswerMapping(client, input.projectId, questionKeys.get('question_weight'), answerKeys.get('question_weight'));
+  await addMissingAnswerMapping(client, input.projectId, questionKeys.get('value_weights'), answerKeys.get('value_weights'));
+  await ensureQuestionnaireLifecycleWorkflows(client, input, questionnaire, answer, questionnaireKeys, answerKeys);
+}
+
+function parseScaleChoices(scale: unknown): string[] {
+  const text = typeof scale === 'string' ? scale : '';
+  const choices: string[] = [];
+  const pattern = /(?:^|[,;])\s*(\d+)\s+([A-Za-z][^,;.]*)/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text))) {
+    const label = match[2].trim();
+    if (label) choices.push(`${match[1]} ${label}`);
+  }
+  return choices;
+}
+
+function scaleKind(category: unknown, question: unknown): 'likelihood' | 'impact' | null {
+  const text = `${category || ''} ${question || ''}`.toLowerCase();
+  if (text.includes('likelihood')) return 'likelihood';
+  if (text.includes('impact')) return 'impact';
+  return null;
+}
+
+function defaultValueWeights(responseType: string, choices: string[]): string {
+  if (responseType === 'Yes or No') return 'Yes=1\nNo=0';
+  if (responseType === 'Rating 1 to 5') {
+    const labels = choices.length ? choices : ['1', '2', '3', '4', '5'];
+    return labels.map((label) => `${label}=${label.match(/^\d+/)?.[0] || '1'}`).join('\n');
+  }
+  if (responseType === 'Custom Values') return choices.map((choice) => `${choice}=1`).join('\n');
+  return '';
+}
+
+function scoreScalar(value: unknown): string {
+  if (value && typeof value === 'object' && 'value' in value) value = (value as { value: unknown }).value;
+  return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+}
+
+function scoreAnswer(row: Record<string, unknown>, fields: Record<string, string | undefined>) {
+  const type = fields.responseType ? scoreScalar(row[fields.responseType]) : '';
+  const field = type === 'Yes or No' ? fields.yesNo
+    : type === 'Rating 1 to 5' ? fields.rating
+      : type === 'Custom Values' ? fields.custom
+        : fields.text;
+  const answer = field ? scoreScalar(row[field]) : '';
+  if (!answer || answer === '-') return { complete: false, score: null as number | null, weighted: null as number | null };
+  const weights = new Map<string, number>();
+  for (const line of String(fields.valueWeights ? row[fields.valueWeights] || '' : '').split('\n')) {
+    const index = line.lastIndexOf('=');
+    if (index <= 0) continue;
+    const value = Number(line.slice(index + 1).trim());
+    if (Number.isFinite(value)) weights.set(line.slice(0, index).trim(), value);
+  }
+  const leading = answer.match(/^\d+/)?.[0];
+  const valueWeight = weights.get(answer) ?? (leading ? weights.get(leading) : undefined) ?? (leading ? Number(leading) : null);
+  const questionWeightRaw = fields.questionWeight ? Number(scoreScalar(row[fields.questionWeight]) || '1') : 1;
+  const questionWeight = Number.isFinite(questionWeightRaw) && questionWeightRaw > 0 ? questionWeightRaw : 1;
+  if (valueWeight == null || !Number.isFinite(valueWeight)) return { complete: true, score: null, weighted: null };
+  return { complete: true, score: valueWeight, weighted: questionWeight * valueWeight };
+}
+
+function choiceLines(value: unknown): string[] {
+  return String(value || '').split('\n').map((item) => item.trim()).filter(Boolean);
+}
+
+function applyAnswerScore(
+  target: Record<string, unknown>,
+  answerKeys: Map<string | undefined, string>,
+  previous: Record<string, unknown> = {},
+): boolean {
+  const id = (key: string) => answerKeys.get(key);
+  const scored = scoreAnswer(target, {
+    responseType: id('response_type'),
+    yesNo: id('answer_yes_no'),
+    rating: id('answer_rating'),
+    text: id('answer_text'),
+    custom: id('answer_custom'),
+    questionWeight: id('question_weight'),
+    valueWeights: id('value_weights'),
+  });
+  let changed = false;
+  const completeId = id('answer_complete');
+  const scoreId = id('answer_score');
+  const weightedId = id('weighted_score');
+  const complete = scored.complete ? 'Yes' : 'No';
+  if (completeId && previous[completeId] !== complete) {
+    target[completeId] = complete;
+    changed = true;
+  }
+  const score = scored.score == null ? '' : scored.score;
+  const weighted = scored.weighted == null ? '' : scored.weighted;
+  if (scoreId && String(previous[scoreId] ?? '') !== String(score)) {
+    target[scoreId] = score;
+    changed = true;
+  }
+  if (weightedId && String(previous[weightedId] ?? '') !== String(weighted)) {
+    target[weightedId] = weighted;
+    changed = true;
+  }
+  return changed;
+}
+
+async function fillQuestionScoring(
+  client: DbClient,
+  questions: Array<{ id: string; submission_data?: unknown }>,
+  assessments: Array<{ id: string; submission_ref_id?: string | null; submission_data?: unknown }>,
+  assessmentKeys: Map<string | undefined, string>,
+  questionKeys: Map<string | undefined, string>,
+) {
+  const weightId = questionKeys.get('question_weight');
+  const valueWeightId = questionKeys.get('value_weights');
+  const ratingId = questionKeys.get('rating_choices');
+  const typeId = questionKeys.get('response_type');
+  const customId = questionKeys.get('custom_values');
+  const categoryId = questionKeys.get('question_category');
+  const textId = questionKeys.get('question_text');
+  const linkId = questionKeys.get('risk_assessment');
+  if (!weightId || !valueWeightId || !typeId) return;
+  for (const question of questions) {
+    const data = parseSubmission(question.submission_data);
+    const next = { ...data };
+    let changed = false;
+    const assessment = assessments.find((row) => linkMatches(data[linkId!], row));
+    const assessmentData = assessment ? parseSubmission(assessment.submission_data) : {};
+    const kind = scaleKind(categoryId ? data[categoryId] : '', textId ? data[textId] : '');
+    const scale = kind === 'likelihood' ? assessmentData[assessmentKeys.get('likelihood_scale') || '']
+      : kind === 'impact' ? assessmentData[assessmentKeys.get('impact_scale') || '']
+        : '';
+    const choices = parseScaleChoices(scale);
+    const previousChoices = ratingId ? String(data[ratingId] || '') : '';
+    const choicesChanged = Boolean(ratingId && choices.length && previousChoices !== choices.join('\n'));
+    if (choicesChanged && ratingId) {
+      next[ratingId] = choices.join('\n');
+      changed = true;
+    }
+    if (!String(data[weightId] ?? '').trim()) {
+      next[weightId] = 1;
+      changed = true;
+    }
+    const responseType = String(data[typeId] || '');
+    const weightChoices = choices.length ? choices : responseType === 'Custom Values' ? choiceLines(customId ? data[customId] : '') : [];
+    const weights = defaultValueWeights(responseType, weightChoices);
+    const currentWeights = String(data[valueWeightId] || '').trim();
+    const previousDefault = defaultValueWeights(responseType, previousChoices.split('\n').map((line) => line.trim()).filter(Boolean));
+    const staleWeights = currentWeights.split('\n').some((line) => {
+      const label = line.slice(0, line.lastIndexOf('=')).trim();
+      return Boolean(label && weightChoices.length && !weightChoices.includes(label));
+    });
+    if (weights && (!currentWeights || (choicesChanged && (currentWeights === previousDefault || staleWeights)))) {
+      next[valueWeightId] = weights;
+      changed = true;
+    }
+    if (!changed) continue;
+    const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', question.id);
+    if (error) throw new Error(error.message || 'Failed to set question weights');
+    question.submission_data = next;
+  }
+}
+
+async function ensureQuestionnaireLifecycleWorkflows(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  questionnaire: { id: string },
+  answer: { id: string },
+  questionnaireKeys: Map<string | undefined, string>,
+  answerKeys: Map<string | undefined, string>,
+) {
+  const lifecycle = questionnaireKeys.get('lifecycle_status');
+  const questionnaireLink = answerKeys.get('questionnaire');
+  const reviewer = questionnaireKeys.get('questionnaire_reviewer');
+  const owner = questionnaireKeys.get('questionnaire_owner');
+  if (!lifecycle || !questionnaireLink) return;
+  await ensureActionWorkflow(client, input, {
+    referenceId: 'grc.entity.agent.questionnaire-in-progress',
+    name: 'Questionnaire in progress',
+    description: 'When an answer is saved, sets the linked questionnaire from Assigned to In Progress. Other questionnaires are not changed. An administrator can change this workflow later.',
+    formId: answer.id,
+    formName: 'Questionnaire Answer',
+    trigger: 'submit',
+    actionLabel: 'Set questionnaire in progress',
+    action: {
+      actionType: 'change_field_value',
+      targetFormId: questionnaire.id,
+      targetFormName: 'Entity Questionnaire',
+      fieldUpdates: [{
+        targetFieldId: lifecycle,
+        targetFieldName: 'Lifecycle Status',
+        targetFieldType: 'select',
+        valueType: 'static',
+        staticValue: 'In Progress',
+      }],
+      recordFilter: {
+        logic: '1 AND 2',
+        conditions: [
+          { field: '__id', operator: 'equals', valueType: 'parent', parentField: questionnaireLink, fieldType: 'cross-reference', value: '' },
+          { field: lifecycle, operator: 'equals', value: 'Assigned', fieldType: 'select' },
+        ],
+      },
+    },
+  });
+  if (reviewer) {
+    await ensureNotifyWorkflow(client, input, {
+      referenceId: 'grc.entity.agent.questionnaire-review',
+      name: 'Questionnaire review request',
+      description: 'When a questionnaire lifecycle is Under Review, notifies the questionnaire reviewer.',
+      formId: questionnaire.id,
+      formName: 'Entity Questionnaire',
+      ownerFieldId: reviewer,
+      recipientFieldId: reviewer,
+      subject: 'Questionnaire is ready for review',
+      message: 'A questionnaire was sent for review.',
+      conditionFieldId: lifecycle,
+      conditionLabel: 'Lifecycle Status',
+      conditionValue: 'Under Review',
+    });
+  }
+  if (owner) {
+    await ensureNotifyWorkflow(client, input, {
+      referenceId: 'grc.entity.agent.questionnaire-complete',
+      name: 'Questionnaire review complete',
+      description: 'When a questionnaire lifecycle is Completed, notifies the questionnaire owner.',
+      formId: questionnaire.id,
+      formName: 'Entity Questionnaire',
+      ownerFieldId: owner,
+      recipientFieldId: owner,
+      subject: 'Questionnaire review is complete',
+      message: 'The reviewer marked this questionnaire Completed.',
+      conditionFieldId: lifecycle,
+      conditionLabel: 'Lifecycle Status',
+      conditionValue: 'Completed',
+    });
+  }
 }
 
 async function addMissingAnswerMapping(

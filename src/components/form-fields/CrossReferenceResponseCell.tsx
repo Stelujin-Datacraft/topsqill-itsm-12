@@ -6,6 +6,8 @@ import { notifyRecordChanged } from '@/lib/calculations/runtime';
 import { WorkflowExecutionService } from '@/services/workflowExecution';
 import { FormRuleWorkflowTrigger } from '@/services/formRuleWorkflowTrigger';
 import { useAuth } from '@/contexts/AuthContext';
+import { scoreAnswer } from '@/lib/questionnaireScore';
+import type { CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
 
 const EMPTY = '__empty__';
 
@@ -25,6 +27,7 @@ export function CrossReferenceResponseCell({
   label,
   disabled,
   onSaved,
+  scoreEditor,
 }: {
   recordId: string;
   formId: string;
@@ -35,6 +38,7 @@ export function CrossReferenceResponseCell({
   label: string;
   disabled?: boolean;
   onSaved: (id: string, values: Record<string, unknown>) => void;
+  scoreEditor?: CrossReferenceResponseEditor;
 }) {
   const { userProfile } = useAuth();
   const [draft, setDraft] = useState(value);
@@ -57,6 +61,20 @@ export function CrossReferenceResponseCell({
       if (readError || !current) throw new Error(readError?.message || 'Answer not found');
       const previous = (current.submission_data || {}) as Record<string, unknown>;
       const prepared = { ...previous, [fieldId]: next };
+      if (scoreEditor?.answerCompleteFieldId) {
+        const scored = scoreAnswer(prepared, {
+          responseType: scoreEditor.responseTypeFieldId,
+          yesNo: scoreEditor.answerFieldIds['Yes or No'],
+          rating: scoreEditor.answerFieldIds['Rating 1 to 5'],
+          text: scoreEditor.answerFieldIds.Text,
+          custom: scoreEditor.answerFieldIds['Custom Values'],
+          questionWeight: scoreEditor.questionWeightFieldId,
+          valueWeights: scoreEditor.valueWeightsFieldId,
+        });
+        prepared[scoreEditor.answerCompleteFieldId] = scored.complete ? 'Yes' : 'No';
+        if (scoreEditor.answerScoreFieldId) prepared[scoreEditor.answerScoreFieldId] = scored.score ?? '';
+        if (scoreEditor.weightedScoreFieldId) prepared[scoreEditor.weightedScoreFieldId] = scored.weighted ?? '';
+      }
       const { data: saved, error: saveError } = await supabase
         .from('form_submissions')
         .update({ submission_data: prepared })

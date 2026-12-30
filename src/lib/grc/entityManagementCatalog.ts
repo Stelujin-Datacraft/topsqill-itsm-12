@@ -93,6 +93,12 @@ export const RETIRED_ENTITY_FIELDS = [
 ] as const;
 
 export const ENTITY_LIFECYCLE_OPTIONS = ['Draft', 'Active', 'Under Review', 'Suspended', 'Retired'] as const;
+export const QUESTIONNAIRE_LIFECYCLE_OPTIONS = ['Assigned', 'In Progress', 'Under Review', 'Completed'] as const;
+export const QUESTIONNAIRE_TEMPLATE_REFERENCE_IDS = [
+  'grc.risk-assessment',
+  'grc.risk-assessment-question',
+  'grc.questionnaire-answer',
+] as const;
 export const ENTITY_CRITICALITY_OPTIONS = ['Low', 'Medium', 'High', 'Critical'] as const;
 export const REVIEW_STANDING_OPTIONS = ['On Track', 'Due Soon', 'Overdue', 'No Review Date'] as const;
 export const YES_NO_OPTIONS = ['Yes', 'No'] as const;
@@ -147,6 +153,8 @@ export interface EntityFieldSpec {
   previousLabel?: string;
   /** Starter tooltip from the previous Entity Management release. Provision updates only this tooltip. */
   previousTooltip?: string;
+  /** Only an administrator sees this field. The owner questionnaire hides it. */
+  adminOnly?: boolean;
 }
 
 export interface EntityFormSpec {
@@ -181,6 +189,12 @@ export interface EntityChildLink {
     notesKey?: string;
     customValuesKey?: string;
     evidenceKey?: string;
+    ratingChoicesKey?: string;
+    questionWeightKey?: string;
+    valueWeightsKey?: string;
+    answerCompleteKey?: string;
+    answerScoreKey?: string;
+    weightedScoreKey?: string;
   };
 }
 
@@ -253,6 +267,20 @@ function lifecycle(page: string): EntityFieldSpec {
     defaultValue: 'Draft',
     lifecycle: true,
     tooltip: 'Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder.',
+  };
+}
+
+function questionnaireLifecycle(page: string): EntityFieldSpec {
+  return {
+    key: 'lifecycle_status',
+    label: 'Lifecycle Status',
+    type: 'select',
+    required: true,
+    page,
+    options: QUESTIONNAIRE_LIFECYCLE_OPTIONS,
+    defaultValue: 'Assigned',
+    lifecycle: true,
+    tooltip: 'Assigned, In Progress, Under Review, and Completed. An administrator can change these stages and the workflows later.',
   };
 }
 
@@ -353,7 +381,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
     name: 'Risk Assessment Question',
     description: 'One question in a Risk Assessment. Each assessment has its own questions. An administrator can change the question text, response type, and guidance later.',
     submissionPrefix: 'RAQ',
-    pages: ['Question', 'Lifecycle'],
+    pages: ['Question', 'Answers', 'Lifecycle'],
     fields: [
       { key: 'question_id', label: 'Question ID', type: 'text', required: true, page: 'Question', validation: uniqueText, placeholder: 'Stable question identifier' },
       { key: 'risk_assessment', label: 'Risk Assessment', type: 'cross-reference', required: true, page: 'Question', tooltip: 'The assessment this question belongs to.' },
@@ -362,8 +390,12 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_text', label: 'Question', type: 'text', required: true, page: 'Question' },
       { key: 'response_type', label: 'Response Type', type: 'select', required: true, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, defaultValue: 'Text' },
       { key: 'custom_values', label: 'Custom Values', type: 'textarea', required: false, page: 'Question', placeholder: 'One value per line', tooltip: 'Used when Response Type is Custom Values. Enter one choice per line, for example Mitigate, Transfer, Avoid, and Accept.' },
+      { key: 'rating_choices', label: 'Rating Choices', type: 'textarea', required: false, page: 'Question', readOnly: true, tooltip: 'Filled from the assessment likelihood or impact scale. The generated answer uses these as a dropdown.' },
+      { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', defaultValue: '1', adminOnly: true, tooltip: 'Weight of this question in the questionnaire score. Only an administrator sees this field.' },
+      { key: 'value_weights', label: 'Value Weights', type: 'textarea', required: false, page: 'Question', adminOnly: true, placeholder: 'One choice=weight per line', tooltip: 'Weight of each dropdown answer. Example: Yes=1. Only an administrator sees this field.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question' },
       { key: 'required_question', label: 'Required', type: 'select', required: true, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, defaultValue: 'Yes' },
+      { key: 'questionnaire_answers', label: 'Answers', type: 'child-cross-reference', required: false, page: 'Answers', readOnly: true, tooltip: 'Questionnaire answers linked to this question. The answer record points back to this question.' },
       lifecycle('Lifecycle'),
     ],
   },
@@ -376,12 +408,17 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
     fields: [
       { key: 'questionnaire_name', label: 'Questionnaire Name', type: 'text', required: true, page: 'Questionnaire', validation: { trim: true } },
       { key: 'entity', label: 'Entity', type: 'cross-reference', required: true, page: 'Questionnaire', tooltip: 'The entity this questionnaire was generated for.' },
-      { key: 'risk_assessment', label: 'Risk Assessment', type: 'cross-reference', required: true, page: 'Questionnaire', tooltip: 'The assessment whose questions were copied onto this questionnaire.' },
+      { key: 'risk_assessment', label: 'Risk Assessment', type: 'cross-reference', required: true, page: 'Questionnaire', adminOnly: true, tooltip: 'The assessment whose questions were copied onto this questionnaire.' },
       { key: 'questionnaire_owner', label: 'Questionnaire Owner', type: 'user-picker', required: false, page: 'Questionnaire', tooltip: 'Copied from the Entity Owner. This person answers the questions.' },
-      { key: 'questionnaire_record', label: 'Questionnaire Record', type: 'cross-reference', required: false, page: 'Questionnaire', readOnly: true, tooltip: 'This questionnaire. Answer generation uses it so each answer links back to this questionnaire.' },
+      { key: 'questionnaire_reviewer', label: 'Questionnaire Reviewer', type: 'user-picker', required: false, page: 'Questionnaire', tooltip: 'The person who reviews the questionnaire after the owner sends it for review.' },
+      { key: 'questionnaire_record', label: 'Questionnaire Record', type: 'cross-reference', required: false, page: 'Questionnaire', readOnly: true, adminOnly: true, tooltip: 'This questionnaire. Answer generation uses it so each answer links back to this questionnaire.' },
       { key: 'questions', label: 'Source Questions', previousLabel: 'Questions', type: 'cross-reference', required: false, page: 'Questionnaire', visible: false, readOnly: true, tooltip: 'Source questions used by the answer generation workflow.' },
+      { key: 'questions_total', label: 'Questions', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Number of questions on this questionnaire.' },
+      { key: 'questions_answered', label: 'Answered', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Questions that already have an answer.' },
+      { key: 'questions_remaining', label: 'Remaining', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Questions that still need an answer.' },
+      { key: 'questionnaire_score', label: 'Score', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Weighted score from the answered dropdown questions. An administrator can change the question weights and the SQL.' },
       { key: 'answers', label: 'Questions and Answers', previousLabel: 'Answers', type: 'child-cross-reference', required: false, page: 'Questions', readOnly: true, tooltip: 'Edit the answer, notes, and evidence beside each question. The response is saved on that question’s answer record.', previousTooltip: 'Edit the Answer and Notes cells beside each question. The response is saved on that question’s answer record.' },
-      lifecycle('Lifecycle'),
+      questionnaireLifecycle('Lifecycle'),
     ],
   },
   {
@@ -399,6 +436,9 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_text', label: 'Question', type: 'textarea', required: true, page: 'Question', readOnly: true },
       { key: 'response_type', label: 'Response Type', type: 'select', required: false, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, readOnly: true },
       { key: 'custom_values', label: 'Custom Values', type: 'textarea', required: false, page: 'Question', readOnly: true, tooltip: 'Copied from the question. These are the choices for a Custom Values response.' },
+      { key: 'rating_choices', label: 'Rating Choices', type: 'textarea', required: false, page: 'Question', readOnly: true, tooltip: 'Copied from the assessment likelihood or impact scale. The answer uses these as a dropdown.' },
+      { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', readOnly: true, adminOnly: true, tooltip: 'Copied from the question. Only an administrator sees this field.' },
+      { key: 'value_weights', label: 'Value Weights', type: 'textarea', required: false, page: 'Question', readOnly: true, adminOnly: true, tooltip: 'Copied from the question. Only an administrator sees this field.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question', readOnly: true },
       { key: 'required_question', label: 'Required', type: 'select', required: false, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, readOnly: true },
       { key: 'answer_yes_no', label: 'Yes or No Answer', type: 'select', required: false, page: 'Answer', options: YES_NO_OPTIONS, tooltip: 'Use this when Response Type is Yes or No.' },
@@ -407,6 +447,9 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'answer_custom', label: 'Custom Value Answer', type: 'text', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Custom Values. The choices are the Custom Values copied from the question.' },
       { key: 'answer_notes', label: 'Notes', type: 'textarea', required: false, page: 'Answer' },
       { key: 'answer_evidence', label: 'Evidence', type: 'file', required: false, page: 'Answer', tooltip: 'Evidence for this answer. This is separate from the entity evidence file.' },
+      { key: 'answer_complete', label: 'Answer Complete', type: 'select', required: false, page: 'Answer', options: QUESTION_REQUIRED_OPTIONS, readOnly: true, tooltip: 'Yes when this question has an answer.' },
+      { key: 'answer_score', label: 'Answer Score', type: 'number', required: false, page: 'Answer', readOnly: true, adminOnly: true, tooltip: 'Weight of the selected dropdown value.' },
+      { key: 'weighted_score', label: 'Weighted Score', type: 'number', required: false, page: 'Answer', readOnly: true, adminOnly: true, tooltip: 'Question weight multiplied by the answer score.' },
       lifecycle('Lifecycle'),
     ],
   },
@@ -433,6 +476,7 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
   { formReferenceId: ENTITY_GROUP_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'entity_groups', displayKeys: ['entity_id', 'entity_name'] },
   { formReferenceId: RISK_ASSESSMENT_REFERENCE_ID, libraryKey: 'matching_entities', parentReferenceId: ENTITY_REFERENCE_ID, parentLibraryKey: 'risk_assessments', displayKeys: ['entity_id', 'entity_name'] },
   { formReferenceId: RISK_ASSESSMENT_REFERENCE_ID, libraryKey: 'assessment_questions', parentReferenceId: RISK_ASSESSMENT_QUESTION_REFERENCE_ID, parentLibraryKey: 'risk_assessment', displayKeys: ['question_id', 'question_text'] },
+  { formReferenceId: RISK_ASSESSMENT_QUESTION_REFERENCE_ID, libraryKey: 'questionnaire_answers', parentReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID, parentLibraryKey: 'source_question', displayKeys: ['question_id', 'questionnaire'] },
   { formReferenceId: ENTITY_REFERENCE_ID, libraryKey: 'questionnaires', parentReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID, parentLibraryKey: 'entity', displayKeys: ['questionnaire_name', 'risk_assessment'] },
   {
     formReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID,
@@ -447,6 +491,12 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
       notesKey: 'answer_notes',
       customValuesKey: 'custom_values',
       evidenceKey: 'answer_evidence',
+      ratingChoicesKey: 'rating_choices',
+      questionWeightKey: 'question_weight',
+      valueWeightsKey: 'value_weights',
+      answerCompleteKey: 'answer_complete',
+      answerScoreKey: 'answer_score',
+      weightedScoreKey: 'weighted_score',
     },
   },
 ];
@@ -542,6 +592,58 @@ export const ENTITY_CALCULATIONS: readonly EntityCalculation[] = [
   ...reviewCalculations(ENTITY_REFERENCE_ID),
   ...reviewCalculations(ENTITY_GROUP_REFERENCE_ID),
   ...reviewCalculations(RISK_ASSESSMENT_REFERENCE_ID),
+  {
+    formReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID,
+    key: 'calc_questions_total',
+    label: 'Question Count',
+    outputKey: 'questions_total',
+    executeOn: 'linked-change',
+    query: [
+      'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:questions_total}}") = ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers')}`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    tooltip: 'Counts the answer records on this questionnaire.',
+  },
+  {
+    formReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID,
+    key: 'calc_questions_answered',
+    label: 'Answered Count',
+    outputKey: 'questions_answered',
+    executeOn: 'linked-change',
+    query: [
+      'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:questions_answered}}") = ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers', ` AND FIELD("{{field:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}:answer_complete}}") = 'Yes'`)}`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    tooltip: 'Counts questions that already have an answer.',
+  },
+  {
+    formReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID,
+    key: 'calc_questions_remaining',
+    label: 'Remaining Count',
+    outputKey: 'questions_remaining',
+    executeOn: 'linked-change',
+    query: [
+      'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:questions_remaining}}") = ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers')} - ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers', ` AND FIELD("{{field:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}:answer_complete}}") = 'Yes'`)}`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    tooltip: 'Questions that still need an answer.',
+  },
+  {
+    formReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID,
+    key: 'calc_questionnaire_score',
+    label: 'Questionnaire Score',
+    outputKey: 'questionnaire_score',
+    executeOn: 'linked-change',
+    query: [
+      'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:questionnaire_score}}") = (SELECT SUM(FIELD("{{field:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}:weighted_score}}")) FROM "{{form:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}}}" WHERE LINKED("{{field:answers}}") AND FIELD("{{field:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}:answer_complete}}") = 'Yes')`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    tooltip: 'Adds the weighted score of each answered question. Change the question weights or this SQL to change the rule.',
+  },
 ];
 
 export const ENTITY_ROLE_SPECS = [

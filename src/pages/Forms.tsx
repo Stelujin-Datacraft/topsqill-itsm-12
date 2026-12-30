@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { FormsList } from '@/components/FormsList';
 import { PagePanel } from '@/components/shared/PagePanel';
@@ -24,13 +24,15 @@ import { createFormFromAiGeneration, type AiGeneratedFormSchema } from '@/lib/cr
 const Forms = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const templates = location.pathname === '/templates';
   const { userProfile } = useAuth();
   const { hasPermission, loading: permissionLoading } = useUnifiedAccessControl();
   const { currentProject } = useProject();
 
   if (!currentProject) {
     return (
-      <DashboardLayout title={t('forms.title')}>
+      <DashboardLayout title={templates ? 'Templates' : t('forms.title')}>
         <NoProjectSelected />
       </DashboardLayout>
     );
@@ -41,7 +43,7 @@ const Forms = () => {
   
   if (!permissionLoading && !canReadForms) {
     return (
-      <DashboardLayout title={t('forms.title')}>
+      <DashboardLayout title={templates ? 'Templates' : t('forms.title')}>
         <div className="text-center py-12">
           <h3 className="text-lg font-semibold mb-2">{t('common.accessDenied')}</h3>
           <p className="text-muted-foreground">
@@ -71,7 +73,7 @@ const Forms = () => {
     }
   };
 
-  const actions = (
+  const actions = templates ? undefined : (
     <div className="flex flex-wrap items-center gap-2">
       {canCreateForm && !permissionLoading && (
         <AIFormGenerator
@@ -110,9 +112,9 @@ const Forms = () => {
   );
 
   return (
-    <DashboardLayout title={t('forms.title')} description={t('forms.description')} actions={actions}>
+    <DashboardLayout title={templates ? 'Templates' : t('forms.title')} description={templates ? 'Risk Assessment, Risk Assessment Question, and Questionnaire Answer.' : t('forms.description')} actions={actions}>
       <PagePanel>
-        <FormsList />
+        <FormsList templates={templates} />
       </PagePanel>
     </DashboardLayout>
   );

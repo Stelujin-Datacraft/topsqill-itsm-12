@@ -164,7 +164,7 @@ assert.equal(db.tables.solutions[0].name, 'Entity Management');
 assert.equal(db.tables.solution_forms.length, 6);
 assert.equal(db.tables.roles.length, 6);
 assert.equal(db.tables.groups.length, 6);
-assert.equal(db.tables.workflows.length, 14);
+assert.equal(db.tables.workflows.length, 17);
 assert.equal(db.tables.dashboards.length, 6);
 assert.equal(db.tables.reports.length, 60);
 assert.equal(db.tables.report_components.length, 60);
@@ -299,7 +299,7 @@ assessmentForm.pages = JSON.stringify([
 await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(JSON.parse(db.tables.forms.find((row) => row.reference_id === 'grc.risk-assessment').pages).map((page: { name: string }) => page.name), ['Identification', 'Methodology', 'Questions', 'Entities', 'Lifecycle and Governance']);
 assert.equal(db.tables.forms.length, 7);
-assert.equal(db.tables.workflows.length, 14);
+assert.equal(db.tables.workflows.length, 17);
 assert.equal(db.tables.reports.length, 60);
 assert.equal(db.tables.form_submissions.length, 54);
 
@@ -429,6 +429,12 @@ assert.deepEqual(responseEditor, {
   notesFieldId: answerField('answer_notes').id,
   customValuesFieldId: answerField('custom_values').id,
   evidenceFieldId: answerField('answer_evidence').id,
+  ratingChoicesFieldId: answerField('rating_choices').id,
+  questionWeightFieldId: answerField('question_weight').id,
+  valueWeightsFieldId: answerField('value_weights').id,
+  answerCompleteFieldId: answerField('answer_complete').id,
+  answerScoreFieldId: answerField('answer_score').id,
+  weightedScoreFieldId: answerField('weighted_score').id,
 });
 const itQuestionField = (key: string) => db.tables.form_fields.find(
   (row) => row.form_id === questionForm.id && JSON.parse(row.custom_config).libraryKey === key,
@@ -436,6 +442,19 @@ const itQuestionField = (key: string) => db.tables.form_fields.find(
 const itQuestion = db.tables.form_submissions.find((row) => row.form_id === questionForm.id && row.submission_data[itQuestionField('question_id').id] === 'Q-IT-08');
 assert.equal(itQuestion.submission_data[itQuestionField('response_type').id], 'Custom Values');
 assert.equal(itQuestion.submission_data[itQuestionField('custom_values').id], 'Mitigate\nTransfer\nAvoid\nAccept');
+assert.equal(itQuestion.submission_data[itQuestionField('question_weight').id], 1);
+assert.equal(itQuestion.submission_data[itQuestionField('value_weights').id], 'Mitigate=1\nTransfer=1\nAvoid=1\nAccept=1');
+const likelihoodQuestion = db.tables.form_submissions.find((row) => row.form_id === questionForm.id && row.submission_data[itQuestionField('question_id').id] === 'Q-OPS-02');
+assert.ok(String(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]).includes('4 Likely'));
+assert.equal(String(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]).includes('12 months'), false);
+assert.equal(String(likelihoodQuestion.submission_data[itQuestionField('value_weights').id]).includes('12 months'), false);
+assert.equal(JSON.parse(questionnaireField('lifecycle_status').options).map((option: { value: string }) => option.value).join(','), 'Assigned,In Progress,Under Review,Completed');
+assert.equal(hrQuestionnaires[0].submission_data[questionnaireField('lifecycle_status').id], 'Assigned');
+assert.ok(db.tables.workflows.some((row) => row.reference_id === 'grc.entity.agent.questionnaire-in-progress' && row.name === 'Questionnaire in progress'));
+assert.ok(db.tables.workflows.some((row) => row.reference_id === 'grc.entity.agent.questionnaire-review' && row.name === 'Questionnaire review request'));
+assert.ok(db.tables.workflows.some((row) => row.reference_id === 'grc.entity.agent.questionnaire-complete' && row.name === 'Questionnaire review complete'));
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'questionnaire_answers')?.type, 'child-cross-reference');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'question_weight')?.adminOnly, true);
 assert.ok(JSON.parse(db.tables.form_fields.find((row) => row.form_id === questionForm.id && row.label === 'Response Type').options).some((option) => (option.value || option) === 'Custom Values'));
 
 // Upgrade the previously provisioned layout in place without touching answer data or workflow IDs.

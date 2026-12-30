@@ -5,6 +5,12 @@ export interface CrossReferenceResponseEditor {
   notesFieldId?: string;
   customValuesFieldId?: string;
   evidenceFieldId?: string;
+  ratingChoicesFieldId?: string;
+  questionWeightFieldId?: string;
+  valueWeightsFieldId?: string;
+  answerCompleteFieldId?: string;
+  answerScoreFieldId?: string;
+  weightedScoreFieldId?: string;
 }
 
 export interface CrossReferenceEvidenceFile {
@@ -43,11 +49,18 @@ export function getCrossReferenceResponse(
     ? editor.answerFieldIds[type]
     : editor.answerFieldIds.Text;
   const raw = fieldId ? scalar(row[fieldId]) : '';
-  const choices = type === 'Custom Values' ? customValueChoices(editor, row) : [];
+  const ratingChoices = type === 'Rating 1 to 5' && editor.ratingChoicesFieldId
+    ? parseCustomValues(row[editor.ratingChoicesFieldId])
+    : [];
+  const choices = type === 'Custom Values' ? customValueChoices(editor, row) : ratingChoices;
   const control = type === 'Yes or No' || type === 'Rating 1 to 5' || (type === 'Custom Values' && choices.length > 0)
     ? 'select' as const
     : 'text' as const;
-  return { fieldId, value: raw === '-' ? '' : raw, control, choices };
+  let value = raw === '-' ? '' : raw;
+  if (ratingChoices.length && /^\d+$/.test(value)) {
+    value = ratingChoices.find((choice) => choice.startsWith(`${value} `)) || value;
+  }
+  return { fieldId, value, control, choices };
 }
 
 export function crossReferenceNote(editor: CrossReferenceResponseEditor, row: Record<string, unknown>): string {

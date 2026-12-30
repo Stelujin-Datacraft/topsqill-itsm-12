@@ -654,6 +654,7 @@
       "submissionPrefix": "RAQ",
       "pages": [
         "Question",
+        "Answers",
         "Lifecycle"
       ],
       "fields": [
@@ -722,6 +723,35 @@
           "tooltip": "Used when Response Type is Custom Values. Enter one choice per line, for example Mitigate, Transfer, Avoid, and Accept."
         },
         {
+          "key": "rating_choices",
+          "label": "Rating Choices",
+          "type": "textarea",
+          "required": false,
+          "page": "Question",
+          "readOnly": true,
+          "tooltip": "Filled from the assessment likelihood or impact scale. The generated answer uses these as a dropdown."
+        },
+        {
+          "key": "question_weight",
+          "label": "Question Weight",
+          "type": "number",
+          "required": false,
+          "page": "Question",
+          "defaultValue": "1",
+          "adminOnly": true,
+          "tooltip": "Weight of this question in the questionnaire score. Only an administrator sees this field."
+        },
+        {
+          "key": "value_weights",
+          "label": "Value Weights",
+          "type": "textarea",
+          "required": false,
+          "page": "Question",
+          "adminOnly": true,
+          "placeholder": "One choice=weight per line",
+          "tooltip": "Weight of each dropdown answer. Example: Yes=1. Only an administrator sees this field."
+        },
+        {
           "key": "guidance",
           "label": "Guidance",
           "type": "textarea",
@@ -739,6 +769,15 @@
             "No"
           ],
           "defaultValue": "Yes"
+        },
+        {
+          "key": "questionnaire_answers",
+          "label": "Answers",
+          "type": "child-cross-reference",
+          "required": false,
+          "page": "Answers",
+          "readOnly": true,
+          "tooltip": "Questionnaire answers linked to this question. The answer record points back to this question."
         },
         {
           "key": "lifecycle_status",
@@ -794,6 +833,7 @@
           "type": "cross-reference",
           "required": true,
           "page": "Questionnaire",
+          "adminOnly": true,
           "tooltip": "The assessment whose questions were copied onto this questionnaire."
         },
         {
@@ -805,12 +845,21 @@
           "tooltip": "Copied from the Entity Owner. This person answers the questions."
         },
         {
+          "key": "questionnaire_reviewer",
+          "label": "Questionnaire Reviewer",
+          "type": "user-picker",
+          "required": false,
+          "page": "Questionnaire",
+          "tooltip": "The person who reviews the questionnaire after the owner sends it for review."
+        },
+        {
           "key": "questionnaire_record",
           "label": "Questionnaire Record",
           "type": "cross-reference",
           "required": false,
           "page": "Questionnaire",
           "readOnly": true,
+          "adminOnly": true,
           "tooltip": "This questionnaire. Answer generation uses it so each answer links back to this questionnaire."
         },
         {
@@ -823,6 +872,42 @@
           "visible": false,
           "readOnly": true,
           "tooltip": "Source questions used by the answer generation workflow."
+        },
+        {
+          "key": "questions_total",
+          "label": "Questions",
+          "type": "number",
+          "required": false,
+          "page": "Questionnaire",
+          "enabled": false,
+          "tooltip": "Number of questions on this questionnaire."
+        },
+        {
+          "key": "questions_answered",
+          "label": "Answered",
+          "type": "number",
+          "required": false,
+          "page": "Questionnaire",
+          "enabled": false,
+          "tooltip": "Questions that already have an answer."
+        },
+        {
+          "key": "questions_remaining",
+          "label": "Remaining",
+          "type": "number",
+          "required": false,
+          "page": "Questionnaire",
+          "enabled": false,
+          "tooltip": "Questions that still need an answer."
+        },
+        {
+          "key": "questionnaire_score",
+          "label": "Score",
+          "type": "number",
+          "required": false,
+          "page": "Questionnaire",
+          "enabled": false,
+          "tooltip": "Weighted score from the answered dropdown questions. An administrator can change the question weights and the SQL."
         },
         {
           "key": "answers",
@@ -842,15 +927,14 @@
           "required": true,
           "page": "Lifecycle",
           "options": [
-            "Draft",
-            "Active",
+            "Assigned",
+            "In Progress",
             "Under Review",
-            "Suspended",
-            "Retired"
+            "Completed"
           ],
-          "defaultValue": "Draft",
+          "defaultValue": "Assigned",
           "lifecycle": true,
-          "tooltip": "Lifecycle Status uses the dropdown lifecycle option. An administrator can change the stages, comments, and warnings in Form Builder."
+          "tooltip": "Assigned, In Progress, Under Review, and Completed. An administrator can change these stages and the workflows later."
         }
       ]
     },
@@ -936,6 +1020,35 @@
           "tooltip": "Copied from the question. These are the choices for a Custom Values response."
         },
         {
+          "key": "rating_choices",
+          "label": "Rating Choices",
+          "type": "textarea",
+          "required": false,
+          "page": "Question",
+          "readOnly": true,
+          "tooltip": "Copied from the assessment likelihood or impact scale. The answer uses these as a dropdown."
+        },
+        {
+          "key": "question_weight",
+          "label": "Question Weight",
+          "type": "number",
+          "required": false,
+          "page": "Question",
+          "readOnly": true,
+          "adminOnly": true,
+          "tooltip": "Copied from the question. Only an administrator sees this field."
+        },
+        {
+          "key": "value_weights",
+          "label": "Value Weights",
+          "type": "textarea",
+          "required": false,
+          "page": "Question",
+          "readOnly": true,
+          "adminOnly": true,
+          "tooltip": "Copied from the question. Only an administrator sees this field."
+        },
+        {
           "key": "guidance",
           "label": "Guidance",
           "type": "textarea",
@@ -1012,6 +1125,39 @@
           "required": false,
           "page": "Answer",
           "tooltip": "Evidence for this answer. This is separate from the entity evidence file."
+        },
+        {
+          "key": "answer_complete",
+          "label": "Answer Complete",
+          "type": "select",
+          "required": false,
+          "page": "Answer",
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "readOnly": true,
+          "tooltip": "Yes when this question has an answer."
+        },
+        {
+          "key": "answer_score",
+          "label": "Answer Score",
+          "type": "number",
+          "required": false,
+          "page": "Answer",
+          "readOnly": true,
+          "adminOnly": true,
+          "tooltip": "Weight of the selected dropdown value."
+        },
+        {
+          "key": "weighted_score",
+          "label": "Weighted Score",
+          "type": "number",
+          "required": false,
+          "page": "Answer",
+          "readOnly": true,
+          "adminOnly": true,
+          "tooltip": "Question weight multiplied by the answer score."
         },
         {
           "key": "lifecycle_status",
@@ -1205,6 +1351,16 @@
       ]
     },
     {
+      "formReferenceId": "grc.risk-assessment-question",
+      "libraryKey": "questionnaire_answers",
+      "parentReferenceId": "grc.questionnaire-answer",
+      "parentLibraryKey": "source_question",
+      "displayKeys": [
+        "question_id",
+        "questionnaire"
+      ]
+    },
+    {
       "formReferenceId": "grc.entity",
       "libraryKey": "questionnaires",
       "parentReferenceId": "grc.entity-questionnaire",
@@ -1235,7 +1391,13 @@
         },
         "notesKey": "answer_notes",
         "customValuesKey": "custom_values",
-        "evidenceKey": "answer_evidence"
+        "evidenceKey": "answer_evidence",
+        "ratingChoicesKey": "rating_choices",
+        "questionWeightKey": "question_weight",
+        "valueWeightsKey": "value_weights",
+        "answerCompleteKey": "answer_complete",
+        "answerScoreKey": "answer_score",
+        "weightedScoreKey": "weighted_score"
       }
     }
   ],
@@ -1350,6 +1512,42 @@
       "dailyRefresh": true,
       "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:review_standing}}\") = CASE WHEN FIELD(\"{{field:next_review_date}}\") IS NULL THEN 'No Review Date' WHEN FIELD(\"{{field:days_until_review}}\") < 0 THEN 'Overdue' WHEN FIELD(\"{{field:days_until_review}}\") <= 30 THEN 'Due Soon' ELSE 'On Track' END\nWHERE submission_id = @submission_id",
       "tooltip": "Sets Review Standing from Days Until Review."
+    },
+    {
+      "formReferenceId": "grc.entity-questionnaire",
+      "key": "calc_questions_total",
+      "label": "Question Count",
+      "outputKey": "questions_total",
+      "executeOn": "linked-change",
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questions_total}}\") = (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\"))\nWHERE submission_id = @submission_id",
+      "tooltip": "Counts the answer records on this questionnaire."
+    },
+    {
+      "formReferenceId": "grc.entity-questionnaire",
+      "key": "calc_questions_answered",
+      "label": "Answered Count",
+      "outputKey": "questions_answered",
+      "executeOn": "linked-change",
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questions_answered}}\") = (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND FIELD(\"{{field:grc.questionnaire-answer:answer_complete}}\") = 'Yes')\nWHERE submission_id = @submission_id",
+      "tooltip": "Counts questions that already have an answer."
+    },
+    {
+      "formReferenceId": "grc.entity-questionnaire",
+      "key": "calc_questions_remaining",
+      "label": "Remaining Count",
+      "outputKey": "questions_remaining",
+      "executeOn": "linked-change",
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questions_remaining}}\") = (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\")) - (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND FIELD(\"{{field:grc.questionnaire-answer:answer_complete}}\") = 'Yes')\nWHERE submission_id = @submission_id",
+      "tooltip": "Questions that still need an answer."
+    },
+    {
+      "formReferenceId": "grc.entity-questionnaire",
+      "key": "calc_questionnaire_score",
+      "label": "Questionnaire Score",
+      "outputKey": "questionnaire_score",
+      "executeOn": "linked-change",
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questionnaire_score}}\") = (SELECT SUM(FIELD(\"{{field:grc.questionnaire-answer:weighted_score}}\")) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND FIELD(\"{{field:grc.questionnaire-answer:answer_complete}}\") = 'Yes')\nWHERE submission_id = @submission_id",
+      "tooltip": "Adds the weighted score of each answered question. Change the question weights or this SQL to change the rule."
     }
   ],
   "roles": [

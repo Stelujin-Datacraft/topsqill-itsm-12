@@ -746,7 +746,7 @@ case 'textarea':
             <Input
               id={field.id}
               type="number"
-              value={formData[field.id] || ''}
+              value={formData[field.id] ?? ''}
               onChange={handleNumberChange}
               placeholder={field.placeholder}
               disabled={!fieldState.isEnabled}

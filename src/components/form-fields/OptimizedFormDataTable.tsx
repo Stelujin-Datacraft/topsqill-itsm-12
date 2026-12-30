@@ -25,6 +25,7 @@ import { CrossReferenceResponseCell } from './CrossReferenceResponseCell';
 import { CrossReferenceEvidenceCell } from './CrossReferenceEvidenceCell';
 import { useProject } from '@/contexts/ProjectContext';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
+import { useAuth } from '@/contexts/AuthContext';
 interface FilterCondition extends TypedConditionMetadata {
   id: string;
   field: string;
@@ -118,7 +119,10 @@ export function OptimizedFormDataTable({
   const actionsAvailable = !disabled || Boolean(onRequestEdit);
   const conditionContext = useFormConditionContext();
   const { currentProject } = useProject();
-  const { hasPermission } = useUnifiedAccessControl(currentProject?.id);
+  const { hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl(currentProject?.id);
+  const { userProfile } = useAuth();
+  const canSeeAdminFields = isOrgAdmin || isProjectAdmin || userProfile?.role === 'admin';
+  const hideRecordLinks = Boolean(responseEditor && !canSeeAdminFields);
   const canEditResponses = Boolean(responseEditor && hasPermission('forms', 'update', config.targetFormId));
   const { getUserDisplayName, getGroupDisplayName } = useUsersAndGroups();
   const [searchTerm, setSearchTerm] = useState('');
@@ -638,7 +642,7 @@ export function OptimizedFormDataTable({
       ? value 
       : formatCellValue(value, fieldType);
 
-    if (isHyperlink && row.id) {
+    if (isHyperlink && row.id && !hideRecordLinks) {
       return (
         <OpenLink to={`/submission/${row.id}`} className="font-mono text-sm">
           {formattedValue}
@@ -1144,6 +1148,7 @@ export function OptimizedFormDataTable({
                       {config.enableSorting && !isCrossReference && getSortIcon(fieldId, sortConditions)}
                     </div>
                   </TableHead>)}
+                {responseEditor && <TableHead className="text-primary">Progress</TableHead>}
                 {responseEditor && <TableHead className="min-w-[14rem] text-primary">Answer</TableHead>}
                 {isCrossReference && !disabled && <TableHead className="w-px px-2 py-1.5"><span className="sr-only">Remove</span></TableHead>}
                 {isCrossReference && <TableHead className={fillColumn} />}
@@ -1153,14 +1158,14 @@ export function OptimizedFormDataTable({
             </TableHeader>
             <TableBody>
               {(responseEditor ? isAutoSelectionLoading && displayData.length === 0 : loading && !(isCrossReference && selectedRecords.length > 0)) ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 1 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left" : "py-8 text-center"}>
+                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 2 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left" : "py-8 text-center"}>
                     <div className={`flex items-center gap-2 ${isCrossReference ? "justify-start" : "justify-center"}`}>
                       <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-primary"></div>
                       Loading...
                     </div>
                   </TableCell>
                 </TableRow> : displayData.length === 0 ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 1 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left text-gray-500" : "py-8 text-center text-gray-500"}>
+                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 2 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left text-gray-500" : "py-8 text-center text-gray-500"}>
                     {error ? 'Error loading data' : isCrossReference ? 'No records selected' : 'No submissions have been made yet!'}
                     {config.isParentReference && !error && !isCrossReference && <div className="mt-1 text-sm">
                         Parent form records will appear here when available
@@ -1187,6 +1192,9 @@ export function OptimizedFormDataTable({
                           {renderCellWithHyperlink(row, fieldId, field?.field_type, isHyperlink)}
                         </TableCell>;
               })}
+                    {responseEditor && <TableCell className="px-3 py-1.5 text-sm">
+                      {getCrossReferenceResponse(responseEditor, row).value ? 'Answered' : 'Remaining'}
+                    </TableCell>}
                     {responseEditor && (() => {
                       const { fieldId, value, control, choices } = getCrossReferenceResponse(responseEditor, row);
                       const question = String(row[responseEditor.questionFieldId] || '');
@@ -1203,6 +1211,7 @@ export function OptimizedFormDataTable({
                             label={`Answer for ${question || row.submission_ref_id}`}
                             disabled={!canEditResponses}
                             onSaved={(id, values) => onResponseSaved?.(id, values)}
+                            scoreEditor={responseEditor}
                           />
                           {responseEditor.notesFieldId && <CrossReferenceResponseCell
                             recordId={row.id}

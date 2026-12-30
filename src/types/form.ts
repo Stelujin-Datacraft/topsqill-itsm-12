@@ -111,6 +111,8 @@ export interface FormField {
     /** System fields (e.g. Status) cannot be deleted by users */
     isSystemField?: boolean;
     displayAsLifecycle?: boolean;
+    /** Only an administrator sees this field. */
+    adminOnly?: boolean;
     showWithoutCondition?: boolean;
     requireCommentOnChange?: boolean;
     slaWarningHours?: number | null;
