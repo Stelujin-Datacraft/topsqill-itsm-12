@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { crossReferenceEvidence, getCrossReferenceResponse, parseCustomValues } from './crossReferenceResponse';
-import { parseScaleChoices } from './questionnaireScore';
+import { parseScaleChoices, scoreAnswer } from './questionnaireScore';
 
 assert.deepEqual(
   parseScaleChoices('1 Rare, 2 Unlikely, 3 Possible, 4 Likely, 5 Almost certain, over the next 12 months.'),
@@ -16,6 +16,7 @@ const editor = {
   responseTypeFieldId: 'type',
   answerFieldIds: { Text: 'text', 'Yes or No': 'binary', 'Rating 1 to 5': 'rating', 'Custom Values': 'custom' },
   customValuesFieldId: 'choices',
+  customSelectionFieldId: 'selection',
   evidenceFieldId: 'evidence',
   ratingChoicesFieldId: 'ratingChoices',
 };
@@ -28,6 +29,18 @@ assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Custom Values', cust
   fieldId: 'custom', value: 'Mitigate', control: 'select', choices: ['Mitigate', 'Transfer', 'Avoid', 'Accept'],
 });
 assert.equal(getCrossReferenceResponse(editor, { type: 'Custom Values', choices: '' }).control, 'text');
+assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Custom Values', custom: 'Mitigate\nAccept', choices: 'Mitigate\nTransfer\nAvoid\nAccept', selection: 'Multiple choices' }), {
+  fieldId: 'custom', value: 'Mitigate\nAccept', control: 'multi', choices: ['Mitigate', 'Transfer', 'Avoid', 'Accept'],
+});
+assert.equal(getCrossReferenceResponse(editor, { type: 'Custom Values', custom: 'Mitigate', choices: 'Mitigate\nTransfer\nAvoid\nAccept', selection: 'One choice' }).control, 'select');
+assert.deepEqual(scoreAnswer({
+  type: 'Custom Values',
+  custom: 'Mitigate\nAccept',
+  weight: 2,
+  values: 'Mitigate=1\nTransfer=1\nAvoid=1\nAccept=2',
+}, { responseType: 'type', custom: 'custom', questionWeight: 'weight', valueWeights: 'values' }), {
+  complete: true, score: 3, weighted: 6,
+});
 assert.deepEqual(crossReferenceEvidence(editor, { evidence: [{ name: 'memo.pdf', url: 'https://example.test/memo.pdf' }] }), [
   { name: 'memo.pdf', url: 'https://example.test/memo.pdf' },
 ]);

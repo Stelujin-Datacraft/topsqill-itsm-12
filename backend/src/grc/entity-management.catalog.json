@@ -720,7 +720,20 @@
           "required": false,
           "page": "Question",
           "placeholder": "One value per line",
-          "tooltip": "Used when Response Type is Custom Values. Enter one choice per line, for example Mitigate, Transfer, Avoid, and Accept."
+          "tooltip": "Used when Response Type is Custom Values. Enter one choice per line, for example Mitigate, Transfer, Avoid, and Accept. The questionnaire shows these choices."
+        },
+        {
+          "key": "custom_selection",
+          "label": "Custom Selection",
+          "type": "select",
+          "required": false,
+          "page": "Question",
+          "options": [
+            "One choice",
+            "Multiple choices"
+          ],
+          "defaultValue": "One choice",
+          "tooltip": "Used when Response Type is Custom Values. One choice lets the user select one value. Multiple choices lets the user select more than one."
         },
         {
           "key": "rating_choices",
@@ -1020,6 +1033,19 @@
           "tooltip": "Copied from the question. These are the choices for a Custom Values response."
         },
         {
+          "key": "custom_selection",
+          "label": "Custom Selection",
+          "type": "select",
+          "required": false,
+          "page": "Question",
+          "options": [
+            "One choice",
+            "Multiple choices"
+          ],
+          "readOnly": true,
+          "tooltip": "Copied from the question. One choice or Multiple choices."
+        },
+        {
           "key": "rating_choices",
           "label": "Rating Choices",
           "type": "textarea",
@@ -1109,7 +1135,7 @@
           "type": "text",
           "required": false,
           "page": "Answer",
-          "tooltip": "Use this when Response Type is Custom Values. The choices are the Custom Values copied from the question."
+          "tooltip": "Use this when Response Type is Custom Values. The user selects from the Custom Values copied from the question. Multiple choices are stored one per line."
         },
         {
           "key": "answer_notes",
@@ -1377,8 +1403,7 @@
       "parentLibraryKey": "questionnaire",
       "displayKeys": [
         "question_id",
-        "question_text",
-        "response_type"
+        "question_text"
       ],
       "responseEditor": {
         "questionKey": "question_text",
@@ -1391,6 +1416,7 @@
         },
         "notesKey": "answer_notes",
         "customValuesKey": "custom_values",
+        "customSelectionKey": "custom_selection",
         "evidenceKey": "answer_evidence",
         "ratingChoicesKey": "rating_choices",
         "questionWeightKey": "question_weight",

@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import {
   ENTITY_CALCULATIONS,
+  ENTITY_CHILD_LINKS,
   ENTITY_MANAGEMENT_FORMS,
   ENTITY_MANAGEMENT_REFERENCE_IDS,
   ENTITY_REFERENCE_ID,
@@ -124,6 +125,8 @@ assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Questi
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_evidence')?.type, 'file');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'response_type')?.options?.includes('Custom Values'), true);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_values')?.type, 'textarea');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_selection')?.type, 'select');
+assert.deepEqual(ENTITY_CHILD_LINKS.find((link) => link.libraryKey === 'answers')?.displayKeys, ['question_id', 'question_text']);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_custom')?.type, 'text');
 assert.equal(entity.fields.find((field) => field.key === 'questionnaires')?.type, 'child-cross-reference');
 assert.equal(entity.fields.some((field) => field.key === 'entity_types' || field.key === 'entity_tier'), false);
@@ -428,6 +431,7 @@ assert.deepEqual(responseEditor, {
   },
   notesFieldId: answerField('answer_notes').id,
   customValuesFieldId: answerField('custom_values').id,
+  customSelectionFieldId: answerField('custom_selection').id,
   evidenceFieldId: answerField('answer_evidence').id,
   ratingChoicesFieldId: answerField('rating_choices').id,
   questionWeightFieldId: answerField('question_weight').id,
@@ -442,6 +446,8 @@ const itQuestionField = (key: string) => db.tables.form_fields.find(
 const itQuestion = db.tables.form_submissions.find((row) => row.form_id === questionForm.id && row.submission_data[itQuestionField('question_id').id] === 'Q-IT-08');
 assert.equal(itQuestion.submission_data[itQuestionField('response_type').id], 'Custom Values');
 assert.equal(itQuestion.submission_data[itQuestionField('custom_values').id], 'Mitigate\nTransfer\nAvoid\nAccept');
+assert.equal(itQuestion.submission_data[itQuestionField('custom_selection').id], 'One choice');
+assert.deepEqual(JSON.parse(answersGrid.custom_config).displayColumns, [answerField('question_id').id, answerField('question_text').id]);
 assert.equal(itQuestion.submission_data[itQuestionField('question_weight').id], 1);
 assert.equal(itQuestion.submission_data[itQuestionField('value_weights').id], 'Mitigate=1\nTransfer=1\nAvoid=1\nAccept=1');
 const likelihoodQuestion = db.tables.form_submissions.find((row) => row.form_id === questionForm.id && row.submission_data[itQuestionField('question_id').id] === 'Q-OPS-02');

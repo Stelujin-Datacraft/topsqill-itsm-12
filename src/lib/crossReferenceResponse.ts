@@ -4,6 +4,7 @@ export interface CrossReferenceResponseEditor {
   answerFieldIds: Record<string, string>;
   notesFieldId?: string;
   customValuesFieldId?: string;
+  customSelectionFieldId?: string;
   evidenceFieldId?: string;
   ratingChoicesFieldId?: string;
   questionWeightFieldId?: string;
@@ -53,10 +54,16 @@ export function getCrossReferenceResponse(
     ? parseCustomValues(row[editor.ratingChoicesFieldId])
     : [];
   const choices = type === 'Custom Values' ? customValueChoices(editor, row) : ratingChoices;
-  const control = type === 'Yes or No' || type === 'Rating 1 to 5' || (type === 'Custom Values' && choices.length > 0)
-    ? 'select' as const
-    : 'text' as const;
+  const multiple = type === 'Custom Values' && editor.customSelectionFieldId
+    ? scalar(row[editor.customSelectionFieldId]) === 'Multiple choices'
+    : false;
+  const control = type === 'Custom Values' && choices.length > 0 && multiple
+    ? 'multi' as const
+    : type === 'Yes or No' || type === 'Rating 1 to 5' || (type === 'Custom Values' && choices.length > 0)
+      ? 'select' as const
+      : 'text' as const;
   let value = raw === '-' ? '' : raw;
+  if (control === 'multi') value = value.split('\n').map((item) => item.trim()).filter(Boolean).join('\n');
   if (ratingChoices.length && /^\d+$/.test(value)) {
     value = ratingChoices.find((choice) => choice.startsWith(`${value} `)) || value;
   }

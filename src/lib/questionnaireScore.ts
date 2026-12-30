@@ -73,8 +73,15 @@ export function scoreAnswer(row: Record<string, unknown>, fields: {
   const answer = selectedAnswer(row, fields);
   if (!answer) return { complete: false, score: null, weighted: null };
   const weights = parseValueWeights(fields.valueWeights ? row[fields.valueWeights] : '');
-  const leading = answer.match(/^\d+/)?.[0];
-  const valueWeight = weights.get(answer) ?? (leading ? weights.get(leading) : undefined) ?? (leading ? Number(leading) : null);
+  const type = fields.responseType ? scalar(row[fields.responseType]) : '';
+  const selected = type === 'Custom Values' ? answer.split('\n').map((item) => item.trim()).filter(Boolean) : [answer];
+  const parts = selected.map((choice) => {
+    const leading = choice.match(/^\d+/)?.[0];
+    return weights.get(choice) ?? (leading ? weights.get(leading) : undefined) ?? (leading ? Number(leading) : null);
+  });
+  const valueWeight = parts.some((part) => part == null || !Number.isFinite(part))
+    ? null
+    : parts.reduce((sum, part) => sum + (part || 0), 0);
   const questionWeightRaw = fields.questionWeight ? Number(scalar(row[fields.questionWeight]) || '1') : 1;
   const questionWeight = Number.isFinite(questionWeightRaw) && questionWeightRaw > 0 ? questionWeightRaw : 1;
   if (valueWeight == null || !Number.isFinite(valueWeight)) return { complete: true, score: null, weighted: null };

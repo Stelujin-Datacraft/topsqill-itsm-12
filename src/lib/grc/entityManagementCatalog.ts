@@ -106,6 +106,7 @@ export const PREVIOUS_ROLLUP_METHOD_OPTIONS = ['Highest', 'Average', 'Weighted']
 export const ROLLUP_METHOD_OPTIONS = ['Highest', 'Average', 'Weighted', 'Lowest', 'Sum'] as const;
 export const SOURCE_FORM_OPTIONS = ['Asset Register', 'Entity', 'None'] as const;
 export { ASSESSMENT_APPROACH_OPTIONS, QUESTION_RESPONSE_OPTIONS, PREVIOUS_QUESTION_RESPONSE_OPTIONS, QUESTION_REQUIRED_OPTIONS } from '@/lib/grc/riskAssessmentStarters';
+export const CUSTOM_SELECTION_OPTIONS = ['One choice', 'Multiple choices'] as const;
 export const ANSWER_RATING_OPTIONS = ['1', '2', '3', '4', '5'] as const;
 export const PREVIOUS_ENTITY_PAGE_NAMES: Record<string, string> = {
   'Group Identification': 'Type Identification',
@@ -188,6 +189,7 @@ export interface EntityChildLink {
     answerKeys: Readonly<Record<string, string>>;
     notesKey?: string;
     customValuesKey?: string;
+    customSelectionKey?: string;
     evidenceKey?: string;
     ratingChoicesKey?: string;
     questionWeightKey?: string;
@@ -389,7 +391,8 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_category', label: 'Question Category', type: 'text', required: true, page: 'Question' },
       { key: 'question_text', label: 'Question', type: 'text', required: true, page: 'Question' },
       { key: 'response_type', label: 'Response Type', type: 'select', required: true, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, defaultValue: 'Text' },
-      { key: 'custom_values', label: 'Custom Values', type: 'textarea', required: false, page: 'Question', placeholder: 'One value per line', tooltip: 'Used when Response Type is Custom Values. Enter one choice per line, for example Mitigate, Transfer, Avoid, and Accept.' },
+      { key: 'custom_values', label: 'Custom Values', type: 'textarea', required: false, page: 'Question', placeholder: 'One value per line', tooltip: 'Used when Response Type is Custom Values. Enter one choice per line, for example Mitigate, Transfer, Avoid, and Accept. The questionnaire shows these choices.' },
+      { key: 'custom_selection', label: 'Custom Selection', type: 'select', required: false, page: 'Question', options: CUSTOM_SELECTION_OPTIONS, defaultValue: 'One choice', tooltip: 'Used when Response Type is Custom Values. One choice lets the user select one value. Multiple choices lets the user select more than one.' },
       { key: 'rating_choices', label: 'Rating Choices', type: 'textarea', required: false, page: 'Question', readOnly: true, tooltip: 'Filled from the assessment likelihood or impact scale. The generated answer uses these as a dropdown.' },
       { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', defaultValue: '1', adminOnly: true, tooltip: 'Weight of this question in the questionnaire score. Only an administrator sees this field.' },
       { key: 'value_weights', label: 'Value Weights', type: 'textarea', required: false, page: 'Question', adminOnly: true, placeholder: 'One choice=weight per line', tooltip: 'Weight of each dropdown answer. Example: Yes=1. Only an administrator sees this field.' },
@@ -436,6 +439,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_text', label: 'Question', type: 'textarea', required: true, page: 'Question', readOnly: true },
       { key: 'response_type', label: 'Response Type', type: 'select', required: false, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, readOnly: true },
       { key: 'custom_values', label: 'Custom Values', type: 'textarea', required: false, page: 'Question', readOnly: true, tooltip: 'Copied from the question. These are the choices for a Custom Values response.' },
+      { key: 'custom_selection', label: 'Custom Selection', type: 'select', required: false, page: 'Question', options: CUSTOM_SELECTION_OPTIONS, readOnly: true, tooltip: 'Copied from the question. One choice or Multiple choices.' },
       { key: 'rating_choices', label: 'Rating Choices', type: 'textarea', required: false, page: 'Question', readOnly: true, tooltip: 'Copied from the assessment likelihood or impact scale. The answer uses these as a dropdown.' },
       { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', readOnly: true, adminOnly: true, tooltip: 'Copied from the question. Only an administrator sees this field.' },
       { key: 'value_weights', label: 'Value Weights', type: 'textarea', required: false, page: 'Question', readOnly: true, adminOnly: true, tooltip: 'Copied from the question. Only an administrator sees this field.' },
@@ -444,7 +448,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'answer_yes_no', label: 'Yes or No Answer', type: 'select', required: false, page: 'Answer', options: YES_NO_OPTIONS, tooltip: 'Use this when Response Type is Yes or No.' },
       { key: 'answer_rating', label: 'Rating Answer', type: 'select', required: false, page: 'Answer', options: ANSWER_RATING_OPTIONS, tooltip: 'Use this when Response Type is Rating 1 to 5.' },
       { key: 'answer_text', label: 'Text Answer', type: 'textarea', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Text, or to add detail to another answer.' },
-      { key: 'answer_custom', label: 'Custom Value Answer', type: 'text', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Custom Values. The choices are the Custom Values copied from the question.' },
+      { key: 'answer_custom', label: 'Custom Value Answer', type: 'text', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Custom Values. The user selects from the Custom Values copied from the question. Multiple choices are stored one per line.' },
       { key: 'answer_notes', label: 'Notes', type: 'textarea', required: false, page: 'Answer' },
       { key: 'answer_evidence', label: 'Evidence', type: 'file', required: false, page: 'Answer', tooltip: 'Evidence for this answer. This is separate from the entity evidence file.' },
       { key: 'answer_complete', label: 'Answer Complete', type: 'select', required: false, page: 'Answer', options: QUESTION_REQUIRED_OPTIONS, readOnly: true, tooltip: 'Yes when this question has an answer.' },
@@ -483,13 +487,14 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
     libraryKey: 'answers',
     parentReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID,
     parentLibraryKey: 'questionnaire',
-    displayKeys: ['question_id', 'question_text', 'response_type'],
+    displayKeys: ['question_id', 'question_text'],
     responseEditor: {
       questionKey: 'question_text',
       responseTypeKey: 'response_type',
       answerKeys: { Text: 'answer_text', 'Yes or No': 'answer_yes_no', 'Rating 1 to 5': 'answer_rating', 'Custom Values': 'answer_custom' },
       notesKey: 'answer_notes',
       customValuesKey: 'custom_values',
+      customSelectionKey: 'custom_selection',
       evidenceKey: 'answer_evidence',
       ratingChoicesKey: 'rating_choices',
       questionWeightKey: 'question_weight',

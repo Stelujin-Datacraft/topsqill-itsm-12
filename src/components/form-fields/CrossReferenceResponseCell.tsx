@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { backend as supabase } from '@/services/api';
@@ -33,7 +34,7 @@ export function CrossReferenceResponseCell({
   formId: string;
   fieldId: string;
   value: string;
-  control: 'text' | 'select';
+  control: 'text' | 'select' | 'multi';
   options: unknown;
   label: string;
   disabled?: boolean;
@@ -44,11 +45,20 @@ export function CrossReferenceResponseCell({
   const [draft, setDraft] = useState(value);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const savingRef = useRef(false);
+  const queuedRef = useRef<string | null>(null);
+  const savedRef = useRef(value);
+  const draftRef = useRef(value);
 
-  useEffect(() => { setDraft(value); }, [value, recordId, fieldId]);
+  useEffect(() => { setDraft(value); savedRef.current = value; draftRef.current = value; }, [value, recordId, fieldId]);
 
   const save = async (next: string) => {
-    if (disabled || saving || next === value) return;
+    if (disabled || next === savedRef.current) return;
+    if (savingRef.current) {
+      queuedRef.current = next;
+      return;
+    }
+    savingRef.current = true;
     setSaving(true);
     setError('');
     try {
@@ -103,14 +113,49 @@ export function CrossReferenceResponseCell({
           FormRuleWorkflowTrigger.evaluateAndTriggerWorkflows(formId, enhanced, recordId, userProfile.id),
         ]).catch((err) => console.error('Inline answer workflow trigger error:', err));
       }
+      savedRef.current = next;
       onSaved(recordId, prepared);
     } catch (err) {
-      setDraft(value);
+      queuedRef.current = null;
+      setDraft(savedRef.current);
       setError(err instanceof Error ? err.message : 'The answer could not be saved');
     } finally {
+      savingRef.current = false;
       setSaving(false);
+      const queued = queuedRef.current;
+      queuedRef.current = null;
+      if (queued != null && queued !== savedRef.current) void save(queued);
     }
   };
+
+  if (control === 'multi') {
+    const choices = optionLabels(options);
+    const selected = new Set(draft.split('\n').map((item) => item.trim()).filter(Boolean));
+    return (
+      <div className="min-w-[8rem] space-y-1">
+        {choices.map((choice) => (
+          <label key={choice} className="flex items-center gap-2 text-sm">
+            <Checkbox
+              aria-label={`${label}: ${choice}`}
+              checked={selected.has(choice)}
+              disabled={disabled}
+              onCheckedChange={(checked) => {
+                const next = new Set(draftRef.current.split('\n').map((item) => item.trim()).filter(Boolean));
+                if (checked) next.add(choice);
+                else next.delete(choice);
+                const valueNext = choices.filter((item) => next.has(item)).join('\n');
+                draftRef.current = valueNext;
+                setDraft(valueNext);
+                void save(valueNext);
+              }}
+            />
+            <span>{choice}</span>
+          </label>
+        ))}
+        {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+      </div>
+    );
+  }
 
   if (control === 'select') {
     const choices = optionLabels(options);
