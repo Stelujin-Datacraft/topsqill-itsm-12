@@ -24,10 +24,10 @@ import { crossReferenceEvidence, crossReferenceGuidance, crossReferenceNote, get
 import { crossReferenceActionVisible } from '@/lib/crossReferenceActions';
 import { CrossReferenceGridAI } from './CrossReferenceGridAI';
 import { CrossReferenceResponseCell } from './CrossReferenceResponseCell';
-import { CrossReferenceEvidenceCell } from './CrossReferenceEvidenceCell';
+import { CrossReferenceGridExtras } from './CrossReferenceGridExtras';
 import { useProject } from '@/contexts/ProjectContext';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
-import { useAuth } from '@/contexts/AuthContext';
+import { useEffectiveUser } from '@/hooks/useEffectiveUser';
 interface FilterCondition extends TypedConditionMetadata {
   id: string;
   field: string;
@@ -132,8 +132,8 @@ export function OptimizedFormDataTable({
   const conditionContext = useFormConditionContext();
   const { currentProject } = useProject();
   const { hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl(currentProject?.id);
-  const { userProfile } = useAuth();
-  const canSeeAdminFields = isOrgAdmin || isProjectAdmin || userProfile?.role === 'admin';
+  const { effectiveRole } = useEffectiveUser();
+  const canSeeAdminFields = isOrgAdmin || isProjectAdmin || effectiveRole === 'admin';
   const hideRecordLinks = Boolean(responseEditor && !canSeeAdminFields);
   const canEditResponses = Boolean(responseEditor && hasPermission('forms', 'update', config.targetFormId));
   const { getUserDisplayName, getGroupDisplayName } = useUsersAndGroups();
@@ -1160,7 +1160,7 @@ export function OptimizedFormDataTable({
           </div>
         ) : (
         <div className={responseEditor ? "w-full overflow-x-auto rounded-lg border border-primary/20 bg-background" : isCrossReference ? "w-max min-w-full overflow-x-auto rounded-lg border border-primary/20 bg-background" : "mt-4 overflow-x-auto rounded-lg border border-border"}>
-          <Table className={responseEditor ? "min-w-[34rem]" : isCrossReference ? "w-max min-w-full" : undefined} wrapperClassName={isCrossReference && !responseEditor ? "w-max min-w-full" : undefined}>
+          <Table className={responseEditor ? "min-w-[42rem]" : isCrossReference ? "w-max min-w-full" : undefined} wrapperClassName={isCrossReference && !responseEditor ? "w-max min-w-full" : undefined}>
             <TableHeader>
               <TableRow className={isCrossReference ? "bg-primary/15" : "bg-primary/5"}>
                 <TableHead className={isCrossReference ? `${packedColumn} text-primary` : "w-32"}>Ref ID</TableHead>
@@ -1171,7 +1171,7 @@ export function OptimizedFormDataTable({
                     </div>
                   </TableHead>)}
                 {responseEditor && <TableHead className="text-primary">Progress</TableHead>}
-                {responseEditor && <TableHead className="min-w-[14rem] text-primary">Answer</TableHead>}
+                {responseEditor && <TableHead className="min-w-[20rem] text-primary">Answer</TableHead>}
                 {isCrossReference && !disabled && <TableHead className="w-px px-2 py-1.5"><span className="sr-only">Remove</span></TableHead>}
                 {isCrossReference && <TableHead className={fillColumn} />}
                 {!isCrossReference && <TableHead>Status</TableHead>}
@@ -1195,7 +1195,7 @@ export function OptimizedFormDataTable({
                   </TableCell>
                   </TableRow> : displayData.map((row, index) => <TableRow key={row.id || index} className={isCrossReference ? "bg-background hover:bg-primary/5" : undefined}>
                     <TableCell className={isCrossReference ? `${packedColumn} font-mono text-sm text-primary` : "font-mono text-sm"}>
-                      {isCrossReference ? <span className="inline-flex rounded-md bg-primary/10 px-2 py-0.5 font-mono text-xs font-medium text-primary">{renderCellWithHyperlink(
+                      {isCrossReference ? <span className={`inline-flex rounded-md px-2 py-0.5 font-mono text-xs font-medium ${hideRecordLinks ? 'bg-muted text-foreground' : 'bg-primary/10 text-primary'}`}>{renderCellWithHyperlink(
                         row, 
                         'submission_ref_id', 
                         undefined, 
@@ -1221,41 +1221,35 @@ export function OptimizedFormDataTable({
                       const { fieldId, value, control, choices } = getCrossReferenceResponse(responseEditor, row);
                       const question = String(row[responseEditor.questionFieldId] || '');
                       const field = formFields.find((item) => item.id === fieldId);
-                      return <TableCell className="min-w-[14rem] px-3 py-1.5 align-top">
-                        {fieldId ? <div className="space-y-2">
-                          {crossReferenceGuidance(responseEditor, row) && <div className="space-y-1"><p className="text-xs font-medium text-foreground">Notes</p><p className="whitespace-pre-wrap text-xs text-muted-foreground">{crossReferenceGuidance(responseEditor, row)}</p></div>}
-                          <CrossReferenceResponseCell
+                      return <TableCell className="min-w-[20rem] px-3 py-1.5 align-middle">
+                        {fieldId ? <div className="flex items-start gap-1">
+                          <div className="min-w-[9rem] flex-1">
+                            <CrossReferenceResponseCell
+                              recordId={row.id}
+                              formId={config.targetFormId}
+                              fieldId={fieldId}
+                              value={value}
+                              control={control}
+                              options={choices.length > 0 ? choices : field?.options}
+                              label={`Answer for ${question || row.submission_ref_id}`}
+                              disabled={!canEditResponses}
+                              onSaved={(id, values) => onResponseSaved?.(id, values)}
+                              scoreEditor={responseEditor}
+                            />
+                          </div>
+                          <div className="shrink-0 pt-0.5">
+                          <CrossReferenceGridExtras
                             recordId={row.id}
                             formId={config.targetFormId}
-                            fieldId={fieldId}
-                            value={value}
-                            control={control}
-                            options={choices.length > 0 ? choices : field?.options}
-                            label={`Answer for ${question || row.submission_ref_id}`}
+                            question={question || String(row.submission_ref_id || '')}
+                            guidance={crossReferenceGuidance(responseEditor, row)}
+                            note={crossReferenceNote(responseEditor, row)}
+                            evidence={crossReferenceEvidence(responseEditor, row)}
+                            editor={responseEditor}
                             disabled={!canEditResponses}
-                            onSaved={(id, values) => onResponseSaved?.(id, values)}
-                            scoreEditor={responseEditor}
+                            onSaved={onResponseSaved}
                           />
-                          {responseEditor.notesFieldId && <CrossReferenceResponseCell
-                            recordId={row.id}
-                            formId={config.targetFormId}
-                            fieldId={responseEditor.notesFieldId}
-                            value={crossReferenceNote(responseEditor, row)}
-                            control="text"
-                            options={[]}
-                            label={`Notes for ${question || row.submission_ref_id}`}
-                            disabled={!canEditResponses}
-                            onSaved={(id, values) => onResponseSaved?.(id, values)}
-                          />}
-                          {responseEditor.evidenceFieldId && <CrossReferenceEvidenceCell
-                            recordId={row.id}
-                            formId={config.targetFormId}
-                            fieldId={responseEditor.evidenceFieldId}
-                            value={crossReferenceEvidence(responseEditor, row)}
-                            label={`Evidence for ${question || row.submission_ref_id}`}
-                            disabled={!canEditResponses}
-                            onSaved={(id, values) => onResponseSaved?.(id, values)}
-                          />}
+                          </div>
                         </div> : '—'}
                       </TableCell>;
                     })()}

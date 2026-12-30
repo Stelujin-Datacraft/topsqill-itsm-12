@@ -29,6 +29,7 @@ export function CrossReferenceResponseCell({
   disabled,
   onSaved,
   scoreEditor,
+  flushRef,
 }: {
   recordId: string;
   formId: string;
@@ -40,6 +41,7 @@ export function CrossReferenceResponseCell({
   disabled?: boolean;
   onSaved: (id: string, values: Record<string, unknown>) => void;
   scoreEditor?: CrossReferenceResponseEditor;
+  flushRef?: { current: (() => Promise<void>) | null };
 }) {
   const { userProfile } = useAuth();
   const [draft, setDraft] = useState(value);
@@ -51,6 +53,11 @@ export function CrossReferenceResponseCell({
   const draftRef = useRef(value);
 
   useEffect(() => { setDraft(value); savedRef.current = value; draftRef.current = value; }, [value, recordId, fieldId]);
+  useEffect(() => {
+    if (!flushRef) return;
+    flushRef.current = async () => { await save(draftRef.current); };
+    return () => { flushRef.current = null; };
+  });
 
   const save = async (next: string) => {
     if (disabled || next === savedRef.current) return;
@@ -189,10 +196,13 @@ export function CrossReferenceResponseCell({
         aria-label={label}
         value={draft}
         disabled={disabled || saving}
-        placeholder={label.startsWith('Notes') ? 'Notes' : 'Enter answer'}
+        placeholder={label.startsWith('Comment') || label.startsWith('Notes') ? 'Comment' : 'Enter answer'}
         className="min-h-[3.25rem] resize-y bg-background text-sm"
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={() => { void save(draft); }}
+        onChange={(event) => {
+          draftRef.current = event.target.value;
+          setDraft(event.target.value);
+        }}
+        onBlur={() => { void save(draftRef.current); }}
       />
       {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
     </div>
