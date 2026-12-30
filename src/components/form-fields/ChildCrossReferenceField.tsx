@@ -23,6 +23,7 @@ interface ChildCrossReferenceFieldProps {
   disabled?: boolean;
   currentFormId?: string;
   currentSubmissionId?: string;
+  formData?: Record<string, any>;
   onRequestEdit?: () => void;
 }
 export function ChildCrossReferenceField({
@@ -35,6 +36,7 @@ export function ChildCrossReferenceField({
   disabled,
   currentFormId,
   currentSubmissionId,
+  formData = {},
   onRequestEdit,
 }: ChildCrossReferenceFieldProps) {
   const navigate = useNavigate();
@@ -150,7 +152,15 @@ export function ChildCrossReferenceField({
     isChildField: true,
     selectionLayout: field.customConfig.selectionLayout || 'table',
     singleDisplayField: field.customConfig.singleDisplayField || '',
-    filterLogic: field.customConfig.filterLogic || ''
+    filterLogic: field.customConfig.filterLogic || '',
+    showSelectRecords: field.customConfig.showSelectRecords,
+    showCreateAndLink: field.customConfig.showCreateAndLink,
+    selectRecordsFilters: field.customConfig.selectRecordsFilters || [],
+    createAndLinkFilters: field.customConfig.createAndLinkFilters || [],
+    selectRecordsFilterLogic: field.customConfig.selectRecordsFilterLogic || '',
+    createAndLinkFilterLogic: field.customConfig.createAndLinkFilterLogic || '',
+    aiSummary: field.customConfig.aiSummary === true,
+    aiAutofill: field.customConfig.aiAutofill === true,
   } : null;
 
   // Show configuration prompt only if no auto-configuration exists
@@ -171,7 +181,7 @@ export function ChildCrossReferenceField({
 
   // Show the optimized data table with auto-generated configuration
   return <div className="w-full space-y-2">
-      <OptimizedFormDataTable config={tableConfig} fieldType="child-cross-reference" value={value} onChange={handleSelectionChange} autoSelectedRecords={autoSelectedRecords} isAutoSelectionLoading={autoSelectionLoading} key={refreshTrigger} canCreateRecord={canCreateRecord} onCreateRecord={handleCreateRecord} createRecordLabel="Create & Link" createRecordDisabled={locked} disabled={locked} onRequestEdit={!readOnly && onRequestEdit ? (action) => { setPendingAction(action); onRequestEdit(); } : undefined} pendingAction={pendingAction} onPendingActionHandled={() => setPendingAction(null)} responseEditor={responseEditor || undefined} onResponseSaved={updateRecord} />
+      <OptimizedFormDataTable config={tableConfig} fieldType="child-cross-reference" value={value} onChange={handleSelectionChange} autoSelectedRecords={autoSelectedRecords} isAutoSelectionLoading={autoSelectionLoading} key={refreshTrigger} canCreateRecord={canCreateRecord} onCreateRecord={handleCreateRecord} createRecordLabel="Create & Link" createRecordDisabled={locked} disabled={locked} currentFormData={formData} onRequestEdit={!readOnly && onRequestEdit ? (action) => { setPendingAction(action); onRequestEdit(); } : undefined} pendingAction={pendingAction} onPendingActionHandled={() => setPendingAction(null)} responseEditor={responseEditor || undefined} onResponseSaved={updateRecord} />
       
       {error && <p className="text-sm text-red-500">{error}</p>}
 

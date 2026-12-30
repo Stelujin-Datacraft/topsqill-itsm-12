@@ -292,6 +292,24 @@ export interface FormField {
     selectionLayout?: 'table' | 'single'; // Table columns, or one field like a selected user/entity
     singleDisplayField?: string;
     filterLogic?: string;
+    showSelectRecords?: boolean;
+    showCreateAndLink?: boolean;
+    selectRecordsFilters?: Array<TypedConditionMetadata & {
+      id: string;
+      field: string;
+      operator: string;
+      value: string;
+    }>;
+    createAndLinkFilters?: Array<TypedConditionMetadata & {
+      id: string;
+      field: string;
+      operator: string;
+      value: string;
+    }>;
+    selectRecordsFilterLogic?: string;
+    createAndLinkFilterLogic?: string;
+    aiSummary?: boolean;
+    aiAutofill?: boolean;
     enableSorting?: boolean;
     enableSearch?: boolean;
     pageSize?: number;

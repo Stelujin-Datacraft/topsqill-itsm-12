@@ -20,7 +20,9 @@ import type { TypedConditionMetadata } from '@/types/formConditions';
 import { useFormConditionContext } from './FormConditionContext';
 import { conditionOperatorLabel } from '@/lib/form-conditions';
 import { recordMatchesConfiguredFilters } from '@/lib/crossReferenceRecordFilters';
-import { crossReferenceEvidence, crossReferenceNote, getCrossReferenceResponse, type CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
+import { crossReferenceEvidence, crossReferenceGuidance, crossReferenceNote, getCrossReferenceResponse, type CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
+import { crossReferenceActionVisible } from '@/lib/crossReferenceActions';
+import { CrossReferenceGridAI } from './CrossReferenceGridAI';
 import { CrossReferenceResponseCell } from './CrossReferenceResponseCell';
 import { CrossReferenceEvidenceCell } from './CrossReferenceEvidenceCell';
 import { useProject } from '@/contexts/ProjectContext';
@@ -65,6 +67,14 @@ interface FormDataTableConfig {
   selectionLayout?: 'table' | 'single';
   singleDisplayField?: string;
   filterLogic?: string;
+  showSelectRecords?: boolean;
+  showCreateAndLink?: boolean;
+  selectRecordsFilters?: FormDataTableConfig['filters'];
+  createAndLinkFilters?: FormDataTableConfig['filters'];
+  selectRecordsFilterLogic?: string;
+  createAndLinkFilterLogic?: string;
+  aiSummary?: boolean;
+  aiAutofill?: boolean;
 }
 interface OptimizedFormDataTableProps {
   config: FormDataTableConfig;
@@ -117,6 +127,8 @@ export function OptimizedFormDataTable({
   onResponseSaved,
 }: OptimizedFormDataTableProps) {
   const actionsAvailable = !disabled || Boolean(onRequestEdit);
+  const showSelectRecords = crossReferenceActionVisible(config.showSelectRecords, config.selectRecordsFilters, config.selectRecordsFilterLogic, currentFormData);
+  const showCreateAndLink = crossReferenceActionVisible(config.showCreateAndLink, config.createAndLinkFilters, config.createAndLinkFilterLogic, currentFormData);
   const conditionContext = useFormConditionContext();
   const { currentProject } = useProject();
   const { hasPermission, isOrgAdmin, isProjectAdmin } = useUnifiedAccessControl(currentProject?.id);
@@ -879,7 +891,17 @@ export function OptimizedFormDataTable({
             <Badge variant="outline" className={isCrossReference ? "border-primary/30 bg-primary/10 text-primary" : undefined}>
               {shownRecordCount} record{shownRecordCount !== 1 ? 's' : ''}
             </Badge>
-            {canCreateRecord && onCreateRecord && actionsAvailable && (
+            {config.aiSummary || config.aiAutofill ? <CrossReferenceGridAI
+              formName={targetForm?.name || config.targetFormName || 'Questions'}
+              rows={displayData}
+              responseEditor={responseEditor}
+              targetFormId={config.targetFormId}
+              showSummary={Boolean(config.aiSummary)}
+              showAutofill={Boolean(config.aiAutofill)}
+              canEdit={canEditResponses}
+              onSaved={onResponseSaved}
+            /> : null}
+            {canCreateRecord && onCreateRecord && actionsAvailable && showCreateAndLink && (
               <Button
                 type="button"
                 variant="outline"
@@ -897,7 +919,7 @@ export function OptimizedFormDataTable({
                 {createRecordLabel}
               </Button>
             )}
-            {isCrossReference && actionsAvailable && <Dialog open={isSelectionModalOpen} onOpenChange={(open) => {
+            {isCrossReference && actionsAvailable && showSelectRecords && <Dialog open={isSelectionModalOpen} onOpenChange={(open) => {
                   setIsSelectionModalOpen(open);
                   if (open) handleModalOpen();
                   if (!open) {
@@ -1201,6 +1223,7 @@ export function OptimizedFormDataTable({
                       const field = formFields.find((item) => item.id === fieldId);
                       return <TableCell className="min-w-[14rem] px-3 py-1.5 align-top">
                         {fieldId ? <div className="space-y-2">
+                          {crossReferenceGuidance(responseEditor, row) && <div className="space-y-1"><p className="text-xs font-medium text-foreground">Notes</p><p className="whitespace-pre-wrap text-xs text-muted-foreground">{crossReferenceGuidance(responseEditor, row)}</p></div>}
                           <CrossReferenceResponseCell
                             recordId={row.id}
                             formId={config.targetFormId}

@@ -681,24 +681,35 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
     const alreadyLinked = config.parentFormId === parent.id && config.parentFieldId === parentField.id;
     const editor = link.responseEditor;
     const currentEditor = config.responseEditor && typeof config.responseEditor === 'object'
-      ? config.responseEditor as { notesFieldId?: string; customValuesFieldId?: string; customSelectionFieldId?: string; evidenceFieldId?: string; ratingChoicesFieldId?: string; weightedScoreFieldId?: string; answerFieldIds?: Record<string, string> }
+      ? config.responseEditor as { notesFieldId?: string; guidanceFieldId?: string; customValuesFieldId?: string; customSelectionFieldId?: string; evidenceFieldId?: string; ratingChoicesFieldId?: string; weightedScoreFieldId?: string; answerFieldIds?: Record<string, string> }
       : null;
     const missingEditorKey = Boolean(currentEditor && (
       (editor?.notesKey && !currentEditor.notesFieldId)
       || (editor?.customValuesKey && !currentEditor.customValuesFieldId)
       || (editor?.customSelectionKey && !currentEditor.customSelectionFieldId)
+      || (editor?.guidanceKey && !currentEditor.guidanceFieldId)
       || (editor?.evidenceKey && !currentEditor.evidenceFieldId)
       || (editor?.ratingChoicesKey && !currentEditor.ratingChoicesFieldId)
       || (editor?.weightedScoreKey && !currentEditor.weightedScoreFieldId)
       || (editor?.answerKeys?.['Custom Values'] && !currentEditor.answerFieldIds?.['Custom Values'])
     ));
     const installEditor = Boolean(editor && (!('responseEditor' in config) || missingEditorKey));
-    const currentColumns = Array.isArray(config.displayColumns) ? config.displayColumns : [];
-    const columnsChanged = displayColumns.length > 0 && (
-      currentColumns.length !== displayColumns.length
-      || displayColumns.some((id, index) => currentColumns[index] !== id)
-    );
-    if (alreadyLinked && !installEditor && !columnsChanged) continue;
+    const currentColumns = Array.isArray(config.displayColumns) ? config.displayColumns.map(String) : [];
+    const idsFor = (keys: readonly string[]) => keys.map((key) => parentFields.find((item) => libraryKeyOf(item) === key)?.id).filter((id): id is string => Boolean(id));
+    const sameColumns = (left: string[], right: string[]) => left.length === right.length && left.every((id, index) => id === right[index]);
+    const starterColumns = [
+      idsFor(link.displayKeys),
+      idsFor(link.displayKeys.filter((key: string) => key !== 'guidance')),
+      idsFor([...link.displayKeys.filter((key: string) => key !== 'guidance'), 'response_type']),
+    ];
+    const usingStarterColumns = currentColumns.length === 0 || starterColumns.some((columns) => sameColumns(currentColumns, columns));
+    const columnsChanged = displayColumns.length > 0 && usingStarterColumns && !sameColumns(currentColumns, displayColumns);
+    const needsGridDefaults = Boolean(alreadyLinked && (
+      (link.aiSummary && config.aiSummary === undefined)
+      || (link.aiAutofill && config.aiAutofill === undefined)
+      || (link.hideRecordActions && config.showSelectRecords === undefined)
+    ));
+    if (alreadyLinked && !installEditor && !columnsChanged && !needsGridDefaults) continue;
     const columnFor = (key: string) => parentFields.find((item) => libraryKeyOf(item) === key)?.id;
     const responseEditor = installEditor && editor ? {
       ...(currentEditor || {}),
@@ -706,6 +717,7 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       responseTypeFieldId: columnFor(editor.responseTypeKey),
       answerFieldIds: Object.fromEntries(Object.entries(editor.answerKeys).map(([type, key]) => [type, columnFor(key)])),
       ...(editor.notesKey ? { notesFieldId: columnFor(editor.notesKey) } : {}),
+      ...(editor.guidanceKey ? { guidanceFieldId: columnFor(editor.guidanceKey) } : {}),
       ...(editor.customValuesKey ? { customValuesFieldId: columnFor(editor.customValuesKey) } : {}),
       ...(editor.customSelectionKey ? { customSelectionFieldId: columnFor(editor.customSelectionKey) } : {}),
       ...(editor.evidenceKey ? { evidenceFieldId: columnFor(editor.evidenceKey) } : {}),
@@ -732,6 +744,9 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
           tableDisplayFields: displayColumns,
         }),
         ...(responseEditor && { responseEditor }),
+        ...(link.aiSummary && config.aiSummary === undefined ? { aiSummary: true } : {}),
+        ...(link.aiAutofill && config.aiAutofill === undefined ? { aiAutofill: true } : {}),
+        ...(link.hideRecordActions && config.showSelectRecords === undefined ? { showSelectRecords: false, showCreateAndLink: false } : {}),
       }),
     }).eq('id', row.id);
     if (error) throw new Error(error.message || 'Failed to configure child cross-reference');
@@ -2116,10 +2131,10 @@ async function copyQuestionChoicesOntoAnswer(
   const data = parseSubmission(answer.submission_data);
   const next = { ...data };
   let changed = false;
-  for (const key of ['custom_values', 'custom_selection', 'rating_choices', 'question_weight', 'value_weights']) {
+  for (const key of ['custom_values', 'custom_selection', 'guidance', 'rating_choices', 'question_weight', 'value_weights']) {
     const sourceId = questionKeys.get(key);
     const targetId = answerKeys.get(key);
-    const refreshCopy = key === 'custom_selection' || key === 'rating_choices' || key === 'value_weights' || key === 'question_weight';
+    const refreshCopy = key === 'custom_selection' || key === 'guidance' || key === 'rating_choices' || key === 'value_weights' || key === 'question_weight';
     if (sourceId && targetId && questionData[sourceId] !== undefined && questionData[sourceId] !== '' && (refreshCopy ? String(data[targetId] ?? '') !== String(questionData[sourceId]) : !String(data[targetId] ?? '').trim())) {
       next[targetId] = questionData[sourceId];
       changed = true;

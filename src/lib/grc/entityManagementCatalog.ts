@@ -183,11 +183,15 @@ export interface EntityChildLink {
   parentReferenceId: string;
   parentLibraryKey: string;
   displayKeys: readonly string[];
+  aiSummary?: boolean;
+  aiAutofill?: boolean;
+  hideRecordActions?: boolean;
   responseEditor?: {
     questionKey: string;
     responseTypeKey: string;
     answerKeys: Readonly<Record<string, string>>;
     notesKey?: string;
+    guidanceKey?: string;
     customValuesKey?: string;
     customSelectionKey?: string;
     evidenceKey?: string;
@@ -488,11 +492,15 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
     parentReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID,
     parentLibraryKey: 'questionnaire',
     displayKeys: ['question_id', 'question_text'],
+    aiSummary: true,
+    aiAutofill: true,
+    hideRecordActions: true,
     responseEditor: {
       questionKey: 'question_text',
       responseTypeKey: 'response_type',
       answerKeys: { Text: 'answer_text', 'Yes or No': 'answer_yes_no', 'Rating 1 to 5': 'answer_rating', 'Custom Values': 'answer_custom' },
       notesKey: 'answer_notes',
+      guidanceKey: 'guidance',
       customValuesKey: 'custom_values',
       customSelectionKey: 'custom_selection',
       evidenceKey: 'answer_evidence',

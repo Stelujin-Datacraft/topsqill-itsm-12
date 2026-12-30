@@ -3,6 +3,7 @@ export interface CrossReferenceResponseEditor {
   responseTypeFieldId: string;
   answerFieldIds: Record<string, string>;
   notesFieldId?: string;
+  guidanceFieldId?: string;
   customValuesFieldId?: string;
   customSelectionFieldId?: string;
   evidenceFieldId?: string;
@@ -68,6 +69,12 @@ export function getCrossReferenceResponse(
     value = ratingChoices.find((choice) => choice.startsWith(`${value} `)) || value;
   }
   return { fieldId, value, control, choices };
+}
+
+export function crossReferenceGuidance(editor: CrossReferenceResponseEditor, row: Record<string, unknown>): string {
+  if (!editor.guidanceFieldId) return '';
+  const raw = scalar(row[editor.guidanceFieldId]);
+  return raw === '-' ? '' : raw;
 }
 
 export function crossReferenceNote(editor: CrossReferenceResponseEditor, row: Record<string, unknown>): string {

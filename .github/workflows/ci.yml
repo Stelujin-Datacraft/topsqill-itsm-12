@@ -114,6 +114,7 @@ jobs:
           git diff --exit-code backend/src/grc/entity-management.catalog.json
           npx tsx --tsconfig tsconfig.app.json src/lib/grc/entityManagement.test.ts
           npx tsx --tsconfig tsconfig.app.json src/lib/crossReferenceResponse.test.ts
+          npx tsx --tsconfig tsconfig.app.json src/lib/crossReferenceActions.test.ts
 
       - name: Live record updates in reports
         run: npx tsx --tsconfig tsconfig.app.json src/lib/recordChanges.test.ts

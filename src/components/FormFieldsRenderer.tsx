@@ -1149,6 +1149,7 @@ case 'child-cross-reference':
         {...commonProps}
         currentFormId={formId}
         currentSubmissionId={currentSubmissionId}
+        formData={formData}
         onRequestEdit={onRequestEdit}
       />
       {errors[field.id] && (

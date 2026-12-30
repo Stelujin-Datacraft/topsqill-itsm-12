@@ -1405,6 +1405,9 @@
         "question_id",
         "question_text"
       ],
+      "aiSummary": true,
+      "aiAutofill": true,
+      "hideRecordActions": true,
       "responseEditor": {
         "questionKey": "question_text",
         "responseTypeKey": "response_type",
@@ -1415,6 +1418,7 @@
           "Custom Values": "answer_custom"
         },
         "notesKey": "answer_notes",
+        "guidanceKey": "guidance",
         "customValuesKey": "custom_values",
         "customSelectionKey": "custom_selection",
         "evidenceKey": "answer_evidence",

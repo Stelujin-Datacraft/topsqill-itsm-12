@@ -430,6 +430,7 @@ assert.deepEqual(responseEditor, {
     'Custom Values': answerField('answer_custom').id,
   },
   notesFieldId: answerField('answer_notes').id,
+  guidanceFieldId: answerField('guidance').id,
   customValuesFieldId: answerField('custom_values').id,
   customSelectionFieldId: answerField('custom_selection').id,
   evidenceFieldId: answerField('answer_evidence').id,
@@ -448,6 +449,11 @@ assert.equal(itQuestion.submission_data[itQuestionField('response_type').id], 'C
 assert.equal(itQuestion.submission_data[itQuestionField('custom_values').id], 'Mitigate\nTransfer\nAvoid\nAccept');
 assert.equal(itQuestion.submission_data[itQuestionField('custom_selection').id], 'One choice');
 assert.deepEqual(JSON.parse(answersGrid.custom_config).displayColumns, [answerField('question_id').id, answerField('question_text').id]);
+assert.equal(JSON.parse(answersGrid.custom_config).aiSummary, true);
+assert.equal(JSON.parse(answersGrid.custom_config).aiAutofill, true);
+assert.equal(JSON.parse(answersGrid.custom_config).showSelectRecords, false);
+assert.equal(JSON.parse(answersGrid.custom_config).showCreateAndLink, false);
+assert.ok(hrAnswers.every((row) => String(row.submission_data[answerField('guidance').id] || '').length > 0));
 assert.equal(itQuestion.submission_data[itQuestionField('question_weight').id], 1);
 assert.equal(itQuestion.submission_data[itQuestionField('value_weights').id], 'Mitigate=1\nTransfer=1\nAvoid=1\nAccept=1');
 const likelihoodQuestion = db.tables.form_submissions.find((row) => row.form_id === questionForm.id && row.submission_data[itQuestionField('question_id').id] === 'Q-OPS-02');
@@ -489,5 +495,11 @@ assert.deepEqual(hrQuestionnaires[0].submission_data[sourceQuestions.id], origin
 assert.deepEqual(db.tables.workflows.map(row => row.id), originalWorkflows);
 assert.equal(db.tables.form_submissions.filter((row) => row.form_id === questionnaireForm.id).length, 1);
 assert.equal(db.tables.form_submissions.filter((row) => row.form_id === answerForm.id).length, 8);
+
+const customizedColumns = [answerField('question_text').id, answerField('guidance').id];
+const customizedConfig = JSON.parse(questionnaireField('answers').custom_config);
+questionnaireField('answers').custom_config = JSON.stringify({ ...customizedConfig, displayColumns: customizedColumns, tableDisplayFields: customizedColumns });
+await provisionEntityManagementIfMissing(db, input);
+assert.deepEqual(JSON.parse(questionnaireField('answers').custom_config).displayColumns, customizedColumns);
 
 console.log('Entity Management checks passed');

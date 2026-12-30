@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { crossReferenceEvidence, getCrossReferenceResponse, parseCustomValues } from './crossReferenceResponse';
+import { crossReferenceEvidence, crossReferenceGuidance, getCrossReferenceResponse, parseCustomValues } from './crossReferenceResponse';
 import { parseScaleChoices, scoreAnswer } from './questionnaireScore';
 
 assert.deepEqual(
@@ -19,7 +19,11 @@ const editor = {
   customSelectionFieldId: 'selection',
   evidenceFieldId: 'evidence',
   ratingChoicesFieldId: 'ratingChoices',
+  guidanceFieldId: 'guidance',
 };
+
+assert.equal(crossReferenceGuidance(editor, { guidance: 'Choose the treatment.' }), 'Choose the treatment.');
+assert.equal(crossReferenceGuidance(editor, { guidance: '-' }), '');
 
 assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Text', text: 'Example response' }), {
   fieldId: 'text', value: 'Example response', control: 'text', choices: [],

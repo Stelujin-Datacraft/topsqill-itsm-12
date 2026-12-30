@@ -315,6 +315,110 @@ function FilterLogicalExpression({
   );
 }
 
+function ActionConditionEditor({
+  title,
+  filters,
+  filterLogic,
+  fields,
+  sourceFields,
+  onFiltersChange,
+  onLogicChange,
+}: {
+  title: string;
+  filters: any[];
+  filterLogic: string;
+  fields: Array<{ id: string; label: string; field_type: string; options?: unknown; custom_config?: unknown }>;
+  sourceFields: Array<{ id: string; label: string; type?: string }>;
+  onFiltersChange: (filters: any[]) => void;
+  onLogicChange: (logic: string) => void;
+}) {
+  const addFilter = () => {
+    onFiltersChange([...filters, { id: `action-${Date.now()}`, field: '', operator: '==', value: '' }]);
+  };
+  return (
+    <div className="space-y-3 rounded-lg border p-3">
+      <div className="flex items-center justify-between gap-2">
+        <Label className="text-sm font-medium">{title}</Label>
+        <Button type="button" variant="outline" size="sm" onClick={addFilter}>
+          <Plus className="mr-1 h-4 w-4" />
+          Add condition
+        </Button>
+      </div>
+      {filters.length === 0 && <p className="text-xs text-muted-foreground">No conditions. The button stays visible while it is turned on.</p>}
+      {filters.map((filter, index) => {
+        const selectedField = fields.find((field) => field.id === filter.field);
+        const patchFilter = (patch: Record<string, any>) => {
+          onFiltersChange(filters.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item));
+        };
+        return (
+          <div key={filter.id || index} className="flex flex-wrap items-start gap-2">
+            <Select
+              value={filter.field}
+              onValueChange={(value) => patchFilter({
+                field: value,
+                ...typedConditionPatch(fields.find((field) => field.id === value)?.field_type),
+              })}
+            >
+              <SelectTrigger className="min-w-[140px] flex-1">
+                <SelectValue placeholder="Current record field" />
+              </SelectTrigger>
+              <SelectContent>
+                {fields.map((field) => (
+                  <SelectItem key={field.id} value={field.id}>{field.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FormConditionOperator
+              condition={filter}
+              field={selectedField}
+              onChange={patchFilter}
+              legacyOperators={[
+                { value: '==', label: '=' }, { value: '!=', label: '≠' },
+                { value: 'contains', label: 'Contains' },
+                { value: 'exists', label: 'Exists' },
+                { value: 'not_exists', label: 'Not Exists' },
+              ]}
+            />
+            {isTypedCondition(filter) ? (
+              <FormConditionValue
+                key={`${filter.field}:${filter.operator}`}
+                condition={filter}
+                field={selectedField}
+                sourceFields={sourceFields}
+                sourceLabel="Field in current form"
+                excludeSelf={false}
+                allowCurrentRecord
+                onChange={patchFilter}
+                className="min-w-[160px] flex-1"
+              />
+            ) : (
+              <Input
+                placeholder="Value"
+                value={filter.value || ''}
+                onChange={(event) => patchFilter({ value: event.target.value })}
+                className="min-w-[120px] flex-1"
+                disabled={filter.operator === 'exists' || filter.operator === 'not_exists'}
+              />
+            )}
+            <Button type="button" variant="ghost" size="sm" onClick={() => onFiltersChange(filters.filter((_, itemIndex) => itemIndex !== index))}>
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        );
+      })}
+      {filters.length > 1 && (
+        <FilterLogicalExpression
+          value={filterLogic}
+          onChange={onLogicChange}
+          conditionCount={filters.length}
+          filters={filters}
+          formFields={fields}
+        />
+      )}
+    </div>
+  );
+}
+
 export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType }: OptimizedRecordTableConfigProps) {
   const { getFormOptions, loading } = useFormAccess();
   const { currentForm } = useCurrentFormFields();
@@ -500,6 +604,16 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
 
   const displayColumns = config.customConfig?.displayColumns || [];
   const includeMetadata = config.customConfig?.includeMetadata || false;
+  const configuredFormId = config.customConfig?.targetFormId || config.customConfig?.parentFormId;
+  const currentConditionFields = (currentForm?.fields || [])
+    .filter((field) => isConditionField(field))
+    .map((field) => ({
+      id: field.id,
+      label: field.label,
+      field_type: field.type,
+      options: field.options,
+      custom_config: field.customConfig,
+    }));
 
   // Get available fields for filter dropdown (both form fields and metadata if enabled)
   const getAvailableFilterFields = useCallback(() => {
@@ -588,7 +702,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
       </Card>
 
       {/* Column Selection - Only show when a form is selected */}
-      {config.customConfig?.targetFormId && (
+      {configuredFormId && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
@@ -743,7 +857,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
 
 
 {/* Table Display Fields - choose multiple fields to show */}
-{config.customConfig?.targetFormId && selectedFormFields.length > 0 && (
+{configuredFormId && selectedFormFields.length > 0 && (
   <Card className="border-2 border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/20">
     <CardHeader>
       <CardTitle className="text-base flex items-center gap-2">
@@ -807,7 +921,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
     </CardContent>
   </Card>
 )}
-{config.customConfig?.targetFormId && selectedFormFields.length > 0 && (
+{configuredFormId && selectedFormFields.length > 0 && (
   <Card className="border-2 border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/20">
     <CardHeader>
       <CardTitle className="text-base flex items-center gap-2">
@@ -885,7 +999,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
     </CardContent>
   </Card>
 )}
-{!config.customConfig?.targetFormId && (
+{!configuredFormId && (
   <Card className="border-2 border-yellow-200 dark:border-yellow-800">
     <CardContent className="py-4">
       <p className="text-sm text-yellow-700 dark:text-yellow-400">
@@ -895,7 +1009,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
   </Card>
 )}
 
-{config.customConfig?.targetFormId && selectedFormFields.length === 0 && (
+{configuredFormId && selectedFormFields.length === 0 && (
   <Card className="border-2 border-yellow-200 dark:border-yellow-800">
     <CardContent className="py-4">
       <p className="text-sm text-yellow-700 dark:text-yellow-400">
@@ -906,7 +1020,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
 )}
 
       {/* Dynamic Field Mapping Section - Parent Field == Child Field auto-filter */}
-      {config.customConfig?.targetFormId && selectedFormFields.length > 0 && parentFormFields.length > 0 && (
+      {configuredFormId && selectedFormFields.length > 0 && parentFormFields.length > 0 && (
         <Card className="border-2 border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/20">
           <CardHeader>
             <CardTitle className="text-base flex items-center justify-between">
@@ -1219,6 +1333,73 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
           onUpdate={(chartConfig) => updateCustomConfig('embeddedChart', chartConfig)}
           targetFormFields={selectedFormFields}
         />
+      )}
+
+      {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Grid actions</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <p className="text-sm text-muted-foreground">
+              Choose which buttons users see on this grid. Conditions use fields on the current record. Leave conditions empty to follow the checkbox.
+            </p>
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="show-select-records"
+                checked={config.customConfig?.showSelectRecords !== false}
+                onCheckedChange={(checked) => updateCustomConfig('showSelectRecords', Boolean(checked))}
+              />
+              <Label htmlFor="show-select-records">Show Select Records</Label>
+            </div>
+            {config.customConfig?.showSelectRecords !== false && (
+              <ActionConditionEditor
+                title="Show Select Records when"
+                filters={config.customConfig?.selectRecordsFilters || []}
+                filterLogic={config.customConfig?.selectRecordsFilterLogic || ''}
+                fields={currentConditionFields}
+                sourceFields={currentForm?.fields || []}
+                onFiltersChange={(filters) => updateCustomConfig('selectRecordsFilters', filters)}
+                onLogicChange={(logic) => updateCustomConfig('selectRecordsFilterLogic', logic)}
+              />
+            )}
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="show-create-and-link"
+                checked={config.customConfig?.showCreateAndLink !== false}
+                onCheckedChange={(checked) => updateCustomConfig('showCreateAndLink', Boolean(checked))}
+              />
+              <Label htmlFor="show-create-and-link">Show Create &amp; Link</Label>
+            </div>
+            {config.customConfig?.showCreateAndLink !== false && (
+              <ActionConditionEditor
+                title="Show Create & Link when"
+                filters={config.customConfig?.createAndLinkFilters || []}
+                filterLogic={config.customConfig?.createAndLinkFilterLogic || ''}
+                fields={currentConditionFields}
+                sourceFields={currentForm?.fields || []}
+                onFiltersChange={(filters) => updateCustomConfig('createAndLinkFilters', filters)}
+                onLogicChange={(logic) => updateCustomConfig('createAndLinkFilterLogic', logic)}
+              />
+            )}
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="ai-summary"
+                checked={config.customConfig?.aiSummary === true}
+                onCheckedChange={(checked) => updateCustomConfig('aiSummary', Boolean(checked))}
+              />
+              <Label htmlFor="ai-summary">Show Summary</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="ai-autofill"
+                checked={config.customConfig?.aiAutofill === true}
+                onCheckedChange={(checked) => updateCustomConfig('aiAutofill', Boolean(checked))}
+              />
+              <Label htmlFor="ai-autofill">Show Autofill</Label>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Display Options */}
