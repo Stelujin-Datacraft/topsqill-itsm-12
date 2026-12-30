@@ -139,7 +139,7 @@ export function CrossReferenceResponseCell({
     const choices = optionLabels(options);
     const selected = new Set(draft.split('\n').map((item) => item.trim()).filter(Boolean));
     return (
-      <div className="min-w-[8rem] space-y-1">
+      <div className="min-w-0 space-y-1">
         {choices.map((choice) => (
           <label key={choice} className="flex items-center gap-2 text-sm">
             <Checkbox
@@ -167,7 +167,7 @@ export function CrossReferenceResponseCell({
   if (control === 'select') {
     const choices = optionLabels(options);
     return (
-      <div className="min-w-[8rem]">
+      <div className="min-w-0">
         <Select
           value={draft || EMPTY}
           disabled={disabled || saving}
@@ -191,13 +191,13 @@ export function CrossReferenceResponseCell({
   }
 
   return (
-    <div className="min-w-[12rem]">
+    <div className="min-w-0">
       <Textarea
         aria-label={label}
         value={draft}
         disabled={disabled || saving}
         placeholder={label.startsWith('Comment') || label.startsWith('Notes') ? 'Comment' : 'Enter answer'}
-        className="min-h-[3.25rem] resize-y bg-background text-sm"
+        className="min-h-[3.25rem] w-full resize-y bg-background text-sm"
         onChange={(event) => {
           draftRef.current = event.target.value;
           setDraft(event.target.value);
