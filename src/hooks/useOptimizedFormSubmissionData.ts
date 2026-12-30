@@ -28,6 +28,7 @@ interface FormField {
   id: string;
   label: string;
   field_type: string;
+  options?: unknown;
 }
 
 interface FilterCondition extends TypedConditionMetadata, RecordFilterOptions {

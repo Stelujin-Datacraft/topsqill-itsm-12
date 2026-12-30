@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, ChevronLeft, ChevronRight, Database, LinkIcon, RefreshCw, Plus, X, Maximize2, Minimize2, Pencil } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Database, LinkIcon, RefreshCw, Plus, X, Maximize2, Minimize2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FormReferenceTag } from '@/components/FormReferenceTag';
 import { OptimizedFilterControls } from './components/OptimizedFilterControls';
@@ -20,11 +20,10 @@ import type { TypedConditionMetadata } from '@/types/formConditions';
 import { useFormConditionContext } from './FormConditionContext';
 import { conditionOperatorLabel } from '@/lib/form-conditions';
 import { recordMatchesConfiguredFilters } from '@/lib/crossReferenceRecordFilters';
-import { getCrossReferenceResponse, type CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
-
-const ResponseRecordEditor = React.lazy(() =>
-  import('@/components/SubmissionFormView').then(module => ({ default: module.SubmissionFormView }))
-);
+import { crossReferenceNote, getCrossReferenceResponse, type CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
+import { CrossReferenceResponseCell } from './CrossReferenceResponseCell';
+import { useProject } from '@/contexts/ProjectContext';
+import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 interface FilterCondition extends TypedConditionMetadata {
   id: string;
   field: string;
@@ -117,6 +116,9 @@ export function OptimizedFormDataTable({
 }: OptimizedFormDataTableProps) {
   const actionsAvailable = !disabled || Boolean(onRequestEdit);
   const conditionContext = useFormConditionContext();
+  const { currentProject } = useProject();
+  const { hasPermission } = useUnifiedAccessControl(currentProject?.id);
+  const canEditResponses = Boolean(responseEditor && hasPermission('forms', 'update', config.targetFormId));
   const { getUserDisplayName, getGroupDisplayName } = useUsersAndGroups();
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -127,9 +129,7 @@ export function OptimizedFormDataTable({
   const [isSelectionModalOpen, setIsSelectionModalOpen] = useState(false);
   const [selectionExpanded, setSelectionExpanded] = useState(false);
   const [fieldExpanded, setFieldExpanded] = useState(false);
-  const [editingResponse, setEditingResponse] = useState<{ id: string; fieldId: string; question: string } | null>(null);
-  const responseTrigger = useRef<HTMLButtonElement>(null);
-  const showExpanded = fieldExpanded && !editingResponse;
+  const showExpanded = fieldExpanded;
   const [selectionFiltersOpen, setSelectionFiltersOpen] = useState(false);
   const [selectionDialogWidth, setSelectionDialogWidth] = useState<number | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -1143,7 +1143,7 @@ export function OptimizedFormDataTable({
                       {config.enableSorting && !isCrossReference && getSortIcon(fieldId, sortConditions)}
                     </div>
                   </TableHead>)}
-                {responseEditor && <TableHead className="min-w-[9rem] text-primary">Answer</TableHead>}
+                {responseEditor && <TableHead className="min-w-[14rem] text-primary">Answer</TableHead>}
                 {isCrossReference && !disabled && <TableHead className="w-px px-2 py-1.5"><span className="sr-only">Remove</span></TableHead>}
                 {isCrossReference && <TableHead className={fillColumn} />}
                 {!isCrossReference && <TableHead>Status</TableHead>}
@@ -1187,21 +1187,34 @@ export function OptimizedFormDataTable({
                         </TableCell>;
               })}
                     {responseEditor && (() => {
-                      const { fieldId, value } = getCrossReferenceResponse(responseEditor, row);
+                      const { fieldId, value, control } = getCrossReferenceResponse(responseEditor, row);
                       const question = String(row[responseEditor.questionFieldId] || '');
-                      return <TableCell className="min-w-[9rem] px-3 py-1.5">
-                        {fieldId ? <button
-                          type="button"
-                          className="inline-flex max-w-full items-center gap-2 rounded px-2 py-1 text-left text-primary hover:bg-primary/10 focus-visible:outline focus-visible:outline-2"
-                          aria-label={`${value ? 'Edit' : 'Enter'} answer for ${question || row.submission_ref_id}`}
-                          onClick={event => {
-                            responseTrigger.current = event.currentTarget;
-                            setEditingResponse({ id: row.id, fieldId, question });
-                          }}
-                        >
-                          <Pencil className="h-3.5 w-3.5 shrink-0" />
-                          <span className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{value || 'Enter answer'}</span>
-                        </button> : '—'}
+                      const field = formFields.find((item) => item.id === fieldId);
+                      return <TableCell className="min-w-[14rem] px-3 py-1.5 align-top">
+                        {fieldId ? <div className="space-y-2">
+                          <CrossReferenceResponseCell
+                            recordId={row.id}
+                            formId={config.targetFormId}
+                            fieldId={fieldId}
+                            value={value}
+                            control={control}
+                            options={field?.options}
+                            label={`Answer for ${question || row.submission_ref_id}`}
+                            disabled={!canEditResponses}
+                            onSaved={(id, values) => onResponseSaved?.(id, values)}
+                          />
+                          {responseEditor.notesFieldId && <CrossReferenceResponseCell
+                            recordId={row.id}
+                            formId={config.targetFormId}
+                            fieldId={responseEditor.notesFieldId}
+                            value={crossReferenceNote(responseEditor, row)}
+                            control="text"
+                            options={[]}
+                            label={`Notes for ${question || row.submission_ref_id}`}
+                            disabled={!canEditResponses}
+                            onSaved={(id, values) => onResponseSaved?.(id, values)}
+                          />}
+                        </div> : '—'}
                       </TableCell>;
                     })()}
                     {isCrossReference && !disabled && <TableCell className="w-px px-2 py-1.5">
@@ -1221,39 +1234,6 @@ export function OptimizedFormDataTable({
           </Table>
         </div>
         )}
-        {responseEditor && <Dialog open={Boolean(editingResponse)} onOpenChange={open => { if (!open) setEditingResponse(null); }}>
-          <DialogContent
-            className="flex h-[min(90dvh,48rem)] w-[calc(100%_-_2rem)] max-w-5xl flex-col overflow-hidden"
-            hideCloseButton
-            onCloseAutoFocus={event => {
-              event.preventDefault();
-              responseTrigger.current?.focus();
-            }}
-          >
-            <DialogHeader>
-              <DialogTitle>Answer question</DialogTitle>
-              <DialogDescription>{editingResponse?.question || 'Edit the response, notes, or evidence.'}</DialogDescription>
-            </DialogHeader>
-            {editingResponse && <div className="min-h-0 flex-1">
-              <React.Suspense fallback={<p>Loading answer…</p>}>
-                <ResponseRecordEditor
-                  key={editingResponse.id}
-                  submissionId={editingResponse.id}
-                  onBack={() => setEditingResponse(null)}
-                  responseEditor={{
-                    formId: config.targetFormId,
-                    fieldId: editingResponse.fieldId,
-                    alternativeFieldIds: Object.values(responseEditor.answerFieldIds).filter(id => id !== editingResponse.fieldId),
-                    onSaved: (id, values) => {
-                      onResponseSaved?.(id, values);
-                      setEditingResponse(null);
-                    },
-                  }}
-                />
-              </React.Suspense>
-            </div>}
-          </DialogContent>
-        </Dialog>}
 
         {/* Pagination for non-cross-reference only */}
         {!isCrossReference && totalPages > 1 && <div className="flex items-center justify-between mt-4">

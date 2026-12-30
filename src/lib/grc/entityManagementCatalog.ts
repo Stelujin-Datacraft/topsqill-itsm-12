@@ -178,6 +178,7 @@ export interface EntityChildLink {
     questionKey: string;
     responseTypeKey: string;
     answerKeys: Readonly<Record<string, string>>;
+    notesKey?: string;
   };
 }
 
@@ -376,7 +377,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'questionnaire_owner', label: 'Questionnaire Owner', type: 'user-picker', required: false, page: 'Questionnaire', tooltip: 'Copied from the Entity Owner. This person answers the questions.' },
       { key: 'questionnaire_record', label: 'Questionnaire Record', type: 'cross-reference', required: false, page: 'Questionnaire', readOnly: true, tooltip: 'This questionnaire. Answer generation uses it so each answer links back to this questionnaire.' },
       { key: 'questions', label: 'Source Questions', previousLabel: 'Questions', type: 'cross-reference', required: false, page: 'Questionnaire', visible: false, readOnly: true, tooltip: 'Source questions used by the answer generation workflow.' },
-      { key: 'answers', label: 'Questions and Answers', previousLabel: 'Answers', type: 'child-cross-reference', required: false, page: 'Questions', readOnly: true, tooltip: 'Click the Answer cell beside a question to record the response, notes, and evidence.', previousTooltip: 'One answer record for each question. Open an answer to record the response, notes, and evidence.' },
+      { key: 'answers', label: 'Questions and Answers', previousLabel: 'Answers', type: 'child-cross-reference', required: false, page: 'Questions', readOnly: true, tooltip: 'Edit the Answer and Notes cells beside each question. The response is saved on that question’s answer record.', previousTooltip: 'Click the Answer cell beside a question to record the response, notes, and evidence.' },
       lifecycle('Lifecycle'),
     ],
   },
@@ -438,6 +439,7 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
       questionKey: 'question_text',
       responseTypeKey: 'response_type',
       answerKeys: { Text: 'answer_text', 'Yes or No': 'answer_yes_no', 'Rating 1 to 5': 'answer_rating' },
+      notesKey: 'answer_notes',
     },
   },
 ];

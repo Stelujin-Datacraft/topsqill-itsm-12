@@ -422,6 +422,7 @@ assert.deepEqual(responseEditor, {
     'Yes or No': answerField('answer_yes_no').id,
     'Rating 1 to 5': answerField('answer_rating').id,
   },
+  notesFieldId: answerField('answer_notes').id,
 });
 
 // Upgrade the previously provisioned layout in place without touching answer data or workflow IDs.

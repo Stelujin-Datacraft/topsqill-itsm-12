@@ -822,8 +822,8 @@
           "required": false,
           "page": "Questions",
           "readOnly": true,
-          "tooltip": "Click the Answer cell beside a question to record the response, notes, and evidence.",
-          "previousTooltip": "One answer record for each question. Open an answer to record the response, notes, and evidence."
+          "tooltip": "Edit the Answer and Notes cells beside each question. The response is saved on that question’s answer record.",
+          "previousTooltip": "Click the Answer cell beside a question to record the response, notes, and evidence."
         },
         {
           "key": "lifecycle_status",
@@ -1203,7 +1203,8 @@
           "Text": "answer_text",
           "Yes or No": "answer_yes_no",
           "Rating 1 to 5": "answer_rating"
-        }
+        },
+        "notesKey": "answer_notes"
       }
     }
   ],
