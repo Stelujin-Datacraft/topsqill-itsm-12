@@ -172,9 +172,7 @@ const SolutionDetail = () => {
           <p className="text-muted-foreground">
             {error || t('solutions.notFoundDescription', 'It may have been deleted, or it belongs to another project.')}
           </p>
-          <PageBackButton to="/form-solutions">
-            {t('solutions.back', 'Back to solutions')}
-          </PageBackButton>
+          <PageBackButton to="/form-solutions" />
         </div>
       </DashboardLayout>
     );
@@ -472,9 +470,7 @@ const SolutionDetail = () => {
       description={solution.description || undefined}
       actions={actions}
       back={
-        <PageBackButton to="/form-solutions">
-          {t('solutions.back', 'Back to solutions')}
-        </PageBackButton>
+        <PageBackButton to="/form-solutions" />
       }
     >
       <PagePanel>

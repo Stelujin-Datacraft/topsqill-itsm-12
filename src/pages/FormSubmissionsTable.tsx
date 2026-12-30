@@ -352,7 +352,7 @@ export default function FormSubmissionsTable() {
 
   if (!canViewSubmissions && selectedFormId) {
     return (
-      <DashboardLayout title={selectedForm?.name || 'Records'} back={<PageBackButton onClick={handleBack}>Back</PageBackButton>}>
+      <DashboardLayout title={selectedForm?.name || 'Records'} back={<PageBackButton onClick={handleBack} />}>
         <div className="flex items-center justify-center h-full">
           <Card className="w-full max-w-md">
             <CardHeader>
@@ -364,7 +364,7 @@ export default function FormSubmissionsTable() {
                   You don't have permission to view submissions for this form.
                 </p>
                 <div className="mt-4">
-                  <PageBackButton onClick={handleBack}>Back</PageBackButton>
+                  <PageBackButton onClick={handleBack} />
                 </div>
               </div>
             </CardContent>
@@ -451,7 +451,7 @@ export default function FormSubmissionsTable() {
     <DashboardLayout
       title={selectedForm?.name || 'Select a form'}
       actions={headerActions}
-      back={<PageBackButton className="h-9" onClick={handleBack}>Back</PageBackButton>}
+      back={<PageBackButton className="h-9" onClick={handleBack} />}
       contentClassName="p-1 sm:p-1 lg:p-1 overflow-hidden"
     >
       <div className="h-full min-h-0 flex flex-col">

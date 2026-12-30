@@ -294,9 +294,7 @@ export default function PromotionalTransferWizard() {
       title="Create Promotion"
       description="Select supported configuration objects and promote them from Dev to Prod"
       back={
-        <PageBackButton to="/promotional-transfer">
-          Back to Dashboard
-        </PageBackButton>
+        <PageBackButton to="/promotional-transfer" />
       }
     >
       <div className="mb-6 flex flex-wrap gap-2">

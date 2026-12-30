@@ -97,7 +97,7 @@ const KnowledgeBaseFolder = () => {
           <FileText className="h-12 w-12 text-muted-foreground mx-auto" />
           <h3 className="text-lg font-medium">Access Denied</h3>
           <p className="text-sm text-muted-foreground">You do not have permission to view this Knowledge Base folder.</p>
-          <PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>
+          <PageBackButton to="/knowledge-base" />
         </div>
       </div>
     );
@@ -119,7 +119,7 @@ const KnowledgeBaseFolder = () => {
           </Button>
         </div>
       ) : undefined}
-      back={<PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>}
+      back={<PageBackButton to="/knowledge-base" />}
     >
     <div className="space-y-6">
       <Tabs value={activeTab} onValueChange={setActiveTab}>

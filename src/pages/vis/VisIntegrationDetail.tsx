@@ -731,7 +731,7 @@ export default function VisIntegrationDetail() {
 
   if (error || !integration) {
     return (
-      <DashboardLayout title="Integration" back={<PageBackButton to="/vis/catalogue">Back to Integration Studio</PageBackButton>}>
+      <DashboardLayout title="Integration" back={<PageBackButton to="/vis/catalogue" />}>
         <p className="text-destructive">{error || 'Not found'}</p>
       </DashboardLayout>
     );
@@ -740,7 +740,7 @@ export default function VisIntegrationDetail() {
   return (
     <DashboardLayout
       title={integration.name}
-      back={<PageBackButton to="/vis/integrations">Back to integrations</PageBackButton>}
+      back={<PageBackButton to="/vis/integrations" />}
       actions={(
         <div className="flex flex-wrap gap-2 shrink-0">
           <Button
