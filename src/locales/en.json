@@ -129,7 +129,6 @@
     "title": "Forms",
     "description": "Create and manage forms for data collection and submissions",
     "accessDeniedDesc": "You don't have permission to view forms in this project.",
-    "viewDataTables": "View data tables",
     "generateWithAi": "Generate with AI",
     "importFromExcel": "Import from Excel",
     "formHistory": "Form history",

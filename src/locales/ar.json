@@ -129,7 +129,6 @@
     "title": "النماذج",
     "description": "إنشاء وإدارة النماذج لجمع البيانات",
     "accessDeniedDesc": "ليس لديك إذن لعرض النماذج في هذا المشروع.",
-    "viewDataTables": "عرض جداول البيانات",
     "generateWithAi": "إنشاء بالذكاء الاصطناعي",
     "importFromExcel": "استيراد من Excel",
     "formHistory": "سجل النماذج",
