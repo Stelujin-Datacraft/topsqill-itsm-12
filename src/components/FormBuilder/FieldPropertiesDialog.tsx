@@ -147,8 +147,9 @@ export function FieldPropertiesDialog({
         initializeLocalConfig(mergedField);
 
         // Auto-load form fields if target form is already selected
-        if (mergedField.customConfig?.targetFormId) {
-          await fetchFormFields(mergedField.customConfig.targetFormId);
+        const configuredFormId = mergedField.customConfig?.targetFormId || mergedField.customConfig?.parentFormId;
+        if (configuredFormId) {
+          await fetchFormFields(configuredFormId);
         }
       } catch (error) {
         toast({

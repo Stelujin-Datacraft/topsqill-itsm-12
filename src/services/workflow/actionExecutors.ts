@@ -465,8 +465,18 @@ export class ActionExecutors {
               }
             }
           } else {
-            // Handle other field value formats (email fields, text fields, etc.)
+            // Handle other field value formats (email fields, text fields, user ids, etc.)
             const emails = this.extractEmailsFromFieldValue(fieldValue);
+            const userIds = (typeof fieldValue === 'string' ? [fieldValue] : Array.isArray(fieldValue) ? fieldValue : [])
+              .filter((item): item is string => typeof item === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item));
+            for (const userId of userIds) {
+              const { data: userProfile } = await workflowDb()
+                .from('user_profiles')
+                .select('id, email')
+                .eq('id', userId)
+                .maybeSingle();
+              if (userProfile?.email && !emails.includes(userProfile.email)) emails.push(userProfile.email);
+            }
             console.log('📧 Extracted emails:', emails);
             
             for (const email of emails) {

@@ -30,6 +30,7 @@
     "accessControl": "Access control",
     "sqlBuilder": "SQL builder",
     "formBuilder": "Form builder",
+    "templates": "Templates",
     "workflows": "Workflows",
     "reportAnalytics": "Report analytics",
     "relationshipMap": "Relationship map",

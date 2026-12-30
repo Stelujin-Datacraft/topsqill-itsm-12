@@ -34,7 +34,8 @@ import { ReorderButtons } from '@/components/shared/ReorderButtons';
 import { StatusDot } from '@/components/shared/StatusDot';
 import { useListReorder } from '@/hooks/useListReorder';
 import { sortBySavedOrder } from '@/lib/savedOrder';
-export function FormsList() {
+import { QUESTIONNAIRE_TEMPLATE_REFERENCE_IDS } from '@/lib/grc/entityManagementCatalog';
+export function FormsList({ templates = false }: { templates?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
@@ -80,7 +81,8 @@ export function FormsList() {
   }
 
   // Filter forms based on user's permissions
-  const visibleForms = sortBySavedOrder([...getVisibleResources('forms', forms)], (a, b) => {
+  const templateIds = new Set<string>(QUESTIONNAIRE_TEMPLATE_REFERENCE_IDS);
+  const visibleForms = sortBySavedOrder([...getVisibleResources('forms', forms)].filter((form) => templates ? templateIds.has(String(form.reference_id)) : !templateIds.has(String(form.reference_id))), (a, b) => {
     const libraryIndex = (referenceId: unknown) => {
       const regulatoryIndex = regulatoryRegisterSortIndex(referenceId);
       if (regulatoryIndex < REGULATORY_REGISTERS.length) return regulatoryIndex;

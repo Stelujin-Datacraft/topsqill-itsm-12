@@ -161,7 +161,15 @@ export function CrossReferenceField({ field, value, onChange, onFieldUpdate, isP
     isParentReference: field.customConfig.isParentReference || false,
     selectionLayout: field.customConfig.selectionLayout || 'table',
     singleDisplayField: field.customConfig.singleDisplayField || '',
-    filterLogic: field.customConfig.filterLogic || ''
+    filterLogic: field.customConfig.filterLogic || '',
+    showSelectRecords: field.customConfig.showSelectRecords,
+    showCreateAndLink: field.customConfig.showCreateAndLink,
+    selectRecordsFilters: field.customConfig.selectRecordsFilters || [],
+    createAndLinkFilters: field.customConfig.createAndLinkFilters || [],
+    selectRecordsFilterLogic: field.customConfig.selectRecordsFilterLogic || '',
+    createAndLinkFilterLogic: field.customConfig.createAndLinkFilterLogic || '',
+    aiSummary: field.customConfig.aiSummary === true,
+    aiAutofill: field.customConfig.aiAutofill === true,
   } : null;
 
   // If no configuration exists, show configuration prompt

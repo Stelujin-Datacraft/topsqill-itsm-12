@@ -90,6 +90,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         iconColor: "text-module-forms",
       },
       {
+        title: t('nav.templates'),
+        url: "/templates",
+        icon: ScrollText,
+        isDisabled: !currentProject,
+        iconColor: "text-module-forms",
+      },
+      {
         title: t('nav.solutions'),
         url: "/form-solutions",
         icon: Boxes,

@@ -1,4 +1,5 @@
 import type { TypedConditionMetadata, TypedConditionOperator } from './formConditions';
+import type { CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
 
 export interface ValidationRule {
   id: string;
@@ -110,6 +111,8 @@ export interface FormField {
     /** System fields (e.g. Status) cannot be deleted by users */
     isSystemField?: boolean;
     displayAsLifecycle?: boolean;
+    /** Only an administrator sees this field. */
+    adminOnly?: boolean;
     showWithoutCondition?: boolean;
     requireCommentOnChange?: boolean;
     slaWarningHours?: number | null;
@@ -289,6 +292,24 @@ export interface FormField {
     selectionLayout?: 'table' | 'single'; // Table columns, or one field like a selected user/entity
     singleDisplayField?: string;
     filterLogic?: string;
+    showSelectRecords?: boolean;
+    showCreateAndLink?: boolean;
+    selectRecordsFilters?: Array<TypedConditionMetadata & {
+      id: string;
+      field: string;
+      operator: string;
+      value: string;
+    }>;
+    createAndLinkFilters?: Array<TypedConditionMetadata & {
+      id: string;
+      field: string;
+      operator: string;
+      value: string;
+    }>;
+    selectRecordsFilterLogic?: string;
+    createAndLinkFilterLogic?: string;
+    aiSummary?: boolean;
+    aiAutofill?: boolean;
     enableSorting?: boolean;
     enableSearch?: boolean;
     pageSize?: number;
@@ -408,6 +429,7 @@ export interface FormField {
     // Child Cross-Reference specific
     isChildField?: boolean;
     parentFormId?: string;
+    responseEditor?: CrossReferenceResponseEditor | false;
     parentFieldId?: string;
     parentFormName?: string;
     

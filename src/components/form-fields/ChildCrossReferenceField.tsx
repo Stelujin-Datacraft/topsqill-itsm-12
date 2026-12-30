@@ -23,6 +23,7 @@ interface ChildCrossReferenceFieldProps {
   disabled?: boolean;
   currentFormId?: string;
   currentSubmissionId?: string;
+  formData?: Record<string, any>;
   onRequestEdit?: () => void;
 }
 export function ChildCrossReferenceField({
@@ -35,6 +36,7 @@ export function ChildCrossReferenceField({
   disabled,
   currentFormId,
   currentSubmissionId,
+  formData = {},
   onRequestEdit,
 }: ChildCrossReferenceFieldProps) {
   const navigate = useNavigate();
@@ -113,6 +115,7 @@ export function ChildCrossReferenceField({
   // Check if field has proper configuration - allow empty displayColumns
   // Only need parentFormId and parentFieldId since targetFormId should always be parentFormId
   const hasAutoConfig = field.customConfig?.parentFormId && field.customConfig?.parentFieldId;
+  const responseEditor = !isPreview && currentSubmissionId ? field.customConfig?.responseEditor : undefined;
 
   // Determine if we're in edit mode (existing submission) vs create mode (new submission)
   const isEditMode = !!currentSubmissionId;
@@ -121,6 +124,7 @@ export function ChildCrossReferenceField({
   // Only fetch when in edit mode (has a submission ID to look for references)
   const {
     autoSelectedRecords,
+    updateRecord,
     loading: autoSelectionLoading
   } = useChildCrossReferenceAutoSelection({
     currentFormId: currentFormId || '',
@@ -128,7 +132,8 @@ export function ChildCrossReferenceField({
     parentFormId: field.customConfig?.parentFormId,
     crossReferenceFieldId: field.customConfig?.parentFieldId,
     displayColumns: field.customConfig?.tableDisplayFields || field.customConfig?.displayColumns || [],
-    enabled: hasAutoConfig && isEditMode && !isPreview
+    enabled: hasAutoConfig && isEditMode && !isPreview,
+    matchConfiguredFieldOnly: Boolean(responseEditor),
   });
 
   // Create properly typed config object with better defaults
@@ -147,7 +152,15 @@ export function ChildCrossReferenceField({
     isChildField: true,
     selectionLayout: field.customConfig.selectionLayout || 'table',
     singleDisplayField: field.customConfig.singleDisplayField || '',
-    filterLogic: field.customConfig.filterLogic || ''
+    filterLogic: field.customConfig.filterLogic || '',
+    showSelectRecords: field.customConfig.showSelectRecords,
+    showCreateAndLink: field.customConfig.showCreateAndLink,
+    selectRecordsFilters: field.customConfig.selectRecordsFilters || [],
+    createAndLinkFilters: field.customConfig.createAndLinkFilters || [],
+    selectRecordsFilterLogic: field.customConfig.selectRecordsFilterLogic || '',
+    createAndLinkFilterLogic: field.customConfig.createAndLinkFilterLogic || '',
+    aiSummary: field.customConfig.aiSummary === true,
+    aiAutofill: field.customConfig.aiAutofill === true,
   } : null;
 
   // Show configuration prompt only if no auto-configuration exists
@@ -168,7 +181,7 @@ export function ChildCrossReferenceField({
 
   // Show the optimized data table with auto-generated configuration
   return <div className="w-full space-y-2">
-      <OptimizedFormDataTable config={tableConfig} fieldType="child-cross-reference" value={value} onChange={handleSelectionChange} autoSelectedRecords={autoSelectedRecords} isAutoSelectionLoading={autoSelectionLoading} key={refreshTrigger} canCreateRecord={canCreateRecord} onCreateRecord={handleCreateRecord} createRecordLabel="Create & Link" createRecordDisabled={locked} disabled={locked} onRequestEdit={!readOnly && onRequestEdit ? (action) => { setPendingAction(action); onRequestEdit(); } : undefined} pendingAction={pendingAction} onPendingActionHandled={() => setPendingAction(null)} />
+      <OptimizedFormDataTable config={tableConfig} fieldType="child-cross-reference" value={value} onChange={handleSelectionChange} autoSelectedRecords={autoSelectedRecords} isAutoSelectionLoading={autoSelectionLoading} key={refreshTrigger} canCreateRecord={canCreateRecord} onCreateRecord={handleCreateRecord} createRecordLabel="Create & Link" createRecordDisabled={locked} disabled={locked} currentFormData={formData} onRequestEdit={!readOnly && onRequestEdit ? (action) => { setPendingAction(action); onRequestEdit(); } : undefined} pendingAction={pendingAction} onPendingActionHandled={() => setPendingAction(null)} responseEditor={responseEditor || undefined} onResponseSaved={updateRecord} />
       
       {error && <p className="text-sm text-red-500">{error}</p>}
 

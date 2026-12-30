@@ -379,6 +379,7 @@ const App = () => (
                         
                         {/* Forms */}
                         <Route path="/forms" element={<Forms />} />
+                        <Route path="/templates" element={<Forms />} />
                         <Route path="/form-solutions" element={<FormSolutions />} />
                         <Route path="/form-solutions/:id" element={<FormSolutionDetail />} />
                         <Route path="/form-builder" element={<FormBuilder />} />
