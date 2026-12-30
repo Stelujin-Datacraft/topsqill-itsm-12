@@ -136,7 +136,6 @@ const RelationshipMap = lazyWithRetry(() => import("./pages/RelationshipMap"));
 const Users = lazyWithRetry(() => import("./pages/Users"));
 const ApiIntegration = lazyWithRetry(() => import("./pages/ApiIntegration"));
 const Integrations = lazyWithRetry(() => import("./pages/Integrations"));
-const VisDashboard = lazyWithRetry(() => import("./pages/vis/VisDashboard"));
 const VisDescribe = lazyWithRetry(() => import("./pages/vis/VisDescribe"));
 const VisIntegrationsList = lazyWithRetry(() => import("./pages/vis/VisIntegrationsList"));
 const VisIntegrationDetail = lazyWithRetry(() => import("./pages/vis/VisIntegrationDetail"));
@@ -447,7 +446,7 @@ const App = () => (
                         <Route path="/record-delegations" element={<RecordDelegations />} />
                         <Route path="/api-integration" element={<ApiIntegration />} />
                         <Route path="/integrations" element={<Integrations />} />
-                        <Route path="/vis" element={<VisDashboard />} />
+                        <Route path="/vis" element={<Navigate to="/vis/catalogue" replace />} />
                         <Route path="/vis/new" element={<VisDescribe />} />
                         <Route path="/vis/integrations" element={<VisIntegrationsList />} />
                         <Route path="/vis/integrations/:id" element={<VisIntegrationDetail />} />

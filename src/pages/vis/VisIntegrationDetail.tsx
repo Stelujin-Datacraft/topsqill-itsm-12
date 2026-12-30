@@ -731,7 +731,7 @@ export default function VisIntegrationDetail() {
 
   if (error || !integration) {
     return (
-      <DashboardLayout title="Integration" back={<PageBackButton to="/vis">Back to Integration Studio</PageBackButton>}>
+      <DashboardLayout title="Integration" back={<PageBackButton to="/vis/catalogue">Back to Integration Studio</PageBackButton>}>
         <p className="text-destructive">{error || 'Not found'}</p>
       </DashboardLayout>
     );

@@ -52,7 +52,7 @@ export default function VisDescribe() {
     <VisPageShell
       title="Describe your integration"
       description="Optional natural-language path. Prefer Connections → Map & execute for CrowdStrike Mockoon → Form API. Create those connections first."
-      backTo="/vis"
+      backTo="/vis/catalogue"
       backLabel="Dashboard"
       actions={
             <Button variant="outline" asChild>
