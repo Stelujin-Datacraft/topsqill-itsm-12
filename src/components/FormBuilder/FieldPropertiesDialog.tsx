@@ -36,7 +36,6 @@ import { CurrencyFieldConfig } from './FieldPropertiesDialog/panels/fieldTypes/i
 import { CountryFieldConfig } from './FieldPropertiesDialog/panels/fieldTypes/international/CountryFieldConfig';
 import { SliderFieldConfig } from './FieldPropertiesDialog/panels/fieldTypes/input/SliderFieldConfig';
 import { SubmissionAccessFieldConfig } from './FieldPropertiesDialog/panels/fieldTypes/access/SubmissionAccessFieldConfig';
-import { ChildCrossReferenceFieldConfig } from './FieldPropertiesDialog/panels/fieldTypes/ChildCrossReferenceFieldConfig';
 import { QueryFieldConfig } from './FieldPropertiesDialog/panels/fieldTypes/QueryFieldConfig';
 import { RatingFieldConfig } from './FieldPropertiesDialog/panels/fieldTypes/specialized/RatingFieldConfig';
 interface FieldPropertiesDialogProps {
@@ -471,7 +470,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
       case 'geo-location':
         return <GeoLocationFieldConfig {...props} />;
       case 'child-cross-reference':
-        return <ChildCrossReferenceFieldConfig {...props} />;
+        return <OptimizedRecordTableConfig {...props} fieldType="child-cross-reference" />;
 
       // Selection Fields
       case 'select':

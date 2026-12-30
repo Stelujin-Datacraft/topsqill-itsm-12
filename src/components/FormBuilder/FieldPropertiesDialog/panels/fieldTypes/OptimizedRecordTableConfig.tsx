@@ -383,12 +383,12 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
 
   // Load fields when component mounts with existing target form
   useEffect(() => {
-    const targetFormId = config.customConfig?.targetFormId;
+    const targetFormId = config.customConfig?.targetFormId || config.customConfig?.parentFormId;
     if (targetFormId) {
       console.log('Component mounted with existing target form:', targetFormId);
       fetchFormFields(targetFormId);
     }
-  }, [config.customConfig?.targetFormId, fetchFormFields]);
+  }, [config.customConfig?.targetFormId, config.customConfig?.parentFormId, fetchFormFields]);
 
   const handleTargetFormChange = useCallback(async (formValue: string) => {
     console.log('Target form selection changed to:', formValue);
@@ -537,37 +537,52 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
           <CardTitle className="text-base">Target Form</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div>
-            <Label htmlFor="target-form">Select Form *</Label>
-            <Select
-              value={config.customConfig?.targetFormId || ''}
-              onValueChange={handleTargetFormChange}
-            >
-              <SelectTrigger className={errors.targetForm ? 'border-red-500' : ''}>
-                <SelectValue placeholder={loading ? "Loading forms..." : "Select a form"} />
-              </SelectTrigger>
-              <SelectContent>
-                {formOptions.map((form) => (
-                  <SelectItem key={form.value} value={form.value}>
-                    <div>
-                      <div className="font-medium">{form.label}</div>
-                      {form.description && (
-                        <div className="text-sm text-gray-500">{form.description}</div>
-                      )}
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.targetForm && <p className="text-sm text-red-500 mt-1">{errors.targetForm}</p>}
-          </div>
-
-          {config.customConfig?.targetFormId && (
+          {fieldType === 'child-cross-reference' ? (
             <div className="p-3 bg-blue-50 rounded-md">
               <p className="text-sm text-blue-700">
-                <strong>Connected to:</strong> {config.customConfig.targetFormName || 'Selected form'}
+                This field lists records from the parent form that reference this record. The parent link stays as configured.
               </p>
+              {(config.customConfig?.targetFormName || config.customConfig?.parentFormId) && (
+                <p className="text-sm text-blue-700 mt-2">
+                  <strong>Connected to:</strong> {config.customConfig.targetFormName || 'Parent form'}
+                </p>
+              )}
             </div>
+          ) : (
+            <>
+              <div>
+                <Label htmlFor="target-form">Select Form *</Label>
+                <Select
+                  value={config.customConfig?.targetFormId || ''}
+                  onValueChange={handleTargetFormChange}
+                >
+                  <SelectTrigger className={errors.targetForm ? 'border-red-500' : ''}>
+                    <SelectValue placeholder={loading ? "Loading forms..." : "Select a form"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {formOptions.map((form) => (
+                      <SelectItem key={form.value} value={form.value}>
+                        <div>
+                          <div className="font-medium">{form.label}</div>
+                          {form.description && (
+                            <div className="text-sm text-gray-500">{form.description}</div>
+                          )}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.targetForm && <p className="text-sm text-red-500 mt-1">{errors.targetForm}</p>}
+              </div>
+
+              {config.customConfig?.targetFormId && (
+                <div className="p-3 bg-blue-50 rounded-md">
+                  <p className="text-sm text-blue-700">
+                    <strong>Connected to:</strong> {config.customConfig.targetFormName || 'Selected form'}
+                  </p>
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>

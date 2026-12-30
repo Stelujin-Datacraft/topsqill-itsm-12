@@ -13,7 +13,6 @@ import {
   ENTITY_STARTER_TYPES,
   ENTITY_STARTER_GROUPS,
   ENTITY_STARTER_TIERS,
-  ENTITY_STARTER_FILTERS,
   ENTITY_STARTER_CLASS_SCOPE,
   ENTITY_REFERENCE_ID,
   ENTITY_CLASS_REFERENCE_ID,
@@ -326,6 +325,12 @@ async function upgradeExistingForm(
     const { error } = await client.from('form_fields').delete().eq('id', existing.id);
     if (error) throw new Error(error.message || `Failed to remove ${item.label}`);
     for (const page of pages) page.fields = (page.fields || []).filter((fieldId) => fieldId !== existing.id);
+    pagesChanged = true;
+  }
+
+  const keptPages = pages.filter((page) => (page.fields || []).length > 0 || spec.pages.includes(page.name || ''));
+  if (keptPages.length !== pages.length) {
+    pages = keptPages;
     pagesChanged = true;
   }
 
@@ -1562,39 +1567,6 @@ async function linkStarterScope(
     }
     if (Object.keys(patch).length > 0) await write(row, patch);
   }
-
-  const starterFilter = ENTITY_STARTER_FILTERS[0];
-  const applyStarterFilter = async (
-    form: { id: string },
-    rows: Array<{ id: string; submission_data?: unknown }>,
-    codeField: string | undefined,
-    starterCode: string,
-  ) => {
-    if (!starterFilter || !codeField) return;
-    const fields = await fieldsForForm(client, form.id);
-    const key = (name: string) => fields.find((row) => libraryKeyOf(row) === name)?.id;
-    const sourceField = key('source_form');
-    const filterField = key('filter_field');
-    const operatorField = key('filter_operator');
-    const valueField = key('filter_value');
-    const activeField = key('filter_active');
-    for (const row of rows) {
-      const current = parseSubmission(row.submission_data);
-      const code = String(current[codeField] || '');
-      const patch: Record<string, unknown> = {};
-      const starter = code === starterCode;
-      if (sourceField && !current[sourceField]) patch[sourceField] = starter ? starterFilter.source_form : 'None';
-      if (operatorField && !current[operatorField]) patch[operatorField] = starter ? starterFilter.filter_operator : 'equals';
-      if (activeField && !current[activeField]) patch[activeField] = starter ? starterFilter.filter_active : 'No';
-      if (starter && filterField && !current[filterField]) patch[filterField] = starterFilter.filter_field;
-      if (starter && valueField && !current[valueField]) patch[valueField] = starterFilter.filter_value;
-      if (Object.keys(patch).length > 0) await write(row, patch);
-    }
-  };
-
-  await applyStarterFilter(typeForm, types, typeIdField, 'GROUP-IT');
-  await applyStarterFilter(classForm, classes, classIdField, 'TYPE-ASSET');
-  if (tierForm && tierIdField) await applyStarterFilter(tierForm, tiers, tierIdField, 'TIER-ASSET');
 
   if (entityForm && tierForm) {
     const entityFields = await fieldsForForm(client, entityForm.id);

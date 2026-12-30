@@ -19,6 +19,7 @@ import { formatSubmissionRefId } from '@/lib/submissionRef';
 import type { TypedConditionMetadata } from '@/types/formConditions';
 import { useFormConditionContext } from './FormConditionContext';
 import { conditionOperatorLabel } from '@/lib/form-conditions';
+import { recordMatchesConfiguredFilters } from '@/lib/crossReferenceRecordFilters';
 interface FilterCondition extends TypedConditionMetadata {
   id: string;
   field: string;
@@ -824,8 +825,13 @@ export function OptimizedFormDataTable({
     };
   });
 
+  // Child cross-references list related records. A filter saved on the field narrows that list.
+  const visibleSelectedRows = isChildCrossReference
+    ? selectedRows.filter((row) => recordMatchesConfiguredFilters(row, config.filters, config.filterLogic, Object.keys(currentFormData).length ? currentFormData : conditionContext.formData))
+    : selectedRows;
   // Filter data to show only selected records in the main table for cross-reference
-  const displayData = isCrossReference ? selectedRows : data;
+  const displayData = isCrossReference ? visibleSelectedRows : data;
+  const shownRecordCount = isCrossReference ? displayData.length : totalRecords;
   const selectedTableColumns = isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns;
   if (!config.targetFormId) {
     return <Card className="w-full">
@@ -852,7 +858,7 @@ export function OptimizedFormDataTable({
           </div>
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             <Badge variant="outline" className={isCrossReference ? "border-primary/30 bg-primary/10 text-primary" : undefined}>
-              {isCrossReference ? selectedRecords.length : totalRecords} record{(isCrossReference ? selectedRecords.length : totalRecords) !== 1 ? 's' : ''}
+              {shownRecordCount} record{shownRecordCount !== 1 ? 's' : ''}
             </Badge>
             {canCreateRecord && onCreateRecord && actionsAvailable && (
               <Button
@@ -1092,7 +1098,7 @@ export function OptimizedFormDataTable({
               <span className="text-sm font-medium text-foreground">{getFieldLabel(singleFieldId) || 'Selected record'}</span>
             </div>
             <div className="divide-y">
-              {selectedRecords.length === 0 ? (
+              {displayData.length === 0 ? (
                 <div className="px-3 py-3 text-center text-sm text-gray-500">No records selected</div>
               ) : displayData.map((row) => {
                 const record = selectedRecords.find((item) => item.id === row.id);
