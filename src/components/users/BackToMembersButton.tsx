@@ -6,8 +6,6 @@ interface BackToMembersButtonProps {
 
 export function BackToMembersButton({ className }: BackToMembersButtonProps) {
   return (
-    <PageBackButton to="/users" className={className}>
-      Back to Access Control
-    </PageBackButton>
+    <PageBackButton to="/users" className={className} />
   );
 }

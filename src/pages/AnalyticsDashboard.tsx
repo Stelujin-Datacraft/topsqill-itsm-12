@@ -282,7 +282,7 @@ const AnalyticsDashboard = () => {
   return (
     <DashboardLayout
       title="Analytics Dashboard"
-      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+      back={<PageBackButton to="/reports" />}
     >
       <div className="space-y-6">
 

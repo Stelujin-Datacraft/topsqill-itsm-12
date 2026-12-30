@@ -70,7 +70,7 @@ const AuditPage = () => {
           <Plus className="icon-md me-2" /> Create Audit
         </Button>
       ) : undefined}
-      back={<PageBackButton to="/knowledge-base">Back to Knowledge Base</PageBackButton>}
+      back={<PageBackButton to="/knowledge-base" />}
     >
     <div className="space-y-6">
       <PagePanel>
@@ -259,7 +259,7 @@ const AuditDetail = ({ auditId, onBack }: { auditId: string; onBack: () => void 
               <Plus className="icon-md" /> Add Finding
             </Button>
           )}
-          <PageBackButton onClick={onBack}>Back to Audits</PageBackButton>
+          <PageBackButton onClick={onBack} />
         </div>
       </div>
 
@@ -434,7 +434,7 @@ const FindingDetail = ({ findingId, auditId, onBack }: { findingId: string; audi
               <Plus className="icon-md" /> Add Task
             </Button>
           )}
-          <PageBackButton onClick={onBack}>Back to Audit</PageBackButton>
+          <PageBackButton onClick={onBack} />
         </div>
       </div>
 

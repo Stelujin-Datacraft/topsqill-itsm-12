@@ -13,7 +13,7 @@ const FormPreviewPage = () => {
 
   const form = id ? getFormById(id) : null;
 
-  const back = <PageBackButton to="/projects">Back to Projects</PageBackButton>;
+  const back = <PageBackButton to="/projects" />;
 
   if (!form) {
     return (

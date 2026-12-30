@@ -27,7 +27,7 @@ const ReportAccessManagement = () => {
         <div className="text-center py-12">
           <p className="text-muted-foreground">Report not found</p>
           <div className="mt-4">
-            <PageBackButton to="/reports">Back to Reports</PageBackButton>
+            <PageBackButton to="/reports" />
           </div>
         </div>
       </DashboardLayout>
@@ -37,7 +37,7 @@ const ReportAccessManagement = () => {
   return (
     <DashboardLayout
       title="Report Access Management"
-      back={<PageBackButton to="/reports">Back to Reports</PageBackButton>}
+      back={<PageBackButton to="/reports" />}
     >
       <ReportAccessManager 
         reportId={report.id} 

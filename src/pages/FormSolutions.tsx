@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { Boxes, Calendar, Plus } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
+import { PageBackButton } from '@/components/PageBackButton';
 import NoProjectSelected from '@/components/NoProjectSelected';
 import { OpenLink } from '@/components/shared/OpenLink';
 import { PagePanel } from '@/components/shared/PagePanel';
@@ -174,7 +175,10 @@ const Solutions = () => {
 
   if (!currentProject) {
     return (
-      <DashboardLayout title={t('solutions.title', 'Solutions')}>
+      <DashboardLayout
+        title={t('solutions.title', 'Solutions')}
+        back={<PageBackButton to="/projects" />}
+      >
         <NoProjectSelected />
       </DashboardLayout>
     );
@@ -394,6 +398,7 @@ const Solutions = () => {
       title={t('solutions.title', 'Solutions')}
       description={t('solutions.description', 'Group related forms into solutions and move forms between them.')}
       actions={actions}
+      back={<PageBackButton to={`/projects/${currentProject.id}/overview`} />}
     >
       <PagePanel>
         <PageToolbar

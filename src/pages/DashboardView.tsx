@@ -110,7 +110,7 @@ const DashboardView = () => {
         <div className="text-center py-12">
           <p>You do not have permission to view this dashboard.</p>
           <div className="mt-4">
-            <PageBackButton to="/reports">Back to Dashboards</PageBackButton>
+            <PageBackButton to="/reports" />
           </div>
         </div>
       </DashboardLayout>
@@ -127,7 +127,7 @@ const DashboardView = () => {
         <div className="text-center py-12">
           <p>Dashboard not found</p>
           <div className="mt-4">
-            <PageBackButton to="/reports">Back to Dashboards</PageBackButton>
+            <PageBackButton to="/reports" />
           </div>
         </div>
       </DashboardLayout>
@@ -202,7 +202,7 @@ const DashboardView = () => {
     <DashboardLayout
       title={dashboard.name}
       actions={headerActions}
-      back={<PageBackButton to="/reports">Back to Dashboards</PageBackButton>}
+      back={<PageBackButton to="/reports" />}
     >
       <div className="space-y-6">
         {isEditing && (

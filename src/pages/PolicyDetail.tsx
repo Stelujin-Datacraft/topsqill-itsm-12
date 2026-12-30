@@ -228,7 +228,7 @@ const PolicyDetail = () => {
         <div className="text-center space-y-2">
           <FileText className="h-12 w-12 text-muted-foreground mx-auto" />
           <h3 className="text-lg font-medium">Document not found</h3>
-          <PageBackButton onClick={() => navigate(-1)}>Back to Knowledge Base</PageBackButton>
+          <PageBackButton onClick={() => navigate(-1)} />
         </div>
       </div>
     );
@@ -2043,7 +2043,7 @@ const PolicyDetail = () => {
               </AlertDialogContent>
             </AlertDialog>
           )}
-          <PageBackButton onClick={() => navigate(-1)}>Back to Knowledge Base</PageBackButton>
+          <PageBackButton onClick={() => navigate(-1)} />
         </div>
       </div>
 

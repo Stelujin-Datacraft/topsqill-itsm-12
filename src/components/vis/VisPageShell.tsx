@@ -24,16 +24,12 @@ export function VisPageShell({
   backTo?: string;
   backLabel?: string;
 }) {
-  const resolvedBackLabel = backLabel.startsWith('Back')
-    ? backLabel
-    : `Back to ${backLabel}`;
-
   return (
     <DashboardLayout
       title={title}
       description={description}
       actions={actions}
-      back={backTo ? <PageBackButton to={backTo}>{resolvedBackLabel}</PageBackButton> : undefined}
+      back={backTo ? <PageBackButton to={backTo} /> : undefined}
     >
       <div className={cn('space-y-5', className)}>
         {children}

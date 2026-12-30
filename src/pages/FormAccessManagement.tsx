@@ -35,9 +35,7 @@ const FormAccessManagement = () => {
   };
 
   const back = (
-    <PageBackButton to={`/form-builder/${id}`}>
-      Back to Form Builder
-    </PageBackButton>
+    <PageBackButton to={`/form-builder/${id}`} />
   );
 
   if (loading) {
@@ -60,7 +58,7 @@ const FormAccessManagement = () => {
             <p className="text-muted-foreground mb-4">
               The form you're looking for doesn't exist or you don't have permission to access it.
             </p>
-            <PageBackButton to="/forms">Back to Forms</PageBackButton>
+            <PageBackButton to="/forms" />
           </CardContent>
         </Card>
       </DashboardLayout>
