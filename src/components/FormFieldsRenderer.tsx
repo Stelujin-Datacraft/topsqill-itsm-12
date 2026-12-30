@@ -3,6 +3,7 @@ import { FormConditionContext } from './form-fields/FormConditionContext';
 import React, { useState, useEffect } from 'react';
 import { FormField } from '@/types/form';
 import { urlProtocolError } from '@/lib/urlFieldValidation';
+import { fieldSpansFormColumns } from '@/lib/crossReferenceLayout';
 
 /**
  * Auto-vanishing validation hint that shows both min and max limits in one message.
@@ -1206,7 +1207,7 @@ case 'query-field':
       <div className={`grid gap-6 ${ columns === 1 ? 'grid-cols-1' : columns === 2 ? 'grid-cols-2' : 'grid-cols-3' }`}>
         {safeFields.map((field) => {
           const fullWidthTypes = ['header', 'description', 'section-break', 'horizontal-line', 'rich-text', 'record-table', 'cross-reference', 'matrix-grid', 'child-cross-reference', 'approval', 'geo-location', 'query-field', 'workflow-trigger', 'full-width-container'];
-          const spanFull = columns > 1 && (fullWidthTypes.includes(field.type) || field.isFullWidth || field.fieldCategory === 'full-width');
+          const spanFull = columns > 1 && fieldSpansFormColumns(field, fullWidthTypes);
           return (
           <div 
             key={field.id} 

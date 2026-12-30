@@ -837,7 +837,7 @@ export function OptimizedFormDataTable({
   }
   return <>
     {fieldExpanded && <div className="fixed inset-0 z-[60] bg-slate-900/40" onClick={() => setFieldExpanded(false)} />}
-    <Card ref={cardRef} className={fieldExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-primary/30 bg-primary/[0.04] shadow-2xl" : isCrossReference ? "w-max min-w-full overflow-visible border-primary/25 border-l-4 border-l-primary bg-primary/[0.04] shadow-sm" : "w-full"}>
+    <Card ref={cardRef} className={fieldExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-primary/30 bg-primary/[0.04] shadow-2xl" : isCrossReference ? `${isSingleLayout ? "w-full min-w-0 overflow-hidden" : "w-max min-w-full overflow-visible"} border-primary/25 border-l-4 border-l-primary bg-primary/[0.04] shadow-sm` : "w-full"}>
       <CardHeader className={isCrossReference ? "bg-primary/10 px-3 py-3 sm:px-4 sm:py-3" : "pb-4"}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex shrink-0 items-center gap-2">

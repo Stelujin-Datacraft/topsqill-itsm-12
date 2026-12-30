@@ -18,6 +18,7 @@ import { useFormConditionIdentity } from './form-fields/FormConditionContext';
 import { loadFormConditionIdentity } from '@/lib/form-condition-identity';
 import { parseFormFields } from '@/utils/fieldReferenceParser';
 import { useUniqueFieldValidation } from '@/hooks/useUniqueFieldValidation';
+import { fieldSpansFormColumns } from '@/lib/crossReferenceLayout';
 import { useEmailTemplates } from '@/hooks/useEmailTemplates';
 import { MandatoryFieldsDialog } from './MandatoryFieldsDialog';
 import { LifecycleStatusBar } from './LifecycleStatusBar';
@@ -502,7 +503,7 @@ export function FormViewLayoutRenderer({
     const isFullWidthField = (field: FormField) => {
       const fullWidthTypes = ['header', 'description', 'section-break', 'horizontal-line', 'rich-text', 'record-table', 
         'cross-reference', 'matrix-grid', 'child-cross-reference', 'approval', 'geo-location', 'query-field', 'workflow-trigger'];
-      return fullWidthTypes.includes(field.type) || field.isFullWidth || field.fieldCategory === 'full-width';
+      return fieldSpansFormColumns(field, fullWidthTypes);
     };
 
     // Flush standard fields into a proper grid

@@ -2,6 +2,7 @@ import React from 'react';
 import { FormFieldsRenderer } from './FormFieldsRenderer';
 import { Form, FormField } from '@/types/form';
 import type { CalculationCoordinator } from '@/lib/calculations/coordinator';
+import { fieldSpansFormColumns } from '@/lib/crossReferenceLayout';
 
 interface SubmissionFormRendererProps {
   form: Form;
@@ -106,7 +107,7 @@ export function SubmissionFormRenderer({
 
     // Process fields in their original order
     pageFields.forEach((field) => {
-      if (fullWidthTypes.includes(field.type)) {
+      if (fieldSpansFormColumns(field, fullWidthTypes)) {
         // Flush any accumulated standard fields first
         flushStandardFields();
         
