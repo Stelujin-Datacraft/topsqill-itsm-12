@@ -920,7 +920,10 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
         <div className={`${navigationVisible ? "lg:col-span-1" : ""} overflow-hidden min-h-0`}>
           <FormNavigationPanel
             pages={pages}
-            fields={(form?.fields || []).filter((field) => !calculationShownOnTarget(field, form?.fields || [], fieldStates))}
+            fields={form.fields.filter(field =>
+              (fieldStates[field.id]?.isVisible ?? field.isVisible) !== false
+              && !calculationShownOnTarget(field, form.fields, fieldStates)
+            )}
             currentPageId={currentPageId}
             selectedField={selectedField}
             onPageChange={handlePageChange}
