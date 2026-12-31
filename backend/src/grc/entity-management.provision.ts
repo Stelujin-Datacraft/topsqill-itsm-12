@@ -725,6 +725,7 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       (link.aiSummary && config.aiSummary === undefined)
       || (link.aiAutofill && config.aiAutofill === undefined)
       || (link.hideRecordActions && config.showSelectRecords === undefined)
+      || (editor && (config.showAnswer === undefined || config.showGuidance === undefined || config.showNotes === undefined || config.showEvidence === undefined))
     ));
     if (alreadyLinked && !installEditor && !columnsChanged && !needsGridDefaults) continue;
     const columnFor = (key: string) => parentFields.find((item) => libraryKeyOf(item) === key)?.id;
@@ -765,6 +766,10 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
         ...(link.aiSummary && config.aiSummary === undefined ? { aiSummary: true } : {}),
         ...(link.aiAutofill && config.aiAutofill === undefined ? { aiAutofill: true } : {}),
         ...(link.hideRecordActions && config.showSelectRecords === undefined ? { showSelectRecords: false, showCreateAndLink: false } : {}),
+        ...(editor && config.showAnswer === undefined ? { showAnswer: true } : {}),
+        ...(editor && config.showGuidance === undefined ? { showGuidance: true } : {}),
+        ...(editor && config.showNotes === undefined ? { showNotes: true } : {}),
+        ...(editor && config.showEvidence === undefined ? { showEvidence: true } : {}),
       }),
     }).eq('id', row.id);
     if (error) throw new Error(error.message || 'Failed to configure child cross-reference');
@@ -2326,6 +2331,12 @@ async function ensureQuestionnaireCategoryPages(
         nextConfig.showSelectRecords = answersConfig.showSelectRecords;
         nextConfig.showCreateAndLink = answersConfig.showCreateAndLink;
         configChanged = true;
+      }
+      for (const key of ['showAnswer', 'showGuidance', 'showNotes', 'showEvidence'] as const) {
+        if (nextConfig[key] === undefined) {
+          nextConfig[key] = answersConfig[key] !== false;
+          configChanged = true;
+        }
       }
       if (configChanged) {
         const { error } = await client.from('form_fields').update({ custom_config: JSON.stringify(nextConfig) }).eq('id', field.id);

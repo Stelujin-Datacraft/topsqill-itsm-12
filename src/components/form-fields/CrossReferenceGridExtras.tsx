@@ -40,6 +40,8 @@ export function CrossReferenceGridExtras({
   note,
   evidence,
   editor,
+  showNotes = true,
+  showEvidence = true,
   disabled,
   onSaved,
 }: {
@@ -50,6 +52,8 @@ export function CrossReferenceGridExtras({
   note: string;
   evidence: CrossReferenceEvidenceFile[];
   editor: CrossReferenceResponseEditor;
+  showNotes?: boolean;
+  showEvidence?: boolean;
   disabled?: boolean;
   onSaved?: (id: string, values: Record<string, unknown>) => void;
 }) {
@@ -69,7 +73,7 @@ export function CrossReferenceGridExtras({
           </PopoverContent>
         </Popover>
       )}
-      {editor.notesFieldId && (
+      {showNotes && editor.notesFieldId && (
         <Popover open={commentOpen} onOpenChange={(open) => {
           if (open) {
             setCommentOpen(true);
@@ -100,7 +104,7 @@ export function CrossReferenceGridExtras({
           </PopoverContent>
         </Popover>
       )}
-      {editor.evidenceFieldId && (
+      {showEvidence && editor.evidenceFieldId && (
         <Popover>
           <GridIconButton label={`Attachment for ${subject}`} active={evidence.length > 0}>
             <Paperclip className="h-4 w-4" />

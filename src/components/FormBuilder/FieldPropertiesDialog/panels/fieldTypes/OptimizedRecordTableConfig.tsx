@@ -1398,6 +1398,46 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
               />
               <Label htmlFor="ai-autofill">Show Autofill</Label>
             </div>
+            {config.customConfig?.responseEditor && config.customConfig.responseEditor !== false && (
+              <div className="space-y-3 rounded-lg border p-4">
+                <Label className="text-sm font-medium">Questionnaire answering</Label>
+                <p className="text-xs text-muted-foreground">
+                  These grid parts come from this cross-reference. Answer shows the answer field that matches Response Type. Guidance, Notes, and Evidence open from the icons on that row.
+                </p>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="show-answer"
+                    checked={config.customConfig?.showAnswer !== false}
+                    onCheckedChange={(checked) => updateCustomConfig('showAnswer', Boolean(checked))}
+                  />
+                  <Label htmlFor="show-answer">Show Answer</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="show-guidance"
+                    checked={config.customConfig?.showGuidance !== false}
+                    onCheckedChange={(checked) => updateCustomConfig('showGuidance', Boolean(checked))}
+                  />
+                  <Label htmlFor="show-guidance">Show Guidance</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="show-notes"
+                    checked={config.customConfig?.showNotes !== false}
+                    onCheckedChange={(checked) => updateCustomConfig('showNotes', Boolean(checked))}
+                  />
+                  <Label htmlFor="show-notes">Show Notes</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="show-evidence"
+                    checked={config.customConfig?.showEvidence !== false}
+                    onCheckedChange={(checked) => updateCustomConfig('showEvidence', Boolean(checked))}
+                  />
+                  <Label htmlFor="show-evidence">Show Evidence</Label>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
