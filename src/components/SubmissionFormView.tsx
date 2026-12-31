@@ -35,6 +35,8 @@ import {
   collectMandatoryFieldIssues,
   type MandatoryFieldIssue,
 } from '@/lib/formMandatoryValidation';
+import { collectRequiredAnswerIssues, libraryFieldId } from '@/lib/questionnaireMandatory';
+import type { CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
 import { collectFoundationValueErrors, collectHttpUrlErrors, collectSingleParentReferenceErrors, prepareSubmissionData } from '@/lib/formSubmitChecks';
 import { useLifecycleFields } from '@/hooks/useLifecycleFields';
 import { useUniqueFieldValidation } from '@/hooks/useUniqueFieldValidation';
@@ -457,6 +459,37 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
         formData: prepared,
         fieldStates,
       });
+      const answersField = fields.find((field) => field.customConfig?.responseEditor && field.customConfig.responseEditor !== false);
+      const editor = answersField?.customConfig?.responseEditor;
+      if (answersField && editor && answersField.customConfig?.parentFormId && answersField.customConfig.parentFieldId) {
+        const answerFormId = answersField.customConfig.parentFormId;
+        const [{ data: answerFields, error: fieldError }, { data: answers, error: answerError }] = await Promise.all([
+          supabase.from('form_fields').select('id, custom_config').eq('form_id', answerFormId),
+          supabase.from('form_submissions').select('id, submission_ref_id, submission_data').eq('form_id', answerFormId),
+        ]);
+        if (fieldError || answerError) {
+          toast({
+            title: 'Could not check required questions',
+            description: fieldError?.message || answerError?.message || 'The questionnaire answers could not be loaded.',
+            variant: 'destructive',
+          });
+          return;
+        }
+        const page = formPages.find((item) => item.fields.includes(answersField.id)) || formPages[0];
+        issues.push(...collectRequiredAnswerIssues({
+          answers: answers || [],
+          questionnaireId: submission.id,
+          questionnaireRef: submission.submission_ref_id,
+          linkFieldId: answersField.customConfig.parentFieldId,
+          editor: editor as CrossReferenceResponseEditor,
+          requiredFieldId: libraryFieldId(answerFields || [], 'required_question'),
+          questionIdFieldId: libraryFieldId(answerFields || [], 'question_id'),
+          questionOrderFieldId: libraryFieldId(answerFields || [], 'question_order'),
+          answersFieldId: answersField.id,
+          pageId: page?.id || 'default',
+          pageName: page?.name || 'Questions',
+        }));
+      }
       if (issues.length > 0) {
         setMandatoryIssues(issues);
         setMandatoryDialogOpen(true);

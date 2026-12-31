@@ -782,7 +782,8 @@
             "Yes",
             "No"
           ],
-          "defaultValue": "Yes"
+          "defaultValue": "Yes",
+          "tooltip": "Yes means the questionnaire cannot be submitted until this question has an answer. An administrator can change this later."
         },
         {
           "key": "questionnaire_answers",
@@ -905,7 +906,7 @@
           "required": false,
           "page": "Questionnaire",
           "enabled": false,
-          "tooltip": "Questions that already have an answer."
+          "tooltip": "Questions whose answer is not empty. Calculated by SQL."
         },
         {
           "key": "questions_remaining",
@@ -914,7 +915,7 @@
           "required": false,
           "page": "Questionnaire",
           "enabled": false,
-          "tooltip": "Questions that still need an answer."
+          "tooltip": "Questions whose answer is still empty. Calculated by SQL."
         },
         {
           "key": "questionnaire_score",
@@ -1095,7 +1096,8 @@
             "Yes",
             "No"
           ],
-          "readOnly": true
+          "readOnly": true,
+          "tooltip": "Copied from the question. Yes means this question must be answered before the questionnaire is submitted."
         },
         {
           "key": "answer_yes_no",
@@ -1166,7 +1168,7 @@
             "No"
           ],
           "readOnly": true,
-          "tooltip": "Yes when this question has an answer."
+          "tooltip": "Yes when the answer is not empty. SQL sets this from the answer fields."
         },
         {
           "key": "answer_score",
@@ -1561,8 +1563,9 @@
       "label": "Answered Count",
       "outputKey": "questions_answered",
       "executeOn": "linked-change",
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questions_answered}}\") = (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND FIELD(\"{{field:grc.questionnaire-answer:answer_complete}}\") = 'Yes')\nWHERE submission_id = @submission_id",
-      "tooltip": "Counts questions that already have an answer."
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questions_answered}}\") = (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND (CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END) IS NOT NULL AND TRIM((CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END)) <> '' AND TRIM((CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END)) <> '-')\nWHERE submission_id = @submission_id",
+      "previousQuery": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questions_answered}}\") = (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND FIELD(\"{{field:grc.questionnaire-answer:answer_complete}}\") = 'Yes')\nWHERE submission_id = @submission_id",
+      "tooltip": "Counts questions whose answer is not empty."
     },
     {
       "formReferenceId": "grc.entity-questionnaire",
@@ -1570,8 +1573,9 @@
       "label": "Remaining Count",
       "outputKey": "questions_remaining",
       "executeOn": "linked-change",
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questions_remaining}}\") = (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\")) - (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND FIELD(\"{{field:grc.questionnaire-answer:answer_complete}}\") = 'Yes')\nWHERE submission_id = @submission_id",
-      "tooltip": "Questions that still need an answer."
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questions_remaining}}\") = (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\")) - (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND (CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END) IS NOT NULL AND TRIM((CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END)) <> '' AND TRIM((CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END)) <> '-')\nWHERE submission_id = @submission_id",
+      "previousQuery": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questions_remaining}}\") = (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\")) - (SELECT COUNT(*) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND FIELD(\"{{field:grc.questionnaire-answer:answer_complete}}\") = 'Yes')\nWHERE submission_id = @submission_id",
+      "tooltip": "Counts questions whose answer is still empty."
     },
     {
       "formReferenceId": "grc.entity-questionnaire",
@@ -1579,8 +1583,18 @@
       "label": "Questionnaire Score",
       "outputKey": "questionnaire_score",
       "executeOn": "linked-change",
-      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questionnaire_score}}\") = (SELECT SUM(FIELD(\"{{field:grc.questionnaire-answer:weighted_score}}\")) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND FIELD(\"{{field:grc.questionnaire-answer:answer_complete}}\") = 'Yes')\nWHERE submission_id = @submission_id",
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questionnaire_score}}\") = (SELECT SUM(FIELD(\"{{field:grc.questionnaire-answer:weighted_score}}\")) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND (CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END) IS NOT NULL AND TRIM((CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END)) <> '' AND TRIM((CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END)) <> '-')\nWHERE submission_id = @submission_id",
+      "previousQuery": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questionnaire_score}}\") = (SELECT SUM(FIELD(\"{{field:grc.questionnaire-answer:weighted_score}}\")) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND FIELD(\"{{field:grc.questionnaire-answer:answer_complete}}\") = 'Yes')\nWHERE submission_id = @submission_id",
       "tooltip": "Adds the weighted score of each answered question. Change the question weights or this SQL to change the rule."
+    },
+    {
+      "formReferenceId": "grc.questionnaire-answer",
+      "key": "calc_answer_complete",
+      "label": "Answer Complete Calculation",
+      "outputKey": "answer_complete",
+      "executeOn": "load",
+      "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:answer_complete}}\") = CASE WHEN (CASE WHEN FIELD(\"{{field:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:answer_yes_no}}\") WHEN FIELD(\"{{field:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:answer_rating}}\") WHEN FIELD(\"{{field:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:answer_custom}}\") ELSE FIELD(\"{{field:answer_text}}\") END) IS NOT NULL AND TRIM((CASE WHEN FIELD(\"{{field:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:answer_yes_no}}\") WHEN FIELD(\"{{field:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:answer_rating}}\") WHEN FIELD(\"{{field:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:answer_custom}}\") ELSE FIELD(\"{{field:answer_text}}\") END)) <> '' AND TRIM((CASE WHEN FIELD(\"{{field:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:answer_yes_no}}\") WHEN FIELD(\"{{field:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:answer_rating}}\") WHEN FIELD(\"{{field:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:answer_custom}}\") ELSE FIELD(\"{{field:answer_text}}\") END)) <> '-' THEN 'Yes' ELSE 'No' END\nWHERE submission_id = @submission_id",
+      "tooltip": "Sets Answer Complete to Yes when the answer is not empty, and No when it is empty. Edit this SQL to change the rule."
     }
   ],
   "roles": [

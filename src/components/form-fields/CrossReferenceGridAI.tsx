@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useFormAI } from '@/hooks/useFormAI';
 import { useAuth } from '@/contexts/AuthContext';
 import { backend as supabase } from '@/services/api';
-import { notifyRecordChanged } from '@/lib/calculations/runtime';
+import { notifyRecordsWritten } from '@/lib/calculations/runtime';
 import { WorkflowExecutionService } from '@/services/workflowExecution';
 import { FormRuleWorkflowTrigger } from '@/services/formRuleWorkflowTrigger';
 import { scoreAnswer } from '@/lib/questionnaireScore';
@@ -130,7 +130,7 @@ export function CrossReferenceGridAI({
         if (readError || !current) throw new Error(readError?.message || 'Answer not found');
         const previous = (current.submission_data || {}) as Record<string, unknown>;
         const prepared = { ...previous, [row.fieldId]: next };
-        if (responseEditor.answerCompleteFieldId) {
+        if (responseEditor.answerScoreFieldId || responseEditor.weightedScoreFieldId) {
           const scored = scoreAnswer(prepared, {
             responseType: responseEditor.responseTypeFieldId,
             yesNo: responseEditor.answerFieldIds['Yes or No'],
@@ -140,20 +140,19 @@ export function CrossReferenceGridAI({
             questionWeight: responseEditor.questionWeightFieldId,
             valueWeights: responseEditor.valueWeightsFieldId,
           });
-          prepared[responseEditor.answerCompleteFieldId] = scored.complete ? 'Yes' : 'No';
           if (responseEditor.answerScoreFieldId) prepared[responseEditor.answerScoreFieldId] = scored.score ?? '';
           if (responseEditor.weightedScoreFieldId) prepared[responseEditor.weightedScoreFieldId] = scored.weighted ?? '';
         }
         const saved = await supabase.from('form_submissions').update({ submission_data: prepared }).eq('id', row.id).eq('form_id', targetFormId).select('id').single();
         if (saved.error || !saved.data) throw new Error(saved.error?.message || 'The answer could not be saved');
-        notifyRecordChanged({
+        notifyRecordsWritten({
           id: current.id,
           form_id: current.form_id,
           submission_ref_id: current.submission_ref_id,
           submitted_at: current.submitted_at,
           approval_status: current.approval_status,
           submission_data: prepared,
-        }, previous);
+        });
         if (userProfile?.id) {
           const enhanced = {
             ...prepared,

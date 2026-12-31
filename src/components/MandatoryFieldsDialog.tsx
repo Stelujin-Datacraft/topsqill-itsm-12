@@ -38,8 +38,8 @@ export function MandatoryFieldsDialog({
         </DialogHeader>
 
         <ul className="max-h-72 space-y-1 overflow-y-auto py-2">
-          {issues.map((issue) => (
-            <li key={issue.fieldId}>
+          {issues.map((issue, index) => (
+            <li key={`${issue.fieldId}-${index}`}>
               <button
                 type="button"
                 className="flex w-full items-center justify-between gap-3 rounded-md border border-transparent px-3 py-2 text-left text-sm transition-colors hover:border-border hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

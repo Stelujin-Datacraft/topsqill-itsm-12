@@ -466,6 +466,15 @@ assert.ok(String(likelihoodQuestion.submission_data[itQuestionField('rating_choi
 assert.equal(String(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]).includes('12 months'), false);
 assert.equal(String(likelihoodQuestion.submission_data[itQuestionField('value_weights').id]).includes('12 months'), false);
 assert.equal(JSON.parse(questionnaireField('lifecycle_status').options).map((option: { value: string }) => option.value).join(','), 'Assigned,In Progress,Under Review,Completed');
+assert.match(JSON.parse(questionnaireField('calc_questions_answered').custom_config).query, new RegExp(answerField('answer_text').id));
+assert.match(JSON.parse(questionnaireField('calc_questions_answered').custom_config).query, /TRIM/);
+assert.equal(JSON.parse(questionnaireField('calc_questions_answered').custom_config).query.includes(answerField('answer_complete').id), false);
+assert.match(JSON.parse(questionnaireField('calc_questions_remaining').custom_config).query, new RegExp(answerField('answer_custom').id));
+const answerCompleteQuery = db.tables.form_fields.find((row) => row.form_id === answerForm.id && JSON.parse(row.custom_config).libraryKey === 'calc_answer_complete');
+assert.ok(answerCompleteQuery);
+assert.match(JSON.parse(answerCompleteQuery.custom_config).query, new RegExp(answerField('answer_yes_no').id));
+assert.equal(JSON.parse(answerCompleteQuery.custom_config).executeOn, 'load');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'required_question')?.defaultValue, 'Yes');
 assert.equal(hrQuestionnaires[0].submission_data[questionnaireField('lifecycle_status').id], 'Assigned');
 assert.ok(db.tables.workflows.some((row) => row.reference_id === 'grc.entity.agent.questionnaire-in-progress' && row.name === 'Questionnaire in progress'));
 assert.ok(db.tables.workflows.some((row) => row.reference_id === 'grc.entity.agent.questionnaire-review' && row.name === 'Questionnaire review request'));
