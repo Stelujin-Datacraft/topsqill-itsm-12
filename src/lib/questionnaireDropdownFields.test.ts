@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {
   formatQuestionnaireWeights,
   questionnaireAnswerChoices,
+  questionnaireAnswerOptions,
   questionnaireWeightChoices,
   questionnaireWeightMap,
 } from './questionnaireDropdownFields';
@@ -10,7 +11,8 @@ const fields = [
   { id: 'type', customConfig: { libraryKey: 'response_type' } },
   { id: 'choices', customConfig: { libraryKey: 'custom_values' } },
   { id: 'rating', customConfig: { libraryKey: 'rating_choices' } },
-  { id: 'answer', options: [{ value: 'Mitigate', label: 'Mitigate' }], customConfig: { libraryKey: 'answer_custom' } },
+  { id: 'answer', options: [{ value: '1', label: 'Mitigate' }], customConfig: { libraryKey: 'answer_custom' } },
+  { id: 'weights', customConfig: { libraryKey: 'value_weights' } },
 ];
 
 assert.deepEqual(
@@ -20,6 +22,11 @@ assert.deepEqual(
 assert.deepEqual(
   questionnaireAnswerChoices(fields, { choices: 'Mitigate\nTransfer\nAvoid\nAccept' }),
   ['Mitigate', 'Transfer', 'Avoid', 'Accept'],
+);
+assert.deepEqual(questionnaireAnswerChoices(fields, {}), ['Mitigate']);
+assert.deepEqual(
+  questionnaireAnswerOptions(fields, { choices: ['Mitigate', 'Transfer'], weights: 'Mitigate=2\nTransfer=1' }),
+  [{ label: 'Mitigate', value: '2' }, { label: 'Transfer', value: '1' }],
 );
 assert.deepEqual(questionnaireWeightChoices(fields, { type: 'Custom Values', choices: ['Mitigate', 'Accept'] }), ['Mitigate', 'Accept']);
 assert.deepEqual(questionnaireWeightChoices(fields, { type: 'Yes or No' }), ['Yes', 'No']);

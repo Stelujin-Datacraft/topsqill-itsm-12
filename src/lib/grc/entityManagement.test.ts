@@ -135,6 +135,7 @@ assert.deepEqual(ENTITY_CHILD_LINKS.find((link) => link.libraryKey === 'answers'
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'required_question')?.adminOnly, true);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'required_question')?.readOnly, undefined);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_custom')?.type, 'select');
+assert.deepEqual(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_custom')?.optionPoints, [['Mitigate', 1], ['Transfer', 1], ['Avoid', 1], ['Accept', 1]]);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'custom_values')?.type, 'multi-select');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'rating_choices')?.type, 'multi-select');
 assert.equal(entity.fields.find((field) => field.key === 'questionnaires')?.type, 'child-cross-reference');
@@ -639,6 +640,21 @@ assert.equal(itQuestionField('custom_values').field_type, 'multi-select');
 assert.equal(itQuestionField('rating_choices').field_type, 'multi-select');
 assert.equal(itQuestionField('value_weights').field_type, 'select');
 assert.equal(answerField('answer_custom').field_type, 'select');
+assert.deepEqual(JSON.parse(answerField('answer_custom').options), [
+  { id: 'opt-mitigate', value: '1', label: 'Mitigate' },
+  { id: 'opt-transfer', value: '1', label: 'Transfer' },
+  { id: 'opt-avoid', value: '1', label: 'Avoid' },
+  { id: 'opt-accept', value: '1', label: 'Accept' },
+]);
+answerField('answer_custom').options = JSON.stringify([
+  { id: 'opt-mitigate', value: 'Mitigate', label: 'Mitigate' },
+  { id: 'opt-transfer', value: 'Transfer', label: 'Transfer' },
+  { id: 'opt-avoid', value: 'Avoid', label: 'Avoid' },
+  { id: 'opt-accept', value: 'Accept', label: 'Accept' },
+]);
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(JSON.parse(answerField('answer_custom').options)[0].value, '1');
+assert.equal(JSON.parse(answerField('answer_custom').options)[0].label, 'Mitigate');
 assert.deepEqual(itQuestion.submission_data[itQuestionField('custom_values').id], ['Mitigate', 'Transfer', 'Avoid', 'Accept']);
 assert.ok(Array.isArray(ratingQuestion.submission_data[itQuestionField('rating_choices').id]));
 assert.ok(ratingQuestion.submission_data[itQuestionField('rating_choices').id].includes('4 Likely'));
