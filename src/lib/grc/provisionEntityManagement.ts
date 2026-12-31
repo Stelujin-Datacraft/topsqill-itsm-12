@@ -2630,8 +2630,7 @@ async function fillQuestionScoring(
       next[ratingId] = choices.join('\n');
       changed = true;
     }
-    const responseType = String(data[typeId] ?? '').trim();
-    const fieldWeight = questionnaireQuestionWeight(questionFields, [], responseType);
+    const fieldWeight = questionnaireQuestionWeight(questionFields);
     if (String(data[weightId] ?? '') !== String(fieldWeight)) {
       next[weightId] = fieldWeight;
       changed = true;

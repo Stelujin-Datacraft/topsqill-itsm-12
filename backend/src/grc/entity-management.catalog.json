@@ -785,8 +785,8 @@
           "defaultValue": "1",
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Field Weightage of the field for this response type. For Custom Values, this is the Custom Values Field Weightage. Change it in Form Builder. Weighted Score is this number multiplied by the answer weight. Only an administrator sees this field.",
-          "previousTooltip": "How much this question counts in the questionnaire score. The weight of the selected answer comes from the Custom Values option Value. Weighted Score is this number multiplied by that answer weight. Only an administrator sees this field."
+          "tooltip": "Custom Values Field Weightage. Change it on Custom Values in Form Builder. Weighted Score is this number multiplied by the answer weight. Only an administrator sees this field.",
+          "previousTooltip": "Field Weightage of the field for this response type. For Custom Values, this is the Custom Values Field Weightage. Change it in Form Builder. Weighted Score is this number multiplied by the answer weight. Only an administrator sees this field."
         },
         {
           "key": "guidance",
@@ -1121,8 +1121,8 @@
           "page": "Question",
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Copied from the question. This is the Field Weightage of the field for this response type. For Custom Values, change Custom Values Field Weightage in Form Builder. Only an administrator sees this field.",
-          "previousTooltip": "Copied from the question. How much this question counts in the questionnaire score. Only an administrator sees this field."
+          "tooltip": "Copied from the question. This is the Custom Values Field Weightage. Change it on Custom Values in Form Builder. Only an administrator sees this field.",
+          "previousTooltip": "Copied from the question. This is the Field Weightage of the field for this response type. For Custom Values, change Custom Values Field Weightage in Form Builder. Only an administrator sees this field."
         },
         {
           "key": "guidance",
@@ -1256,7 +1256,7 @@
           "page": "Answer",
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Question Weight multiplied by the Answer Score. Question Weight is the Field Weightage for this response type. The Answer Score comes from the Custom Values option Value.",
+          "tooltip": "Question Weight multiplied by the Answer Score. Question Weight is the Custom Values Field Weightage. The Answer Score comes from the Custom Values option Value.",
           "previousTooltip": "Question Weight multiplied by the Answer Score. The Answer Score comes from the Custom Values option Value."
         },
         {

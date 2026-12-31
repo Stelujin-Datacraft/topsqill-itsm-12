@@ -2677,30 +2677,19 @@ function questionnaireChoiceWeights(
   return weights;
 }
 
-function questionnaireQuestionWeight(
-  fields: Array<{ custom_config?: unknown }>,
-  responseType: string,
-): number {
-  const keys = responseType === 'Custom Values' ? ['custom_values']
-    : responseType === 'Rating 1 to 5' ? ['rating_choices', 'answer_rating']
-      : responseType === 'Yes or No' ? ['answer_yes_no']
-        : responseType === 'Text' ? ['answer_text']
-          : [];
-  for (const key of keys) {
-    const field = fields.find((item) => {
-      const config = typeof item.custom_config === 'string'
-        ? (() => { try { return JSON.parse(item.custom_config); } catch { return null; } })()
-        : item.custom_config;
-      return config && typeof config === 'object' && (config as { libraryKey?: string }).libraryKey === key;
-    });
-    if (!field) continue;
-    const config = typeof field.custom_config === 'string'
-      ? (() => { try { return JSON.parse(field.custom_config); } catch { return null; } })()
-      : field.custom_config;
-    const raw = Number(config && typeof config === 'object' ? (config as { weightage?: unknown }).weightage : 1);
-    return Number.isFinite(raw) && raw > 0 ? raw : 1;
-  }
-  return 1;
+function questionnaireQuestionWeight(fields: Array<{ custom_config?: unknown }>): number {
+  const field = fields.find((item) => {
+    const config = typeof item.custom_config === 'string'
+      ? (() => { try { return JSON.parse(item.custom_config); } catch { return null; } })()
+      : item.custom_config;
+    return config && typeof config === 'object' && (config as { libraryKey?: string }).libraryKey === 'custom_values';
+  });
+  if (!field) return 1;
+  const config = typeof field.custom_config === 'string'
+    ? (() => { try { return JSON.parse(field.custom_config); } catch { return null; } })()
+    : field.custom_config;
+  const raw = Number(config && typeof config === 'object' ? (config as { weightage?: unknown }).weightage : 1);
+  return Number.isFinite(raw) && raw > 0 ? raw : 1;
 }
 
 function scoreScalar(value: unknown): string {
@@ -2859,8 +2848,7 @@ async function fillQuestionScoring(
       next[ratingId] = choices.join('\n');
       changed = true;
     }
-    const responseType = String(data[typeId] ?? '').trim();
-    const fieldWeight = questionnaireQuestionWeight(questionFields, responseType);
+    const fieldWeight = questionnaireQuestionWeight(questionFields);
     if (String(data[weightId] ?? '') !== String(fieldWeight)) {
       next[weightId] = fieldWeight;
       changed = true;

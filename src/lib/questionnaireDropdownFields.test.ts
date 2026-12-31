@@ -52,6 +52,6 @@ assert.equal(
   questionnaireValueWeightText(['Mitigate', 'Accept'], { Mitigate: 2, Accept: 1 }),
   'Mitigate = 2\nAccept = 1',
 );
-assert.equal(questionnaireQuestionWeight(fields, [], 'Custom Values'), 4);
-assert.equal(questionnaireQuestionWeight(fields, [{ custom_config: { libraryKey: 'custom_values', weightage: 2 } }], 'Custom Values'), 2);
-assert.equal(questionnaireQuestionWeight(fields, [], 'Text'), 1);
+assert.equal(questionnaireQuestionWeight(fields), 4);
+assert.equal(questionnaireQuestionWeight(fields, [{ custom_config: { libraryKey: 'custom_values', weightage: 2 } }]), 2);
+assert.equal(questionnaireQuestionWeight([{ customConfig: { libraryKey: 'answer_text', weightage: 5 } }]), 1);

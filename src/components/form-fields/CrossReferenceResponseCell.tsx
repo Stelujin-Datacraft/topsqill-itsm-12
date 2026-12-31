@@ -82,9 +82,7 @@ export function CrossReferenceResponseCell({
       const previous = (current.submission_data || {}) as Record<string, unknown>;
       const prepared = { ...previous, [fieldId]: next };
       if (scoreEditor?.answerScoreFieldId || scoreEditor?.weightedScoreFieldId) {
-        const rawType = scoreEditor.responseTypeFieldId ? prepared[scoreEditor.responseTypeFieldId] : '';
-        const responseType = rawType && typeof rawType === 'object' && 'value' in rawType ? String((rawType as { value: unknown }).value ?? '') : String(rawType ?? '');
-        const scoring = await loadQuestionnaireScoring(formId, prepared, responseType);
+        const scoring = await loadQuestionnaireScoring(formId, prepared);
         if (scoreEditor.questionWeightFieldId) prepared[scoreEditor.questionWeightFieldId] = scoring.questionWeight;
         const scored = scoreAnswer(prepared, {
           responseType: scoreEditor.responseTypeFieldId,

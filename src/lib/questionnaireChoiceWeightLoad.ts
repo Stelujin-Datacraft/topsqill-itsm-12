@@ -22,13 +22,13 @@ export async function loadQuestionnaireChoiceWeights(formId: string, row: Record
 }
 
 /** Choice weights and the Question Weight from Field Weightage. */
-export async function loadQuestionnaireScoring(formId: string, row: Record<string, unknown>, responseType: string): Promise<{
+export async function loadQuestionnaireScoring(formId: string, row: Record<string, unknown>): Promise<{
   choiceWeights: Record<string, number>;
   questionWeight: number;
 }> {
   const { answerFields, questionFields } = await loadQuestionnaireScoreFields(formId, row);
   return {
     choiceWeights: questionnaireChoiceWeights(answerFields, questionFields),
-    questionWeight: questionnaireQuestionWeight(answerFields, questionFields, responseType),
+    questionWeight: questionnaireQuestionWeight(answerFields, questionFields),
   };
 }

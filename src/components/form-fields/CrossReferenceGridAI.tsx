@@ -132,9 +132,7 @@ export function CrossReferenceGridAI({
         const previous = (current.submission_data || {}) as Record<string, unknown>;
         const prepared = { ...previous, [row.fieldId]: next };
         if (responseEditor.answerScoreFieldId || responseEditor.weightedScoreFieldId) {
-          const rawType = responseEditor.responseTypeFieldId ? prepared[responseEditor.responseTypeFieldId] : '';
-          const responseType = rawType && typeof rawType === 'object' && 'value' in rawType ? String((rawType as { value: unknown }).value ?? '') : String(rawType ?? '');
-          const scoring = await loadQuestionnaireScoring(targetFormId, prepared, responseType);
+          const scoring = await loadQuestionnaireScoring(targetFormId, prepared);
           if (responseEditor.questionWeightFieldId) prepared[responseEditor.questionWeightFieldId] = scoring.questionWeight;
           const scored = scoreAnswer(prepared, {
             responseType: responseEditor.responseTypeFieldId,
