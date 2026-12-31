@@ -1738,7 +1738,7 @@ async function ensureStarterQuestions(
       if (key === 'assessmentId') continue;
       const id = idByKey.get(key);
       if (!id) continue;
-      submission[id] = key === 'question_order' ? Number(value) : key === 'custom_values' ? parseCustomValues(value) : value;
+      submission[id] = key === 'question_order' ? Number(value) : key === 'custom_values' || key === 'rating_choices' ? parseCustomValues(value) : value;
     }
     const lifecycle = idByKey.get('lifecycle_status');
     if (lifecycle) submission[lifecycle] = 'Active';
@@ -2507,7 +2507,7 @@ function choiceLines(value: unknown): string[] {
   return parseCustomValues(value);
 }
 
-/** Older starter records stored Custom Values as one choice per line. The dropdown stores the same choices as a list. */
+/** Older records stored choice lists as one choice per line. The dropdown stores the same choices as a list. */
 async function storeCustomValuesAsChoices(
   client: DbClient,
   forms: Map<string, { id: string } & Record<string, unknown>>,
@@ -2516,18 +2516,24 @@ async function storeCustomValuesAsChoices(
     const form = forms.get(referenceId);
     if (!form) continue;
     const fields = await fieldsForForm(client, form.id);
-    const customField = fields.find((row) => libraryKeyOf(row) === 'custom_values');
-    if (!customField) continue;
+    const choiceFields = fields.filter((row) => libraryKeyOf(row) === 'custom_values' || libraryKeyOf(row) === 'rating_choices');
+    if (choiceFields.length === 0) continue;
     const rows = await submissionsFor(client, form.id);
     for (const row of rows) {
       const data = parseSubmission(row.submission_data);
-      const raw = data[customField.id];
-      if (Array.isArray(raw) || typeof raw !== 'string' || !raw.trim()) continue;
-      const choices = parseCustomValues(raw);
-      if (choices.length === 0) continue;
-      const next = { ...data, [customField.id]: choices };
+      const next = { ...data };
+      let changed = false;
+      for (const choiceField of choiceFields) {
+        const raw = data[choiceField.id];
+        if (Array.isArray(raw) || typeof raw !== 'string' || !raw.trim()) continue;
+        const choices = parseCustomValues(raw);
+        if (choices.length === 0) continue;
+        next[choiceField.id] = choices;
+        changed = true;
+      }
+      if (!changed) continue;
       const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', row.id);
-      if (error) throw new Error(error.message || 'Failed to store Custom Values as dropdown choices');
+      if (error) throw new Error(error.message || 'Failed to store questionnaire choices as dropdown values');
       row.submission_data = next;
     }
   }
@@ -2592,10 +2598,10 @@ async function fillQuestionScoring(
       : kind === 'impact' ? assessmentData[assessmentKeys.get('impact_scale') || '']
         : '';
     const choices = parseScaleChoices(scale);
-    const previousChoices = ratingId ? String(data[ratingId] || '') : '';
+    const previousChoices = ratingId ? parseCustomValues(data[ratingId]).join('\n') : '';
     const choicesChanged = Boolean(ratingId && choices.length && previousChoices !== choices.join('\n'));
     if (choicesChanged && ratingId) {
-      next[ratingId] = choices.join('\n');
+      next[ratingId] = choices;
       changed = true;
     }
     if (!String(data[weightId] ?? '').trim()) {

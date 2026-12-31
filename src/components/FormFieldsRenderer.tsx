@@ -216,18 +216,19 @@ function FormFieldsRendererContent({
     // Check if field is required (from field definition or rule)
     const isRequired = field.required || fieldState.isRequired;
     const libraryKey = field.customConfig?.libraryKey;
-    if (libraryKey === 'custom_values' || libraryKey === 'answer_custom' || libraryKey === 'value_weights') {
+    if (libraryKey === 'custom_values' || libraryKey === 'rating_choices' || libraryKey === 'answer_custom' || libraryKey === 'value_weights') {
       return (
         <div className="space-y-2">
           <div className="flex items-center">
-            <FieldTypeLabel htmlFor={field.id} type={libraryKey === 'custom_values' ? 'multi-select' : 'select'} label={fieldState.label} required={isRequired} />
+            <FieldTypeLabel htmlFor={field.id} type={libraryKey === 'custom_values' || libraryKey === 'rating_choices' ? 'multi-select' : 'select'} label={fieldState.label} required={isRequired} />
             <HelpTooltip content={field.tooltip || fieldState.tooltip} />
           </div>
-          {libraryKey === 'custom_values' && (
+          {(libraryKey === 'custom_values' || libraryKey === 'rating_choices') && (
             <QuestionnaireCustomValuesField
               field={field}
               value={formData[field.id]}
               disabled={!fieldState.isEnabled}
+              showSelectedLabels={libraryKey === 'rating_choices'}
               onChange={(value) => onFieldChange(field.id, value)}
             />
           )}

@@ -24,6 +24,7 @@ assert.deepEqual(
 assert.deepEqual(questionnaireWeightChoices(fields, { type: 'Custom Values', choices: ['Mitigate', 'Accept'] }), ['Mitigate', 'Accept']);
 assert.deepEqual(questionnaireWeightChoices(fields, { type: 'Yes or No' }), ['Yes', 'No']);
 assert.deepEqual(questionnaireWeightChoices(fields, { type: 'Rating 1 to 5', rating: '1 Rare\n2 Unlikely' }), ['1 Rare', '2 Unlikely']);
+assert.deepEqual(questionnaireWeightChoices(fields, { type: 'Rating 1 to 5', rating: ['1 Insignificant', '2 Minor'] }), ['1 Insignificant', '2 Minor']);
 assert.equal(
   formatQuestionnaireWeights(['Mitigate', 'Transfer'], questionnaireWeightMap('Mitigate=1\nTransfer=2')),
   'Mitigate=1\nTransfer=2',

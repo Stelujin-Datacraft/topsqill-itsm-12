@@ -23,11 +23,13 @@ export function QuestionnaireCustomValuesField({
   value,
   disabled,
   onChange,
+  showSelectedLabels,
 }: {
   field: FormField;
   value: unknown;
   disabled?: boolean;
   onChange: (value: string[]) => void;
+  showSelectedLabels?: boolean;
 }) {
   const selected = questionnaireChoiceValues(value);
   const labels = questionnaireOptionLabels(field.options, selected);
@@ -37,6 +39,7 @@ export function QuestionnaireCustomValuesField({
       value={selected}
       onChange={onChange}
       disabled={disabled}
+      showSelectedLabels={showSelectedLabels}
     />
   );
 }
