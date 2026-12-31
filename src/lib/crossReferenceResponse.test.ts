@@ -29,6 +29,10 @@ assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Text', text: 'Exampl
   fieldId: 'text', value: 'Example response', control: 'text', choices: [],
 });
 assert.deepEqual(parseCustomValues('Mitigate\nTransfer, Avoid\nAccept'), ['Mitigate', 'Transfer', 'Avoid', 'Accept']);
+assert.deepEqual(parseCustomValues(['Mitigate', 'Transfer', 'Avoid', 'Accept']), ['Mitigate', 'Transfer', 'Avoid', 'Accept']);
+assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Custom Values', custom: 'Mitigate', choices: ['Mitigate', 'Transfer', 'Avoid', 'Accept'] }), {
+  fieldId: 'custom', value: 'Mitigate', control: 'select', choices: ['Mitigate', 'Transfer', 'Avoid', 'Accept'],
+});
 assert.deepEqual(getCrossReferenceResponse(editor, { type: 'Custom Values', custom: 'Mitigate', choices: 'Mitigate\nTransfer\nAvoid\nAccept' }), {
   fieldId: 'custom', value: 'Mitigate', control: 'select', choices: ['Mitigate', 'Transfer', 'Avoid', 'Accept'],
 });
