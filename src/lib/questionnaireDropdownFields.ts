@@ -40,15 +40,45 @@ function numericOptionValue(value: string): number | null {
   return Number.isFinite(numeric) ? numeric : null;
 }
 
-type ChoiceWeightField = { id?: string; options?: unknown; customConfig?: { libraryKey?: string } | null; custom_config?: unknown };
+type ChoiceWeightField = { id?: string; options?: unknown; customConfig?: { libraryKey?: string; weightage?: unknown } | null; custom_config?: unknown };
+
+function fieldConfig(field: ChoiceWeightField): { libraryKey?: string; weightage?: unknown } {
+  const config = field.customConfig || (typeof field.custom_config === 'string'
+    ? (() => { try { return JSON.parse(field.custom_config); } catch { return null; } })()
+    : field.custom_config);
+  return config && typeof config === 'object' ? config as { libraryKey?: string; weightage?: unknown } : {};
+}
 
 function keyedChoiceFields(fields: ChoiceWeightField[]): ChoiceWeightField[] {
-  return fields.map((field) => {
-    const config = field.customConfig || (typeof field.custom_config === 'string'
-      ? (() => { try { return JSON.parse(field.custom_config); } catch { return null; } })()
-      : field.custom_config);
-    return { ...field, customConfig: config && typeof config === 'object' ? config as { libraryKey?: string } : field.customConfig };
-  });
+  return fields.map((field) => ({ ...field, customConfig: fieldConfig(field) }));
+}
+
+function fieldWeightage(field: ChoiceWeightField | undefined): number {
+  const raw = Number(field ? fieldConfig(field).weightage : 1);
+  return Number.isFinite(raw) && raw > 0 ? raw : 1;
+}
+
+const QUESTION_WEIGHT_FIELDS: Record<string, string[]> = {
+  'Custom Values': ['custom_values'],
+  'Rating 1 to 5': ['rating_choices', 'answer_rating'],
+  'Yes or No': ['answer_yes_no'],
+  Text: ['answer_text'],
+};
+
+/** Question Weight is the Field Weightage of the field for this response type. Question form fields win. */
+export function questionnaireQuestionWeight(
+  fields: ChoiceWeightField[],
+  preferredFields: ChoiceWeightField[] = [],
+  responseType = '',
+): number {
+  const keys = QUESTION_WEIGHT_FIELDS[responseType] || [];
+  for (const source of [preferredFields, fields]) {
+    for (const key of keys) {
+      const field = keyedChoiceFields(source).find((item) => item.customConfig?.libraryKey === key);
+      if (field) return fieldWeightage(field);
+    }
+  }
+  return 1;
 }
 
 function applyChoiceWeights(weights: Record<string, number>, fields: ChoiceWeightField[]) {

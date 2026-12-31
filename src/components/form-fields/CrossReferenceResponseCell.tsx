@@ -7,7 +7,7 @@ import { notifyRecordsWritten } from '@/lib/calculations/runtime';
 import { WorkflowExecutionService } from '@/services/workflowExecution';
 import { FormRuleWorkflowTrigger } from '@/services/formRuleWorkflowTrigger';
 import { useAuth } from '@/contexts/AuthContext';
-import { loadQuestionnaireChoiceWeights } from '@/lib/questionnaireChoiceWeightLoad';
+import { loadQuestionnaireScoring } from '@/lib/questionnaireChoiceWeightLoad';
 import { scoreAnswer } from '@/lib/questionnaireScore';
 import type { CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
 
@@ -82,6 +82,10 @@ export function CrossReferenceResponseCell({
       const previous = (current.submission_data || {}) as Record<string, unknown>;
       const prepared = { ...previous, [fieldId]: next };
       if (scoreEditor?.answerScoreFieldId || scoreEditor?.weightedScoreFieldId) {
+        const rawType = scoreEditor.responseTypeFieldId ? prepared[scoreEditor.responseTypeFieldId] : '';
+        const responseType = rawType && typeof rawType === 'object' && 'value' in rawType ? String((rawType as { value: unknown }).value ?? '') : String(rawType ?? '');
+        const scoring = await loadQuestionnaireScoring(formId, prepared, responseType);
+        if (scoreEditor.questionWeightFieldId) prepared[scoreEditor.questionWeightFieldId] = scoring.questionWeight;
         const scored = scoreAnswer(prepared, {
           responseType: scoreEditor.responseTypeFieldId,
           yesNo: scoreEditor.answerFieldIds['Yes or No'],
@@ -89,7 +93,7 @@ export function CrossReferenceResponseCell({
           text: scoreEditor.answerFieldIds.Text,
           custom: scoreEditor.answerFieldIds['Custom Values'],
           questionWeight: scoreEditor.questionWeightFieldId,
-          choiceWeights: await loadQuestionnaireChoiceWeights(formId, prepared),
+          choiceWeights: scoring.choiceWeights,
         });
         if (scoreEditor.answerScoreFieldId) prepared[scoreEditor.answerScoreFieldId] = scored.score ?? '';
         if (scoreEditor.weightedScoreFieldId) prepared[scoreEditor.weightedScoreFieldId] = scored.weighted ?? '';

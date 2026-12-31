@@ -3,6 +3,7 @@ import {
   questionnaireAnswerChoices,
   questionnaireAnswerOptions,
   questionnaireChoiceWeights,
+  questionnaireQuestionWeight,
   questionnaireSourceQuestionId,
   questionnaireValueWeightChoices,
   questionnaireValueWeightText,
@@ -10,7 +11,7 @@ import {
 
 const fields = [
   { id: 'type', customConfig: { libraryKey: 'response_type' } },
-  { id: 'choices', options: [{ value: '2', label: 'Mitigate' }, { value: '1', label: 'Transfer' }, { value: '3', label: 'Avoid' }, { value: '1', label: 'Accept' }], customConfig: { libraryKey: 'custom_values' } },
+  { id: 'choices', options: [{ value: '2', label: 'Mitigate' }, { value: '1', label: 'Transfer' }, { value: '3', label: 'Avoid' }, { value: '1', label: 'Accept' }], customConfig: { libraryKey: 'custom_values', weightage: 4 } },
   { id: 'rating', customConfig: { libraryKey: 'rating_choices' } },
   { id: 'answer', options: [{ value: '1', label: 'Mitigate' }], customConfig: { libraryKey: 'answer_custom' } },
 ];
@@ -51,3 +52,6 @@ assert.equal(
   questionnaireValueWeightText(['Mitigate', 'Accept'], { Mitigate: 2, Accept: 1 }),
   'Mitigate = 2\nAccept = 1',
 );
+assert.equal(questionnaireQuestionWeight(fields, [], 'Custom Values'), 4);
+assert.equal(questionnaireQuestionWeight(fields, [{ custom_config: { libraryKey: 'custom_values', weightage: 2 } }], 'Custom Values'), 2);
+assert.equal(questionnaireQuestionWeight(fields, [], 'Text'), 1);

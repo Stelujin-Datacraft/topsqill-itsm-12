@@ -3,7 +3,7 @@ import { fieldOptionList, optionList, pageIdForName } from '@/lib/grc/createFoun
 import { resolveCalculationQuery } from '@/lib/grc/assetScoring';
 import { ASSET_REGISTER_REFERENCE_ID } from '@/lib/grc/foundationCatalog';
 import { parseScaleChoices, scaleKind, scoreAnswer } from '@/lib/questionnaireScore';
-import { questionnaireChoiceWeights, questionnaireValueWeightChoices, questionnaireValueWeightText } from '@/lib/questionnaireDropdownFields';
+import { questionnaireChoiceWeights, questionnaireQuestionWeight, questionnaireValueWeightChoices, questionnaireValueWeightText } from '@/lib/questionnaireDropdownFields';
 import { parseCustomValues } from '@/lib/crossReferenceResponse';
 import {
   ENTITY_CALCULATIONS,
@@ -1938,11 +1938,12 @@ async function ensureEntityQuestionnaires(
 
   const entityKeys = keyMap(await fieldsForForm(client, entityForm.id));
   const assessmentKeys = keyMap(await fieldsForForm(client, assessmentForm.id));
-  const questionKeys = keyMap(await fieldsForForm(client, questionForm.id));
+  const questionFields = await fieldsForForm(client, questionForm.id);
+  const questionKeys = keyMap(questionFields);
   const questionnaireKeys = keyMap(await fieldsForForm(client, questionnaireForm.id));
   const answerFields = await fieldsForForm(client, answerForm.id);
   const answerKeys = keyMap(answerFields);
-  const choiceWeights = questionnaireChoiceWeights(answerFields, await fieldsForForm(client, questionForm.id));
+  const choiceWeights = questionnaireChoiceWeights(answerFields, questionFields);
   const required = [
     entityKeys.get('entity_record'),
     entityKeys.get('risk_assessments'),
@@ -1973,7 +1974,7 @@ async function ensureEntityQuestionnaires(
 
   const assessments = await submissionsFor(client, assessmentForm.id);
   const questions = await submissionsFor(client, questionForm.id);
-  await fillQuestionScoring(client, questions, assessments, assessmentKeys, questionKeys, choiceWeights);
+  await fillQuestionScoring(client, questions, assessments, assessmentKeys, questionKeys, choiceWeights, questionFields);
   let questionnaires = await submissionsFor(client, questionnaireForm.id);
   let answers = await submissionsFor(client, answerForm.id);
 
@@ -2600,6 +2601,7 @@ async function fillQuestionScoring(
   assessmentKeys: Map<string | undefined, string>,
   questionKeys: Map<string | undefined, string>,
   choiceWeights: Record<string, number>,
+  questionFields: Array<{ options?: unknown; custom_config?: unknown }>,
 ) {
   const weightId = questionKeys.get('question_weight');
   const ratingId = questionKeys.get('rating_choices');
@@ -2628,8 +2630,10 @@ async function fillQuestionScoring(
       next[ratingId] = choices.join('\n');
       changed = true;
     }
-    if (!String(data[weightId] ?? '').trim()) {
-      next[weightId] = 1;
+    const responseType = String(data[typeId] ?? '').trim();
+    const fieldWeight = questionnaireQuestionWeight(questionFields, [], responseType);
+    if (String(data[weightId] ?? '') !== String(fieldWeight)) {
+      next[weightId] = fieldWeight;
       changed = true;
     }
     if (selectionId && !String(data[selectionId] ?? '').trim()) {

@@ -1,8 +1,7 @@
 import { backend as supabase } from '@/services/api';
-import { questionnaireChoiceWeights, questionnaireSourceQuestionId } from '@/lib/questionnaireDropdownFields';
+import { questionnaireChoiceWeights, questionnaireQuestionWeight, questionnaireSourceQuestionId } from '@/lib/questionnaireDropdownFields';
 
-/** Score weights from the answer form, then the source question's Custom Values options. */
-export async function loadQuestionnaireChoiceWeights(formId: string, row: Record<string, unknown>): Promise<Record<string, number>> {
+async function loadQuestionnaireScoreFields(formId: string, row: Record<string, unknown>) {
   const { data: answerFields } = await supabase.from('form_fields').select('id, options, custom_config').eq('form_id', formId);
   const sourceId = questionnaireSourceQuestionId(answerFields || [], row);
   let questionFields: Array<{ options?: unknown; custom_config?: unknown }> = [];
@@ -13,5 +12,23 @@ export async function loadQuestionnaireChoiceWeights(formId: string, row: Record
       questionFields = loaded.data || [];
     }
   }
-  return questionnaireChoiceWeights(answerFields || [], questionFields);
+  return { answerFields: answerFields || [], questionFields };
+}
+
+/** Score weights from the answer form, then the source question's Custom Values options. */
+export async function loadQuestionnaireChoiceWeights(formId: string, row: Record<string, unknown>): Promise<Record<string, number>> {
+  const { answerFields, questionFields } = await loadQuestionnaireScoreFields(formId, row);
+  return questionnaireChoiceWeights(answerFields, questionFields);
+}
+
+/** Choice weights and the Question Weight from Field Weightage. */
+export async function loadQuestionnaireScoring(formId: string, row: Record<string, unknown>, responseType: string): Promise<{
+  choiceWeights: Record<string, number>;
+  questionWeight: number;
+}> {
+  const { answerFields, questionFields } = await loadQuestionnaireScoreFields(formId, row);
+  return {
+    choiceWeights: questionnaireChoiceWeights(answerFields, questionFields),
+    questionWeight: questionnaireQuestionWeight(answerFields, questionFields, responseType),
+  };
 }

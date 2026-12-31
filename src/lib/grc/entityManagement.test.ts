@@ -542,6 +542,7 @@ assert.ok(db.tables.workflows.some((row) => row.reference_id === 'grc.entity.age
 assert.ok(db.tables.workflows.some((row) => row.reference_id === 'grc.entity.agent.questionnaire-complete' && row.name === 'Questionnaire review complete'));
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'questionnaire_answers')?.type, 'child-cross-reference');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'question_weight')?.adminOnly, true);
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'question_weight')?.readOnly, true);
 assert.ok(JSON.parse(db.tables.form_fields.find((row) => row.form_id === questionForm.id && row.label === 'Response Type').options).some((option) => (option.value || option) === 'Custom Values'));
 
 // Upgrade the previously provisioned layout in place without touching answer data or workflow IDs.
@@ -672,5 +673,13 @@ assert.deepEqual(itQuestion.submission_data[itQuestionField('custom_values').id]
 assert.equal(ratingQuestion.submission_data[itQuestionField('rating_choices').id], '1 Rare\n2 Unlikely\n3 Possible\n4 Likely\n5 Almost certain');
 assert.equal(itQuestion.submission_data[itQuestionField('value_weights').id], 'Mitigate = 1\nTransfer = 1\nAvoid = 1\nAccept = 1');
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Value Weights' && row.field_type === 'textarea'), true);
+assert.equal(JSON.parse(itQuestionField('question_weight').custom_config).readOnly, true);
+const customValuesConfig = JSON.parse(itQuestionField('custom_values').custom_config);
+itQuestionField('custom_values').custom_config = JSON.stringify({ ...customValuesConfig, weightage: 3 });
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(itQuestion.submission_data[itQuestionField('question_weight').id], 3);
+itQuestionField('custom_values').custom_config = JSON.stringify({ ...customValuesConfig, weightage: 1 });
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(itQuestion.submission_data[itQuestionField('question_weight').id], 1);
 
 console.log('Entity Management checks passed');
