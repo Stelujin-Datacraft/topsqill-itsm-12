@@ -26,7 +26,9 @@ import {
   QUESTIONNAIRE_ANSWER_REFERENCE_ID,
   ENTITY_RELATIONSHIP_REFERENCE_ID,
   RETIRED_ENTITY_FIELDS,
+  OTHER_PACKAGED_FORMS,
   RETIRED_ENTITY_FORMS,
+  LIBRARY_QUESTION_COUNT,
   PREVIOUS_ENTITY_PAGE_NAMES,
   PREVIOUS_ROLLUP_METHOD_OPTIONS,
   PREVIOUS_QUESTION_RESPONSE_OPTIONS,
@@ -35,6 +37,7 @@ import {
   type EntityFieldSpec,
 } from '@/lib/grc/entityManagementCatalog';
 import { questionnaireCategoryLibraryKey, questionnaireCategoryPageName } from '@/lib/questionnaireCategoryPages';
+import { extraLibraryQuestions } from '@/lib/grc/libraryQuestionBank';
 
 type DbError = { message?: string } | null;
 type DbClient = { from: (table: string) => any };
@@ -80,12 +83,6 @@ export async function provisionEntityManagementIfMissing(
   for (const form of forms) {
     if (form.reference_id) formsByReference.set(String(form.reference_id), form);
   }
-  const assetRegister = await findForm(client, input.projectId, ASSET_REGISTER_REFERENCE_ID);
-  if (assetRegister) {
-    const upgradedAsset = await ensureAssetScopedEntitiesField(client, assetRegister);
-    formsByReference.set(ASSET_REGISTER_REFERENCE_ID, upgradedAsset);
-  }
-
   await wireCrossLinks(client, formsByReference);
   await wireChildLinks(client, formsByReference);
   const calculationForms = new Map(formsByReference);
@@ -95,7 +92,9 @@ export async function provisionEntityManagementIfMissing(
   }
   await wireCalculations(client, calculationForms);
   await retireRemovedForms(client, input.projectId);
+  await retireOtherPackagedForms(client, input.projectId);
   const solutionId = await ensureSolution(client, input, forms);
+  await removeOtherSolutions(client, input.projectId, solutionId);
   await seedStarterRecords(client, input, formsByReference);
   await fillEmptyRiskAssessments(client, formsByReference);
   await ensureEntityQuestionnaires(client, input, formsByReference);
@@ -153,37 +152,69 @@ async function migrateRelationshipParents(client: DbClient, projectId: string) {
   }
 }
 
+async function retireOtherPackagedForms(client: DbClient, projectId: string) {
+  for (const retired of OTHER_PACKAGED_FORMS) {
+    await retireOneForm(client, projectId, retired);
+  }
+}
+
+async function removeOtherSolutions(client: DbClient, projectId: string, keepSolutionId: string) {
+  const { data, error } = await client.from('solutions').select('id, name').eq('project_id', projectId);
+  if (error) throw new Error(error.message || 'Failed to load solutions');
+  for (const solution of data || []) {
+    if (String(solution.id) === keepSolutionId) continue;
+    await client.from('solution_forms').delete().eq('solution_id', solution.id);
+    const { error: deleteError } = await client.from('solutions').delete().eq('id', solution.id);
+    if (deleteError) throw new Error(deleteError.message || `Failed to remove ${solution.name}`);
+  }
+}
+
+async function retireOneForm(
+  client: DbClient,
+  projectId: string,
+  retired: { referenceId: string; name: string; previousNames?: readonly string[]; workflowReferenceIds: readonly string[] },
+) {
+  for (const workflowRef of retired.workflowReferenceIds) {
+    const workflow = await findByReference(client, 'workflows', projectId, workflowRef);
+    if (!workflow) continue;
+    await client.from('workflow_triggers').delete().eq('target_workflow_id', workflow.id);
+    await client.from('workflow_connections').delete().eq('workflow_id', workflow.id);
+    await client.from('workflow_nodes').delete().eq('workflow_id', workflow.id);
+    const { error } = await client.from('workflows').delete().eq('id', workflow.id);
+    if (error) throw new Error(error.message || `Failed to remove ${retired.name} workflow`);
+  }
+
+  const dashboard = await findByReference(client, 'dashboards', projectId, `grc.entity.dashboard.${retired.referenceId}`);
+  if (dashboard) {
+    const { data: reports } = await client.from('reports').select('id').eq('dashboard_id', dashboard.id);
+    for (const report of reports || []) {
+      await client.from('report_components').delete().eq('report_id', report.id);
+      await client.from('reports').delete().eq('id', report.id);
+    }
+    const { error } = await client.from('dashboards').delete().eq('id', dashboard.id);
+    if (error) throw new Error(error.message || `Failed to remove ${retired.name} dashboard`);
+  }
+
+  const form = await findForm(client, projectId, retired.referenceId);
+  const retiredNames: string[] = [retired.name, ...(retired.previousNames || [])];
+  if (!form || !retiredNames.includes(String(form.name || ''))) return;
+  const { data: formWorkflows } = await client.from('workflows').select('id').eq('form_id', form.id);
+  for (const workflow of formWorkflows || []) {
+    await client.from('workflow_triggers').delete().eq('target_workflow_id', workflow.id);
+    await client.from('workflow_connections').delete().eq('workflow_id', workflow.id);
+    await client.from('workflow_nodes').delete().eq('workflow_id', workflow.id);
+    await client.from('workflows').delete().eq('id', workflow.id);
+  }
+  await client.from('solution_forms').delete().eq('form_id', form.id);
+  await client.from('form_submissions').delete().eq('form_id', form.id);
+  await client.from('form_fields').delete().eq('form_id', form.id);
+  const { error } = await client.from('forms').delete().eq('id', form.id);
+  if (error) throw new Error(error.message || `Failed to remove ${retired.name}`);
+}
+
 async function retireRemovedForms(client: DbClient, projectId: string) {
   for (const retired of RETIRED_ENTITY_FORMS) {
-    for (const workflowRef of retired.workflowReferenceIds) {
-      const workflow = await findByReference(client, 'workflows', projectId, workflowRef);
-      if (!workflow) continue;
-      await client.from('workflow_triggers').delete().eq('target_workflow_id', workflow.id);
-      await client.from('workflow_connections').delete().eq('workflow_id', workflow.id);
-      await client.from('workflow_nodes').delete().eq('workflow_id', workflow.id);
-      const { error } = await client.from('workflows').delete().eq('id', workflow.id);
-      if (error) throw new Error(error.message || `Failed to remove ${retired.name} workflow`);
-    }
-
-    const dashboard = await findByReference(client, 'dashboards', projectId, `grc.entity.dashboard.${retired.referenceId}`);
-    if (dashboard) {
-      const { data: reports } = await client.from('reports').select('id').eq('dashboard_id', dashboard.id);
-      for (const report of reports || []) {
-        await client.from('report_components').delete().eq('report_id', report.id);
-        await client.from('reports').delete().eq('id', report.id);
-      }
-      const { error } = await client.from('dashboards').delete().eq('id', dashboard.id);
-      if (error) throw new Error(error.message || `Failed to remove ${retired.name} dashboard`);
-    }
-
-    const form = await findForm(client, projectId, retired.referenceId);
-    const retiredNames: string[] = [retired.name, ...('previousNames' in retired ? retired.previousNames : [])];
-    if (!form || !retiredNames.includes(String(form.name || ''))) continue;
-    await client.from('solution_forms').delete().eq('form_id', form.id);
-    await client.from('form_submissions').delete().eq('form_id', form.id);
-    await client.from('form_fields').delete().eq('form_id', form.id);
-    const { error } = await client.from('forms').delete().eq('id', form.id);
-    if (error) throw new Error(error.message || `Failed to remove ${retired.name}`);
+    await retireOneForm(client, projectId, retired);
   }
 }
 
@@ -319,6 +350,7 @@ async function upgradeExistingForm(
       if (item.key === 'entity_groups' && item.required && existing.required !== true && [item.label, item.previousLabel].includes(existing.label)) {
         fieldPatch.required = true;
       }
+      if (item.key === 'questionnaire' && item.required === false && existing.required !== false) fieldPatch.required = false;
       if (item.readOnly && [item.label, item.previousLabel].includes(existing.label)) {
         const config = parseConfig(existing.custom_config);
         if (config.readOnly === undefined) {
@@ -915,7 +947,36 @@ async function listByProject(client: DbClient, table: string, projectId: string,
   return ((data || []) as Array<{ id: string; reference_id?: string | null }>).filter((row) => String(row.reference_id || '').startsWith(prefix));
 }
 
+let pendingAssessmentActions: {
+  questionnaireAction: Record<string, unknown>;
+  linkQuestionsAction: Record<string, unknown>;
+  answerAction: Record<string, unknown>;
+} | null = null;
+
 async function ensureWorkflows(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  forms: Map<string, { id: string } & Record<string, unknown>>,
+) {
+  pendingAssessmentActions = null;
+  await ensureQuestionnaireWorkflows(client, input, forms);
+  await ensureOneWorkflowPerForm(client, input, forms);
+  const question = forms.get(RISK_ASSESSMENT_QUESTION_REFERENCE_ID);
+  const answer = forms.get(QUESTIONNAIRE_ANSWER_REFERENCE_ID);
+  if (question && answer) {
+    const questionKeys = keyMap(await fieldsForForm(client, question.id));
+    const answerKeys = keyMap(await fieldsForForm(client, answer.id));
+    await addMissingAnswerMapping(client, input.projectId, questionKeys.get('custom_values'), answerKeys.get('custom_values'));
+    await addMissingAnswerMapping(client, input.projectId, questionKeys.get('value_weights'), answerKeys.get('value_weights'));
+    await addMissingAnswerMapping(client, input.projectId, questionKeys.get('custom_selection'), answerKeys.get('custom_selection'));
+    await addMissingAnswerMapping(client, input.projectId, questionKeys.get('rating_choices'), answerKeys.get('rating_choices'));
+    await addMissingAnswerMapping(client, input.projectId, questionKeys.get('question_weight'), answerKeys.get('question_weight'));
+    await removeStaleAnswerMappings(client, input.projectId, answerKeys);
+  }
+  await removeStarterAgentWorkflows(client, input.projectId);
+}
+
+async function ensureWorkflowsLegacy(
   client: DbClient,
   input: ProvisionEntityInput,
   forms: Map<string, { id: string } & Record<string, unknown>>,
@@ -996,8 +1057,6 @@ async function ensureWorkflows(
     }
   }
 
-  await ensureCriticalAssetWorkflows(client, input, forms);
-  await ensureQuestionnaireWorkflows(client, input, forms);
   await renameStarterWorkflows(client, input.projectId);
 }
 
@@ -1672,6 +1731,9 @@ async function seedStarterRecords(
   if (assessmentForm) await ensureStarterAssessments(client, input, assessmentForm.id);
   const questionForm = forms.get(RISK_ASSESSMENT_QUESTION_REFERENCE_ID);
   if (assessmentForm && questionForm) await ensureStarterQuestions(client, input, assessmentForm.id, questionForm.id);
+  const answerForm = forms.get(QUESTIONNAIRE_ANSWER_REFERENCE_ID);
+  if (assessmentForm && questionForm) await ensureLibraryQuestions(client, input, assessmentForm.id, questionForm.id);
+  if (questionForm && answerForm) await ensureLibraryAnswers(client, input, questionForm.id, answerForm.id);
 }
 
 async function ensureStarterAssessments(client: DbClient, input: ProvisionEntityInput, formId: string) {
@@ -1755,6 +1817,8 @@ async function ensureStarterQuestions(
     }
     const lifecycle = idByKey.get('lifecycle_status');
     if (lifecycle) submission[lifecycle] = 'Active';
+    const include = idByKey.get('include_in_assessment');
+    if (include) submission[include] = 'Yes';
     return [{ form_id: questionFormId, submission_data: submission, submitted_by: input.createdBy }];
   });
   if (submissions.length > 0) {
@@ -1762,6 +1826,124 @@ async function ensureStarterQuestions(
     if (error) throw new Error(error.message || 'Failed to add starter risk assessment questions');
   }
   await fillStarterCustomValues(client, existing, idByKey, questionCode);
+  const include = idByKey.get('include_in_assessment');
+  if (include) {
+    for (const row of await submissionsFor(client, questionFormId)) {
+      const data = parseSubmission(row.submission_data);
+      if (data[include]) continue;
+      const code = String(data[questionCode] || '');
+      if (!ENTITY_STARTER_QUESTIONS.some((question) => question.question_id === code)) continue;
+      const next = { ...data, [include]: 'Yes' };
+      const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', row.id);
+      if (error) throw new Error(error.message || 'Failed to mark a starter question for generated assessments');
+    }
+  }
+}
+
+async function insertInBatches(client: DbClient, rows: Array<Record<string, unknown>>) {
+  for (let index = 0; index < rows.length; index += 100) {
+    const { error } = await client.from('form_submissions').insert(rows.slice(index, index + 100));
+    if (error) throw new Error(error.message || 'Failed to add library records');
+  }
+}
+
+async function ensureLibraryQuestions(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  assessmentFormId: string,
+  questionFormId: string,
+) {
+  const assessmentFields = await fieldsForForm(client, assessmentFormId);
+  const questionFields = await fieldsForForm(client, questionFormId);
+  const assessmentCode = assessmentFields.find((row) => libraryKeyOf(row) === 'risk_assessment_id')?.id;
+  const questionCode = questionFields.find((row) => libraryKeyOf(row) === 'question_id')?.id;
+  const assessmentLink = questionFields.find((row) => libraryKeyOf(row) === 'risk_assessment')?.id;
+  if (!assessmentCode || !questionCode || !assessmentLink) return;
+  const assessments = await submissionsFor(client, assessmentFormId);
+  const assessmentByCode = new Map(assessments.map((row) => [String(parseSubmission(row.submission_data)[assessmentCode] || ''), row]));
+  const existing = await submissionsFor(client, questionFormId);
+  if (existing.length >= LIBRARY_QUESTION_COUNT) return;
+  const existingCodes = new Set(existing.map((row) => String(parseSubmission(row.submission_data)[questionCode] || '')));
+  const idByKey = new Map(questionFields.map((row) => [libraryKeyOf(row), row.id]));
+  const submissions = extraLibraryQuestions().flatMap((question) => {
+    if (existingCodes.has(question.question_id)) return [];
+    const assessment = assessmentByCode.get(question.assessmentId);
+    if (!assessment) return [];
+    const submission: Record<string, unknown> = {
+      [assessmentLink]: crossRefValue([assessment], assessmentFormId),
+    };
+    for (const [key, value] of Object.entries(question)) {
+      if (key === 'assessmentId') continue;
+      const id = idByKey.get(key);
+      if (!id) continue;
+      submission[id] = key === 'question_order' ? Number(value) : key === 'custom_values' ? parseCustomValues(value) : value;
+    }
+    const lifecycle = idByKey.get('lifecycle_status');
+    if (lifecycle) submission[lifecycle] = 'Active';
+    return [{ form_id: questionFormId, submission_data: submission, submitted_by: input.createdBy }];
+  });
+  await insertInBatches(client, submissions);
+}
+
+async function ensureLibraryAnswers(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  questionFormId: string,
+  answerFormId: string,
+) {
+  const questionFields = await fieldsForForm(client, questionFormId);
+  const answerFields = await fieldsForForm(client, answerFormId);
+  const questionKeys = new Map(questionFields.map((row) => [libraryKeyOf(row), row.id]));
+  const answerKeys = new Map(answerFields.map((row) => [libraryKeyOf(row), row.id]));
+  const sourceQuestion = answerKeys.get('source_question');
+  const answerRole = answerKeys.get('answer_role');
+  const libraryAnswer = questionKeys.get('library_answer');
+  if (!sourceQuestion || !answerRole) return;
+  const questions = await submissionsFor(client, questionFormId);
+  const answers = await submissionsFor(client, answerFormId);
+  const templateByQuestion = new Map<string, { id: string; submission_ref_id?: string | null }>();
+  for (const answer of answers) {
+    const data = parseSubmission(answer.submission_data);
+    if (String(data[answerRole] || '') !== 'Template') continue;
+    const linked = firstReference(data[sourceQuestion]);
+    if (linked?.id) templateByQuestion.set(linked.id, answer);
+  }
+  const pending: Array<Record<string, unknown>> = [];
+  for (const question of questions) {
+    if (templateByQuestion.has(question.id)) continue;
+    const questionData = parseSubmission(question.submission_data);
+    const submission: Record<string, unknown> = {
+      [sourceQuestion]: crossRefValue([question], questionFormId),
+      [answerRole]: 'Template',
+    };
+    for (const key of ['question_id', 'question_order', 'question_category', 'question_text', 'response_type', 'custom_values', 'value_weights', 'custom_selection', 'rating_choices', 'question_weight', 'guidance', 'required_question']) {
+      const sourceId = questionKeys.get(key);
+      const targetId = answerKeys.get(key);
+      if (sourceId && targetId && questionData[sourceId] !== undefined) submission[targetId] = questionData[sourceId];
+    }
+    const lifecycle = answerKeys.get('lifecycle_status');
+    if (lifecycle) submission[lifecycle] = 'Draft';
+    pending.push({ form_id: answerFormId, submission_data: submission, submitted_by: input.createdBy });
+  }
+  await insertInBatches(client, pending);
+  if (!libraryAnswer) return;
+  const refreshed = await submissionsFor(client, answerFormId);
+  const byQuestion = new Map<string, { id: string; submission_ref_id?: string | null }>();
+  for (const answer of refreshed) {
+    const data = parseSubmission(answer.submission_data);
+    if (String(data[answerRole] || '') !== 'Template') continue;
+    const linked = firstReference(data[sourceQuestion]);
+    if (linked?.id) byQuestion.set(linked.id, answer);
+  }
+  for (const question of questions) {
+    const answer = byQuestion.get(question.id);
+    if (!answer) continue;
+    const data = parseSubmission(question.submission_data);
+    if (linkMatches(data[libraryAnswer], answer)) continue;
+    const next = { ...data, [libraryAnswer]: crossRefValue([answer], answerFormId) };
+    const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', question.id);
+    if (error) throw new Error(error.message || 'Failed to link the Answer Library record');
+  }
 }
 
 /** Adds Custom Values to the unchanged starter question that asks for a risk response. */
@@ -1868,9 +2050,21 @@ function crossRefValue(rows: Array<{ id: string; submission_ref_id?: string | nu
 }
 
 async function submissionsFor(client: DbClient, formId: string) {
-  const { data, error } = await client.from('form_submissions').select('id, submission_ref_id, submission_data').eq('form_id', formId);
-  if (error) throw new Error(error.message || 'Failed to load starter records');
-  return (data || []) as Array<{ id: string; submission_ref_id?: string | null; submission_data?: unknown }>;
+  const rows: Array<{ id: string; submission_ref_id?: string | null; submission_data?: unknown }> = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await client
+      .from('form_submissions')
+      .select('id, submission_ref_id, submission_data')
+      .eq('form_id', formId)
+      .order('id', { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw new Error(error.message || 'Failed to load starter records');
+    const page = (data || []) as Array<{ id: string; submission_ref_id?: string | null; submission_data?: unknown }>;
+    rows.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return rows;
 }
 
 async function seedForm(
@@ -1983,7 +2177,12 @@ async function ensureEntityQuestionnaires(
     const selected = assessments.filter((assessment) => linkMatches(entityData[entityKeys.get('risk_assessments')!], assessment));
     for (const assessment of selected) {
       const assessmentData = parseSubmission(assessment.submission_data);
-      const assessmentQuestions = questions.filter((question) => linkMatches(parseSubmission(question.submission_data)[questionKeys.get('risk_assessment')!], assessment));
+      const assessmentQuestions = questions.filter((question) => {
+        const data = parseSubmission(question.submission_data);
+        if (!linkMatches(data[questionKeys.get('risk_assessment')!], assessment)) return false;
+        const include = questionKeys.get('include_in_assessment');
+        return !include || String(data[include] || 'Yes') !== 'No';
+      });
       let questionnaire = questionnaires.find((row) => {
         const data = parseSubmission(row.submission_data);
         return linkMatches(data[questionnaireKeys.get('entity')!], entity) && linkMatches(data[questionnaireKeys.get('risk_assessment')!], assessment);
@@ -2068,6 +2267,8 @@ async function ensureEntityQuestionnaires(
         applyAnswerScore(submission, answerKeys, {}, choiceWeights);
         const lifecycle = answerKeys.get('lifecycle_status');
         if (lifecycle) submission[lifecycle] = 'Draft';
+        const answerRole = answerKeys.get('answer_role');
+        if (answerRole) submission[answerRole] = 'Assessment';
         const inserted = await client.from('form_submissions').insert({
           form_id: answerForm.id,
           submission_data: submission,
@@ -2134,13 +2335,21 @@ async function ensureQuestionnaireCategoryPages(
   if (!answersGrid || !answerCategory) return;
 
   const found = new Set<string>();
+  const includeField = questionFields.find((row) => libraryKeyOf(row) === 'include_in_assessment');
+  const answerRole = answerFields.find((row) => libraryKeyOf(row) === 'answer_role');
+  const answerAssessment = answerFields.find((row) => libraryKeyOf(row) === 'questionnaire');
   if (questionCategory) {
     for (const row of await submissionsFor(client, questionForm.id)) {
-      found.add(categoryText(parseSubmission(row.submission_data)[questionCategory.id]));
+      const data = parseSubmission(row.submission_data);
+      if (includeField && String(data[includeField.id] || 'Yes') === 'No') continue;
+      found.add(categoryText(data[questionCategory.id]));
     }
   }
   for (const row of await submissionsFor(client, answerForm.id)) {
-    found.add(categoryText(parseSubmission(row.submission_data)[answerCategory.id]));
+    const data = parseSubmission(row.submission_data);
+    if (answerRole && String(data[answerRole.id] || '') === 'Template') continue;
+    if (answerAssessment && !firstReference(data[answerAssessment.id])) continue;
+    found.add(categoryText(data[answerCategory.id]));
   }
 
   const ordered: string[] = [];
@@ -2297,7 +2506,7 @@ async function ensureQuestionnaireCategoryPages(
     if (error) throw new Error(error.message || 'Failed to hide the questionnaire answers link');
     answersGrid.is_visible = false;
   }
-  const homePage = pages.find((page) => page.name === 'Questionnaire') || pages[0];
+  const homePage = pages.find((page) => page.name === 'Assessment' || page.name === 'Questionnaire') || pages[0];
   for (const page of pages) {
     if (page !== homePage && (page.fields || []).includes(answersGrid.id)) {
       page.fields = page.fields.filter((fieldId) => fieldId !== answersGrid.id);
@@ -2309,7 +2518,7 @@ async function ensureQuestionnaireCategoryPages(
     pagesChanged = true;
   }
 
-  const keptPages = pages.filter((page) => (page.fields || []).length > 0 || page.name === 'Questionnaire' || page.name === 'Lifecycle');
+  const keptPages = pages.filter((page) => (page.fields || []).length > 0 || page.name === 'Assessment' || page.name === 'Questionnaire' || page.name === 'Lifecycle');
   if (keptPages.length !== pages.length) {
     pagesChanged = true;
   }
@@ -2392,7 +2601,7 @@ async function ensureQuestionnaireWorkflows(
     secondSourceLinkedFormId: entity.id,
     secondSourceLinkedFormName: 'Entity',
     targetFormId: questionnaire.id,
-    targetFormName: 'Entity Questionnaire',
+    targetFormName: 'Assessment',
     preventDuplicates: true,
     targetLinkFields: [
       { targetFieldId: questionnaireKeys.get('risk_assessment'), targetFieldName: 'Risk Assessment', linkTo: 'first_source', linkedFormId: assessment.id, linkedFormName: 'Risk Assessment' },
@@ -2410,17 +2619,25 @@ async function ensureQuestionnaireWorkflows(
     actionType: 'link_existing_record',
     crossReferenceFieldId: questionnaireKeys.get('questions'),
     targetFormId: question.id,
-    targetFormName: 'Risk Assessment Question',
+    targetFormName: 'Question Library',
     linkRecordFilter: {
-      conditions: [{
-        field: questionKeys.get('risk_assessment'),
-        operator: 'equals',
-        valueType: 'parent',
-        parentField: questionnaireKeys.get('risk_assessment'),
-        fieldType: 'cross-reference',
-        value: '',
-      }],
-      logic: '',
+      conditions: [
+        {
+          field: questionKeys.get('risk_assessment'),
+          operator: 'equals',
+          valueType: 'parent',
+          parentField: questionnaireKeys.get('risk_assessment'),
+          fieldType: 'cross-reference',
+          value: '',
+        },
+        ...(questionKeys.get('include_in_assessment') ? [{
+          field: questionKeys.get('include_in_assessment'),
+          operator: 'not_equals',
+          value: 'No',
+          fieldType: 'select',
+        }] : []),
+      ],
+      logic: questionKeys.get('include_in_assessment') ? '1 AND 2' : '',
     },
   };
 
@@ -2429,16 +2646,16 @@ async function ensureQuestionnaireWorkflows(
     combinationMode: 'dual',
     sourceCrossRefFieldId: questionnaireKeys.get('questions'),
     sourceLinkedFormId: question.id,
-    sourceLinkedFormName: 'Risk Assessment Question',
+    sourceLinkedFormName: 'Question Library',
     secondSourceCrossRefFieldId: questionnaireKeys.get('questionnaire_record'),
     secondSourceLinkedFormId: questionnaire.id,
-    secondSourceLinkedFormName: 'Entity Questionnaire',
+    secondSourceLinkedFormName: 'Assessment',
     targetFormId: answer.id,
-    targetFormName: 'Questionnaire Answer',
+    targetFormName: 'Answer Library',
     preventDuplicates: true,
     targetLinkFields: [
-      { targetFieldId: answerKeys.get('source_question'), targetFieldName: 'Source Question', linkTo: 'first_source', linkedFormId: question.id, linkedFormName: 'Risk Assessment Question' },
-      { targetFieldId: answerKeys.get('questionnaire'), targetFieldName: 'Questionnaire', linkTo: 'second_source', linkedFormId: questionnaire.id, linkedFormName: 'Entity Questionnaire' },
+      { targetFieldId: answerKeys.get('source_question'), targetFieldName: 'Question Library', linkTo: 'first_source', linkedFormId: question.id, linkedFormName: 'Question Library' },
+      { targetFieldId: answerKeys.get('questionnaire'), targetFieldName: 'Assessment', linkTo: 'second_source', linkedFormId: questionnaire.id, linkedFormName: 'Assessment' },
     ],
     linkedFormFieldMappings: [
       { sourceFieldId: questionKeys.get('question_id'), targetFieldId: answerKeys.get('question_id') },
@@ -2457,68 +2674,7 @@ async function ensureQuestionnaireWorkflows(
   };
 
   if (!questionnaireAction.sourceCrossRefFieldId || !questionnaireAction.secondSourceCrossRefFieldId || !answerAction.sourceCrossRefFieldId) return;
-
-  await ensureActionWorkflow(client, input, {
-    referenceId: 'grc.entity.agent.questionnaire-submit',
-    name: 'Entity questionnaire agent',
-    description: 'When an entity is submitted, creates one questionnaire for each selected Risk Assessment. Duplicate questionnaires for the same entity and assessment are skipped. An administrator can change the mappings later.',
-    formId: entity.id,
-    formName: 'Entity',
-    trigger: 'submit',
-    action: questionnaireAction,
-    actionLabel: 'Create questionnaires',
-  });
-  await ensureActionWorkflow(client, input, {
-    referenceId: 'grc.entity.agent.questionnaire-daily',
-    name: 'Entity questionnaire schedule',
-    description: 'Each day, creates a missing questionnaire for each Risk Assessment selected on an entity.',
-    formId: entity.id,
-    formName: 'Entity',
-    trigger: 'schedule',
-    scheduleFilterField: entityKeys.get('risk_assessments'),
-    scheduleFilterType: 'cross-reference',
-    action: questionnaireAction,
-    actionLabel: 'Create questionnaires',
-  });
-  await ensureActionWorkflow(client, input, {
-    referenceId: 'grc.entity.agent.questionnaire-questions',
-    name: 'Questionnaire question agent',
-    description: 'When a questionnaire is submitted, links the questions that belong to its Risk Assessment.',
-    formId: questionnaire.id,
-    formName: 'Entity Questionnaire',
-    trigger: 'submit',
-    action: linkQuestionsAction,
-    actionLabel: 'Link assessment questions',
-  });
-  await ensureActionWorkflow(client, input, {
-    referenceId: 'grc.entity.agent.questionnaire-questions-daily',
-    name: 'Questionnaire question schedule',
-    description: 'Each day, links Risk Assessment questions onto questionnaires that do not yet list them.',
-    formId: questionnaire.id,
-    formName: 'Entity Questionnaire',
-    trigger: 'schedule',
-    action: linkQuestionsAction,
-    actionLabel: 'Link assessment questions',
-  });
-  await ensureActionWorkflow(client, input, {
-    referenceId: 'grc.entity.agent.questionnaire-answers-daily',
-    name: 'Questionnaire answer schedule',
-    description: 'Each day, creates one answer for each linked question that does not already have an answer. The owner then fills Answer, Notes, and Evidence.',
-    formId: questionnaire.id,
-    formName: 'Entity Questionnaire',
-    trigger: 'schedule',
-    scheduleFilterField: questionnaireKeys.get('questions'),
-    scheduleFilterType: 'cross-reference',
-    action: answerAction,
-    actionLabel: 'Create answers',
-  });
-  await addMissingAnswerMapping(client, input.projectId, questionKeys.get('custom_values'), answerKeys.get('custom_values'));
-  await addMissingAnswerMapping(client, input.projectId, questionKeys.get('value_weights'), answerKeys.get('value_weights'));
-  await addMissingAnswerMapping(client, input.projectId, questionKeys.get('custom_selection'), answerKeys.get('custom_selection'));
-  await addMissingAnswerMapping(client, input.projectId, questionKeys.get('rating_choices'), answerKeys.get('rating_choices'));
-  await addMissingAnswerMapping(client, input.projectId, questionKeys.get('question_weight'), answerKeys.get('question_weight'));
-  await removeStaleAnswerMappings(client, input.projectId, answerKeys);
-  await ensureQuestionnaireLifecycleWorkflows(client, input, questionnaire, answer, questionnaireKeys, answerKeys);
+  pendingAssessmentActions = { questionnaireAction, linkQuestionsAction, answerAction };
 }
 
 /** Custom Values stays a dropdown list. Rating Choices is shown as read-only text. */
@@ -2745,7 +2901,7 @@ async function removeStaleAnswerMappings(
   projectId: string,
   answerKeys: Map<string | undefined, string>,
 ) {
-  const workflow = await findWorkflow(client, projectId, 'grc.entity.agent.questionnaire-answers-daily');
+  const workflow = await findWorkflow(client, projectId, 'grc.entity.workflow.assessment');
   if (!workflow) return;
   const valid = new Set([...answerKeys.values()].filter((id): id is string => Boolean(id)));
   const { data, error } = await client.from('workflow_nodes').select('id, config').eq('workflow_id', workflow.id).eq('node_type', 'action');
@@ -2769,7 +2925,7 @@ async function addMissingAnswerMapping(
   targetFieldId: string | undefined,
 ) {
   if (!sourceFieldId || !targetFieldId) return;
-  const workflow = await findWorkflow(client, projectId, 'grc.entity.agent.questionnaire-answers-daily');
+  const workflow = await findWorkflow(client, projectId, 'grc.entity.workflow.assessment');
   if (!workflow) return;
   const { data, error } = await client.from('workflow_nodes').select('id, config').eq('workflow_id', workflow.id).eq('node_type', 'action');
   if (error) throw new Error(error.message || 'Failed to read the answer workflow');
@@ -2856,4 +3012,266 @@ async function ensureActionWorkflow(
     });
     if (triggerError) throw new Error(triggerError.message || `Failed to trigger ${spec.name}`);
   }
+}
+
+async function removeStarterAgentWorkflows(client: DbClient, projectId: string) {
+  const workflows = await listByProject(client, 'workflows', projectId, 'grc.entity.agent.');
+  for (const workflow of workflows) {
+    await client.from('workflow_triggers').delete().eq('target_workflow_id', workflow.id);
+    await client.from('workflow_connections').delete().eq('workflow_id', workflow.id);
+    await client.from('workflow_nodes').delete().eq('workflow_id', workflow.id);
+    const { error } = await client.from('workflows').delete().eq('id', workflow.id);
+    if (error) throw new Error(error.message || 'Failed to remove a starter workflow');
+  }
+}
+
+function notifyConfig(subject: string, message: string, recipientFieldId?: string) {
+  return {
+    actionType: 'send_notification',
+    notificationConfig: {
+      type: 'in_app',
+      subject,
+      message,
+      recipientConfig: recipientFieldId
+        ? { type: 'dynamic', emails: [], dynamicFieldPath: recipientFieldId }
+        : { type: 'form_submitter', emails: [] },
+    },
+  };
+}
+
+function fieldCondition(formId: string, fieldId: string, label: string, value: string) {
+  return {
+    formId,
+    fieldId,
+    fieldLabel: label,
+    fieldType: 'select',
+    operator: '==',
+    value,
+    enhancedCondition: {
+      systemType: 'field_level',
+      logicalOperator: 'AND',
+      conditions: [{
+        id: 'cond_main',
+        systemType: 'field_level',
+        fieldLevelCondition: { formId, fieldId, fieldLabel: label, fieldType: 'select', operator: '==', value },
+      }],
+    },
+  };
+}
+
+async function ensureOneWorkflowPerForm(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  forms: Map<string, { id: string } & Record<string, unknown>>,
+) {
+  const entity = forms.get(ENTITY_REFERENCE_ID);
+  const group = forms.get(ENTITY_GROUP_REFERENCE_ID);
+  const assessmentTemplate = forms.get(RISK_ASSESSMENT_REFERENCE_ID);
+  const question = forms.get(RISK_ASSESSMENT_QUESTION_REFERENCE_ID);
+  const assessment = forms.get(ENTITY_QUESTIONNAIRE_REFERENCE_ID);
+  const answer = forms.get(QUESTIONNAIRE_ANSWER_REFERENCE_ID);
+  if (entity) {
+    const fields = keyMap(await fieldsForForm(client, entity.id));
+    await ensureBranchedWorkflow(client, input, {
+      referenceId: 'grc.entity.workflow.entity',
+      name: 'Entity workflow',
+      description: 'One workflow for Entity. Submit creates assessments and sends notices. The daily branch checks overdue review and creates a missing assessment.',
+      formId: entity.id,
+      formName: 'Entity',
+      submitBranches: [
+        { label: 'Notify submitter', action: notifyConfig('Entity submitted', 'An entity record was submitted. Review the owner, groups, and next review date.') },
+        ...(fields.get('lifecycle_status') ? [{ label: 'Entity is active', condition: fieldCondition(entity.id, fields.get('lifecycle_status')!, 'Lifecycle Status', 'Active'), action: notifyConfig('Entity is active', 'This entity is Active. Confirm the owner, groups, and review date.') }] : []),
+        ...(pendingAssessmentActions ? [{ label: 'Create assessments', action: pendingAssessmentActions.questionnaireAction }] : []),
+      ],
+      scheduleBranches: [
+        ...(fields.get('review_standing') ? [{ label: 'Review overdue', condition: fieldCondition(entity.id, fields.get('review_standing')!, 'Review Standing', 'Overdue'), action: notifyConfig('Entity review is overdue', 'Review Standing for this entity is Overdue.') }] : []),
+        ...(pendingAssessmentActions ? [{ label: 'Create missing assessments', action: pendingAssessmentActions.questionnaireAction }] : []),
+      ],
+    });
+  }
+  for (const item of [
+    { form: group, referenceId: 'grc.entity.workflow.group', name: 'Entity Group workflow', formName: 'Entity Group' },
+    { form: assessmentTemplate, referenceId: 'grc.entity.workflow.risk-assessment', name: 'Risk Assessment workflow', formName: 'Risk Assessment' },
+  ]) {
+    if (!item.form) continue;
+    const fields = keyMap(await fieldsForForm(client, item.form.id));
+    await ensureBranchedWorkflow(client, input, {
+      referenceId: item.referenceId,
+      name: item.name,
+      description: `One workflow for ${item.formName}. Submit notifies the submitter. The daily branch checks overdue review.`,
+      formId: item.form.id,
+      formName: item.formName,
+      submitBranches: [{ label: 'Notify submitter', action: notifyConfig(`${item.formName} submitted`, `A ${item.formName.toLowerCase()} was submitted. Review the owner and the next review date.`) }],
+      scheduleBranches: fields.get('review_standing')
+        ? [{ label: 'Review overdue', condition: fieldCondition(item.form.id, fields.get('review_standing')!, 'Review Standing', 'Overdue'), action: notifyConfig(`${item.formName} review is overdue`, `Review Standing for this ${item.formName.toLowerCase()} is Overdue.`) }]
+        : [],
+    });
+  }
+  if (question) {
+    await ensureBranchedWorkflow(client, input, {
+      referenceId: 'grc.entity.workflow.question-library',
+      name: 'Question Library workflow',
+      description: 'One workflow for Question Library. A submitted question stays linked to its Answer Library record.',
+      formId: question.id,
+      formName: 'Question Library',
+      submitBranches: [],
+      scheduleBranches: [],
+    });
+  }
+  if (assessment && pendingAssessmentActions) {
+    const fields = keyMap(await fieldsForForm(client, assessment.id));
+    await ensureBranchedWorkflow(client, input, {
+      referenceId: 'grc.entity.workflow.assessment',
+      name: 'Assessment workflow',
+      description: 'One workflow for Assessment. Submit links library questions. The daily branch links questions and creates missing answers. Lifecycle is Assigned, In Progress, Under Review, and Completed.',
+      formId: assessment.id,
+      formName: 'Assessment',
+      submitBranches: [
+        { label: 'Link library questions', action: pendingAssessmentActions.linkQuestionsAction },
+        ...(fields.get('lifecycle_status') && fields.get('questionnaire_reviewer') ? [{ label: 'Ready for review', condition: fieldCondition(assessment.id, fields.get('lifecycle_status')!, 'Lifecycle Status', 'Under Review'), action: notifyConfig('Assessment is ready for review', 'An assessment was sent for review.', fields.get('questionnaire_reviewer')) }] : []),
+        ...(fields.get('lifecycle_status') && fields.get('questionnaire_owner') ? [{ label: 'Review complete', condition: fieldCondition(assessment.id, fields.get('lifecycle_status')!, 'Lifecycle Status', 'Completed'), action: notifyConfig('Assessment review is complete', 'The reviewer marked this assessment Completed.', fields.get('questionnaire_owner')) }] : []),
+      ],
+      scheduleBranches: [
+        { label: 'Link library questions', action: pendingAssessmentActions.linkQuestionsAction },
+        { label: 'Create answers', action: pendingAssessmentActions.answerAction },
+      ],
+    });
+  }
+  if (answer && assessment) {
+    const answerFields = keyMap(await fieldsForForm(client, answer.id));
+    const assessmentFields = keyMap(await fieldsForForm(client, assessment.id));
+    const lifecycle = assessmentFields.get('lifecycle_status');
+    const questionnaireLink = answerFields.get('questionnaire');
+    await ensureBranchedWorkflow(client, input, {
+      referenceId: 'grc.entity.workflow.answer-library',
+      name: 'Answer Library workflow',
+      description: 'One workflow for Answer Library. Saving an assessment answer moves that assessment from Assigned to In Progress.',
+      formId: answer.id,
+      formName: 'Answer Library',
+      submitBranches: lifecycle && questionnaireLink ? [{
+        label: 'Set assessment in progress',
+        action: {
+          actionType: 'change_field_value',
+          targetFormId: assessment.id,
+          targetFormName: 'Assessment',
+          fieldUpdates: [{ targetFieldId: lifecycle, targetFieldName: 'Lifecycle Status', targetFieldType: 'select', valueType: 'static', staticValue: 'In Progress' }],
+          recordFilter: {
+            logic: '1 AND 2',
+            conditions: [
+              { field: '__id', operator: 'equals', valueType: 'parent', parentField: questionnaireLink, fieldType: 'cross-reference', value: '' },
+              { field: lifecycle, operator: 'equals', value: 'Assigned', fieldType: 'select' },
+            ],
+          },
+        },
+      }] : [],
+      scheduleBranches: [],
+    });
+  }
+}
+
+async function ensureBranchedWorkflow(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  spec: {
+    referenceId: string;
+    name: string;
+    description: string;
+    formId: string;
+    formName: string;
+    submitBranches: Array<{ label: string; action: Record<string, unknown>; condition?: Record<string, unknown> }>;
+    scheduleBranches: Array<{ label: string; action: Record<string, unknown>; condition?: Record<string, unknown> }>;
+  },
+) {
+  if (await findWorkflow(client, input.projectId, spec.referenceId)) return;
+  const { data: workflow, error } = await client.from('workflows').insert({
+    name: spec.name,
+    description: spec.description,
+    organization_id: input.organizationId,
+    project_id: input.projectId,
+    created_by: input.createdBy,
+    status: 'active',
+    reference_id: spec.referenceId,
+    form_id: spec.formId,
+    enrollment_mode: 'allow_always',
+    notify_on_failure: true,
+  }).select().single();
+  if (error || !workflow) throw new Error(error?.message || `Failed to create ${spec.name}`);
+
+  const nodes: Array<Record<string, unknown>> = [];
+  const connections: Array<Record<string, unknown>> = [];
+  const submitStart = newRegulatoryId();
+  nodes.push({
+    id: submitStart, workflow_id: workflow.id, node_type: 'start', label: 'Submitted', position_x: 80, position_y: 40,
+    config: { triggerType: 'form_submission', triggerFormId: spec.formId, triggerFormName: spec.formName },
+  });
+  addBranches(workflow.id, submitStart, spec.submitBranches, nodes, connections, 80);
+  if (spec.scheduleBranches.length > 0) {
+    const scheduleStart = newRegulatoryId();
+    nodes.push({
+      id: scheduleStart, workflow_id: workflow.id, node_type: 'start', label: 'Daily', position_x: 520, position_y: 40,
+      config: {
+        triggerType: 'schedule',
+        triggerFormId: spec.formId,
+        triggerFormName: spec.formName,
+        scheduleRunMode: 'records',
+        schedule: { frequency: 'daily', time: '06:30', interval: 1, timezone: 'Asia/Kolkata' },
+      },
+    });
+    addBranches(workflow.id, scheduleStart, spec.scheduleBranches, nodes, connections, 520);
+  }
+  const { error: nodeError } = await client.from('workflow_nodes').insert(nodes);
+  if (nodeError) throw new Error(nodeError.message || `Failed to create ${spec.name} steps`);
+  if (connections.length > 0) {
+    const { error: connectionError } = await client.from('workflow_connections').insert(connections);
+    if (connectionError) throw new Error(connectionError.message || `Failed to connect ${spec.name}`);
+  }
+  const { error: triggerError } = await client.from('workflow_triggers').insert({
+    organization_id: input.organizationId,
+    trigger_id: `${workflow.id}_onFormSubmit_${spec.formId}`,
+    target_workflow_id: workflow.id,
+    trigger_type: 'onFormSubmit',
+    source_form_id: spec.formId,
+    is_active: true,
+    created_by: input.createdBy,
+    metadata: { nodeId: submitStart, nodeType: 'start' },
+  });
+  if (triggerError) throw new Error(triggerError.message || `Failed to trigger ${spec.name}`);
+}
+
+function addBranches(
+  workflowId: string,
+  startId: string,
+  branches: Array<{ label: string; action: Record<string, unknown>; condition?: Record<string, unknown> }>,
+  nodes: Array<Record<string, unknown>>,
+  connections: Array<Record<string, unknown>>,
+  x: number,
+) {
+  if (branches.length === 0) {
+    const endId = newRegulatoryId();
+    nodes.push({ id: endId, workflow_id: workflowId, node_type: 'end', label: 'Complete', position_x: x, position_y: 180, config: {} });
+    connections.push({ workflow_id: workflowId, source_node_id: startId, target_node_id: endId });
+    return;
+  }
+  branches.forEach((branch, index) => {
+    const actionId = newRegulatoryId();
+    const endId = newRegulatoryId();
+    const y = 180 + index * 40;
+    if (branch.condition) {
+      const conditionId = newRegulatoryId();
+      const skipId = newRegulatoryId();
+      nodes.push({ id: conditionId, workflow_id: workflowId, node_type: 'condition', label: branch.label, position_x: x + index * 220, position_y: y, config: branch.condition });
+      nodes.push({ id: actionId, workflow_id: workflowId, node_type: 'action', label: branch.label, position_x: x + index * 220, position_y: y + 140, config: branch.action });
+      nodes.push({ id: endId, workflow_id: workflowId, node_type: 'end', label: 'Complete', position_x: x + index * 220, position_y: y + 280, config: {} });
+      nodes.push({ id: skipId, workflow_id: workflowId, node_type: 'end', label: 'Skipped', position_x: x + index * 220 + 120, position_y: y + 140, config: {} });
+      connections.push({ workflow_id: workflowId, source_node_id: startId, target_node_id: conditionId });
+      connections.push({ workflow_id: workflowId, source_node_id: conditionId, target_node_id: actionId, condition_type: 'true', source_handle: 'true' });
+      connections.push({ workflow_id: workflowId, source_node_id: conditionId, target_node_id: skipId, condition_type: 'false', source_handle: 'false' });
+      connections.push({ workflow_id: workflowId, source_node_id: actionId, target_node_id: endId });
+      return;
+    }
+    nodes.push({ id: actionId, workflow_id: workflowId, node_type: 'action', label: branch.label, position_x: x + index * 220, position_y: y, config: branch.action });
+    nodes.push({ id: endId, workflow_id: workflowId, node_type: 'end', label: 'Complete', position_x: x + index * 220, position_y: y + 140, config: {} });
+    connections.push({ workflow_id: workflowId, source_node_id: startId, target_node_id: actionId });
+    connections.push({ workflow_id: workflowId, source_node_id: actionId, target_node_id: endId });
+  });
 }

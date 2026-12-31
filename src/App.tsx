@@ -64,6 +64,7 @@ import DashboardLanding from "./pages/DashboardLanding";
 const AIStudio = lazyWithRetry(() => import("./pages/AIStudio"));
 import QueryPage from "./pages/QueryPage";
 import Forms from "./pages/Forms";
+import GeneratedAssessments from "./pages/GeneratedAssessments";
 import Workflows from "./pages/Workflows";
 import Reports from "./pages/Reports";
 import KnowledgeBase from "./pages/KnowledgeBase";
@@ -380,6 +381,7 @@ const App = () => (
                         {/* Forms */}
                         <Route path="/forms" element={<Forms />} />
                         <Route path="/templates" element={<Forms />} />
+                        <Route path="/templates/assessments" element={<GeneratedAssessments />} />
                         <Route path="/form-solutions" element={<FormSolutions />} />
                         <Route path="/form-solutions/:id" element={<FormSolutionDetail />} />
                         <Route path="/form-builder" element={<FormBuilder />} />

@@ -112,7 +112,7 @@ const Forms = () => {
   );
 
   return (
-    <DashboardLayout title={templates ? 'Templates' : t('forms.title')} description={templates ? 'Risk Assessment, Risk Assessment Question, and Questionnaire Answer.' : t('forms.description')} actions={actions}>
+    <DashboardLayout title={templates ? 'Templates' : t('forms.title')} description={templates ? 'Risk Assessment, Question Library, and Answer Library.' : t('forms.description')} actions={actions}>
       <PagePanel>
         <FormsList templates={templates} />
       </PagePanel>

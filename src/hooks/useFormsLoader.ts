@@ -4,10 +4,6 @@ import { backend as supabase } from '@/services/api';
 import { Form, FormField } from '@/types/form';
 import { toast } from '@/hooks/use-toast';
 import { useCachedUserPermissions } from './useCachedUserPermissions';
-import { provisionStandardLibraryIfMissing } from '@/lib/regulatory/provisionStandardLibrary';
-import { STANDARD_LIBRARY_REFERENCE_ID } from '@/lib/regulatory/standardLibraryForm';
-import { provisionRegulatoryRegistersIfMissing } from '@/lib/regulatory/provisionRegulatoryRegisters';
-import { provisionGrcFoundationIfMissing } from '@/lib/grc/provisionGrcFoundation';
 import { provisionEntityManagementIfMissing } from '@/lib/grc/provisionEntityManagement';
 import { fetchRolePermissions } from '@/lib/roles/fetchRolePermissions';
 import { canSeeLoadedForm } from '@/lib/regulatory/regulatoryFormAccess';
@@ -53,44 +49,7 @@ async function provisionProjectForms(input: {
   }
   const created: LoadedForm[] = [];
   let retry = false;
-  try {
-    const provisioned = await provisionStandardLibraryIfMissing(supabase, {
-      organizationId,
-      projectId,
-      createdBy: userId,
-      alreadyPresent: loadedForms.some((form) => form.reference_id === STANDARD_LIBRARY_REFERENCE_ID),
-    });
-    if (provisioned.created && provisioned.form) created.push(provisioned.form);
-  } catch (provisionError) {
-    retry = true;
-    console.error('Failed to provision Regulatory Standard Library:', provisionError);
-  }
-  try {
-    const registers = await provisionRegulatoryRegistersIfMissing(supabase, {
-      organizationId,
-      projectId,
-      createdBy: userId,
-    });
-    if (registers.blockedReason) {
-      retry = true;
-      console.error(registers.blockedReason);
-    }
-    created.push(...[registers.clauseForm, registers.requirementForm].filter(Boolean));
-  } catch (registerError) {
-    retry = true;
-    console.error('Failed to provision regulatory clause and requirement registers:', registerError);
-  }
-  try {
-    const foundation = await provisionGrcFoundationIfMissing(supabase, {
-      organizationId,
-      projectId,
-      createdBy: userId,
-    });
-    created.push(...foundation.forms.filter((form) => foundation.createdReferenceIds.includes(String(form.reference_id))));
-  } catch (foundationError) {
-    retry = true;
-    console.error('Failed to provision control objective and asset foundation forms:', foundationError);
-  }
+  void loadedForms;
   try {
     const entityManagement = await provisionEntityManagementIfMissing(supabase, {
       organizationId,

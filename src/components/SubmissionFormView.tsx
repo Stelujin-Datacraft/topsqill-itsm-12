@@ -36,6 +36,7 @@ import {
   type MandatoryFieldIssue,
 } from '@/lib/formMandatoryValidation';
 import { answerLinksToQuestionnaire, collectRequiredAnswerIssues, libraryFieldId } from '@/lib/questionnaireMandatory';
+import { loadFormSubmissions } from '@/lib/loadFormSubmissions';
 import {
   questionnaireCategoryPage,
   questionnaireFieldCategory,
@@ -144,12 +145,12 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
         if (active) showEveryCategory();
         return;
       }
-      const [{ data: answerFields, error: fieldError }, { data: answers, error: answerError }] = await Promise.all([
+      const [{ data: answerFields, error: fieldError }, answers] = await Promise.all([
         supabase.from('form_fields').select('id, custom_config').eq('form_id', answerFormId),
-        supabase.from('form_submissions').select('id, submission_ref_id, submission_data').eq('form_id', answerFormId),
+        loadFormSubmissions(supabase, answerFormId).catch(() => null),
       ]);
       if (!active) return;
-      if (fieldError || answerError) {
+      if (fieldError || !answers) {
         showEveryCategory();
         return;
       }
@@ -157,7 +158,7 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
       const orderFieldId = libraryFieldId(answerFields || [], 'question_order');
       const present = new Set<string>();
       const order: Record<string, number> = {};
-      for (const answer of answers || []) {
+      for (const answer of answers) {
         const data = (answer.submission_data || {}) as Record<string, unknown>;
         if (!answerLinksToQuestionnaire(data[linkFieldId], submission.id, submission.submission_ref_id)) continue;
         const rawCategory = categoryFieldId ? data[categoryFieldId] : '';
@@ -534,21 +535,35 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
       const editor = answersField?.customConfig?.responseEditor;
       if (answersField && editor && answersField.customConfig?.parentFormId && answersField.customConfig.parentFieldId) {
         const answerFormId = answersField.customConfig.parentFormId;
-        const [{ data: answerFields, error: fieldError }, { data: answers, error: answerError }] = await Promise.all([
-          supabase.from('form_fields').select('id, custom_config').eq('form_id', answerFormId),
-          supabase.from('form_submissions').select('id, submission_ref_id, submission_data').eq('form_id', answerFormId),
-        ]);
-        if (fieldError || answerError) {
+        let answerFields: Array<{ id: string; custom_config?: unknown }> | null = null;
+        let answers: Array<Record<string, unknown>> | null = null;
+        let answerError: string | null = null;
+        try {
+          const [fieldResult, loadedAnswers] = await Promise.all([
+            supabase.from('form_fields').select('id, custom_config').eq('form_id', answerFormId),
+            loadFormSubmissions(supabase, answerFormId),
+          ]);
+          if (fieldResult.error) answerError = fieldResult.error.message;
+          else answerFields = fieldResult.data || [];
+          answers = loadedAnswers;
+        } catch (error) {
+          answerError = error instanceof Error ? error.message : 'The assessment answers could not be loaded.';
+        }
+        if (answerError || !answerFields || !answers) {
           toast({
             title: 'Could not check required questions',
-            description: fieldError?.message || answerError?.message || 'The questionnaire answers could not be loaded.',
+            description: answerError || 'The assessment answers could not be loaded.',
             variant: 'destructive',
           });
           return;
         }
         const page = formPages.find((item) => item.fields.includes(answersField.id)) || formPages[0];
         issues.push(...collectRequiredAnswerIssues({
-          answers: answers || [],
+          answers: answers.map((answer) => ({
+            id: String(answer.id || ''),
+            submission_ref_id: answer.submission_ref_id ? String(answer.submission_ref_id) : undefined,
+            submission_data: (answer.submission_data || {}) as Record<string, unknown>,
+          })),
           questionnaireId: submission.id,
           questionnaireRef: submission.submission_ref_id,
           linkFieldId: answersField.customConfig.parentFieldId,
