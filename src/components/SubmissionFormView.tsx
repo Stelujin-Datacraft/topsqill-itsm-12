@@ -1039,6 +1039,7 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
             onFieldHighlight={handleFieldHighlight}
             onToggleNavigation={() => setNavigationVisible(!navigationVisible)}
             isCollapsed={!navigationVisible}
+            hideQuestionnaireGridFields
           />
         </div>
 

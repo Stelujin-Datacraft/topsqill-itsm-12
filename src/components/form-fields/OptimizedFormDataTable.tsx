@@ -1099,8 +1099,8 @@ export function OptimizedFormDataTable({
             <strong>Error:</strong> {error}
           </div>}
 
-        {/* Applied Filters from Config */}
-        {config.filters && config.filters.length > 0 && <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
+        {/* Applied Filters from Config. Questionnaire grids are already narrowed to the page category. */}
+        {!responseEditor && config.filters && config.filters.length > 0 && <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="secondary">Pre-configured Filters</Badge>
             </div>
@@ -1111,7 +1111,7 @@ export function OptimizedFormDataTable({
             </div>
           </div>}
 
-        {isCrossReference && (autoSelectedRecords.length > 0 || isAutoSelectionLoading) && <div className="mb-2 flex flex-wrap items-center gap-2">
+        {!responseEditor && isCrossReference && (autoSelectedRecords.length > 0 || isAutoSelectionLoading) && <div className="mb-2 flex flex-wrap items-center gap-2">
               {autoSelectedRecords.length > 0 && <Badge variant="outline" className="border-primary/30 bg-primary/10 text-xs text-primary">
                   {autoSelectedRecords.length} Auto-selected
                 </Badge>}

@@ -439,6 +439,7 @@ export function FormPreview({ form, showNavigation = false }: FormPreviewProps) 
             onFieldHighlight={handleFieldHighlight}
             onToggleNavigation={() => setNavigationVisible(!navigationVisible)}
             isCollapsed={!navigationVisible}
+            hideQuestionnaireGridFields
           />
         </div>
         
