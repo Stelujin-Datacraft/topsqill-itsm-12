@@ -22,6 +22,7 @@ import { conditionOperatorLabel } from '@/lib/form-conditions';
 import { recordMatchesConfiguredFilters } from '@/lib/crossReferenceRecordFilters';
 import { crossReferenceEvidence, crossReferenceGuidance, crossReferenceNote, getCrossReferenceResponse, type CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
 import { crossReferenceActionVisible } from '@/lib/crossReferenceActions';
+import { questionnaireGridOptionEnabled } from '@/lib/questionnaireGridOptions';
 import { CrossReferenceGridAI } from './CrossReferenceGridAI';
 import { CrossReferenceResponseCell } from './CrossReferenceResponseCell';
 import { CrossReferenceRequiredCell } from './CrossReferenceRequiredCell';
@@ -76,6 +77,10 @@ interface FormDataTableConfig {
   createAndLinkFilterLogic?: string;
   aiSummary?: boolean;
   aiAutofill?: boolean;
+  showAnswer?: boolean;
+  showGuidance?: boolean;
+  showNotes?: boolean;
+  showEvidence?: boolean;
 }
 interface OptimizedFormDataTableProps {
   config: FormDataTableConfig;
@@ -137,6 +142,17 @@ export function OptimizedFormDataTable({
   const canSeeAdminFields = isOrgAdmin || isProjectAdmin || effectiveRole === 'admin';
   const hideRecordLinks = Boolean(responseEditor && !canSeeAdminFields);
   const canEditResponses = Boolean(responseEditor && hasPermission('forms', 'update', config.targetFormId));
+  const showAnswer = Boolean(responseEditor && questionnaireGridOptionEnabled(config.showAnswer));
+  const showGuidance = questionnaireGridOptionEnabled(config.showGuidance);
+  const showNotes = questionnaireGridOptionEnabled(config.showNotes);
+  const showEvidence = questionnaireGridOptionEnabled(config.showEvidence);
+  const showAnswerIcons = Boolean(responseEditor && (showGuidance || showNotes || showEvidence));
+  const presentedAnswerFieldIds = new Set(responseEditor ? [
+    ...(showAnswer ? Object.values(responseEditor.answerFieldIds || {}) : []),
+    ...(showGuidance && responseEditor.guidanceFieldId ? [responseEditor.guidanceFieldId] : []),
+    ...(showNotes && responseEditor.notesFieldId ? [responseEditor.notesFieldId] : []),
+    ...(showEvidence && responseEditor.evidenceFieldId ? [responseEditor.evidenceFieldId] : []),
+  ] : []);
   const { getUserDisplayName, getGroupDisplayName } = useUsersAndGroups();
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -294,9 +310,12 @@ export function OptimizedFormDataTable({
       : formFields.map(f => f.id);
 
     // Required is stored on the answer for submit checks. The answering grid does not show it.
-    const answeringColumns = responseEditor?.requiredQuestionFieldId
-      ? baseColumns.filter(fieldId => fieldId !== responseEditor.requiredQuestionFieldId)
-      : baseColumns;
+    // Answer, Guidance, Notes, and Evidence are shown from the cross-reference answering settings.
+    const answeringColumns = baseColumns.filter(fieldId => {
+      if (responseEditor?.requiredQuestionFieldId === fieldId) return false;
+      if (responseEditor && presentedAnswerFieldIds.has(fieldId)) return false;
+      return true;
+    });
     
     if (isChildCrossReference) {
       // For child cross-reference: filter out cross-reference fields from display
@@ -314,7 +333,7 @@ export function OptimizedFormDataTable({
       });
       setVisibleColumns(filteredColumns);
     }
-  }, [isChildCrossReference, formFields, configuredColumns, responseEditor?.requiredQuestionFieldId]);
+  }, [isChildCrossReference, formFields, configuredColumns, responseEditor, config.showAnswer, config.showGuidance, config.showNotes, config.showEvidence]);
 
   // Initialize selected records from value prop and auto-selected records (only once on mount)
   useEffect(() => {
@@ -1176,7 +1195,7 @@ export function OptimizedFormDataTable({
                       {config.enableSorting && !isCrossReference && getSortIcon(fieldId, sortConditions)}
                     </div>
                   </TableHead>)}
-                {responseEditor && <TableHead className="px-3 py-1.5 text-primary">Answer</TableHead>}
+                {(showAnswer || showAnswerIcons) && <TableHead className="px-3 py-1.5 text-primary">{showAnswer ? 'Answer' : <span className="sr-only">Answer details</span>}</TableHead>}
                 {isCrossReference && !disabled && <TableHead className="w-px px-2 py-1.5"><span className="sr-only">Remove</span></TableHead>}
                 {isCrossReference && !responseEditor && <TableHead className={fillColumn} />}
                 {!isCrossReference && <TableHead>Status</TableHead>}
@@ -1185,14 +1204,14 @@ export function OptimizedFormDataTable({
             </TableHeader>
             <TableBody>
               {(responseEditor ? isAutoSelectionLoading && displayData.length === 0 : loading && !(isCrossReference && selectedRecords.length > 0)) ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 1 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left" : "py-8 text-center"}>
+                  <TableCell colSpan={visibleColumns.length + (showAnswer || showAnswerIcons ? 1 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left" : "py-8 text-center"}>
                     <div className={`flex items-center gap-2 ${isCrossReference ? "justify-start" : "justify-center"}`}>
                       <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-primary"></div>
                       Loading...
                     </div>
                   </TableCell>
                 </TableRow> : displayData.length === 0 ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 1 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left text-gray-500" : "py-8 text-center text-gray-500"}>
+                  <TableCell colSpan={visibleColumns.length + (showAnswer || showAnswerIcons ? 1 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left text-gray-500" : "py-8 text-center text-gray-500"}>
                     {error ? 'Error loading data' : isCrossReference ? 'No records selected' : 'No submissions have been made yet!'}
                     {config.isParentReference && !error && !isCrossReference && <div className="mt-1 text-sm">
                         Parent form records will appear here when available
@@ -1231,13 +1250,13 @@ export function OptimizedFormDataTable({
                           ) : renderCellWithHyperlink(row, fieldId, field?.field_type, isHyperlink)}
                         </TableCell>;
               })}
-                    {responseEditor && (() => {
+                    {(showAnswer || showAnswerIcons) && responseEditor && (() => {
                       const { fieldId, value, control, choices } = getCrossReferenceResponse(responseEditor, row);
                       const question = String(row[responseEditor.questionFieldId] || '');
                       const field = formFields.find((item) => item.id === fieldId);
                       return <TableCell className="px-2 py-1.5 align-middle">
-                        {fieldId ? <div className="flex flex-wrap items-start gap-1">
-                          <div className="min-w-[6.5rem] flex-1">
+                        {showAnswer && !fieldId ? '—' : <div className="flex flex-wrap items-start gap-1">
+                          {showAnswer && fieldId && <div className="min-w-[6.5rem] flex-1">
                             <CrossReferenceResponseCell
                               recordId={row.id}
                               formId={config.targetFormId}
@@ -1250,21 +1269,23 @@ export function OptimizedFormDataTable({
                               onSaved={(id, values) => onResponseSaved?.(id, values)}
                               scoreEditor={responseEditor}
                             />
-                          </div>
-                          <div className="ml-auto flex shrink-0 pt-0.5">
+                          </div>}
+                          {showAnswerIcons && <div className="ml-auto flex shrink-0 pt-0.5">
                           <CrossReferenceGridExtras
                             recordId={row.id}
                             formId={config.targetFormId}
                             question={question || String(row.submission_ref_id || '')}
-                            guidance={crossReferenceGuidance(responseEditor, row)}
+                            guidance={showGuidance ? crossReferenceGuidance(responseEditor, row) : ''}
                             note={crossReferenceNote(responseEditor, row)}
                             evidence={crossReferenceEvidence(responseEditor, row)}
                             editor={responseEditor}
+                            showNotes={showNotes}
+                            showEvidence={showEvidence}
                             disabled={!canEditResponses}
                             onSaved={onResponseSaved}
                           />
-                          </div>
-                        </div> : '—'}
+                          </div>}
+                        </div>}
                       </TableCell>;
                     })()}
                     {isCrossReference && !disabled && <TableCell className="w-px px-2 py-1.5">

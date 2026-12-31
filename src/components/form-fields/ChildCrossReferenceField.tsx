@@ -161,6 +161,10 @@ export function ChildCrossReferenceField({
     createAndLinkFilterLogic: field.customConfig.createAndLinkFilterLogic || '',
     aiSummary: field.customConfig.aiSummary === true,
     aiAutofill: field.customConfig.aiAutofill === true,
+    showAnswer: field.customConfig.showAnswer,
+    showGuidance: field.customConfig.showGuidance,
+    showNotes: field.customConfig.showNotes,
+    showEvidence: field.customConfig.showEvidence,
   } : null;
 
   // Show configuration prompt only if no auto-configuration exists

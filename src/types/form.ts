@@ -312,6 +312,10 @@ export interface FormField {
     createAndLinkFilterLogic?: string;
     aiSummary?: boolean;
     aiAutofill?: boolean;
+    showAnswer?: boolean;
+    showGuidance?: boolean;
+    showNotes?: boolean;
+    showEvidence?: boolean;
     enableSorting?: boolean;
     enableSearch?: boolean;
     pageSize?: number;

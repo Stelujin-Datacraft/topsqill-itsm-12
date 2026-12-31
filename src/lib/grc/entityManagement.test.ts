@@ -444,6 +444,10 @@ for (const category of starterCategories) {
   assert.equal(config.filters[0].field, answerField('question_category').id);
   assert.deepEqual(config.displayColumns, [answerField('question_id').id, answerField('question_text').id]);
   assert.deepEqual(config.responseEditor, JSON.parse(answersGrid.custom_config).responseEditor);
+  assert.equal(config.showAnswer, true);
+  assert.equal(config.showGuidance, true);
+  assert.equal(config.showNotes, true);
+  assert.equal(config.showEvidence, true);
 }
 const { responseEditor, ...oldConfig } = JSON.parse(answersGrid.custom_config);
 assert.deepEqual(responseEditor, {
@@ -476,6 +480,10 @@ assert.equal(itQuestion.submission_data[itQuestionField('response_type').id], 'C
 assert.equal(itQuestion.submission_data[itQuestionField('custom_values').id], 'Mitigate\nTransfer\nAvoid\nAccept');
 assert.equal(itQuestion.submission_data[itQuestionField('custom_selection').id], 'One choice');
 assert.deepEqual(JSON.parse(answersGrid.custom_config).displayColumns, [answerField('question_id').id, answerField('question_text').id]);
+assert.equal(JSON.parse(answersGrid.custom_config).showAnswer, true);
+assert.equal(JSON.parse(answersGrid.custom_config).showGuidance, true);
+assert.equal(JSON.parse(answersGrid.custom_config).showNotes, true);
+assert.equal(JSON.parse(answersGrid.custom_config).showEvidence, true);
 assert.equal(JSON.parse(answerField('required_question').custom_config).adminOnly, true);
 assert.equal(JSON.parse(answerField('required_question').custom_config).readOnly, undefined);
 assert.ok(hrAnswers.every((row) => row.submission_data[answerField('required_question').id] === 'Yes'));
@@ -597,5 +605,11 @@ assert.deepEqual(JSON.parse(scopeGrid.custom_config).displayColumns, [answerFiel
 assert.equal(JSON.parse(answerField('required_question').custom_config).adminOnly, true);
 assert.equal(JSON.parse(answerField('required_question').custom_config).readOnly, undefined);
 assert.match(answerField('required_question').tooltip, /Only an administrator sees this field/);
+
+const notesOff = JSON.parse(scopeGrid.custom_config);
+scopeGrid.custom_config = JSON.stringify({ ...notesOff, showNotes: false });
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(JSON.parse(scopeGrid.custom_config).showNotes, false);
+assert.equal(JSON.parse(scopeGrid.custom_config).showAnswer, true);
 
 console.log('Entity Management checks passed');
