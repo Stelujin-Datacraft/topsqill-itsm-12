@@ -184,6 +184,7 @@ export async function provisionEntityManagementIfMissing(
   await seedStarterRecords(client, input, formsByReference);
   await fillEmptyRiskAssessments(client, formsByReference);
   await ensureEntityQuestionnaires(client, input, formsByReference);
+  await ensureQuestionnaireCategoryPages(client, input, formsByReference);
   await ensureWorkflows(client, input, formsByReference);
   await ensureReports(client, input, formsByReference);
   await ensureAccess(client, input, forms, solutionId);
@@ -681,7 +682,7 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
     const alreadyLinked = config.parentFormId === parent.id && config.parentFieldId === parentField.id;
     const editor = link.responseEditor;
     const currentEditor = config.responseEditor && typeof config.responseEditor === 'object'
-      ? config.responseEditor as { notesFieldId?: string; guidanceFieldId?: string; customValuesFieldId?: string; customSelectionFieldId?: string; evidenceFieldId?: string; ratingChoicesFieldId?: string; weightedScoreFieldId?: string; answerFieldIds?: Record<string, string> }
+      ? config.responseEditor as { notesFieldId?: string; guidanceFieldId?: string; customValuesFieldId?: string; customSelectionFieldId?: string; evidenceFieldId?: string; ratingChoicesFieldId?: string; weightedScoreFieldId?: string; requiredQuestionFieldId?: string; answerFieldIds?: Record<string, string> }
       : null;
     const missingEditorKey = Boolean(currentEditor && (
       (editor?.notesKey && !currentEditor.notesFieldId)
@@ -691,6 +692,7 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       || (editor?.evidenceKey && !currentEditor.evidenceFieldId)
       || (editor?.ratingChoicesKey && !currentEditor.ratingChoicesFieldId)
       || (editor?.weightedScoreKey && !currentEditor.weightedScoreFieldId)
+      || (editor?.requiredQuestionKey && !currentEditor.requiredQuestionFieldId)
       || (editor?.answerKeys?.['Custom Values'] && !currentEditor.answerFieldIds?.['Custom Values'])
     ));
     const installEditor = Boolean(editor && (!('responseEditor' in config) || missingEditorKey));
@@ -701,6 +703,7 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       idsFor(link.displayKeys),
       idsFor(link.displayKeys.filter((key: string) => key !== 'guidance')),
       idsFor([...link.displayKeys.filter((key: string) => key !== 'guidance'), 'response_type']),
+      ...(link.libraryKey === 'answers' ? [idsFor(['question_id', 'question_text'])] : []),
     ];
     const usingStarterColumns = currentColumns.length === 0 || starterColumns.some((columns) => sameColumns(currentColumns, columns));
     const columnsChanged = displayColumns.length > 0 && usingStarterColumns && !sameColumns(currentColumns, displayColumns);
@@ -727,6 +730,7 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       ...(editor.answerCompleteKey ? { answerCompleteFieldId: columnFor(editor.answerCompleteKey) } : {}),
       ...(editor.answerScoreKey ? { answerScoreFieldId: columnFor(editor.answerScoreKey) } : {}),
       ...(editor.weightedScoreKey ? { weightedScoreFieldId: columnFor(editor.weightedScoreKey) } : {}),
+      ...(editor.requiredQuestionKey ? { requiredQuestionFieldId: columnFor(editor.requiredQuestionKey) } : {}),
     } : undefined;
     const { error } = await client.from('form_fields').update({
       custom_config: JSON.stringify({
@@ -2109,6 +2113,251 @@ async function ensureEntityQuestionnaires(
       }
     }
   }
+
+  const requiredId = answerKeys.get('required_question');
+  const questionRequiredId = questionKeys.get('required_question');
+  const sourceQuestionId = answerKeys.get('source_question');
+  if (requiredId) {
+    for (const answer of answers) {
+      const data = parseSubmission(answer.submission_data);
+      if (String(data[requiredId] ?? '').trim()) continue;
+      const question = questions.find((row) => sourceQuestionId && linkMatches(data[sourceQuestionId], row));
+      const questionRequired = question && questionRequiredId
+        ? String(parseSubmission(question.submission_data)[questionRequiredId] ?? '').trim()
+        : '';
+      const next = { ...data, [requiredId]: questionRequired === 'No' ? 'No' : 'Yes' };
+      const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', answer.id);
+      if (error) throw new Error(error.message || 'Failed to set Required on a questionnaire answer');
+      answer.submission_data = next;
+    }
+  }
+}
+
+function questionnaireCategorySlug(category: string): string {
+  const slug = category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return slug || 'uncategorized';
+}
+
+function questionnaireCategoryLibraryKey(category: string): string {
+  return `answers_category:${questionnaireCategorySlug(category)}`;
+}
+
+function questionnaireCategoryPageName(category: string): string {
+  return category.trim() || 'Questions';
+}
+
+function categoryText(value: unknown): string {
+  if (value && typeof value === 'object' && 'value' in value) value = (value as { value: unknown }).value;
+  return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+}
+
+function categoryFilter(category: string, categoryFieldId: string, libraryKey: string) {
+  if (!category) {
+    return [{ id: `filter-${libraryKey}`, field: categoryFieldId, operator: 'is_empty', fieldType: 'text', typed: true }];
+  }
+  return [{ id: `filter-${libraryKey}`, field: categoryFieldId, operator: 'equals', value: category, fieldType: 'text', typed: true }];
+}
+
+/**
+ * Each question category gets its own questionnaire page and cross-reference grid.
+ * The shared answers field stays hidden so questionnaire counts can still use it.
+ * An administrator can rename a category page, change its filter, or add a field later.
+ */
+async function ensureQuestionnaireCategoryPages(
+  client: DbClient,
+  input: ProvisionEntityInput,
+  forms: Map<string, { id: string } & Record<string, unknown>>,
+) {
+  const questionnaireForm = forms.get(ENTITY_QUESTIONNAIRE_REFERENCE_ID);
+  const questionForm = forms.get(RISK_ASSESSMENT_QUESTION_REFERENCE_ID);
+  const answerForm = forms.get(QUESTIONNAIRE_ANSWER_REFERENCE_ID);
+  if (!questionnaireForm || !questionForm || !answerForm) return;
+
+  const questionFields = await fieldsForForm(client, questionForm.id);
+  const answerFields = await fieldsForForm(client, answerForm.id);
+  let questionnaireFields = await fieldsForForm(client, questionnaireForm.id);
+  const answersGrid = questionnaireFields.find((row) => libraryKeyOf(row) === 'answers');
+  const answerCategory = answerFields.find((row) => libraryKeyOf(row) === 'question_category');
+  const questionCategory = questionFields.find((row) => libraryKeyOf(row) === 'question_category');
+  if (!answersGrid || !answerCategory) return;
+
+  const found = new Set<string>();
+  if (questionCategory) {
+    for (const row of await submissionsFor(client, questionForm.id)) {
+      found.add(categoryText(parseSubmission(row.submission_data)[questionCategory.id]));
+    }
+  }
+  for (const row of await submissionsFor(client, answerForm.id)) {
+    found.add(categoryText(parseSubmission(row.submission_data)[answerCategory.id]));
+  }
+
+  const ordered: string[] = [];
+  const remember = (category: string) => {
+    if (!found.has(category) || ordered.includes(category)) return;
+    ordered.push(category);
+  };
+  for (const question of ENTITY_STARTER_QUESTIONS) remember(categoryText(question.question_category));
+  for (const category of [...found].filter(Boolean).sort((left, right) => left.localeCompare(right))) remember(category);
+  if (found.has('')) remember('');
+  if (ordered.length === 0) return;
+
+  const currentForm = await findForm(client, input.projectId, ENTITY_QUESTIONNAIRE_REFERENCE_ID);
+  if (!currentForm) return;
+  const pages = parsePages(currentForm.pages);
+  let pagesChanged = false;
+  let nextOrder = questionnaireFields.reduce((max, row) => Math.max(max, Number(row.field_order) || 0), 0);
+  const answersConfig = parseConfig(answersGrid.custom_config);
+  const usedKeys = new Set<string>();
+
+  for (const category of ordered) {
+    let libraryKey = questionnaireCategoryLibraryKey(category);
+    if (usedKeys.has(libraryKey)) libraryKey = `${libraryKey}-${ordered.indexOf(category)}`;
+    usedKeys.add(libraryKey);
+    const pageName = questionnaireCategoryPageName(category);
+    let field = questionnaireFields.find((row) => {
+      const config = parseConfig(row.custom_config);
+      return config.questionCategory === category || libraryKeyOf(row) === libraryKey;
+    });
+
+    if (!field) {
+      nextOrder += 1;
+      const id = newRegulatoryId();
+      const inserted = {
+        id,
+        form_id: questionnaireForm.id,
+        field_type: 'child-cross-reference',
+        label: pageName,
+        placeholder: '',
+        required: false,
+        default_value: null,
+        options: null,
+        validation: null,
+        permissions: JSON.stringify({ read: ['*'], write: ['*'] }),
+        triggers: JSON.stringify([]),
+        is_visible: true,
+        is_enabled: true,
+        current_value: '',
+        tooltip: 'Questions in this category. Edit the answer, notes, and evidence beside each question.',
+        error_message: '',
+        field_order: nextOrder,
+        custom_config: JSON.stringify({
+          ...answersConfig,
+          libraryKey,
+          questionCategory: category,
+          filters: categoryFilter(category, answerCategory.id, libraryKey),
+          readOnly: true,
+        }),
+      };
+      const { error } = await client.from('form_fields').insert(inserted);
+      if (error) throw new Error(error.message || `Failed to add the ${pageName} questions`);
+      field = inserted;
+      questionnaireFields = [...questionnaireFields, inserted];
+    } else {
+      const config = parseConfig(field.custom_config);
+      const nextConfig = { ...config };
+      let configChanged = false;
+      if (nextConfig.questionCategory !== category) {
+        nextConfig.questionCategory = category;
+        configChanged = true;
+      }
+      if (nextConfig.libraryKey !== libraryKey && !questionnaireFields.some((row) => row.id !== field!.id && libraryKeyOf(row) === libraryKey)) {
+        nextConfig.libraryKey = libraryKey;
+        configChanged = true;
+      }
+      if (!nextConfig.parentFormId && answersConfig.parentFormId) {
+        nextConfig.parentFormId = answersConfig.parentFormId;
+        nextConfig.parentFieldId = answersConfig.parentFieldId;
+        nextConfig.targetFormId = answersConfig.targetFormId || answersConfig.parentFormId;
+        configChanged = true;
+      }
+      const previousStarterColumns = ['question_id', 'question_text']
+        .map((key) => answerFields.find((row) => libraryKeyOf(row) === key)?.id)
+        .filter((id): id is string => Boolean(id));
+      const currentCategoryColumns = Array.isArray(nextConfig.displayColumns) ? nextConfig.displayColumns.map(String) : [];
+      const usingPreviousStarter = currentCategoryColumns.length === previousStarterColumns.length
+        && previousStarterColumns.every((id, index) => currentCategoryColumns[index] === id);
+      if ((!Array.isArray(nextConfig.displayColumns) || nextConfig.displayColumns.length === 0 || usingPreviousStarter) && Array.isArray(answersConfig.displayColumns)) {
+        if (JSON.stringify(nextConfig.displayColumns || []) !== JSON.stringify(answersConfig.displayColumns)) {
+          nextConfig.displayColumns = answersConfig.displayColumns;
+          nextConfig.tableDisplayFields = answersConfig.tableDisplayFields || answersConfig.displayColumns;
+          configChanged = true;
+        }
+      }
+      if (!nextConfig.responseEditor && answersConfig.responseEditor) {
+        nextConfig.responseEditor = answersConfig.responseEditor;
+        configChanged = true;
+      } else if (nextConfig.responseEditor && answersConfig.responseEditor && typeof nextConfig.responseEditor === 'object' && typeof answersConfig.responseEditor === 'object') {
+        const merged = { ...answersConfig.responseEditor, ...nextConfig.responseEditor };
+        if (JSON.stringify(merged) !== JSON.stringify(nextConfig.responseEditor)) {
+          nextConfig.responseEditor = merged;
+          configChanged = true;
+        }
+      }
+      if (!Array.isArray(nextConfig.filters) || nextConfig.filters.length === 0) {
+        nextConfig.filters = categoryFilter(category, answerCategory.id, String(nextConfig.libraryKey || libraryKey));
+        configChanged = true;
+      }
+      if (nextConfig.aiSummary === undefined && answersConfig.aiSummary !== undefined) {
+        nextConfig.aiSummary = answersConfig.aiSummary;
+        configChanged = true;
+      }
+      if (nextConfig.aiAutofill === undefined && answersConfig.aiAutofill !== undefined) {
+        nextConfig.aiAutofill = answersConfig.aiAutofill;
+        configChanged = true;
+      }
+      if (nextConfig.showSelectRecords === undefined && answersConfig.showSelectRecords !== undefined) {
+        nextConfig.showSelectRecords = answersConfig.showSelectRecords;
+        nextConfig.showCreateAndLink = answersConfig.showCreateAndLink;
+        configChanged = true;
+      }
+      if (configChanged) {
+        const { error } = await client.from('form_fields').update({ custom_config: JSON.stringify(nextConfig) }).eq('id', field.id);
+        if (error) throw new Error(error.message || `Failed to update the ${pageName} questions`);
+        field.custom_config = JSON.stringify(nextConfig);
+      }
+    }
+
+    const placed = pages.some((page) => (page.fields || []).includes(field!.id));
+    if (!placed) {
+      let page = pages.find((entry) => entry.name === pageName);
+      if (!page) {
+        page = { id: pageIdForName(pageName), name: pageName, order: pages.length, fields: [] };
+        const lifecycleIndex = pages.findIndex((entry) => entry.name === 'Lifecycle');
+        if (lifecycleIndex >= 0) pages.splice(lifecycleIndex, 0, page);
+        else pages.push(page);
+      }
+      if (!page.fields.includes(field.id)) page.fields.push(field.id);
+      pagesChanged = true;
+    }
+  }
+
+  if (answersGrid.is_visible !== false) {
+    const { error } = await client.from('form_fields').update({ is_visible: false }).eq('id', answersGrid.id);
+    if (error) throw new Error(error.message || 'Failed to hide the questionnaire answers link');
+    answersGrid.is_visible = false;
+  }
+  const homePage = pages.find((page) => page.name === 'Questionnaire') || pages[0];
+  for (const page of pages) {
+    if (page !== homePage && (page.fields || []).includes(answersGrid.id)) {
+      page.fields = page.fields.filter((fieldId) => fieldId !== answersGrid.id);
+      pagesChanged = true;
+    }
+  }
+  if (homePage && !homePage.fields.includes(answersGrid.id)) {
+    homePage.fields.push(answersGrid.id);
+    pagesChanged = true;
+  }
+
+  const keptPages = pages.filter((page) => (page.fields || []).length > 0 || page.name === 'Questionnaire' || page.name === 'Lifecycle');
+  if (keptPages.length !== pages.length) {
+    pagesChanged = true;
+  }
+  const orderedPages = keptPages.map((page, order) => ({ ...page, order }));
+  if (orderedPages.some((page, index) => page.order !== pages[index]?.order || page.id !== pages[index]?.id)) pagesChanged = true;
+  if (!pagesChanged) return;
+  const { error } = await client.from('forms').update({ pages: JSON.stringify(orderedPages) }).eq('id', questionnaireForm.id);
+  if (error) throw new Error(error.message || 'Failed to save questionnaire category pages');
+  questionnaireForm.pages = JSON.stringify(orderedPages);
 }
 
 function answerHasResponse(data: Record<string, unknown>, answerKeys: Map<string | undefined, string>): boolean {

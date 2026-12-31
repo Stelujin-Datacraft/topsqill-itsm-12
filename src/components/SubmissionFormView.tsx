@@ -35,7 +35,14 @@ import {
   collectMandatoryFieldIssues,
   type MandatoryFieldIssue,
 } from '@/lib/formMandatoryValidation';
-import { collectRequiredAnswerIssues, libraryFieldId } from '@/lib/questionnaireMandatory';
+import { answerLinksToQuestionnaire, collectRequiredAnswerIssues, libraryFieldId } from '@/lib/questionnaireMandatory';
+import {
+  questionnaireCategoryPage,
+  questionnaireFieldCategory,
+  questionnaireHasCategoryGrids,
+  visibleQuestionnairePages,
+  type QuestionnaireCategoryState,
+} from '@/lib/questionnaireCategoryPages';
 import type { CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
 import { collectFoundationValueErrors, collectHttpUrlErrors, collectSingleParentReferenceErrors, prepareSubmissionData } from '@/lib/formSubmitChecks';
 import { useLifecycleFields } from '@/hooks/useLifecycleFields';
@@ -96,6 +103,7 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
   const [mandatoryDialogOpen, setMandatoryDialogOpen] = useState(false);
   const [mandatoryIssues, setMandatoryIssues] = useState<MandatoryFieldIssue[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [questionnaireCategoryState, setQuestionnaireCategoryState] = useState<QuestionnaireCategoryState | 'pending' | null>(null);
   const { validateUniqueFields, isValidating } = useUniqueFieldValidation();
 
   // Lifecycle/Status fields — visible immediately when the record form opens
@@ -113,6 +121,69 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
       approval_status: submission.approval_status,
     } : undefined,
   });
+
+  useEffect(() => {
+    if (!form || !submission) return;
+    if (submission.form_reference_id !== 'grc.entity-questionnaire' || !questionnaireHasCategoryGrids(form.fields)) {
+      setQuestionnaireCategoryState(null);
+      return;
+    }
+    let active = true;
+    setQuestionnaireCategoryState('pending');
+    const showEveryCategory = () => {
+      const present = form.fields
+        .map((field) => questionnaireFieldCategory(field))
+        .filter((category): category is string => category !== null);
+      setQuestionnaireCategoryState({ present, order: {} });
+    };
+    const loadCategories = async () => {
+      const grid = form.fields.find((field) => questionnaireFieldCategory(field) !== null);
+      const answerFormId = grid?.customConfig?.parentFormId;
+      const linkFieldId = grid?.customConfig?.parentFieldId;
+      if (!answerFormId || !linkFieldId) {
+        if (active) showEveryCategory();
+        return;
+      }
+      const [{ data: answerFields, error: fieldError }, { data: answers, error: answerError }] = await Promise.all([
+        supabase.from('form_fields').select('id, custom_config').eq('form_id', answerFormId),
+        supabase.from('form_submissions').select('id, submission_ref_id, submission_data').eq('form_id', answerFormId),
+      ]);
+      if (!active) return;
+      if (fieldError || answerError) {
+        showEveryCategory();
+        return;
+      }
+      const categoryFieldId = libraryFieldId(answerFields || [], 'question_category');
+      const orderFieldId = libraryFieldId(answerFields || [], 'question_order');
+      const present = new Set<string>();
+      const order: Record<string, number> = {};
+      for (const answer of answers || []) {
+        const data = (answer.submission_data || {}) as Record<string, unknown>;
+        if (!answerLinksToQuestionnaire(data[linkFieldId], submission.id, submission.submission_ref_id)) continue;
+        const rawCategory = categoryFieldId ? data[categoryFieldId] : '';
+        const category = typeof rawCategory === 'string' || typeof rawCategory === 'number' ? String(rawCategory).trim() : '';
+        present.add(category);
+        const rawOrder = orderFieldId ? Number(data[orderFieldId]) : NaN;
+        if (Number.isFinite(rawOrder) && (order[category] === undefined || rawOrder < order[category])) order[category] = rawOrder;
+      }
+      setQuestionnaireCategoryState({ present: [...present], order });
+    };
+    void loadCategories();
+    return () => {
+      active = false;
+    };
+  }, [form, submission]);
+
+  useEffect(() => {
+    if (!form || !currentPageId) return;
+    const allPages = form.pages && form.pages.length > 0
+      ? form.pages
+      : [{ id: 'default', name: 'Form', order: 0, fields: form.fields.map((field) => field.id) }];
+    const visible = visibleQuestionnairePages(allPages, form.fields, questionnaireCategoryState);
+    if (visible.length > 0 && !visible.some((page) => page.id === currentPageId)) {
+      setCurrentPageId(visible[0].id);
+    }
+  }, [form, questionnaireCategoryState, currentPageId]);
 
   // Load submission and form data
   const loadSubmissionAndForm = async () => {
@@ -488,6 +559,8 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
           answersFieldId: answersField.id,
           pageId: page?.id || 'default',
           pageName: page?.name || 'Questions',
+          categoryFieldId: libraryFieldId(answerFields || [], 'question_category'),
+          resolveCategoryPage: (category) => questionnaireCategoryPage(formPages, fields, category),
         }));
       }
       if (issues.length > 0) {
@@ -690,9 +763,10 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
   }
 
   // Initialize pages for navigation
-  const pages = form?.pages && form.pages.length > 0 
+  const allPages = form?.pages && form.pages.length > 0 
     ? form.pages 
     : [{ id: 'default', name: 'Form', order: 0, fields: form?.fields.map(f => f.id) || [] }];
+  const pages = form ? visibleQuestionnairePages(allPages, form.fields, questionnaireCategoryState) : allPages;
   const currentPageIndex = pages.findIndex(p => p.id === currentPageId);
   const handlePageChange = (pageId: string) => {
     setCurrentPageId(pageId);
@@ -965,6 +1039,7 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
             onFieldHighlight={handleFieldHighlight}
             onToggleNavigation={() => setNavigationVisible(!navigationVisible)}
             isCollapsed={!navigationVisible}
+            hideQuestionnaireGridFields
           />
         </div>
 

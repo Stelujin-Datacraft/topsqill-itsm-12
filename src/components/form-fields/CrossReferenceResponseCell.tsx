@@ -30,6 +30,7 @@ export function CrossReferenceResponseCell({
   onSaved,
   scoreEditor,
   flushRef,
+  allowEmpty = true,
 }: {
   recordId: string;
   formId: string;
@@ -42,6 +43,7 @@ export function CrossReferenceResponseCell({
   onSaved: (id: string, values: Record<string, unknown>) => void;
   scoreEditor?: CrossReferenceResponseEditor;
   flushRef?: { current: (() => Promise<void>) | null };
+  allowEmpty?: boolean;
 }) {
   const { userProfile } = useAuth();
   const [draft, setDraft] = useState(value);
@@ -168,7 +170,7 @@ export function CrossReferenceResponseCell({
     return (
       <div className="min-w-0">
         <Select
-          value={draft || EMPTY}
+          value={draft || (allowEmpty ? EMPTY : undefined)}
           disabled={disabled || saving}
           onValueChange={(next) => {
             const valueNext = next === EMPTY ? '' : next;
@@ -180,7 +182,7 @@ export function CrossReferenceResponseCell({
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={EMPTY}>Select</SelectItem>
+            {allowEmpty && <SelectItem value={EMPTY}>Select</SelectItem>}
             {choices.map((choice) => <SelectItem key={choice} value={choice}>{choice}</SelectItem>)}
           </SelectContent>
         </Select>

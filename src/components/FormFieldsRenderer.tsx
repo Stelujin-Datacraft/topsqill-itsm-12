@@ -5,6 +5,7 @@ import { FormField } from '@/types/form';
 import { urlProtocolError } from '@/lib/urlFieldValidation';
 import { fieldSpansFormColumns } from '@/lib/crossReferenceLayout';
 import { calculationShownOnTarget, calculationTooltipForField, calculationsWritingField, queryFieldSpansFormColumns } from '@/lib/calculationFieldDisplay';
+import { questionnaireFieldCategory } from '@/lib/questionnaireCategoryPages';
 import { CalculationFieldError, CalculationRefreshButton } from '@/components/form-fields/CalculationRefreshButton';
 
 /**
@@ -1144,7 +1145,9 @@ case 'geo-location':
 case 'child-cross-reference':
   return (
     <div className="space-y-2">
-      <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
+      {questionnaireFieldCategory(field) === null ? (
+        <FieldTypeLabel htmlFor={field.id} type={field.type} label={fieldState.label} required={isRequired} />
+      ) : null}
       <ChildCrossReferenceField
         {...commonProps}
         currentFormId={formId}

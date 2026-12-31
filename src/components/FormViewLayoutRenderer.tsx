@@ -628,6 +628,7 @@ export function FormViewLayoutRenderer({
             onFieldHighlight={handleFieldHighlight}
             onToggleNavigation={() => setNavigationVisible(!navigationVisible)}
             isCollapsed={!navigationVisible}
+            hideQuestionnaireGridFields
           />
         </div>
       )}

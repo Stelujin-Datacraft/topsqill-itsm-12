@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { FormField, FormPage } from '@/types/form';
 import { getFieldIconColor, getFieldTypeIcon } from '@/lib/fieldTypeAppearance';
+import { questionnaireFieldCategory } from '@/lib/questionnaireCategoryPages';
 
 interface FormNavigationPanelProps {
   pages: FormPage[];
@@ -25,6 +26,8 @@ interface FormNavigationPanelProps {
   onFieldHighlight: (fieldId: string) => void;
   onToggleNavigation?: () => void;
   isCollapsed?: boolean;
+  /** Questionnaire category grids are named by the page. Hide the repeated grid entry under that page. */
+  hideQuestionnaireGridFields?: boolean;
 }
 
 export function FormNavigationPanel({
@@ -37,6 +40,7 @@ export function FormNavigationPanel({
   onFieldHighlight,
   onToggleNavigation,
   isCollapsed = false,
+  hideQuestionnaireGridFields = false,
 }: FormNavigationPanelProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedPages, setExpandedPages] = useState<Set<string>>(new Set());
@@ -62,6 +66,12 @@ export function FormNavigationPanel({
     return filteredFields.filter(field => 
       page.fields.includes(field.id) || field.pageId === pageId
     );
+  };
+
+  const getListedPageFields = (pageId: string) => {
+    const pageFields = getPageFields(pageId);
+    if (!hideQuestionnaireGridFields) return pageFields;
+    return pageFields.filter((field) => questionnaireFieldCategory(field) === null);
   };
 
   const togglePageExpansion = (pageId: string) => {
@@ -167,8 +177,12 @@ export function FormNavigationPanel({
           <div className="space-y-2">
             {pages.map((page) => {
               const pageFields = getPageFields(page.id);
+              const listedFields = getListedPageFields(page.id);
               const isExpanded = expandedPages.has(page.id);
-              const hasMatchingFields = pageFields.length > 0;
+              const isActive = currentPageId === page.id;
+              const pageNameMatches = page.name.toLowerCase().includes(searchTerm.toLowerCase());
+              const hasMatchingFields = pageFields.length > 0 || pageNameMatches;
+              const showFieldList = listedFields.length > 0;
               
               // Hide page if no matching fields and there's a search term
               if (searchTerm && !hasMatchingFields) {
@@ -179,24 +193,43 @@ export function FormNavigationPanel({
                 <div key={page.id} className="space-y-1">
                   {/* Page Header */}
                   <div
-                    className={`flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted/50 transition-colors ${ currentPageId === page.id ? 'bg-muted font-medium' : '' }`}
-                    onClick={() => togglePageExpansion(page.id)}
+                    className={`flex items-center gap-2 p-2 rounded-md cursor-pointer transition-colors ${ isActive ? 'bg-primary/10 text-primary font-medium' : 'hover:bg-muted/50' }`}
+                    onClick={() => {
+                      onPageChange(page.id);
+                      if (showFieldList && !expandedPages.has(page.id)) {
+                        setExpandedPages(prev => new Set([...prev, page.id]));
+                      }
+                    }}
                   >
-                    {isExpanded ? (
-                      <ChevronDown className="h-3 w-3 text-muted-foreground" />
-                    ) : (
-                      <ChevronRight className="h-3 w-3 text-muted-foreground" />
-                    )}
-                    <span className="text-sm font-medium truncate">{page.name}</span>
-                    <Badge variant="secondary" className="text-xs ml-auto">
-                      {pageFields.length}
-                    </Badge>
+                    {showFieldList ? (
+                      <button
+                        type="button"
+                        className="shrink-0"
+                        aria-label={isExpanded ? `Collapse ${page.name}` : `Expand ${page.name}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          togglePageExpansion(page.id);
+                        }}
+                      >
+                        {isExpanded ? (
+                          <ChevronDown className={`h-3 w-3 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                        ) : (
+                          <ChevronRight className={`h-3 w-3 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                        )}
+                      </button>
+                    ) : null}
+                    <span className={`text-sm font-medium truncate ${isActive ? 'text-primary' : ''}`}>{page.name}</span>
+                    {showFieldList ? (
+                      <Badge variant="secondary" className={`text-xs ml-auto ${isActive ? 'bg-primary text-primary-foreground' : ''}`}>
+                        {listedFields.length}
+                      </Badge>
+                    ) : null}
                   </div>
                   
                   {/* Fields List */}
-                  {isExpanded && (
+                  {isExpanded && showFieldList && (
                     <div className="ml-4 space-y-1">
-                      {pageFields.map((field) => {
+                      {listedFields.map((field) => {
                         const FieldIcon = getFieldIcon(field.type);
                         const isSelected = selectedField?.id === field.id;
                         
@@ -214,12 +247,6 @@ export function FormNavigationPanel({
                           </div>
                         );
                       })}
-                      
-                      {pageFields.length === 0 && (
-                        <div className="text-xs text-muted-foreground p-2">
-                          No fields on this page
-                        </div>
-                      )}
                     </div>
                   )}
                 </div>

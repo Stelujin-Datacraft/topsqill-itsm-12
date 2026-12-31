@@ -59,6 +59,8 @@ export function collectRequiredAnswerIssues(params: {
   answersFieldId: string;
   pageId: string;
   pageName: string;
+  categoryFieldId?: string;
+  resolveCategoryPage?: (category: string) => { fieldId: string; pageId: string; pageName: string } | null;
 }): MandatoryFieldIssue[] {
   const rows = params.answers
     .filter((answer) => answerLinksToQuestionnaire(answer.submission_data?.[params.linkFieldId], params.questionnaireId, params.questionnaireRef))
@@ -78,13 +80,17 @@ export function collectRequiredAnswerIssues(params: {
     if (getCrossReferenceResponse(params.editor, data).value) continue;
     const questionId = params.questionIdFieldId ? text(data[params.questionIdFieldId]) : '';
     const question = text(data[params.editor.questionFieldId]);
+    const category = params.categoryFieldId ? text(data[params.categoryFieldId]) : '';
+    const categoryPage = params.resolveCategoryPage?.(category) || null;
+    const pageId = categoryPage?.pageId || params.pageId;
+    const pageName = categoryPage?.pageName || params.pageName;
     issues.push({
-      fieldId: params.answersFieldId,
+      fieldId: categoryPage?.fieldId || params.answersFieldId,
       fieldName: [questionId, question].filter(Boolean).join(' — ') || answer.submission_ref_id || 'Question',
-      pageId: params.pageId,
-      pageName: params.pageName,
-      sectionName: params.pageName,
-      locationLabel: params.pageName,
+      pageId,
+      pageName,
+      sectionName: pageName,
+      locationLabel: pageName,
     });
   }
   return issues;

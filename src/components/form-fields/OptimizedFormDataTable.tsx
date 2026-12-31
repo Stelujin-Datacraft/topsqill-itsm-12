@@ -24,6 +24,7 @@ import { crossReferenceEvidence, crossReferenceGuidance, crossReferenceNote, get
 import { crossReferenceActionVisible } from '@/lib/crossReferenceActions';
 import { CrossReferenceGridAI } from './CrossReferenceGridAI';
 import { CrossReferenceResponseCell } from './CrossReferenceResponseCell';
+import { CrossReferenceRequiredCell } from './CrossReferenceRequiredCell';
 import { CrossReferenceGridExtras } from './CrossReferenceGridExtras';
 import { useProject } from '@/contexts/ProjectContext';
 import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
@@ -1098,8 +1099,8 @@ export function OptimizedFormDataTable({
             <strong>Error:</strong> {error}
           </div>}
 
-        {/* Applied Filters from Config */}
-        {config.filters && config.filters.length > 0 && <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
+        {/* Applied Filters from Config. Questionnaire grids are already narrowed to the page category. */}
+        {!responseEditor && config.filters && config.filters.length > 0 && <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="secondary">Pre-configured Filters</Badge>
             </div>
@@ -1110,7 +1111,7 @@ export function OptimizedFormDataTable({
             </div>
           </div>}
 
-        {isCrossReference && (autoSelectedRecords.length > 0 || isAutoSelectionLoading) && <div className="mb-2 flex flex-wrap items-center gap-2">
+        {!responseEditor && isCrossReference && (autoSelectedRecords.length > 0 || isAutoSelectionLoading) && <div className="mb-2 flex flex-wrap items-center gap-2">
               {autoSelectedRecords.length > 0 && <Badge variant="outline" className="border-primary/30 bg-primary/10 text-xs text-primary">
                   {autoSelectedRecords.length} Auto-selected
                 </Badge>}
@@ -1164,7 +1165,7 @@ export function OptimizedFormDataTable({
             <TableHeader>
               <TableRow className={isCrossReference ? "bg-primary/15" : "bg-primary/5"}>
                 <TableHead className={responseEditor ? "w-[7.5rem] whitespace-nowrap px-2 py-1.5 text-primary" : isCrossReference ? `${packedColumn} text-primary` : "w-32"}>Ref ID</TableHead>
-                {visibleColumns.map((fieldId) => <TableHead key={fieldId} className={`${responseEditor ? `${fieldId === responseEditor.questionFieldId ? "w-[26%] px-2 py-1.5" : "w-[6.25rem] px-2 py-1.5"} text-primary` : isCrossReference ? `${packedColumn} text-primary` : ""} ${config.enableSorting && !isCrossReference ? "cursor-pointer hover:bg-gray-50" : ""}`} onClick={() => !isCrossReference && handleSort(fieldId)}>
+                {visibleColumns.map((fieldId) => <TableHead key={fieldId} className={`${responseEditor ? `${fieldId === responseEditor.questionFieldId ? "w-[26%] px-2 py-1.5" : fieldId === responseEditor.requiredQuestionFieldId ? "w-[6.75rem] px-2 py-1.5" : "w-[6.25rem] px-2 py-1.5"} text-primary` : isCrossReference ? `${packedColumn} text-primary` : ""} ${config.enableSorting && !isCrossReference ? "cursor-pointer hover:bg-gray-50" : ""}`} onClick={() => !isCrossReference && handleSort(fieldId)}>
                     <div className="flex items-center gap-2">
                       {getFieldLabel(fieldId)}
                       {config.enableSorting && !isCrossReference && getSortIcon(fieldId, sortConditions)}
@@ -1209,8 +1210,20 @@ export function OptimizedFormDataTable({
                     {visibleColumns.map((fieldId) => {
                 const field = formFields.find(f => f.id === fieldId);
                 const isHyperlink = config.hyperlinkField === fieldId;
-                return <TableCell key={fieldId} className={fieldId === responseEditor?.questionFieldId ? "w-[26%] whitespace-normal break-words px-2 py-1.5" : responseEditor ? "w-[6.25rem] whitespace-nowrap px-2 py-1.5" : isCrossReference ? packedColumn : undefined}>
-                          {renderCellWithHyperlink(row, fieldId, field?.field_type, isHyperlink)}
+                const requiredFieldId = responseEditor?.requiredQuestionFieldId;
+                const requiredValue = requiredFieldId ? String(row[requiredFieldId] ?? '').trim() : '';
+                return <TableCell key={fieldId} className={fieldId === responseEditor?.questionFieldId ? "w-[26%] whitespace-normal break-words px-2 py-1.5" : fieldId === responseEditor?.requiredQuestionFieldId ? "w-[6.75rem] whitespace-nowrap px-2 py-1.5" : responseEditor ? "w-[6.25rem] whitespace-nowrap px-2 py-1.5" : isCrossReference ? packedColumn : undefined}>
+                          {responseEditor && requiredFieldId === fieldId ? (
+                            <CrossReferenceRequiredCell
+                              recordId={row.id}
+                              formId={config.targetFormId}
+                              fieldId={requiredFieldId}
+                              value={requiredValue}
+                              label={`Required for ${String(row[responseEditor.questionFieldId] || row.submission_ref_id || 'question')}`}
+                              editable={canSeeAdminFields && canEditResponses}
+                              onSaved={(id, values) => onResponseSaved?.(id, values)}
+                            />
+                          ) : renderCellWithHyperlink(row, fieldId, field?.field_type, isHyperlink)}
                         </TableCell>;
               })}
                     {responseEditor && (() => {
