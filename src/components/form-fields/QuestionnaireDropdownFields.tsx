@@ -1,12 +1,18 @@
+import { useEffect, useRef, useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { MultiSelectField } from '@/components/form-fields/MultiSelectField';
 import { FormField } from '@/types/form';
+import { loadQuestionnaireChoiceWeights } from '@/lib/questionnaireChoiceWeightLoad';
 import {
   questionnaireAllowsMultipleAnswers,
   questionnaireAnswerChoices,
   questionnaireAnswerOptions,
   questionnaireChoiceValues,
+  questionnaireChoiceWeights,
   questionnaireOptionLabels,
+  questionnaireValueWeightChoices,
+  questionnaireValueWeightText,
   type QuestionnaireFieldRef,
 } from '@/lib/questionnaireDropdownFields';
 
@@ -39,6 +45,92 @@ export function QuestionnaireCustomValuesField({
       disabled={disabled}
       showSelectedLabels={showSelectedLabels}
     />
+  );
+}
+
+export function QuestionnaireReadonlyChoicesField({
+  field,
+  value,
+}: {
+  field: FormField;
+  value: unknown;
+}) {
+  return (
+    <Textarea
+      id={field.id}
+      value={questionnaireChoiceValues(value).join('\n')}
+      disabled
+      readOnly
+    />
+  );
+}
+
+export function QuestionnaireValueWeightsField({
+  fields,
+  formData,
+  formId,
+}: {
+  fields: QuestionnaireFieldRef[];
+  formData: Record<string, unknown>;
+  formId?: string;
+}) {
+  const choices = questionnaireValueWeightChoices(fields, formData);
+  const choiceKey = choices.join('\n');
+  const optionKey = JSON.stringify(questionnaireChoiceWeights(fields));
+  const fieldsRef = useRef(fields);
+  const formDataRef = useRef(formData);
+  fieldsRef.current = fields;
+  formDataRef.current = formData;
+  const [weights, setWeights] = useState(() => questionnaireChoiceWeights(fields));
+  useEffect(() => {
+    let cancelled = false;
+    const local = questionnaireChoiceWeights(fieldsRef.current);
+    setWeights(local);
+    if (!formId) return;
+    loadQuestionnaireChoiceWeights(formId, formDataRef.current).then((loaded) => {
+      if (!cancelled) setWeights(loaded);
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [formId, choiceKey, optionKey]);
+  return (
+    <Textarea
+      value={questionnaireValueWeightText(choices, weights)}
+      disabled
+      readOnly
+    />
+  );
+}
+
+export function QuestionnaireLabelSelectField({
+  field,
+  value,
+  disabled,
+  onChange,
+}: {
+  field: FormField;
+  value: unknown;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const options = (field.options || []).map((option) => (
+    typeof option === 'string' ? { label: option, value: option } : { label: String(option.label || option.value || ''), value: String(option.value || option.label || '') }
+  )).filter((option) => option.label);
+  const stored = questionnaireChoiceValues(value)[0] || '';
+  const current = options.find((option) => option.label === stored || option.value === stored)?.label || '';
+  return (
+    <Select
+      value={current || EMPTY}
+      disabled={disabled}
+      onValueChange={(next) => onChange(next === EMPTY ? '' : next)}
+    >
+      <SelectTrigger aria-label={field.label}>
+        <SelectValue placeholder="Select" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={EMPTY}>Select</SelectItem>
+        {options.map((option) => <SelectItem key={option.label} value={option.label}>{option.label}</SelectItem>)}
+      </SelectContent>
+    </Select>
   );
 }
 

@@ -55,6 +55,7 @@ export function scoreAnswer(row: Record<string, unknown>, fields: {
   const parts = selected.map((choice) => {
     if (Object.prototype.hasOwnProperty.call(weights, choice) && Number.isFinite(weights[choice])) return weights[choice];
     const leading = choice.match(/^\d+/)?.[0];
+    if (leading && Object.prototype.hasOwnProperty.call(weights, leading) && Number.isFinite(weights[leading])) return weights[leading];
     if (leading) return Number(leading);
     if (type === 'Yes or No' && choice === 'Yes') return 1;
     if (type === 'Yes or No' && choice === 'No') return 0;

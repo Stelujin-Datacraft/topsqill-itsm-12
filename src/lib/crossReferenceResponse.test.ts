@@ -62,6 +62,20 @@ assert.deepEqual(scoreAnswer({
 }, { responseType: 'type', rating: 'rating', questionWeight: 'weight' }), {
   complete: true, score: 4, weighted: 8,
 });
+assert.deepEqual(scoreAnswer({
+  type: 'Yes or No',
+  binary: 'Yes',
+  weight: 2,
+}, { responseType: 'type', yesNo: 'binary', questionWeight: 'weight', choiceWeights: { Yes: 3, No: 0 } }), {
+  complete: true, score: 3, weighted: 6,
+});
+assert.deepEqual(scoreAnswer({
+  type: 'Rating 1 to 5',
+  rating: '4 Likely',
+  weight: 2,
+}, { responseType: 'type', rating: 'rating', questionWeight: 'weight', choiceWeights: { 4: 8 } }), {
+  complete: true, score: 8, weighted: 16,
+});
 assert.deepEqual(crossReferenceEvidence(editor, { evidence: [{ name: 'memo.pdf', url: 'https://example.test/memo.pdf' }] }), [
   { name: 'memo.pdf', url: 'https://example.test/memo.pdf' },
 ]);

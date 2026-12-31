@@ -744,6 +744,16 @@
           "previousTooltip": "Used when Response Type is Custom Values. Select the allowed choices. The questionnaire shows these choices as a dropdown. An administrator can add or remove choices in Form Builder."
         },
         {
+          "key": "value_weights",
+          "label": "Value Weights",
+          "type": "textarea",
+          "required": false,
+          "page": "Question",
+          "readOnly": true,
+          "tooltip": "Shows the weight of each choice for this response type. The weight is the option Value. Custom Values uses Custom Values, Rating uses Rating Answer, and Yes or No uses Yes or No Answer. To change a weight, edit that Value in Form Builder.",
+          "previousTooltip": "Shows the weight of each Custom Values choice. The weight is the option Value. To change a weight, edit that Value on Custom Values in Form Builder."
+        },
+        {
           "key": "custom_selection",
           "label": "Custom Selection",
           "type": "select",
@@ -759,14 +769,13 @@
         {
           "key": "rating_choices",
           "label": "Rating Choices",
-          "type": "multi-select",
-          "previousType": "textarea",
+          "type": "textarea",
+          "previousType": "multi-select",
           "required": false,
           "page": "Question",
           "readOnly": true,
-          "placeholder": "Select choices",
-          "tooltip": "Filled from the assessment likelihood or impact scale. These choices are shown as a dropdown.",
-          "previousTooltip": "Filled from the assessment likelihood or impact scale. The generated answer uses these as a dropdown."
+          "tooltip": "Filled from the assessment likelihood or impact scale. This text shows those choices. Rating Answer uses them as a dropdown.",
+          "previousTooltip": "Filled from the assessment likelihood or impact scale. These choices are shown as a dropdown."
         },
         {
           "key": "question_weight",
@@ -775,8 +784,10 @@
           "required": false,
           "page": "Question",
           "defaultValue": "1",
+          "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Weight of this question in the questionnaire score. Only an administrator sees this field."
+          "tooltip": "Field Weightage of the field for this response type. Custom Values uses Custom Values, Rating uses Rating Choices, Yes or No uses Yes or No Answer, and Text uses Text Answer. Change it in Form Builder. Weighted Score is this number multiplied by the answer weight. Only an administrator sees this field.",
+          "previousTooltip": "Custom Values Field Weightage. Change it on Custom Values in Form Builder. Weighted Score is this number multiplied by the answer weight. Only an administrator sees this field."
         },
         {
           "key": "guidance",
@@ -1071,6 +1082,16 @@
           "previousTooltip": "Copied from the question. These are the choices for a Custom Values response."
         },
         {
+          "key": "value_weights",
+          "label": "Value Weights",
+          "type": "textarea",
+          "required": false,
+          "page": "Question",
+          "readOnly": true,
+          "tooltip": "Copied from the question. Shows the weight of each choice for this response type. The weight is the option Value.",
+          "previousTooltip": "Copied from the question. Shows the weight of each Custom Values choice. The weight is the option Value."
+        },
+        {
           "key": "custom_selection",
           "label": "Custom Selection",
           "type": "select",
@@ -1086,14 +1107,13 @@
         {
           "key": "rating_choices",
           "label": "Rating Choices",
-          "type": "multi-select",
-          "previousType": "textarea",
+          "type": "textarea",
+          "previousType": "multi-select",
           "required": false,
           "page": "Question",
           "readOnly": true,
-          "placeholder": "Select choices",
-          "tooltip": "Copied from the assessment likelihood or impact scale. These choices are shown as a dropdown.",
-          "previousTooltip": "Copied from the assessment likelihood or impact scale. The answer uses these as a dropdown."
+          "tooltip": "Copied from the assessment likelihood or impact scale. This text shows those choices. Rating Answer uses them as a dropdown.",
+          "previousTooltip": "Copied from the assessment likelihood or impact scale. These choices are shown as a dropdown."
         },
         {
           "key": "question_weight",
@@ -1103,7 +1123,8 @@
           "page": "Question",
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Copied from the question. Only an administrator sees this field."
+          "tooltip": "Copied from the question. This is the Field Weightage of the field for this response type. Change that Field Weightage in Form Builder. Only an administrator sees this field.",
+          "previousTooltip": "Copied from the question. This is the Custom Values Field Weightage. Change it on Custom Values in Form Builder. Only an administrator sees this field."
         },
         {
           "key": "guidance",
@@ -1137,7 +1158,18 @@
             "Yes",
             "No"
           ],
-          "tooltip": "Use this when Response Type is Yes or No."
+          "optionPoints": [
+            [
+              "Yes",
+              1
+            ],
+            [
+              "No",
+              0
+            ]
+          ],
+          "tooltip": "Use this when Response Type is Yes or No. The Label is the choice. The Value is the number used in the score.",
+          "previousTooltip": "Use this when Response Type is Yes or No."
         },
         {
           "key": "answer_rating",
@@ -1152,7 +1184,30 @@
             "4",
             "5"
           ],
-          "tooltip": "Use this when Response Type is Rating 1 to 5."
+          "optionPoints": [
+            [
+              "1",
+              1
+            ],
+            [
+              "2",
+              2
+            ],
+            [
+              "3",
+              3
+            ],
+            [
+              "4",
+              4
+            ],
+            [
+              "5",
+              5
+            ]
+          ],
+          "tooltip": "Use this when Response Type is Rating 1 to 5. The Label is the choice. The Value is the number used in the score.",
+          "previousTooltip": "Use this when Response Type is Rating 1 to 5."
         },
         {
           "key": "answer_text",
@@ -1226,7 +1281,8 @@
           "page": "Answer",
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Weight of the selected dropdown value."
+          "tooltip": "Weight of the selected answer. This is the option Value of the chosen label on the field for this response type.",
+          "previousTooltip": "Weight of the selected answer. For Custom Values, this is the option Value of the chosen label."
         },
         {
           "key": "weighted_score",
@@ -1236,7 +1292,8 @@
           "page": "Answer",
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Question weight multiplied by the answer score."
+          "tooltip": "Question Weight multiplied by the Answer Score. Question Weight is the Field Weightage of the field for this response type. The Answer Score is the option Value of the chosen label.",
+          "previousTooltip": "Question Weight multiplied by the Answer Score. Question Weight is the Field Weightage of the field for this response type. The Answer Score comes from the Custom Values option Value."
         },
         {
           "key": "lifecycle_status",
@@ -2394,16 +2451,6 @@
       "formReferenceId": "grc.entity",
       "key": "entity_tier",
       "label": "Entity Tier"
-    },
-    {
-      "formReferenceId": "grc.risk-assessment-question",
-      "key": "value_weights",
-      "label": "Value Weights"
-    },
-    {
-      "formReferenceId": "grc.questionnaire-answer",
-      "key": "value_weights",
-      "label": "Value Weights"
     }
   ],
   "previousRollupOptions": [

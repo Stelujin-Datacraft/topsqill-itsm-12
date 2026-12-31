@@ -40,32 +40,69 @@ function numericOptionValue(value: string): number | null {
   return Number.isFinite(numeric) ? numeric : null;
 }
 
-type ChoiceWeightField = { id?: string; options?: unknown; customConfig?: { libraryKey?: string } | null; custom_config?: unknown };
+type ChoiceWeightField = { id?: string; options?: unknown; customConfig?: { libraryKey?: string; weightage?: unknown } | null; custom_config?: unknown };
+
+function fieldConfig(field: ChoiceWeightField): { libraryKey?: string; weightage?: unknown } {
+  const config = field.customConfig || (typeof field.custom_config === 'string'
+    ? (() => { try { return JSON.parse(field.custom_config); } catch { return null; } })()
+    : field.custom_config);
+  return config && typeof config === 'object' ? config as { libraryKey?: string; weightage?: unknown } : {};
+}
 
 function keyedChoiceFields(fields: ChoiceWeightField[]): ChoiceWeightField[] {
-  return fields.map((field) => {
-    const config = field.customConfig || (typeof field.custom_config === 'string'
-      ? (() => { try { return JSON.parse(field.custom_config); } catch { return null; } })()
-      : field.custom_config);
-    return { ...field, customConfig: config && typeof config === 'object' ? config as { libraryKey?: string } : field.customConfig };
-  });
+  return fields.map((field) => ({ ...field, customConfig: fieldConfig(field) }));
+}
+
+function fieldWeightage(field: ChoiceWeightField | undefined): number {
+  const raw = Number(field ? fieldConfig(field).weightage : 1);
+  return Number.isFinite(raw) && raw > 0 ? raw : 1;
+}
+
+const QUESTION_WEIGHT_FIELDS: Record<string, string[]> = {
+  'Custom Values': ['custom_values'],
+  'Rating 1 to 5': ['rating_choices', 'answer_rating'],
+  'Yes or No': ['answer_yes_no'],
+  Text: ['answer_text'],
+};
+
+/** Question Weight is the Field Weightage of the field that matches the response type. */
+export function questionnaireQuestionWeight(
+  fields: ChoiceWeightField[],
+  preferredFields: ChoiceWeightField[] = [],
+  responseType = '',
+): number {
+  const keys = QUESTION_WEIGHT_FIELDS[responseType] || [];
+  for (const key of keys) {
+    for (const source of [preferredFields, fields]) {
+      const field = keyedChoiceFields(source).find((item) => item.customConfig?.libraryKey === key);
+      if (field) return fieldWeightage(field);
+    }
+  }
+  return 1;
+}
+
+export function questionnaireResponseType(fields: ChoiceWeightField[], row: Record<string, unknown>): string {
+  const field = keyedChoiceFields(fields).find((item) => item.customConfig?.libraryKey === 'response_type');
+  return field?.id ? scalar(row[field.id]) : '';
 }
 
 function applyChoiceWeights(weights: Record<string, number>, fields: ChoiceWeightField[]) {
   const keyed = keyedChoiceFields(fields);
-  for (const key of ['answer_custom', 'custom_values']) {
+  for (const key of ['answer_custom', 'custom_values', 'answer_rating', 'answer_yes_no']) {
     for (const field of keyed.filter((item) => item.customConfig?.libraryKey === key)) {
       for (const option of fieldOptions(field)) {
         const label = typeof option === 'string' ? option : String(option.label || option.value || '');
         const value = typeof option === 'string' ? option : String(option.value || option.label || '');
         const numeric = numericOptionValue(value);
-        if (label && numeric != null) weights[label] = numeric;
+        if (numeric == null) continue;
+        if (label) weights[label] = numeric;
+        weights[value] = numeric;
       }
     }
   }
 }
 
-/** Choice label to the numeric option Value. Question Custom Values wins over the answer form. */
+/** Choice label to the numeric option Value. Question fields win over the answer form. */
 export function questionnaireChoiceWeights(fields: ChoiceWeightField[], preferredFields: ChoiceWeightField[] = []): Record<string, number> {
   const weights: Record<string, number> = {};
   applyChoiceWeights(weights, fields);
@@ -90,6 +127,40 @@ export function questionnaireSourceQuestionId(fields: ChoiceWeightField[], row: 
 export function questionnaireChoiceWeight(choice: string, weights: Record<string, number>): number {
   const leading = choice.match(/^\d+/)?.[0] || '';
   return weights[choice] ?? (leading ? weights[leading] : undefined) ?? 1;
+}
+
+function showcaseWeight(choice: string, weights: Record<string, number>): number | null {
+  if (Object.prototype.hasOwnProperty.call(weights, choice)) return weights[choice];
+  const leading = choice.match(/^\d+/)?.[0];
+  if (leading && Object.prototype.hasOwnProperty.call(weights, leading)) return weights[leading];
+  if (leading) return Number(leading);
+  if (choice === 'Yes') return 1;
+  if (choice === 'No') return 0;
+  return null;
+}
+
+/** Read-only showcase of each choice and the option Value used as its weight. */
+export function questionnaireValueWeightText(choices: string[], weights: Record<string, number>): string {
+  return choices.map((choice) => {
+    const weight = showcaseWeight(choice, weights);
+    return weight == null ? choice : `${choice} = ${weight}`;
+  }).join('\n');
+}
+
+export function questionnaireValueWeightChoices(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): string[] {
+  const typeField = questionnaireFieldByKey(fields, 'response_type');
+  const responseType = typeField ? scalar(formData[typeField.id]) : '';
+  if (responseType === 'Rating 1 to 5') {
+    const ratingField = questionnaireFieldByKey(fields, 'rating_choices');
+    return ratingField ? parseCustomValues(formData[ratingField.id]) : [];
+  }
+  if (responseType === 'Yes or No') return ['Yes', 'No'];
+  if (responseType === 'Text') return [];
+  const customField = questionnaireFieldByKey(fields, 'custom_values');
+  const selected = customField ? parseCustomValues(formData[customField.id]) : [];
+  if (selected.length) return selected;
+  if (responseType && responseType !== 'Custom Values') return [];
+  return questionnaireOptionLabels(customField?.options);
 }
 
 /** Answer dropdown options. Label is the choice. Value is the Custom Values option Value. */
