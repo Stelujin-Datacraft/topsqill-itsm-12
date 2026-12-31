@@ -10,6 +10,8 @@ import {
 } from '@/lib/grc/assetScoring';
 import { MAX_ASSET_VALUE_SCORE } from '@/lib/grc/assetScoringRule';
 import { ASSET_ASSESSMENT_REFERENCE_ID, ASSET_REGISTER_REFERENCE_ID } from '@/lib/grc/foundationCatalog';
+import { CalcRunner, type CalcRecord, type CalcSource } from '@/lib/calculations/core/engine';
+import { toCalcField, type CalcField } from '@/lib/calculations/core/fields';
 import { evaluateUpdateFormula, evaluateWhereCondition } from '@/services/sqlRowExpressions';
 import { parseUpdateFormQuery } from '@/services/sqlUpdateFormParser';
 import { isCurrentRecordUpdate, updateFormTarget } from '@/utils/currentRecordQuery';
@@ -80,16 +82,16 @@ assert.equal(evaluateWhereCondition("'High' != 'Low'", {}), true);
 assert.equal(evaluateWhereCondition('10 <= 10', {}), true);
 
 const allHigh = {
-  financial_impact_of_loss: 'Critical',
-  operational_impact_of_loss: 'Critical',
-  regulatory_impact_of_loss: 'Critical',
-  customer_impact_of_loss: 'Critical',
-  reputational_impact_of_loss: 'Critical',
-  confidentiality_impact: 'Critical',
-  integrity_impact: 'Critical',
-  availability_impact: 'Critical',
-  data_classification: 'Restricted',
-  business_value_rating: 'Critical',
+  financial_impact_of_loss: '10',
+  operational_impact_of_loss: '10',
+  regulatory_impact_of_loss: '10',
+  customer_impact_of_loss: '10',
+  reputational_impact_of_loss: '10',
+  confidentiality_impact: '10',
+  integrity_impact: '10',
+  availability_impact: '10',
+  data_classification: '6',
+  business_value_rating: '6',
   contains_personal_data: 'Yes',
   internet_accessible: 'Yes',
   supports_critical_business_service: 'Yes',
@@ -100,16 +102,16 @@ assert.equal(run(score, allHigh), 100);
 assert.equal(run(score, {}), 0);
 
 const mixed = {
-  financial_impact_of_loss: 'High',
-  operational_impact_of_loss: 'Moderate',
-  regulatory_impact_of_loss: 'Low',
-  customer_impact_of_loss: 'Very Low',
-  reputational_impact_of_loss: 'High',
-  confidentiality_impact: 'Critical',
-  integrity_impact: 'Moderate',
-  availability_impact: 'High',
-  data_classification: 'Confidential',
-  business_value_rating: 'Medium',
+  financial_impact_of_loss: '8',
+  operational_impact_of_loss: '6',
+  regulatory_impact_of_loss: '4',
+  customer_impact_of_loss: '2',
+  reputational_impact_of_loss: '8',
+  confidentiality_impact: '10',
+  integrity_impact: '6',
+  availability_impact: '8',
+  data_classification: '4',
+  business_value_rating: '2',
   contains_personal_data: 'Yes',
   internet_accessible: 'No',
   supports_critical_business_service: 'Yes',
@@ -138,7 +140,9 @@ for (const [level, expectedRto, expectedRpo] of [
 }
 
 assert.equal(run(calc(ASSET_ASSESSMENT_REFERENCE_ID, 'calc_calculation_timestamp'), {}), 'NOW()');
-assert.equal(run(calc(ASSET_ASSESSMENT_REFERENCE_ID, 'calc_calculation_rule_version'), {}), 'Asset scoring v1');
+assert.equal(run(calc(ASSET_ASSESSMENT_REFERENCE_ID, 'calc_calculation_rule_version'), {}), 'Asset scoring v2');
+assert.equal(score.query.includes("= 'Medium'"), false);
+assert.ok(score.query.includes('FIELD("{{field:business_value_rating}}")'));
 
 // Asset Register copies use the executor's cross-reference subquery form.
 const executorJsonExtract = /submission_ref_id\s*=\s*JSON_UNQUOTE\s*\(\s*JSON_EXTRACT\s*\(\s*FIELD\s*\(\s*['"]([0-9a-fA-F-]{36})['"]\s*\)\s*,\s*['"](\$\[0\]\.submission_ref_id)['"]\s*\)\s*\)/i;
@@ -167,5 +171,77 @@ assert.equal(
   null,
 );
 assert.equal(isCurrentRecordUpdate('UPDATE FORM "11111111-1111-1111-1111-111111111111" SET FIELD("22222222-2222-2222-2222-222222222222") = 1 WHERE true'), false);
+
+// A record that still stores the Label scores from the option Value.
+const labelForm = randomUUID();
+const labelFields = new Map<string, CalcField>();
+const addSelect = (key: string, options: Array<{ value: string; label: string }>) => {
+  const field = toCalcField({
+    id: randomUUID(),
+    form_id: labelForm,
+    label: key,
+    field_type: 'select',
+    options: options.map((option) => ({ id: `opt-${option.label}`, ...option })),
+  });
+  labelFields.set(field.id, field);
+  return field;
+};
+const impactOptions = [
+  { value: '2', label: 'Very Low' },
+  { value: '4', label: 'Low' },
+  { value: '6', label: 'Moderate' },
+  { value: '8', label: 'High' },
+  { value: '10', label: 'Critical' },
+];
+const impactKeys = [
+  'financial_impact_of_loss', 'operational_impact_of_loss', 'regulatory_impact_of_loss', 'customer_impact_of_loss',
+  'reputational_impact_of_loss', 'confidentiality_impact', 'integrity_impact', 'availability_impact',
+];
+const impactFields = impactKeys.map((key) => addSelect(key, impactOptions));
+const classification = addSelect('data_classification', [
+  { value: '0', label: 'Public' }, { value: '2', label: 'Internal' }, { value: '4', label: 'Confidential' }, { value: '6', label: 'Restricted' },
+]);
+const businessValue = addSelect('business_value_rating', [
+  { value: '0', label: 'Low' }, { value: '2', label: 'Medium' }, { value: '4', label: 'High' }, { value: '6', label: 'Critical' },
+]);
+const yesNo = (key: string) => addSelect(key, [{ value: 'Yes', label: 'Yes' }, { value: 'No', label: 'No' }, { value: 'Unknown', label: 'Unknown' }]);
+const flags = ['contains_personal_data', 'internet_accessible', 'supports_critical_business_service', 'single_point_of_failure'].map(yesNo);
+const scoreField = toCalcField({ id: randomUUID(), form_id: labelForm, label: 'Asset Value Score', field_type: 'number' });
+labelFields.set(scoreField.id, scoreField);
+const labelSource: CalcSource = {
+  fields: async () => labelFields,
+  field: async (id) => labelFields.get(id),
+  byIds: async () => [],
+  byRefs: async () => [],
+  referencing: async () => [],
+  all: async () => [],
+};
+const labelQuery = resolveCalculationQuery(score.query, {
+  formId: () => labelForm,
+  fieldId: (key) => labelFields.size && (
+    [...impactFields, classification, businessValue, ...flags, scoreField].find((field) => field.label === key)?.id
+    || (key === 'asset_value_score' ? scoreField.id : undefined)
+  ),
+});
+assert.ok(labelQuery);
+const labelRunner = new CalcRunner(labelSource, { now: new Date('2026-12-31T00:00:00Z'), timezone: 'Asia/Kolkata' });
+await labelRunner.loadForm(labelForm);
+const labelRecord = (data: Record<string, unknown>): CalcRecord => ({
+  id: randomUUID(),
+  form_id: labelForm,
+  submission_ref_id: 'A1',
+  submission_data: data,
+});
+const labelData: Record<string, unknown> = {
+  [businessValue.id]: 'Medium',
+  [classification.id]: 'Confidential',
+  [flags[0].id]: 'Yes',
+  [flags[2].id]: 'Yes',
+};
+impactFields.forEach((field, index) => {
+  labelData[field.id] = ['High', 'Moderate', 'Low', 'Very Low', 'High', 'Critical', 'Moderate', 'High'][index];
+});
+assert.equal(await labelRunner.evaluate(labelQuery, labelRecord(labelData)), 62);
+assert.equal(await labelRunner.evaluate(labelQuery, labelRecord({ ...labelData, [businessValue.id]: '2' })), 62);
 
 console.log('asset scoring checks passed');

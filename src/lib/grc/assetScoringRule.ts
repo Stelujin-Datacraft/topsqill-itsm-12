@@ -2,7 +2,8 @@
  * Asset scoring rule used by the calculation query fields. The SQL in each query field is built
  * from these tables when the field is created; after that the SQL in the form builder is the rule.
  */
-export const ASSET_SCORING_RULE_VERSION = 'Asset scoring v1';
+export const ASSET_SCORING_RULE_VERSION = 'Asset scoring v2';
+export const PREVIOUS_ASSET_SCORING_RULE_VERSION = 'Asset scoring v1';
 
 export const SCORED_IMPACT_KEYS = [
   'financial_impact_of_loss',
@@ -24,12 +25,27 @@ export const IMPACT_POINTS: ReadonlyArray<readonly [string, number]> = [
 ];
 
 export const DATA_CLASSIFICATION_POINTS: ReadonlyArray<readonly [string, number]> = [
+  ['Public', 0],
+  ['Internal', 2],
+  ['Confidential', 4],
+  ['Restricted', 6],
+];
+
+export const PREVIOUS_DATA_CLASSIFICATION_POINTS: ReadonlyArray<readonly [string, number]> = [
   ['Internal', 2],
   ['Confidential', 4],
   ['Restricted', 6],
 ];
 
 export const BUSINESS_VALUE_POINTS: ReadonlyArray<readonly [string, number]> = [
+  ['Low', 0],
+  ['Medium', 2],
+  ['High', 4],
+  ['Critical', 6],
+];
+
+/** Points stored before Low was written as an option Value. Low still adds 0. */
+export const PREVIOUS_BUSINESS_VALUE_POINTS: ReadonlyArray<readonly [string, number]> = [
   ['Medium', 2],
   ['High', 4],
   ['Critical', 6],
@@ -72,6 +88,8 @@ export const LEGACY_SCORING_PENDING_TOOLTIP = 'No approved scoring rule is confi
 
 const pointList = (rows: ReadonlyArray<readonly [string, number]>) => rows.map(([label, points]) => `${label} ${points}`).join(', ');
 
+export const PREVIOUS_ASSET_VALUE_SCORE_TOOLTIP = `Calculated by a SQL query field when this page opens (${PREVIOUS_ASSET_SCORING_RULE_VERSION}, maximum ${MAX_ASSET_VALUE_SCORE}). Each of the eight impact ratings adds ${pointList(IMPACT_POINTS)}. Data Classification adds ${pointList(PREVIOUS_DATA_CLASSIFICATION_POINTS)}. Business Value Rating adds ${pointList(PREVIOUS_BUSINESS_VALUE_POINTS)}. Each Yes for personal data, internet access, critical business service, or single point of failure adds ${EXPOSURE_FLAG_POINTS}.`;
+
 const bandList = () => {
   const parts = CRITICALITY_BANDS.map(([min, label], index) => {
     const upper = index === 0 ? null : CRITICALITY_BANDS[index - 1][0] - 1;
@@ -81,7 +99,7 @@ const bandList = () => {
 };
 
 export const ASSESSMENT_OUTPUT_TOOLTIPS: Readonly<Record<string, string>> = {
-  asset_value_score: `Calculated by a SQL query field when this page opens (${ASSET_SCORING_RULE_VERSION}, maximum ${MAX_ASSET_VALUE_SCORE}). Each of the eight impact ratings adds ${pointList(IMPACT_POINTS)}. Data Classification adds ${pointList(DATA_CLASSIFICATION_POINTS)}. Business Value Rating adds ${pointList(BUSINESS_VALUE_POINTS)}. Each Yes for personal data, internet access, critical business service, or single point of failure adds ${EXPOSURE_FLAG_POINTS}.`,
+  asset_value_score: `Calculated by a SQL query field when this page opens (${ASSET_SCORING_RULE_VERSION}, maximum ${MAX_ASSET_VALUE_SCORE}). Each impact rating, Data Classification, and Business Value Rating adds that dropdown option's Value. An administrator can change a Value in Form Builder. Each Yes for personal data, internet access, critical business service, or single point of failure adds ${EXPOSURE_FLAG_POINTS}.`,
   asset_criticality: `Calculated from Asset Value Score whenever the score changes: ${bandList()}.`,
   suggested_rto: `Calculated from Asset Criticality: ${RECOVERY_TARGETS.map((row) => `${row.criticality} ${row.rto}`).join(', ')}.`,
   suggested_rpo: `Calculated from Asset Criticality: ${RECOVERY_TARGETS.map((row) => `${row.criticality} ${row.rpo}`).join(', ')}.`,

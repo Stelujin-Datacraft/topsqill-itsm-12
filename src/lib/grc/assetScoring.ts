@@ -4,12 +4,13 @@ import {
 } from '@/lib/grc/foundationCatalog';
 import {
   ASSET_SCORING_RULE_VERSION,
-  BUSINESS_VALUE_POINTS,
   CRITICALITY_BANDS,
-  DATA_CLASSIFICATION_POINTS,
   EXPOSURE_FLAG_KEYS,
   EXPOSURE_FLAG_POINTS,
   IMPACT_POINTS,
+  PREVIOUS_ASSET_SCORING_RULE_VERSION,
+  PREVIOUS_BUSINESS_VALUE_POINTS,
+  PREVIOUS_DATA_CLASSIFICATION_POINTS,
   RECOVERY_TARGETS,
   SCORED_IMPACT_KEYS,
   UNSCORED_CRITICALITY,
@@ -32,6 +33,9 @@ export interface FoundationCalculation {
   watchKey?: string;
   query: string;
   tooltip: string;
+  /** Earlier generated SQL. Provision replaces the query only while it still matches this text. */
+  previousQuery?: string;
+  previousTooltip?: string;
 }
 
 const field = (key: string) => `FIELD("{{field:${key}}}")`;
@@ -51,9 +55,20 @@ function updateCurrentRecord(outputKey: string, value: string): string {
 
 export function assetValueScoreExpression(): string {
   const terms = [
+    ...SCORED_IMPACT_KEYS.map((key) => field(key)),
+    field('data_classification'),
+    field('business_value_rating'),
+    ...EXPOSURE_FLAG_KEYS.map((key) => pointsCase(key, [['Yes', EXPOSURE_FLAG_POINTS]])),
+  ];
+  return terms.join('\n  + ');
+}
+
+/** Score SQL generated while dropdown Value was the same text as the Label. */
+export function previousAssetValueScoreExpression(): string {
+  const terms = [
     ...SCORED_IMPACT_KEYS.map((key) => pointsCase(key, IMPACT_POINTS)),
-    pointsCase('data_classification', DATA_CLASSIFICATION_POINTS),
-    pointsCase('business_value_rating', BUSINESS_VALUE_POINTS),
+    pointsCase('data_classification', PREVIOUS_DATA_CLASSIFICATION_POINTS),
+    pointsCase('business_value_rating', PREVIOUS_BUSINESS_VALUE_POINTS),
     ...EXPOSURE_FLAG_KEYS.map((key) => pointsCase(key, [['Yes', EXPOSURE_FLAG_POINTS]])),
   ];
   return terms.join('\n  + ');
@@ -85,7 +100,9 @@ const assessmentCalculations: FoundationCalculation[] = [
     outputKey: 'asset_value_score',
     executeOn: 'load',
     query: updateCurrentRecord('asset_value_score', assetValueScoreExpression()),
-    tooltip: 'Adds the impact, data classification, business value, and exposure ratings into Asset Value Score when this page opens. Edit the CASE points here to change the rule.',
+    previousQuery: updateCurrentRecord('asset_value_score', previousAssetValueScoreExpression()),
+    tooltip: 'Adds the numeric Value of each impact, data classification, and business value dropdown, plus the Yes exposure answers, into Asset Value Score when this page opens. Change an option Value in Form Builder to change its points.',
+    previousTooltip: 'Adds the impact, data classification, business value, and exposure ratings into Asset Value Score when this page opens. Edit the CASE points here to change the rule.',
   },
   {
     formReferenceId: ASSET_ASSESSMENT_REFERENCE_ID,
@@ -135,7 +152,9 @@ const assessmentCalculations: FoundationCalculation[] = [
     executeOn: 'field-change',
     watchKey: 'asset_value_score',
     query: updateCurrentRecord('calculation_rule_version', `'${ASSET_SCORING_RULE_VERSION}'`),
-    tooltip: 'Records which scoring rule produced Asset Value Score. Change the text when the CASE points change.',
+    previousQuery: updateCurrentRecord('calculation_rule_version', `'${PREVIOUS_ASSET_SCORING_RULE_VERSION}'`),
+    tooltip: 'Records which scoring rule produced Asset Value Score. Change the text when the option Values or the score SQL change.',
+    previousTooltip: 'Records which scoring rule produced Asset Value Score. Change the text when the CASE points change.',
   },
 ];
 

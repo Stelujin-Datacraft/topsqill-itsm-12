@@ -13,6 +13,20 @@ export function optionList(labels: readonly string[]) {
   }));
 }
 
+export function scoredOptionList(points: ReadonlyArray<readonly [string, number]>) {
+  return points.map(([label, value]) => ({
+    id: `opt-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`,
+    value: String(value),
+    label,
+  }));
+}
+
+export function fieldOptionList(field: { options?: readonly string[]; optionPoints?: ReadonlyArray<readonly [string, number]> }) {
+  if (field.optionPoints) return scoredOptionList(field.optionPoints);
+  if (field.options) return optionList(field.options);
+  return undefined;
+}
+
 export function createFoundationBlueprint(
   spec: FoundationFormSpec,
   idForKey: (key: string) => string = (key) => key,
@@ -25,7 +39,7 @@ export function createFoundationBlueprint(
     placeholder: field.placeholder || '',
     required: field.required,
     defaultValue: field.defaultValue,
-    options: field.options ? optionList(field.options) : undefined,
+    options: fieldOptionList(field),
     validation: field.validation,
     permissions: { read: ['*'], write: ['*'] },
     triggers: [],

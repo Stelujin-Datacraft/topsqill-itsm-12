@@ -5,6 +5,7 @@ import { FieldTypeLabel } from '@/components/FieldTypeLabel';
 import { Input } from '@/components/ui/input';
 import { Check, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { selectOptionValue } from '@/lib/selectOptionValue';
 import { HelpTooltip } from '@/components/ui/help-tooltip';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
@@ -34,6 +35,7 @@ export function SelectFieldWithSearch({
 
   // Use fieldState.options if available (from rules), otherwise use field.options
   const options = fieldState?.options || field.options || [];
+  const selectedValue = selectOptionValue(options, value);
   
   const filteredOptions = options.filter(option =>
     option.label.toLowerCase().includes(searchValue.toLowerCase()) ||
@@ -41,7 +43,7 @@ export function SelectFieldWithSearch({
   );
 
   const handleSelect = (optionValue: string) => {
-    onChange(optionValue === value ? '' : optionValue);
+    onChange(optionValue === selectedValue ? '' : optionValue);
   };
 
   const handleClear = () => {
@@ -87,14 +89,14 @@ export function SelectFieldWithSearch({
           <div
             key={option.id}
             className={cn( "flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-accent transition-colors",
-              value === option.value && "bg-accent"
+              selectedValue === option.value && "bg-accent"
             )}
             onClick={() => !disabled && handleSelect(option.value)}
           >
             <div className={cn( "h-4 w-4 rounded-full border-2 flex items-center justify-center flex-shrink-0",
-              value === option.value ? "border-primary" : "border-muted-foreground/40"
+              selectedValue === option.value ? "border-primary" : "border-muted-foreground/40"
             )}>
-              {value === option.value && (
+              {selectedValue === option.value && (
                 <div className="h-2 w-2 rounded-full bg-primary" />
               )}
             </div>

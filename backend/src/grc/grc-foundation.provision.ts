@@ -6,6 +6,7 @@ import {
   GRC_FOUNDATION_LINKS,
   GRC_FOUNDATION_OUTPUT_TOOLTIPS,
   GRC_LEGACY_SCORING_TOOLTIP,
+  GRC_PREVIOUS_ASSET_SCORE_TOOLTIP,
 } from './grc-foundation.catalog';
 
 type CatalogForm = (typeof GRC_FOUNDATION_CATALOG)[number];
@@ -31,6 +32,7 @@ interface FieldRow {
   custom_config: unknown;
   tooltip?: string | null;
   field_order?: number | null;
+  options?: unknown;
 }
 
 interface PageRow {
@@ -54,6 +56,43 @@ function pageIdForName(name: string): string {
 
 function optionId(label: string): string {
   return `opt-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+}
+
+function optionRows(raw: unknown): Array<{ value?: string; label?: string }> {
+  const parsed = typeof raw === 'string' ? (() => { try { return JSON.parse(raw); } catch { return []; } })() : raw;
+  return Array.isArray(parsed) ? parsed as Array<{ value?: string; label?: string }> : [];
+}
+
+async function repairScoredDropdownOptions(client: SupabaseClient, known: Map<string, string>) {
+  for (const spec of GRC_FOUNDATION_CATALOG) {
+    const formId = known.get(spec.referenceId);
+    if (!formId) continue;
+    const scored = spec.fields.filter((field) => 'options' in field && Array.isArray(field.options) && field.options.some((option) => option && typeof option === 'object'));
+    if (scored.length === 0) continue;
+    const fields = await fieldsOf(client, formId);
+    for (const field of scored) {
+      const row = fields.find((item) => libraryKeyOf(item.custom_config) === field.key);
+      const next = 'options' in field && Array.isArray(field.options) ? field.options : [];
+      const current = optionRows(row?.options);
+      const stillLabels = row && current.length === next.length && next.every((option, index) => {
+        const label = typeof option === 'object' && option ? String((option as { label?: string }).label || '') : String(option);
+        const stored = current[index];
+        return (stored?.value || stored?.label) === label && (stored?.label || stored?.value) === label;
+      });
+      if (!row || !stillLabels) continue;
+      const options = next.map((option) => {
+        if (option && typeof option === 'object') {
+          const label = String((option as { label?: string }).label || '');
+          const value = String((option as { value?: string }).value || label);
+          return { id: (option as { id?: string }).id || optionId(label || value), value, label: label || value };
+        }
+        const label = String(option);
+        return { id: optionId(label), value: label, label };
+      });
+      const { error } = await client.from('form_fields').update({ options }).eq('id', row.id);
+      if (error) throw new Error(error.message);
+    }
+  }
 }
 
 function parseConfig(raw: unknown): Record<string, unknown> {
@@ -147,6 +186,12 @@ export async function provisionGrcFoundationRecords(
     }
 
     try {
+      await repairScoredDropdownOptions(client, known);
+    } catch (error) {
+      result.errors.push(`scored dropdown options (${project.id}): ${error instanceof Error ? error.message : String(error)}`);
+    }
+
+    try {
       await wireCalculations(client, known);
     } catch (error) {
       result.errors.push(`calculation query fields (${project.id}): ${error instanceof Error ? error.message : String(error)}`);
@@ -206,7 +251,15 @@ async function insertForm(
 
 function fieldRow(formId: string, field: CatalogField, id: string, index: number) {
   const options = 'options' in field && Array.isArray(field.options)
-    ? field.options.map((label) => ({ id: optionId(label), value: label, label }))
+    ? field.options.map((option) => {
+      if (option && typeof option === 'object') {
+        const label = String((option as { label?: string }).label || '');
+        const value = String((option as { value?: string }).value || label);
+        return { id: (option as { id?: string }).id || optionId(label || value), value, label: label || value };
+      }
+      const label = String(option);
+      return { id: optionId(label), value: label, label };
+    })
     : null;
   return {
     id,
@@ -315,7 +368,7 @@ function calculationConfig(calc: CatalogCalculation, query: string, watchFieldId
 async function fieldsOf(client: SupabaseClient, formId: string): Promise<FieldRow[]> {
   const { data, error } = await client
     .from('form_fields')
-    .select('id, form_id, custom_config, tooltip, field_order')
+    .select('id, form_id, custom_config, tooltip, field_order, options')
     .eq('form_id', formId);
   if (error) throw new Error(error.message);
   return (data || []) as FieldRow[];
@@ -366,12 +419,23 @@ async function wireCalculations(client: SupabaseClient, known: Map<string, strin
       const existing = fields.find((row) => libraryKeyOf(row.custom_config) === calc.key);
       if (existing) {
         const current = parseConfig(existing.custom_config);
-        if (String(current.query || '').trim()) continue;
+        const currentQuery = String(current.query || '').trim();
+        const previous = 'previousQuery' in calc && calc.previousQuery
+          ? resolveTemplate(
+            calc.previousQuery,
+            (ref) => (ref ? known.get(ref) : formId),
+            (key, ref) => (ref && ref !== referenceId ? others.get(ref)?.get(key) : own.get(key)),
+          )
+          : null;
+        if (currentQuery && currentQuery !== previous) continue;
+        const patch: Record<string, unknown> = { custom_config: { ...current, ...config } };
+        if (!existing.tooltip || ('previousTooltip' in calc && existing.tooltip === calc.previousTooltip)) patch.tooltip = calc.tooltip;
         const { error } = await client
           .from('form_fields')
-          .update({ custom_config: { ...current, ...config } })
+          .update(patch)
           .eq('id', existing.id);
         if (error) throw new Error(error.message);
+        existing.custom_config = patch.custom_config;
         continue;
       }
 
@@ -416,7 +480,7 @@ async function wireCalculations(client: SupabaseClient, known: Map<string, strin
 
     for (const [key, tooltip] of Object.entries(GRC_FOUNDATION_OUTPUT_TOOLTIPS[referenceId] || {})) {
       const row = fields.find((item) => libraryKeyOf(item.custom_config) === key);
-      if (!row || (row.tooltip && row.tooltip !== GRC_LEGACY_SCORING_TOOLTIP)) continue;
+      if (!row || (row.tooltip && row.tooltip !== GRC_LEGACY_SCORING_TOOLTIP && row.tooltip !== GRC_PREVIOUS_ASSET_SCORE_TOOLTIP)) continue;
       const { error } = await client.from('form_fields').update({ tooltip }).eq('id', row.id);
       if (error) throw new Error(error.message);
       row.tooltip = tooltip;

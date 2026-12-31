@@ -9,6 +9,7 @@ import {
   type FoundationCrossLink,
 } from '@/lib/grc/foundationCatalog';
 import { createFoundationBlueprint } from '@/lib/grc/createFoundationBlueprint';
+import { optionsStillUseLabels, scoredFieldsOf, starterScoredOptions } from '@/lib/grc/scoredDropdownOptions';
 import { wireGrcCalculations } from '@/lib/grc/wireGrcCalculations';
 
 type DbError = { message?: string } | null;
@@ -87,6 +88,7 @@ export async function provisionGrcFoundationIfMissing(
       displayColumns,
     }, () => fieldCache.delete(source.id));
   }));
+  await repairScoredDropdownOptions(client, formsByReference);
   await wireGrcCalculations(client, formsByReference);
 
   return { createdReferenceIds, forms };
@@ -104,7 +106,26 @@ async function findForm(client: DbClient, projectId: string, referenceId: string
   return (row || null) as ({ id: string; reference_id?: string; permissions?: unknown } & Record<string, unknown>) | null;
 }
 
-const FOUNDATION_FIELD_COLUMNS = 'id, form_id, label, field_type, custom_config, tooltip, field_order';
+const FOUNDATION_FIELD_COLUMNS = 'id, form_id, label, field_type, custom_config, tooltip, field_order, options';
+
+async function repairScoredDropdownOptions(
+  client: DbClient,
+  forms: Map<string, { id: string } & Record<string, unknown>>,
+) {
+  for (const [referenceId, form] of forms) {
+    const scored = scoredFieldsOf(referenceId);
+    if (scored.length === 0) continue;
+    const { data, error } = await client.from('form_fields').select('id, custom_config, options').eq('form_id', form.id);
+    if (error) throw new Error(error.message || 'Failed to load scored dropdown options');
+    for (const field of scored) {
+      const row = ((data || []) as Array<Record<string, any>>).find((item) => parseConfig(item.custom_config).libraryKey === field.key);
+      const next = starterScoredOptions(field);
+      if (!row || !next || !optionsStillUseLabels(row.options, field)) continue;
+      const { error: updateError } = await client.from('form_fields').update({ options: JSON.stringify(next) }).eq('id', row.id);
+      if (updateError) throw new Error(updateError.message || `Failed to set ${field.label} option values`);
+    }
+  }
+}
 
 async function fieldsForForm(client: DbClient, formId: string) {
   const { data, error } = await client.from('form_fields').select(FOUNDATION_FIELD_COLUMNS).eq('form_id', formId);

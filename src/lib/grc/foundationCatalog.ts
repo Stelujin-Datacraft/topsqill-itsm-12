@@ -1,5 +1,5 @@
 import { REQUIREMENT_REGISTER_FORM_NAME, REQUIREMENT_REGISTER_REFERENCE_ID } from '@/lib/regulatory/requirementRegisterForm';
-import { ASSESSMENT_OUTPUT_TOOLTIPS, ASSET_REGISTER_OUTPUT_TOOLTIPS } from '@/lib/grc/assetScoringRule';
+import { ASSESSMENT_OUTPUT_TOOLTIPS, ASSET_REGISTER_OUTPUT_TOOLTIPS, BUSINESS_VALUE_POINTS, DATA_CLASSIFICATION_POINTS, IMPACT_POINTS } from '@/lib/grc/assetScoringRule';
 
 export const CONTROL_OBJECTIVE_REFERENCE_ID = 'grc.control-objective-register';
 export const ASSET_TYPE_REFERENCE_ID = 'grc.asset-type-register';
@@ -74,7 +74,7 @@ export const GRC_FOUNDATION_LIMITATIONS = [
   'Asset Category is stored on the Asset Type Register and shown through the Asset Type cross-reference. The Asset Register does not store a second category.',
   'Cross-reference links are stored on the source record. Target forms do not receive an automatic child cross-reference.',
   'Applicable Asset Types and Asset Assessments accept multiple records. Regulatory Requirement, Asset Type, Parent Asset, Latest Approved Assessment, and the questionnaire Asset field accept one record.',
-  'Asset scoring weights (Asset scoring v1) are a starting rule, not an approved policy. They live in the SQL of the calculation query fields and can be edited in the form builder.',
+  'Asset scoring weights (Asset scoring v2) are a starting rule, not an approved policy. Each scored dropdown stores the number in the option Value and the words in the option Label. The Asset Value Score SQL adds those Values and can be edited in the form builder.',
   'Calculation query fields run when a record is opened or listed, and in the background after a record they read is changed.',
   'No workflow definition is created, because approver identities must not be hardcoded. Assessment Status records Draft, Submitted for Review, Changes Required, Approved, and Rejected.',
   'Asset Register values are copied from the record selected in Latest Approved Assessment. The copy does not check that assessment\'s status.',
@@ -89,6 +89,8 @@ export interface FoundationFieldSpec {
   required: boolean;
   page: string;
   options?: readonly string[];
+  /** Numeric option Value for each label. The label stays what the user sees. */
+  optionPoints?: ReadonlyArray<readonly [string, number]>;
   defaultValue?: string;
   placeholder?: string;
   tooltip?: string;
@@ -125,7 +127,7 @@ function impactFields(page: string, enabled: boolean): FoundationFieldSpec[] {
     ['reputational_impact_of_loss', 'Reputational Impact of Loss'],
   ];
   return labels.map(([key, label]) => ({
-    key, label, type: 'select', required: false, page, options: IMPACT_OPTIONS, enabled,
+    key, label, type: 'select', required: false, page, options: IMPACT_OPTIONS, optionPoints: IMPACT_POINTS, enabled,
   }));
 }
 
@@ -146,11 +148,11 @@ function securityFields(page: string, enabled: boolean): FoundationFieldSpec[] {
   ];
   return [
     ...impacts.map(([key, label]) => ({
-      key, label, type: 'select' as const, required: false, page, options: IMPACT_OPTIONS, enabled,
+      key, label, type: 'select' as const, required: false, page, options: IMPACT_OPTIONS, optionPoints: IMPACT_POINTS, enabled,
     })),
     {
       key: 'data_classification', label: 'Data Classification', type: 'select' as const, required: false, page,
-      options: DATA_CLASSIFICATION_OPTIONS, enabled,
+      options: DATA_CLASSIFICATION_OPTIONS, optionPoints: DATA_CLASSIFICATION_POINTS, enabled,
     },
     ...flags.map(([key, label]) => ({
       key, label, type: 'select' as const, required: false, page, options: YES_NO_UNKNOWN_OPTIONS, enabled,
@@ -277,7 +279,7 @@ const assetRegister: FoundationFormSpec = {
     { key: 'warranty_expiry_date', label: 'Warranty Expiry Date', type: 'date', required: false, page: assetFinancial },
     { key: 'cost_of_downtime_per_hour', label: 'Cost of Downtime per Hour', type: 'number', required: false, page: assetFinancial, validation: money },
     { key: 'estimated_financial_loss', label: 'Estimated Financial Loss', type: 'number', required: false, page: assetFinancial, validation: money },
-    { key: 'business_value_rating', label: 'Business Value Rating', type: 'select', required: false, page: assetFinancial, options: BUSINESS_VALUE_OPTIONS },
+    { key: 'business_value_rating', label: 'Business Value Rating', type: 'select', required: false, page: assetFinancial, options: BUSINESS_VALUE_OPTIONS, optionPoints: BUSINESS_VALUE_POINTS },
     ...impactFields(assetSecurity, false),
     ...securityFields(assetSecurity, false),
     ...recoveryFields(assetSecurity, false),
@@ -318,7 +320,7 @@ const assetAssessment: FoundationFormSpec = {
     { key: 'assessment_status', label: 'Assessment Status', type: 'select', required: true, page: assessmentInfo, options: ASSESSMENT_STATUS_OPTIONS, defaultValue: 'Draft' },
     { key: 'assessment_rationale', label: 'Assessment Rationale', type: 'textarea', required: true, page: assessmentInfo },
     ...impactFields(assessmentImpact, true),
-    { key: 'business_value_rating', label: 'Business Value Rating', type: 'select', required: false, page: assessmentImpact, options: BUSINESS_VALUE_OPTIONS },
+    { key: 'business_value_rating', label: 'Business Value Rating', type: 'select', required: false, page: assessmentImpact, options: BUSINESS_VALUE_OPTIONS, optionPoints: BUSINESS_VALUE_POINTS },
     { key: 'estimated_financial_loss', label: 'Estimated Financial Loss', type: 'number', required: false, page: assessmentImpact, validation: money },
     { key: 'cost_of_downtime_per_hour', label: 'Cost of Downtime per Hour', type: 'number', required: false, page: assessmentImpact, validation: money },
     ...securityFields(assessmentSecurity, true),
