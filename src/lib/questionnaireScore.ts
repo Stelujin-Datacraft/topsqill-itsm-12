@@ -17,29 +17,6 @@ export function scaleKind(category: unknown, question: unknown): 'likelihood' | 
   return null;
 }
 
-export function defaultValueWeights(responseType: string, choices: string[]): string {
-  if (responseType === 'Yes or No') return 'Yes=1\nNo=0';
-  if (responseType === 'Rating 1 to 5') {
-    const labels = choices.length ? choices : ['1', '2', '3', '4', '5'];
-    return labels.map((label) => `${label}=${label.match(/^\d+/)?.[0] || '1'}`).join('\n');
-  }
-  if (responseType === 'Custom Values') return choices.map((choice) => `${choice}=1`).join('\n');
-  return '';
-}
-
-export function parseValueWeights(raw: unknown): Map<string, number> {
-  const weights = new Map<string, number>();
-  const text = typeof raw === 'string' ? raw : '';
-  for (const line of text.split('\n')) {
-    const index = line.lastIndexOf('=');
-    if (index <= 0) continue;
-    const label = line.slice(0, index).trim();
-    const value = Number(line.slice(index + 1).trim());
-    if (label && Number.isFinite(value)) weights.set(label, value);
-  }
-  return weights;
-}
-
 function scalar(value: unknown): string {
   if (value && typeof value === 'object' && 'value' in value) value = (value as { value: unknown }).value;
   return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
@@ -68,16 +45,20 @@ export function scoreAnswer(row: Record<string, unknown>, fields: {
   text?: string;
   custom?: string;
   questionWeight?: string;
-  valueWeights?: string;
+  choiceWeights?: Record<string, number>;
 }): { complete: boolean; score: number | null; weighted: number | null } {
   const answer = selectedAnswer(row, fields);
   if (!answer) return { complete: false, score: null, weighted: null };
-  const weights = parseValueWeights(fields.valueWeights ? row[fields.valueWeights] : '');
+  const weights = fields.choiceWeights || {};
   const type = fields.responseType ? scalar(row[fields.responseType]) : '';
   const selected = type === 'Custom Values' ? answer.split('\n').map((item) => item.trim()).filter(Boolean) : [answer];
   const parts = selected.map((choice) => {
+    if (Object.prototype.hasOwnProperty.call(weights, choice) && Number.isFinite(weights[choice])) return weights[choice];
     const leading = choice.match(/^\d+/)?.[0];
-    return weights.get(choice) ?? (leading ? weights.get(leading) : undefined) ?? (leading ? Number(leading) : null);
+    if (leading) return Number(leading);
+    if (type === 'Yes or No' && choice === 'Yes') return 1;
+    if (type === 'Yes or No' && choice === 'No') return 0;
+    return null;
   });
   const valueWeight = parts.some((part) => part == null || !Number.isFinite(part))
     ? null

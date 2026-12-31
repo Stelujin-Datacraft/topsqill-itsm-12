@@ -2,7 +2,8 @@ import { newRegulatoryId, regulatoryFormPermissionsJson, ensureRegulatoryFormFil
 import { fieldOptionList, optionList, pageIdForName } from '@/lib/grc/createFoundationBlueprint';
 import { resolveCalculationQuery } from '@/lib/grc/assetScoring';
 import { ASSET_REGISTER_REFERENCE_ID } from '@/lib/grc/foundationCatalog';
-import { defaultValueWeights, parseScaleChoices, scaleKind, scoreAnswer } from '@/lib/questionnaireScore';
+import { parseScaleChoices, scaleKind, scoreAnswer } from '@/lib/questionnaireScore';
+import { questionnaireChoiceWeights } from '@/lib/questionnaireDropdownFields';
 import { parseCustomValues } from '@/lib/crossReferenceResponse';
 import {
   ENTITY_CALCULATIONS,
@@ -367,7 +368,7 @@ async function upgradeExistingForm(
           fieldPatch.options = JSON.stringify(optionList(item.options || []));
         }
       }
-      if (item.key === 'answer_custom' && item.optionPoints && starterChoiceOptions(existing.options, item.optionPoints.map(([label]) => label))) {
+      if ((item.key === 'answer_custom' || item.key === 'custom_values') && item.optionPoints && starterChoiceOptions(existing.options, item.optionPoints.map(([label]) => label))) {
         fieldPatch.options = JSON.stringify(fieldOptionList(item));
       }
       if (item.previousType && existing.field_type === item.previousType && [item.label, item.previousLabel].includes(existing.label)) {
@@ -677,7 +678,6 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       ...(editor.evidenceKey ? { evidenceFieldId: columnFor(editor.evidenceKey) } : {}),
       ...(editor.ratingChoicesKey ? { ratingChoicesFieldId: columnFor(editor.ratingChoicesKey) } : {}),
       ...(editor.questionWeightKey ? { questionWeightFieldId: columnFor(editor.questionWeightKey) } : {}),
-      ...(editor.valueWeightsKey ? { valueWeightsFieldId: columnFor(editor.valueWeightsKey) } : {}),
       ...(editor.answerCompleteKey ? { answerCompleteFieldId: columnFor(editor.answerCompleteKey) } : {}),
       ...(editor.answerScoreKey ? { answerScoreFieldId: columnFor(editor.answerScoreKey) } : {}),
       ...(editor.weightedScoreKey ? { weightedScoreFieldId: columnFor(editor.weightedScoreKey) } : {}),
@@ -1940,7 +1940,9 @@ async function ensureEntityQuestionnaires(
   const assessmentKeys = keyMap(await fieldsForForm(client, assessmentForm.id));
   const questionKeys = keyMap(await fieldsForForm(client, questionForm.id));
   const questionnaireKeys = keyMap(await fieldsForForm(client, questionnaireForm.id));
-  const answerKeys = keyMap(await fieldsForForm(client, answerForm.id));
+  const answerFields = await fieldsForForm(client, answerForm.id);
+  const answerKeys = keyMap(answerFields);
+  const choiceWeights = questionnaireChoiceWeights(answerFields, await fieldsForForm(client, questionForm.id));
   const required = [
     entityKeys.get('entity_record'),
     entityKeys.get('risk_assessments'),
@@ -2049,7 +2051,7 @@ async function ensureEntityQuestionnaires(
             const data = parseSubmission(answer.submission_data);
             return linkMatches(data[answerKeys.get('questionnaire')!], questionnaire!) && linkMatches(data[answerKeys.get('source_question')!], question);
           });
-          if (existingAnswer) await copyQuestionChoicesOntoAnswer(client, existingAnswer, question, questionKeys, answerKeys);
+          if (existingAnswer) await copyQuestionChoicesOntoAnswer(client, existingAnswer, question, questionKeys, answerKeys, choiceWeights);
           continue;
         }
         const questionData = parseSubmission(question.submission_data);
@@ -2057,12 +2059,12 @@ async function ensureEntityQuestionnaires(
           [answerKeys.get('questionnaire')!]: crossRefValue([questionnaire], questionnaireForm.id),
           [answerKeys.get('source_question')!]: crossRefValue([question], questionForm.id),
         };
-        for (const key of ['question_id', 'question_order', 'question_category', 'question_text', 'response_type', 'custom_values', 'custom_selection', 'rating_choices', 'question_weight', 'value_weights', 'guidance', 'required_question']) {
+        for (const key of ['question_id', 'question_order', 'question_category', 'question_text', 'response_type', 'custom_values', 'custom_selection', 'rating_choices', 'question_weight', 'guidance', 'required_question']) {
           const sourceId = questionKeys.get(key);
           const targetId = answerKeys.get(key);
           if (sourceId && targetId && questionData[sourceId] !== undefined) submission[targetId] = questionData[sourceId];
         }
-        applyAnswerScore(submission, answerKeys);
+        applyAnswerScore(submission, answerKeys, {}, choiceWeights);
         const lifecycle = answerKeys.get('lifecycle_status');
         if (lifecycle) submission[lifecycle] = 'Draft';
         const inserted = await client.from('form_submissions').insert({
@@ -2333,21 +2335,22 @@ async function copyQuestionChoicesOntoAnswer(
   question: { submission_data?: unknown },
   questionKeys: Map<string | undefined, string>,
   answerKeys: Map<string | undefined, string>,
+  choiceWeights: Record<string, number>,
 ) {
   const questionData = parseSubmission(question.submission_data);
   const data = parseSubmission(answer.submission_data);
   const next = { ...data };
   let changed = false;
-  for (const key of ['custom_values', 'custom_selection', 'guidance', 'rating_choices', 'question_weight', 'value_weights']) {
+  for (const key of ['custom_values', 'custom_selection', 'guidance', 'rating_choices', 'question_weight']) {
     const sourceId = questionKeys.get(key);
     const targetId = answerKeys.get(key);
-    const refreshCopy = key === 'custom_selection' || key === 'guidance' || key === 'rating_choices' || key === 'value_weights' || key === 'question_weight';
+    const refreshCopy = key === 'custom_selection' || key === 'guidance' || key === 'rating_choices' || key === 'question_weight';
     if (sourceId && targetId && questionData[sourceId] !== undefined && questionData[sourceId] !== '' && (refreshCopy ? String(data[targetId] ?? '') !== String(questionData[sourceId]) : !String(data[targetId] ?? '').trim())) {
       next[targetId] = questionData[sourceId];
       changed = true;
     }
   }
-  if (applyAnswerScore(next, answerKeys, data)) changed = true;
+  if (applyAnswerScore(next, answerKeys, data, choiceWeights)) changed = true;
   const sourceType = questionKeys.get('response_type');
   const targetType = answerKeys.get('response_type');
   if (sourceType && targetType && questionData[sourceType] && data[targetType] !== questionData[sourceType] && !answerHasResponse(data, answerKeys)) {
@@ -2446,7 +2449,6 @@ async function ensureQuestionnaireWorkflows(
       { sourceFieldId: questionKeys.get('custom_selection'), targetFieldId: answerKeys.get('custom_selection') },
       { sourceFieldId: questionKeys.get('rating_choices'), targetFieldId: answerKeys.get('rating_choices') },
       { sourceFieldId: questionKeys.get('question_weight'), targetFieldId: answerKeys.get('question_weight') },
-      { sourceFieldId: questionKeys.get('value_weights'), targetFieldId: answerKeys.get('value_weights') },
       { sourceFieldId: questionKeys.get('guidance'), targetFieldId: answerKeys.get('guidance') },
       { sourceFieldId: questionKeys.get('required_question'), targetFieldId: answerKeys.get('required_question') },
     ],
@@ -2512,12 +2514,8 @@ async function ensureQuestionnaireWorkflows(
   await addMissingAnswerMapping(client, input.projectId, questionKeys.get('custom_selection'), answerKeys.get('custom_selection'));
   await addMissingAnswerMapping(client, input.projectId, questionKeys.get('rating_choices'), answerKeys.get('rating_choices'));
   await addMissingAnswerMapping(client, input.projectId, questionKeys.get('question_weight'), answerKeys.get('question_weight'));
-  await addMissingAnswerMapping(client, input.projectId, questionKeys.get('value_weights'), answerKeys.get('value_weights'));
+  await removeStaleAnswerMappings(client, input.projectId, answerKeys);
   await ensureQuestionnaireLifecycleWorkflows(client, input, questionnaire, answer, questionnaireKeys, answerKeys);
-}
-
-function choiceLines(value: unknown): string[] {
-  return parseCustomValues(value);
 }
 
 /** Older records stored choice lists as one choice per line. The dropdown stores the same choices as a list. */
@@ -2556,6 +2554,7 @@ function applyAnswerScore(
   target: Record<string, unknown>,
   answerKeys: Map<string | undefined, string>,
   previous: Record<string, unknown> = {},
+  choiceWeights: Record<string, number> = {},
 ): boolean {
   const id = (key: string) => answerKeys.get(key);
   const scored = scoreAnswer(target, {
@@ -2565,7 +2564,7 @@ function applyAnswerScore(
     text: id('answer_text'),
     custom: id('answer_custom'),
     questionWeight: id('question_weight'),
-    valueWeights: id('value_weights'),
+    choiceWeights,
   });
   let changed = false;
   const scoreId = id('answer_score');
@@ -2591,15 +2590,13 @@ async function fillQuestionScoring(
   questionKeys: Map<string | undefined, string>,
 ) {
   const weightId = questionKeys.get('question_weight');
-  const valueWeightId = questionKeys.get('value_weights');
   const ratingId = questionKeys.get('rating_choices');
   const typeId = questionKeys.get('response_type');
-  const customId = questionKeys.get('custom_values');
   const selectionId = questionKeys.get('custom_selection');
   const categoryId = questionKeys.get('question_category');
   const textId = questionKeys.get('question_text');
   const linkId = questionKeys.get('risk_assessment');
-  if (!weightId || !valueWeightId || !typeId) return;
+  if (!weightId || !typeId) return;
   for (const question of questions) {
     const data = parseSubmission(question.submission_data);
     const next = { ...data };
@@ -2623,19 +2620,6 @@ async function fillQuestionScoring(
     }
     if (selectionId && !String(data[selectionId] ?? '').trim()) {
       next[selectionId] = 'One choice';
-      changed = true;
-    }
-    const responseType = String(data[typeId] || '');
-    const weightChoices = choices.length ? choices : responseType === 'Custom Values' ? choiceLines(customId ? data[customId] : '') : [];
-    const weights = defaultValueWeights(responseType, weightChoices);
-    const currentWeights = String(data[valueWeightId] || '').trim();
-    const previousDefault = defaultValueWeights(responseType, previousChoices.split('\n').map((line) => line.trim()).filter(Boolean));
-    const staleWeights = currentWeights.split('\n').some((line) => {
-      const label = line.slice(0, line.lastIndexOf('=')).trim();
-      return Boolean(label && weightChoices.length && !weightChoices.includes(label));
-    });
-    if (weights && (!currentWeights || (choicesChanged && (currentWeights === previousDefault || staleWeights)))) {
-      next[valueWeightId] = weights;
       changed = true;
     }
     if (!changed) continue;
@@ -2717,6 +2701,28 @@ async function ensureQuestionnaireLifecycleWorkflows(
       conditionLabel: 'Lifecycle Status',
       conditionValue: 'Completed',
     });
+  }
+}
+
+async function removeStaleAnswerMappings(
+  client: DbClient,
+  projectId: string,
+  answerKeys: Map<string | undefined, string>,
+) {
+  const workflow = await findWorkflow(client, projectId, 'grc.entity.agent.questionnaire-answers-daily');
+  if (!workflow) return;
+  const valid = new Set([...answerKeys.values()].filter((id): id is string => Boolean(id)));
+  const { data, error } = await client.from('workflow_nodes').select('id, config').eq('workflow_id', workflow.id).eq('node_type', 'action');
+  if (error) throw new Error(error.message || 'Failed to read the answer workflow');
+  for (const node of data || []) {
+    const config = typeof node.config === 'string' ? JSON.parse(node.config) : node.config;
+    const mappings = Array.isArray(config?.linkedFormFieldMappings) ? config.linkedFormFieldMappings : [];
+    const nextMappings = mappings.filter((item: { sourceFieldId?: string; targetFieldId?: string }) => (
+      (!item.targetFieldId || valid.has(item.targetFieldId))
+    ));
+    if (nextMappings.length === mappings.length) continue;
+    const updated = await client.from('workflow_nodes').update({ config: { ...config, linkedFormFieldMappings: nextMappings } }).eq('id', node.id);
+    if (updated.error) throw new Error(updated.error.message || 'Failed to remove a retired answer mapping');
   }
 }
 

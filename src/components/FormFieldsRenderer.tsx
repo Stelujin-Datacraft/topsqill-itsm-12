@@ -69,7 +69,7 @@ import { ChildCrossReferenceField } from './form-fields/ChildCrossReferenceField
 import { AIAutoFillInput } from './form-fields/AIAutoFillInput';
 
 import { RatingField } from './form-fields/RatingField';
-import { QuestionnaireCustomAnswerField, QuestionnaireCustomValuesField, QuestionnaireValueWeightsField } from './form-fields/QuestionnaireDropdownFields';
+import { QuestionnaireCustomAnswerField, QuestionnaireCustomValuesField } from './form-fields/QuestionnaireDropdownFields';
 import { UserPickerField } from './form-fields/UserPickerField';
 import { GroupPickerField } from './form-fields/GroupPickerField';
 import { Button } from '@/components/ui/button';
@@ -216,7 +216,7 @@ function FormFieldsRendererContent({
     // Check if field is required (from field definition or rule)
     const isRequired = field.required || fieldState.isRequired;
     const libraryKey = field.customConfig?.libraryKey;
-    if (libraryKey === 'custom_values' || libraryKey === 'rating_choices' || libraryKey === 'answer_custom' || libraryKey === 'value_weights') {
+    if (libraryKey === 'custom_values' || libraryKey === 'rating_choices' || libraryKey === 'answer_custom') {
       return (
         <div className="space-y-2">
           <div className="flex items-center">
@@ -234,16 +234,6 @@ function FormFieldsRendererContent({
           )}
           {libraryKey === 'answer_custom' && (
             <QuestionnaireCustomAnswerField
-              field={field}
-              fields={displayFields}
-              formData={formData}
-              value={formData[field.id]}
-              disabled={!fieldState.isEnabled}
-              onChange={(value) => onFieldChange(field.id, value)}
-            />
-          )}
-          {libraryKey === 'value_weights' && (
-            <QuestionnaireValueWeightsField
               field={field}
               fields={displayFields}
               formData={formData}

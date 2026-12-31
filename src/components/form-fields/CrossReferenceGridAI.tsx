@@ -10,6 +10,7 @@ import { backend as supabase } from '@/services/api';
 import { notifyRecordsWritten } from '@/lib/calculations/runtime';
 import { WorkflowExecutionService } from '@/services/workflowExecution';
 import { FormRuleWorkflowTrigger } from '@/services/formRuleWorkflowTrigger';
+import { loadQuestionnaireChoiceWeights } from '@/lib/questionnaireChoiceWeightLoad';
 import { scoreAnswer } from '@/lib/questionnaireScore';
 import { getCrossReferenceResponse, type CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
 import { toast } from 'sonner';
@@ -138,7 +139,7 @@ export function CrossReferenceGridAI({
             text: responseEditor.answerFieldIds.Text,
             custom: responseEditor.answerFieldIds['Custom Values'],
             questionWeight: responseEditor.questionWeightFieldId,
-            valueWeights: responseEditor.valueWeightsFieldId,
+            choiceWeights: await loadQuestionnaireChoiceWeights(targetFormId, prepared),
           });
           if (responseEditor.answerScoreFieldId) prepared[responseEditor.answerScoreFieldId] = scored.score ?? '';
           if (responseEditor.weightedScoreFieldId) prepared[responseEditor.weightedScoreFieldId] = scored.weighted ?? '';

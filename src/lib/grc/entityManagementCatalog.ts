@@ -90,6 +90,8 @@ export const RETIRED_ENTITY_FIELDS = [
   { formReferenceId: ENTITY_REFERENCE_ID, key: 'entity_types', label: 'Entity Classes' },
   { formReferenceId: ENTITY_REFERENCE_ID, key: 'entity_types', label: 'Entity Types' },
   { formReferenceId: ENTITY_REFERENCE_ID, key: 'entity_tier', label: 'Entity Tier' },
+  { formReferenceId: RISK_ASSESSMENT_QUESTION_REFERENCE_ID, key: 'value_weights', label: 'Value Weights' },
+  { formReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID, key: 'value_weights', label: 'Value Weights' },
 ] as const;
 
 export const ENTITY_LIFECYCLE_OPTIONS = ['Draft', 'Active', 'Under Review', 'Suspended', 'Retired'] as const;
@@ -108,10 +110,9 @@ export const SOURCE_FORM_OPTIONS = ['Asset Register', 'Entity', 'None'] as const
 export { ASSESSMENT_APPROACH_OPTIONS, QUESTION_RESPONSE_OPTIONS, PREVIOUS_QUESTION_RESPONSE_OPTIONS, QUESTION_REQUIRED_OPTIONS } from '@/lib/grc/riskAssessmentStarters';
 export const CUSTOM_SELECTION_OPTIONS = ['One choice', 'Multiple choices'] as const;
 export const ANSWER_RATING_OPTIONS = ['1', '2', '3', '4', '5'] as const;
-export const CUSTOM_VALUE_OPTIONS = ['Mitigate', 'Transfer', 'Avoid', 'Accept'] as const;
-/** Starter Custom Value Answer options. Label is the choice. Value is the weight from Value Weights. */
-export const CUSTOM_VALUE_ANSWER_POINTS = [['Mitigate', 1], ['Transfer', 1], ['Avoid', 1], ['Accept', 1]] as const;
-export const VALUE_WEIGHT_OPTIONS = ['0', '1', '2', '3', '4', '5'] as const;
+/** Starter Custom Values and Custom Value Answer options. Label is the choice. Value is the numeric weight. */
+export const CUSTOM_VALUE_POINTS = [['Mitigate', 1], ['Transfer', 1], ['Avoid', 1], ['Accept', 1]] as const;
+export const CUSTOM_VALUE_ANSWER_POINTS = CUSTOM_VALUE_POINTS;
 export const PREVIOUS_ENTITY_PAGE_NAMES: Record<string, string> = {
   'Group Identification': 'Type Identification',
   'Roll-up': 'Assessment and Roll-up',
@@ -206,7 +207,6 @@ export interface EntityChildLink {
     evidenceKey?: string;
     ratingChoicesKey?: string;
     questionWeightKey?: string;
-    valueWeightsKey?: string;
     answerCompleteKey?: string;
     answerScoreKey?: string;
     weightedScoreKey?: string;
@@ -405,11 +405,10 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_category', label: 'Question Category', type: 'text', required: true, page: 'Question' },
       { key: 'question_text', label: 'Question', type: 'text', required: true, page: 'Question' },
       { key: 'response_type', label: 'Response Type', type: 'select', required: true, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, defaultValue: 'Text' },
-      { key: 'custom_values', label: 'Custom Values', type: 'multi-select', previousType: 'textarea', required: false, page: 'Question', options: CUSTOM_VALUE_OPTIONS, placeholder: 'Select choices', tooltip: 'Used when Response Type is Custom Values. Select the allowed choices. The questionnaire shows these choices as a dropdown. An administrator can add or remove choices in Form Builder.', previousTooltip: 'Used when Response Type is Custom Values. Enter one choice per line, for example Mitigate, Transfer, Avoid, and Accept. The questionnaire shows these choices.' },
+      { key: 'custom_values', label: 'Custom Values', type: 'multi-select', previousType: 'textarea', required: false, page: 'Question', optionPoints: CUSTOM_VALUE_POINTS, placeholder: 'Select choices', tooltip: 'Used when Response Type is Custom Values. Select the allowed choices. The Label is the choice. The Value is the number used in the score. An administrator can add or remove choices in Form Builder.', previousTooltip: 'Used when Response Type is Custom Values. Select the allowed choices. The questionnaire shows these choices as a dropdown. An administrator can add or remove choices in Form Builder.' },
       { key: 'custom_selection', label: 'Custom Selection', type: 'select', required: false, page: 'Question', options: CUSTOM_SELECTION_OPTIONS, defaultValue: 'One choice', tooltip: 'Used when Response Type is Custom Values. One choice lets the user select one value. Multiple choices lets the user select more than one.' },
       { key: 'rating_choices', label: 'Rating Choices', type: 'multi-select', previousType: 'textarea', required: false, page: 'Question', readOnly: true, placeholder: 'Select choices', tooltip: 'Filled from the assessment likelihood or impact scale. These choices are shown as a dropdown.', previousTooltip: 'Filled from the assessment likelihood or impact scale. The generated answer uses these as a dropdown.' },
       { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', defaultValue: '1', adminOnly: true, tooltip: 'Weight of this question in the questionnaire score. Only an administrator sees this field.' },
-      { key: 'value_weights', label: 'Value Weights', type: 'select', previousType: 'textarea', required: false, page: 'Question', options: VALUE_WEIGHT_OPTIONS, adminOnly: true, tooltip: 'Numeric weight of each dropdown choice. The Label is the choice. The Value is the number used in the score. Only an administrator sees this field.', previousTooltip: 'Weight of each dropdown answer. Choose the weight for each choice. Only an administrator sees this field.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question' },
       { key: 'required_question', label: 'Required', type: 'select', required: true, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, defaultValue: 'Yes', tooltip: 'Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on that questionnaire answer without changing this question or other questionnaires.', previousTooltip: 'Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on one generated questionnaire without changing this question or other questionnaires.' },
       { key: 'questionnaire_answers', label: 'Answers', type: 'child-cross-reference', required: false, page: 'Answers', readOnly: true, tooltip: 'Questionnaire answers linked to this question. The answer record points back to this question.' },
@@ -452,17 +451,16 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_category', label: 'Question Category', type: 'text', required: false, page: 'Question', readOnly: true },
       { key: 'question_text', label: 'Question', type: 'textarea', required: true, page: 'Question', readOnly: true },
       { key: 'response_type', label: 'Response Type', type: 'select', required: false, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, readOnly: true },
-      { key: 'custom_values', label: 'Custom Values', type: 'multi-select', previousType: 'textarea', required: false, page: 'Question', options: CUSTOM_VALUE_OPTIONS, readOnly: true, tooltip: 'Copied from the question. These are the choices for a Custom Values response.', previousTooltip: 'Copied from the question. These are the choices for a Custom Values response.' },
+      { key: 'custom_values', label: 'Custom Values', type: 'multi-select', previousType: 'textarea', required: false, page: 'Question', optionPoints: CUSTOM_VALUE_POINTS, readOnly: true, tooltip: 'Copied from the question. The Label is the choice. The Value is the number used in the score.', previousTooltip: 'Copied from the question. These are the choices for a Custom Values response.' },
       { key: 'custom_selection', label: 'Custom Selection', type: 'select', required: false, page: 'Question', options: CUSTOM_SELECTION_OPTIONS, readOnly: true, tooltip: 'Copied from the question. One choice or Multiple choices.' },
       { key: 'rating_choices', label: 'Rating Choices', type: 'multi-select', previousType: 'textarea', required: false, page: 'Question', readOnly: true, placeholder: 'Select choices', tooltip: 'Copied from the assessment likelihood or impact scale. These choices are shown as a dropdown.', previousTooltip: 'Copied from the assessment likelihood or impact scale. The answer uses these as a dropdown.' },
       { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', readOnly: true, adminOnly: true, tooltip: 'Copied from the question. Only an administrator sees this field.' },
-      { key: 'value_weights', label: 'Value Weights', type: 'select', previousType: 'textarea', required: false, page: 'Question', options: VALUE_WEIGHT_OPTIONS, readOnly: true, adminOnly: true, tooltip: 'Copied from the question. The Label is the choice. The Value is the numeric weight. Only an administrator sees this field.', previousTooltip: 'Copied from the question. The weight of each dropdown choice. Only an administrator sees this field.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question', readOnly: true },
       { key: 'required_question', label: 'Required', type: 'select', required: false, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, adminOnly: true, tooltip: 'Copied from the question when this questionnaire is generated. Only an administrator sees this field. The person answering the questionnaire does not. An administrator can set Yes or No on this questionnaire answer. Yes means this question must be answered before submit.', previousTooltip: 'Copied from the question when this questionnaire is generated. An administrator can set Yes or No on the questionnaire. Yes means this question must be answered before submit.' },
       { key: 'answer_yes_no', label: 'Yes or No Answer', type: 'select', required: false, page: 'Answer', options: YES_NO_OPTIONS, tooltip: 'Use this when Response Type is Yes or No.' },
       { key: 'answer_rating', label: 'Rating Answer', type: 'select', required: false, page: 'Answer', options: ANSWER_RATING_OPTIONS, tooltip: 'Use this when Response Type is Rating 1 to 5.' },
       { key: 'answer_text', label: 'Text Answer', type: 'textarea', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Text, or to add detail to another answer.' },
-      { key: 'answer_custom', label: 'Custom Value Answer', type: 'select', previousType: 'text', required: false, page: 'Answer', optionPoints: CUSTOM_VALUE_ANSWER_POINTS, tooltip: 'Use this when Response Type is Custom Values. The Label is the choice. The Value is the weight from Value Weights. Multiple choices are stored one per line.', previousTooltip: 'Use this when Response Type is Custom Values. Select from the Custom Values copied from the question. Multiple choices are stored one per line.' },
+      { key: 'answer_custom', label: 'Custom Value Answer', type: 'select', previousType: 'text', required: false, page: 'Answer', optionPoints: CUSTOM_VALUE_ANSWER_POINTS, tooltip: 'Use this when Response Type is Custom Values. The Label is the choice. The Value is the number used in the score. Multiple choices are stored one per line.', previousTooltip: 'Use this when Response Type is Custom Values. The Label is the choice. The Value is the weight from Value Weights. Multiple choices are stored one per line.' },
       { key: 'answer_notes', label: 'Notes', type: 'textarea', required: false, page: 'Answer' },
       { key: 'answer_evidence', label: 'Evidence', type: 'file', required: false, page: 'Answer', tooltip: 'Evidence for this answer. This is separate from the entity evidence file.' },
       { key: 'answer_complete', label: 'Answer Complete', type: 'select', required: false, page: 'Answer', options: QUESTION_REQUIRED_OPTIONS, readOnly: true, tooltip: 'Yes when the answer is not empty. SQL sets this from the answer fields.' },
@@ -516,7 +514,6 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
       evidenceKey: 'answer_evidence',
       ratingChoicesKey: 'rating_choices',
       questionWeightKey: 'question_weight',
-      valueWeightsKey: 'value_weights',
       answerCompleteKey: 'answer_complete',
       answerScoreKey: 'answer_score',
       weightedScoreKey: 'weighted_score',
