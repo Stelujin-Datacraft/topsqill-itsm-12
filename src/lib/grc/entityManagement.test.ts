@@ -129,7 +129,7 @@ assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'response_type')?.options?.includes('Custom Values'), true);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_values')?.type, 'textarea');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_selection')?.type, 'select');
-assert.deepEqual(ENTITY_CHILD_LINKS.find((link) => link.libraryKey === 'answers')?.displayKeys, ['question_id', 'question_text']);
+assert.deepEqual(ENTITY_CHILD_LINKS.find((link) => link.libraryKey === 'answers')?.displayKeys, ['question_id', 'question_text', 'answer_text', 'answer_yes_no', 'answer_rating', 'answer_custom']);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'required_question')?.adminOnly, true);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'required_question')?.readOnly, undefined);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_custom')?.type, 'text');
@@ -442,7 +442,7 @@ for (const category of starterCategories) {
   assert.equal(config.questionCategory, category);
   assert.equal(config.filters[0].value, category);
   assert.equal(config.filters[0].field, answerField('question_category').id);
-  assert.deepEqual(config.displayColumns, [answerField('question_id').id, answerField('question_text').id]);
+  assert.deepEqual(config.displayColumns, ['question_id', 'question_text', 'answer_text', 'answer_yes_no', 'answer_rating', 'answer_custom'].map((key) => answerField(key).id));
   assert.deepEqual(config.responseEditor, JSON.parse(answersGrid.custom_config).responseEditor);
   assert.equal(config.showAnswer, true);
   assert.equal(config.showGuidance, true);
@@ -479,7 +479,7 @@ const itQuestion = db.tables.form_submissions.find((row) => row.form_id === ques
 assert.equal(itQuestion.submission_data[itQuestionField('response_type').id], 'Custom Values');
 assert.equal(itQuestion.submission_data[itQuestionField('custom_values').id], 'Mitigate\nTransfer\nAvoid\nAccept');
 assert.equal(itQuestion.submission_data[itQuestionField('custom_selection').id], 'One choice');
-assert.deepEqual(JSON.parse(answersGrid.custom_config).displayColumns, [answerField('question_id').id, answerField('question_text').id]);
+assert.deepEqual(JSON.parse(answersGrid.custom_config).displayColumns, ['question_id', 'question_text', 'answer_text', 'answer_yes_no', 'answer_rating', 'answer_custom'].map((key) => answerField(key).id));
 assert.equal(JSON.parse(answersGrid.custom_config).showAnswer, true);
 assert.equal(JSON.parse(answersGrid.custom_config).showGuidance, true);
 assert.equal(JSON.parse(answersGrid.custom_config).showNotes, true);
@@ -568,7 +568,7 @@ assert.equal(questionnairePages().some((page) => page.name === 'Questions' || pa
 assert.equal(questionnaireField('questions').id, sourceQuestions.id);
 assert.equal(questionnaireField('questions').is_visible, false);
 assert.deepEqual(JSON.parse(questionnaireField('answers').custom_config).responseEditor, responseEditor);
-assert.deepEqual(JSON.parse(questionnaireField('answers').custom_config).displayColumns, [answerField('question_id').id, answerField('question_text').id]);
+assert.deepEqual(JSON.parse(questionnaireField('answers').custom_config).displayColumns, ['question_id', 'question_text', 'answer_text', 'answer_yes_no', 'answer_rating', 'answer_custom'].map((key) => answerField(key).id));
 assert.equal(hrAnswers[0].submission_data[textAnswer], 'Existing response');
 assert.deepEqual(hrQuestionnaires[0].submission_data[sourceQuestions.id], originalLinks);
 assert.deepEqual(db.tables.workflows.map(row => row.id), originalWorkflows);
@@ -600,8 +600,8 @@ scopeGrid.custom_config = JSON.stringify({
 answerField('required_question').custom_config = JSON.stringify({ libraryKey: 'required_question', readOnly: true });
 answerField('required_question').tooltip = '';
 await provisionEntityManagementIfMissing(db, input);
-assert.deepEqual(JSON.parse(questionnaireField('answers').custom_config).displayColumns, [answerField('question_id').id, answerField('question_text').id]);
-assert.deepEqual(JSON.parse(scopeGrid.custom_config).displayColumns, [answerField('question_id').id, answerField('question_text').id]);
+assert.deepEqual(JSON.parse(questionnaireField('answers').custom_config).displayColumns, ['question_id', 'question_text', 'answer_text', 'answer_yes_no', 'answer_rating', 'answer_custom'].map((key) => answerField(key).id));
+assert.deepEqual(JSON.parse(scopeGrid.custom_config).displayColumns, ['question_id', 'question_text', 'answer_text', 'answer_yes_no', 'answer_rating', 'answer_custom'].map((key) => answerField(key).id));
 assert.equal(JSON.parse(answerField('required_question').custom_config).adminOnly, true);
 assert.equal(JSON.parse(answerField('required_question').custom_config).readOnly, undefined);
 assert.match(answerField('required_question').tooltip, /Only an administrator sees this field/);

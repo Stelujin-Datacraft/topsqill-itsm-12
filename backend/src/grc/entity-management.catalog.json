@@ -1410,7 +1410,11 @@
       "parentLibraryKey": "questionnaire",
       "displayKeys": [
         "question_id",
-        "question_text"
+        "question_text",
+        "answer_text",
+        "answer_yes_no",
+        "answer_rating",
+        "answer_custom"
       ],
       "aiSummary": true,
       "aiAutofill": true,

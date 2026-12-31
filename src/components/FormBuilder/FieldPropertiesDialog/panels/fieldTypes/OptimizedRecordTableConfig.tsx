@@ -1402,7 +1402,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
               <div className="space-y-3 rounded-lg border p-4">
                 <Label className="text-sm font-medium">Questionnaire answering</Label>
                 <p className="text-xs text-muted-foreground">
-                  These grid parts come from this cross-reference. Answer shows the answer field that matches Response Type. Guidance, Notes, and Evidence open from the icons on that row.
+                  Select the answer fields in Display Columns, the same way Question is selected. Each row uses the selected field that matches Response Type: Text Answer is a text box, Yes or No Answer and Rating Answer are dropdowns, and Custom Value Answer uses the copied choices. Guidance, Notes, and Evidence open from the icons on that row.
                 </p>
                 <div className="flex items-center space-x-2">
                   <Checkbox
