@@ -1160,20 +1160,20 @@ export function OptimizedFormDataTable({
           </div>
         ) : (
         <div className={responseEditor ? "w-full overflow-x-auto rounded-lg border border-primary/20 bg-background" : isCrossReference ? "w-max min-w-full overflow-x-auto rounded-lg border border-primary/20 bg-background" : "mt-4 overflow-x-auto rounded-lg border border-border"}>
-          <Table className={responseEditor ? "min-w-[42rem]" : isCrossReference ? "w-max min-w-full" : undefined} wrapperClassName={isCrossReference && !responseEditor ? "w-max min-w-full" : undefined}>
+          <Table className={responseEditor ? "w-full table-fixed" : isCrossReference ? "w-max min-w-full" : undefined} wrapperClassName={responseEditor ? "w-full" : isCrossReference ? "w-max min-w-full" : undefined}>
             <TableHeader>
               <TableRow className={isCrossReference ? "bg-primary/15" : "bg-primary/5"}>
-                <TableHead className={isCrossReference ? `${packedColumn} text-primary` : "w-32"}>Ref ID</TableHead>
-                {visibleColumns.map((fieldId) => <TableHead key={fieldId} className={`${isCrossReference ? `${packedColumn} text-primary` : ""} ${config.enableSorting && !isCrossReference ? "cursor-pointer hover:bg-gray-50" : ""}`} onClick={() => !isCrossReference && handleSort(fieldId)}>
+                <TableHead className={responseEditor ? "w-[7.5rem] whitespace-nowrap px-2 py-1.5 text-primary" : isCrossReference ? `${packedColumn} text-primary` : "w-32"}>Ref ID</TableHead>
+                {visibleColumns.map((fieldId) => <TableHead key={fieldId} className={`${responseEditor ? `${fieldId === responseEditor.questionFieldId ? "w-[26%] px-2 py-1.5" : "w-[6.25rem] px-2 py-1.5"} text-primary` : isCrossReference ? `${packedColumn} text-primary` : ""} ${config.enableSorting && !isCrossReference ? "cursor-pointer hover:bg-gray-50" : ""}`} onClick={() => !isCrossReference && handleSort(fieldId)}>
                     <div className="flex items-center gap-2">
                       {getFieldLabel(fieldId)}
                       {config.enableSorting && !isCrossReference && getSortIcon(fieldId, sortConditions)}
                     </div>
                   </TableHead>)}
-                {responseEditor && <TableHead className="text-primary">Progress</TableHead>}
-                {responseEditor && <TableHead className="min-w-[20rem] text-primary">Answer</TableHead>}
+                {responseEditor && <TableHead className="w-[5.75rem] whitespace-nowrap px-2 py-1.5 text-primary">Progress</TableHead>}
+                {responseEditor && <TableHead className="px-3 py-1.5 text-primary">Answer</TableHead>}
                 {isCrossReference && !disabled && <TableHead className="w-px px-2 py-1.5"><span className="sr-only">Remove</span></TableHead>}
-                {isCrossReference && <TableHead className={fillColumn} />}
+                {isCrossReference && !responseEditor && <TableHead className={fillColumn} />}
                 {!isCrossReference && <TableHead>Status</TableHead>}
                 {!isCrossReference && <TableHead>Submitted</TableHead>}
               </TableRow>
@@ -1194,7 +1194,7 @@ export function OptimizedFormDataTable({
                       </div>}
                   </TableCell>
                   </TableRow> : displayData.map((row, index) => <TableRow key={row.id || index} className={isCrossReference ? "bg-background hover:bg-primary/5" : undefined}>
-                    <TableCell className={isCrossReference ? `${packedColumn} font-mono text-sm text-primary` : "font-mono text-sm"}>
+                    <TableCell className={responseEditor ? "w-[7.5rem] whitespace-nowrap px-2 py-1.5 font-mono text-sm text-primary" : isCrossReference ? `${packedColumn} font-mono text-sm text-primary` : "font-mono text-sm"}>
                       {isCrossReference ? <span className={`inline-flex rounded-md px-2 py-0.5 font-mono text-xs font-medium ${hideRecordLinks ? 'bg-muted text-foreground' : 'bg-primary/10 text-primary'}`}>{renderCellWithHyperlink(
                         row, 
                         'submission_ref_id', 
@@ -1210,20 +1210,20 @@ export function OptimizedFormDataTable({
                     {visibleColumns.map((fieldId) => {
                 const field = formFields.find(f => f.id === fieldId);
                 const isHyperlink = config.hyperlinkField === fieldId;
-                return <TableCell key={fieldId} className={fieldId === responseEditor?.questionFieldId ? "min-w-[10rem] whitespace-normal break-words px-3 py-1.5" : isCrossReference ? packedColumn : undefined}>
+                return <TableCell key={fieldId} className={fieldId === responseEditor?.questionFieldId ? "w-[26%] whitespace-normal break-words px-2 py-1.5" : responseEditor ? "w-[6.25rem] whitespace-nowrap px-2 py-1.5" : isCrossReference ? packedColumn : undefined}>
                           {renderCellWithHyperlink(row, fieldId, field?.field_type, isHyperlink)}
                         </TableCell>;
               })}
-                    {responseEditor && <TableCell className="px-3 py-1.5 text-sm">
+                    {responseEditor && <TableCell className="w-[5.75rem] whitespace-nowrap px-2 py-1.5 text-sm">
                       {getCrossReferenceResponse(responseEditor, row).value ? 'Answered' : 'Remaining'}
                     </TableCell>}
                     {responseEditor && (() => {
                       const { fieldId, value, control, choices } = getCrossReferenceResponse(responseEditor, row);
                       const question = String(row[responseEditor.questionFieldId] || '');
                       const field = formFields.find((item) => item.id === fieldId);
-                      return <TableCell className="min-w-[20rem] px-3 py-1.5 align-middle">
-                        {fieldId ? <div className="flex items-start gap-1">
-                          <div className="min-w-[9rem] flex-1">
+                      return <TableCell className="px-2 py-1.5 align-middle">
+                        {fieldId ? <div className="flex flex-wrap items-start gap-1">
+                          <div className="min-w-[6.5rem] flex-1">
                             <CrossReferenceResponseCell
                               recordId={row.id}
                               formId={config.targetFormId}
@@ -1237,7 +1237,7 @@ export function OptimizedFormDataTable({
                               scoreEditor={responseEditor}
                             />
                           </div>
-                          <div className="shrink-0 pt-0.5">
+                          <div className="ml-auto flex shrink-0 pt-0.5">
                           <CrossReferenceGridExtras
                             recordId={row.id}
                             formId={config.targetFormId}
@@ -1258,7 +1258,7 @@ export function OptimizedFormDataTable({
                         <X className="h-3.5 w-3.5" />
                       </Button>
                     </TableCell>}
-                    {isCrossReference && <TableCell className={fillColumn} />}
+                    {isCrossReference && !responseEditor && <TableCell className={fillColumn} />}
                     {!isCrossReference && <TableCell>
                       {getStatusBadge(row.approval_status || 'pending')}
                     </TableCell>}
