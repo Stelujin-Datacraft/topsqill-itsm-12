@@ -422,8 +422,26 @@ const answersGrid = questionnaireField('answers');
 assert.equal(sourceQuestions.is_visible, false);
 assert.equal(questionnaireField('risk_assessment').is_visible, false);
 assert.equal(questionnaireField('questionnaire_record').is_visible, false);
-assert.deepEqual(JSON.parse(questionnaireForm.pages).map((page) => page.name), ['Questionnaire', 'Questions', 'Lifecycle']);
-assert.deepEqual(JSON.parse(questionnaireForm.pages).find(page => page.name === 'Questions').fields, [answersGrid.id]);
+const questionnairePages = () => JSON.parse(questionnaireForm.pages) as Array<{ name: string; fields: string[] }>;
+const questionCategoryId = db.tables.form_fields.find((row) => row.form_id === questionForm.id && JSON.parse(row.custom_config).libraryKey === 'question_category').id;
+const starterCategories: string[] = [];
+for (const row of db.tables.form_submissions.filter((item) => item.form_id === questionForm.id)) {
+  const category = String(row.submission_data[questionCategoryId] || '').trim();
+  if (category && !starterCategories.includes(category)) starterCategories.push(category);
+}
+assert.deepEqual(questionnairePages().map((page) => page.name), ['Questionnaire', ...starterCategories, 'Lifecycle']);
+assert.equal(answersGrid.is_visible, false);
+assert.equal(questionnairePages().find((page) => page.name === 'Questionnaire')?.fields.includes(answersGrid.id), true);
+for (const category of starterCategories) {
+  const page = questionnairePages().find((item) => item.name === category);
+  assert.equal(page?.fields.length, 1);
+  const grid = db.tables.form_fields.find((row) => row.id === page?.fields[0]);
+  const config = JSON.parse(grid.custom_config);
+  assert.equal(config.questionCategory, category);
+  assert.equal(config.filters[0].value, category);
+  assert.equal(config.filters[0].field, answerField('question_category').id);
+  assert.deepEqual(config.responseEditor, JSON.parse(answersGrid.custom_config).responseEditor);
+}
 const { responseEditor, ...oldConfig } = JSON.parse(answersGrid.custom_config);
 assert.deepEqual(responseEditor, {
   questionFieldId: questionText.id,
@@ -488,19 +506,25 @@ const textAnswer = answerField('answer_text').id;
 hrAnswers[0].submission_data[textAnswer] = 'Existing response';
 const originalLinks = hrQuestionnaires[0].submission_data[sourceQuestions.id];
 const originalWorkflows = db.tables.workflows.map(row => row.id);
-const oldPages = JSON.parse(questionnaireForm.pages);
-oldPages.find(page => page.name === 'Questionnaire').fields =
-  oldPages.find(page => page.name === 'Questionnaire').fields.filter(id => id !== sourceQuestions.id);
-oldPages.find(page => page.name === 'Questions').fields = [sourceQuestions.id];
+const categoryFieldIds = db.tables.form_fields
+  .filter((row) => row.form_id === questionnaireForm.id && JSON.parse(row.custom_config).questionCategory)
+  .map((row) => row.id);
+db.tables.form_fields = db.tables.form_fields.filter((row) => !categoryFieldIds.includes(row.id));
+const oldPages = JSON.parse(questionnaireForm.pages).filter((page: { name: string }) => page.name === 'Questionnaire' || page.name === 'Lifecycle');
+oldPages.find((page: { name: string; fields: string[] }) => page.name === 'Questionnaire').fields =
+  oldPages.find((page: { name: string; fields: string[] }) => page.name === 'Questionnaire').fields.filter((id: string) => id !== sourceQuestions.id && id !== answersGrid.id);
+oldPages.splice(1, 0, { id: 'page-questions', name: 'Questions', order: 1, fields: [sourceQuestions.id] });
 oldPages.splice(2, 0, { id: 'page-answers', name: 'Answers', order: 2, fields: [answersGrid.id] });
-questionnaireForm.pages = JSON.stringify(oldPages.map((page, order) => ({ ...page, order })));
+questionnaireForm.pages = JSON.stringify(oldPages.map((page: { name: string }, order: number) => ({ ...page, order })));
 sourceQuestions.label = 'Questions';
 sourceQuestions.is_visible = true;
 answersGrid.label = 'Answers';
+answersGrid.is_visible = true;
 answersGrid.custom_config = JSON.stringify(oldConfig);
 await provisionEntityManagementIfMissing(db, input);
-assert.deepEqual(JSON.parse(questionnaireForm.pages).map((page) => page.name), ['Questionnaire', 'Questions', 'Lifecycle']);
-assert.deepEqual(JSON.parse(questionnaireForm.pages).find(page => page.name === 'Questions').fields, [answersGrid.id]);
+assert.deepEqual(questionnairePages().map((page) => page.name), ['Questionnaire', ...starterCategories, 'Lifecycle']);
+assert.equal(questionnaireField('answers').is_visible, false);
+assert.equal(questionnairePages().some((page) => page.name === 'Questions' || page.name === 'Answers'), false);
 assert.equal(questionnaireField('questions').id, sourceQuestions.id);
 assert.equal(questionnaireField('questions').is_visible, false);
 assert.deepEqual(JSON.parse(questionnaireField('answers').custom_config).responseEditor, responseEditor);
@@ -515,5 +539,10 @@ const customizedConfig = JSON.parse(questionnaireField('answers').custom_config)
 questionnaireField('answers').custom_config = JSON.stringify({ ...customizedConfig, displayColumns: customizedColumns, tableDisplayFields: customizedColumns });
 await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(JSON.parse(questionnaireField('answers').custom_config).displayColumns, customizedColumns);
+const scopeGrid = db.tables.form_fields.find((row) => row.form_id === questionnaireForm.id && JSON.parse(row.custom_config).questionCategory === 'Scope');
+const scopeColumns = [answerField('question_text').id];
+scopeGrid.custom_config = JSON.stringify({ ...JSON.parse(scopeGrid.custom_config), displayColumns: scopeColumns, tableDisplayFields: scopeColumns });
+await provisionEntityManagementIfMissing(db, input);
+assert.deepEqual(JSON.parse(scopeGrid.custom_config).displayColumns, scopeColumns);
 
 console.log('Entity Management checks passed');

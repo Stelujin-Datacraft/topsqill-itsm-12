@@ -93,3 +93,51 @@ const issues = collectRequiredAnswerIssues({
 assert.deepEqual(issues.map((issue) => issue.fieldName), ['Q-1 — First question', 'Q-2 — Second question']);
 assert.equal(issues[0].pageId, 'questions');
 assert.equal(issues[0].fieldId, 'answers');
+
+const categoryIssues = collectRequiredAnswerIssues({
+  questionnaireId: 'eqr-1',
+  linkFieldId: 'questionnaire',
+  editor,
+  requiredFieldId: 'required',
+  questionIdFieldId: 'qid',
+  questionOrderFieldId: 'order',
+  answersFieldId: 'answers',
+  pageId: 'questions',
+  pageName: 'Questions',
+  categoryFieldId: 'category',
+  resolveCategoryPage: (category) => category === 'Assets'
+    ? { fieldId: 'assets-grid', pageId: 'page-assets', pageName: 'Assets' }
+    : category === 'Impact'
+      ? { fieldId: 'impact-grid', pageId: 'page-impact', pageName: 'Impact' }
+      : null,
+  answers: [
+    {
+      id: 'a1',
+      submission_data: {
+        questionnaire: [{ id: 'eqr-1' }],
+        question: 'First question',
+        qid: 'Q-1',
+        order: 1,
+        category: 'Assets',
+        type: 'Text',
+        text: '',
+        required: 'Yes',
+      },
+    },
+    {
+      id: 'a2',
+      submission_data: {
+        questionnaire: [{ id: 'eqr-1' }],
+        question: 'Second question',
+        qid: 'Q-2',
+        order: 2,
+        category: 'Impact',
+        type: 'Text',
+        text: '',
+        required: 'Yes',
+      },
+    },
+  ],
+});
+assert.deepEqual(categoryIssues.map((issue) => issue.pageName), ['Assets', 'Impact']);
+assert.deepEqual(categoryIssues.map((issue) => issue.fieldId), ['assets-grid', 'impact-grid']);

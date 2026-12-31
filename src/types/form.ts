@@ -162,6 +162,8 @@ export interface FormField {
     validationMessage?: string;
     /** Stable key for bulk import. Independent of the database field id. */
     libraryKey?: string;
+    /** Questionnaire grid limited to one question category. The page name matches this category. */
+    questionCategory?: string;
     
     // Rich Text specific
     editorToolbar?: string[];

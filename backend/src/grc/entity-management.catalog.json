@@ -820,7 +820,6 @@
       "submissionPrefix": "EQR",
       "pages": [
         "Questionnaire",
-        "Questions",
         "Lifecycle"
       ],
       "fields": [
@@ -932,10 +931,11 @@
           "previousLabel": "Answers",
           "type": "child-cross-reference",
           "required": false,
-          "page": "Questions",
+          "page": "Questionnaire",
+          "visible": false,
           "readOnly": true,
-          "tooltip": "Edit the answer, notes, and evidence beside each question. The response is saved on that question’s answer record.",
-          "previousTooltip": "Edit the Answer and Notes cells beside each question. The response is saved on that question’s answer record."
+          "tooltip": "Hidden link used by questionnaire counts. Each question category has its own page and cross-reference grid.",
+          "previousTooltip": "Edit the answer, notes, and evidence beside each question. The response is saved on that question’s answer record."
         },
         {
           "key": "lifecycle_status",

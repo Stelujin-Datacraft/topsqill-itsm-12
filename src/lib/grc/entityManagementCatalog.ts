@@ -411,7 +411,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
     name: 'Entity Questionnaire',
     description: 'A questionnaire generated for one entity and one Risk Assessment. Questions are copied from that assessment. The entity owner answers them. Answers are not written on the shared Risk Assessment Question.',
     submissionPrefix: 'EQR',
-    pages: ['Questionnaire', 'Questions', 'Lifecycle'],
+    pages: ['Questionnaire', 'Lifecycle'],
     fields: [
       { key: 'questionnaire_name', label: 'Questionnaire Name', type: 'text', required: true, page: 'Questionnaire', validation: { trim: true } },
       { key: 'entity', label: 'Entity', type: 'cross-reference', required: true, page: 'Questionnaire', tooltip: 'The entity this questionnaire was generated for.' },
@@ -424,7 +424,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'questions_answered', label: 'Answered', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Questions whose answer is not empty. Calculated by SQL.' },
       { key: 'questions_remaining', label: 'Remaining', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Questions whose answer is still empty. Calculated by SQL.' },
       { key: 'questionnaire_score', label: 'Score', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Weighted score from the answered dropdown questions. An administrator can change the question weights and the SQL.' },
-      { key: 'answers', label: 'Questions and Answers', previousLabel: 'Answers', type: 'child-cross-reference', required: false, page: 'Questions', readOnly: true, tooltip: 'Edit the answer, notes, and evidence beside each question. The response is saved on that question’s answer record.', previousTooltip: 'Edit the Answer and Notes cells beside each question. The response is saved on that question’s answer record.' },
+      { key: 'answers', label: 'Questions and Answers', previousLabel: 'Answers', type: 'child-cross-reference', required: false, page: 'Questionnaire', visible: false, readOnly: true, tooltip: 'Hidden link used by questionnaire counts. Each question category has its own page and cross-reference grid.', previousTooltip: 'Edit the answer, notes, and evidence beside each question. The response is saved on that question’s answer record.' },
       questionnaireLifecycle('Lifecycle'),
     ],
   },
