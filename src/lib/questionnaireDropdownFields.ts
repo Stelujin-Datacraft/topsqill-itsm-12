@@ -92,6 +92,23 @@ export function questionnaireChoiceWeight(choice: string, weights: Record<string
   return weights[choice] ?? (leading ? weights[leading] : undefined) ?? 1;
 }
 
+/** Read-only showcase of each Custom Values choice and the option Value used as its weight. */
+export function questionnaireValueWeightText(choices: string[], weights: Record<string, number>): string {
+  return choices.map((choice) => (
+    Object.prototype.hasOwnProperty.call(weights, choice) ? `${choice} = ${weights[choice]}` : choice
+  )).join('\n');
+}
+
+export function questionnaireValueWeightChoices(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): string[] {
+  const customField = questionnaireFieldByKey(fields, 'custom_values');
+  const selected = customField ? parseCustomValues(formData[customField.id]) : [];
+  if (selected.length) return selected;
+  const typeField = questionnaireFieldByKey(fields, 'response_type');
+  const responseType = typeField ? scalar(formData[typeField.id]) : '';
+  if (responseType && responseType !== 'Custom Values') return [];
+  return questionnaireOptionLabels(customField?.options);
+}
+
 /** Answer dropdown options. Label is the choice. Value is the Custom Values option Value. */
 export function questionnaireAnswerOptions(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): Array<{ label: string; value: string }> {
   const choices = questionnaireAnswerChoices(fields, formData);

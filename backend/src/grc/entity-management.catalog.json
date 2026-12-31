@@ -744,6 +744,15 @@
           "previousTooltip": "Used when Response Type is Custom Values. Select the allowed choices. The questionnaire shows these choices as a dropdown. An administrator can add or remove choices in Form Builder."
         },
         {
+          "key": "value_weights",
+          "label": "Value Weights",
+          "type": "textarea",
+          "required": false,
+          "page": "Question",
+          "readOnly": true,
+          "tooltip": "Shows the weight of each Custom Values choice. The weight is the option Value. To change a weight, edit that Value on Custom Values in Form Builder."
+        },
+        {
           "key": "custom_selection",
           "label": "Custom Selection",
           "type": "select",
@@ -759,14 +768,13 @@
         {
           "key": "rating_choices",
           "label": "Rating Choices",
-          "type": "multi-select",
-          "previousType": "textarea",
+          "type": "textarea",
+          "previousType": "multi-select",
           "required": false,
           "page": "Question",
           "readOnly": true,
-          "placeholder": "Select choices",
-          "tooltip": "Filled from the assessment likelihood or impact scale. These choices are shown as a dropdown.",
-          "previousTooltip": "Filled from the assessment likelihood or impact scale. The generated answer uses these as a dropdown."
+          "tooltip": "Filled from the assessment likelihood or impact scale. This text shows those choices. Rating Answer uses them as a dropdown.",
+          "previousTooltip": "Filled from the assessment likelihood or impact scale. These choices are shown as a dropdown."
         },
         {
           "key": "question_weight",
@@ -776,7 +784,8 @@
           "page": "Question",
           "defaultValue": "1",
           "adminOnly": true,
-          "tooltip": "Weight of this question in the questionnaire score. Only an administrator sees this field."
+          "tooltip": "How much this question counts in the questionnaire score. The weight of the selected answer comes from the Custom Values option Value. Weighted Score is this number multiplied by that answer weight. Only an administrator sees this field.",
+          "previousTooltip": "Weight of this question in the questionnaire score. Only an administrator sees this field."
         },
         {
           "key": "guidance",
@@ -1071,6 +1080,15 @@
           "previousTooltip": "Copied from the question. These are the choices for a Custom Values response."
         },
         {
+          "key": "value_weights",
+          "label": "Value Weights",
+          "type": "textarea",
+          "required": false,
+          "page": "Question",
+          "readOnly": true,
+          "tooltip": "Copied from the question. Shows the weight of each Custom Values choice. The weight is the option Value."
+        },
+        {
           "key": "custom_selection",
           "label": "Custom Selection",
           "type": "select",
@@ -1086,14 +1104,13 @@
         {
           "key": "rating_choices",
           "label": "Rating Choices",
-          "type": "multi-select",
-          "previousType": "textarea",
+          "type": "textarea",
+          "previousType": "multi-select",
           "required": false,
           "page": "Question",
           "readOnly": true,
-          "placeholder": "Select choices",
-          "tooltip": "Copied from the assessment likelihood or impact scale. These choices are shown as a dropdown.",
-          "previousTooltip": "Copied from the assessment likelihood or impact scale. The answer uses these as a dropdown."
+          "tooltip": "Copied from the assessment likelihood or impact scale. This text shows those choices. Rating Answer uses them as a dropdown.",
+          "previousTooltip": "Copied from the assessment likelihood or impact scale. These choices are shown as a dropdown."
         },
         {
           "key": "question_weight",
@@ -1103,7 +1120,8 @@
           "page": "Question",
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Copied from the question. Only an administrator sees this field."
+          "tooltip": "Copied from the question. How much this question counts in the questionnaire score. Only an administrator sees this field.",
+          "previousTooltip": "Copied from the question. Only an administrator sees this field."
         },
         {
           "key": "guidance",
@@ -1226,7 +1244,8 @@
           "page": "Answer",
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Weight of the selected dropdown value."
+          "tooltip": "Weight of the selected answer. For Custom Values, this is the option Value of the chosen label.",
+          "previousTooltip": "Weight of the selected dropdown value."
         },
         {
           "key": "weighted_score",
@@ -1236,7 +1255,8 @@
           "page": "Answer",
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Question weight multiplied by the answer score."
+          "tooltip": "Question Weight multiplied by the Answer Score. The Answer Score comes from the Custom Values option Value.",
+          "previousTooltip": "Question weight multiplied by the answer score."
         },
         {
           "key": "lifecycle_status",
@@ -2394,16 +2414,6 @@
       "formReferenceId": "grc.entity",
       "key": "entity_tier",
       "label": "Entity Tier"
-    },
-    {
-      "formReferenceId": "grc.risk-assessment-question",
-      "key": "value_weights",
-      "label": "Value Weights"
-    },
-    {
-      "formReferenceId": "grc.questionnaire-answer",
-      "key": "value_weights",
-      "label": "Value Weights"
     }
   ],
   "previousRollupOptions": [

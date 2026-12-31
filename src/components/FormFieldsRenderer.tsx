@@ -69,7 +69,7 @@ import { ChildCrossReferenceField } from './form-fields/ChildCrossReferenceField
 import { AIAutoFillInput } from './form-fields/AIAutoFillInput';
 
 import { RatingField } from './form-fields/RatingField';
-import { QuestionnaireCustomAnswerField, QuestionnaireCustomValuesField } from './form-fields/QuestionnaireDropdownFields';
+import { QuestionnaireCustomAnswerField, QuestionnaireCustomValuesField, QuestionnaireReadonlyChoicesField, QuestionnaireValueWeightsField } from './form-fields/QuestionnaireDropdownFields';
 import { UserPickerField } from './form-fields/UserPickerField';
 import { GroupPickerField } from './form-fields/GroupPickerField';
 import { Button } from '@/components/ui/button';
@@ -216,21 +216,26 @@ function FormFieldsRendererContent({
     // Check if field is required (from field definition or rule)
     const isRequired = field.required || fieldState.isRequired;
     const libraryKey = field.customConfig?.libraryKey;
-    if (libraryKey === 'custom_values' || libraryKey === 'rating_choices' || libraryKey === 'answer_custom') {
+    if (libraryKey === 'custom_values' || libraryKey === 'rating_choices' || libraryKey === 'value_weights' || libraryKey === 'answer_custom') {
       return (
         <div className="space-y-2">
           <div className="flex items-center">
-            <FieldTypeLabel htmlFor={field.id} type={libraryKey === 'custom_values' || libraryKey === 'rating_choices' ? 'multi-select' : 'select'} label={fieldState.label} required={isRequired} />
+            <FieldTypeLabel htmlFor={field.id} type={libraryKey === 'custom_values' ? 'multi-select' : libraryKey === 'answer_custom' ? 'select' : 'textarea'} label={fieldState.label} required={isRequired} />
             <HelpTooltip content={field.tooltip || fieldState.tooltip} />
           </div>
-          {(libraryKey === 'custom_values' || libraryKey === 'rating_choices') && (
+          {libraryKey === 'custom_values' && (
             <QuestionnaireCustomValuesField
               field={field}
               value={formData[field.id]}
               disabled={!fieldState.isEnabled}
-              showSelectedLabels={libraryKey === 'rating_choices'}
               onChange={(value) => onFieldChange(field.id, value)}
             />
+          )}
+          {libraryKey === 'rating_choices' && (
+            <QuestionnaireReadonlyChoicesField field={field} value={formData[field.id]} />
+          )}
+          {libraryKey === 'value_weights' && (
+            <QuestionnaireValueWeightsField fields={displayFields} formData={formData} formId={formId} />
           )}
           {libraryKey === 'answer_custom' && (
             <QuestionnaireCustomAnswerField

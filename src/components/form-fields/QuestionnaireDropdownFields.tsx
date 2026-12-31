@@ -1,12 +1,18 @@
+import { useEffect, useRef, useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { MultiSelectField } from '@/components/form-fields/MultiSelectField';
 import { FormField } from '@/types/form';
+import { loadQuestionnaireChoiceWeights } from '@/lib/questionnaireChoiceWeightLoad';
 import {
   questionnaireAllowsMultipleAnswers,
   questionnaireAnswerChoices,
   questionnaireAnswerOptions,
   questionnaireChoiceValues,
+  questionnaireChoiceWeights,
   questionnaireOptionLabels,
+  questionnaireValueWeightChoices,
+  questionnaireValueWeightText,
   type QuestionnaireFieldRef,
 } from '@/lib/questionnaireDropdownFields';
 
@@ -38,6 +44,59 @@ export function QuestionnaireCustomValuesField({
       onChange={onChange}
       disabled={disabled}
       showSelectedLabels={showSelectedLabels}
+    />
+  );
+}
+
+export function QuestionnaireReadonlyChoicesField({
+  field,
+  value,
+}: {
+  field: FormField;
+  value: unknown;
+}) {
+  return (
+    <Textarea
+      id={field.id}
+      value={questionnaireChoiceValues(value).join('\n')}
+      disabled
+      readOnly
+    />
+  );
+}
+
+export function QuestionnaireValueWeightsField({
+  fields,
+  formData,
+  formId,
+}: {
+  fields: QuestionnaireFieldRef[];
+  formData: Record<string, unknown>;
+  formId?: string;
+}) {
+  const choices = questionnaireValueWeightChoices(fields, formData);
+  const choiceKey = choices.join('\n');
+  const optionKey = JSON.stringify(questionnaireChoiceWeights(fields));
+  const fieldsRef = useRef(fields);
+  const formDataRef = useRef(formData);
+  fieldsRef.current = fields;
+  formDataRef.current = formData;
+  const [weights, setWeights] = useState(() => questionnaireChoiceWeights(fields));
+  useEffect(() => {
+    let cancelled = false;
+    const local = questionnaireChoiceWeights(fieldsRef.current);
+    setWeights(local);
+    if (!formId) return;
+    loadQuestionnaireChoiceWeights(formId, formDataRef.current).then((loaded) => {
+      if (!cancelled) setWeights(loaded);
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [formId, choiceKey, optionKey]);
+  return (
+    <Textarea
+      value={questionnaireValueWeightText(choices, weights)}
+      disabled
+      readOnly
     />
   );
 }

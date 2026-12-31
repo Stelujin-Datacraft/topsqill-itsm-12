@@ -4,6 +4,8 @@ import {
   questionnaireAnswerOptions,
   questionnaireChoiceWeights,
   questionnaireSourceQuestionId,
+  questionnaireValueWeightChoices,
+  questionnaireValueWeightText,
 } from './questionnaireDropdownFields';
 
 const fields = [
@@ -39,4 +41,13 @@ assert.equal(
     { source: [{ id: 'question-1' }] },
   ),
   'question-1',
+);
+assert.deepEqual(
+  questionnaireValueWeightChoices(fields, { type: 'Custom Values', choices: ['Mitigate', 'Accept'] }),
+  ['Mitigate', 'Accept'],
+);
+assert.deepEqual(questionnaireValueWeightChoices(fields, { type: 'Rating 1 to 5' }), []);
+assert.equal(
+  questionnaireValueWeightText(['Mitigate', 'Accept'], { Mitigate: 2, Accept: 1 }),
+  'Mitigate = 2\nAccept = 1',
 );

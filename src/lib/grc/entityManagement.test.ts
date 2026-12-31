@@ -128,8 +128,9 @@ assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Questi
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_evidence')?.type, 'file');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'response_type')?.options?.includes('Custom Values'), true);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_values')?.type, 'multi-select');
-assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'rating_choices')?.type, 'multi-select');
-assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.some((field) => field.key === 'value_weights'), false);
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'rating_choices')?.type, 'textarea');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'value_weights')?.type, 'textarea');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'value_weights')?.readOnly, true);
 assert.deepEqual(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_values')?.optionPoints, [['Mitigate', 1], ['Transfer', 1], ['Avoid', 1], ['Accept', 1]]);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_selection')?.type, 'select');
 assert.deepEqual(ENTITY_CHILD_LINKS.find((link) => link.libraryKey === 'answers')?.displayKeys, ['question_id', 'question_text', 'answer_text', 'answer_yes_no', 'answer_rating', 'answer_custom']);
@@ -138,7 +139,8 @@ assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_custom')?.type, 'select');
 assert.deepEqual(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_custom')?.optionPoints, [['Mitigate', 1], ['Transfer', 1], ['Avoid', 1], ['Accept', 1]]);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'custom_values')?.type, 'multi-select');
-assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'rating_choices')?.type, 'multi-select');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'rating_choices')?.type, 'textarea');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'value_weights')?.readOnly, true);
 assert.equal(entity.fields.find((field) => field.key === 'questionnaires')?.type, 'child-cross-reference');
 assert.equal(entity.fields.some((field) => field.key === 'entity_types' || field.key === 'entity_tier'), false);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Entity Group')?.fields.some((field) => field.key === 'entity_types'), false);
@@ -519,9 +521,10 @@ assert.equal(JSON.parse(answersGrid.custom_config).showSelectRecords, false);
 assert.equal(JSON.parse(answersGrid.custom_config).showCreateAndLink, false);
 assert.ok(hrAnswers.every((row) => String(row.submission_data[answerField('guidance').id] || '').length > 0));
 assert.equal(itQuestion.submission_data[itQuestionField('question_weight').id], 1);
-assert.equal(itQuestionField('value_weights'), undefined);
+assert.equal(itQuestion.submission_data[itQuestionField('value_weights').id], 'Mitigate = 1\nTransfer = 1\nAvoid = 1\nAccept = 1');
 const likelihoodQuestion = db.tables.form_submissions.find((row) => row.form_id === questionForm.id && row.submission_data[itQuestionField('question_id').id] === 'Q-OPS-02');
 assert.ok(String(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]).includes('4 Likely'));
+assert.equal(Array.isArray(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]), false);
 assert.equal(String(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]).includes('12 months'), false);
 assert.equal(JSON.parse(questionnaireField('lifecycle_status').options).map((option: { value: string }) => option.value).join(','), 'Assigned,In Progress,Under Review,Completed');
 assert.match(JSON.parse(questionnaireField('calc_questions_answered').custom_config).query, new RegExp(answerField('answer_text').id));
@@ -619,21 +622,22 @@ assert.equal(JSON.parse(scopeGrid.custom_config).showAnswer, true);
 const customValuesField = itQuestionField('custom_values');
 const customAnswerField = answerField('answer_custom');
 assert.equal(customValuesField.field_type, 'multi-select');
-assert.equal(itQuestionField('rating_choices').field_type, 'multi-select');
+assert.equal(itQuestionField('rating_choices').field_type, 'textarea');
 assert.equal(customAnswerField.field_type, 'select');
-assert.equal(db.tables.form_fields.some((row) => row.label === 'Value Weights'), false);
+assert.equal(itQuestionField('value_weights').field_type, 'textarea');
+assert.equal(JSON.parse(itQuestionField('value_weights').custom_config).readOnly, true);
 customValuesField.field_type = 'textarea';
 customValuesField.options = null;
-itQuestionField('rating_choices').field_type = 'textarea';
+itQuestionField('rating_choices').field_type = 'multi-select';
 customAnswerField.field_type = 'text';
 customAnswerField.options = null;
 itQuestion.submission_data[customValuesField.id] = 'Mitigate\nTransfer\nAvoid\nAccept';
 const ratingQuestion = db.tables.form_submissions.find((row) => row.form_id === questionForm.id && row.submission_data[itQuestionField('question_id').id] === 'Q-OPS-02');
 assert.ok(ratingQuestion);
-ratingQuestion.submission_data[itQuestionField('rating_choices').id] = '1 Rare\n2 Unlikely\n3 Possible\n4 Likely\n5 Almost Certain';
+ratingQuestion.submission_data[itQuestionField('rating_choices').id] = ['1 Rare', '2 Unlikely', '3 Possible', '4 Likely', '5 Almost Certain'];
 await provisionEntityManagementIfMissing(db, input);
 assert.equal(itQuestionField('custom_values').field_type, 'multi-select');
-assert.equal(itQuestionField('rating_choices').field_type, 'multi-select');
+assert.equal(itQuestionField('rating_choices').field_type, 'textarea');
 assert.equal(answerField('answer_custom').field_type, 'select');
 assert.deepEqual(JSON.parse(itQuestionField('custom_values').options), [
   { id: 'opt-mitigate', value: '1', label: 'Mitigate' },
@@ -665,23 +669,8 @@ assert.equal(JSON.parse(itQuestionField('custom_values').options)[0].label, 'Mit
 assert.equal(JSON.parse(answerField('answer_custom').options)[0].value, '1');
 assert.equal(JSON.parse(answerField('answer_custom').options)[0].label, 'Mitigate');
 assert.deepEqual(itQuestion.submission_data[itQuestionField('custom_values').id], ['Mitigate', 'Transfer', 'Avoid', 'Accept']);
-assert.ok(Array.isArray(ratingQuestion.submission_data[itQuestionField('rating_choices').id]));
-assert.ok(ratingQuestion.submission_data[itQuestionField('rating_choices').id].includes('4 Likely'));
-assert.equal(db.tables.form_fields.some((row) => row.label === 'Value Weights'), false);
-const retiredWeightId = 'retired-value-weights';
-db.tables.form_fields.push({
-  id: retiredWeightId,
-  form_id: questionForm.id,
-  label: 'Value Weights',
-  field_type: 'select',
-  custom_config: JSON.stringify({ libraryKey: 'value_weights' }),
-  field_order: db.tables.form_fields.length,
-});
-const questionPages = JSON.parse(questionForm.pages) as Array<{ fields: string[] }>;
-questionPages[0].fields.push(retiredWeightId);
-questionForm.pages = JSON.stringify(questionPages);
-await provisionEntityManagementIfMissing(db, input);
-assert.equal(db.tables.form_fields.some((row) => row.id === retiredWeightId), false);
-assert.equal(JSON.parse(questionForm.pages).some((page: { fields: string[] }) => page.fields.includes(retiredWeightId)), false);
+assert.equal(ratingQuestion.submission_data[itQuestionField('rating_choices').id], '1 Rare\n2 Unlikely\n3 Possible\n4 Likely\n5 Almost certain');
+assert.equal(itQuestion.submission_data[itQuestionField('value_weights').id], 'Mitigate = 1\nTransfer = 1\nAvoid = 1\nAccept = 1');
+assert.equal(db.tables.form_fields.some((row) => row.label === 'Value Weights' && row.field_type === 'textarea'), true);
 
 console.log('Entity Management checks passed');
