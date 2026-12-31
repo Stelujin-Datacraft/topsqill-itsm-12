@@ -603,6 +603,23 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
   }, [config.customConfig?.dynamicFieldMappings, updateCustomConfig, parentFormFields, selectedFormFields]);
 
   const displayColumns = config.customConfig?.displayColumns || [];
+  const answerFieldChoices = useMemo(() => {
+    const editor = config.customConfig?.responseEditor;
+    if (!editor || editor === false || typeof editor !== 'object') return [];
+    const ids = (editor as { answerFieldIds?: Record<string, string> }).answerFieldIds || {};
+    const order = [
+      ['Text', 'Text Answer'],
+      ['Yes or No', 'Yes or No Answer'],
+      ['Rating 1 to 5', 'Rating Answer'],
+      ['Custom Values', 'Custom Value Answer'],
+    ] as const;
+    return order.flatMap(([type, fallback]) => {
+      const id = ids[type];
+      if (!id) return [];
+      const field = selectedFormFields.find((item) => item.id === id);
+      return [{ id, label: field?.label || fallback }];
+    });
+  }, [config.customConfig?.responseEditor, selectedFormFields]);
   const includeMetadata = config.customConfig?.includeMetadata || false;
   const configuredFormId = config.customConfig?.targetFormId || config.customConfig?.parentFormId;
   const currentConditionFields = (currentForm?.fields || [])
@@ -1402,7 +1419,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
               <div className="space-y-3 rounded-lg border p-4">
                 <Label className="text-sm font-medium">Questionnaire answering</Label>
                 <p className="text-xs text-muted-foreground">
-                  Select the answer fields in Display Columns, the same way Question is selected. Each row uses the selected field that matches Response Type: Text Answer is a text box, Yes or No Answer and Rating Answer are dropdowns, and Custom Value Answer uses the copied choices. Guidance, Notes, and Evidence open from the icons on that row.
+                  Check the answer fields this grid can use. Each row uses the selected field that matches Response Type: Text Answer is a text box, Yes or No Answer and Rating Answer are dropdowns, and Custom Value Answer uses the copied choices. The same fields stay selected in Display Columns. Guidance, Notes, and Evidence open from the icons on that row.
                 </p>
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -1412,6 +1429,23 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
                   />
                   <Label htmlFor="show-answer">Show Answer</Label>
                 </div>
+                {answerFieldChoices.length > 0 && (
+                  <div className="space-y-2 pl-6">
+                    <Label className="text-sm font-medium">Answer fields</Label>
+                    {answerFieldChoices.map((field) => (
+                      <div key={field.id} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`answer-field-${field.id}`}
+                          checked={displayColumns.includes(field.id)}
+                          onCheckedChange={(checked) => handleColumnToggle(field.id, Boolean(checked))}
+                        />
+                        <Label htmlFor={`answer-field-${field.id}`} className="text-sm cursor-pointer">
+                          {field.label}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <div className="flex items-center space-x-2">
                   <Checkbox
                     id="show-guidance"
