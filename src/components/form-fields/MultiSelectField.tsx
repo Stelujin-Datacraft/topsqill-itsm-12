@@ -14,9 +14,10 @@ interface MultiSelectFieldProps {
   error?: string;
   disabled?: boolean;
   fieldState?: any;
+  showSelectedLabels?: boolean;
 }
 
-export function MultiSelectField({ field, value = [], onChange, error, disabled, fieldState }: MultiSelectFieldProps) {
+export function MultiSelectField({ field, value = [], onChange, error, disabled, fieldState, showSelectedLabels }: MultiSelectFieldProps) {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [showOtherInput, setShowOtherInput] = useState(false);
@@ -43,7 +44,7 @@ export function MultiSelectField({ field, value = [], onChange, error, disabled,
 
   const triggerLabel = (() => {
     if (selectedLabels.length === 0) return field.placeholder || 'Select options...';
-    if (selectedLabels.length <= 2) return selectedLabels.join(', ');
+    if (showSelectedLabels || selectedLabels.length <= 2) return selectedLabels.join(', ');
     return `${selectedLabels.length} selected`;
   })();
 
@@ -83,10 +84,10 @@ export function MultiSelectField({ field, value = [], onChange, error, disabled,
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className="h-10 w-full justify-between rounded-md px-3 font-normal"
+            className={`${showSelectedLabels ? 'h-auto min-h-10 py-2' : 'h-10'} w-full justify-between rounded-md px-3 font-normal`}
             disabled={disabled}
           >
-            <span className={`truncate ${selectedLabels.length === 0 ? 'text-muted-foreground' : ''}`}>
+            <span className={`${showSelectedLabels ? 'whitespace-normal text-left' : 'truncate'} ${selectedLabels.length === 0 ? 'text-muted-foreground' : ''}`}>
               {triggerLabel}
             </span>
             <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />

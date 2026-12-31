@@ -747,11 +747,14 @@
         {
           "key": "rating_choices",
           "label": "Rating Choices",
-          "type": "textarea",
+          "type": "multi-select",
+          "previousType": "textarea",
           "required": false,
           "page": "Question",
           "readOnly": true,
-          "tooltip": "Filled from the assessment likelihood or impact scale. The generated answer uses these as a dropdown."
+          "placeholder": "Select choices",
+          "tooltip": "Filled from the assessment likelihood or impact scale. These choices are shown as a dropdown.",
+          "previousTooltip": "Filled from the assessment likelihood or impact scale. The generated answer uses these as a dropdown."
         },
         {
           "key": "question_weight",
@@ -1078,11 +1081,14 @@
         {
           "key": "rating_choices",
           "label": "Rating Choices",
-          "type": "textarea",
+          "type": "multi-select",
+          "previousType": "textarea",
           "required": false,
           "page": "Question",
           "readOnly": true,
-          "tooltip": "Copied from the assessment likelihood or impact scale. The answer uses these as a dropdown."
+          "placeholder": "Select choices",
+          "tooltip": "Copied from the assessment likelihood or impact scale. These choices are shown as a dropdown.",
+          "previousTooltip": "Copied from the assessment likelihood or impact scale. The answer uses these as a dropdown."
         },
         {
           "key": "question_weight",
