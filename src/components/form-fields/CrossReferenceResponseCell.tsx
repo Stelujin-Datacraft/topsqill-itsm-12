@@ -3,7 +3,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { backend as supabase } from '@/services/api';
-import { notifyRecordChanged } from '@/lib/calculations/runtime';
+import { notifyRecordsWritten } from '@/lib/calculations/runtime';
 import { WorkflowExecutionService } from '@/services/workflowExecution';
 import { FormRuleWorkflowTrigger } from '@/services/formRuleWorkflowTrigger';
 import { useAuth } from '@/contexts/AuthContext';
@@ -78,7 +78,7 @@ export function CrossReferenceResponseCell({
       if (readError || !current) throw new Error(readError?.message || 'Answer not found');
       const previous = (current.submission_data || {}) as Record<string, unknown>;
       const prepared = { ...previous, [fieldId]: next };
-      if (scoreEditor?.answerCompleteFieldId) {
+      if (scoreEditor?.answerScoreFieldId || scoreEditor?.weightedScoreFieldId) {
         const scored = scoreAnswer(prepared, {
           responseType: scoreEditor.responseTypeFieldId,
           yesNo: scoreEditor.answerFieldIds['Yes or No'],
@@ -88,7 +88,6 @@ export function CrossReferenceResponseCell({
           questionWeight: scoreEditor.questionWeightFieldId,
           valueWeights: scoreEditor.valueWeightsFieldId,
         });
-        prepared[scoreEditor.answerCompleteFieldId] = scored.complete ? 'Yes' : 'No';
         if (scoreEditor.answerScoreFieldId) prepared[scoreEditor.answerScoreFieldId] = scored.score ?? '';
         if (scoreEditor.weightedScoreFieldId) prepared[scoreEditor.weightedScoreFieldId] = scored.weighted ?? '';
       }
@@ -100,14 +99,14 @@ export function CrossReferenceResponseCell({
         .select('id')
         .single();
       if (saveError || !saved) throw new Error(saveError?.message || 'The answer could not be saved');
-      notifyRecordChanged({
+      notifyRecordsWritten({
         id: current.id,
         form_id: current.form_id,
         submission_ref_id: current.submission_ref_id,
         submitted_at: current.submitted_at,
         approval_status: current.approval_status,
         submission_data: prepared,
-      }, previous);
+      });
       if (userProfile?.id) {
         const enhanced = {
           ...prepared,

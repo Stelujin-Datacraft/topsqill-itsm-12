@@ -1170,7 +1170,6 @@ export function OptimizedFormDataTable({
                       {config.enableSorting && !isCrossReference && getSortIcon(fieldId, sortConditions)}
                     </div>
                   </TableHead>)}
-                {responseEditor && <TableHead className="w-[5.75rem] whitespace-nowrap px-2 py-1.5 text-primary">Progress</TableHead>}
                 {responseEditor && <TableHead className="px-3 py-1.5 text-primary">Answer</TableHead>}
                 {isCrossReference && !disabled && <TableHead className="w-px px-2 py-1.5"><span className="sr-only">Remove</span></TableHead>}
                 {isCrossReference && !responseEditor && <TableHead className={fillColumn} />}
@@ -1180,14 +1179,14 @@ export function OptimizedFormDataTable({
             </TableHeader>
             <TableBody>
               {(responseEditor ? isAutoSelectionLoading && displayData.length === 0 : loading && !(isCrossReference && selectedRecords.length > 0)) ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 2 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left" : "py-8 text-center"}>
+                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 1 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left" : "py-8 text-center"}>
                     <div className={`flex items-center gap-2 ${isCrossReference ? "justify-start" : "justify-center"}`}>
                       <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-primary"></div>
                       Loading...
                     </div>
                   </TableCell>
                 </TableRow> : displayData.length === 0 ? <TableRow>
-                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 2 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left text-gray-500" : "py-8 text-center text-gray-500"}>
+                  <TableCell colSpan={visibleColumns.length + (responseEditor ? 1 : 0) + (isCrossReference ? (disabled ? 2 : 3) : 3)} className={isCrossReference ? "px-3 py-3 text-left text-gray-500" : "py-8 text-center text-gray-500"}>
                     {error ? 'Error loading data' : isCrossReference ? 'No records selected' : 'No submissions have been made yet!'}
                     {config.isParentReference && !error && !isCrossReference && <div className="mt-1 text-sm">
                         Parent form records will appear here when available
@@ -1214,9 +1213,6 @@ export function OptimizedFormDataTable({
                           {renderCellWithHyperlink(row, fieldId, field?.field_type, isHyperlink)}
                         </TableCell>;
               })}
-                    {responseEditor && <TableCell className="w-[5.75rem] whitespace-nowrap px-2 py-1.5 text-sm">
-                      {getCrossReferenceResponse(responseEditor, row).value ? 'Answered' : 'Remaining'}
-                    </TableCell>}
                     {responseEditor && (() => {
                       const { fieldId, value, control, choices } = getCrossReferenceResponse(responseEditor, row);
                       const question = String(row[responseEditor.questionFieldId] || '');

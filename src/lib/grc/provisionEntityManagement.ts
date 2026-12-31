@@ -2248,14 +2248,8 @@ function applyAnswerScore(
     valueWeights: id('value_weights'),
   });
   let changed = false;
-  const completeId = id('answer_complete');
   const scoreId = id('answer_score');
   const weightedId = id('weighted_score');
-  const complete = scored.complete ? 'Yes' : 'No';
-  if (completeId && previous[completeId] !== complete) {
-    target[completeId] = complete;
-    changed = true;
-  }
   const score = scored.score == null ? '' : scored.score;
   const weighted = scored.weighted == null ? '' : scored.weighted;
   if (scoreId && String(previous[scoreId] ?? '') !== String(score)) {

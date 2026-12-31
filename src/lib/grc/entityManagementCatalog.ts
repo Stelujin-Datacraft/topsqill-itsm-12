@@ -401,7 +401,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', defaultValue: '1', adminOnly: true, tooltip: 'Weight of this question in the questionnaire score. Only an administrator sees this field.' },
       { key: 'value_weights', label: 'Value Weights', type: 'textarea', required: false, page: 'Question', adminOnly: true, placeholder: 'One choice=weight per line', tooltip: 'Weight of each dropdown answer. Example: Yes=1. Only an administrator sees this field.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question' },
-      { key: 'required_question', label: 'Required', type: 'select', required: true, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, defaultValue: 'Yes' },
+      { key: 'required_question', label: 'Required', type: 'select', required: true, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, defaultValue: 'Yes', tooltip: 'Yes means the questionnaire cannot be submitted until this question has an answer. An administrator can change this later.' },
       { key: 'questionnaire_answers', label: 'Answers', type: 'child-cross-reference', required: false, page: 'Answers', readOnly: true, tooltip: 'Questionnaire answers linked to this question. The answer record points back to this question.' },
       lifecycle('Lifecycle'),
     ],
@@ -421,8 +421,8 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'questionnaire_record', label: 'Questionnaire Record', type: 'cross-reference', required: false, page: 'Questionnaire', visible: false, readOnly: true, adminOnly: true, tooltip: 'This questionnaire. Answer generation uses it so each answer links back to this questionnaire.' },
       { key: 'questions', label: 'Source Questions', previousLabel: 'Questions', type: 'cross-reference', required: false, page: 'Questionnaire', visible: false, readOnly: true, tooltip: 'Source questions used by the answer generation workflow.' },
       { key: 'questions_total', label: 'Questions', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Number of questions on this questionnaire.' },
-      { key: 'questions_answered', label: 'Answered', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Questions that already have an answer.' },
-      { key: 'questions_remaining', label: 'Remaining', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Questions that still need an answer.' },
+      { key: 'questions_answered', label: 'Answered', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Questions whose answer is not empty. Calculated by SQL.' },
+      { key: 'questions_remaining', label: 'Remaining', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Questions whose answer is still empty. Calculated by SQL.' },
       { key: 'questionnaire_score', label: 'Score', type: 'number', required: false, page: 'Questionnaire', enabled: false, tooltip: 'Weighted score from the answered dropdown questions. An administrator can change the question weights and the SQL.' },
       { key: 'answers', label: 'Questions and Answers', previousLabel: 'Answers', type: 'child-cross-reference', required: false, page: 'Questions', readOnly: true, tooltip: 'Edit the answer, notes, and evidence beside each question. The response is saved on that question’s answer record.', previousTooltip: 'Edit the Answer and Notes cells beside each question. The response is saved on that question’s answer record.' },
       questionnaireLifecycle('Lifecycle'),
@@ -448,14 +448,14 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', readOnly: true, adminOnly: true, tooltip: 'Copied from the question. Only an administrator sees this field.' },
       { key: 'value_weights', label: 'Value Weights', type: 'textarea', required: false, page: 'Question', readOnly: true, adminOnly: true, tooltip: 'Copied from the question. Only an administrator sees this field.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question', readOnly: true },
-      { key: 'required_question', label: 'Required', type: 'select', required: false, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, readOnly: true },
+      { key: 'required_question', label: 'Required', type: 'select', required: false, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, readOnly: true, tooltip: 'Copied from the question. Yes means this question must be answered before the questionnaire is submitted.' },
       { key: 'answer_yes_no', label: 'Yes or No Answer', type: 'select', required: false, page: 'Answer', options: YES_NO_OPTIONS, tooltip: 'Use this when Response Type is Yes or No.' },
       { key: 'answer_rating', label: 'Rating Answer', type: 'select', required: false, page: 'Answer', options: ANSWER_RATING_OPTIONS, tooltip: 'Use this when Response Type is Rating 1 to 5.' },
       { key: 'answer_text', label: 'Text Answer', type: 'textarea', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Text, or to add detail to another answer.' },
       { key: 'answer_custom', label: 'Custom Value Answer', type: 'text', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Custom Values. The user selects from the Custom Values copied from the question. Multiple choices are stored one per line.' },
       { key: 'answer_notes', label: 'Notes', type: 'textarea', required: false, page: 'Answer' },
       { key: 'answer_evidence', label: 'Evidence', type: 'file', required: false, page: 'Answer', tooltip: 'Evidence for this answer. This is separate from the entity evidence file.' },
-      { key: 'answer_complete', label: 'Answer Complete', type: 'select', required: false, page: 'Answer', options: QUESTION_REQUIRED_OPTIONS, readOnly: true, tooltip: 'Yes when this question has an answer.' },
+      { key: 'answer_complete', label: 'Answer Complete', type: 'select', required: false, page: 'Answer', options: QUESTION_REQUIRED_OPTIONS, readOnly: true, tooltip: 'Yes when the answer is not empty. SQL sets this from the answer fields.' },
       { key: 'answer_score', label: 'Answer Score', type: 'number', required: false, page: 'Answer', readOnly: true, adminOnly: true, tooltip: 'Weight of the selected dropdown value.' },
       { key: 'weighted_score', label: 'Weighted Score', type: 'number', required: false, page: 'Answer', readOnly: true, adminOnly: true, tooltip: 'Question weight multiplied by the answer score.' },
       lifecycle('Lifecycle'),
@@ -517,6 +517,16 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
 const field = (key: string) => `FIELD("{{field:${key}}}")`;
 const linkedCount = (formRef: string, linkKey: string, extra = '') =>
   `(SELECT COUNT(*) FROM "{{form:${formRef}}}" WHERE LINKED("{{field:${linkKey}}}")${extra})`;
+const answerField = (key: string, formRef?: string) => formRef ? `FIELD("{{field:${formRef}:${key}}}")` : field(key);
+/** The answer stored for this row's response type. */
+const answerValue = (formRef?: string) =>
+  `CASE WHEN ${answerField('response_type', formRef)} = 'Yes or No' THEN ${answerField('answer_yes_no', formRef)} WHEN ${answerField('response_type', formRef)} = 'Rating 1 to 5' THEN ${answerField('answer_rating', formRef)} WHEN ${answerField('response_type', formRef)} = 'Custom Values' THEN ${answerField('answer_custom', formRef)} ELSE ${answerField('answer_text', formRef)} END`;
+/** Empty, blank, and '-' count as unanswered. */
+const answerFilled = (formRef?: string) => {
+  const value = `(${answerValue(formRef)})`;
+  return `${value} IS NOT NULL AND TRIM(${value}) <> '' AND TRIM(${value}) <> '-'`;
+};
+const previousAnsweredCount = ` AND FIELD("{{field:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}:answer_complete}}") = 'Yes'`;
 
 export const ENTITY_CALCULATIONS: readonly EntityCalculation[] = [
   {
@@ -626,10 +636,15 @@ export const ENTITY_CALCULATIONS: readonly EntityCalculation[] = [
     executeOn: 'linked-change',
     query: [
       'UPDATE FORM "{{form}}"',
-      `SET FIELD("{{field:questions_answered}}") = ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers', ` AND FIELD("{{field:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}:answer_complete}}") = 'Yes'`)}`,
+      `SET FIELD("{{field:questions_answered}}") = ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers', ` AND ${answerFilled(QUESTIONNAIRE_ANSWER_REFERENCE_ID)}`)}`,
       'WHERE submission_id = @submission_id',
     ].join('\n'),
-    tooltip: 'Counts questions that already have an answer.',
+    previousQuery: [
+      'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:questions_answered}}") = ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers', previousAnsweredCount)}`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    tooltip: 'Counts questions whose answer is not empty.',
   },
   {
     formReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID,
@@ -639,10 +654,15 @@ export const ENTITY_CALCULATIONS: readonly EntityCalculation[] = [
     executeOn: 'linked-change',
     query: [
       'UPDATE FORM "{{form}}"',
-      `SET FIELD("{{field:questions_remaining}}") = ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers')} - ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers', ` AND FIELD("{{field:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}:answer_complete}}") = 'Yes'`)}`,
+      `SET FIELD("{{field:questions_remaining}}") = ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers')} - ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers', ` AND ${answerFilled(QUESTIONNAIRE_ANSWER_REFERENCE_ID)}`)}`,
       'WHERE submission_id = @submission_id',
     ].join('\n'),
-    tooltip: 'Questions that still need an answer.',
+    previousQuery: [
+      'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:questions_remaining}}") = ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers')} - ${linkedCount(QUESTIONNAIRE_ANSWER_REFERENCE_ID, 'answers', previousAnsweredCount)}`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    tooltip: 'Counts questions whose answer is still empty.',
   },
   {
     formReferenceId: ENTITY_QUESTIONNAIRE_REFERENCE_ID,
@@ -652,10 +672,28 @@ export const ENTITY_CALCULATIONS: readonly EntityCalculation[] = [
     executeOn: 'linked-change',
     query: [
       'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:questionnaire_score}}") = (SELECT SUM(FIELD("{{field:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}:weighted_score}}")) FROM "{{form:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}}}" WHERE LINKED("{{field:answers}}") AND ${answerFilled(QUESTIONNAIRE_ANSWER_REFERENCE_ID)})`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    previousQuery: [
+      'UPDATE FORM "{{form}}"',
       `SET FIELD("{{field:questionnaire_score}}") = (SELECT SUM(FIELD("{{field:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}:weighted_score}}")) FROM "{{form:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}}}" WHERE LINKED("{{field:answers}}") AND FIELD("{{field:${QUESTIONNAIRE_ANSWER_REFERENCE_ID}:answer_complete}}") = 'Yes')`,
       'WHERE submission_id = @submission_id',
     ].join('\n'),
     tooltip: 'Adds the weighted score of each answered question. Change the question weights or this SQL to change the rule.',
+  },
+  {
+    formReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID,
+    key: 'calc_answer_complete',
+    label: 'Answer Complete Calculation',
+    outputKey: 'answer_complete',
+    executeOn: 'load',
+    query: [
+      'UPDATE FORM "{{form}}"',
+      `SET FIELD("{{field:answer_complete}}") = CASE WHEN ${answerFilled()} THEN 'Yes' ELSE 'No' END`,
+      'WHERE submission_id = @submission_id',
+    ].join('\n'),
+    tooltip: 'Sets Answer Complete to Yes when the answer is not empty, and No when it is empty. Edit this SQL to change the rule.',
   },
 ];
 
