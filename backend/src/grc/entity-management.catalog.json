@@ -783,8 +783,8 @@
             "No"
           ],
           "defaultValue": "Yes",
-          "tooltip": "Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on one generated questionnaire without changing this question or other questionnaires.",
-          "previousTooltip": "Yes means the questionnaire cannot be submitted until this question has an answer. An administrator can change this later."
+          "tooltip": "Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on that questionnaire answer without changing this question or other questionnaires.",
+          "previousTooltip": "Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on one generated questionnaire without changing this question or other questionnaires."
         },
         {
           "key": "questionnaire_answers",
@@ -1097,9 +1097,9 @@
             "Yes",
             "No"
           ],
-          "readOnly": true,
-          "tooltip": "Copied from the question when this questionnaire is generated. An administrator can set Yes or No on the questionnaire. Yes means this question must be answered before submit.",
-          "previousTooltip": "Copied from the question. Yes means this question must be answered before the questionnaire is submitted."
+          "adminOnly": true,
+          "tooltip": "Copied from the question when this questionnaire is generated. Only an administrator sees this field. The person answering the questionnaire does not. An administrator can set Yes or No on this questionnaire answer. Yes means this question must be answered before submit.",
+          "previousTooltip": "Copied from the question when this questionnaire is generated. An administrator can set Yes or No on the questionnaire. Yes means this question must be answered before submit."
         },
         {
           "key": "answer_yes_no",
@@ -1410,8 +1410,7 @@
       "parentLibraryKey": "questionnaire",
       "displayKeys": [
         "question_id",
-        "question_text",
-        "required_question"
+        "question_text"
       ],
       "aiSummary": true,
       "aiAutofill": true,
