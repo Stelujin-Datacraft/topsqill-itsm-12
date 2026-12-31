@@ -594,7 +594,8 @@ export function OptimizedFormDataTable({
     setSearchTerm(value);
     setCurrentPage(1);
   };
-  const formatCellValue = (value: any, fieldType?: string) => {
+  const formatCellValue = (value: any, fieldType?: string, rawOptions?: unknown) => {
+    const options = Array.isArray(rawOptions) ? rawOptions : typeof rawOptions === 'string' ? (() => { try { const parsed = JSON.parse(rawOptions); return Array.isArray(parsed) ? parsed : []; } catch { return []; } })() : [];
     if (value === null || value === undefined || value === '' || value === '-') {
       return <span className="text-gray-400">-</span>;
     }
@@ -627,6 +628,10 @@ export function OptimizedFormDataTable({
       }
       
       return displayItems.join(', ');
+    }
+    if ((fieldType === 'select' || fieldType === 'radio' || fieldType === 'dropdown') && options?.length) {
+      const match = options.find((option) => option.value === String(value)) || options.find((option) => option.label === String(value));
+      if (match?.label) return match.label;
     }
     // Handle cross-reference field values (arrays of objects with displayData or submission_ref_id)
     if ((fieldType === 'cross-reference' || fieldType === 'child-cross-reference') && Array.isArray(value)) {
@@ -670,14 +675,15 @@ export function OptimizedFormDataTable({
     row: any, 
     fieldId: string, 
     fieldType?: string, 
-    isHyperlink: boolean = false
+    isHyperlink: boolean = false,
+    options?: Array<{ value?: string; label?: string }>,
   ) => {
     const value = fieldId === 'submission_ref_id' 
       ? (formatRecordRef(row.submission_ref_id) || `SUB-${row.id?.slice(0, 8)}`)
       : row[fieldId];
     const formattedValue = fieldId === 'submission_ref_id' 
       ? value 
-      : formatCellValue(value, fieldType);
+      : formatCellValue(value, fieldType, options);
 
     if (isHyperlink && row.id && !hideRecordLinks) {
       return (
@@ -796,7 +802,7 @@ export function OptimizedFormDataTable({
   const isSingleLayout = isCrossReference && config.selectionLayout === 'single' && !responseEditor;
   const singleFieldId = config.singleDisplayField || visibleColumns[0] || '';
 
-  const formatPlainValue = (value: unknown, fieldType?: string) => {
+  const formatPlainValue = (value: unknown, fieldType?: string, options?: Array<{ value?: string; label?: string }>) => {
     if (value === null || value === undefined || value === '' || value === '-') return '';
     if (fieldType === 'user-picker') {
       const ids = Array.isArray(value) ? value : [value];
@@ -804,6 +810,10 @@ export function OptimizedFormDataTable({
     }
     if (fieldType === 'group-picker') return getGroupDisplayName(String(value));
     if (typeof value === 'object') return '';
+    if ((fieldType === 'select' || fieldType === 'radio' || fieldType === 'dropdown') && options?.length) {
+      const match = options.find((option) => option.value === String(value)) || options.find((option) => option.label === String(value));
+      if (match?.label) return match.label;
+    }
     return String(value);
   };
 
@@ -811,7 +821,7 @@ export function OptimizedFormDataTable({
     const row = data.find((item) => item.id === record.id);
     const field = formFields.find((item) => item.id === singleFieldId);
     const raw = row?.[singleFieldId] ?? record.displayData?.[singleFieldId];
-    return formatPlainValue(raw, field?.field_type) || record.submission_ref_id || 'Selected record';
+    return formatPlainValue(raw, field?.field_type, Array.isArray(field?.options) ? field.options : undefined) || record.submission_ref_id || 'Selected record';
   };
 
   const updateColumnFilter = (fieldId: string, value: string) => {
@@ -1062,7 +1072,7 @@ export function OptimizedFormDataTable({
                                 {(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns).map((fieldId) => {
                           const field = formFields.find(f => f.id === fieldId);
                           return <TableCell key={fieldId} className={packedColumn}>
-                                      {formatCellValue(row[fieldId], field?.field_type)}
+                                      {formatCellValue(row[fieldId], field?.field_type, field?.options)}
                                     </TableCell>;
                         })}
                                 <TableCell className={fillColumn} />
@@ -1171,7 +1181,7 @@ export function OptimizedFormDataTable({
                 return (
                   <div key={row.id} className="flex items-center justify-between gap-3 bg-background px-3 py-2">
                     <OpenLink to={`/submission/${row.id}`} className="text-sm font-medium text-foreground">
-                      {record ? getSingleFieldValue(record) : formatCellValue(row[singleFieldId], formFields.find((field) => field.id === singleFieldId)?.field_type)}
+                      {record ? getSingleFieldValue(record) : formatCellValue(row[singleFieldId], formFields.find((field) => field.id === singleFieldId)?.field_type, formFields.find((field) => field.id === singleFieldId)?.options)}
                     </OpenLink>
                     {!disabled && (
                       <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => handleRemoveSelectedRecord(row.id)}>
@@ -1247,7 +1257,7 @@ export function OptimizedFormDataTable({
                               editable={canSeeAdminFields && canEditResponses}
                               onSaved={(id, values) => onResponseSaved?.(id, values)}
                             />
-                          ) : renderCellWithHyperlink(row, fieldId, field?.field_type, isHyperlink)}
+                          ) : renderCellWithHyperlink(row, fieldId, field?.field_type, isHyperlink, Array.isArray(field?.options) ? field.options : undefined)}
                         </TableCell>;
               })}
                     {(showAnswer || showAnswerIcons) && responseEditor && (() => {

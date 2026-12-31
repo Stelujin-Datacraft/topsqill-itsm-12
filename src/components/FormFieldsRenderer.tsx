@@ -6,6 +6,7 @@ import { urlProtocolError } from '@/lib/urlFieldValidation';
 import { fieldSpansFormColumns } from '@/lib/crossReferenceLayout';
 import { calculationShownOnTarget, calculationTooltipForField, calculationsWritingField, queryFieldSpansFormColumns } from '@/lib/calculationFieldDisplay';
 import { questionnaireFieldCategory } from '@/lib/questionnaireCategoryPages';
+import { selectOptionValue } from '@/lib/selectOptionValue';
 import { CalculationFieldError, CalculationRefreshButton } from '@/components/form-fields/CalculationRefreshButton';
 
 /**
@@ -766,7 +767,8 @@ case 'textarea':
       case 'select':
   // Use fieldState.options if available (from rules), otherwise use field.options
   const selectOptions = fieldState.options !== undefined ? fieldState.options : field.options;
-  const selectedOption = selectOptions?.find(opt => opt.value === formData[field.id]);
+  const selectedValue = selectOptionValue(selectOptions, formData[field.id]);
+  const selectedOption = selectOptions?.find(opt => opt.value === selectedValue);
   const selectConfig = field.customConfig || {};
   const isSearchable = selectConfig.searchable;
   
@@ -774,7 +776,7 @@ case 'textarea':
     return (
       <SelectFieldWithSearch
         field={field}
-        value={formData[field.id] || ''}
+        value={selectedValue}
         onChange={(value) => onFieldChange(field.id, value)}
         error={errors[field.id]}
         disabled={!fieldState.isEnabled}
@@ -794,7 +796,7 @@ case 'textarea':
 
       {/* Select Input */}
       <Select
-        value={formData[field.id] || ''}
+        value={selectedValue}
         onValueChange={(value) => onFieldChange(field.id, value)}
         disabled={!fieldState.isEnabled}
       >

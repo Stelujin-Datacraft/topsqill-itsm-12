@@ -7,6 +7,7 @@ import {
   ASSESSMENT_OUTPUT_TOOLTIPS,
   ASSET_REGISTER_OUTPUT_TOOLTIPS,
   LEGACY_SCORING_PENDING_TOOLTIP,
+  PREVIOUS_ASSET_VALUE_SCORE_TOOLTIP,
 } from '@/lib/grc/assetScoringRule';
 import { ASSET_ASSESSMENT_REFERENCE_ID, ASSET_REGISTER_REFERENCE_ID } from '@/lib/grc/foundationCatalog';
 import { newRegulatoryId } from '@/lib/regulatory/regulatoryFormAccess';
@@ -86,11 +87,19 @@ export async function wireGrcCalculations(
       const existing = fields.find((row) => libraryKeyOf(row) === calc.key);
       if (existing) {
         const current = parseJson<Record<string, any>>(existing.custom_config, {});
-        if (String(current.query || '').trim()) continue;
+        const currentQuery = String(current.query || '').trim();
+        const previous = calc.previousQuery ? resolveCalculationQuery(calc.previousQuery, {
+          formId: (ref) => (ref ? forms.get(ref)?.id : form.id),
+          fieldId: (key, ref) => (ref && ref !== referenceId ? otherIds.get(ref)?.get(key) : idByKey.get(key)),
+        }) : null;
+        if (currentQuery && currentQuery !== previous) continue;
+        const patch: Record<string, unknown> = { custom_config: JSON.stringify({ ...current, ...config }) };
+        if (!existing.tooltip || existing.tooltip === calc.previousTooltip) patch.tooltip = calc.tooltip;
         const { error } = await client.from('form_fields')
-          .update({ custom_config: JSON.stringify({ ...current, ...config }) })
+          .update(patch)
           .eq('id', existing.id);
         if (error) throw new Error(error.message || `Failed to configure ${calc.label}`);
+        existing.custom_config = patch.custom_config;
         continue;
       }
 
@@ -136,7 +145,7 @@ export async function wireGrcCalculations(
 
     for (const [key, tooltip] of Object.entries(OUTPUT_TOOLTIPS[referenceId] || {})) {
       const row = fields.find((item) => libraryKeyOf(item) === key);
-      if (!row || (row.tooltip && row.tooltip !== LEGACY_SCORING_PENDING_TOOLTIP)) continue;
+      if (!row || (row.tooltip && row.tooltip !== LEGACY_SCORING_PENDING_TOOLTIP && row.tooltip !== PREVIOUS_ASSET_VALUE_SCORE_TOOLTIP)) continue;
       const { error } = await client.from('form_fields').update({ tooltip }).eq('id', row.id);
       if (error) throw new Error(error.message || 'Failed to update calculated field help');
       row.tooltip = tooltip;

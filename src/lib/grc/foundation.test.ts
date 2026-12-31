@@ -150,6 +150,14 @@ assert.deepEqual(
   assessment.fields.find((field) => field.label === 'Assessment Status')?.options?.map((option) => option.value),
   [...ASSESSMENT_STATUS_OPTIONS],
 );
+assert.deepEqual(
+  assessment.fields.find((field) => field.label === 'Business Value Rating')?.options?.map((option) => [option.value, option.label]),
+  [['0', 'Low'], ['2', 'Medium'], ['4', 'High'], ['6', 'Critical']],
+);
+assert.deepEqual(
+  assessment.fields.find((field) => field.label === 'Financial Impact of Loss')?.options?.map((option) => [option.value, option.label]),
+  [['2', 'Very Low'], ['4', 'Low'], ['6', 'Moderate'], ['8', 'High'], ['10', 'Critical']],
+);
 assert.equal(assessment.fields.find((field) => field.label === 'Asset')?.type, 'cross-reference');
 assert.equal(assessment.fields.find((field) => field.label === 'Asset Value Score')?.isEnabled, false);
 assert.equal(assessment.fields.find((field) => field.label === 'Final Approved RTO')?.isEnabled, true);
@@ -233,6 +241,28 @@ await provisionGrcFoundationIfMissing(db, input);
 assert.equal(queryFields(assessmentForm.id).length, 6);
 assert.match(configOf(fieldByKey(assessmentForm.id, 'calc_asset_value_score')).query, /FIELD\("y"\) = 1/);
 assert.equal(fieldByKey(assessmentForm.id, 'asset_criticality').tooltip, 'Set by our risk team');
+
+const upgradeDb = memoryClient();
+await provisionStandardLibraryIfMissing(upgradeDb, input);
+await provisionRegulatoryRegistersIfMissing(upgradeDb, input);
+await provisionGrcFoundationIfMissing(upgradeDb, input);
+const upgradeAssessment = upgradeDb.tables.forms.find((row) => row.reference_id === ASSET_ASSESSMENT_REFERENCE_ID);
+const upgradeField = (key: string) => upgradeDb.tables.form_fields.find((row) => row.form_id === upgradeAssessment.id && configOf(row).libraryKey === key);
+const businessValue = upgradeField('business_value_rating');
+businessValue.options = JSON.stringify(['Low', 'Medium', 'High', 'Critical'].map((label) => ({ id: `opt-${label.toLowerCase()}`, value: label, label })));
+const scoreQuery = upgradeField('calc_asset_value_score');
+const previousScore = GRC_FOUNDATION_CALCULATIONS.find((calc) => calc.key === 'calc_asset_value_score')?.previousQuery;
+assert.ok(previousScore);
+scoreQuery.custom_config = JSON.stringify({
+  ...configOf(scoreQuery),
+  query: previousScore
+    .split('{{form}}').join(upgradeAssessment.id)
+    .replace(/\{\{field:([^}]+)\}\}/g, (_token, key) => upgradeField(key).id),
+});
+await provisionGrcFoundationIfMissing(upgradeDb, input);
+assert.deepEqual(JSON.parse(upgradeField('business_value_rating').options).map((option: { value: string; label: string }) => [option.value, option.label]), [['0', 'Low'], ['2', 'Medium'], ['4', 'High'], ['6', 'Critical']]);
+assert.equal(configOf(upgradeField('calc_asset_value_score')).query.includes("= 'Medium'"), false);
+assert.ok(configOf(upgradeField('calc_asset_value_score')).query.includes(`FIELD("${upgradeField('business_value_rating').id}")`));
 
 const legacyDb = memoryClient();
 await provisionStandardLibraryIfMissing(legacyDb, input);

@@ -1,3 +1,4 @@
+import { fieldOptionList } from '@/lib/grc/createFoundationBlueprint';
 import { GRC_CROSS_LINKS, GRC_FOUNDATION_FORMS } from '@/lib/grc/foundationCatalog';
 
 export function sqlCatalog() {
@@ -12,7 +13,7 @@ export function sqlCatalog() {
       type: field.type,
       required: field.required,
       page: field.page,
-      ...(field.options ? { options: [...field.options] } : {}),
+      ...(fieldOptionList(field) ? { options: fieldOptionList(field) } : {}),
       ...(field.defaultValue ? { defaultValue: field.defaultValue } : {}),
       ...(field.placeholder ? { placeholder: field.placeholder } : {}),
       ...(field.tooltip ? { tooltip: field.tooltip } : {}),
@@ -159,13 +160,23 @@ BEGIN
             v_item := v_field.value;
             v_options := NULL;
             IF v_item ? 'options' THEN
-              SELECT COALESCE(jsonb_agg(jsonb_build_object(
-                'id', 'opt-' || btrim(regexp_replace(lower(opt), '[^a-z0-9]+', '-', 'g'), '-'),
-                'value', opt,
-                'label', opt
-              ) ORDER BY n), '[]'::jsonb)
+              SELECT COALESCE(jsonb_agg(
+                CASE
+                  WHEN jsonb_typeof(opt) = 'object' THEN jsonb_build_object(
+                    'id', COALESCE(opt->>'id', 'opt-' || btrim(regexp_replace(lower(opt->>'label'), '[^a-z0-9]+', '-', 'g'), '-')),
+                    'value', opt->>'value',
+                    'label', opt->>'label'
+                  )
+                  ELSE jsonb_build_object(
+                    'id', 'opt-' || btrim(regexp_replace(lower(opt #>> '{}'), '[^a-z0-9]+', '-', 'g'), '-'),
+                    'value', opt #>> '{}',
+                    'label', opt #>> '{}'
+                  )
+                END
+                ORDER BY n
+              ), '[]'::jsonb)
               INTO v_options
-              FROM jsonb_array_elements_text(v_item->'options') WITH ORDINALITY AS option_row(opt, n);
+              FROM jsonb_array_elements(v_item->'options') WITH ORDINALITY AS option_row(opt, n);
             END IF;
             v_config := jsonb_build_object('libraryKey', v_item->>'key');
             INSERT INTO public.form_fields (
