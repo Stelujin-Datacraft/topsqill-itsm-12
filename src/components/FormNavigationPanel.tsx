@@ -122,7 +122,7 @@ export function FormNavigationPanel({
 
   return (
     <Card className="h-full flex flex-col overflow-hidden">
-      <CardHeader className="pb-3">
+      <CardHeader className="space-y-2 p-3 pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm">Form Navigation</CardTitle>
           <div className="flex gap-1">

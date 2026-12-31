@@ -697,11 +697,11 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 gap-4">
+    <div className="flex flex-col h-full min-h-0 gap-2">
 
 
       {/*Action bar */}
-      <div className='bg-card border rounded-lg px-4 py-3 space-y-3 shrink-0'>
+      <div className='bg-card border rounded-lg px-3 py-2 space-y-2 shrink-0'>
 
         {/* Row 1: Form name/info on left, action buttons on right */}
 
@@ -807,7 +807,7 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
         </div>
         {/* Row 2: Lifecycle bar spans the full row and resizes stages to the option count */}
        {lifecycleFields.length > 0 && (
-  <div className="w-full mt-4"> {/* Added width full and some top spacing */}
+  <div className="w-full mt-1">
     {lifecycleFields.map((field) => (
       <div key={field.id} className="w-full"> {/* Use w-full here */}
         <LifecycleStatusBar
@@ -916,7 +916,7 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
 
 
       {/* Main Content Area with Navigation */}
-      <div className={`grid gap-4 flex-1 min-h-0 ${ navigationVisible ? 'grid-cols-1 lg:grid-cols-4' : 'grid-cols-1' }`}>
+      <div className={`grid gap-2 flex-1 min-h-0 ${ navigationVisible ? 'grid-cols-1 lg:grid-cols-4' : 'grid-cols-1' }`}>
         {/* Navigation Panel */}
         <div className={`${navigationVisible ? "lg:col-span-1" : ""} overflow-hidden min-h-0`}>
           <FormNavigationPanel
@@ -944,7 +944,7 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
                   <button
                     key={page.id}
                     onClick={() => handlePageChange(page.id)}
-                    className={`relative flex-1 px-5 py-3 text-sm font-medium transition-all border-b-2 ${currentPageId === page.id ? 'border-primary text-primary bg-background' : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
+                    className={`relative flex-1 px-3 py-1.5 text-sm font-medium transition-all border-b-2 ${currentPageId === page.id ? 'border-primary text-primary bg-background' : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
                   >
                     <span className="flex items-center justify-center gap-2">
                       <span className={`flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold ${currentPageId === page.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
@@ -956,7 +956,7 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
                 ))}
               </div>
             ) : (
-              <div className="px-4 py-3">
+              <div className="px-3 py-1.5">
                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Submission Data
                 </CardTitle>
@@ -967,8 +967,8 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
             {/* Professional Form Content */}
             <div className="relative">
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent"></div>
-              <div className="px-6 py-6 bg-card min-h-[500px]">
-                <div className="w-full space-y-8">
+              <div className="px-3 py-2 bg-card min-h-0">
+                <div className="w-full space-y-3">
                   <SubmissionFormRenderer
                     form={form}
                     formData={formData}
