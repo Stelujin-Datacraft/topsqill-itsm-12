@@ -201,6 +201,7 @@ export interface EntityChildLink {
     answerCompleteKey?: string;
     answerScoreKey?: string;
     weightedScoreKey?: string;
+    requiredQuestionKey?: string;
   };
 }
 
@@ -401,7 +402,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', defaultValue: '1', adminOnly: true, tooltip: 'Weight of this question in the questionnaire score. Only an administrator sees this field.' },
       { key: 'value_weights', label: 'Value Weights', type: 'textarea', required: false, page: 'Question', adminOnly: true, placeholder: 'One choice=weight per line', tooltip: 'Weight of each dropdown answer. Example: Yes=1. Only an administrator sees this field.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question' },
-      { key: 'required_question', label: 'Required', type: 'select', required: true, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, defaultValue: 'Yes', tooltip: 'Yes means the questionnaire cannot be submitted until this question has an answer. An administrator can change this later.' },
+      { key: 'required_question', label: 'Required', type: 'select', required: true, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, defaultValue: 'Yes', tooltip: 'Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on one generated questionnaire without changing this question or other questionnaires.', previousTooltip: 'Yes means the questionnaire cannot be submitted until this question has an answer. An administrator can change this later.' },
       { key: 'questionnaire_answers', label: 'Answers', type: 'child-cross-reference', required: false, page: 'Answers', readOnly: true, tooltip: 'Questionnaire answers linked to this question. The answer record points back to this question.' },
       lifecycle('Lifecycle'),
     ],
@@ -448,7 +449,7 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', readOnly: true, adminOnly: true, tooltip: 'Copied from the question. Only an administrator sees this field.' },
       { key: 'value_weights', label: 'Value Weights', type: 'textarea', required: false, page: 'Question', readOnly: true, adminOnly: true, tooltip: 'Copied from the question. Only an administrator sees this field.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question', readOnly: true },
-      { key: 'required_question', label: 'Required', type: 'select', required: false, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, readOnly: true, tooltip: 'Copied from the question. Yes means this question must be answered before the questionnaire is submitted.' },
+      { key: 'required_question', label: 'Required', type: 'select', required: false, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, readOnly: true, tooltip: 'Copied from the question when this questionnaire is generated. An administrator can set Yes or No on the questionnaire. Yes means this question must be answered before submit.', previousTooltip: 'Copied from the question. Yes means this question must be answered before the questionnaire is submitted.' },
       { key: 'answer_yes_no', label: 'Yes or No Answer', type: 'select', required: false, page: 'Answer', options: YES_NO_OPTIONS, tooltip: 'Use this when Response Type is Yes or No.' },
       { key: 'answer_rating', label: 'Rating Answer', type: 'select', required: false, page: 'Answer', options: ANSWER_RATING_OPTIONS, tooltip: 'Use this when Response Type is Rating 1 to 5.' },
       { key: 'answer_text', label: 'Text Answer', type: 'textarea', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Text, or to add detail to another answer.' },
@@ -491,7 +492,7 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
     libraryKey: 'answers',
     parentReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID,
     parentLibraryKey: 'questionnaire',
-    displayKeys: ['question_id', 'question_text'],
+    displayKeys: ['question_id', 'question_text', 'required_question'],
     aiSummary: true,
     aiAutofill: true,
     hideRecordActions: true,
@@ -510,6 +511,7 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
       answerCompleteKey: 'answer_complete',
       answerScoreKey: 'answer_score',
       weightedScoreKey: 'weighted_score',
+      requiredQuestionKey: 'required_question',
     },
   },
 ];

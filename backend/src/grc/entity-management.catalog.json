@@ -783,7 +783,8 @@
             "No"
           ],
           "defaultValue": "Yes",
-          "tooltip": "Yes means the questionnaire cannot be submitted until this question has an answer. An administrator can change this later."
+          "tooltip": "Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on one generated questionnaire without changing this question or other questionnaires.",
+          "previousTooltip": "Yes means the questionnaire cannot be submitted until this question has an answer. An administrator can change this later."
         },
         {
           "key": "questionnaire_answers",
@@ -1097,7 +1098,8 @@
             "No"
           ],
           "readOnly": true,
-          "tooltip": "Copied from the question. Yes means this question must be answered before the questionnaire is submitted."
+          "tooltip": "Copied from the question when this questionnaire is generated. An administrator can set Yes or No on the questionnaire. Yes means this question must be answered before submit.",
+          "previousTooltip": "Copied from the question. Yes means this question must be answered before the questionnaire is submitted."
         },
         {
           "key": "answer_yes_no",
@@ -1408,7 +1410,8 @@
       "parentLibraryKey": "questionnaire",
       "displayKeys": [
         "question_id",
-        "question_text"
+        "question_text",
+        "required_question"
       ],
       "aiSummary": true,
       "aiAutofill": true,
@@ -1432,7 +1435,8 @@
         "valueWeightsKey": "value_weights",
         "answerCompleteKey": "answer_complete",
         "answerScoreKey": "answer_score",
-        "weightedScoreKey": "weighted_score"
+        "weightedScoreKey": "weighted_score",
+        "requiredQuestionKey": "required_question"
       }
     }
   ],

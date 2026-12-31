@@ -129,7 +129,7 @@ assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'response_type')?.options?.includes('Custom Values'), true);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_values')?.type, 'textarea');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_selection')?.type, 'select');
-assert.deepEqual(ENTITY_CHILD_LINKS.find((link) => link.libraryKey === 'answers')?.displayKeys, ['question_id', 'question_text']);
+assert.deepEqual(ENTITY_CHILD_LINKS.find((link) => link.libraryKey === 'answers')?.displayKeys, ['question_id', 'question_text', 'required_question']);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'answer_custom')?.type, 'text');
 assert.equal(entity.fields.find((field) => field.key === 'questionnaires')?.type, 'child-cross-reference');
 assert.equal(entity.fields.some((field) => field.key === 'entity_types' || field.key === 'entity_tier'), false);
@@ -440,6 +440,7 @@ for (const category of starterCategories) {
   assert.equal(config.questionCategory, category);
   assert.equal(config.filters[0].value, category);
   assert.equal(config.filters[0].field, answerField('question_category').id);
+  assert.deepEqual(config.displayColumns, [answerField('question_id').id, answerField('question_text').id, answerField('required_question').id]);
   assert.deepEqual(config.responseEditor, JSON.parse(answersGrid.custom_config).responseEditor);
 }
 const { responseEditor, ...oldConfig } = JSON.parse(answersGrid.custom_config);
@@ -463,6 +464,7 @@ assert.deepEqual(responseEditor, {
   answerCompleteFieldId: answerField('answer_complete').id,
   answerScoreFieldId: answerField('answer_score').id,
   weightedScoreFieldId: answerField('weighted_score').id,
+  requiredQuestionFieldId: answerField('required_question').id,
 });
 const itQuestionField = (key: string) => db.tables.form_fields.find(
   (row) => row.form_id === questionForm.id && JSON.parse(row.custom_config).libraryKey === key,
@@ -471,7 +473,29 @@ const itQuestion = db.tables.form_submissions.find((row) => row.form_id === ques
 assert.equal(itQuestion.submission_data[itQuestionField('response_type').id], 'Custom Values');
 assert.equal(itQuestion.submission_data[itQuestionField('custom_values').id], 'Mitigate\nTransfer\nAvoid\nAccept');
 assert.equal(itQuestion.submission_data[itQuestionField('custom_selection').id], 'One choice');
-assert.deepEqual(JSON.parse(answersGrid.custom_config).displayColumns, [answerField('question_id').id, answerField('question_text').id]);
+assert.deepEqual(JSON.parse(answersGrid.custom_config).displayColumns, [answerField('question_id').id, answerField('question_text').id, answerField('required_question').id]);
+assert.ok(hrAnswers.every((row) => row.submission_data[answerField('required_question').id] === 'Yes'));
+const requiredAnswerId = answerField('required_question').id;
+const questionRequiredId = itQuestionField('required_question').id;
+const sourceQuestionLink = hrAnswers[0].submission_data[answerField('source_question').id];
+const sourceQuestionId = Array.isArray(sourceQuestionLink) ? sourceQuestionLink[0]?.id : sourceQuestionLink;
+const sourceQuestion = db.tables.form_submissions.find((row) => row.id === sourceQuestionId);
+assert.ok(sourceQuestion);
+hrAnswers[0].submission_data[requiredAnswerId] = 'No';
+sourceQuestion.submission_data[questionRequiredId] = 'Yes';
+delete hrAnswers[1].submission_data[requiredAnswerId];
+const blankSourceLink = hrAnswers[1].submission_data[answerField('source_question').id];
+const blankSourceId = Array.isArray(blankSourceLink) ? blankSourceLink[0]?.id : blankSourceLink;
+const blankSource = db.tables.form_submissions.find((row) => row.id === blankSourceId);
+assert.ok(blankSource);
+blankSource.submission_data[questionRequiredId] = 'No';
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(hrAnswers[0].submission_data[requiredAnswerId], 'No');
+assert.equal(sourceQuestion.submission_data[questionRequiredId], 'Yes');
+assert.equal(hrAnswers[1].submission_data[requiredAnswerId], 'No');
+blankSource.submission_data[questionRequiredId] = 'Yes';
+hrAnswers[0].submission_data[requiredAnswerId] = 'Yes';
+hrAnswers[1].submission_data[requiredAnswerId] = 'Yes';
 assert.equal(JSON.parse(answersGrid.custom_config).aiSummary, true);
 assert.equal(JSON.parse(answersGrid.custom_config).aiAutofill, true);
 assert.equal(JSON.parse(answersGrid.custom_config).showSelectRecords, false);
@@ -520,7 +544,11 @@ sourceQuestions.label = 'Questions';
 sourceQuestions.is_visible = true;
 answersGrid.label = 'Answers';
 answersGrid.is_visible = true;
-answersGrid.custom_config = JSON.stringify(oldConfig);
+answersGrid.custom_config = JSON.stringify({
+  ...oldConfig,
+  displayColumns: [answerField('question_id').id, answerField('question_text').id],
+  tableDisplayFields: [answerField('question_id').id, answerField('question_text').id],
+});
 await provisionEntityManagementIfMissing(db, input);
 assert.deepEqual(questionnairePages().map((page) => page.name), ['Questionnaire', ...starterCategories, 'Lifecycle']);
 assert.equal(questionnaireField('answers').is_visible, false);
@@ -528,6 +556,7 @@ assert.equal(questionnairePages().some((page) => page.name === 'Questions' || pa
 assert.equal(questionnaireField('questions').id, sourceQuestions.id);
 assert.equal(questionnaireField('questions').is_visible, false);
 assert.deepEqual(JSON.parse(questionnaireField('answers').custom_config).responseEditor, responseEditor);
+assert.deepEqual(JSON.parse(questionnaireField('answers').custom_config).displayColumns, [answerField('question_id').id, answerField('question_text').id, answerField('required_question').id]);
 assert.equal(hrAnswers[0].submission_data[textAnswer], 'Existing response');
 assert.deepEqual(hrQuestionnaires[0].submission_data[sourceQuestions.id], originalLinks);
 assert.deepEqual(db.tables.workflows.map(row => row.id), originalWorkflows);

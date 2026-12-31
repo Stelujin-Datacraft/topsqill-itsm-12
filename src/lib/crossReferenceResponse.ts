@@ -13,6 +13,7 @@ export interface CrossReferenceResponseEditor {
   answerCompleteFieldId?: string;
   answerScoreFieldId?: string;
   weightedScoreFieldId?: string;
+  requiredQuestionFieldId?: string;
 }
 
 export interface CrossReferenceEvidenceFile {

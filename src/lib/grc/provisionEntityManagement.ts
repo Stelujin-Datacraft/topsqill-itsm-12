@@ -595,7 +595,7 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
     const alreadyLinked = config.parentFormId === parent.id && config.parentFieldId === parentField.id;
     const editor = link.responseEditor;
     const currentEditor = config.responseEditor && typeof config.responseEditor === 'object'
-      ? config.responseEditor as { notesFieldId?: string; guidanceFieldId?: string; customValuesFieldId?: string; customSelectionFieldId?: string; evidenceFieldId?: string; ratingChoicesFieldId?: string; weightedScoreFieldId?: string; answerFieldIds?: Record<string, string> }
+      ? config.responseEditor as { notesFieldId?: string; guidanceFieldId?: string; customValuesFieldId?: string; customSelectionFieldId?: string; evidenceFieldId?: string; ratingChoicesFieldId?: string; weightedScoreFieldId?: string; requiredQuestionFieldId?: string; answerFieldIds?: Record<string, string> }
       : null;
     const missingEditorKey = Boolean(currentEditor && (
       (editor?.notesKey && !currentEditor.notesFieldId)
@@ -605,6 +605,7 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       || (editor?.evidenceKey && !currentEditor.evidenceFieldId)
       || (editor?.ratingChoicesKey && !currentEditor.ratingChoicesFieldId)
       || (editor?.weightedScoreKey && !currentEditor.weightedScoreFieldId)
+      || (editor?.requiredQuestionKey && !currentEditor.requiredQuestionFieldId)
       || (editor?.answerKeys['Custom Values'] && !currentEditor.answerFieldIds?.['Custom Values'])
     ));
     const installEditor = Boolean(editor && (!('responseEditor' in config) || missingEditorKey));
@@ -615,6 +616,7 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       idsFor(link.displayKeys),
       idsFor(link.displayKeys.filter((key) => key !== 'guidance')),
       idsFor([...link.displayKeys.filter((key) => key !== 'guidance'), 'response_type']),
+      ...(link.libraryKey === 'answers' ? [idsFor(['question_id', 'question_text'])] : []),
     ];
     const usingStarterColumns = currentColumns.length === 0 || starterColumns.some((columns) => sameColumns(currentColumns, columns));
     const columnsChanged = displayColumns.length > 0 && usingStarterColumns && !sameColumns(currentColumns, displayColumns);
@@ -641,6 +643,7 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       ...(editor.answerCompleteKey ? { answerCompleteFieldId: columnFor(editor.answerCompleteKey) } : {}),
       ...(editor.answerScoreKey ? { answerScoreFieldId: columnFor(editor.answerScoreKey) } : {}),
       ...(editor.weightedScoreKey ? { weightedScoreFieldId: columnFor(editor.weightedScoreKey) } : {}),
+      ...(editor.requiredQuestionKey ? { requiredQuestionFieldId: columnFor(editor.requiredQuestionKey) } : {}),
     } : undefined;
     const { error } = await client.from('form_fields').update({
       custom_config: JSON.stringify({
@@ -2030,6 +2033,24 @@ async function ensureEntityQuestionnaires(
       }
     }
   }
+
+  const requiredId = answerKeys.get('required_question');
+  const questionRequiredId = questionKeys.get('required_question');
+  const sourceQuestionId = answerKeys.get('source_question');
+  if (requiredId) {
+    for (const answer of answers) {
+      const data = parseSubmission(answer.submission_data);
+      if (String(data[requiredId] ?? '').trim()) continue;
+      const question = questions.find((row) => sourceQuestionId && linkMatches(data[sourceQuestionId], row));
+      const questionRequired = question && questionRequiredId
+        ? String(parseSubmission(question.submission_data)[questionRequiredId] ?? '').trim()
+        : '';
+      const next = { ...data, [requiredId]: questionRequired === 'No' ? 'No' : 'Yes' };
+      const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', answer.id);
+      if (error) throw new Error(error.message || 'Failed to set Required on a questionnaire answer');
+      answer.submission_data = next;
+    }
+  }
 }
 
 function categoryText(value: unknown): string {
@@ -2156,8 +2177,14 @@ async function ensureQuestionnaireCategoryPages(
         nextConfig.targetFormId = answersConfig.targetFormId || answersConfig.parentFormId;
         configChanged = true;
       }
-      if (!Array.isArray(nextConfig.displayColumns) || nextConfig.displayColumns.length === 0) {
-        if (Array.isArray(answersConfig.displayColumns)) {
+      const previousStarterColumns = ['question_id', 'question_text']
+        .map((key) => answerFields.find((row) => libraryKeyOf(row) === key)?.id)
+        .filter((id): id is string => Boolean(id));
+      const currentCategoryColumns = Array.isArray(nextConfig.displayColumns) ? nextConfig.displayColumns.map(String) : [];
+      const usingPreviousStarter = currentCategoryColumns.length === previousStarterColumns.length
+        && previousStarterColumns.every((id, index) => currentCategoryColumns[index] === id);
+      if ((!Array.isArray(nextConfig.displayColumns) || nextConfig.displayColumns.length === 0 || usingPreviousStarter) && Array.isArray(answersConfig.displayColumns)) {
+        if (JSON.stringify(nextConfig.displayColumns || []) !== JSON.stringify(answersConfig.displayColumns)) {
           nextConfig.displayColumns = answersConfig.displayColumns;
           nextConfig.tableDisplayFields = answersConfig.tableDisplayFields || answersConfig.displayColumns;
           configChanged = true;
