@@ -470,7 +470,7 @@ async function upgradeExistingForm(
           fieldPatch.options = JSON.stringify(optionList(item.options || []));
         }
       }
-      if ((item.key === 'answer_custom' || item.key === 'custom_values') && item.optionPoints && starterChoiceOptions(existing.options, item.optionPoints.map(([label]) => label))) {
+      if ((item.key === 'answer_custom' || item.key === 'custom_values' || item.key === 'answer_yes_no' || item.key === 'answer_rating') && item.optionPoints && starterChoiceOptions(existing.options, item.optionPoints.map(([label]) => label))) {
         fieldPatch.options = JSON.stringify(fieldOptionList(item));
       }
       if (item.previousType && existing.field_type === item.previousType && [item.label, item.previousLabel].includes(existing.label)) {
@@ -2659,15 +2659,16 @@ function questionnaireChoiceWeights(
         : field.custom_config;
       return { options: field.options, libraryKey: config && typeof config === 'object' ? String((config as { libraryKey?: string }).libraryKey || '') : '' };
     });
-    for (const key of ['answer_custom', 'custom_values']) {
+    for (const key of ['answer_custom', 'custom_values', 'answer_rating', 'answer_yes_no']) {
       for (const field of keyed.filter((item) => item.libraryKey === key)) {
         const parsed = typeof field.options === 'string' ? (() => { try { return JSON.parse(field.options); } catch { return []; } })() : field.options;
         if (!Array.isArray(parsed)) continue;
         for (const option of parsed) {
           const label = typeof option === 'string' ? option : String(option?.label || option?.value || '');
           const value = typeof option === 'string' ? option : String(option?.value || option?.label || '');
-          if (!label || !/^-?\d+(\.\d+)?$/.test(value)) continue;
-          weights[label] = Number(value);
+          if (!/^-?\d+(\.\d+)?$/.test(value)) continue;
+          if (label) weights[label] = Number(value);
+          weights[value] = Number(value);
         }
       }
     }
@@ -2730,6 +2731,7 @@ function scoreAnswer(row: Record<string, unknown>, fields: {
   const parts = selected.map((choice) => {
     if (Object.prototype.hasOwnProperty.call(weights, choice) && Number.isFinite(Number(weights[choice]))) return Number(weights[choice]);
     const leading = choice.match(/^\d+/)?.[0];
+    if (leading && Object.prototype.hasOwnProperty.call(weights, leading) && Number.isFinite(Number(weights[leading]))) return Number(weights[leading]);
     if (leading) return Number(leading);
     if (type === 'Yes or No' && choice === 'Yes') return 1;
     if (type === 'Yes or No' && choice === 'No') return 0;
@@ -2831,8 +2833,8 @@ async function fillQuestionScoring(
   assessmentKeys: Map<string | undefined, string>,
   questionKeys: Map<string | undefined, string>,
   choiceWeights: Record<string, number>,
-  questionFields: Array<{ custom_config?: unknown }>,
-  answerFields: Array<{ custom_config?: unknown }>,
+  questionFields: Array<{ options?: unknown; custom_config?: unknown }>,
+  answerFields: Array<{ options?: unknown; custom_config?: unknown }>,
 ) {
   const weightId = questionKeys.get('question_weight');
   const ratingId = questionKeys.get('rating_choices');
@@ -2872,12 +2874,33 @@ async function fillQuestionScoring(
       changed = true;
     }
     if (valueWeightsId) {
-      const responseType = String(data[typeId] ?? '').trim();
-      const selected = customId ? parseCustomValues(data[customId]) : [];
-      const showcaseChoices = selected.length ? selected : responseType === 'Custom Values' ? Object.keys(choiceWeights) : [];
-      const showcase = showcaseChoices.map((choice) => (
-        Object.prototype.hasOwnProperty.call(choiceWeights, choice) ? `${choice} = ${choiceWeights[choice]}` : choice
-      )).join('\n');
+      const selected = customId ? parseCustomValues(next[customId]) : [];
+      const ratingChoices = ratingId ? parseCustomValues(next[ratingId]) : [];
+      const customField = questionFields.find((field) => {
+        const config = typeof field.custom_config === 'string' ? (() => { try { return JSON.parse(field.custom_config); } catch { return null; } })() : field.custom_config;
+        return config && typeof config === 'object' && (config as { libraryKey?: string }).libraryKey === 'custom_values';
+      });
+      const customOptions = (() => {
+        const parsed = typeof customField?.options === 'string' ? (() => { try { return JSON.parse(customField.options); } catch { return []; } })() : customField?.options;
+        if (!Array.isArray(parsed)) return [] as string[];
+        return parsed.map((option) => (typeof option === 'string' ? option : String(option?.label || option?.value || ''))).filter(Boolean);
+      })();
+      const showcaseChoices = responseType === 'Rating 1 to 5' ? ratingChoices
+        : responseType === 'Yes or No' ? ['Yes', 'No']
+          : responseType === 'Text' ? []
+            : selected.length ? selected
+              : responseType && responseType !== 'Custom Values' ? []
+                : customOptions;
+      const weights = questionnaireChoiceWeights(answerFields, questionFields);
+      const showcase = showcaseChoices.map((choice) => {
+        if (Object.prototype.hasOwnProperty.call(weights, choice)) return `${choice} = ${weights[choice]}`;
+        const leading = choice.match(/^\d+/)?.[0];
+        if (leading && Object.prototype.hasOwnProperty.call(weights, leading)) return `${choice} = ${weights[leading]}`;
+        if (leading) return `${choice} = ${leading}`;
+        if (choice === 'Yes') return 'Yes = 1';
+        if (choice === 'No') return 'No = 0';
+        return choice;
+      }).join('\n');
       if (String(data[valueWeightsId] ?? '') !== showcase) {
         next[valueWeightsId] = showcase;
         changed = true;

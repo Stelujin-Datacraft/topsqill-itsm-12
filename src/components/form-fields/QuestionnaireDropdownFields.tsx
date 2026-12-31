@@ -101,6 +101,39 @@ export function QuestionnaireValueWeightsField({
   );
 }
 
+export function QuestionnaireLabelSelectField({
+  field,
+  value,
+  disabled,
+  onChange,
+}: {
+  field: FormField;
+  value: unknown;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const options = (field.options || []).map((option) => (
+    typeof option === 'string' ? { label: option, value: option } : { label: String(option.label || option.value || ''), value: String(option.value || option.label || '') }
+  )).filter((option) => option.label);
+  const stored = questionnaireChoiceValues(value)[0] || '';
+  const current = options.find((option) => option.label === stored || option.value === stored)?.label || '';
+  return (
+    <Select
+      value={current || EMPTY}
+      disabled={disabled}
+      onValueChange={(next) => onChange(next === EMPTY ? '' : next)}
+    >
+      <SelectTrigger aria-label={field.label}>
+        <SelectValue placeholder="Select" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={EMPTY}>Select</SelectItem>
+        {options.map((option) => <SelectItem key={option.label} value={option.label}>{option.label}</SelectItem>)}
+      </SelectContent>
+    </Select>
+  );
+}
+
 export function QuestionnaireCustomAnswerField({
   field,
   fields,

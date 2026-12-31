@@ -13,10 +13,20 @@ import type { CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse'
 
 const EMPTY = '__empty__';
 
-function optionLabels(raw: unknown): string[] {
+function optionChoices(raw: unknown): Array<{ label: string; value: string }> {
   const parsed = typeof raw === 'string' ? (() => { try { return JSON.parse(raw); } catch { return []; } })() : raw;
   if (!Array.isArray(parsed)) return [];
-  return parsed.map((item) => (typeof item === 'string' ? item : String(item?.value || item?.label || ''))).filter(Boolean);
+  return parsed.map((item) => {
+    if (typeof item === 'string') return { label: item, value: item };
+    const label = String(item?.label || item?.value || '');
+    const value = String(item?.value || item?.label || '');
+    return { label, value };
+  }).filter((item) => item.label);
+}
+
+function storedChoiceLabel(raw: unknown, stored: string): string {
+  const match = optionChoices(raw).find((item) => item.label === stored || item.value === stored);
+  return match?.label || stored;
 }
 
 export function CrossReferenceResponseCell({
@@ -140,7 +150,7 @@ export function CrossReferenceResponseCell({
   };
 
   if (control === 'multi') {
-    const choices = optionLabels(options);
+    const choices = optionChoices(options).map((item) => item.label);
     const selected = new Set(draft.split('\n').map((item) => item.trim()).filter(Boolean));
     return (
       <div className="min-w-0 space-y-1">
@@ -169,11 +179,11 @@ export function CrossReferenceResponseCell({
   }
 
   if (control === 'select') {
-    const choices = optionLabels(options);
+    const choices = optionChoices(options).map((item) => item.label);
     return (
       <div className="min-w-0">
         <Select
-          value={draft || (allowEmpty ? EMPTY : undefined)}
+          value={storedChoiceLabel(options, draft) || (allowEmpty ? EMPTY : undefined)}
           disabled={disabled || saving}
           onValueChange={(next) => {
             const valueNext = next === EMPTY ? '' : next;

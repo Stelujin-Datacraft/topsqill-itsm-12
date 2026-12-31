@@ -750,7 +750,8 @@
           "required": false,
           "page": "Question",
           "readOnly": true,
-          "tooltip": "Shows the weight of each Custom Values choice. The weight is the option Value. To change a weight, edit that Value on Custom Values in Form Builder."
+          "tooltip": "Shows the weight of each choice for this response type. The weight is the option Value. Custom Values uses Custom Values, Rating uses Rating Answer, and Yes or No uses Yes or No Answer. To change a weight, edit that Value in Form Builder.",
+          "previousTooltip": "Shows the weight of each Custom Values choice. The weight is the option Value. To change a weight, edit that Value on Custom Values in Form Builder."
         },
         {
           "key": "custom_selection",
@@ -1087,7 +1088,8 @@
           "required": false,
           "page": "Question",
           "readOnly": true,
-          "tooltip": "Copied from the question. Shows the weight of each Custom Values choice. The weight is the option Value."
+          "tooltip": "Copied from the question. Shows the weight of each choice for this response type. The weight is the option Value.",
+          "previousTooltip": "Copied from the question. Shows the weight of each Custom Values choice. The weight is the option Value."
         },
         {
           "key": "custom_selection",
@@ -1156,7 +1158,18 @@
             "Yes",
             "No"
           ],
-          "tooltip": "Use this when Response Type is Yes or No."
+          "optionPoints": [
+            [
+              "Yes",
+              1
+            ],
+            [
+              "No",
+              0
+            ]
+          ],
+          "tooltip": "Use this when Response Type is Yes or No. The Label is the choice. The Value is the number used in the score.",
+          "previousTooltip": "Use this when Response Type is Yes or No."
         },
         {
           "key": "answer_rating",
@@ -1171,7 +1184,30 @@
             "4",
             "5"
           ],
-          "tooltip": "Use this when Response Type is Rating 1 to 5."
+          "optionPoints": [
+            [
+              "1",
+              1
+            ],
+            [
+              "2",
+              2
+            ],
+            [
+              "3",
+              3
+            ],
+            [
+              "4",
+              4
+            ],
+            [
+              "5",
+              5
+            ]
+          ],
+          "tooltip": "Use this when Response Type is Rating 1 to 5. The Label is the choice. The Value is the number used in the score.",
+          "previousTooltip": "Use this when Response Type is Rating 1 to 5."
         },
         {
           "key": "answer_text",
@@ -1245,8 +1281,8 @@
           "page": "Answer",
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Weight of the selected answer. For Custom Values, this is the option Value of the chosen label.",
-          "previousTooltip": "Weight of the selected dropdown value."
+          "tooltip": "Weight of the selected answer. This is the option Value of the chosen label on the field for this response type.",
+          "previousTooltip": "Weight of the selected answer. For Custom Values, this is the option Value of the chosen label."
         },
         {
           "key": "weighted_score",
@@ -1256,8 +1292,8 @@
           "page": "Answer",
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "Question Weight multiplied by the Answer Score. Question Weight is the Field Weightage of the field for this response type. The Answer Score comes from the Custom Values option Value.",
-          "previousTooltip": "Question Weight multiplied by the Answer Score. The Answer Score comes from the Custom Values option Value."
+          "tooltip": "Question Weight multiplied by the Answer Score. Question Weight is the Field Weightage of the field for this response type. The Answer Score is the option Value of the chosen label.",
+          "previousTooltip": "Question Weight multiplied by the Answer Score. Question Weight is the Field Weightage of the field for this response type. The Answer Score comes from the Custom Values option Value."
         },
         {
           "key": "lifecycle_status",

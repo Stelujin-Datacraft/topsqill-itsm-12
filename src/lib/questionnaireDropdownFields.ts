@@ -88,19 +88,21 @@ export function questionnaireResponseType(fields: ChoiceWeightField[], row: Reco
 
 function applyChoiceWeights(weights: Record<string, number>, fields: ChoiceWeightField[]) {
   const keyed = keyedChoiceFields(fields);
-  for (const key of ['answer_custom', 'custom_values']) {
+  for (const key of ['answer_custom', 'custom_values', 'answer_rating', 'answer_yes_no']) {
     for (const field of keyed.filter((item) => item.customConfig?.libraryKey === key)) {
       for (const option of fieldOptions(field)) {
         const label = typeof option === 'string' ? option : String(option.label || option.value || '');
         const value = typeof option === 'string' ? option : String(option.value || option.label || '');
         const numeric = numericOptionValue(value);
-        if (label && numeric != null) weights[label] = numeric;
+        if (numeric == null) continue;
+        if (label) weights[label] = numeric;
+        weights[value] = numeric;
       }
     }
   }
 }
 
-/** Choice label to the numeric option Value. Question Custom Values wins over the answer form. */
+/** Choice label to the numeric option Value. Question fields win over the answer form. */
 export function questionnaireChoiceWeights(fields: ChoiceWeightField[], preferredFields: ChoiceWeightField[] = []): Record<string, number> {
   const weights: Record<string, number> = {};
   applyChoiceWeights(weights, fields);
@@ -127,19 +129,36 @@ export function questionnaireChoiceWeight(choice: string, weights: Record<string
   return weights[choice] ?? (leading ? weights[leading] : undefined) ?? 1;
 }
 
-/** Read-only showcase of each Custom Values choice and the option Value used as its weight. */
+function showcaseWeight(choice: string, weights: Record<string, number>): number | null {
+  if (Object.prototype.hasOwnProperty.call(weights, choice)) return weights[choice];
+  const leading = choice.match(/^\d+/)?.[0];
+  if (leading && Object.prototype.hasOwnProperty.call(weights, leading)) return weights[leading];
+  if (leading) return Number(leading);
+  if (choice === 'Yes') return 1;
+  if (choice === 'No') return 0;
+  return null;
+}
+
+/** Read-only showcase of each choice and the option Value used as its weight. */
 export function questionnaireValueWeightText(choices: string[], weights: Record<string, number>): string {
-  return choices.map((choice) => (
-    Object.prototype.hasOwnProperty.call(weights, choice) ? `${choice} = ${weights[choice]}` : choice
-  )).join('\n');
+  return choices.map((choice) => {
+    const weight = showcaseWeight(choice, weights);
+    return weight == null ? choice : `${choice} = ${weight}`;
+  }).join('\n');
 }
 
 export function questionnaireValueWeightChoices(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): string[] {
+  const typeField = questionnaireFieldByKey(fields, 'response_type');
+  const responseType = typeField ? scalar(formData[typeField.id]) : '';
+  if (responseType === 'Rating 1 to 5') {
+    const ratingField = questionnaireFieldByKey(fields, 'rating_choices');
+    return ratingField ? parseCustomValues(formData[ratingField.id]) : [];
+  }
+  if (responseType === 'Yes or No') return ['Yes', 'No'];
+  if (responseType === 'Text') return [];
   const customField = questionnaireFieldByKey(fields, 'custom_values');
   const selected = customField ? parseCustomValues(formData[customField.id]) : [];
   if (selected.length) return selected;
-  const typeField = questionnaireFieldByKey(fields, 'response_type');
-  const responseType = typeField ? scalar(formData[typeField.id]) : '';
   if (responseType && responseType !== 'Custom Values') return [];
   return questionnaireOptionLabels(customField?.options);
 }

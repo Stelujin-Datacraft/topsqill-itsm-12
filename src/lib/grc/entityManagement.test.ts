@@ -526,6 +526,19 @@ const likelihoodQuestion = db.tables.form_submissions.find((row) => row.form_id 
 assert.ok(String(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]).includes('4 Likely'));
 assert.equal(Array.isArray(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]), false);
 assert.equal(String(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]).includes('12 months'), false);
+assert.equal(
+  likelihoodQuestion.submission_data[itQuestionField('value_weights').id],
+  String(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]).split('\n').map((choice) => `${choice} = ${choice.match(/^\d+/)?.[0]}`).join('\n'),
+);
+const yesNoQuestion = db.tables.form_submissions.find((row) => row.form_id === questionForm.id && row.submission_data[itQuestionField('question_id').id] === 'Q-VEN-05');
+assert.equal(yesNoQuestion.submission_data[itQuestionField('response_type').id], 'Yes or No');
+assert.equal(yesNoQuestion.submission_data[itQuestionField('value_weights').id], 'Yes = 1\nNo = 0');
+const textQuestion = db.tables.form_submissions.find((row) => row.form_id === questionForm.id && row.submission_data[itQuestionField('question_id').id] === 'Q-OPS-01');
+assert.equal(String(textQuestion.submission_data[itQuestionField('value_weights').id] ?? ''), '');
+assert.deepEqual(JSON.parse(answerField('answer_yes_no').options).map((option: { label: string; value: string }) => [option.label, option.value]), [['Yes', '1'], ['No', '0']]);
+assert.deepEqual(JSON.parse(answerField('answer_rating').options).map((option: { label: string; value: string }) => [option.label, option.value]), [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']]);
+const likelihoodAnswer = hrAnswers.find((row) => row.submission_data[answerField('question_id').id] === 'Q-OPS-02');
+assert.equal(likelihoodAnswer.submission_data[answerField('value_weights').id], likelihoodQuestion.submission_data[itQuestionField('value_weights').id]);
 assert.equal(JSON.parse(questionnaireField('lifecycle_status').options).map((option: { value: string }) => option.value).join(','), 'Assigned,In Progress,Under Review,Completed');
 assert.match(JSON.parse(questionnaireField('calc_questions_answered').custom_config).query, new RegExp(answerField('answer_text').id));
 assert.match(JSON.parse(questionnaireField('calc_questions_answered').custom_config).query, /TRIM/);
@@ -672,6 +685,22 @@ assert.equal(JSON.parse(answerField('answer_custom').options)[0].label, 'Mitigat
 assert.deepEqual(itQuestion.submission_data[itQuestionField('custom_values').id], ['Mitigate', 'Transfer', 'Avoid', 'Accept']);
 assert.equal(ratingQuestion.submission_data[itQuestionField('rating_choices').id], '1 Rare\n2 Unlikely\n3 Possible\n4 Likely\n5 Almost certain');
 assert.equal(itQuestion.submission_data[itQuestionField('value_weights').id], 'Mitigate = 1\nTransfer = 1\nAvoid = 1\nAccept = 1');
+assert.equal(ratingQuestion.submission_data[itQuestionField('value_weights').id], '1 Rare = 1\n2 Unlikely = 2\n3 Possible = 3\n4 Likely = 4\n5 Almost certain = 5');
+answerField('answer_yes_no').options = JSON.stringify([
+  { id: 'opt-yes', value: 'Yes', label: 'Yes' },
+  { id: 'opt-no', value: 'No', label: 'No' },
+]);
+answerField('answer_rating').options = JSON.stringify([
+  { id: 'opt-1', value: '1', label: '1' },
+  { id: 'opt-2', value: '2', label: '2' },
+  { id: 'opt-3', value: '3', label: '3' },
+  { id: 'opt-4', value: '4', label: '4' },
+  { id: 'opt-5', value: '5', label: '5' },
+]);
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(JSON.parse(answerField('answer_yes_no').options)[0].value, '1');
+assert.equal(JSON.parse(answerField('answer_yes_no').options)[1].value, '0');
+assert.equal(JSON.parse(answerField('answer_rating').options)[3].value, '4');
 assert.equal(db.tables.form_fields.some((row) => row.label === 'Value Weights' && row.field_type === 'textarea'), true);
 assert.equal(JSON.parse(itQuestionField('question_weight').custom_config).readOnly, true);
 const customValuesConfig = JSON.parse(itQuestionField('custom_values').custom_config);
@@ -689,5 +718,15 @@ assert.equal(itQuestion.submission_data[itQuestionField('question_weight').id], 
 itQuestionField('rating_choices').custom_config = JSON.stringify({ ...ratingChoicesConfig, weightage: 1 });
 await provisionEntityManagementIfMissing(db, input);
 assert.equal(likelihoodQuestion.submission_data[itQuestionField('question_weight').id], 1);
+const yesNoWeightOptions = JSON.parse(answerField('answer_yes_no').options);
+yesNoWeightOptions[0].value = '2';
+answerField('answer_yes_no').options = JSON.stringify(yesNoWeightOptions);
+const ratingWeightOptions = JSON.parse(answerField('answer_rating').options);
+ratingWeightOptions[3].value = '8';
+answerField('answer_rating').options = JSON.stringify(ratingWeightOptions);
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(yesNoQuestion.submission_data[itQuestionField('value_weights').id], 'Yes = 2\nNo = 0');
+assert.equal(String(likelihoodQuestion.submission_data[itQuestionField('value_weights').id]).includes('4 Likely = 8'), true);
+assert.equal(itQuestion.submission_data[itQuestionField('value_weights').id], 'Mitigate = 1\nTransfer = 1\nAvoid = 1\nAccept = 1');
 
 console.log('Entity Management checks passed');

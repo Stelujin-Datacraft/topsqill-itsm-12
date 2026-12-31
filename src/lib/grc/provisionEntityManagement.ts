@@ -368,7 +368,7 @@ async function upgradeExistingForm(
           fieldPatch.options = JSON.stringify(optionList(item.options || []));
         }
       }
-      if ((item.key === 'answer_custom' || item.key === 'custom_values') && item.optionPoints && starterChoiceOptions(existing.options, item.optionPoints.map(([label]) => label))) {
+      if ((item.key === 'answer_custom' || item.key === 'custom_values' || item.key === 'answer_yes_no' || item.key === 'answer_rating') && item.optionPoints && starterChoiceOptions(existing.options, item.optionPoints.map(([label]) => label))) {
         fieldPatch.options = JSON.stringify(fieldOptionList(item));
       }
       if (item.previousType && existing.field_type === item.previousType && [item.label, item.previousLabel].includes(existing.label)) {
@@ -2647,10 +2647,11 @@ async function fillQuestionScoring(
           [
             { id: typeId, customConfig: { libraryKey: 'response_type' } },
             ...(customId ? [{ id: customId, customConfig: { libraryKey: 'custom_values' } }] : []),
+            ...(ratingId ? [{ id: ratingId, customConfig: { libraryKey: 'rating_choices' } }] : []),
           ],
           next,
         ),
-        choiceWeights,
+        questionnaireChoiceWeights(answerFields, questionFields),
       );
       if (String(data[valueWeightsId] ?? '') !== showcase) {
         next[valueWeightsId] = showcase;
