@@ -5,6 +5,7 @@ import {
   formatQuestionnaireWeights,
   questionnaireAllowsMultipleAnswers,
   questionnaireAnswerChoices,
+  questionnaireAnswerOptions,
   questionnaireChoiceValues,
   questionnaireOptionLabels,
   questionnaireWeightChoices,
@@ -60,12 +61,13 @@ export function QuestionnaireCustomAnswerField({
   onChange: (value: string) => void;
 }) {
   const choices = questionnaireAnswerChoices(fields, formData);
+  const options = questionnaireAnswerOptions(fields, formData);
   const multiple = questionnaireAllowsMultipleAnswers(fields, formData);
   const selected = questionnaireChoiceValues(value);
   if (multiple) {
     return (
       <MultiSelectField
-        field={{ ...field, type: 'multi-select', options: optionObjects(choices), placeholder: field.placeholder || 'Select choices' }}
+        field={{ ...field, type: 'multi-select', options: options.map((option) => ({ id: `opt-${option.label}`, value: option.label, label: option.label })), placeholder: field.placeholder || 'Select choices' }}
         value={selected}
         disabled={disabled}
         onChange={(next) => onChange(choices.filter((choice) => next.includes(choice)).join('\n'))}
@@ -84,7 +86,7 @@ export function QuestionnaireCustomAnswerField({
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={EMPTY}>Select</SelectItem>
-        {choices.map((choice) => <SelectItem key={choice} value={choice}>{choice}</SelectItem>)}
+        {options.map((option) => <SelectItem key={option.label} value={option.label}>{option.label}</SelectItem>)}
       </SelectContent>
     </Select>
   );
@@ -119,6 +121,7 @@ export function QuestionnaireValueWeightsField({
         return (
           <div key={choice} className="flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-sm">{choice}</span>
+            <span className="text-xs text-muted-foreground">Value</span>
             <Select
               value={selected || EMPTY}
               disabled={disabled}

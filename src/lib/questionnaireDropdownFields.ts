@@ -22,8 +22,21 @@ export function questionnaireChoiceValues(value: unknown): string[] {
 }
 
 export function questionnaireOptionLabels(options: QuestionnaireFieldRef['options'], extra: string[] = []): string[] {
-  const labels = (options || []).map((option) => (typeof option === 'string' ? option : String(option.value || option.label || ''))).filter(Boolean);
+  const labels = (options || []).map((option) => (typeof option === 'string' ? option : String(option.label || option.value || ''))).filter(Boolean);
   return [...new Set([...labels, ...extra])];
+}
+
+export function questionnaireChoiceWeight(choice: string, weights: Map<string, number>): number {
+  const leading = choice.match(/^\d+/)?.[0] || '';
+  return weights.get(choice) ?? (leading ? weights.get(leading) : undefined) ?? 1;
+}
+
+/** Answer dropdown options. Label is the choice. Value is the numeric weight. */
+export function questionnaireAnswerOptions(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): Array<{ label: string; value: string }> {
+  const choices = questionnaireAnswerChoices(fields, formData);
+  const weightField = questionnaireFieldByKey(fields, 'value_weights');
+  const weights = questionnaireWeightMap(weightField ? formData[weightField.id] : '');
+  return choices.map((label) => ({ label, value: String(questionnaireChoiceWeight(label, weights)) }));
 }
 
 export function questionnaireWeightChoices(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): string[] {

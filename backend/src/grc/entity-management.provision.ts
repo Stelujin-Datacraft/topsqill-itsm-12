@@ -73,6 +73,30 @@ function optionList(labels: readonly string[]) {
   }));
 }
 
+function scoredOptionList(points: ReadonlyArray<readonly [string, number]>) {
+  return points.map(([label, value]) => ({
+    id: `opt-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`,
+    value: String(value),
+    label,
+  }));
+}
+
+function fieldOptionList(item: { options?: readonly string[]; optionPoints?: ReadonlyArray<readonly [string, number]> }) {
+  if (item.optionPoints) return scoredOptionList(item.optionPoints);
+  if (item.options) return optionList(item.options);
+  return undefined;
+}
+
+function starterChoiceOptions(raw: unknown, labels: readonly string[]): boolean {
+  const parsed = typeof raw === 'string' ? (() => { try { return JSON.parse(raw); } catch { return []; } })() : raw;
+  if (!Array.isArray(parsed) || parsed.length !== labels.length) return false;
+  return parsed.every((item, index) => {
+    const label = typeof item === 'string' ? item : String(item?.label || item?.value || '');
+    const value = typeof item === 'string' ? item : String(item?.value || item?.label || '');
+    return label === labels[index] && value === labels[index];
+  });
+}
+
 function resolveCalculationQuery(
   template: string,
   lookup: {
@@ -107,6 +131,7 @@ interface EntityFormSpec {
     required: boolean;
     page: string;
     options?: readonly string[];
+    optionPoints?: ReadonlyArray<readonly [string, number]>;
     defaultValue?: string;
     placeholder?: string;
     tooltip?: string;
@@ -336,7 +361,7 @@ function fieldRow(formId: string, item: EntityFormSpec['fields'][number], id: st
     placeholder: item.placeholder || '',
     required: item.required,
     default_value: item.defaultValue ?? null,
-    options: item.options ? JSON.stringify(optionList(item.options)) : null,
+    options: fieldOptionList(item) ? JSON.stringify(fieldOptionList(item)) : null,
     validation: item.validation ? JSON.stringify(item.validation) : null,
     permissions: JSON.stringify({ read: ['*'], write: ['*'] }),
     triggers: JSON.stringify([]),
@@ -445,9 +470,12 @@ async function upgradeExistingForm(
           fieldPatch.options = JSON.stringify(optionList(item.options || []));
         }
       }
+      if (item.key === 'answer_custom' && item.optionPoints && starterChoiceOptions(existing.options, item.optionPoints.map(([label]) => label))) {
+        fieldPatch.options = JSON.stringify(fieldOptionList(item));
+      }
       if (item.previousType && existing.field_type === item.previousType && [item.label, item.previousLabel].includes(existing.label)) {
         fieldPatch.field_type = item.type;
-        if (item.options && optionValues(existing.options).length === 0) fieldPatch.options = JSON.stringify(optionList(item.options));
+        if ((item.options || item.optionPoints) && optionValues(existing.options).length === 0) fieldPatch.options = JSON.stringify(fieldOptionList(item));
         if (item.placeholder && (!existing.placeholder || existing.placeholder === 'One value per line' || existing.placeholder === 'One choice=weight per line')) {
           fieldPatch.placeholder = item.placeholder;
         }
@@ -579,7 +607,7 @@ async function insertForm(client: DbClient, input: ProvisionEntityInput, spec: E
     placeholder: item.placeholder || '',
     required: item.required,
     defaultValue: item.defaultValue,
-    options: item.options ? optionList(item.options) : undefined,
+    options: fieldOptionList(item),
     validation: item.validation,
     enabled: item.enabled !== false,
     tooltip: item.tooltip || '',
