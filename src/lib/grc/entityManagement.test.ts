@@ -129,7 +129,8 @@ assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'response_type')?.options?.includes('Custom Values'), true);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_values')?.type, 'multi-select');
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'rating_choices')?.type, 'multi-select');
-assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'value_weights')?.type, 'select');
+assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.some((field) => field.key === 'value_weights'), false);
+assert.deepEqual(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_values')?.optionPoints, [['Mitigate', 1], ['Transfer', 1], ['Avoid', 1], ['Accept', 1]]);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Risk Assessment Question')?.fields.find((field) => field.key === 'custom_selection')?.type, 'select');
 assert.deepEqual(ENTITY_CHILD_LINKS.find((link) => link.libraryKey === 'answers')?.displayKeys, ['question_id', 'question_text', 'answer_text', 'answer_yes_no', 'answer_rating', 'answer_custom']);
 assert.equal(ENTITY_MANAGEMENT_FORMS.find((form) => form.name === 'Questionnaire Answer')?.fields.find((field) => field.key === 'required_question')?.adminOnly, true);
@@ -471,7 +472,6 @@ assert.deepEqual(responseEditor, {
   evidenceFieldId: answerField('answer_evidence').id,
   ratingChoicesFieldId: answerField('rating_choices').id,
   questionWeightFieldId: answerField('question_weight').id,
-  valueWeightsFieldId: answerField('value_weights').id,
   answerCompleteFieldId: answerField('answer_complete').id,
   answerScoreFieldId: answerField('answer_score').id,
   weightedScoreFieldId: answerField('weighted_score').id,
@@ -519,11 +519,10 @@ assert.equal(JSON.parse(answersGrid.custom_config).showSelectRecords, false);
 assert.equal(JSON.parse(answersGrid.custom_config).showCreateAndLink, false);
 assert.ok(hrAnswers.every((row) => String(row.submission_data[answerField('guidance').id] || '').length > 0));
 assert.equal(itQuestion.submission_data[itQuestionField('question_weight').id], 1);
-assert.equal(itQuestion.submission_data[itQuestionField('value_weights').id], 'Mitigate=1\nTransfer=1\nAvoid=1\nAccept=1');
+assert.equal(itQuestionField('value_weights'), undefined);
 const likelihoodQuestion = db.tables.form_submissions.find((row) => row.form_id === questionForm.id && row.submission_data[itQuestionField('question_id').id] === 'Q-OPS-02');
 assert.ok(String(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]).includes('4 Likely'));
 assert.equal(String(likelihoodQuestion.submission_data[itQuestionField('rating_choices').id]).includes('12 months'), false);
-assert.equal(String(likelihoodQuestion.submission_data[itQuestionField('value_weights').id]).includes('12 months'), false);
 assert.equal(JSON.parse(questionnaireField('lifecycle_status').options).map((option: { value: string }) => option.value).join(','), 'Assigned,In Progress,Under Review,Completed');
 assert.match(JSON.parse(questionnaireField('calc_questions_answered').custom_config).query, new RegExp(answerField('answer_text').id));
 assert.match(JSON.parse(questionnaireField('calc_questions_answered').custom_config).query, /TRIM/);
@@ -618,17 +617,14 @@ assert.equal(JSON.parse(scopeGrid.custom_config).showNotes, false);
 assert.equal(JSON.parse(scopeGrid.custom_config).showAnswer, true);
 
 const customValuesField = itQuestionField('custom_values');
-const valueWeightsField = itQuestionField('value_weights');
 const customAnswerField = answerField('answer_custom');
 assert.equal(customValuesField.field_type, 'multi-select');
 assert.equal(itQuestionField('rating_choices').field_type, 'multi-select');
-assert.equal(valueWeightsField.field_type, 'select');
 assert.equal(customAnswerField.field_type, 'select');
+assert.equal(db.tables.form_fields.some((row) => row.label === 'Value Weights'), false);
 customValuesField.field_type = 'textarea';
 customValuesField.options = null;
 itQuestionField('rating_choices').field_type = 'textarea';
-valueWeightsField.field_type = 'textarea';
-valueWeightsField.options = null;
 customAnswerField.field_type = 'text';
 customAnswerField.options = null;
 itQuestion.submission_data[customValuesField.id] = 'Mitigate\nTransfer\nAvoid\nAccept';
@@ -638,13 +634,24 @@ ratingQuestion.submission_data[itQuestionField('rating_choices').id] = '1 Rare\n
 await provisionEntityManagementIfMissing(db, input);
 assert.equal(itQuestionField('custom_values').field_type, 'multi-select');
 assert.equal(itQuestionField('rating_choices').field_type, 'multi-select');
-assert.equal(itQuestionField('value_weights').field_type, 'select');
 assert.equal(answerField('answer_custom').field_type, 'select');
+assert.deepEqual(JSON.parse(itQuestionField('custom_values').options), [
+  { id: 'opt-mitigate', value: '1', label: 'Mitigate' },
+  { id: 'opt-transfer', value: '1', label: 'Transfer' },
+  { id: 'opt-avoid', value: '1', label: 'Avoid' },
+  { id: 'opt-accept', value: '1', label: 'Accept' },
+]);
 assert.deepEqual(JSON.parse(answerField('answer_custom').options), [
   { id: 'opt-mitigate', value: '1', label: 'Mitigate' },
   { id: 'opt-transfer', value: '1', label: 'Transfer' },
   { id: 'opt-avoid', value: '1', label: 'Avoid' },
   { id: 'opt-accept', value: '1', label: 'Accept' },
+]);
+itQuestionField('custom_values').options = JSON.stringify([
+  { id: 'opt-mitigate', value: 'Mitigate', label: 'Mitigate' },
+  { id: 'opt-transfer', value: 'Transfer', label: 'Transfer' },
+  { id: 'opt-avoid', value: 'Avoid', label: 'Avoid' },
+  { id: 'opt-accept', value: 'Accept', label: 'Accept' },
 ]);
 answerField('answer_custom').options = JSON.stringify([
   { id: 'opt-mitigate', value: 'Mitigate', label: 'Mitigate' },
@@ -653,11 +660,28 @@ answerField('answer_custom').options = JSON.stringify([
   { id: 'opt-accept', value: 'Accept', label: 'Accept' },
 ]);
 await provisionEntityManagementIfMissing(db, input);
+assert.equal(JSON.parse(itQuestionField('custom_values').options)[0].value, '1');
+assert.equal(JSON.parse(itQuestionField('custom_values').options)[0].label, 'Mitigate');
 assert.equal(JSON.parse(answerField('answer_custom').options)[0].value, '1');
 assert.equal(JSON.parse(answerField('answer_custom').options)[0].label, 'Mitigate');
 assert.deepEqual(itQuestion.submission_data[itQuestionField('custom_values').id], ['Mitigate', 'Transfer', 'Avoid', 'Accept']);
 assert.ok(Array.isArray(ratingQuestion.submission_data[itQuestionField('rating_choices').id]));
 assert.ok(ratingQuestion.submission_data[itQuestionField('rating_choices').id].includes('4 Likely'));
-assert.equal(itQuestion.submission_data[itQuestionField('value_weights').id], 'Mitigate=1\nTransfer=1\nAvoid=1\nAccept=1');
+assert.equal(db.tables.form_fields.some((row) => row.label === 'Value Weights'), false);
+const retiredWeightId = 'retired-value-weights';
+db.tables.form_fields.push({
+  id: retiredWeightId,
+  form_id: questionForm.id,
+  label: 'Value Weights',
+  field_type: 'select',
+  custom_config: JSON.stringify({ libraryKey: 'value_weights' }),
+  field_order: db.tables.form_fields.length,
+});
+const questionPages = JSON.parse(questionForm.pages) as Array<{ fields: string[] }>;
+questionPages[0].fields.push(retiredWeightId);
+questionForm.pages = JSON.stringify(questionPages);
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(db.tables.form_fields.some((row) => row.id === retiredWeightId), false);
+assert.equal(JSON.parse(questionForm.pages).some((page: { fields: string[] }) => page.fields.includes(retiredWeightId)), false);
 
 console.log('Entity Management checks passed');

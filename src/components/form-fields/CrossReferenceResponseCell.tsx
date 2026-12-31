@@ -7,6 +7,7 @@ import { notifyRecordsWritten } from '@/lib/calculations/runtime';
 import { WorkflowExecutionService } from '@/services/workflowExecution';
 import { FormRuleWorkflowTrigger } from '@/services/formRuleWorkflowTrigger';
 import { useAuth } from '@/contexts/AuthContext';
+import { loadQuestionnaireChoiceWeights } from '@/lib/questionnaireChoiceWeightLoad';
 import { scoreAnswer } from '@/lib/questionnaireScore';
 import type { CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
 
@@ -88,7 +89,7 @@ export function CrossReferenceResponseCell({
           text: scoreEditor.answerFieldIds.Text,
           custom: scoreEditor.answerFieldIds['Custom Values'],
           questionWeight: scoreEditor.questionWeightFieldId,
-          valueWeights: scoreEditor.valueWeightsFieldId,
+          choiceWeights: await loadQuestionnaireChoiceWeights(formId, prepared),
         });
         if (scoreEditor.answerScoreFieldId) prepared[scoreEditor.answerScoreFieldId] = scored.score ?? '';
         if (scoreEditor.weightedScoreFieldId) prepared[scoreEditor.weightedScoreFieldId] = scored.weighted ?? '';

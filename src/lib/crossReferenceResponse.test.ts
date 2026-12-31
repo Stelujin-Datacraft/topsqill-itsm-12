@@ -45,9 +45,22 @@ assert.deepEqual(scoreAnswer({
   type: 'Custom Values',
   custom: 'Mitigate\nAccept',
   weight: 2,
-  values: 'Mitigate=1\nTransfer=1\nAvoid=1\nAccept=2',
-}, { responseType: 'type', custom: 'custom', questionWeight: 'weight', valueWeights: 'values' }), {
+}, { responseType: 'type', custom: 'custom', questionWeight: 'weight', choiceWeights: { Mitigate: 1, Transfer: 1, Avoid: 1, Accept: 2 } }), {
   complete: true, score: 3, weighted: 6,
+});
+assert.deepEqual(scoreAnswer({
+  type: 'Yes or No',
+  binary: 'No',
+  weight: 2,
+}, { responseType: 'type', yesNo: 'binary', questionWeight: 'weight' }), {
+  complete: true, score: 0, weighted: 0,
+});
+assert.deepEqual(scoreAnswer({
+  type: 'Rating 1 to 5',
+  rating: '4 Likely',
+  weight: 2,
+}, { responseType: 'type', rating: 'rating', questionWeight: 'weight' }), {
+  complete: true, score: 4, weighted: 8,
 });
 assert.deepEqual(crossReferenceEvidence(editor, { evidence: [{ name: 'memo.pdf', url: 'https://example.test/memo.pdf' }] }), [
   { name: 'memo.pdf', url: 'https://example.test/memo.pdf' },

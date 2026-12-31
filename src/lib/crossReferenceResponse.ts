@@ -9,7 +9,6 @@ export interface CrossReferenceResponseEditor {
   evidenceFieldId?: string;
   ratingChoicesFieldId?: string;
   questionWeightFieldId?: string;
-  valueWeightsFieldId?: string;
   answerCompleteFieldId?: string;
   answerScoreFieldId?: string;
   weightedScoreFieldId?: string;

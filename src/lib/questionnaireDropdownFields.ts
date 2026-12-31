@@ -1,5 +1,4 @@
 import { parseCustomValues } from '@/lib/crossReferenceResponse';
-import { parseValueWeights } from '@/lib/questionnaireScore';
 
 export interface QuestionnaireFieldRef {
   id: string;
@@ -26,42 +25,78 @@ export function questionnaireOptionLabels(options: QuestionnaireFieldRef['option
   return [...new Set([...labels, ...extra])];
 }
 
-export function questionnaireChoiceWeight(choice: string, weights: Map<string, number>): number {
-  const leading = choice.match(/^\d+/)?.[0] || '';
-  return weights.get(choice) ?? (leading ? weights.get(leading) : undefined) ?? 1;
+function optionRows(options: unknown): Array<{ value?: string; label?: string } | string> {
+  const parsed = typeof options === 'string' ? (() => { try { return JSON.parse(options); } catch { return []; } })() : options;
+  return Array.isArray(parsed) ? parsed : [];
 }
 
-/** Answer dropdown options. Label is the choice. Value is the numeric weight. */
+function fieldOptions(field: { options?: unknown } | undefined): Array<{ value?: string; label?: string } | string> {
+  return optionRows(field?.options);
+}
+
+function numericOptionValue(value: string): number | null {
+  if (!value || !/^-?\d+(\.\d+)?$/.test(value)) return null;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : null;
+}
+
+type ChoiceWeightField = { id?: string; options?: unknown; customConfig?: { libraryKey?: string } | null; custom_config?: unknown };
+
+function keyedChoiceFields(fields: ChoiceWeightField[]): ChoiceWeightField[] {
+  return fields.map((field) => {
+    const config = field.customConfig || (typeof field.custom_config === 'string'
+      ? (() => { try { return JSON.parse(field.custom_config); } catch { return null; } })()
+      : field.custom_config);
+    return { ...field, customConfig: config && typeof config === 'object' ? config as { libraryKey?: string } : field.customConfig };
+  });
+}
+
+function applyChoiceWeights(weights: Record<string, number>, fields: ChoiceWeightField[]) {
+  const keyed = keyedChoiceFields(fields);
+  for (const key of ['answer_custom', 'custom_values']) {
+    for (const field of keyed.filter((item) => item.customConfig?.libraryKey === key)) {
+      for (const option of fieldOptions(field)) {
+        const label = typeof option === 'string' ? option : String(option.label || option.value || '');
+        const value = typeof option === 'string' ? option : String(option.value || option.label || '');
+        const numeric = numericOptionValue(value);
+        if (label && numeric != null) weights[label] = numeric;
+      }
+    }
+  }
+}
+
+/** Choice label to the numeric option Value. Question Custom Values wins over the answer form. */
+export function questionnaireChoiceWeights(fields: ChoiceWeightField[], preferredFields: ChoiceWeightField[] = []): Record<string, number> {
+  const weights: Record<string, number> = {};
+  applyChoiceWeights(weights, fields);
+  applyChoiceWeights(weights, preferredFields);
+  return weights;
+}
+
+export function questionnaireLinkedId(value: unknown): string {
+  if (Array.isArray(value)) return questionnaireLinkedId(value[0]);
+  if (value && typeof value === 'object') {
+    const link = value as { id?: unknown; value?: unknown };
+    return questionnaireLinkedId(link.id ?? link.value);
+  }
+  return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+}
+
+export function questionnaireSourceQuestionId(fields: ChoiceWeightField[], row: Record<string, unknown>): string {
+  const source = keyedChoiceFields(fields).find((field) => field.customConfig?.libraryKey === 'source_question');
+  return source?.id ? questionnaireLinkedId(row[source.id]) : '';
+}
+
+export function questionnaireChoiceWeight(choice: string, weights: Record<string, number>): number {
+  const leading = choice.match(/^\d+/)?.[0] || '';
+  return weights[choice] ?? (leading ? weights[leading] : undefined) ?? 1;
+}
+
+/** Answer dropdown options. Label is the choice. Value is the Custom Values option Value. */
 export function questionnaireAnswerOptions(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): Array<{ label: string; value: string }> {
   const choices = questionnaireAnswerChoices(fields, formData);
-  const weightField = questionnaireFieldByKey(fields, 'value_weights');
-  const weights = questionnaireWeightMap(weightField ? formData[weightField.id] : '');
+  const weights = questionnaireChoiceWeights(fields);
   return choices.map((label) => ({ label, value: String(questionnaireChoiceWeight(label, weights)) }));
-}
-
-export function questionnaireWeightChoices(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): string[] {
-  const typeField = questionnaireFieldByKey(fields, 'response_type');
-  const type = typeField ? scalar(formData[typeField.id]) : '';
-  if (type === 'Custom Values') {
-    const customField = questionnaireFieldByKey(fields, 'custom_values');
-    return customField ? parseCustomValues(formData[customField.id]) : [];
-  }
-  if (type === 'Yes or No') return ['Yes', 'No'];
-  if (type === 'Rating 1 to 5') {
-    const ratingField = questionnaireFieldByKey(fields, 'rating_choices');
-    const choices = ratingField ? parseCustomValues(formData[ratingField.id]) : [];
-    return choices.length ? choices : ['1', '2', '3', '4', '5'];
-  }
-  return [];
-}
-
-export function questionnaireWeightMap(value: unknown): Map<string, number> {
-  if (typeof value === 'string') return parseValueWeights(value);
-  return new Map();
-}
-
-export function formatQuestionnaireWeights(choices: string[], weights: Map<string, number>): string {
-  return choices.map((choice) => `${choice}=${weights.get(choice) ?? weights.get(choice.match(/^\d+/)?.[0] || '') ?? 1}`).join('\n');
 }
 
 export function questionnaireAnswerChoices(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): string[] {
