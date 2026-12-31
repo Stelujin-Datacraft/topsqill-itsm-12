@@ -316,6 +316,20 @@ async function upgradeExistingForm(
         const config = parseConfig(fieldPatch.custom_config ?? existing.custom_config);
         if (config.adminOnly !== true) fieldPatch.custom_config = JSON.stringify({ ...config, adminOnly: true });
       }
+      if (spec.referenceId === QUESTIONNAIRE_ANSWER_REFERENCE_ID && item.key === 'required_question') {
+        const original = parseConfig(existing.custom_config);
+        const config = parseConfig(fieldPatch.custom_config ?? existing.custom_config);
+        const previousTooltips = [
+          item.previousTooltip,
+          'Copied from the question. Yes means this question must be answered before the questionnaire is submitted.',
+        ];
+        if ((!existing.tooltip || previousTooltips.includes(existing.tooltip)) && existing.tooltip !== item.tooltip) fieldPatch.tooltip = item.tooltip || '';
+        if (original.adminOnly !== true) {
+          const next: Record<string, unknown> = { ...config, adminOnly: true };
+          if (original.readOnly === true) delete next.readOnly;
+          fieldPatch.custom_config = JSON.stringify(next);
+        }
+      }
       if (spec.referenceId === ENTITY_QUESTIONNAIRE_REFERENCE_ID && item.key === 'lifecycle_status' && item.options) {
         const current = optionValues(existing.options);
         if (current.length === ENTITY_LIFECYCLE_OPTIONS.length && ENTITY_LIFECYCLE_OPTIONS.every((option, index) => current[index] === option)) {
@@ -616,7 +630,7 @@ async function wireChildLinks(client: DbClient, forms: Map<string, { id: string 
       idsFor(link.displayKeys),
       idsFor(link.displayKeys.filter((key) => key !== 'guidance')),
       idsFor([...link.displayKeys.filter((key) => key !== 'guidance'), 'response_type']),
-      ...(link.libraryKey === 'answers' ? [idsFor(['question_id', 'question_text'])] : []),
+      ...(link.libraryKey === 'answers' ? [idsFor(['question_id', 'question_text']), idsFor(['question_id', 'question_text', 'required_question'])] : []),
     ];
     const usingStarterColumns = currentColumns.length === 0 || starterColumns.some((columns) => sameColumns(currentColumns, columns));
     const columnsChanged = displayColumns.length > 0 && usingStarterColumns && !sameColumns(currentColumns, displayColumns);
@@ -2177,12 +2191,15 @@ async function ensureQuestionnaireCategoryPages(
         nextConfig.targetFormId = answersConfig.targetFormId || answersConfig.parentFormId;
         configChanged = true;
       }
-      const previousStarterColumns = ['question_id', 'question_text']
+      const previousStarterSets = [
+        ['question_id', 'question_text'],
+        ['question_id', 'question_text', 'required_question'],
+      ].map((keys) => keys
         .map((key) => answerFields.find((row) => libraryKeyOf(row) === key)?.id)
-        .filter((id): id is string => Boolean(id));
+        .filter((id): id is string => Boolean(id)));
       const currentCategoryColumns = Array.isArray(nextConfig.displayColumns) ? nextConfig.displayColumns.map(String) : [];
-      const usingPreviousStarter = currentCategoryColumns.length === previousStarterColumns.length
-        && previousStarterColumns.every((id, index) => currentCategoryColumns[index] === id);
+      const usingPreviousStarter = previousStarterSets.some((previousStarterColumns) => currentCategoryColumns.length === previousStarterColumns.length
+        && previousStarterColumns.every((id, index) => currentCategoryColumns[index] === id));
       if ((!Array.isArray(nextConfig.displayColumns) || nextConfig.displayColumns.length === 0 || usingPreviousStarter) && Array.isArray(answersConfig.displayColumns)) {
         if (JSON.stringify(nextConfig.displayColumns || []) !== JSON.stringify(answersConfig.displayColumns)) {
           nextConfig.displayColumns = answersConfig.displayColumns;

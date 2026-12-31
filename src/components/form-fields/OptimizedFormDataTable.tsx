@@ -292,10 +292,15 @@ export function OptimizedFormDataTable({
     let baseColumns = configuredColumns.length > 0 
       ? configuredColumns 
       : formFields.map(f => f.id);
+
+    // Required is stored on the answer for submit checks. The answering grid does not show it.
+    const answeringColumns = responseEditor?.requiredQuestionFieldId
+      ? baseColumns.filter(fieldId => fieldId !== responseEditor.requiredQuestionFieldId)
+      : baseColumns;
     
     if (isChildCrossReference) {
       // For child cross-reference: filter out cross-reference fields from display
-      const filteredColumns = baseColumns.filter(fieldId => {
+      const filteredColumns = answeringColumns.filter(fieldId => {
         const field = formFields.find(f => f.id === fieldId);
         if (!field) return false; // Field doesn't exist - filter it out
         return !crossRefFieldTypes.includes(field.field_type);
@@ -303,13 +308,13 @@ export function OptimizedFormDataTable({
       setVisibleColumns(filteredColumns);
     } else {
       // For regular cross-reference: filter out non-existent field IDs
-      const filteredColumns = baseColumns.filter(fieldId => {
+      const filteredColumns = answeringColumns.filter(fieldId => {
         const field = formFields.find(f => f.id === fieldId);
         return !!field; // Only keep fields that exist
       });
       setVisibleColumns(filteredColumns);
     }
-  }, [isChildCrossReference, formFields, configuredColumns]);
+  }, [isChildCrossReference, formFields, configuredColumns, responseEditor?.requiredQuestionFieldId]);
 
   // Initialize selected records from value prop and auto-selected records (only once on mount)
   useEffect(() => {
