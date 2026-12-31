@@ -492,7 +492,7 @@ export const ENTITY_CHILD_LINKS: readonly EntityChildLink[] = [
     libraryKey: 'answers',
     parentReferenceId: QUESTIONNAIRE_ANSWER_REFERENCE_ID,
     parentLibraryKey: 'questionnaire',
-    displayKeys: ['question_id', 'question_text'],
+    displayKeys: ['question_id', 'question_text', 'answer_text', 'answer_yes_no', 'answer_rating', 'answer_custom'],
     aiSummary: true,
     aiAutofill: true,
     hideRecordActions: true,

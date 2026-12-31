@@ -22,7 +22,7 @@ import { conditionOperatorLabel } from '@/lib/form-conditions';
 import { recordMatchesConfiguredFilters } from '@/lib/crossReferenceRecordFilters';
 import { crossReferenceEvidence, crossReferenceGuidance, crossReferenceNote, getCrossReferenceResponse, type CrossReferenceResponseEditor } from '@/lib/crossReferenceResponse';
 import { crossReferenceActionVisible } from '@/lib/crossReferenceActions';
-import { questionnaireGridOptionEnabled } from '@/lib/questionnaireGridOptions';
+import { questionnaireAnswerFieldAllowed, questionnaireGridOptionEnabled } from '@/lib/questionnaireGridOptions';
 import { CrossReferenceGridAI } from './CrossReferenceGridAI';
 import { CrossReferenceResponseCell } from './CrossReferenceResponseCell';
 import { CrossReferenceRequiredCell } from './CrossReferenceRequiredCell';
@@ -148,7 +148,7 @@ export function OptimizedFormDataTable({
   const showEvidence = questionnaireGridOptionEnabled(config.showEvidence);
   const showAnswerIcons = Boolean(responseEditor && (showGuidance || showNotes || showEvidence));
   const presentedAnswerFieldIds = new Set(responseEditor ? [
-    ...(showAnswer ? Object.values(responseEditor.answerFieldIds || {}) : []),
+    ...Object.values(responseEditor.answerFieldIds || {}),
     ...(showGuidance && responseEditor.guidanceFieldId ? [responseEditor.guidanceFieldId] : []),
     ...(showNotes && responseEditor.notesFieldId ? [responseEditor.notesFieldId] : []),
     ...(showEvidence && responseEditor.evidenceFieldId ? [responseEditor.evidenceFieldId] : []),
@@ -310,7 +310,7 @@ export function OptimizedFormDataTable({
       : formFields.map(f => f.id);
 
     // Required is stored on the answer for submit checks. The answering grid does not show it.
-    // Answer, Guidance, Notes, and Evidence are shown from the cross-reference answering settings.
+    // Selected answer fields are shown in the Answer column, using the field that matches Response Type.
     const answeringColumns = baseColumns.filter(fieldId => {
       if (responseEditor?.requiredQuestionFieldId === fieldId) return false;
       if (responseEditor && presentedAnswerFieldIds.has(fieldId)) return false;
@@ -1254,9 +1254,12 @@ export function OptimizedFormDataTable({
                       const { fieldId, value, control, choices } = getCrossReferenceResponse(responseEditor, row);
                       const question = String(row[responseEditor.questionFieldId] || '');
                       const field = formFields.find((item) => item.id === fieldId);
+                      const answerAllowed = questionnaireAnswerFieldAllowed(configuredColumns, responseEditor.answerFieldIds, fieldId);
                       return <TableCell className="px-2 py-1.5 align-middle">
-                        {showAnswer && !fieldId ? '—' : <div className="flex flex-wrap items-start gap-1">
-                          {showAnswer && fieldId && <div className="min-w-[6.5rem] flex-1">
+                        {showAnswer && !answerAllowed && !showAnswerIcons ? '—' : <div className="flex flex-wrap items-start gap-1">
+                          {showAnswer && !answerAllowed && <span className="text-muted-foreground">—</span>}
+                          {showAnswer && answerAllowed && fieldId && <div className="min-w-[6.5rem] flex-1">
+                            <span className="mb-0.5 block text-xs text-muted-foreground">{field?.label || 'Answer'}</span>
                             <CrossReferenceResponseCell
                               recordId={row.id}
                               formId={config.targetFormId}
@@ -1264,7 +1267,7 @@ export function OptimizedFormDataTable({
                               value={value}
                               control={control}
                               options={choices.length > 0 ? choices : field?.options}
-                              label={`Answer for ${question || row.submission_ref_id}`}
+                              label={`${field?.label || 'Answer'} for ${question || row.submission_ref_id}`}
                               disabled={!canEditResponses}
                               onSaved={(id, values) => onResponseSaved?.(id, values)}
                               scoreEditor={responseEditor}
