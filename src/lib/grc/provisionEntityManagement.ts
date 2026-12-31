@@ -1974,7 +1974,7 @@ async function ensureEntityQuestionnaires(
 
   const assessments = await submissionsFor(client, assessmentForm.id);
   const questions = await submissionsFor(client, questionForm.id);
-  await fillQuestionScoring(client, questions, assessments, assessmentKeys, questionKeys, choiceWeights, questionFields);
+  await fillQuestionScoring(client, questions, assessments, assessmentKeys, questionKeys, choiceWeights, questionFields, answerFields);
   let questionnaires = await submissionsFor(client, questionnaireForm.id);
   let answers = await submissionsFor(client, answerForm.id);
 
@@ -2602,6 +2602,7 @@ async function fillQuestionScoring(
   questionKeys: Map<string | undefined, string>,
   choiceWeights: Record<string, number>,
   questionFields: Array<{ options?: unknown; custom_config?: unknown }>,
+  answerFields: Array<{ options?: unknown; custom_config?: unknown }>,
 ) {
   const weightId = questionKeys.get('question_weight');
   const ratingId = questionKeys.get('rating_choices');
@@ -2630,7 +2631,8 @@ async function fillQuestionScoring(
       next[ratingId] = choices.join('\n');
       changed = true;
     }
-    const fieldWeight = questionnaireQuestionWeight(questionFields);
+    const responseType = String(data[typeId] ?? '').trim();
+    const fieldWeight = questionnaireQuestionWeight(answerFields, questionFields, responseType);
     if (String(data[weightId] ?? '') !== String(fieldWeight)) {
       next[weightId] = fieldWeight;
       changed = true;

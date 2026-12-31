@@ -681,5 +681,13 @@ assert.equal(itQuestion.submission_data[itQuestionField('question_weight').id], 
 itQuestionField('custom_values').custom_config = JSON.stringify({ ...customValuesConfig, weightage: 1 });
 await provisionEntityManagementIfMissing(db, input);
 assert.equal(itQuestion.submission_data[itQuestionField('question_weight').id], 1);
+const ratingChoicesConfig = JSON.parse(itQuestionField('rating_choices').custom_config);
+itQuestionField('rating_choices').custom_config = JSON.stringify({ ...ratingChoicesConfig, weightage: 4 });
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(likelihoodQuestion.submission_data[itQuestionField('question_weight').id], 4);
+assert.equal(itQuestion.submission_data[itQuestionField('question_weight').id], 1);
+itQuestionField('rating_choices').custom_config = JSON.stringify({ ...ratingChoicesConfig, weightage: 1 });
+await provisionEntityManagementIfMissing(db, input);
+assert.equal(likelihoodQuestion.submission_data[itQuestionField('question_weight').id], 1);
 
 console.log('Entity Management checks passed');

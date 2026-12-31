@@ -58,16 +58,32 @@ function fieldWeightage(field: ChoiceWeightField | undefined): number {
   return Number.isFinite(raw) && raw > 0 ? raw : 1;
 }
 
-/** Question Weight is the Custom Values Field Weightage. Question form fields win. */
+const QUESTION_WEIGHT_FIELDS: Record<string, string[]> = {
+  'Custom Values': ['custom_values'],
+  'Rating 1 to 5': ['rating_choices', 'answer_rating'],
+  'Yes or No': ['answer_yes_no'],
+  Text: ['answer_text'],
+};
+
+/** Question Weight is the Field Weightage of the field that matches the response type. */
 export function questionnaireQuestionWeight(
   fields: ChoiceWeightField[],
   preferredFields: ChoiceWeightField[] = [],
+  responseType = '',
 ): number {
-  for (const source of [preferredFields, fields]) {
-    const field = keyedChoiceFields(source).find((item) => item.customConfig?.libraryKey === 'custom_values');
-    if (field) return fieldWeightage(field);
+  const keys = QUESTION_WEIGHT_FIELDS[responseType] || [];
+  for (const key of keys) {
+    for (const source of [preferredFields, fields]) {
+      const field = keyedChoiceFields(source).find((item) => item.customConfig?.libraryKey === key);
+      if (field) return fieldWeightage(field);
+    }
   }
   return 1;
+}
+
+export function questionnaireResponseType(fields: ChoiceWeightField[], row: Record<string, unknown>): string {
+  const field = keyedChoiceFields(fields).find((item) => item.customConfig?.libraryKey === 'response_type');
+  return field?.id ? scalar(row[field.id]) : '';
 }
 
 function applyChoiceWeights(weights: Record<string, number>, fields: ChoiceWeightField[]) {
