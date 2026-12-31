@@ -3,6 +3,7 @@ import { optionList, pageIdForName } from '@/lib/grc/createFoundationBlueprint';
 import { resolveCalculationQuery } from '@/lib/grc/assetScoring';
 import { ASSET_REGISTER_REFERENCE_ID } from '@/lib/grc/foundationCatalog';
 import { defaultValueWeights, parseScaleChoices, scaleKind, scoreAnswer } from '@/lib/questionnaireScore';
+import { parseCustomValues } from '@/lib/crossReferenceResponse';
 import {
   ENTITY_CALCULATIONS,
   ENTITY_CHILD_LINKS,
@@ -97,6 +98,7 @@ export async function provisionEntityManagementIfMissing(
   await seedStarterRecords(client, input, formsByReference);
   await fillEmptyRiskAssessments(client, formsByReference);
   await ensureEntityQuestionnaires(client, input, formsByReference);
+  await storeCustomValuesAsChoices(client, formsByReference);
   await ensureQuestionnaireCategoryPages(client, input, formsByReference);
   await ensureWorkflows(client, input, formsByReference);
   await ensureReports(client, input, formsByReference);
@@ -214,7 +216,7 @@ async function placeFieldAfter(
 }
 
 async function fieldsForForm(client: DbClient, formId: string) {
-  const { data, error } = await client.from('form_fields').select('id, form_id, label, field_type, custom_config, field_order, options, tooltip, required, is_visible').eq('form_id', formId);
+  const { data, error } = await client.from('form_fields').select('id, form_id, label, field_type, custom_config, field_order, options, tooltip, required, is_visible, placeholder').eq('form_id', formId);
   if (error) throw new Error(error.message || 'Failed to load form fields');
   return (data || []) as Array<Record<string, any>>;
 }
@@ -354,6 +356,14 @@ async function upgradeExistingForm(
         if (current.length === PREVIOUS_QUESTION_RESPONSE_OPTIONS.length && PREVIOUS_QUESTION_RESPONSE_OPTIONS.every((option, index) => current[index] === option)) {
           fieldPatch.options = JSON.stringify(optionList(item.options || []));
         }
+      }
+      if (item.previousType && existing.field_type === item.previousType && [item.label, item.previousLabel].includes(existing.label)) {
+        fieldPatch.field_type = item.type;
+        if (item.options && optionValues(existing.options).length === 0) fieldPatch.options = JSON.stringify(optionList(item.options));
+        if (item.placeholder && (!existing.placeholder || existing.placeholder === 'One value per line' || existing.placeholder === 'One choice=weight per line')) {
+          fieldPatch.placeholder = item.placeholder;
+        }
+        existing.field_type = item.type;
       }
       if (Object.keys(fieldPatch).length > 0) {
         const { error } = await client.from('form_fields').update(fieldPatch).eq('id', existing.id);
@@ -1728,7 +1738,7 @@ async function ensureStarterQuestions(
       if (key === 'assessmentId') continue;
       const id = idByKey.get(key);
       if (!id) continue;
-      submission[id] = key === 'question_order' ? Number(value) : value;
+      submission[id] = key === 'question_order' ? Number(value) : key === 'custom_values' ? parseCustomValues(value) : value;
     }
     const lifecycle = idByKey.get('lifecycle_status');
     if (lifecycle) submission[lifecycle] = 'Active';
@@ -1758,11 +1768,11 @@ async function fillStarterCustomValues(
     if (String(data[questionCode] || '') !== starter.question_id) continue;
     if (String(data[textField] || '') !== starter.question_text) continue;
     const currentType = String(data[typeField] || '');
-    const currentValues = String(data[customField] || '').trim();
-    if (currentValues && currentType === 'Custom Values') continue;
-    if (currentValues && currentType !== 'Custom Values') continue;
+    const currentValues = parseCustomValues(data[customField]);
+    if (currentValues.length && currentType === 'Custom Values') continue;
+    if (currentValues.length && currentType !== 'Custom Values') continue;
     if (!['Text', 'Rating 1 to 5', 'Custom Values', ''].includes(currentType)) continue;
-    const next = { ...data, [customField]: starter.custom_values, [typeField]: 'Custom Values' };
+    const next = { ...data, [customField]: parseCustomValues(starter.custom_values), [typeField]: 'Custom Values' };
     const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', row.id);
     if (error) throw new Error(error.message || 'Failed to set starter custom values');
     row.submission_data = next;
@@ -2494,7 +2504,33 @@ async function ensureQuestionnaireWorkflows(
 }
 
 function choiceLines(value: unknown): string[] {
-  return String(value || '').split('\n').map((item) => item.trim()).filter(Boolean);
+  return parseCustomValues(value);
+}
+
+/** Older starter records stored Custom Values as one choice per line. The dropdown stores the same choices as a list. */
+async function storeCustomValuesAsChoices(
+  client: DbClient,
+  forms: Map<string, { id: string } & Record<string, unknown>>,
+) {
+  for (const referenceId of [RISK_ASSESSMENT_QUESTION_REFERENCE_ID, QUESTIONNAIRE_ANSWER_REFERENCE_ID]) {
+    const form = forms.get(referenceId);
+    if (!form) continue;
+    const fields = await fieldsForForm(client, form.id);
+    const customField = fields.find((row) => libraryKeyOf(row) === 'custom_values');
+    if (!customField) continue;
+    const rows = await submissionsFor(client, form.id);
+    for (const row of rows) {
+      const data = parseSubmission(row.submission_data);
+      const raw = data[customField.id];
+      if (Array.isArray(raw) || typeof raw !== 'string' || !raw.trim()) continue;
+      const choices = parseCustomValues(raw);
+      if (choices.length === 0) continue;
+      const next = { ...data, [customField.id]: choices };
+      const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', row.id);
+      if (error) throw new Error(error.message || 'Failed to store Custom Values as dropdown choices');
+      row.submission_data = next;
+    }
+  }
 }
 
 function applyAnswerScore(

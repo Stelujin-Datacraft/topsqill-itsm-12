@@ -108,6 +108,8 @@ export const SOURCE_FORM_OPTIONS = ['Asset Register', 'Entity', 'None'] as const
 export { ASSESSMENT_APPROACH_OPTIONS, QUESTION_RESPONSE_OPTIONS, PREVIOUS_QUESTION_RESPONSE_OPTIONS, QUESTION_REQUIRED_OPTIONS } from '@/lib/grc/riskAssessmentStarters';
 export const CUSTOM_SELECTION_OPTIONS = ['One choice', 'Multiple choices'] as const;
 export const ANSWER_RATING_OPTIONS = ['1', '2', '3', '4', '5'] as const;
+export const CUSTOM_VALUE_OPTIONS = ['Mitigate', 'Transfer', 'Avoid', 'Accept'] as const;
+export const VALUE_WEIGHT_OPTIONS = ['0', '1', '2', '3', '4', '5'] as const;
 export const PREVIOUS_ENTITY_PAGE_NAMES: Record<string, string> = {
   'Group Identification': 'Type Identification',
   'Roll-up': 'Assessment and Roll-up',
@@ -125,6 +127,7 @@ export type EntityFieldType =
   | 'text'
   | 'textarea'
   | 'select'
+  | 'multi-select'
   | 'date'
   | 'number'
   | 'file'
@@ -156,6 +159,8 @@ export interface EntityFieldSpec {
   previousTooltip?: string;
   /** Only an administrator sees this field. The owner questionnaire hides it. */
   adminOnly?: boolean;
+  /** Starter field type from the previous Entity Management release. Provision changes only this type. */
+  previousType?: EntityFieldType;
 }
 
 export interface EntityFormSpec {
@@ -396,11 +401,11 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_category', label: 'Question Category', type: 'text', required: true, page: 'Question' },
       { key: 'question_text', label: 'Question', type: 'text', required: true, page: 'Question' },
       { key: 'response_type', label: 'Response Type', type: 'select', required: true, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, defaultValue: 'Text' },
-      { key: 'custom_values', label: 'Custom Values', type: 'textarea', required: false, page: 'Question', placeholder: 'One value per line', tooltip: 'Used when Response Type is Custom Values. Enter one choice per line, for example Mitigate, Transfer, Avoid, and Accept. The questionnaire shows these choices.' },
+      { key: 'custom_values', label: 'Custom Values', type: 'multi-select', previousType: 'textarea', required: false, page: 'Question', options: CUSTOM_VALUE_OPTIONS, placeholder: 'Select choices', tooltip: 'Used when Response Type is Custom Values. Select the allowed choices. The questionnaire shows these choices as a dropdown. An administrator can add or remove choices in Form Builder.', previousTooltip: 'Used when Response Type is Custom Values. Enter one choice per line, for example Mitigate, Transfer, Avoid, and Accept. The questionnaire shows these choices.' },
       { key: 'custom_selection', label: 'Custom Selection', type: 'select', required: false, page: 'Question', options: CUSTOM_SELECTION_OPTIONS, defaultValue: 'One choice', tooltip: 'Used when Response Type is Custom Values. One choice lets the user select one value. Multiple choices lets the user select more than one.' },
       { key: 'rating_choices', label: 'Rating Choices', type: 'textarea', required: false, page: 'Question', readOnly: true, tooltip: 'Filled from the assessment likelihood or impact scale. The generated answer uses these as a dropdown.' },
       { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', defaultValue: '1', adminOnly: true, tooltip: 'Weight of this question in the questionnaire score. Only an administrator sees this field.' },
-      { key: 'value_weights', label: 'Value Weights', type: 'textarea', required: false, page: 'Question', adminOnly: true, placeholder: 'One choice=weight per line', tooltip: 'Weight of each dropdown answer. Example: Yes=1. Only an administrator sees this field.' },
+      { key: 'value_weights', label: 'Value Weights', type: 'select', previousType: 'textarea', required: false, page: 'Question', options: VALUE_WEIGHT_OPTIONS, adminOnly: true, tooltip: 'Weight of each dropdown answer. Choose the weight for each choice. Only an administrator sees this field.', previousTooltip: 'Weight of each dropdown answer. Example: Yes=1. Only an administrator sees this field.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question' },
       { key: 'required_question', label: 'Required', type: 'select', required: true, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, defaultValue: 'Yes', tooltip: 'Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on that questionnaire answer without changing this question or other questionnaires.', previousTooltip: 'Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on one generated questionnaire without changing this question or other questionnaires.' },
       { key: 'questionnaire_answers', label: 'Answers', type: 'child-cross-reference', required: false, page: 'Answers', readOnly: true, tooltip: 'Questionnaire answers linked to this question. The answer record points back to this question.' },
@@ -443,17 +448,17 @@ export const ENTITY_MANAGEMENT_FORMS: readonly EntityFormSpec[] = [
       { key: 'question_category', label: 'Question Category', type: 'text', required: false, page: 'Question', readOnly: true },
       { key: 'question_text', label: 'Question', type: 'textarea', required: true, page: 'Question', readOnly: true },
       { key: 'response_type', label: 'Response Type', type: 'select', required: false, page: 'Question', options: QUESTION_RESPONSE_OPTIONS, readOnly: true },
-      { key: 'custom_values', label: 'Custom Values', type: 'textarea', required: false, page: 'Question', readOnly: true, tooltip: 'Copied from the question. These are the choices for a Custom Values response.' },
+      { key: 'custom_values', label: 'Custom Values', type: 'multi-select', previousType: 'textarea', required: false, page: 'Question', options: CUSTOM_VALUE_OPTIONS, readOnly: true, tooltip: 'Copied from the question. These are the choices for a Custom Values response.', previousTooltip: 'Copied from the question. These are the choices for a Custom Values response.' },
       { key: 'custom_selection', label: 'Custom Selection', type: 'select', required: false, page: 'Question', options: CUSTOM_SELECTION_OPTIONS, readOnly: true, tooltip: 'Copied from the question. One choice or Multiple choices.' },
       { key: 'rating_choices', label: 'Rating Choices', type: 'textarea', required: false, page: 'Question', readOnly: true, tooltip: 'Copied from the assessment likelihood or impact scale. The answer uses these as a dropdown.' },
       { key: 'question_weight', label: 'Question Weight', type: 'number', required: false, page: 'Question', readOnly: true, adminOnly: true, tooltip: 'Copied from the question. Only an administrator sees this field.' },
-      { key: 'value_weights', label: 'Value Weights', type: 'textarea', required: false, page: 'Question', readOnly: true, adminOnly: true, tooltip: 'Copied from the question. Only an administrator sees this field.' },
+      { key: 'value_weights', label: 'Value Weights', type: 'select', previousType: 'textarea', required: false, page: 'Question', options: VALUE_WEIGHT_OPTIONS, readOnly: true, adminOnly: true, tooltip: 'Copied from the question. The weight of each dropdown choice. Only an administrator sees this field.', previousTooltip: 'Copied from the question. Only an administrator sees this field.' },
       { key: 'guidance', label: 'Guidance', type: 'textarea', required: false, page: 'Question', readOnly: true },
       { key: 'required_question', label: 'Required', type: 'select', required: false, page: 'Question', options: QUESTION_REQUIRED_OPTIONS, adminOnly: true, tooltip: 'Copied from the question when this questionnaire is generated. Only an administrator sees this field. The person answering the questionnaire does not. An administrator can set Yes or No on this questionnaire answer. Yes means this question must be answered before submit.', previousTooltip: 'Copied from the question when this questionnaire is generated. An administrator can set Yes or No on the questionnaire. Yes means this question must be answered before submit.' },
       { key: 'answer_yes_no', label: 'Yes or No Answer', type: 'select', required: false, page: 'Answer', options: YES_NO_OPTIONS, tooltip: 'Use this when Response Type is Yes or No.' },
       { key: 'answer_rating', label: 'Rating Answer', type: 'select', required: false, page: 'Answer', options: ANSWER_RATING_OPTIONS, tooltip: 'Use this when Response Type is Rating 1 to 5.' },
       { key: 'answer_text', label: 'Text Answer', type: 'textarea', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Text, or to add detail to another answer.' },
-      { key: 'answer_custom', label: 'Custom Value Answer', type: 'text', required: false, page: 'Answer', tooltip: 'Use this when Response Type is Custom Values. The user selects from the Custom Values copied from the question. Multiple choices are stored one per line.' },
+      { key: 'answer_custom', label: 'Custom Value Answer', type: 'select', previousType: 'text', required: false, page: 'Answer', options: CUSTOM_VALUE_OPTIONS, tooltip: 'Use this when Response Type is Custom Values. Select from the Custom Values copied from the question. Multiple choices are stored one per line.', previousTooltip: 'Use this when Response Type is Custom Values. The user selects from the Custom Values copied from the question. Multiple choices are stored one per line.' },
       { key: 'answer_notes', label: 'Notes', type: 'textarea', required: false, page: 'Answer' },
       { key: 'answer_evidence', label: 'Evidence', type: 'file', required: false, page: 'Answer', tooltip: 'Evidence for this answer. This is separate from the entity evidence file.' },
       { key: 'answer_complete', label: 'Answer Complete', type: 'select', required: false, page: 'Answer', options: QUESTION_REQUIRED_OPTIONS, readOnly: true, tooltip: 'Yes when the answer is not empty. SQL sets this from the answer fields.' },
