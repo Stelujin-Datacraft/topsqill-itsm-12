@@ -25,6 +25,7 @@ import '@xyflow/react/dist/style.css';
 import { WorkflowNode, WorkflowConnection } from '@/types/workflow';
 import { StartNode } from './nodes/StartNode';
 import { ConditionNode } from './nodes/ConditionNode';
+import { conditionPathLabel } from '@/lib/conditionPaths';
 import { WaitNode } from './nodes/WaitNode';
 import { EndNode } from './nodes/EndNode';
 import { ActionNode } from './nodes/ActionNode';
@@ -227,7 +228,14 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
     });
 
     setReactFlowEdges(currentEdges => {
-      const newEdgeData = connections.map(c => `${c.id}:${c.label || ''}`).sort().join(',');
+      const edgeLabel = (conn: WorkflowConnection) => {
+        const source = nodes.find((node) => node.id === conn.source);
+        if (source?.type === 'condition') {
+          return conditionPathLabel(source.data?.config, conn.target, conn.label || '');
+        }
+        return conn.label || '';
+      };
+      const newEdgeData = connections.map(c => `${c.id}:${edgeLabel(c)}`).sort().join(',');
       const currentEdgeData = currentEdges.map(e => `${e.id}:${e.data?.label || ''}`).sort().join(',');
       
       if (newEdgeData === currentEdgeData) {
@@ -241,7 +249,7 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
         sourceHandle: conn.sourceHandle,
         targetHandle: conn.targetHandle,
         type: 'labeled',
-        data: { label: conn.label || '' },
+        data: { label: edgeLabel(conn) },
       }));
     });
   }, [setReactFlowNodes, setReactFlowEdges]);
@@ -785,6 +793,7 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
           key={selectedNode.id}
           node={selectedNode}
           workflowNodes={workflowNodes}
+          workflowConnections={workflowConnections}
           workflowId={workflowId}
           projectId={projectId}
           triggerFormId={triggerFormId}

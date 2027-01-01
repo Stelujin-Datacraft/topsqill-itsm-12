@@ -42,6 +42,8 @@ import { useTriggerManagement } from '@/hooks/useTriggerManagement';
 import { useToast } from '@/hooks/use-toast';
 import { useRoles } from '@/hooks/useRoles';
 import { EnhancedCondition } from '@/types/conditions';
+import { conditionPathLabel } from '@/lib/conditionPaths';
+import { WorkflowConnection } from '@/types/workflow';
 import { FormFieldOption } from '@/types/conditions';
 import { backend as supabase } from '@/services/api';
 import { logFormAuditEvent } from '@/utils/formAuditLogger';
@@ -59,9 +61,10 @@ interface NodeConfigPanelProps {
   onClose: () => void;
   onSave: () => void;
   workflowNodes?: WorkflowNode[];
+  workflowConnections?: WorkflowConnection[];
 }
 
-export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, triggerFormName, formFields = [], onConfigChange, onDelete, onClose, onSave, workflowNodes = [] }: NodeConfigPanelProps) {
+export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, triggerFormName, formFields = [], onConfigChange, onDelete, onClose, onSave, workflowNodes = [], workflowConnections = [] }: NodeConfigPanelProps) {
   const { createTrigger, deleteTrigger, loading } = useTriggerManagement();
   const { users: organizationUsers, loading: loadingUsers } = useOrganizationUsers();
   const { roles, loading: loadingRoles } = useRoles();
@@ -1803,18 +1806,57 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
           </div>
         );
 
-      case 'condition':
+      case 'condition': {
+        const outgoing = workflowConnections.filter((connection) => connection.source === node.id);
+        const paths = outgoing.map((connection) => {
+          const target = workflowNodes.find((item) => item.id === connection.target);
+          const fallback = connection.sourceHandle === 'true' || connection.sourceHandle === 'false'
+            ? `${target?.label || 'Path'} (${connection.sourceHandle})`
+            : (target?.label || 'Path');
+          return {
+            id: connection.target,
+            name: conditionPathLabel(localConfig, connection.target, fallback),
+          };
+        });
         return (
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-2">
               <Sparkles className="h-4 w-4 text-module-query" />
               <Label>Enhanced Condition Builder</Label>
             </div>
+
+            <div className="space-y-2">
+              <Label>Paths</Label>
+              {paths.length === 0 ? (
+                <p className="text-xs text-muted-foreground">Connect the true and false handles, then name each path.</p>
+              ) : paths.map((path) => (
+                <div key={path.id} className="space-y-1">
+                  <Label className="text-xs">Path name</Label>
+                  <Input
+                    value={(localConfig?.conditionPaths || []).find((item: { targetNodeId: string }) => item.targetNodeId === path.id)?.name || ''}
+                    placeholder={path.name}
+                    onChange={(event) => {
+                      const name = event.target.value;
+                      setLocalConfig((prev: any) => {
+                        const existing = Array.isArray(prev?.conditionPaths) ? prev.conditionPaths : [];
+                        const nextPaths = existing.some((item: { targetNodeId: string }) => item.targetNodeId === path.id)
+                          ? existing.map((item: { targetNodeId: string; name: string }) => item.targetNodeId === path.id ? { ...item, name } : item)
+                          : [...existing, { targetNodeId: path.id, name }];
+                        const newConfig = { ...prev, conditionPaths: nextPaths };
+                        syncToParent(newConfig);
+                        return newConfig;
+                      });
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
             
             <EnhancedConditionBuilder
               value={localConfig?.enhancedCondition}
               triggerFormId={triggerFormId}
               triggerFormName={triggerFormName}
+              paths={paths}
               onChange={(condition: EnhancedCondition) => {
                 const flc = condition.fieldLevelCondition
                   || condition.conditions?.[0]?.fieldLevelCondition;
@@ -1837,6 +1879,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             />
           </div>
         );
+      }
 
       case 'wait':
         return (

@@ -107,9 +107,10 @@ interface EnhancedConditionBuilderProps {
   onChange: (condition: EnhancedCondition) => void;
   triggerFormId?: string;
   triggerFormName?: string;
+  paths?: Array<{ id: string; name: string }>;
 }
 
-export function EnhancedConditionBuilder({ value, onChange, triggerFormId, triggerFormName }: EnhancedConditionBuilderProps) {
+export function EnhancedConditionBuilder({ value, onChange, triggerFormId, triggerFormName, paths = [] }: EnhancedConditionBuilderProps) {
   const [conditions, setConditions] = useState<ConditionItem[]>(() => {
     if (value?.conditions && value.conditions.length > 0) {
       return value.conditions;
@@ -337,6 +338,45 @@ export function EnhancedConditionBuilder({ value, onChange, triggerFormId, trigg
             onChange={(updated) => handleConditionChange(condition.id, updated)}
             onRemove={() => handleRemoveCondition(condition.id)}
           />
+
+          {paths.length > 0 && (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <div>
+                <Label className="text-xs">When true, follow</Label>
+                <Select
+                  value={condition.truePathId || '__default_true'}
+                  onValueChange={(value) => handleConditionChange(condition.id, { truePathId: value === '__default_true' ? undefined : value })}
+                >
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Select path" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__default_true">True path</SelectItem>
+                    {paths.map((path) => (
+                      <SelectItem key={`true-${condition.id}-${path.id}`} value={path.id}>{path.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="text-xs">When false, follow</Label>
+                <Select
+                  value={condition.falsePathId || '__default_false'}
+                  onValueChange={(value) => handleConditionChange(condition.id, { falsePathId: value === '__default_false' ? undefined : value })}
+                >
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Select path" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__default_false">False path</SelectItem>
+                    {paths.map((path) => (
+                      <SelectItem key={`false-${condition.id}-${path.id}`} value={path.id}>{path.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
           
           {/* Per-condition logical operator selector - only show if not last condition AND not in manual mode */}
           {index < conditions.length - 1 && !useManualExpression && (

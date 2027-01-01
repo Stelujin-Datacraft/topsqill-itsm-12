@@ -121,6 +121,8 @@ export interface ConditionItem {
   fieldLevelCondition?: FieldLevelCondition;
   // Logical operator to combine with the NEXT condition (not applicable for last item)
   logicalOperatorWithNext?: LogicalOperator;
+  truePathId?: string;
+  falsePathId?: string;
 }
 
 export interface EnhancedCondition {
