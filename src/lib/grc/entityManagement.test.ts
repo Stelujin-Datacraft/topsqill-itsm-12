@@ -408,6 +408,9 @@ const answerRoleField = db.tables.form_fields.find((row) => row.form_id === answ
 const hrAnswers = db.tables.form_submissions.filter((row) => row.form_id === answerForm.id && row.submission_data[answerRoleField.id] === 'Assessment');
 assert.equal(hrAnswers.length, 8);
 assert.equal(db.tables.form_submissions.filter((row) => row.form_id === answerForm.id && row.submission_data[answerRoleField.id] === 'Template').length, 5000);
+const libraryAnswerField = db.tables.form_fields.find((row) => row.form_id === questionForm.id && JSON.parse(row.custom_config).libraryKey === 'library_answer');
+const linkedQuestions = db.tables.form_submissions.filter((row) => row.form_id === questionForm.id && Array.isArray(row.submission_data[libraryAnswerField.id]) && row.submission_data[libraryAnswerField.id].length > 0);
+assert.equal(linkedQuestions.length, 5000);
 const questionText = db.tables.form_fields.find((row) => row.form_id === answerForm.id && row.label === 'Question');
 assert.ok(hrAnswers.every((row) => String(row.submission_data[questionText.id] || '').length > 0));
 const questionAnswerField = db.tables.form_fields.find((row) => row.form_id === questionForm.id && row.label === 'Question');

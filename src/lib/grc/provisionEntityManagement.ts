@@ -1847,6 +1847,16 @@ async function insertInBatches(client: DbClient, rows: Array<Record<string, unkn
   }
 }
 
+async function updateInParallel(
+  rows: Array<{ id: string; submission_data: Record<string, unknown> }>,
+  update: (row: { id: string; submission_data: Record<string, unknown> }) => Promise<void>,
+) {
+  const workers = 20;
+  for (let index = 0; index < rows.length; index += workers) {
+    await Promise.all(rows.slice(index, index + workers).map((row) => update(row)));
+  }
+}
+
 async function ensureLibraryQuestions(
   client: DbClient,
   input: ProvisionEntityInput,
@@ -1935,15 +1945,21 @@ async function ensureLibraryAnswers(
     const linked = firstReference(data[sourceQuestion]);
     if (linked?.id) byQuestion.set(linked.id, answer);
   }
+  const links: Array<{ id: string; submission_data: Record<string, unknown> }> = [];
   for (const question of questions) {
     const answer = byQuestion.get(question.id);
     if (!answer) continue;
     const data = parseSubmission(question.submission_data);
     if (linkMatches(data[libraryAnswer], answer)) continue;
-    const next = { ...data, [libraryAnswer]: crossRefValue([answer], answerFormId) };
-    const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', question.id);
-    if (error) throw new Error(error.message || 'Failed to link the Answer Library record');
+    links.push({
+      id: question.id,
+      submission_data: { ...data, [libraryAnswer]: crossRefValue([answer], answerFormId) },
+    });
   }
+  await updateInParallel(links, async (row) => {
+    const { error } = await client.from('form_submissions').update({ submission_data: row.submission_data }).eq('id', row.id);
+    if (error) throw new Error(error.message || 'Failed to link the Answer Library record');
+  });
 }
 
 /** Adds Custom Values to the unchanged starter question that asks for a risk response. */
