@@ -30,6 +30,8 @@
     "accessControl": "Control de acceso",
     "sqlBuilder": "Constructor SQL",
     "formBuilder": "Constructor de formularios",
+    "templates": "Plantillas",
+    "assessments": "Evaluaciones",
     "workflows": "Flujos de trabajo",
     "reportAnalytics": "Análisis de informes",
     "relationshipMap": "Mapa de relaciones",

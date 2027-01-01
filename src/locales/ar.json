@@ -30,6 +30,8 @@
     "accessControl": "التحكم في الوصول",
     "sqlBuilder": "منشئ SQL",
     "formBuilder": "منشئ النماذج",
+    "templates": "القوالب",
+    "assessments": "التقييمات",
     "workflows": "سير العمل",
     "reportAnalytics": "تحليلات التقارير",
     "relationshipMap": "خريطة العلاقات",

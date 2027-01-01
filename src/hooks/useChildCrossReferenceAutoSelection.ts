@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { backend as supabase } from '@/services/api';
+import { loadFormSubmissions } from '@/lib/loadFormSubmissions';
 
 interface AutoSelectedRecord {
   id: string;
@@ -59,17 +60,10 @@ export function useChildCrossReferenceAutoSelection({
 
         console.log('Current submission ref ID:', currentSubmissionRefId?.data?.submission_ref_id);
 
-        // Query all submissions from the parent form
-        const { data: parentSubmissions, error: submissionsError } = await supabase
-          .from('form_submissions')
-          .select('id, submission_ref_id, submission_data')
-          .eq('form_id', parentFormId);
+        // Query all submissions from the parent form. The API returns at most 1000 rows per request.
+        const parentSubmissions = await loadFormSubmissions(supabase, parentFormId);
 
-        if (submissionsError) {
-          throw submissionsError;
-        }
-
-        console.log('Found parent submissions:', parentSubmissions?.length);
+        console.log('Found parent submissions:', parentSubmissions.length);
 
         // Find submissions that have selected the current record
         const matchingSubmissions: AutoSelectedRecord[] = [];
@@ -125,8 +119,8 @@ export function useChildCrossReferenceAutoSelection({
               }
 
               matchingSubmissions.push({
-                id: submission.id,
-                submission_ref_id: submission.submission_ref_id || `SUB-${submission.id.slice(0, 8)}`,
+                id: String(submission.id || ''),
+                submission_ref_id: String(submission.submission_ref_id || `SUB-${String(submission.id || '').slice(0, 8)}`),
                 form_id: parentFormId,
                 displayData
               });
@@ -188,17 +182,10 @@ export function useChildCrossReferenceAutoSelection({
 
           console.log('Current submission ref ID:', currentSubmissionRefId?.data?.submission_ref_id);
 
-          // Query all submissions from the parent form
-          const { data: parentSubmissions, error: submissionsError } = await supabase
-            .from('form_submissions')
-            .select('id, submission_ref_id, submission_data')
-            .eq('form_id', parentFormId);
+          // Query all submissions from the parent form. The API returns at most 1000 rows per request.
+          const parentSubmissions = await loadFormSubmissions(supabase, parentFormId);
 
-          if (submissionsError) {
-            throw submissionsError;
-          }
-
-          console.log('Found parent submissions:', parentSubmissions?.length);
+          console.log('Found parent submissions:', parentSubmissions.length);
 
           // Find submissions that have selected the current record
           const matchingSubmissions: AutoSelectedRecord[] = [];
@@ -253,8 +240,8 @@ export function useChildCrossReferenceAutoSelection({
                 }
 
                 matchingSubmissions.push({
-                  id: submission.id,
-                  submission_ref_id: submission.submission_ref_id || `SUB-${submission.id.slice(0, 8)}`,
+                  id: String(submission.id || ''),
+                  submission_ref_id: String(submission.submission_ref_id || `SUB-${String(submission.id || '').slice(0, 8)}`),
                   form_id: parentFormId,
                   displayData
                 });

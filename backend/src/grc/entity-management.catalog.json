@@ -4,8 +4,8 @@
       "referenceId": "grc.entity-group",
       "name": "Entity Group",
       "previousName": "Entity Type",
-      "description": "A grouping of similar entities, such as Departments, and a roll-up method. The Entities cross-reference lists entities in this group. Use the filter on that cross-reference to narrow the list.",
-      "previousDescription": "A grouping of entities that share entity classes and a roll-up method. The Entities cross-reference lists entities in this type. Use the filter on that cross-reference to narrow the list.",
+      "description": "A grouping of similar entities, such as Departments. The Entities list shows every entity that selected this group. Roll-up uses the group method, and the starter SQL uses Highest.",
+      "previousDescription": "A grouping of similar entities, such as Departments, and a roll-up method. The Entities cross-reference lists entities in this group. Use the filter on that cross-reference to narrow the list.",
       "submissionPrefix": "EGR",
       "pages": [
         "Group Identification",
@@ -151,13 +151,13 @@
     {
       "referenceId": "grc.entity",
       "name": "Entity",
-      "description": "The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. Select the upstream entity on the child. The parent then lists that child automatically.",
-      "previousDescription": "The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. An entity can refer to an existing Asset Register record.",
+      "description": "The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. Select Entity Groups and Risk Assessments separately. Select the upstream entity on the child. The parent then lists that child automatically.",
+      "previousDescription": "The scope for GRC records. An entity can be a company, department, business unit, process, location, application, asset, or vendor. An asset can also be an entity. Select the upstream entity on the child. The parent then lists that child automatically.",
       "submissionPrefix": "ENT",
       "pages": [
         "Entity Identification",
         "Classification and Ownership",
-        "Questionnaires",
+        "Assessments",
         "Score and Review",
         "Lifecycle and Evidence"
       ],
@@ -207,26 +207,27 @@
           "type": "cross-reference",
           "required": true,
           "page": "Classification and Ownership",
-          "tooltip": "Select every methodology that applies, such as Operational Risk Assessment or IT Risk Assessment. This is separate from Entity Group. Each selected assessment gets its own questionnaire."
+          "tooltip": "Select every methodology that applies, such as Operational Risk Assessment or IT Risk Assessment. This is separate from Entity Group. Each selected assessment gets its own assessment record."
         },
         {
           "key": "entity_record",
           "label": "Entity Record",
           "type": "cross-reference",
           "required": false,
-          "page": "Questionnaires",
+          "page": "Assessments",
           "visible": false,
           "readOnly": true,
-          "tooltip": "This entity. Questionnaire generation uses it so each questionnaire links back to this entity. An administrator can change the workflow later."
+          "tooltip": "This entity. Assessment generation uses it so each assessment links back to this entity. An administrator can change the workflow later."
         },
         {
           "key": "questionnaires",
-          "label": "Questionnaires",
+          "label": "Assessments",
           "type": "child-cross-reference",
           "required": false,
-          "page": "Questionnaires",
+          "page": "Assessments",
           "readOnly": true,
-          "tooltip": "Questionnaires generated for this entity, one for each selected Risk Assessment. The entity owner answers the questions on those questionnaires."
+          "previousLabel": "Questionnaires",
+          "tooltip": "Assessments generated for this entity, one for each selected Risk Assessment. The entity owner answers the questions on those assessments."
         },
         {
           "key": "refers_to_existing_record",
@@ -259,16 +260,8 @@
           "type": "text",
           "required": false,
           "page": "Classification and Ownership",
-          "placeholder": "Asset ID or other source record identifier",
+          "placeholder": "Source record identifier",
           "tooltip": "Identifier of the existing record this entity refers to. Generation does not write back to that record."
-        },
-        {
-          "key": "linked_asset",
-          "label": "Linked Asset",
-          "type": "cross-reference",
-          "required": false,
-          "page": "Classification and Ownership",
-          "tooltip": "Use this when the entity is also an Asset Register record."
         },
         {
           "key": "entity_owner",
@@ -650,8 +643,10 @@
     },
     {
       "referenceId": "grc.risk-assessment-question",
-      "name": "Risk Assessment Question",
-      "description": "One question in a Risk Assessment. Each assessment has its own questions. An administrator can change the question text, response type, and guidance later.",
+      "name": "Question Library",
+      "previousName": "Risk Assessment Question",
+      "description": "One question in the Question Library. Each question links to its Answer Library record. A Risk Assessment uses the questions marked for that assessment. An administrator can change the question text, response type, and guidance later.",
+      "previousDescription": "One question in a Risk Assessment. Each assessment has its own questions. An administrator can change the question text, response type, and guidance later.",
       "submissionPrefix": "RAQ",
       "pages": [
         "Question",
@@ -807,8 +802,29 @@
             "No"
           ],
           "defaultValue": "Yes",
-          "tooltip": "Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on that questionnaire answer without changing this question or other questionnaires.",
-          "previousTooltip": "Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on one generated questionnaire without changing this question or other questionnaires."
+          "tooltip": "Starting value copied onto each new assessment. Yes means that assessment cannot be submitted until this question has an answer. An administrator can change Required on that assessment answer without changing this question or other assessments.",
+          "previousTooltip": "Starting value copied onto each new questionnaire. Yes means that questionnaire cannot be submitted until this question has an answer. An administrator can change Required on that questionnaire answer without changing this question or other questionnaires."
+        },
+        {
+          "key": "include_in_assessment",
+          "label": "Use in Generated Assessment",
+          "type": "select",
+          "required": true,
+          "page": "Question",
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "defaultValue": "Yes",
+          "tooltip": "Yes copies this question onto a generated assessment for the linked Risk Assessment. No keeps the question in the library only."
+        },
+        {
+          "key": "library_answer",
+          "label": "Answer Library",
+          "type": "cross-reference",
+          "required": false,
+          "page": "Answers",
+          "tooltip": "The Answer Library record for this question. The answer record points back to this question."
         },
         {
           "key": "questionnaire_answers",
@@ -817,7 +833,7 @@
           "required": false,
           "page": "Answers",
           "readOnly": true,
-          "tooltip": "Questionnaire answers linked to this question. The answer record points back to this question."
+          "tooltip": "Answer Library records linked to this question. The answer record points back to this question."
         },
         {
           "key": "lifecycle_status",
@@ -840,68 +856,74 @@
     },
     {
       "referenceId": "grc.entity-questionnaire",
-      "name": "Entity Questionnaire",
-      "description": "A questionnaire generated for one entity and one Risk Assessment. Questions are copied from that assessment. The entity owner answers them. Answers are not written on the shared Risk Assessment Question.",
+      "name": "Assessment",
+      "previousName": "Entity Questionnaire",
+      "description": "An assessment generated for one entity and one Risk Assessment. Questions come from the Question Library. The entity owner answers them. Answers are saved on Answer Library records for this assessment. The shared question is not changed.",
+      "previousDescription": "A questionnaire generated for one entity and one Risk Assessment. Questions are copied from that assessment. The entity owner answers them. Answers are not written on the shared Risk Assessment Question.",
       "submissionPrefix": "EQR",
       "pages": [
-        "Questionnaire",
+        "Assessment",
         "Lifecycle"
       ],
       "fields": [
         {
           "key": "questionnaire_name",
-          "label": "Questionnaire Name",
+          "label": "Assessment Name",
           "type": "text",
           "required": true,
-          "page": "Questionnaire",
+          "page": "Assessment",
           "validation": {
             "trim": true
-          }
+          },
+          "previousLabel": "Questionnaire Name"
         },
         {
           "key": "entity",
           "label": "Entity",
           "type": "cross-reference",
           "required": true,
-          "page": "Questionnaire",
-          "tooltip": "The entity this questionnaire was generated for."
+          "page": "Assessment",
+          "tooltip": "The entity this assessment was generated for."
         },
         {
           "key": "risk_assessment",
           "label": "Risk Assessment",
           "type": "cross-reference",
           "required": true,
-          "page": "Questionnaire",
+          "page": "Assessment",
           "visible": false,
           "adminOnly": true,
-          "tooltip": "The assessment whose questions were copied onto this questionnaire."
+          "tooltip": "The methodology whose questions were copied onto this assessment."
         },
         {
           "key": "questionnaire_owner",
-          "label": "Questionnaire Owner",
+          "label": "Assessment Owner",
           "type": "user-picker",
           "required": false,
-          "page": "Questionnaire",
+          "page": "Assessment",
+          "previousLabel": "Questionnaire Owner",
           "tooltip": "Copied from the Entity Owner. This person answers the questions."
         },
         {
           "key": "questionnaire_reviewer",
-          "label": "Questionnaire Reviewer",
+          "label": "Assessment Reviewer",
           "type": "user-picker",
           "required": false,
-          "page": "Questionnaire",
-          "tooltip": "The person who reviews the questionnaire after the owner sends it for review."
+          "page": "Assessment",
+          "previousLabel": "Questionnaire Reviewer",
+          "tooltip": "The person who reviews the assessment after the owner sends it for review."
         },
         {
           "key": "questionnaire_record",
-          "label": "Questionnaire Record",
+          "label": "Assessment Record",
           "type": "cross-reference",
           "required": false,
-          "page": "Questionnaire",
+          "page": "Assessment",
           "visible": false,
           "readOnly": true,
           "adminOnly": true,
-          "tooltip": "This questionnaire. Answer generation uses it so each answer links back to this questionnaire."
+          "previousLabel": "Questionnaire Record",
+          "tooltip": "This assessment. Answer generation uses it so each answer links back to this assessment."
         },
         {
           "key": "questions",
@@ -909,7 +931,7 @@
           "previousLabel": "Questions",
           "type": "cross-reference",
           "required": false,
-          "page": "Questionnaire",
+          "page": "Assessment",
           "visible": false,
           "readOnly": true,
           "tooltip": "Source questions used by the answer generation workflow."
@@ -919,16 +941,16 @@
           "label": "Questions",
           "type": "number",
           "required": false,
-          "page": "Questionnaire",
+          "page": "Assessment",
           "enabled": false,
-          "tooltip": "Number of questions on this questionnaire."
+          "tooltip": "Number of questions on this assessment."
         },
         {
           "key": "questions_answered",
           "label": "Answered",
           "type": "number",
           "required": false,
-          "page": "Questionnaire",
+          "page": "Assessment",
           "enabled": false,
           "tooltip": "Questions whose answer is not empty. Calculated by SQL."
         },
@@ -937,7 +959,7 @@
           "label": "Remaining",
           "type": "number",
           "required": false,
-          "page": "Questionnaire",
+          "page": "Assessment",
           "enabled": false,
           "tooltip": "Questions whose answer is still empty. Calculated by SQL."
         },
@@ -946,7 +968,7 @@
           "label": "Score",
           "type": "number",
           "required": false,
-          "page": "Questionnaire",
+          "page": "Assessment",
           "enabled": false,
           "tooltip": "Weighted score from the answered dropdown questions. An administrator can change the question weights and the SQL."
         },
@@ -956,10 +978,10 @@
           "previousLabel": "Answers",
           "type": "child-cross-reference",
           "required": false,
-          "page": "Questionnaire",
+          "page": "Assessment",
           "visible": false,
           "readOnly": true,
-          "tooltip": "Hidden link used by questionnaire counts. Each question category has its own page and cross-reference grid.",
+          "tooltip": "Hidden link used by assessment counts. Each question category has its own page and cross-reference grid.",
           "previousTooltip": "Edit the answer, notes, and evidence beside each question. The response is saved on that question’s answer record."
         },
         {
@@ -982,8 +1004,10 @@
     },
     {
       "referenceId": "grc.questionnaire-answer",
-      "name": "Questionnaire Answer",
-      "description": "The entity owner answer to one questionnaire question. The question text is copied from the Risk Assessment Question. The shared question is not changed.",
+      "name": "Answer Library",
+      "previousName": "Questionnaire Answer",
+      "description": "The answer for one Question Library question. A template answer stays linked to its question. An assessment answer also links to the generated assessment. The shared question is not changed.",
+      "previousDescription": "The entity owner answer to one questionnaire question. The question text is copied from the Risk Assessment Question. The shared question is not changed.",
       "submissionPrefix": "QAN",
       "pages": [
         "Question",
@@ -992,19 +1016,35 @@
       ],
       "fields": [
         {
-          "key": "questionnaire",
-          "label": "Questionnaire",
-          "type": "cross-reference",
+          "key": "answer_role",
+          "label": "Answer Role",
+          "type": "select",
           "required": true,
-          "page": "Question"
+          "page": "Question",
+          "options": [
+            "Template",
+            "Assessment"
+          ],
+          "defaultValue": "Assessment",
+          "tooltip": "Template is the library answer linked to the question. Assessment is the answer on one generated assessment."
         },
         {
-          "key": "source_question",
-          "label": "Source Question",
+          "key": "questionnaire",
+          "label": "Assessment",
           "type": "cross-reference",
           "required": false,
           "page": "Question",
-          "tooltip": "The Risk Assessment Question this answer was copied from."
+          "previousLabel": "Questionnaire",
+          "tooltip": "The generated assessment this answer belongs to. A template answer leaves this empty."
+        },
+        {
+          "key": "source_question",
+          "label": "Question Library",
+          "type": "cross-reference",
+          "required": false,
+          "page": "Question",
+          "previousLabel": "Source Question",
+          "tooltip": "The Question Library record this answer belongs to."
         },
         {
           "key": "question_id",
@@ -1145,8 +1185,8 @@
             "No"
           ],
           "adminOnly": true,
-          "tooltip": "Copied from the question when this questionnaire is generated. Only an administrator sees this field. The person answering the questionnaire does not. An administrator can set Yes or No on this questionnaire answer. Yes means this question must be answered before submit.",
-          "previousTooltip": "Copied from the question when this questionnaire is generated. An administrator can set Yes or No on the questionnaire. Yes means this question must be answered before submit."
+          "tooltip": "Copied from the question when this assessment is generated. Only an administrator sees this field. The person answering the assessment does not. An administrator can set Yes or No on this assessment answer. Yes means this question must be answered before submit.",
+          "previousTooltip": "Copied from the question when this questionnaire is generated. Only an administrator sees this field. The person answering the questionnaire does not. An administrator can set Yes or No on this questionnaire answer. Yes means this question must be answered before submit."
         },
         {
           "key": "answer_yes_no",
@@ -1357,13 +1397,13 @@
       ]
     },
     {
-      "sourceReferenceId": "grc.entity",
-      "libraryKey": "linked_asset",
-      "targetReferenceId": "grc.asset-register",
-      "targetFormName": "Asset Register",
+      "sourceReferenceId": "grc.risk-assessment-question",
+      "libraryKey": "library_answer",
+      "targetReferenceId": "grc.questionnaire-answer",
+      "targetFormName": "Answer Library",
       "displayKeys": [
-        "asset_id",
-        "asset_name"
+        "question_id",
+        "question_text"
       ]
     },
     {
@@ -1400,7 +1440,7 @@
       "sourceReferenceId": "grc.entity-questionnaire",
       "libraryKey": "questionnaire_record",
       "targetReferenceId": "grc.entity-questionnaire",
-      "targetFormName": "Entity Questionnaire",
+      "targetFormName": "Assessment",
       "displayKeys": [
         "questionnaire_name"
       ]
@@ -1409,7 +1449,7 @@
       "sourceReferenceId": "grc.entity-questionnaire",
       "libraryKey": "questions",
       "targetReferenceId": "grc.risk-assessment-question",
-      "targetFormName": "Risk Assessment Question",
+      "targetFormName": "Question Library",
       "displayKeys": [
         "question_id",
         "question_text"
@@ -1419,7 +1459,7 @@
       "sourceReferenceId": "grc.questionnaire-answer",
       "libraryKey": "questionnaire",
       "targetReferenceId": "grc.entity-questionnaire",
-      "targetFormName": "Entity Questionnaire",
+      "targetFormName": "Assessment",
       "displayKeys": [
         "questionnaire_name"
       ]
@@ -1428,20 +1468,10 @@
       "sourceReferenceId": "grc.questionnaire-answer",
       "libraryKey": "source_question",
       "targetReferenceId": "grc.risk-assessment-question",
-      "targetFormName": "Risk Assessment Question",
+      "targetFormName": "Question Library",
       "displayKeys": [
         "question_id",
         "question_text"
-      ]
-    },
-    {
-      "sourceReferenceId": "grc.asset-register",
-      "libraryKey": "scoped_entities",
-      "targetReferenceId": "grc.entity",
-      "targetFormName": "Entity",
-      "displayKeys": [
-        "entity_id",
-        "entity_name"
       ]
     }
   ],
@@ -1493,6 +1523,7 @@
       "parentLibraryKey": "source_question",
       "displayKeys": [
         "question_id",
+        "answer_role",
         "questionnaire"
       ]
     },
@@ -1503,7 +1534,8 @@
       "parentLibraryKey": "entity",
       "displayKeys": [
         "questionnaire_name",
-        "risk_assessment"
+        "entity",
+        "lifecycle_status"
       ]
     },
     {
@@ -1689,7 +1721,8 @@
     {
       "formReferenceId": "grc.entity-questionnaire",
       "key": "calc_questionnaire_score",
-      "label": "Questionnaire Score",
+      "label": "Assessment Score",
+      "previousLabel": "Questionnaire Score",
       "outputKey": "questionnaire_score",
       "executeOn": "linked-change",
       "query": "UPDATE FORM \"{{form}}\"\nSET FIELD(\"{{field:questionnaire_score}}\") = (SELECT SUM(FIELD(\"{{field:grc.questionnaire-answer:weighted_score}}\")) FROM \"{{form:grc.questionnaire-answer}}\" WHERE LINKED(\"{{field:answers}}\") AND (CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END) IS NOT NULL AND TRIM((CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END)) <> '' AND TRIM((CASE WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Yes or No' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_yes_no}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Rating 1 to 5' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_rating}}\") WHEN FIELD(\"{{field:grc.questionnaire-answer:response_type}}\") = 'Custom Values' THEN FIELD(\"{{field:grc.questionnaire-answer:answer_custom}}\") ELSE FIELD(\"{{field:grc.questionnaire-answer:answer_text}}\") END)) <> '-')\nWHERE submission_id = @submission_id",
@@ -2323,7 +2356,9 @@
   "previousPages": {
     "Group Identification": "Type Identification",
     "Roll-up": "Assessment and Roll-up",
-    "Entities": "Filter"
+    "Entities": "Filter",
+    "Assessments": "Questionnaires",
+    "Assessment": "Questionnaire"
   },
   "retiredForms": [
     {
@@ -2374,6 +2409,44 @@
         "grc.entity.agent.tier-submitted",
         "grc.entity.agent.tier-review-due"
       ]
+    },
+    {
+      "referenceId": "grc.standard-library",
+      "name": "Regulatory Standard Library",
+      "workflowReferenceIds": []
+    },
+    {
+      "referenceId": "grc.clause-register",
+      "name": "Regulatory Clause Register",
+      "workflowReferenceIds": []
+    },
+    {
+      "referenceId": "grc.requirement-register",
+      "name": "Regulatory Requirement Register",
+      "workflowReferenceIds": []
+    },
+    {
+      "referenceId": "grc.control-objective-register",
+      "name": "Control Objective Register",
+      "workflowReferenceIds": []
+    },
+    {
+      "referenceId": "grc.asset-type-register",
+      "name": "Asset Type Register",
+      "workflowReferenceIds": []
+    },
+    {
+      "referenceId": "grc.asset-register",
+      "name": "Asset Register",
+      "workflowReferenceIds": [
+        "grc.entity.agent.critical-asset-submit",
+        "grc.entity.agent.critical-asset-daily"
+      ]
+    },
+    {
+      "referenceId": "grc.asset-assessment-questionnaire",
+      "name": "Asset Assessment Questionnaire",
+      "workflowReferenceIds": []
     }
   ],
   "retiredFields": [
@@ -2451,6 +2524,11 @@
       "formReferenceId": "grc.entity",
       "key": "entity_tier",
       "label": "Entity Tier"
+    },
+    {
+      "formReferenceId": "grc.entity",
+      "key": "linked_asset",
+      "label": "Linked Asset"
     }
   ],
   "previousRollupOptions": [

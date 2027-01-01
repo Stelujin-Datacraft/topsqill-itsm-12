@@ -25,6 +25,8 @@ export class RegulatoryFormsBootstrap implements OnModuleInit {
   private readonly logger = new Logger(RegulatoryFormsBootstrap.name);
 
   async onModuleInit(): Promise<void> {
+    this.logger.log('Regulatory register forms are not provisioned. Entity Management is the only packaged solution.');
+    return;
     const connectionString = regulatoryDatabaseUrl();
     if (!connectionString) {
       this.logger.warn('Regulatory register forms were not applied: no Postgres URL is configured.');

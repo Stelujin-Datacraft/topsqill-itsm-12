@@ -56,6 +56,14 @@ function applyPreferences(items: SidebarIndexItem[], preferences: Array<{ item_k
       result.splice(orderedIndex(result, '/forms') + 1, 0, templates);
     }
   }
+  if (!byKey.has('/templates/assessments')) {
+    const assessmentsAt = orderedIndex(result, '/templates/assessments');
+    const templatesAt = orderedIndex(result, '/templates');
+    if (assessmentsAt >= 0 && templatesAt >= 0 && assessmentsAt !== templatesAt + 1) {
+      const [assessments] = result.splice(assessmentsAt, 1);
+      result.splice(orderedIndex(result, '/templates') + 1, 0, assessments);
+    }
+  }
   return result;
 }
 

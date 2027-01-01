@@ -33,8 +33,7 @@ export class GrcFoundationBootstrap implements OnModuleInit {
   ) {}
 
   async onModuleInit(): Promise<void> {
-    await this.applyDirectSql();
-    await this.applyInAppDatabase();
+    this.logger.log('Control objective and asset foundation forms are not provisioned. Entity Management is the only packaged solution.');
   }
 
   private async applyDirectSql(): Promise<void> {
