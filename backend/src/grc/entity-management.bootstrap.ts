@@ -19,6 +19,12 @@ export class EntityManagementBootstrap implements OnModuleInit {
   ) {}
 
   async onModuleInit(): Promise<void> {
+    // Library seeding can take longer than the deploy health check.
+    // Start it without holding API listen, and keep failures off the boot path.
+    void this.provisionProjects();
+  }
+
+  private async provisionProjects(): Promise<void> {
     try {
       const client = this.supabase.getServiceClient();
       const { data, error } = await client.from('projects').select('id, organization_id, created_by');
