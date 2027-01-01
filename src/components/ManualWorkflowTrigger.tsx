@@ -14,6 +14,8 @@ import { backend as supabase } from '@/services/api';
 import { toast } from '@/hooks/use-toast';
 import { WorkflowExecutionService } from '@/services/workflow/workflowTrigger';
 import { useAuth } from '@/contexts/AuthContext';
+import { conditionStartsWithButton } from '@/lib/workflowStartRules';
+import { parseNodeConfig } from '@/services/workflow/utils';
 
 interface ManualWorkflowTriggerProps {
   formId: string;
@@ -64,8 +66,21 @@ export function ManualWorkflowTrigger({
       if (error) throw error;
       if (!workflowsWithNodes || workflowsWithNodes.length === 0) return [];
 
+      const workflowIds = (workflowsWithNodes as any[]).map((workflow) => workflow.id);
+      const { data: conditionNodes } = await supabase
+        .from('workflow_nodes')
+        .select('workflow_id, config')
+        .in('workflow_id', workflowIds)
+        .eq('node_type', 'condition');
+      const buttonWorkflowIds = new Set(
+        (conditionNodes || [])
+          .filter((node) => conditionStartsWithButton(parseNodeConfig(node.config)))
+          .map((node) => node.workflow_id),
+      );
+
       const available: AvailableWorkflow[] = [];
       for (const workflow of workflowsWithNodes as any[]) {
+        if (buttonWorkflowIds.has(workflow.id)) continue;
         const nodes = workflow.workflow_nodes || [];
         for (const node of nodes) {
           let cfg: any = {};

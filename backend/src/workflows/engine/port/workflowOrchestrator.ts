@@ -384,17 +384,25 @@ export class WorkflowOrchestrator {
       // Execute next nodes if the current node was successful
       if (result.success && result.nextNodeIds && result.nextNodeIds.length > 0) {
         console.log(`➡️ Executing ${result.nextNodeIds.length} next nodes`);
-        for (const nextNodeId of result.nextNodeIds) {
+        let finishedConditionPath = false;
+        for (let index = 0; index < result.nextNodeIds.length; index++) {
+          const nextNodeId = result.nextNodeIds[index];
           const childResult = await this.executeNode(executionId, nextNodeId, result.output || inputData, context);
           if (!childResult.success) {
             return childResult;
           }
-          // If any child returns terminal, propagate it
+          // If any child returns terminal, propagate it.
+          // A condition with more than one selected path still follows the remaining paths.
           if (childResult.isTerminal) {
-            return { success: true, isTerminal: true };
+            const followRemainingConditionPaths =
+              node.node_type === 'condition' && index < result.nextNodeIds.length - 1;
+            if (!followRemainingConditionPaths) {
+              return { success: true, isTerminal: true };
+            }
+            finishedConditionPath = true;
           }
         }
-        return { success: true };
+        return finishedConditionPath ? { success: true, isTerminal: true } : { success: true };
       } else if (!result.success) {
         console.error('❌ Node execution failed, stopping workflow');
         return { success: false, error: result.error };

@@ -7,6 +7,7 @@ import {
   resolveStartTriggerFormId,
   startNodeMatchesFormSubmission,
 } from './triggerMatch';
+import { conditionStartsWithButton } from '@/lib/workflowStartRules';
 
 // Queue configuration
 const QUEUE_ENABLED = true; // Feature flag for easy rollback
@@ -104,6 +105,27 @@ export class WorkflowTrigger {
           matchingNode,
           matchingConfig: parseNodeConfig(matchingNode.config),
         });
+      }
+    }
+
+    const matchedIds = triggeredWorkflows.map((item) => item.workflow.id);
+    if (matchedIds.length > 0) {
+      const { data: conditionNodes } = await supabase
+        .from('workflow_nodes')
+        .select('workflow_id, config')
+        .in('workflow_id', matchedIds)
+        .eq('node_type', 'condition');
+      const buttonWorkflowIds = new Set(
+        (conditionNodes || [])
+          .filter((node) => conditionStartsWithButton(parseNodeConfig(node.config)))
+          .map((node) => node.workflow_id),
+      );
+      if (buttonWorkflowIds.size > 0) {
+        for (let index = triggeredWorkflows.length - 1; index >= 0; index -= 1) {
+          if (buttonWorkflowIds.has(triggeredWorkflows[index].workflow.id)) {
+            triggeredWorkflows.splice(index, 1);
+          }
+        }
       }
     }
 
@@ -304,6 +326,58 @@ export class WorkflowExecutionService {
     }
 
     return executionResults;
+  }
+
+  static async startWorkflowForRecord(
+    workflowId: string,
+    formId: string,
+    submissionId: string,
+    submissionData: Record<string, any>,
+    submitterId: string,
+  ) {
+    const { data: startNode } = await supabase
+      .from('workflow_nodes')
+      .select('id')
+      .eq('workflow_id', workflowId)
+      .eq('node_type', 'start')
+      .limit(1)
+      .maybeSingle();
+
+    if (!startNode?.id) {
+      return { success: false, error: 'Start node missing' };
+    }
+
+    const formOwnerId = await WorkflowTrigger.resolveFormOwner(formId);
+    const triggerData = {
+      formId,
+      submissionData,
+      submissionId,
+      submitterId,
+      formOwnerId,
+      startNodeId: startNode.id,
+      userEmail: submissionData.userEmail || submissionData.email,
+      submitterName: submissionData.submitterName || '',
+      manualTrigger: true,
+    };
+
+    const enqueueResult = await this.enqueueWorkflow(workflowId, submissionId, triggerData, 'manual');
+    if (enqueueResult.success) {
+      return { success: true, queueId: enqueueResult.queueId };
+    }
+
+    const { WorkflowOrchestrator } = await import('./workflowOrchestrator');
+    const executionResult = await WorkflowOrchestrator.executeWorkflow(
+      workflowId,
+      startNode.id,
+      triggerData,
+      submissionId,
+      submitterId,
+      formOwnerId,
+    );
+    return {
+      success: executionResult.success,
+      error: executionResult.success ? undefined : ((executionResult as any).error || enqueueResult.error),
+    };
   }
 
   /**

@@ -332,6 +332,10 @@ function normalizeConditionConfig(
         id: item?.id || `cond_${idx}`,
         systemType: 'field_level',
         fieldLevelCondition: flc,
+        // Keep the named true/false path selected on this condition.
+        ...(item?.pathId ? { pathId: item.pathId } : {}),
+        ...(item?.truePathId ? { truePathId: item.truePathId } : {}),
+        ...(item?.falsePathId ? { falsePathId: item.falsePathId } : {}),
         // Default AND when AI emits multiple conditions without an explicit combiner
         ...(idx < items.length - 1
           ? { logicalOperatorWithNext: item?.logicalOperatorWithNext || logicalOp || 'AND' }

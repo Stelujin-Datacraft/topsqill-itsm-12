@@ -8,6 +8,7 @@ import {
   resolveStartTriggerFormId,
   startNodeMatchesFormSubmission,
 } from './triggerMatch';
+import { conditionStartsWithButton } from './workflowStartRules';
 
 // Queue configuration
 const QUEUE_ENABLED = true; // Feature flag for easy rollback
@@ -93,6 +94,21 @@ export class WorkflowTrigger {
           matchingConfig: parseNodeConfig(matchingNode.config),
         });
       }
+    }
+
+    const matchedIds = triggeredWorkflows.map((item) => item.workflow.id);
+    if (matchedIds.length > 0) {
+      const { data: conditionNodes } = await supabase
+        .from('workflow_nodes')
+        .select('workflow_id, config')
+        .in('workflow_id', matchedIds)
+        .eq('node_type', 'condition');
+      const buttonWorkflowIds = new Set(
+        (conditionNodes || [])
+          .filter((node) => conditionStartsWithButton(parseNodeConfig(node.config)))
+          .map((node) => node.workflow_id),
+      );
+      return triggeredWorkflows.filter((item) => !buttonWorkflowIds.has(item.workflow.id));
     }
 
     return triggeredWorkflows;

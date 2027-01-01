@@ -3,6 +3,8 @@ import { backend as supabase } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 import { WorkflowExecutionService } from '@/services/workflowExecution';
+import { conditionStartsWithButton } from '@/lib/workflowStartRules';
+import { parseNodeConfig } from '@/services/workflow/utils';
 
 interface AvailableWorkflow {
   id: string;
@@ -55,8 +57,20 @@ export function useBulkWorkflowTrigger(formId: string) {
       }
 
       const workflows: AvailableWorkflow[] = [];
+      const workflowIds = workflowsWithNodes.map((workflow) => workflow.id);
+      const { data: conditionNodes } = await supabase
+        .from('workflow_nodes')
+        .select('workflow_id, config')
+        .in('workflow_id', workflowIds)
+        .eq('node_type', 'condition');
+      const buttonWorkflowIds = new Set(
+        (conditionNodes || [])
+          .filter((node) => conditionStartsWithButton(parseNodeConfig(node.config)))
+          .map((node) => node.workflow_id),
+      );
 
       for (const workflow of workflowsWithNodes) {
+        if (buttonWorkflowIds.has(workflow.id)) continue;
         const nodes = workflow.workflow_nodes || [];
         
         for (const node of nodes) {

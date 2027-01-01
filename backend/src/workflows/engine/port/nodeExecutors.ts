@@ -10,6 +10,7 @@ import { ConditionEvaluator } from './conditionEvaluator';
 import { prepareTypedConditions } from './typed-conditions';
 import { BranchDiscovery } from './branchDiscovery';
 import { ConditionEvaluationContext, IfConditionConfig } from './conditions';
+import { conditionPathItems, selectNamedConditionPaths, usesNamedConditionPaths } from './conditionPaths';
 
 export class NodeExecutors {
   static async executeStartNode(nodeData: any, config: any, context: WorkflowExecutionContext): Promise<NodeExecutionResult> {
@@ -445,9 +446,43 @@ export class NodeExecutors {
         ignoredNodeIds = trueBranchNodes;
       }
 
+      let followedPaths: Array<{ condition: number; result: boolean; path: string; targetNodeId?: string }> | undefined;
+      if (usesNamedConditionPaths(config) && config?.enhancedCondition) {
+        const evaluationContext: ConditionEvaluationContext = {
+          formData: context.triggerData?.submissionData || context.triggerData || {},
+          userProperties: {
+            id: context.submitterId,
+            role: context.triggerData?.userRole || 'user',
+            email: context.triggerData?.userEmail || ''
+          },
+          systemData: {
+            approvalStatus: context.triggerData?.approvalStatus,
+            currentUserId: context.submitterId,
+            submissionId: context.submissionId,
+            workflowExecutionId: context.executionId
+          }
+        };
+        const preparedConditions = await prepareTypedConditions(() => workflowDb(), config.enhancedCondition, {
+          formData: evaluationContext.formData,
+          triggerData: context.triggerData,
+          submissionId: context.submissionId,
+          submitterId: context.submitterId,
+          workflowId: context.workflowId,
+          executionId: context.executionId,
+        });
+        if (preparedConditions) evaluationContext.preparedConditions = preparedConditions;
+        const itemResults = conditionPathItems(config).map((item) => ConditionEvaluator.evaluateConditionItem(item as any, evaluationContext));
+        const connections = await NodeConnections.getNodeConnections(context.workflowId, nodeData.id, context.graph);
+        const selected = selectNamedConditionPaths(config, itemResults.map((item) => item.result), connections);
+        nextNodeIds = selected.nextNodeIds;
+        followedPaths = selected.followed;
+        const followedTargets = new Set(nextNodeIds);
+        ignoredNodeIds = [...trueBranchNodes, ...falseBranchNodes].filter((id) => !followedTargets.has(id));
+      }
+
       // Mark ignored nodes in the execution logs
       if (ignoredNodeIds.length > 0) {
-        await this.markNodesAsIgnored(context.executionId, ignoredNodeIds, `Condition ${conditionResult ? 'TRUE' : 'FALSE'} - branch ignored`);
+        await this.markNodesAsIgnored(context.executionId, ignoredNodeIds, followedPaths ? 'Condition path not selected' : `Condition ${conditionResult ? 'TRUE' : 'FALSE'} - branch ignored`);
       }
 
       return {
@@ -455,7 +490,8 @@ export class NodeExecutors {
         output: {
           conditionType: evaluationDetails.type,
           conditionResult,
-          nextPath: conditionResult ? 'true' : 'false',
+          nextPath: followedPaths ? followedPaths.map((item) => item.path).join(', ') : (conditionResult ? 'true' : 'false'),
+          followedPaths,
           nextNodes: nextNodeIds.length,
           ignoredNodes: ignoredNodeIds.length,
           evaluationDetails

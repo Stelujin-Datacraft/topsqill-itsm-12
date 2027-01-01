@@ -119,6 +119,9 @@ jobs:
       - name: Live record updates in reports
         run: npx tsx --tsconfig tsconfig.app.json src/lib/recordChanges.test.ts
 
+      - name: Named condition path checks
+        run: npx tsx --tsconfig tsconfig.app.json src/lib/conditionPaths.test.ts
+
       - name: Form calculations and backend copy in sync
         run: |
           npx tsx --tsconfig tsconfig.app.json src/lib/calculations/calculations.test.ts

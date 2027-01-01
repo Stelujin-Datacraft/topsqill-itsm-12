@@ -56,6 +56,7 @@ import { ImportDialog } from '@/components/ImportDialog';
 import { SubmissionUpdateDialog } from '@/components/submissions/SubmissionUpdateDialog';
 import { RecordHistoryDialog } from '@/components/RecordHistoryDialog';
 import { ManualWorkflowTrigger } from '@/components/ManualWorkflowTrigger';
+import { RecordWorkflowButtons } from '@/components/RecordWorkflowButtons';
 import { SubmissionRefDisplay } from '@/components/SubmissionRefDisplay';
 import { formatSubmissionRefId } from '@/lib/submissionRef';
 import { OpenLink } from '@/components/shared/OpenLink';
@@ -1669,6 +1670,13 @@ export function DynamicTable({
                                 }} className="icon-xl p-0 hover:bg-violet-500/10" title="View record history">
                                   <History className="icon-xs text-module-reports" />
                               </Button>
+                             <RecordWorkflowButtons
+                               formId={config.formId}
+                               submissionId={row.id}
+                               submissionData={row.submission_data || {}}
+                               submissionRefId={row.submission_ref_id}
+                               compact
+                             />
                              <ManualWorkflowTrigger
                                formId={config.formId}
                                submissionId={row.id}

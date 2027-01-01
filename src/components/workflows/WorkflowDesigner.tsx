@@ -21,10 +21,39 @@ import { useAuth } from '@/contexts/AuthContext';
 import { LabeledEdge } from './edges/LabeledEdge';
 import { EdgeConfigModal } from './EdgeConfigModal';
 import { toast } from 'sonner';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  MANUAL_BUTTON_NAME_MESSAGE,
+  PATH_NAME_MESSAGE,
+  START_NEEDS_CONDITION_MESSAGE,
+  startNodeNeedsCondition,
+  workflowMissingManualButtonName,
+  workflowMissingPathName,
+  withDefaultPathNames,
+} from '@/lib/workflowStartRules';
 import '@xyflow/react/dist/style.css';
 import { WorkflowNode, WorkflowConnection } from '@/types/workflow';
 import { StartNode } from './nodes/StartNode';
 import { ConditionNode } from './nodes/ConditionNode';
+import { conditionPathLabel } from '@/lib/conditionPaths';
 import { WaitNode } from './nodes/WaitNode';
 import { EndNode } from './nodes/EndNode';
 import { ActionNode } from './nodes/ActionNode';
@@ -75,6 +104,9 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
   // Edge config modal state
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [isEdgeModalOpen, setIsEdgeModalOpen] = useState(false);
+  const [workflowAlert, setWorkflowAlert] = useState<string | null>(null);
+  const [pendingPath, setPendingPath] = useState<Connection | null>(null);
+  const [pendingPathName, setPendingPathName] = useState('');
   
   const isInitialized = useRef(false);
   
@@ -227,7 +259,16 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
     });
 
     setReactFlowEdges(currentEdges => {
-      const newEdgeData = connections.map(c => `${c.id}:${c.label || ''}`).sort().join(',');
+      const edgeLabel = (conn: WorkflowConnection) => {
+        const source = nodes.find((node) => node.id === conn.source);
+        if (source?.type === 'condition') {
+          const target = nodes.find((node) => node.id === conn.target);
+          const fallback = conn.label === 'true' || conn.label === 'false' ? (target?.label || '') : (conn.label || target?.label || '');
+          return conditionPathLabel(source.data?.config, conn.target, fallback);
+        }
+        return conn.label || '';
+      };
+      const newEdgeData = connections.map(c => `${c.id}:${edgeLabel(c)}`).sort().join(',');
       const currentEdgeData = currentEdges.map(e => `${e.id}:${e.data?.label || ''}`).sort().join(',');
       
       if (newEdgeData === currentEdgeData) {
@@ -241,7 +282,7 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
         sourceHandle: conn.sourceHandle,
         targetHandle: conn.targetHandle,
         type: 'labeled',
-        data: { label: conn.label || '' },
+        data: { label: edgeLabel(conn) },
       }));
     });
   }, [setReactFlowNodes, setReactFlowEdges]);
@@ -314,9 +355,10 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
       // First initialization
       if (initialNodes.length > 0 || initialConnections.length > 0) {
         console.log('Initializing WorkflowDesigner with data:', { nodes: initialNodes.length, connections: initialConnections.length });
-        setWorkflowNodes([...initialNodes]);
+        const namedNodes = withDefaultPathNames(initialNodes, initialConnections);
+        setWorkflowNodes(namedNodes);
         setWorkflowConnections([...initialConnections]);
-        syncToReactFlow(initialNodes, initialConnections);
+        syncToReactFlow(namedNodes, initialConnections);
       } else {
         console.log('Initializing WorkflowDesigner with empty state');
         setWorkflowNodes([]);
@@ -389,6 +431,37 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
     });
   }, [syncToReactFlow]);
 
+  const addWorkflowConnection = useCallback((params: Connection, pathName?: string) => {
+    if (!params.source || !params.target) return;
+
+    const newConnection: WorkflowConnection = {
+      id: generateUUID(),
+      source: params.source,
+      target: params.target,
+      sourceHandle: params.sourceHandle || undefined,
+      targetHandle: params.targetHandle || undefined,
+    };
+
+    const sourceNode = workflowNodesRef.current.find((node) => node.id === params.source);
+    let nextNodes = workflowNodesRef.current;
+    if (sourceNode?.type === 'condition' && pathName?.trim()) {
+      nextNodes = workflowNodesRef.current.map((node) => {
+        if (node.id !== sourceNode.id) return node;
+        const existing = Array.isArray(node.data?.config?.conditionPaths) ? node.data.config.conditionPaths : [];
+        const name = pathName.trim();
+        const conditionPaths = existing.some((item: { targetNodeId: string }) => item.targetNodeId === params.target)
+          ? existing.map((item: { targetNodeId: string; name: string }) => item.targetNodeId === params.target ? { ...item, name } : item)
+          : [...existing, { targetNodeId: params.target, name }];
+        return { ...node, data: { ...node.data, config: { ...node.data?.config, conditionPaths } } };
+      });
+      setWorkflowNodes(nextNodes);
+    }
+
+    const nextConnections = [...workflowConnectionsRef.current, newConnection];
+    setWorkflowConnections(nextConnections);
+    syncToReactFlow(nextNodes, nextConnections);
+  }, [syncToReactFlow]);
+
   // Handle connections
   const onConnect = useCallback(
     (params: Connection) => {
@@ -410,31 +483,30 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
         return;
       }
 
-      const newConnection: WorkflowConnection = {
-        id: generateUUID(),
-        source: params.source,
-        target: params.target,
-        sourceHandle: params.sourceHandle || undefined,
-        targetHandle: params.targetHandle || undefined,
-      };
+      const sourceNode = workflowNodesRef.current.find((node) => node.id === params.source);
+      const targetNode = workflowNodesRef.current.find((node) => node.id === params.target);
+      if (sourceNode?.type === 'start' && targetNode?.type !== 'condition') {
+        setWorkflowAlert(START_NEEDS_CONDITION_MESSAGE);
+        return;
+      }
 
-      console.log('Adding connection:', newConnection);
-      setWorkflowConnections(prev => [...prev, newConnection]);
-      
-      // Add edge with proper type and data for labeled edge
-      const newEdge: Edge = {
-        id: newConnection.id,
-        source: newConnection.source,
-        target: newConnection.target,
-        sourceHandle: newConnection.sourceHandle,
-        targetHandle: newConnection.targetHandle,
-        type: 'labeled',
-        data: { label: '' },
-      };
-      setReactFlowEdges((eds) => [...eds, newEdge]);
+      if (sourceNode?.type === 'condition') {
+        setPendingPath(params);
+        setPendingPathName(targetNode?.label || '');
+        return;
+      }
+
+      addWorkflowConnection(params);
     },
-    [setReactFlowEdges]
+    [addWorkflowConnection]
   );
+
+  const confirmPathName = useCallback(() => {
+    if (!pendingPath || !pendingPathName.trim()) return;
+    addWorkflowConnection(pendingPath, pendingPathName);
+    setPendingPath(null);
+    setPendingPathName('');
+  }, [addWorkflowConnection, pendingPath, pendingPathName]);
 
   // Handle node position changes (drag)
   const onNodeDragStop = useCallback(
@@ -542,14 +614,34 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
   const selectedEdgeName = useMemo(() => {
     if (!selectedEdgeId) return '';
     const conn = workflowConnections.find(c => c.id === selectedEdgeId);
+    if (!conn) return '';
+    const source = workflowNodes.find((node) => node.id === conn.source);
+    if (source?.type === 'condition') {
+      return conditionPathLabel(source.data?.config, conn.target, conn.label || '');
+    }
     return conn?.label || '';
-  }, [selectedEdgeId, workflowConnections]);
+  }, [selectedEdgeId, workflowConnections, workflowNodes]);
 
   // Save edge name
   const handleSaveEdgeName = useCallback((edgeId: string, name: string) => {
+    const conn = workflowConnectionsRef.current.find((item) => item.id === edgeId);
+    const source = workflowNodesRef.current.find((node) => node.id === conn?.source);
+    if (conn && source?.type === 'condition') {
+      const nextNodes = workflowNodesRef.current.map((node) => {
+        if (node.id !== source.id) return node;
+        const existing = Array.isArray(node.data?.config?.conditionPaths) ? node.data.config.conditionPaths : [];
+        const conditionPaths = existing.some((item: { targetNodeId: string }) => item.targetNodeId === conn.target)
+          ? existing.map((item: { targetNodeId: string; name: string }) => item.targetNodeId === conn.target ? { ...item, name } : item)
+          : [...existing, { targetNodeId: conn.target, name }];
+        return { ...node, data: { ...node.data, config: { ...node.data?.config, conditionPaths } } };
+      });
+      setWorkflowNodes(nextNodes);
+      syncToReactFlow(nextNodes, workflowConnectionsRef.current);
+      return;
+    }
     setWorkflowConnections(prev => {
-      const updated = prev.map(conn =>
-        conn.id === edgeId ? { ...conn, label: name } : conn
+      const updated = prev.map(item =>
+        item.id === edgeId ? { ...item, label: name } : item
       );
       syncToReactFlow(workflowNodesRef.current, updated);
       return updated;
@@ -682,6 +774,19 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
   // Save current state - use refs for latest values
   const handleSave = useCallback(async () => {
     console.log('Saving workflow state:', { nodes: workflowNodesRef.current.length, connections: workflowConnectionsRef.current.length });
+
+    if (startNodeNeedsCondition(workflowNodesRef.current, workflowConnectionsRef.current)) {
+      setWorkflowAlert(START_NEEDS_CONDITION_MESSAGE);
+      return;
+    }
+    if (workflowMissingManualButtonName(workflowNodesRef.current)) {
+      setWorkflowAlert(MANUAL_BUTTON_NAME_MESSAGE);
+      return;
+    }
+    if (workflowMissingPathName(workflowNodesRef.current, workflowConnectionsRef.current)) {
+      setWorkflowAlert(PATH_NAME_MESSAGE);
+      return;
+    }
     
     // Sync trigger first
     await syncWorkflowTrigger(workflowNodesRef.current);
@@ -785,6 +890,7 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
           key={selectedNode.id}
           node={selectedNode}
           workflowNodes={workflowNodes}
+          workflowConnections={workflowConnections}
           workflowId={workflowId}
           projectId={projectId}
           triggerFormId={triggerFormId}
@@ -805,6 +911,40 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
         onSave={handleSaveEdgeName}
         onDelete={handleDeleteEdge}
       />
+
+      <AlertDialog open={Boolean(workflowAlert)} onOpenChange={(open) => { if (!open) setWorkflowAlert(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{workflowAlert === MANUAL_BUTTON_NAME_MESSAGE ? 'Button name required' : workflowAlert === PATH_NAME_MESSAGE ? 'Path name required' : 'Condition node required'}</AlertDialogTitle>
+            <AlertDialogDescription>{workflowAlert}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setWorkflowAlert(null)}>OK</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Dialog open={Boolean(pendingPath)} onOpenChange={(open) => { if (!open) { setPendingPath(null); setPendingPathName(''); } }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Name this path</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <Label htmlFor="path-name">Path name</Label>
+            <Input
+              id="path-name"
+              value={pendingPathName}
+              onChange={(event) => setPendingPathName(event.target.value)}
+              placeholder="Enter a name for this path"
+              maxLength={50}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setPendingPath(null); setPendingPathName(''); }}>Cancel</Button>
+            <Button onClick={confirmPathName} disabled={!pendingPathName.trim()}>Create path</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

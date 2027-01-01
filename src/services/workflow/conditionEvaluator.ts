@@ -212,6 +212,13 @@ export class ConditionEvaluator {
     return this.evaluateEnhancedConditionWithWaiting(condition, context).result;
   }
 
+  static evaluateConditionItem(
+    conditionItem: ConditionItem,
+    context: ConditionEvaluationContext
+  ): { result: boolean; waiting: boolean; waitingField?: string } {
+    return this.evaluateSingleConditionItemWithWaiting(conditionItem, context);
+  }
+
   private static evaluateSingleConditionItemWithWaiting(
     conditionItem: ConditionItem,
     context: ConditionEvaluationContext

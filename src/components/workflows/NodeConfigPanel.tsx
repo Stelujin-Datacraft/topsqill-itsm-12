@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { X, Trash2, Save, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
@@ -42,6 +43,8 @@ import { useTriggerManagement } from '@/hooks/useTriggerManagement';
 import { useToast } from '@/hooks/use-toast';
 import { useRoles } from '@/hooks/useRoles';
 import { EnhancedCondition } from '@/types/conditions';
+import { conditionPathLabel } from '@/lib/conditionPaths';
+import { WorkflowConnection } from '@/types/workflow';
 import { FormFieldOption } from '@/types/conditions';
 import { backend as supabase } from '@/services/api';
 import { logFormAuditEvent } from '@/utils/formAuditLogger';
@@ -59,9 +62,10 @@ interface NodeConfigPanelProps {
   onClose: () => void;
   onSave: () => void;
   workflowNodes?: WorkflowNode[];
+  workflowConnections?: WorkflowConnection[];
 }
 
-export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, triggerFormName, formFields = [], onConfigChange, onDelete, onClose, onSave, workflowNodes = [] }: NodeConfigPanelProps) {
+export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, triggerFormName, formFields = [], onConfigChange, onDelete, onClose, onSave, workflowNodes = [], workflowConnections = [] }: NodeConfigPanelProps) {
   const { createTrigger, deleteTrigger, loading } = useTriggerManagement();
   const { users: organizationUsers, loading: loadingUsers } = useOrganizationUsers();
   const { roles, loading: loadingRoles } = useRoles();
@@ -1803,18 +1807,79 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
           </div>
         );
 
-      case 'condition':
+      case 'condition': {
+        const outgoing = workflowConnections.filter((connection) => connection.source === node.id);
+        const paths = outgoing.map((connection) => {
+          const target = workflowNodes.find((item) => item.id === connection.target);
+          const fallback = target?.label || 'Path';
+          return {
+            id: connection.target,
+            name: conditionPathLabel(localConfig, connection.target, fallback),
+          };
+        });
         return (
           <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="h-4 w-4 text-module-query" />
-              <Label>Enhanced Condition Builder</Label>
+            <div className="space-y-2 rounded-md border p-3">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="manual-button">Manual button</Label>
+                <Switch
+                  id="manual-button"
+                  checked={Boolean(localConfig?.manualButtonEnabled)}
+                  onCheckedChange={(checked) => handleConfigUpdate('manualButtonEnabled', checked)}
+                />
+              </div>
+              {localConfig?.manualButtonEnabled && (
+                <div className="space-y-1">
+                  <Label className="text-xs" htmlFor="manual-button-name">Button name</Label>
+                  <Input
+                    id="manual-button-name"
+                    value={localConfig?.manualButtonName || ''}
+                    placeholder="Name shown on the record"
+                    maxLength={40}
+                    onChange={(event) => handleConfigUpdate('manualButtonName', event.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    This button appears on the record. Pressing it starts the workflow.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label>Paths</Label>
+              {paths.length === 0 ? (
+                <p className="text-xs text-muted-foreground">Connect a path from this node, then give it a name.</p>
+              ) : paths.map((path) => (
+                <div key={path.id} className="space-y-1">
+                  <Label className="text-xs">Path name</Label>
+                  <Input
+                    value={(() => {
+                      const saved = (localConfig?.conditionPaths || []).find((item: { targetNodeId: string }) => item.targetNodeId === path.id);
+                      return saved ? saved.name : path.name;
+                    })()}
+                    placeholder="Path name"
+                    onChange={(event) => {
+                      const name = event.target.value;
+                      setLocalConfig((prev: any) => {
+                        const existing = Array.isArray(prev?.conditionPaths) ? prev.conditionPaths : [];
+                        const nextPaths = existing.some((item: { targetNodeId: string }) => item.targetNodeId === path.id)
+                          ? existing.map((item: { targetNodeId: string; name: string }) => item.targetNodeId === path.id ? { ...item, name } : item)
+                          : [...existing, { targetNodeId: path.id, name }];
+                        const newConfig = { ...prev, conditionPaths: nextPaths };
+                        syncToParent(newConfig);
+                        return newConfig;
+                      });
+                    }}
+                  />
+                </div>
+              ))}
             </div>
             
             <EnhancedConditionBuilder
               value={localConfig?.enhancedCondition}
               triggerFormId={triggerFormId}
               triggerFormName={triggerFormName}
+              paths={paths}
               onChange={(condition: EnhancedCondition) => {
                 const flc = condition.fieldLevelCondition
                   || condition.conditions?.[0]?.fieldLevelCondition;
@@ -1837,6 +1902,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             />
           </div>
         );
+      }
 
       case 'wait':
         return (
