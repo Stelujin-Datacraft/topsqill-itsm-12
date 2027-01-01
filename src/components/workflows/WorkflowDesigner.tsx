@@ -42,9 +42,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   MANUAL_BUTTON_NAME_MESSAGE,
+  PATH_NAME_MESSAGE,
   START_NEEDS_CONDITION_MESSAGE,
   startNodeNeedsCondition,
   workflowMissingManualButtonName,
+  workflowMissingPathName,
+  withDefaultPathNames,
 } from '@/lib/workflowStartRules';
 import '@xyflow/react/dist/style.css';
 import { WorkflowNode, WorkflowConnection } from '@/types/workflow';
@@ -259,7 +262,9 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
       const edgeLabel = (conn: WorkflowConnection) => {
         const source = nodes.find((node) => node.id === conn.source);
         if (source?.type === 'condition') {
-          return conditionPathLabel(source.data?.config, conn.target, conn.label || '');
+          const target = nodes.find((node) => node.id === conn.target);
+          const fallback = conn.label === 'true' || conn.label === 'false' ? (target?.label || '') : (conn.label || target?.label || '');
+          return conditionPathLabel(source.data?.config, conn.target, fallback);
         }
         return conn.label || '';
       };
@@ -350,9 +355,10 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
       // First initialization
       if (initialNodes.length > 0 || initialConnections.length > 0) {
         console.log('Initializing WorkflowDesigner with data:', { nodes: initialNodes.length, connections: initialConnections.length });
-        setWorkflowNodes([...initialNodes]);
+        const namedNodes = withDefaultPathNames(initialNodes, initialConnections);
+        setWorkflowNodes(namedNodes);
         setWorkflowConnections([...initialConnections]);
-        syncToReactFlow(initialNodes, initialConnections);
+        syncToReactFlow(namedNodes, initialConnections);
       } else {
         console.log('Initializing WorkflowDesigner with empty state');
         setWorkflowNodes([]);
@@ -496,7 +502,7 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
   );
 
   const confirmPathName = useCallback(() => {
-    if (!pendingPath) return;
+    if (!pendingPath || !pendingPathName.trim()) return;
     addWorkflowConnection(pendingPath, pendingPathName);
     setPendingPath(null);
     setPendingPathName('');
@@ -777,6 +783,10 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
       setWorkflowAlert(MANUAL_BUTTON_NAME_MESSAGE);
       return;
     }
+    if (workflowMissingPathName(workflowNodesRef.current, workflowConnectionsRef.current)) {
+      setWorkflowAlert(PATH_NAME_MESSAGE);
+      return;
+    }
     
     // Sync trigger first
     await syncWorkflowTrigger(workflowNodesRef.current);
@@ -905,7 +915,7 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
       <AlertDialog open={Boolean(workflowAlert)} onOpenChange={(open) => { if (!open) setWorkflowAlert(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{workflowAlert === MANUAL_BUTTON_NAME_MESSAGE ? 'Button name required' : 'Condition node required'}</AlertDialogTitle>
+            <AlertDialogTitle>{workflowAlert === MANUAL_BUTTON_NAME_MESSAGE ? 'Button name required' : workflowAlert === PATH_NAME_MESSAGE ? 'Path name required' : 'Condition node required'}</AlertDialogTitle>
             <AlertDialogDescription>{workflowAlert}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -931,7 +941,7 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => { setPendingPath(null); setPendingPathName(''); }}>Cancel</Button>
-            <Button onClick={confirmPathName}>Create path</Button>
+            <Button onClick={confirmPathName} disabled={!pendingPathName.trim()}>Create path</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -15,6 +15,27 @@ assert.equal(usesNamedConditionPaths({ enhancedCondition: { conditions: [{ id: '
 assert.equal(usesNamedConditionPaths({
   enhancedCondition: { conditions: [{ id: '1', truePathId: 'notify', falsePathId: 'skip' }] },
 }), true);
+assert.equal(usesNamedConditionPaths({
+  enhancedCondition: { conditions: [{ id: '1', pathId: 'notify' }] },
+}), true);
+
+const namedPathConfig = {
+  conditionPaths: [
+    { targetNodeId: 'notify', name: 'Notify owner' },
+    { targetNodeId: 'create', name: 'Create assessments' },
+  ],
+  enhancedCondition: {
+    conditions: [
+      { id: 'active', pathId: 'notify' },
+      { id: 'missing', pathId: 'create' },
+    ],
+  },
+};
+const namedBothTrue = selectNamedConditionPaths(namedPathConfig, [true, true], connections);
+assert.deepEqual(namedBothTrue.nextNodeIds, ['notify', 'create']);
+assert.equal(namedBothTrue.followed[0].path, 'Notify owner');
+const namedMixed = selectNamedConditionPaths(namedPathConfig, [false, true], connections);
+assert.deepEqual(namedMixed.nextNodeIds, ['create']);
 
 const config = {
   conditionPaths: [
@@ -51,5 +72,12 @@ const loaded = normalizeAiWorkflowNodeConfig('condition', {
 assert.equal(loaded.enhancedCondition.conditions[0].truePathId, 'notify');
 assert.equal(loaded.enhancedCondition.conditions[1].falsePathId, 'skip');
 assert.equal(usesNamedConditionPaths(loaded), true);
+
+const loadedPath = normalizeAiWorkflowNodeConfig('condition', {
+  conditionPaths: namedPathConfig.conditionPaths,
+  enhancedCondition: namedPathConfig.enhancedCondition,
+});
+assert.equal(loadedPath.enhancedCondition.conditions[0].pathId, 'notify');
+assert.equal(usesNamedConditionPaths(loadedPath), true);
 
 console.log('Condition path checks passed');

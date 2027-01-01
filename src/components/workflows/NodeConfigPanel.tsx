@@ -1811,9 +1811,7 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
         const outgoing = workflowConnections.filter((connection) => connection.source === node.id);
         const paths = outgoing.map((connection) => {
           const target = workflowNodes.find((item) => item.id === connection.target);
-          const fallback = connection.sourceHandle === 'true' || connection.sourceHandle === 'false'
-            ? `${target?.label || 'Path'} (${connection.sourceHandle})`
-            : (target?.label || 'Path');
+          const fallback = target?.label || 'Path';
           return {
             id: connection.target,
             name: conditionPathLabel(localConfig, connection.target, fallback),
@@ -1850,13 +1848,16 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             <div className="space-y-2">
               <Label>Paths</Label>
               {paths.length === 0 ? (
-                <p className="text-xs text-muted-foreground">Connect the true and false handles, then name each path.</p>
+                <p className="text-xs text-muted-foreground">Connect a path from this node, then give it a name.</p>
               ) : paths.map((path) => (
                 <div key={path.id} className="space-y-1">
                   <Label className="text-xs">Path name</Label>
                   <Input
-                    value={(localConfig?.conditionPaths || []).find((item: { targetNodeId: string }) => item.targetNodeId === path.id)?.name || ''}
-                    placeholder={path.name}
+                    value={(() => {
+                      const saved = (localConfig?.conditionPaths || []).find((item: { targetNodeId: string }) => item.targetNodeId === path.id);
+                      return saved ? saved.name : path.name;
+                    })()}
+                    placeholder="Path name"
                     onChange={(event) => {
                       const name = event.target.value;
                       setLocalConfig((prev: any) => {

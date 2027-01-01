@@ -4,6 +4,7 @@ export interface ConditionPathName {
 }
 
 export interface ConditionPathChoice {
+  pathId?: string;
   truePathId?: string;
   falsePathId?: string;
 }
@@ -34,7 +35,7 @@ export function conditionPathItems(config: any): Array<ConditionPathChoice & Rec
 }
 
 export function usesNamedConditionPaths(config: any): boolean {
-  return conditionPathItems(config).some((item) => Boolean(item?.truePathId || item?.falsePathId));
+  return conditionPathItems(config).some((item) => Boolean(item?.pathId || item?.truePathId || item?.falsePathId));
 }
 
 export function conditionPathLabel(config: any, targetNodeId: string, fallback = ''): string {
@@ -66,9 +67,20 @@ export function selectNamedConditionPaths(
   const followed: Array<{ condition: number; result: boolean; path: string; targetNodeId?: string }> = [];
   items.forEach((item, index) => {
     const result = Boolean(results[index]);
+    if (item.pathId) {
+      const targetNodeId = result
+        ? connections.find((connection) => connectionTarget(connection) === item.pathId)
+          ? item.pathId
+          : undefined
+        : undefined;
+      const path = conditionPathLabel(config, targetNodeId || item.pathId, item.pathId);
+      followed.push({ condition: index + 1, result, path, targetNodeId });
+      if (targetNodeId && !nextNodeIds.includes(targetNodeId)) nextNodeIds.push(targetNodeId);
+      return;
+    }
     const pathId = result ? item.truePathId : item.falsePathId;
     const targetNodeId = resolveConditionPathTarget(pathId, result ? 'true' : 'false', connections);
-    const path = conditionPathLabel(config, targetNodeId || '', pathId || (result ? 'true' : 'false'));
+    const path = conditionPathLabel(config, targetNodeId || '', pathId || '');
     followed.push({ condition: index + 1, result, path, targetNodeId });
     if (targetNodeId && !nextNodeIds.includes(targetNodeId)) nextNodeIds.push(targetNodeId);
   });

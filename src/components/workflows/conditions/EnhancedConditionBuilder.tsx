@@ -315,39 +315,22 @@ export function EnhancedConditionBuilder({ value, onChange, triggerFormId, trigg
           />
 
           {paths.length > 0 && (
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <div>
-                <Label className="text-xs">When true, follow</Label>
-                <Select
-                  value={paths.some((path) => path.id === condition.truePathId) ? condition.truePathId : undefined}
-                  onValueChange={(value) => handleConditionChange(condition.id, { truePathId: value })}
-                >
-                  <SelectTrigger className="h-8 text-xs">
-                    <SelectValue placeholder="Select path" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {paths.map((path) => (
-                      <SelectItem key={`true-${condition.id}-${path.id}`} value={path.id}>{path.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label className="text-xs">When false, follow</Label>
-                <Select
-                  value={paths.some((path) => path.id === condition.falsePathId) ? condition.falsePathId : undefined}
-                  onValueChange={(value) => handleConditionChange(condition.id, { falsePathId: value })}
-                >
-                  <SelectTrigger className="h-8 text-xs">
-                    <SelectValue placeholder="Select path" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {paths.map((path) => (
-                      <SelectItem key={`false-${condition.id}-${path.id}`} value={path.id}>{path.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+            <div className="mt-2">
+              <Label className="text-xs">Path</Label>
+              <Select
+                value={paths.some((path) => path.id === (condition.pathId || condition.truePathId)) ? (condition.pathId || condition.truePathId) : undefined}
+                onValueChange={(value) => handleConditionChange(condition.id, { pathId: value, truePathId: undefined, falsePathId: undefined })}
+              >
+                <SelectTrigger className="h-8 text-xs">
+                  <SelectValue placeholder="Select path name" />
+                </SelectTrigger>
+                <SelectContent>
+                  {paths.map((path) => (
+                    <SelectItem key={`${condition.id}-${path.id}`} value={path.id}>{path.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="mt-1 text-[11px] text-muted-foreground">When this condition is true, the workflow follows this path.</p>
             </div>
           )}
           

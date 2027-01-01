@@ -333,6 +333,7 @@ function normalizeConditionConfig(
         systemType: 'field_level',
         fieldLevelCondition: flc,
         // Keep the named true/false path selected on this condition.
+        ...(item?.pathId ? { pathId: item.pathId } : {}),
         ...(item?.truePathId ? { truePathId: item.truePathId } : {}),
         ...(item?.falsePathId ? { falsePathId: item.falsePathId } : {}),
         // Default AND when AI emits multiple conditions without an explicit combiner
