@@ -16,6 +16,7 @@ import { LifecycleHistoryDialog } from './LifecycleHistoryDialog';
 import { useLifecycleHistory } from '@/hooks/useLifecycleHistory';
 import { SubmissionCommentBox } from './SubmissionCommentBox';
 import { ManualWorkflowTrigger } from './ManualWorkflowTrigger';
+import { RecordWorkflowButtons } from './RecordWorkflowButtons';
 import { Form, FormField } from '@/types/form';
 import { parseShareSettings } from '@/lib/formShareSettings';
 import { backend as supabase } from '@/services/api';
@@ -859,12 +860,20 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
           {/* Action Buttons */}
           <div className='flex items-center gap-2 shrink-0'>
             {!isEditing && submission && form && (
-              <ManualWorkflowTrigger
-                formId={form.id}
-                submissionId={submission.id}
-                submissionData={formData}
-                submissionRefId={submission.submission_ref_id}
-              />
+              <>
+                <RecordWorkflowButtons
+                  formId={form.id}
+                  submissionId={submission.id}
+                  submissionData={formData}
+                  submissionRefId={submission.submission_ref_id}
+                />
+                <ManualWorkflowTrigger
+                  formId={form.id}
+                  submissionId={submission.id}
+                  submissionData={formData}
+                  submissionRefId={submission.submission_ref_id}
+                />
+              </>
             )}
 
             <Button
@@ -1012,12 +1021,20 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
           ) : (
             <>
               {submission && form && (
-                <ManualWorkflowTrigger
-                  formId={form.id}
-                  submissionId={submission.id}
-                  submissionData={formData}
-                  submissionRefId={submission.submission_ref_id}
-                />
+                <>
+                  <RecordWorkflowButtons
+                    formId={form.id}
+                    submissionId={submission.id}
+                    submissionData={formData}
+                    submissionRefId={submission.submission_ref_id}
+                  />
+                  <ManualWorkflowTrigger
+                    formId={form.id}
+                    submissionId={submission.id}
+                    submissionData={formData}
+                    submissionRefId={submission.submission_ref_id}
+                  />
+                </>
               )}
               <Button 
                 variant="outline" 

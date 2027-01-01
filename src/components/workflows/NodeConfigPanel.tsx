@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { X, Trash2, Save, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
@@ -1820,9 +1821,30 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
         });
         return (
           <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="h-4 w-4 text-module-query" />
-              <Label>Enhanced Condition Builder</Label>
+            <div className="space-y-2 rounded-md border p-3">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="manual-button">Manual button</Label>
+                <Switch
+                  id="manual-button"
+                  checked={Boolean(localConfig?.manualButtonEnabled)}
+                  onCheckedChange={(checked) => handleConfigUpdate('manualButtonEnabled', checked)}
+                />
+              </div>
+              {localConfig?.manualButtonEnabled && (
+                <div className="space-y-1">
+                  <Label className="text-xs" htmlFor="manual-button-name">Button name</Label>
+                  <Input
+                    id="manual-button-name"
+                    value={localConfig?.manualButtonName || ''}
+                    placeholder="Name shown on the record"
+                    maxLength={40}
+                    onChange={(event) => handleConfigUpdate('manualButtonName', event.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    This button appears on the record. Pressing it starts the workflow.
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">

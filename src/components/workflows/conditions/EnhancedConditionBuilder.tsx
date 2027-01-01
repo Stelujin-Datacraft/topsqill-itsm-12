@@ -300,31 +300,6 @@ export function EnhancedConditionBuilder({ value, onChange, triggerFormId, trigg
 
   return (
     <div className="space-y-3">
-      {/* Mode Toggle */}
-      <div className="flex items-center justify-between p-2 bg-muted/30 rounded-md border border-border/50">
-        <div className="flex items-center gap-2">
-          {useManualExpression ? (
-            <Code className="h-4 w-4 text-module-api" />
-          ) : (
-            <ListTree className="h-4 w-4 text-muted-foreground" />
-          )}
-          <span className="text-xs font-medium">
-            {useManualExpression ? 'Manual Expression Mode' : 'Visual Builder Mode'}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Label htmlFor="expression-mode" className="text-xs text-muted-foreground">
-            Use manual expression
-          </Label>
-          <Switch
-            id="expression-mode"
-            checked={useManualExpression}
-            onCheckedChange={handleToggleManualMode}
-            className="scale-75"
-          />
-        </div>
-      </div>
-
       {/* Conditions List */}
       {conditions.map((condition, index) => (
         <div key={condition.id}>
@@ -344,14 +319,13 @@ export function EnhancedConditionBuilder({ value, onChange, triggerFormId, trigg
               <div>
                 <Label className="text-xs">When true, follow</Label>
                 <Select
-                  value={condition.truePathId || '__default_true'}
-                  onValueChange={(value) => handleConditionChange(condition.id, { truePathId: value === '__default_true' ? undefined : value })}
+                  value={paths.some((path) => path.id === condition.truePathId) ? condition.truePathId : undefined}
+                  onValueChange={(value) => handleConditionChange(condition.id, { truePathId: value })}
                 >
                   <SelectTrigger className="h-8 text-xs">
                     <SelectValue placeholder="Select path" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__default_true">True path</SelectItem>
                     {paths.map((path) => (
                       <SelectItem key={`true-${condition.id}-${path.id}`} value={path.id}>{path.name}</SelectItem>
                     ))}
@@ -361,14 +335,13 @@ export function EnhancedConditionBuilder({ value, onChange, triggerFormId, trigg
               <div>
                 <Label className="text-xs">When false, follow</Label>
                 <Select
-                  value={condition.falsePathId || '__default_false'}
-                  onValueChange={(value) => handleConditionChange(condition.id, { falsePathId: value === '__default_false' ? undefined : value })}
+                  value={paths.some((path) => path.id === condition.falsePathId) ? condition.falsePathId : undefined}
+                  onValueChange={(value) => handleConditionChange(condition.id, { falsePathId: value })}
                 >
                   <SelectTrigger className="h-8 text-xs">
                     <SelectValue placeholder="Select path" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__default_false">False path</SelectItem>
                     {paths.map((path) => (
                       <SelectItem key={`false-${condition.id}-${path.id}`} value={path.id}>{path.name}</SelectItem>
                     ))}
@@ -378,35 +351,8 @@ export function EnhancedConditionBuilder({ value, onChange, triggerFormId, trigg
             </div>
           )}
           
-          {/* Per-condition logical operator selector - only show if not last condition AND not in manual mode */}
-          {index < conditions.length - 1 && !useManualExpression && (
-            <div className="flex items-center justify-center py-1">
-              <Select 
-                value={condition.logicalOperatorWithNext || 'AND'} 
-                onValueChange={(v) => handleLogicalOperatorChange(condition.id, v as LogicalOperator)}
-              >
-                <SelectTrigger className="w-24 h-7 text-xs font-medium bg-primary/10 border-primary/30">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="AND">AND</SelectItem>
-                  <SelectItem value="OR">OR</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          )}
         </div>
       ))}
-
-      {/* Manual Expression Input */}
-      {useManualExpression && conditions.length > 1 && (
-        <LogicalExpressionInput
-          value={manualExpression}
-          onChange={handleExpressionChange}
-          conditionCount={conditions.length}
-          conditionLabels={conditionLabels}
-        />
-      )}
 
       <Button
         type="button"
@@ -470,11 +416,7 @@ function SingleConditionBuilder({ condition, forms, index, canRemove, triggerFor
             <Badge variant="secondary" className="h-5 w-5 flex items-center justify-center p-0 text-xs">
               {index + 1}
             </Badge>
-            {/* Form Level hidden - Field Level is the only option */}
-            <div className="flex items-center gap-1 px-2 py-1 bg-muted rounded text-xs">
-              <Database className="h-3 w-3 text-module-query" />
-              Field-Level
-            </div>
+            <span className="text-xs font-medium">Condition</span>
           </div>
           {canRemove && (
             <Button
@@ -1756,30 +1698,6 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
 
   return (
     <div className="space-y-2">
-      {/* Evaluation source toggle */}
-      <div className="flex items-center gap-1 p-1 bg-muted/40 rounded border border-border/50">
-        <button
-          type="button"
-          onClick={() => { if (source !== 'current') resetComparison(); setSource('current'); }}
-          className={cn(
-            'flex-1 h-6 text-[10px] font-medium rounded transition-colors',
-            source === 'current' ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
-          )}
-        >
-          Current Record
-        </button>
-        <button
-          type="button"
-          onClick={() => { if (source !== 'linkedRecords') resetComparison(); setSource('linkedRecords'); }}
-          className={cn(
-            'flex-1 h-6 text-[10px] font-medium rounded transition-colors',
-            source === 'linkedRecords' ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
-          )}
-        >
-          Linked Records (Cross-Ref)
-        </button>
-      </div>
-
       {source === 'linkedRecords' && (
         <>
           <div>
@@ -1838,61 +1756,12 @@ const FieldLevelConditionBuilder = React.memo(({ condition, forms, triggerFormId
         </>
       )}
 
-      <div>
-        <div className="flex items-center justify-between mb-1">
-          <Label className="text-xs text-muted-foreground">
-            {source === 'linkedRecords' ? 'Source Form (holds cross-ref)' : 'Form'}
-          </Label>
-          {triggerFormId && (
-            <button
-              type="button"
-              onClick={() => {
-                const next = !overrideForm;
-                setOverrideForm(next);
-                if (!next) {
-                  // Reverting to trigger form
-                  setSelectedForm(triggerFormId);
-                  setSelectedField('');
-                  setValue('');
-                  resetComparison();
-                }
-              }}
-              className="text-[10px] text-primary hover:underline"
-            >
-              {overrideForm ? 'Use trigger form' : 'Override'}
-            </button>
-          )}
+      {!triggerFormId && !selectedForm && (
+        <div className="h-8 px-2 flex items-center gap-1 rounded border border-dashed border-amber-300 bg-amber-50 text-[11px] text-amber-700">
+          <AlertCircle className="h-3 w-3" />
+          Configure the Start node trigger form first.
         </div>
-        {triggerFormId && !overrideForm ? (
-          <div className="h-8 px-2 flex items-center justify-between rounded border border-dashed border-primary/30 bg-primary/5 text-xs">
-            <div className="flex items-center gap-1 truncate">
-              <Database className="h-3 w-3 text-module-query shrink-0" />
-              <span className="font-medium truncate">
-                {triggerFormName || forms.find(f => f.id === triggerFormId)?.name || 'Trigger form'}
-              </span>
-            </div>
-            <Badge variant="secondary" className="h-4 text-[9px] px-1.5">inherited</Badge>
-          </div>
-        ) : !triggerFormId && !selectedForm ? (
-          <div className="h-8 px-2 flex items-center gap-1 rounded border border-dashed border-amber-300 bg-amber-50 text-[11px] text-amber-700">
-            <AlertCircle className="h-3 w-3" />
-            Configure the Start node trigger form first.
-          </div>
-        ) : (
-          <Select value={selectedForm} onValueChange={(v) => { setSelectedForm(v); setSelectedField(''); setValue(''); resetComparison(); }}>
-            <SelectTrigger className="h-8 text-xs">
-              <SelectValue placeholder="Select form" />
-            </SelectTrigger>
-            <SelectContent>
-              {forms.map((form) => (
-                <SelectItem key={form.id} value={form.id}>
-                  {form.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-      </div>
+      )}
 
       <div>
         <Label className="text-xs text-muted-foreground mb-1 block">
