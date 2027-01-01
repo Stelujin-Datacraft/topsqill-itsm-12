@@ -1845,35 +1845,9 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
               )}
             </div>
 
-            <div className="space-y-2">
-              <Label>Paths</Label>
-              {paths.length === 0 ? (
-                <p className="text-xs text-muted-foreground">Connect a path from this node, then give it a name.</p>
-              ) : paths.map((path) => (
-                <div key={path.id} className="space-y-1">
-                  <Label className="text-xs">Path name</Label>
-                  <Input
-                    value={(() => {
-                      const saved = (localConfig?.conditionPaths || []).find((item: { targetNodeId: string }) => item.targetNodeId === path.id);
-                      return saved ? saved.name : path.name;
-                    })()}
-                    placeholder="Path name"
-                    onChange={(event) => {
-                      const name = event.target.value;
-                      setLocalConfig((prev: any) => {
-                        const existing = Array.isArray(prev?.conditionPaths) ? prev.conditionPaths : [];
-                        const nextPaths = existing.some((item: { targetNodeId: string }) => item.targetNodeId === path.id)
-                          ? existing.map((item: { targetNodeId: string; name: string }) => item.targetNodeId === path.id ? { ...item, name } : item)
-                          : [...existing, { targetNodeId: path.id, name }];
-                        const newConfig = { ...prev, conditionPaths: nextPaths };
-                        syncToParent(newConfig);
-                        return newConfig;
-                      });
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
+            {paths.length === 0 && (
+              <p className="text-xs text-muted-foreground">Connect a path from this node, then choose it on a condition.</p>
+            )}
             
             <EnhancedConditionBuilder
               value={localConfig?.enhancedCondition}
