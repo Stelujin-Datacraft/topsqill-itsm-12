@@ -34,8 +34,8 @@ import { ReorderButtons } from '@/components/shared/ReorderButtons';
 import { StatusDot } from '@/components/shared/StatusDot';
 import { useListReorder } from '@/hooks/useListReorder';
 import { sortBySavedOrder } from '@/lib/savedOrder';
-import { QUESTIONNAIRE_TEMPLATE_REFERENCE_IDS } from '@/lib/grc/entityManagementCatalog';
-export function FormsList({ templates = false }: { templates?: boolean }) {
+import { GENERATED_ASSESSMENT_FORM_REFERENCE_IDS, QUESTIONNAIRE_TEMPLATE_REFERENCE_IDS } from '@/lib/grc/entityManagementCatalog';
+export function FormsList({ templates = false, generatedAssessments = false }: { templates?: boolean; generatedAssessments?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
@@ -82,7 +82,13 @@ export function FormsList({ templates = false }: { templates?: boolean }) {
 
   // Filter forms based on user's permissions
   const templateIds = new Set<string>(QUESTIONNAIRE_TEMPLATE_REFERENCE_IDS);
-  const visibleForms = sortBySavedOrder([...getVisibleResources('forms', forms)].filter((form) => templates ? templateIds.has(String(form.reference_id)) : !templateIds.has(String(form.reference_id))), (a, b) => {
+  const generatedAssessmentIds = new Set<string>(GENERATED_ASSESSMENT_FORM_REFERENCE_IDS);
+  const visibleForms = sortBySavedOrder([...getVisibleResources('forms', forms)].filter((form) => {
+    const referenceId = String(form.reference_id);
+    if (generatedAssessments) return generatedAssessmentIds.has(referenceId);
+    if (templates) return templateIds.has(referenceId);
+    return !templateIds.has(referenceId) && !generatedAssessmentIds.has(referenceId);
+  }), (a, b) => {
     const libraryIndex = (referenceId: unknown) => {
       const regulatoryIndex = regulatoryRegisterSortIndex(referenceId);
       if (regulatoryIndex < REGULATORY_REGISTERS.length) return regulatoryIndex;
@@ -427,7 +433,11 @@ export function FormsList({ templates = false }: { templates?: boolean }) {
       />
 
       {shownForms.length === 0 ? (
-        <p className="py-12 text-center text-muted-foreground">{t('forms.noMatches', 'No forms match your search.')}</p>
+        <p className="py-12 text-center text-muted-foreground">
+          {generatedAssessments
+            ? 'No generated assessment forms are available in this project.'
+            : t('forms.noMatches', 'No forms match your search.')}
+        </p>
       ) : (
         <>
           {viewMode === 'grid' && renderGridView()}

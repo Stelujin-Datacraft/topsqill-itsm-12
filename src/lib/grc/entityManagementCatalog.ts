@@ -100,6 +100,10 @@ export const QUESTIONNAIRE_TEMPLATE_REFERENCE_IDS = [
   'grc.risk-assessment-question',
   'grc.questionnaire-answer',
 ] as const;
+/** Generated assessment instances (one record per entity and Risk Assessment). Shown under Assessments in the sidebar index. */
+export const GENERATED_ASSESSMENT_FORM_REFERENCE_IDS = [
+  ENTITY_QUESTIONNAIRE_REFERENCE_ID,
+] as const;
 export const LIBRARY_QUESTION_COUNT = 5000;
 export const INCLUDE_IN_ASSESSMENT_OPTIONS = ['Yes', 'No'] as const;
 export const ANSWER_ROLE_OPTIONS = ['Template', 'Assessment'] as const;
