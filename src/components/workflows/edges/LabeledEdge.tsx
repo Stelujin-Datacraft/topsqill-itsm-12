@@ -28,10 +28,17 @@ export function LabeledEdge({
   });
 
   const label = data?.label as string | undefined;
+  const loopBack = Boolean(data?.loopBack);
+  const strokeWidth = typeof style.strokeWidth === 'number' ? style.strokeWidth : 2;
+  const edgeStyle = {
+    ...style,
+    strokeWidth,
+    stroke: typeof style.stroke === 'string' ? style.stroke : loopBack ? '#dc2626' : '#16a34a',
+  };
 
   return (
     <>
-      <BaseEdge path={edgePath} markerEnd={markerEnd} style={style} />
+      <BaseEdge path={edgePath} markerEnd={markerEnd} style={edgeStyle} />
       {label && (
         <EdgeLabelRenderer>
           <div
