@@ -20,6 +20,7 @@ import { toast } from '@/hooks/use-toast';
 import { COUNTRIES } from '@/utils/filterUtils';
 import { isSystemStatusField } from '@/lib/systemStatusField';
 import { validateDropdownOptionsConfig, getValidDropdownOptions, isOptionBasedFieldType } from '@/lib/formMandatoryValidation';
+import { submissionAccessRulesError } from '@/lib/submissionAccessRules';
 // Import field-specific configuration panels
 import { HeaderFieldConfig, DescriptionFieldConfig, SectionBreakFieldConfig, HorizontalLineFieldConfig, RichTextFieldConfig, FullWidthContainerFieldConfig, DateFieldConfig, TimeFieldConfig, DateTimeFieldConfig, AddressFieldConfig, EmailFieldConfig, UrlFieldConfig, IpAddressFieldConfig, UserPickerFieldConfig, BarcodeFieldConfig, ApprovalFieldConfig, DynamicDropdownFieldConfig, CalculatedFieldConfig, ConditionalSectionFieldConfig, GeoLocationFieldConfig, MatrixGridFieldConfig, PhoneFieldConfig, ColorFieldConfig } from './FieldPropertiesDialog/panels/fieldTypes';
 import { TextFieldConfig } from './FieldPropertiesDialog/panels/fieldTypes/TextFieldConfig';
@@ -273,6 +274,18 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
             clearable: false,
           },
         };
+      }
+    }
+
+    if (selectedField.type === 'submission-access') {
+      const accessError = submissionAccessRulesError(configToSave.customConfig?.accessRules);
+      if (accessError) {
+        toast({
+          title: 'Invalid access filters',
+          description: accessError,
+          variant: 'destructive',
+        });
+        return;
       }
     }
 
@@ -547,7 +560,7 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
 
       // Access Control Fields
       case 'submission-access':
-        return <SubmissionAccessFieldConfig {...props} />;
+        return <SubmissionAccessFieldConfig {...props} formId={(fieldForConfig as any).form_id || propFormId} />;
 
       // Query Field
       case 'query-field':

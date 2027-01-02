@@ -14,14 +14,17 @@ import { Check, ChevronDown, X, Users, UserCheck } from 'lucide-react';
 import { useOrganizationUsers } from '@/hooks/useOrganizationUsers';
 import { useGroups } from '@/hooks/useGroups';
 import { cn } from '@/lib/utils';
+import { SubmissionAccessFilterRules } from './SubmissionAccessFilterRules';
+import type { SubmissionAccessFilterRule } from '@/types/form';
 
 interface SubmissionAccessFieldConfigProps {
   config: FieldConfiguration;
   onUpdate: (updates: Partial<FieldConfiguration>) => void;
   errors: Record<string, string>;
+  formId?: string;
 }
 
-export function SubmissionAccessFieldConfig({ config, onUpdate, errors }: SubmissionAccessFieldConfigProps) {
+export function SubmissionAccessFieldConfig({ config, onUpdate, errors, formId }: SubmissionAccessFieldConfigProps) {
   const { users, loading: usersLoading } = useOrganizationUsers();
   const { groups, loading: groupsLoading } = useGroups();
   
@@ -76,6 +79,9 @@ export function SubmissionAccessFieldConfig({ config, onUpdate, errors }: Submis
   
   const selectedUsers = users?.filter(user => selectedUserIds.includes(user.id)) || [];
   const selectedGroups = groups?.filter(group => selectedGroupIds.includes(group.id)) || [];
+  const accessRules: SubmissionAccessFilterRule[] = Array.isArray(config.customConfig?.accessRules)
+    ? config.customConfig.accessRules
+    : [];
 
   return (
     <div className="space-y-6">
@@ -234,11 +240,28 @@ export function SubmissionAccessFieldConfig({ config, onUpdate, errors }: Submis
 
       <div className="space-y-4">
         <h3 className="text-lg font-medium">Access Configuration</h3>
+
+        <SubmissionAccessFilterRules
+          formId={formId}
+          rules={accessRules}
+          onChange={(nextRules) => onUpdate({
+            customConfig: {
+              ...config.customConfig,
+              accessRules: nextRules,
+            },
+          })}
+        />
         
         <div>
           <Label htmlFor="accessLevel">Access Level</Label>
+          <p className="text-sm text-muted-foreground mb-2">
+            {accessRules.length > 0
+              ? 'Matching filters set View Only, View & Edit, or Full Admin for the users or groups selected in this field.'
+              : 'Applied to the users or groups selected in this field.'}
+          </p>
           <Select
             value={config.customConfig?.accessLevel || 'view'}
+            disabled={accessRules.length > 0}
             onValueChange={(value) => onUpdate({ 
               customConfig: { 
                 ...config.customConfig, 

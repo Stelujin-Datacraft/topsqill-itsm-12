@@ -1,6 +1,8 @@
 import { useMemo, useEffect, useState } from 'react';
 import { backend as supabase } from '@/services/api';
 import { Form, FormField } from '@/types/form';
+import { accessLevelFromFilters } from '@/lib/submissionAccessRules';
+import { getRecordFilterIdentity, useRecordFilterIdentity } from '@/lib/record-filter-identity';
 
 interface SubmissionAccessData {
   users?: string[];
@@ -11,6 +13,7 @@ export function useSubmissionAccessFilter(form: Form | null, userId: string | un
   const [userGroups, setUserGroups] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const filterIdentityVersion = useRecordFilterIdentity();
 
   // Find submission-access field in the form
   const submissionAccessField = useMemo(() => {
@@ -90,12 +93,14 @@ export function useSubmissionAccessFilter(form: Form | null, userId: string | un
 
     if (!isInUsers && !isInGroups) return null;
 
-    const configured = (submissionAccessField.customConfig as any)?.accessLevel;
-    if (configured === 'admin' || configured === 'edit' || configured === 'view') {
-      return configured;
-    }
-    // Default: view-only when configured value is missing/unknown
-    return 'view';
+    // filterIdentityVersion re-runs this check after user or group filter data loads.
+    void filterIdentityVersion;
+    return accessLevelFromFilters(
+      submissionAccessField.customConfig,
+      submissionData,
+      form?.fields,
+      getRecordFilterIdentity(true),
+    );
   };
 
   const canViewSubmission = (submissionData: Record<string, any>): boolean =>
