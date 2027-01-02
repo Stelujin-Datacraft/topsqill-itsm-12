@@ -119,6 +119,15 @@ export function useOptimizedFieldOperations(
             ],
           }
         : {}),
+      ...(type === 'cross-reference'
+        ? {
+            customConfig: {
+              selectionLayout: 'single',
+              showSelectRecords: true,
+              showCreateAndLink: true,
+            },
+          }
+        : {}),
     };
 
     console.log('Creating field in snapshot with pageId:', targetPageId);

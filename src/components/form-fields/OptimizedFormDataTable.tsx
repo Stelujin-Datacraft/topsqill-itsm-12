@@ -895,6 +895,29 @@ export function OptimizedFormDataTable({
   const visibleSelectedRows = isChildCrossReference
     ? selectedRows.filter((row) => recordMatchesConfiguredFilters(row, config.filters, config.filterLogic, Object.keys(currentFormData).length ? currentFormData : conditionContext.formData))
     : selectedRows;
+  const isCompactCrossRef = isSingleLayout;
+  const compactSelectionLabel = (() => {
+    if (!isCompactCrossRef || visibleSelectedRows.length === 0) return 'Select records...';
+    if (visibleSelectedRows.length <= 2) {
+      return visibleSelectedRows
+        .map((row) => {
+          const record = selectedRecords.find((item) => item.id === row.id);
+          if (record) return getSingleFieldValue(record);
+          const field = formFields.find((item) => item.id === singleFieldId);
+          return formatPlainValue(row[singleFieldId], field?.field_type, Array.isArray(field?.options) ? field.options : undefined) || formatRecordRef(row.submission_ref_id);
+        })
+        .join(', ');
+    }
+    return `${visibleSelectedRows.length} selected`;
+  })();
+  const openSelectionModal = () => {
+    if (disabled) {
+      onRequestEdit?.('select');
+      return;
+    }
+    handleModalOpen();
+    setIsSelectionModalOpen(true);
+  };
   // Filter data to show only selected records in the main table for cross-reference
   const displayData = isCrossReference ? visibleSelectedRows : data;
   const shownRecordCount = isCrossReference ? displayData.length : totalRecords;
@@ -909,8 +932,8 @@ export function OptimizedFormDataTable({
   }
   return <>
     {showExpanded && <div className="fixed inset-0 z-[60] bg-slate-900/40" onClick={() => setFieldExpanded(false)} />}
-    <Card ref={cardRef} className={showExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-primary/30 bg-primary/[0.04] shadow-2xl" : isCrossReference ? `${isSingleLayout || responseEditor ? "w-full min-w-0 overflow-hidden" : "w-max min-w-full overflow-visible"} border-primary/25 border-l-4 border-l-primary bg-primary/[0.04] shadow-sm` : "w-full"}>
-      <CardHeader className={isCrossReference ? "bg-primary/10 px-3 py-3 sm:px-4 sm:py-3" : "pb-4"}>
+    <Card ref={cardRef} className={showExpanded ? "fixed inset-4 z-[70] flex flex-col overflow-hidden border-primary/30 bg-primary/[0.04] shadow-2xl" : isCompactCrossRef ? "w-full border-0 bg-transparent shadow-none" : isCrossReference ? `${isSingleLayout || responseEditor ? "w-full min-w-0 overflow-hidden" : "w-max min-w-full overflow-visible"} border-primary/25 border-l-4 border-l-primary bg-primary/[0.04] shadow-sm` : "w-full"}>
+      {!isCompactCrossRef && <CardHeader className={isCrossReference ? "bg-primary/10 px-3 py-3 sm:px-4 sm:py-3" : "pb-4"}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex shrink-0 items-center gap-2">
             {(fieldType === 'cross-reference' || fieldType === 'child-cross-reference') ? <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"><LinkIcon className="h-4 w-4" /></span> : <Database className="h-5 w-5 text-module-query" />}
@@ -954,7 +977,19 @@ export function OptimizedFormDataTable({
                 {createRecordLabel}
               </Button>
             )}
-            {isCrossReference && actionsAvailable && showSelectRecords && <Dialog open={isSelectionModalOpen} onOpenChange={(open) => {
+            {isCrossReference && !isCompactCrossRef && (
+              <Button type="button" variant="outline" size="sm" onClick={() => setFieldExpanded((open) => !open)}>
+                {fieldExpanded ? <Minimize2 className="mr-2 h-4 w-4" /> : <Maximize2 className="mr-2 h-4 w-4" />}
+                {fieldExpanded ? 'Exit full page' : 'Expand'}
+              </Button>
+            )}
+            <Button variant="outline" size="sm" onClick={refetch} disabled={loading} className="h-8 w-8 p-0">
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
+            </Button>
+          </div>
+        </div>
+      </CardHeader>}
+      {isCrossReference && actionsAvailable && showSelectRecords && <Dialog open={isSelectionModalOpen} onOpenChange={(open) => {
                   setIsSelectionModalOpen(open);
                   if (open) handleModalOpen();
                   if (!open) {
@@ -963,7 +998,7 @@ export function OptimizedFormDataTable({
                     setColumnFilters({});
                   }
                 }}>
-                <DialogTrigger asChild>
+                {!isCompactCrossRef && <DialogTrigger asChild>
                   <Button
                     variant="default"
                     size="sm"
@@ -976,10 +1011,10 @@ export function OptimizedFormDataTable({
                       handleModalOpen();
                     }}
                   >
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Search className="h-4 w-4 mr-2" />
                     Select Records
                   </Button>
-                </DialogTrigger>
+                </DialogTrigger>}
                 <DialogContent
                   className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : "z-[80] flex max-h-[92vh] max-w-[calc(100vw-2rem)] flex-col overflow-hidden"}
                   style={!selectionExpanded && selectionDialogWidth ? { width: selectionDialogWidth, minWidth: Math.min(selectionDialogWidth, Math.max(320, window.innerWidth - 32)) } : undefined}
@@ -1114,27 +1149,63 @@ export function OptimizedFormDataTable({
                   </div>
                 </DialogContent>
               </Dialog>}
-            {isCrossReference && (
-              <Button type="button" variant="outline" size="sm" onClick={() => setFieldExpanded((open) => !open)}>
-                {fieldExpanded ? <Minimize2 className="mr-2 h-4 w-4" /> : <Maximize2 className="mr-2 h-4 w-4" />}
-                {fieldExpanded ? 'Exit full page' : 'Expand'}
-              </Button>
-            )}
-            <Button variant="outline" size="sm" onClick={refetch} disabled={loading} className="h-8 w-8 p-0">
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''} text-module-feeds`}/>
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
       
-      <CardContent className={showExpanded ? "flex-1 overflow-auto" : isCrossReference ? "px-3 pb-3 pt-2 sm:px-4 sm:pb-3" : undefined}>
+      <CardContent className={showExpanded ? "flex-1 overflow-auto" : isCompactCrossRef ? "p-0" : isCrossReference ? "px-3 pb-3 pt-2 sm:px-4 sm:pb-3" : undefined}>
+        {isCompactCrossRef && (
+          <div className="space-y-2">
+            <div className="flex h-10 w-full items-center gap-0.5 rounded-md border border-input bg-background px-2">
+              <span className={`min-w-0 flex-1 truncate text-sm ${visibleSelectedRows.length === 0 ? 'text-muted-foreground' : ''}`}>
+                {compactSelectionLabel}
+              </span>
+              {showSelectRecords && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 shrink-0"
+                  title="Select records"
+                  aria-label="Select records"
+                  onClick={openSelectionModal}
+                >
+                  <Search className="h-4 w-4 text-muted-foreground" />
+                </Button>
+              )}
+              {canCreateRecord && onCreateRecord && actionsAvailable && showCreateAndLink && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 shrink-0"
+                  title={createRecordLabel}
+                  aria-label={createRecordLabel}
+                  onClick={() => {
+                    if (disabled) {
+                      onRequestEdit?.('create');
+                      return;
+                    }
+                    onCreateRecord();
+                  }}
+                  disabled={!disabled && createRecordDisabled}
+                >
+                  <Plus className="h-4 w-4 text-module-forms" />
+                </Button>
+              )}
+            </div>
+            {!responseEditor && isCrossReference && (autoSelectedRecords.length > 0 || isAutoSelectionLoading) && (
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                {autoSelectedRecords.length > 0 && <span>{autoSelectedRecords.length} auto-selected</span>}
+                {isAutoSelectionLoading && <span>Loading auto-selection…</span>}
+              </div>
+            )}
+          </div>
+        )}
         {/* Error Display */}
         {error && <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded text-red-700">
             <strong>Error:</strong> {error}
           </div>}
 
         {/* Applied Filters from Config. Questionnaire grids are already narrowed to the page category. */}
-        {!responseEditor && config.filters && config.filters.length > 0 && <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
+        {!isCompactCrossRef && !responseEditor && config.filters && config.filters.length > 0 && <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="secondary">Pre-configured Filters</Badge>
             </div>
@@ -1145,7 +1216,7 @@ export function OptimizedFormDataTable({
             </div>
           </div>}
 
-        {!responseEditor && isCrossReference && (autoSelectedRecords.length > 0 || isAutoSelectionLoading) && <div className="mb-2 flex flex-wrap items-center gap-2">
+        {!isCompactCrossRef && !responseEditor && isCrossReference && (autoSelectedRecords.length > 0 || isAutoSelectionLoading) && <div className="mb-2 flex flex-wrap items-center gap-2">
               {autoSelectedRecords.length > 0 && <Badge variant="outline" className="border-primary/30 bg-primary/10 text-xs text-primary">
                   {autoSelectedRecords.length} Auto-selected
                 </Badge>}
@@ -1169,13 +1240,15 @@ export function OptimizedFormDataTable({
 
         {/* Data Table */}
         {isSingleLayout ? (
-          <div className="overflow-hidden rounded-lg border border-primary/20">
-            <div className="flex items-center justify-between bg-primary/10 px-3 py-1.5">
-              <span className="text-sm font-medium text-foreground">{getFieldLabel(singleFieldId) || 'Selected record'}</span>
-            </div>
-            <div className="divide-y">
+          <div className={`overflow-hidden rounded-md border border-input ${isCompactCrossRef ? 'mt-2' : 'rounded-lg border-primary/20'}`}>
+            {!isCompactCrossRef && (
+              <div className="flex items-center justify-between bg-primary/10 px-3 py-1.5">
+                <span className="text-sm font-medium text-foreground">{getFieldLabel(singleFieldId) || 'Selected record'}</span>
+              </div>
+            )}
+            <div className="divide-y max-h-56 overflow-y-auto">
               {displayData.length === 0 ? (
-                <div className="px-3 py-3 text-center text-sm text-gray-500">No records selected</div>
+                !isCompactCrossRef ? <div className="px-3 py-3 text-center text-sm text-gray-500">No records selected</div> : null
               ) : displayData.map((row) => {
                 const record = selectedRecords.find((item) => item.id === row.id);
                 return (

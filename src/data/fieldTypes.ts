@@ -339,8 +339,8 @@ export const fieldTypes: FieldTypeConfig[] = [
     label: 'Cross-Reference Lookup',
     icon: Link,
     description: 'Link to records in another form and pull key fields in',
-    category: 'full-width',
-    isFullWidth: true,
+    category: 'standard',
+    isFullWidth: false,
   },
   {
     type: 'child-cross-reference',
