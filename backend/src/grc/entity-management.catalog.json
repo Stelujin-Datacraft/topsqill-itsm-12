@@ -824,7 +824,7 @@
           "type": "cross-reference",
           "required": false,
           "page": "Answers",
-          "tooltip": "The Answer Library record for this question. The answer record points back to this question."
+          "tooltip": "The template Answer Library record for this question (Answer Role = Template). Assessment copies are linked on each generated assessment, not listed here."
         },
         {
           "key": "questionnaire_answers",
