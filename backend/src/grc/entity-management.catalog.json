@@ -832,8 +832,9 @@
           "type": "child-cross-reference",
           "required": false,
           "page": "Answers",
+          "visible": false,
           "readOnly": true,
-          "tooltip": "Answer Library records linked to this question. The answer record points back to this question."
+          "tooltip": "Hidden reverse link: all Answer Library rows whose Question Library field points here. Shown to users via Answer Library above; kept for relationship wiring and reporting."
         },
         {
           "key": "lifecycle_status",
