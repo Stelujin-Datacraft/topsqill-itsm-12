@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Trash2, Plus, GripVertical, List, FileText, Upload, X } from 'lucide-react';
+import { Trash2, Plus, Copy, GripVertical, List, FileText, Upload, X } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import Picker from "@emoji-mart/react";
@@ -25,6 +25,11 @@ interface EnhancedOptionConfigProps {
   onChange: (options: Option[]) => void;
   fieldType: 'select' | 'multi-select' | 'radio' | 'checkbox';
 }
+
+const newOptionId = () =>
+  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? `option-${crypto.randomUUID()}`
+    : `option-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
 export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedOptionConfigProps) {
   const [activeTab, setActiveTab] = useState<'individual' | 'bulk'>('individual');
@@ -75,12 +80,15 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
 
   const addOption = () => {
     const nextIndex = options.length + 1;
-    const newOptions = [...options, { 
-      id: `option-${crypto.randomUUID()}`, 
-      value: `option_${nextIndex}`, 
-      label: `Option ${nextIndex}`, 
-      color: generateRandomColor() 
-    }];
+    const newOptions = [
+      ...options,
+      {
+        id: newOptionId(),
+        value: `option_${nextIndex}`,
+        label: `Option ${nextIndex}`,
+        color: generateRandomColor(),
+      },
+    ];
     onChange(newOptions);
   };
 
@@ -98,7 +106,7 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
     const newOptions = [...options];
     newOptions.splice(index + 1, 0, {
       ...optionToDuplicate,
-      id: `option-${crypto.randomUUID()}`,
+      id: newOptionId(),
       value: `${optionToDuplicate.value}_copy`,
       label: `${optionToDuplicate.label} (Copy)`
     });
@@ -168,7 +176,7 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
           )}
           <div className="space-y-2">
             {options.map((option, index) => (
-              <Card key={option.id} className="relative">
+              <Card key={option.id || `option-row-${index}`} className="relative">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-3">
                     <GripVertical className="h-4 w-4 text-muted-foreground cursor-move" />
@@ -219,6 +227,7 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
     <Popover>
       <PopoverTrigger asChild>
         <Button
+          type="button"
           variant="outline"
           size="icon"
           className="h-8 w-8"
@@ -289,20 +298,24 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
                     
                     <div className="flex items-center gap-1">
                       <Button
+                        type="button"
                         size="sm"
                         variant="ghost"
                         onClick={() => duplicateOption(index)}
                         className="h-8 w-8 p-0"
-                        title="Duplicate option"
+                        title="Duplicate this option"
+                        aria-label="Duplicate this option"
                       >
-                        <Plus className="h-3 w-3 text-module-forms" />
+                        <Copy className="h-3 w-3 text-muted-foreground" />
                       </Button>
                       <Button
+                        type="button"
                         size="sm"
                         variant="ghost"
                         onClick={() => removeOption(index)}
                         className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                         title="Remove option"
+                        aria-label="Remove option"
                       >
                         <Trash2 className="h-3 w-3 text-module-compliance" />
                       </Button>
@@ -363,9 +376,9 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
             ))}
           </div>
           
-          <Button onClick={addOption} variant="outline" size="sm" className="w-full">
+          <Button type="button" onClick={addOption} variant="outline" size="sm" className="w-full">
             <Plus className="h-4 w-4 mr-2 text-module-forms" />
-            Add Option
+            Add option
           </Button>
         </TabsContent>
 
@@ -403,7 +416,8 @@ export function EnhancedOptionConfig({ options, onChange, fieldType }: EnhancedO
             </div>
           )}
           
-          <Button 
+          <Button
+            type="button"
             onClick={() => {
               setBulkInput(optionsToBulkText());
             }}
