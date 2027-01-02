@@ -51,6 +51,8 @@ import { useLifecycleFields } from '@/hooks/useLifecycleFields';
 import { useUniqueFieldValidation } from '@/hooks/useUniqueFieldValidation';
 import { RuleProcessor } from '@/utils/ruleProcessor';
 import { loadFormConditionIdentity } from '@/lib/form-condition-identity';
+import { RISK_ASSESSMENT_QUESTION_REFERENCE_ID } from '@/lib/grc/entityManagementCatalog';
+import { enrichQuestionLibrarySubmission, syncQuestionLibraryTemplateAnswer } from '@/lib/syncQuestionLibrary';
 
 interface SubmissionFormViewProps {
   submissionId: string;
@@ -520,7 +522,22 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
     }
 
     const fields = form?.fields || [];
-    const calculated = calculations ? await calculations.beforeSave(formData) : formData;
+    let calculated = calculations ? await calculations.beforeSave(formData) : formData;
+    if (form && submission.form_reference_id === RISK_ASSESSMENT_QUESTION_REFERENCE_ID) {
+      const projectId = (form as { project_id?: string; projectId?: string }).project_id ?? (form as { projectId?: string }).projectId;
+      if (projectId) {
+        calculated = await enrichQuestionLibrarySubmission(
+          projectId,
+          form.id,
+          fields.map((field) => ({
+            id: field.id,
+            options: field.options,
+            custom_config: field.customConfig ? JSON.stringify(field.customConfig) : undefined,
+          })),
+          calculated,
+        );
+      }
+    }
     const prepared = prepareSubmissionData(fields, calculated);
     if (form) {
       const formPages = form.pages && form.pages.length > 0
@@ -659,6 +676,14 @@ export function SubmissionFormView({ submissionId, onBack, responseEditor }: Sub
       }
 
       console.log('Submission updated successfully');
+      if (form && submission.form_reference_id === RISK_ASSESSMENT_QUESTION_REFERENCE_ID) {
+        const projectId = (form as { project_id?: string; projectId?: string }).project_id ?? (form as { projectId?: string }).projectId;
+        if (projectId) {
+          syncQuestionLibraryTemplateAnswer(projectId, submission.id, prepared).catch((error) => {
+            console.error('Question Library answer sync failed:', error);
+          });
+        }
+      }
       notifyRecordChanged({
         id: submission.id,
         form_id: submission.form_id,

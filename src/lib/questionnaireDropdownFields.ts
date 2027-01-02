@@ -147,12 +147,20 @@ export function questionnaireValueWeightText(choices: string[], weights: Record<
   }).join('\n');
 }
 
+/** Rating scale labels for this question (stored rating choices, else Rating Answer option labels). */
+export function questionnaireRatingChoiceLabels(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): string[] {
+  const ratingField = questionnaireFieldByKey(fields, 'rating_choices');
+  const stored = ratingField ? parseCustomValues(formData[ratingField.id]) : [];
+  if (stored.length) return stored;
+  const answerRating = questionnaireFieldByKey(fields, 'answer_rating');
+  return questionnaireOptionLabels(answerRating?.options);
+}
+
 export function questionnaireValueWeightChoices(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): string[] {
   const typeField = questionnaireFieldByKey(fields, 'response_type');
   const responseType = typeField ? scalar(formData[typeField.id]) : '';
   if (responseType === 'Rating 1 to 5') {
-    const ratingField = questionnaireFieldByKey(fields, 'rating_choices');
-    return ratingField ? parseCustomValues(formData[ratingField.id]) : [];
+    return questionnaireRatingChoiceLabels(fields, formData);
   }
   if (responseType === 'Yes or No') return ['Yes', 'No'];
   if (responseType === 'Text') return [];
@@ -171,9 +179,15 @@ export function questionnaireAnswerOptions(fields: QuestionnaireFieldRef[], form
 }
 
 export function questionnaireAnswerChoices(fields: QuestionnaireFieldRef[], formData: Record<string, unknown>): string[] {
+  const typeField = questionnaireFieldByKey(fields, 'response_type');
+  const responseType = typeField ? scalar(formData[typeField.id]) : '';
+  if (responseType === 'Rating 1 to 5') return questionnaireRatingChoiceLabels(fields, formData);
+  if (responseType === 'Yes or No') return ['Yes', 'No'];
+  if (responseType === 'Text') return [];
   const customField = questionnaireFieldByKey(fields, 'custom_values');
   const copied = customField ? parseCustomValues(formData[customField.id]) : [];
   if (copied.length) return copied;
+  if (responseType && responseType !== 'Custom Values') return [];
   const answerField = questionnaireFieldByKey(fields, 'answer_custom');
   return questionnaireOptionLabels(answerField?.options);
 }

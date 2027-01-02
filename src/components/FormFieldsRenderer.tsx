@@ -69,7 +69,7 @@ import { ChildCrossReferenceField } from './form-fields/ChildCrossReferenceField
 import { AIAutoFillInput } from './form-fields/AIAutoFillInput';
 
 import { RatingField } from './form-fields/RatingField';
-import { QuestionnaireCustomAnswerField, QuestionnaireCustomValuesField, QuestionnaireLabelSelectField, QuestionnaireReadonlyChoicesField, QuestionnaireValueWeightsField } from './form-fields/QuestionnaireDropdownFields';
+import { QuestionnaireCustomAnswerField, QuestionnaireCustomValuesField, QuestionnaireLabelSelectField, QuestionnaireRatingAnswerField, QuestionnaireRatingChoicesField, QuestionnaireReadonlyChoicesField, QuestionnaireValueWeightsField } from './form-fields/QuestionnaireDropdownFields';
 import { UserPickerField } from './form-fields/UserPickerField';
 import { GroupPickerField } from './form-fields/GroupPickerField';
 import { Button } from '@/components/ui/button';
@@ -232,7 +232,7 @@ function FormFieldsRendererContent({
             />
           )}
           {libraryKey === 'rating_choices' && (
-            <QuestionnaireReadonlyChoicesField field={field} value={formData[field.id]} />
+            <QuestionnaireRatingChoicesField fields={displayFields} formData={formData} />
           )}
           {libraryKey === 'value_weights' && (
             <QuestionnaireValueWeightsField fields={displayFields} formData={formData} formId={formId} />
@@ -247,9 +247,19 @@ function FormFieldsRendererContent({
               onChange={(value) => onFieldChange(field.id, value)}
             />
           )}
-          {(libraryKey === 'answer_yes_no' || libraryKey === 'answer_rating') && (
+          {libraryKey === 'answer_yes_no' && (
             <QuestionnaireLabelSelectField
               field={field}
+              value={formData[field.id]}
+              disabled={!fieldState.isEnabled}
+              onChange={(value) => onFieldChange(field.id, value)}
+            />
+          )}
+          {libraryKey === 'answer_rating' && (
+            <QuestionnaireRatingAnswerField
+              field={field}
+              fields={displayFields}
+              formData={formData}
               value={formData[field.id]}
               disabled={!fieldState.isEnabled}
               onChange={(value) => onFieldChange(field.id, value)}
