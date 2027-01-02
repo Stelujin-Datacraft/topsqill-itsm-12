@@ -16,6 +16,22 @@ export interface FieldRuleCondition extends TypedConditionMetadata {
   compareToField?: string;
 }
 
+export interface SubmissionAccessFilterCondition extends TypedConditionMetadata {
+  id: string;
+  fieldId: string;
+  operator: string;
+  value?: string | number | boolean | string[];
+  compareToField?: string;
+  compareToFieldTo?: string;
+}
+
+export interface SubmissionAccessFilterRule {
+  id: string;
+  conditions: SubmissionAccessFilterCondition[];
+  logicExpression: string;
+  accessLevel: 'view' | 'edit' | 'admin';
+}
+
 // Field rule actions - these trigger INSTANTLY when conditions are satisfied during form filling
 export interface FieldRule {
   id: string;
@@ -400,6 +416,7 @@ export interface FormField {
     
     // Submission Access specific
     accessLevel?: 'view' | 'edit' | 'admin';
+    accessRules?: SubmissionAccessFilterRule[];
     accessDuration?: number;
     sendNotification?: boolean;
     logAccess?: boolean;
