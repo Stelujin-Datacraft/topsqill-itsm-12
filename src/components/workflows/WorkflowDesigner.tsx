@@ -19,6 +19,7 @@ import {
 } from '@xyflow/react';
 import { useAuth } from '@/contexts/AuthContext';
 import { LabeledEdge } from './edges/LabeledEdge';
+import { isWorkflowLoopBackEdge, workflowEdgeStroke } from '@/lib/workflowEdgeDirection';
 import { EdgeConfigModal } from './EdgeConfigModal';
 import { toast } from 'sonner';
 import {
@@ -268,22 +269,27 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
         }
         return conn.label || '';
       };
-      const newEdgeData = connections.map(c => `${c.id}:${edgeLabel(c)}`).sort().join(',');
-      const currentEdgeData = currentEdges.map(e => `${e.id}:${e.data?.label || ''}`).sort().join(',');
+      const loopBackFor = (conn: WorkflowConnection) => isWorkflowLoopBackEdge(conn.source, conn.target, connections, conn.id, nodes);
+      const newEdgeData = connections.map((c) => `${c.id}:${edgeLabel(c)}:${loopBackFor(c)}`).sort().join(',');
+      const currentEdgeData = currentEdges.map((e) => `${e.id}:${e.data?.label || ''}:${Boolean(e.data?.loopBack)}`).sort().join(',');
       
       if (newEdgeData === currentEdgeData) {
         return currentEdges;
       }
       
-      return connections.map(conn => ({
-        id: conn.id,
-        source: conn.source,
-        target: conn.target,
-        sourceHandle: conn.sourceHandle,
-        targetHandle: conn.targetHandle,
-        type: 'labeled',
-        data: { label: edgeLabel(conn) },
-      }));
+      return connections.map(conn => {
+        const loopBack = loopBackFor(conn);
+        return {
+          id: conn.id,
+          source: conn.source,
+          target: conn.target,
+          sourceHandle: conn.sourceHandle,
+          targetHandle: conn.targetHandle,
+          type: 'labeled',
+          data: { label: edgeLabel(conn), loopBack },
+          style: { stroke: workflowEdgeStroke(loopBack), strokeWidth: 2 },
+        };
+      });
     });
   }, [setReactFlowNodes, setReactFlowEdges]);
 
