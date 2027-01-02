@@ -577,9 +577,10 @@ const { localConfig: fieldConfig, updateConfig } = useFieldConfiguration(selecte
 
       // Text Fields
       case 'text':
-      case 'textarea':
       case 'password':
-        return <TextFieldConfig {...props} />;
+        return <TextFieldConfig {...props} fieldType={fieldForConfig.type} />;
+      case 'textarea':
+        return <TextFieldConfig {...props} fieldType="textarea" />;
 
       case 'number':
         return <NumberFieldConfig {...props}/>;

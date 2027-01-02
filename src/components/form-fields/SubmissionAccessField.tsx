@@ -210,14 +210,14 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
     ? (field.placeholder || 'Select users or groups...')
     : !allowMultiple
       ? (selectedUsers[0]?.name || selectedGroups[0]?.name || 'Selected')
-      : selectedCount <= 2
-        ? [...selectedUsers.map((user) => user.name), ...selectedGroups.map((group) => group.name)].join(', ')
+      : selectedCount === 1
+        ? '1 selected'
         : `${selectedCount} selected`;
 
   return (
     <>
       {/* Inline dropdown selector */}
-      <div ref={containerRef} className="relative">
+      <div ref={containerRef} className="relative w-full min-w-0">
         <Button
           variant="outline"
           role="combobox"
@@ -346,6 +346,37 @@ export function SubmissionAccessField({ field, value, onChange, error, disabled 
           </div>
         )}
       </div>
+
+      {allowMultiple && selectedCount > 0 && (
+        <div className="mt-2 max-h-56 overflow-y-auto rounded-md border border-input divide-y">
+          {selectedUsers.map((user) => (
+            <div key={`chip-user-${user.id}`} className="flex items-center justify-between gap-2 bg-background px-3 py-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <Users className="h-4 w-4 shrink-0 text-module-access" />
+                <span className="truncate text-sm font-medium">{user.name}</span>
+              </div>
+              {!disabled && (
+                <button type="button" className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground" aria-label={`Remove ${user.name}`} onClick={() => handleUserRemove(user.id)}>
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          ))}
+          {selectedGroups.map((group) => (
+            <div key={`chip-group-${group.id}`} className="flex items-center justify-between gap-2 bg-background px-3 py-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <UserCheck className="h-4 w-4 shrink-0 text-green-600" />
+                <span className="truncate text-sm font-medium">{group.name}</span>
+              </div>
+              {!disabled && (
+                <button type="button" className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground" aria-label={`Remove ${group.name}`} onClick={() => handleGroupRemove(group.id)}>
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       {error && <p className="text-sm text-destructive mt-1">{error}</p>}
     </>

@@ -900,17 +900,8 @@ export function OptimizedFormDataTable({
   const isCompactCrossRef = isSingleLayout;
   const compactSelectionLabel = (() => {
     if (!isCompactCrossRef || visibleSelectedRows.length === 0) return 'Select records...';
-    if (visibleSelectedRows.length <= 2) {
-      return visibleSelectedRows
-        .map((row) => {
-          const record = selectedRecords.find((item) => item.id === row.id);
-          if (record) return getSingleFieldValue(record);
-          const field = formFields.find((item) => item.id === singleFieldId);
-          return formatPlainValue(row[singleFieldId], field?.field_type, Array.isArray(field?.options) ? field.options : undefined) || formatRecordRef(row.submission_ref_id);
-        })
-        .join(', ');
-    }
-    return `${visibleSelectedRows.length} selected`;
+    const count = visibleSelectedRows.length;
+    return count === 1 ? '1 selected' : `${count} selected`;
   })();
   const openSelectionModal = () => {
     if (disabled) {

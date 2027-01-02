@@ -8,9 +8,10 @@ interface TextFieldConfigProps {
   config: FieldConfiguration;
   onUpdate: (updates: Partial<FieldConfiguration>) => void;
   errors: Record<string, string>;
+  fieldType?: string;
 }
 
-export function TextFieldConfig({ config, onUpdate, errors }: TextFieldConfigProps) {
+export function TextFieldConfig({ config, onUpdate, errors, fieldType }: TextFieldConfigProps) {
   const updateValidation = (key: string, value: any) => {
     onUpdate({
       validation: { ...config.validation, [key]: value }
@@ -26,6 +27,23 @@ export function TextFieldConfig({ config, onUpdate, errors }: TextFieldConfigPro
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Text Field Configuration</h3>
+
+      {fieldType === 'textarea' && (
+        <div>
+          <Label htmlFor="textarea-rows">Visible rows</Label>
+          <Input
+            id="textarea-rows"
+            type="number"
+            min={1}
+            max={20}
+            value={config.customConfig?.rows ?? 1}
+            onChange={(e) => updateCustomConfig('rows', Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Starts at one row; users can drag the corner to grow the field. Set a higher number for a taller default.
+          </p>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-4">
         <div>
