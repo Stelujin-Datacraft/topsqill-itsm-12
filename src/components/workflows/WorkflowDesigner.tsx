@@ -54,7 +54,11 @@ import '@xyflow/react/dist/style.css';
 import { WorkflowNode, WorkflowConnection } from '@/types/workflow';
 import { StartNode } from './nodes/StartNode';
 import { ConditionNode } from './nodes/ConditionNode';
-import { conditionPathLabel } from '@/lib/conditionPaths';
+import {
+  conditionPathLabel,
+  conditionUsesNamedHandles,
+  normalizeConditionConnections,
+} from '@/lib/conditionPaths';
 import { WaitNode } from './nodes/WaitNode';
 import { EndNode } from './nodes/EndNode';
 import { ActionNode } from './nodes/ActionNode';
@@ -245,6 +249,21 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
           return existingNode;
         }
         
+        const outgoingPaths = connections
+          .filter((connection) => connection.source === node.id)
+          .map((connection) => {
+            const target = nodes.find((item) => item.id === connection.target);
+            const fallback = target?.label || 'Path';
+            const name = node.type === 'condition'
+              ? conditionPathLabel(node.data?.config, connection.target, fallback)
+              : fallback;
+            const handleId = connection.sourceHandle || connection.target;
+            return {
+              targetNodeId: connection.target,
+              name,
+              handleId: String(handleId || connection.target),
+            };
+          });
         return {
           id: node.id,
           type: node.type,
@@ -254,6 +273,8 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
             config: node.data?.config || {},
             nodeId: node.id,
             onSelect: nodeSelectRef,
+            outgoingPaths,
+            usesNamedHandles: node.type === 'condition' && conditionUsesNamedHandles(nodes, connections, node.id),
           },
         };
       });
@@ -362,9 +383,10 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
       if (initialNodes.length > 0 || initialConnections.length > 0) {
         console.log('Initializing WorkflowDesigner with data:', { nodes: initialNodes.length, connections: initialConnections.length });
         const namedNodes = withDefaultPathNames(initialNodes, initialConnections);
+        const normalizedConnections = normalizeConditionConnections(namedNodes, initialConnections);
         setWorkflowNodes(namedNodes);
-        setWorkflowConnections([...initialConnections]);
-        syncToReactFlow(namedNodes, initialConnections);
+        setWorkflowConnections([...normalizedConnections]);
+        syncToReactFlow(namedNodes, normalizedConnections);
       } else {
         console.log('Initializing WorkflowDesigner with empty state');
         setWorkflowNodes([]);
@@ -378,9 +400,11 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
     } else if (propsChanged && (initialNodes.length > 0 || initialConnections.length > 0)) {
       // Props changed after initialization (e.g., AI workflow applied)
       console.log('🔄 External props changed - syncing to canvas:', { nodes: initialNodes.length, connections: initialConnections.length });
-      setWorkflowNodes([...initialNodes]);
-      setWorkflowConnections([...initialConnections]);
-      syncToReactFlow(initialNodes, initialConnections);
+      const namedNodes = withDefaultPathNames(initialNodes, initialConnections);
+      const normalizedConnections = normalizeConditionConnections(namedNodes, initialConnections);
+      setWorkflowNodes(namedNodes);
+      setWorkflowConnections([...normalizedConnections]);
+      syncToReactFlow(namedNodes, normalizedConnections);
       prevInitialNodesRef.current = currentNodesJson;
       prevInitialConnectionsRef.current = currentConnectionsJson;
     }
@@ -440,15 +464,18 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
   const addWorkflowConnection = useCallback((params: Connection, pathName?: string) => {
     if (!params.source || !params.target) return;
 
+    const sourceNode = workflowNodesRef.current.find((node) => node.id === params.source);
+    const sourceHandle = sourceNode?.type === 'condition' && params.target
+      ? params.target
+      : (params.sourceHandle || undefined);
+
     const newConnection: WorkflowConnection = {
       id: generateUUID(),
       source: params.source,
       target: params.target,
-      sourceHandle: params.sourceHandle || undefined,
+      sourceHandle,
       targetHandle: params.targetHandle || undefined,
     };
-
-    const sourceNode = workflowNodesRef.current.find((node) => node.id === params.source);
     let nextNodes = workflowNodesRef.current;
     if (sourceNode?.type === 'condition' && pathName?.trim()) {
       nextNodes = workflowNodesRef.current.map((node) => {
@@ -463,7 +490,7 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
       setWorkflowNodes(nextNodes);
     }
 
-    const nextConnections = [...workflowConnectionsRef.current, newConnection];
+    const nextConnections = normalizeConditionConnections(nextNodes, [...workflowConnectionsRef.current, newConnection]);
     setWorkflowConnections(nextConnections);
     syncToReactFlow(nextNodes, nextConnections);
   }, [syncToReactFlow]);
@@ -478,19 +505,19 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
         return;
       }
 
+      const sourceNode = workflowNodesRef.current.find((node) => node.id === params.source);
+      const targetNode = workflowNodesRef.current.find((node) => node.id === params.target);
+
       // Prevent duplicate connections
-      const isDuplicate = workflowConnectionsRef.current.some(
-        conn => conn.source === params.source && 
-                conn.target === params.target &&
-                conn.sourceHandle === (params.sourceHandle || undefined)
-      );
+      const isDuplicate = workflowConnectionsRef.current.some((conn) => {
+        if (conn.source !== params.source || conn.target !== params.target) return false;
+        if (sourceNode?.type === 'condition') return true;
+        return conn.sourceHandle === (params.sourceHandle || undefined);
+      });
       
       if (isDuplicate) {
         return;
       }
-
-      const sourceNode = workflowNodesRef.current.find((node) => node.id === params.source);
-      const targetNode = workflowNodesRef.current.find((node) => node.id === params.target);
       if (sourceNode?.type === 'start' && targetNode?.type !== 'condition') {
         setWorkflowAlert(START_NEEDS_CONDITION_MESSAGE);
         return;

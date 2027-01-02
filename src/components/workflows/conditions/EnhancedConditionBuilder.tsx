@@ -300,6 +300,9 @@ export function EnhancedConditionBuilder({ value, onChange, triggerFormId, trigg
 
   return (
     <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">
+        Add one or more conditions. Each condition can send the workflow down a named path when it is true. Use <span className="font-medium">Add Condition</span> below for extra paths.
+      </p>
       {/* Conditions List */}
       {conditions.map((condition, index) => (
         <div key={condition.id}>

@@ -80,4 +80,16 @@ const loadedPath = normalizeAiWorkflowNodeConfig('condition', {
 assert.equal(loadedPath.enhancedCondition.conditions[0].pathId, 'notify');
 assert.equal(usesNamedConditionPaths(loadedPath), true);
 
+const withDefault = selectNamedConditionPaths(
+  {
+    conditionPaths: [{ targetNodeId: 'skip', name: 'Skipped' }],
+    defaultPathId: 'skip',
+    enhancedCondition: { conditions: [{ id: 'active', pathId: 'notify' }] },
+  },
+  [false],
+  connections,
+);
+assert.deepEqual(withDefault.nextNodeIds, ['skip']);
+assert.equal(withDefault.followed[withDefault.followed.length - 1].path, 'Skipped');
+
 console.log('Condition path checks passed');

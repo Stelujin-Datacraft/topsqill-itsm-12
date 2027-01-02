@@ -4,6 +4,12 @@ import { GitBranch, Settings, Clock } from 'lucide-react';
 import { filterIsRange, filterText } from '@/lib/typed-filters';
 import { getOperatorsForSavedCondition, isNoValueConditionOperator, toTypedFilterOperator } from '@/utils/conditionOperators';
 
+interface ConditionOutgoingPath {
+  targetNodeId: string;
+  name: string;
+  handleId: string;
+}
+
 interface ConditionNodeProps {
   data: {
     label: string;
@@ -12,6 +18,8 @@ interface ConditionNodeProps {
     onSelect: React.MutableRefObject<(nodeId: string) => void>;
     isWaiting?: boolean;
     waitingFields?: string[];
+    outgoingPaths?: ConditionOutgoingPath[];
+    usesNamedHandles?: boolean;
   };
 }
 
@@ -191,7 +199,25 @@ export const ConditionNode = React.memo(function ConditionNode({ data }: Conditi
       )}
 
       {/* Output handles for different condition types */}
-      {data.config?.conditionConfig?.type === 'switch' ? (
+      {data.usesNamedHandles && (data.outgoingPaths?.length || 0) > 0 ? (
+        <>
+          {data.outgoingPaths!.map((path, index) => {
+            const count = data.outgoingPaths!.length;
+            const top = 20 + ((index + 1) / (count + 1)) * 60;
+            return (
+              <Handle
+                key={path.targetNodeId}
+                type="source"
+                position={Position.Right}
+                id={path.handleId}
+                className="h-3 w-3 border-2 border-background bg-sky-500"
+                style={{ top: `${top}%` }}
+                title={path.name}
+              />
+            );
+          })}
+        </>
+      ) : data.config?.conditionConfig?.type === 'switch' ? (
         // Switch node - dynamic handles based on cases
         <>
           {data.config.conditionConfig.cases?.map((caseItem: any, index: number) => (
@@ -215,21 +241,23 @@ export const ConditionNode = React.memo(function ConditionNode({ data }: Conditi
           )}
         </>
       ) : (
-        // If condition or enhanced condition - true/false handles
+        // Legacy true/false handles (green = true branch, red = false / default branch)
         <>
           <Handle
             type="source"
             position={Position.Right}
             id="true"
-            className="w-3 h-3 bg-green-500"
+            className="h-3 w-3 bg-green-500"
             style={{ top: '35%' }}
+            title="True branch"
           />
           <Handle
             type="source"
             position={Position.Right}
             id="false"
-            className="w-3 h-3 bg-red-500"
+            className="h-3 w-3 bg-red-500"
             style={{ top: '65%' }}
+            title="False / default branch"
           />
         </>
       )}
