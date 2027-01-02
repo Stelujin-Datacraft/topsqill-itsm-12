@@ -98,7 +98,9 @@ export function questionFieldRefs(
     const config = typeof field.custom_config === 'string'
       ? (() => { try { return JSON.parse(field.custom_config); } catch { return null; } })()
       : field.custom_config;
-    const libraryKey = config && typeof config === 'object' ? (config as { libraryKey?: string }).libraryKey : undefined;
-    return { id: field.id, options: field.options as QuestionnaireFieldRef['options'], customConfig: libraryKey ? { libraryKey } : null };
+    const customConfig = config && typeof config === 'object'
+      ? config as QuestionnaireFieldRef['customConfig']
+      : null;
+    return { id: field.id, options: field.options as QuestionnaireFieldRef['options'], customConfig };
   }).filter((field) => [...questionKeys.values()].includes(field.id));
 }
