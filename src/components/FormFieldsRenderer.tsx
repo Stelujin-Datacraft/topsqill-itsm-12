@@ -1257,8 +1257,8 @@ case 'query-field':
     });
   };
 
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+  const fieldsBody = (
+    <>
       {showAIAutoFill && safeFields.length > 0 && (
         <div className="flex items-center gap-2 pb-2 border-b">
           <AIAutoFillInput
@@ -1274,7 +1274,7 @@ case 'query-field':
         </div>
       )}
       
-      <div className={`grid gap-6 ${ columns === 1 ? 'grid-cols-1' : columns === 2 ? 'grid-cols-2' : 'grid-cols-3' }`}>
+      <div className={`grid items-start gap-6 ${ columns === 1 ? 'grid-cols-1' : columns === 2 ? 'grid-cols-2' : 'grid-cols-3' }`}>
         {safeFields.map((field) => {
           if (calculationShownOnTarget(field, displayFields, fieldStates)) return null;
           const fullWidthTypes = ['header', 'description', 'section-break', 'horizontal-line', 'rich-text', 'record-table', 'cross-reference', 'matrix-grid', 'child-cross-reference', 'approval', 'geo-location', 'query-field', 'workflow-trigger', 'full-width-container'];
@@ -1289,7 +1289,7 @@ case 'query-field':
           <div 
             key={field.id} 
             id={`field-${field.id}`}
-            className={`space-y-2 transition-all duration-300 ${spanFull ? 'col-span-full' : ''} ${ highlightedFieldId === field.id ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20 dark:ring-blue-400 rounded-lg p-3 animate-pulse' : '' }`}
+            className={`min-w-0 w-full space-y-2 transition-all duration-300 ${spanFull ? 'col-span-full' : ''} ${ highlightedFieldId === field.id ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20 dark:ring-blue-400 rounded-lg p-3 animate-pulse' : '' }`}
           >
             {writers.length > 0 ? (
               <div className="relative pr-8">
@@ -1304,19 +1304,26 @@ case 'query-field':
           );
         })}
       </div>
+    </>
+  );
 
-      {showButtons && (
-        <div className="flex justify-end space-x-3">
-          {onSave && (
-            <Button type="button" variant="outline" onClick={handleSave}>
-              Save Draft
-            </Button>
-          )}
-          <Button type="submit">
-            Submit Form
+  if (!showButtons) {
+    return fieldsBody;
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {fieldsBody}
+      <div className="flex justify-end space-x-3">
+        {onSave && (
+          <Button type="button" variant="outline" onClick={handleSave}>
+            Save Draft
           </Button>
-        </div>
-      )}
+        )}
+        <Button type="submit">
+          Submit Form
+        </Button>
+      </div>
     </form>
   );
 }
