@@ -290,7 +290,13 @@ export function CreateRolesTab() {
               {group.solution && (
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${solutionColor(group.solution.color).dot}`} />
               )}
-              <span className="truncate text-sm font-medium">{title}</span>
+              {group.solution ? (
+                <OpenLink to={`/form-solutions/${group.solution.id}`} className="truncate text-sm">
+                  {title}
+                </OpenLink>
+              ) : (
+                <span className="truncate text-sm font-medium">{title}</span>
+              )}
               <Badge variant="secondary" className="text-xs">{group.forms.length}</Badge>
             </div>
             <div className="flex shrink-0 items-center space-x-2">

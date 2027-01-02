@@ -25,6 +25,7 @@ import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { backend as supabase } from '@/services/api';
 import { toast } from 'sonner';
 import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { OpenLink } from '@/components/shared/OpenLink';
 import { useListReorder } from '@/hooks/useListReorder';
 import { sortBySavedOrder } from '@/lib/savedOrder';
 
@@ -297,15 +298,24 @@ export default function ProjectOverview() {
                       onMoveDown={() => void moveSolution(solutions.map((item) => item.id), index, 1)}
                     />
                   )}
-                  <button
-                    type="button"
+                  <div
+                    role="link"
+                    tabIndex={0}
                     onClick={() => navigate(`/form-solutions/${solution.id}`)}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left hover:bg-muted/50"
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        navigate(`/form-solutions/${solution.id}`);
+                      }
+                    }}
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border p-3 text-left hover:bg-muted/50"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span className={cn('size-3 shrink-0 rounded-full', solutionColor(solution.color).dot)} />
                       <div className="min-w-0">
-                        <div className="truncate font-medium">{solution.name}</div>
+                        <OpenLink to={`/form-solutions/${solution.id}`} className="truncate">
+                          {solution.name}
+                        </OpenLink>
                         {solution.description && (
                           <div className="truncate text-sm text-muted-foreground">{solution.description}</div>
                         )}
@@ -315,7 +325,7 @@ export default function ProjectOverview() {
                       <FileText className="icon-md" />
                       {solution.formCount} {solution.formCount === 1 ? 'form' : 'forms'}
                     </div>
-                  </button>
+                  </div>
                   </div>
                 ))}
               </div>

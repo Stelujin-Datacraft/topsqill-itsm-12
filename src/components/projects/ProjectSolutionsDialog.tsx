@@ -23,6 +23,8 @@ import { solutionColor, type Solution } from '@/lib/solutions/solutionBoard';
 import { cn } from '@/lib/utils';
 import type { Project } from '@/types/project';
 import { ReorderButtons } from '@/components/shared/ReorderButtons';
+import { OpenLink } from '@/components/shared/OpenLink';
+import { useNavigate } from 'react-router-dom';
 import { useListReorder } from '@/hooks/useListReorder';
 import { sortBySavedOrder } from '@/lib/savedOrder';
 
@@ -49,6 +51,7 @@ function mutationError(error: unknown, fallback: string): string {
 
 export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectSolutionsDialogProps) {
   const { userProfile } = useAuth();
+  const navigate = useNavigate();
   const isAdmin = userProfile?.role === 'admin';
   const [solutions, setSolutions] = useState<Solution[]>([]);
   const [available, setAvailable] = useState<AvailableSolution[]>([]);
@@ -203,7 +206,7 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
           ) : (
             <div className="max-h-80 space-y-2 overflow-y-auto">
               {solutions.map((solution, index) => (
-                <div key={solution.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
+                <div key={solution.id} className="flex items-center gap-2">
                   {isAdmin && solutions.length > 1 && (
                     <ReorderButtons
                       canMoveUp={index > 0}
@@ -213,15 +216,34 @@ export function ProjectSolutionsDialog({ project, open, onOpenChange }: ProjectS
                       onMoveDown={() => void moveSolution(solutions.map((item) => item.id), index, 1)}
                     />
                   )}
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className={cn('size-3 shrink-0 rounded-full', solutionColor(solution.color).dot)} />
-                    <div className="min-w-0">
-                      <div className="truncate font-medium">{solution.name}</div>
-                      {solution.description && (
-                        <div className="truncate text-sm text-muted-foreground">{solution.description}</div>
-                      )}
-                      <div className="text-xs text-muted-foreground">
-                        {formCounts[solution.id] || 0} {(formCounts[solution.id] || 0) === 1 ? 'form' : 'forms'}
+                  <div
+                    className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 rounded-lg border p-3 hover:bg-muted/30"
+                    role="link"
+                    tabIndex={0}
+                    onClick={() => {
+                      onOpenChange(false);
+                      navigate(`/form-solutions/${solution.id}`);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onOpenChange(false);
+                        navigate(`/form-solutions/${solution.id}`);
+                      }
+                    }}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className={cn('size-3 shrink-0 rounded-full', solutionColor(solution.color).dot)} />
+                      <div className="min-w-0">
+                        <OpenLink to={`/form-solutions/${solution.id}`} className="truncate">
+                          {solution.name}
+                        </OpenLink>
+                        {solution.description && (
+                          <div className="truncate text-sm text-muted-foreground">{solution.description}</div>
+                        )}
+                        <div className="text-xs text-muted-foreground">
+                          {formCounts[solution.id] || 0} {(formCounts[solution.id] || 0) === 1 ? 'form' : 'forms'}
+                        </div>
                       </div>
                     </div>
                   </div>
