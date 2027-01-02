@@ -62,6 +62,14 @@ export function ShareLinkButton({
     window.open(url, '_blank');
   };
 
+  const handleCopyId = () => {
+    navigator.clipboard.writeText(assetId);
+    toast({
+      title: 'ID copied',
+      description: `${assetType.charAt(0).toUpperCase() + assetType.slice(1)} ID copied to clipboard`,
+    });
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -77,9 +85,13 @@ export function ShareLinkButton({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={handleCopyId}>
+          <Copy className="h-4 w-4 mr-2 text-module-reports" />
+          Copy ID
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={handleCopyLink}>
           <Copy className="h-4 w-4 mr-2 text-module-relationship" />
-          Copy Link
+          Copy share URL
         </DropdownMenuItem>
         <DropdownMenuItem onClick={handleOpenInNewTab}>
           <ExternalLink className="h-4 w-4 mr-2 text-module-relationship" />

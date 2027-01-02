@@ -54,6 +54,7 @@ import { DimensionsSelector } from './DimensionsSelector';
 import { FormField } from '@/types/form';
 import { backend as supabase } from '@/services/api';
 import { AIChartSuggester } from '@/components/ai/AIChartSuggester';
+import { ReportDataSettings } from './ReportDataSettings';
 
 interface ComponentConfigDialogProps {
   open: boolean;
@@ -618,7 +619,7 @@ export function ComponentConfigDialog({
   const renderChartConfig = () => {
     return (
       <Tabs defaultValue="basic" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="basic">Basic</TabsTrigger>
           <TabsTrigger value="data">Data</TabsTrigger>
           <TabsTrigger value="filters">Filters</TabsTrigger>
@@ -630,6 +631,7 @@ export function ComponentConfigDialog({
             Drilldown
           </TabsTrigger>
           <TabsTrigger value="style">Style</TabsTrigger>
+          <TabsTrigger value="refresh">Refresh</TabsTrigger>
         </TabsList>
 
         <TabsContent value="basic" className="space-y-4">
@@ -1075,6 +1077,10 @@ export function ComponentConfigDialog({
           </Card>
         </TabsContent>
 
+        <TabsContent value="refresh" className="space-y-4">
+          <ReportDataSettings config={config} onChange={(patch) => setConfig({ ...config, ...patch })} />
+        </TabsContent>
+
       </Tabs>
     );
   };
@@ -1362,6 +1368,10 @@ export function ComponentConfigDialog({
             maxHeight="250px"
           />
         )}
+        <ReportDataSettings
+          config={config}
+          onChange={(patch) => setConfig({ ...config, ...patch })}
+        />
       </div>
     );
   };
@@ -1415,6 +1425,7 @@ export function ComponentConfigDialog({
 
           </>
         )}
+        <ReportDataSettings config={config} onChange={(patch) => setConfig({ ...config, ...patch })} />
       </div>
     );
   };
@@ -1715,22 +1726,9 @@ export function ComponentConfigDialog({
           </Select>
         </div>
 
-        <div>
-          <Label htmlFor="refreshInterval">Auto-Refresh Interval (seconds)</Label>
-          <Input
-            id="refreshInterval"
-            type="number"
-            min="0"
-            value={config.refreshInterval || 0}
-            onChange={(e) => setConfig({ ...config, refreshInterval: parseInt(e.target.value) || 0 })}
-            placeholder="0 = disabled"
-            className="mt-1"
-          />
-          <p className="text-xs text-muted-foreground mt-1">
-            Set to 0 to disable. Min: 30 seconds.
-          </p>
-        </div>
       </div>
+
+      <ReportDataSettings config={config} onChange={(patch) => setConfig({ ...config, ...patch })} />
 
       {/* Max Results & Colorful Mode - Side by side */}
       <div className="grid grid-cols-2 gap-4">

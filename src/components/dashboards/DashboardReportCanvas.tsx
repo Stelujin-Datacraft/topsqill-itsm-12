@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState }
 import { useQueryClient } from '@tanstack/react-query';
 import { Responsive, WidthProvider, type Layout } from 'react-grid-layout';
 import { Check, Edit2, Move, Settings, Trash2, X } from 'lucide-react';
+import { ShareLinkButton } from '@/components/shared/ShareLinkButton';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -113,7 +114,7 @@ function ReportVisual({
     );
   }
   if (component.type === 'metric-card') {
-    return <MetricCard config={component.config as any} />;
+    return <MetricCard embedded config={component.config as any} />;
   }
   if (component.type === 'table' || component.type === 'dynamic-table') {
     return (
@@ -543,6 +544,16 @@ export const DashboardReportCanvas = forwardRef<DashboardReportCanvasHandle, Das
                         </Button>
                       )}
                     </div>
+                  )}
+                  {hasPermission('reports', 'read', report.id) && (
+                    <ShareLinkButton
+                      assetType="report"
+                      assetId={report.id}
+                      assetName={report.name}
+                      variant="outline"
+                      size="sm"
+                      className="h-8 w-8 p-0"
+                    />
                   )}
                   <Button
                     type="button"

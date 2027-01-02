@@ -52,6 +52,8 @@ interface MetricCardProps {
   onEdit?: () => void;
   variant?: 'default' | 'kpi';
   kpiTone?: number;
+  /** Dashboard tile: no inner card chrome or duplicate title */
+  embedded?: boolean;
 }
 
 // Numeric field types that support aggregation functions (sum, avg, min, max)
@@ -65,7 +67,7 @@ const KPI_TONES = [
   { wrap: 'bg-sky-50 text-sky-600', },
 ];
 
-export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant = 'default', kpiTone = 0 }: MetricCardProps) {
+export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant = 'default', kpiTone = 0, embedded = false }: MetricCardProps) {
   const [metricValue, setMetricValue] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [formFields, setFormFields] = useState<FormFieldData[]>([]);
@@ -101,10 +103,19 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
     fetchFormFields();
   }, [config.formId]);
 
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  useEffect(() => {
+    const seconds = Number((config as any).refreshInterval) || 0;
+    if (seconds <= 0) return;
+    const timer = window.setInterval(() => setRefreshTick((tick) => tick + 1), seconds * 1000);
+    return () => window.clearInterval(timer);
+  }, [(config as any).refreshInterval]);
+
   useEffect(() => {
     loadMetricData();
   }, [config.formId, config.field, config.aggregation, JSON.stringify(config.filters), formFields,
-    config.filters?.some(f => filterNeedsIdentity(f.operator)) ? filterIdentityVersion : 0, recordsVersion]);
+    config.filters?.some(f => filterNeedsIdentity(f.operator)) ? filterIdentityVersion : 0, recordsVersion, refreshTick]);
 
   // Extract numeric value from field data based on field type
   const extractNumericValue = (rawValue: any, fieldType?: string): number => {
@@ -346,10 +357,27 @@ export function MetricCard({ config, isEditing, onConfigChange, onEdit, variant 
 
   if (loading) {
     return (
-      <div className={variant === 'kpi'
+      <div className={embedded
+        ? 'flex h-full items-center justify-center text-sm text-muted-foreground'
+        : variant === 'kpi'
         ? "flex items-center gap-3 rounded-2xl border border-border/60 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_16px_rgba(16,24,40,0.04)] h-[88px]"
         : "flex items-center justify-center h-32 bg-white rounded-lg border border-slate-200"}>
         <div className="text-slate-500 text-sm">Loading…</div>
+      </div>
+    );
+  }
+
+  if (embedded) {
+    return (
+      <div className="flex h-full min-h-0 flex-col items-center justify-center gap-1 px-2 text-center">
+        <div className={`inline-flex items-center justify-center rounded-full p-2 ${KPI_TONES[Math.abs(kpiTone) % KPI_TONES.length].wrap}`}>
+          {getIcon()}
+        </div>
+        <div className="text-3xl font-bold tabular-nums text-foreground">{metricValue.toLocaleString()}</div>
+        <div className="text-xs text-muted-foreground flex items-center gap-1">
+          <Activity className="icon-xs" />
+          {Number((config as any).refreshInterval) > 0 ? 'Auto-refresh' : 'Live'}
+        </div>
       </div>
     );
   }

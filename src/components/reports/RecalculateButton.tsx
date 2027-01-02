@@ -69,7 +69,7 @@ export function RecalculateButton({ formId, fresh, onDone, className }: Props) {
       className={cn('h-7 shrink-0 px-2', className)}
       onClick={start}
       disabled={running}
-      title="Recalculate every record of this form"
+      title="Re-run calculated fields for every row in this form (use after formula or rule changes)"
       data-testid="recalculate-all"
     >
       {running ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Calculator className="h-3.5 w-3.5 mr-1 text-module-query" />}

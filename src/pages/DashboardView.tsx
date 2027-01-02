@@ -204,13 +204,8 @@ const DashboardView = () => {
       actions={headerActions}
       back={<PageBackButton to="/reports" />}
     >
-      <div className="space-y-6">
-        {isEditing && (
-          <div className="rounded-lg border border-blue-200 bg-blue-100 p-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-900 dark:text-blue-200">
-            Editing this dashboard. Drag a report onto another report to swap them, resize a report from its corner, rename a report in its box, and use Configure to change a chart or table.
-          </div>
-        )}
-        {dashboard.description && (
+      <div className={isEditing ? 'space-y-3' : 'space-y-6'}>
+        {dashboard.description && !isEditing && (
           <p className="text-muted-foreground">{dashboard.description}</p>
         )}
 
