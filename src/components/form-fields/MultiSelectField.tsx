@@ -42,10 +42,15 @@ export function MultiSelectField({ field, value = [], onChange, error, disabled,
     [selectedValues, options]
   );
 
+  const selectionSummary = (count: number, emptyLabel: string) => {
+    if (count === 0) return emptyLabel;
+    return count === 1 ? '1 selected' : `${count} selected`;
+  };
+
   const triggerLabel = (() => {
     if (selectedLabels.length === 0) return field.placeholder || 'Select options...';
-    if (showSelectedLabels || selectedLabels.length <= 2) return selectedLabels.join(', ');
-    return `${selectedLabels.length} selected`;
+    if (showSelectedLabels) return selectedLabels.join(', ');
+    return selectionSummary(selectedLabels.length, field.placeholder || 'Select options...');
   })();
 
   const handleOptionChange = (optionValue: string, checked: boolean) => {
@@ -84,10 +89,10 @@ export function MultiSelectField({ field, value = [], onChange, error, disabled,
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className={`${showSelectedLabels ? 'h-auto min-h-10 py-2' : 'h-10'} w-full justify-between rounded-md px-3 font-normal`}
+            className="h-10 w-full justify-between rounded-md px-3 font-normal"
             disabled={disabled}
           >
-            <span className={`${showSelectedLabels ? 'whitespace-normal text-left' : 'truncate'} ${selectedLabels.length === 0 ? 'text-muted-foreground' : ''}`}>
+            <span className={`truncate ${selectedLabels.length === 0 ? 'text-muted-foreground' : ''}`}>
               {triggerLabel}
             </span>
             <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -198,6 +203,26 @@ export function MultiSelectField({ field, value = [], onChange, error, disabled,
           </div>
         </PopoverContent>
       </Popover>
+
+      {!showSelectedLabels && selectedValues.length > 0 && (
+        <div className="mt-2 max-h-56 overflow-y-auto rounded-md border border-input divide-y">
+          {selectedValues.map((optionValue) => (
+            <div key={optionValue} className="flex items-center justify-between gap-2 bg-background px-3 py-2">
+              <span className="min-w-0 truncate text-sm font-medium text-foreground">{labelFor(optionValue)}</span>
+              {!disabled && (
+                <button
+                  type="button"
+                  className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
+                  aria-label={`Remove ${labelFor(optionValue)}`}
+                  onClick={() => handleRemoveSelection(optionValue)}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       {maxSelections && (
         <p className={`mt-1 text-xs ${selectedValues.length >= maxSelections ? 'font-medium text-amber-600' : 'text-muted-foreground'}`}>

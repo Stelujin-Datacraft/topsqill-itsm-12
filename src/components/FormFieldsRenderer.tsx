@@ -749,6 +749,7 @@ case 'textarea':
   const textareaPattern = field.validation?.pattern;
   const textareaValue = formData[field.id] ?? '';
   const textareaPatternValid = !textareaPattern || !textareaValue || new RegExp(textareaPattern).test(textareaValue);
+  const textareaRows = Math.max(1, Number(field.customConfig?.rows) || 1);
   
   return (
     <div className="space-y-2">
@@ -762,7 +763,9 @@ case 'textarea':
         placeholder={field.placeholder}
         disabled={!fieldState.isEnabled}
         maxLength={field.validation?.maxLength}
+        rows={textareaRows}
         onChange={(e) => onFieldChange(field.id, e.target.value)}
+        className={textareaRows <= 1 ? 'min-h-10 resize-y py-2 leading-normal' : 'resize-y'}
       />
 
       {/* Combined validation hint - shows on focus/type, auto-vanishes */}
