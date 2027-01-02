@@ -2,8 +2,9 @@ import { newRegulatoryId, regulatoryFormPermissionsJson, ensureRegulatoryFormFil
 import { fieldOptionList, optionList, pageIdForName } from '@/lib/grc/createFoundationBlueprint';
 import { resolveCalculationQuery } from '@/lib/grc/assetScoring';
 import { ASSET_REGISTER_REFERENCE_ID } from '@/lib/grc/foundationCatalog';
-import { parseScaleChoices, scaleKind, scoreAnswer } from '@/lib/questionnaireScore';
-import { questionnaireChoiceWeights, questionnaireQuestionWeight, questionnaireValueWeightChoices, questionnaireValueWeightText } from '@/lib/questionnaireDropdownFields';
+import { applyQuestionScoringFields, questionFieldRefs } from '@/lib/questionnaireQuestionScoring';
+import { scoreAnswer } from '@/lib/questionnaireScore';
+import { questionnaireChoiceWeights } from '@/lib/questionnaireDropdownFields';
 import { parseCustomValues } from '@/lib/crossReferenceResponse';
 import {
   ENTITY_CALCULATIONS,
@@ -2777,59 +2778,17 @@ async function fillQuestionScoring(
   answerFields: Array<{ options?: unknown; custom_config?: unknown }>,
 ) {
   const weightId = questionKeys.get('question_weight');
-  const ratingId = questionKeys.get('rating_choices');
   const typeId = questionKeys.get('response_type');
-  const customId = questionKeys.get('custom_values');
-  const valueWeightsId = questionKeys.get('value_weights');
-  const selectionId = questionKeys.get('custom_selection');
-  const categoryId = questionKeys.get('question_category');
-  const textId = questionKeys.get('question_text');
   const linkId = questionKeys.get('risk_assessment');
-  if (!weightId || !typeId) return;
+  if (!weightId || !typeId || !linkId) return;
+  const qRefs = questionFieldRefs(questionKeys, questionFields);
+  const aRefs = questionFieldRefs(new Map(answerFields.map((row) => [libraryKeyOf(row), row.id])), answerFields);
   for (const question of questions) {
     const data = parseSubmission(question.submission_data);
-    const next = { ...data };
-    let changed = false;
     const assessment = assessments.find((row) => linkMatches(data[linkId!], row));
     const assessmentData = assessment ? parseSubmission(assessment.submission_data) : {};
-    const kind = scaleKind(categoryId ? data[categoryId] : '', textId ? data[textId] : '');
-    const scale = kind === 'likelihood' ? assessmentData[assessmentKeys.get('likelihood_scale') || '']
-      : kind === 'impact' ? assessmentData[assessmentKeys.get('impact_scale') || '']
-        : '';
-    const choices = parseScaleChoices(scale);
-    const previousChoices = ratingId ? parseCustomValues(data[ratingId]).join('\n') : '';
-    const choicesChanged = Boolean(ratingId && choices.length && (previousChoices !== choices.join('\n') || Array.isArray(data[ratingId])));
-    if (choicesChanged && ratingId) {
-      next[ratingId] = choices.join('\n');
-      changed = true;
-    }
-    const responseType = String(data[typeId] ?? '').trim();
-    const fieldWeight = questionnaireQuestionWeight(answerFields, questionFields, responseType);
-    if (String(data[weightId] ?? '') !== String(fieldWeight)) {
-      next[weightId] = fieldWeight;
-      changed = true;
-    }
-    if (selectionId && !String(data[selectionId] ?? '').trim()) {
-      next[selectionId] = 'One choice';
-      changed = true;
-    }
-    if (valueWeightsId) {
-      const showcase = questionnaireValueWeightText(
-        questionnaireValueWeightChoices(
-          [
-            { id: typeId, customConfig: { libraryKey: 'response_type' } },
-            ...(customId ? [{ id: customId, customConfig: { libraryKey: 'custom_values' } }] : []),
-            ...(ratingId ? [{ id: ratingId, customConfig: { libraryKey: 'rating_choices' } }] : []),
-          ],
-          next,
-        ),
-        questionnaireChoiceWeights(answerFields, questionFields),
-      );
-      if (String(data[valueWeightsId] ?? '') !== showcase) {
-        next[valueWeightsId] = showcase;
-        changed = true;
-      }
-    }
+    const next = applyQuestionScoringFields(data, questionKeys, assessmentData, assessmentKeys, qRefs, aRefs);
+    const changed = JSON.stringify(next) !== JSON.stringify(data);
     if (!changed) continue;
     const { error } = await client.from('form_submissions').update({ submission_data: next }).eq('id', question.id);
     if (error) throw new Error(error.message || 'Failed to set question weights');

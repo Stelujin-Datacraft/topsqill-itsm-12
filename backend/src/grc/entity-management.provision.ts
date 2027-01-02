@@ -2940,10 +2940,12 @@ async function fillQuestionScoring(
     let changed = false;
     const assessment = assessments.find((row) => linkMatches(data[linkId!], row));
     const assessmentData = assessment ? parseSubmission(assessment.submission_data) : {};
+    const responseType = String(data[typeId] ?? '').trim();
     const kind = scaleKind(categoryId ? data[categoryId] : '', textId ? data[textId] : '');
     const scale = kind === 'likelihood' ? assessmentData[assessmentKeys.get('likelihood_scale') || '']
       : kind === 'impact' ? assessmentData[assessmentKeys.get('impact_scale') || '']
-        : '';
+        : responseType === 'Rating 1 to 5' ? assessmentData[assessmentKeys.get('rating_scale') || '']
+          : '';
     const choices = parseScaleChoices(scale);
     const previousChoices = ratingId ? parseCustomValues(data[ratingId]).join('\n') : '';
     const choicesChanged = Boolean(ratingId && choices.length && (previousChoices !== choices.join('\n') || Array.isArray(data[ratingId])));
@@ -2951,7 +2953,6 @@ async function fillQuestionScoring(
       next[ratingId] = choices.join('\n');
       changed = true;
     }
-    const responseType = String(data[typeId] ?? '').trim();
     const fieldWeight = questionnaireQuestionWeight(answerFields, questionFields, responseType);
     if (String(data[weightId] ?? '') !== String(fieldWeight)) {
       next[weightId] = fieldWeight;

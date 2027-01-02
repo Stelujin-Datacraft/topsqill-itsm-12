@@ -8,6 +8,7 @@ import {
   questionnaireAllowsMultipleAnswers,
   questionnaireAnswerChoices,
   questionnaireAnswerOptions,
+  questionnaireRatingChoiceLabels,
   questionnaireChoiceValues,
   questionnaireChoiceWeights,
   questionnaireOptionLabels,
@@ -62,6 +63,57 @@ export function QuestionnaireReadonlyChoicesField({
       disabled
       readOnly
     />
+  );
+}
+
+export function QuestionnaireRatingChoicesField({
+  fields,
+  formData,
+}: {
+  fields: QuestionnaireFieldRef[];
+  formData: Record<string, unknown>;
+}) {
+  return (
+    <Textarea
+      value={questionnaireRatingChoiceLabels(fields, formData).join('\n')}
+      disabled
+      readOnly
+    />
+  );
+}
+
+export function QuestionnaireRatingAnswerField({
+  fields,
+  formData,
+  value,
+  disabled,
+  onChange,
+  field,
+}: {
+  fields: QuestionnaireFieldRef[];
+  formData: Record<string, unknown>;
+  value: unknown;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+  field: FormField;
+}) {
+  const choices = questionnaireAnswerChoices(fields, formData);
+  const stored = questionnaireChoiceValues(value)[0] || '';
+  const current = choices.find((choice) => choice === stored || choice.startsWith(`${stored} `)) || stored;
+  return (
+    <Select
+      value={current || EMPTY}
+      disabled={disabled}
+      onValueChange={(next) => onChange(next === EMPTY ? '' : next)}
+    >
+      <SelectTrigger aria-label={field.label}>
+        <SelectValue placeholder="Select" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={EMPTY}>Select</SelectItem>
+        {choices.map((choice) => <SelectItem key={choice} value={choice}>{choice}</SelectItem>)}
+      </SelectContent>
+    </Select>
   );
 }
 

@@ -5,6 +5,7 @@ import {
   questionnaireChoiceWeights,
   questionnaireQuestionWeight,
   questionnaireSourceQuestionId,
+  questionnaireRatingChoiceLabels,
   questionnaireValueWeightChoices,
   questionnaireValueWeightText,
 } from './questionnaireDropdownFields';
@@ -78,3 +79,19 @@ assert.equal(questionnaireQuestionWeight([{ customConfig: { libraryKey: 'rating_
 assert.equal(questionnaireQuestionWeight([{ customConfig: { libraryKey: 'answer_yes_no', weightage: 5 } }], [], 'Yes or No'), 5);
 assert.equal(questionnaireQuestionWeight([{ customConfig: { libraryKey: 'answer_text', weightage: 6 } }], [], 'Text'), 6);
 assert.equal(questionnaireQuestionWeight(fields, [], 'Text'), 1);
+assert.deepEqual(
+  questionnaireRatingChoiceLabels(
+    [{ id: 'rating', customConfig: { libraryKey: 'rating_choices' } }, { id: 'answer', options: [{ value: '3', label: '3' }], customConfig: { libraryKey: 'answer_rating' } }],
+    {},
+  ),
+  ['3'],
+);
+assert.deepEqual(
+  questionnaireAnswerChoices(
+    [{ id: 'type', customConfig: { libraryKey: 'response_type' } }, { id: 'rating', customConfig: { libraryKey: 'rating_choices' } }],
+    { type: 'Rating 1 to 5', rating: '2 Unlikely\n4 Likely' },
+  ),
+  ['2 Unlikely', '4 Likely'],
+);
+
+console.log('questionnaireDropdownFields.test.ts passed');
