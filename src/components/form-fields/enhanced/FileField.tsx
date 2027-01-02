@@ -153,61 +153,60 @@ export function FileField({ field, value = [], onChange, error, disabled }: File
     onChange(newFiles);
   };
 
+  const uploadLabel = uploading
+    ? 'Uploading…'
+    : normalizedValue.length === 0
+      ? (field.placeholder || 'Attach files…')
+      : `${normalizedValue.length} file${normalizedValue.length === 1 ? '' : 's'} attached`;
+
   return (
     <div className="space-y-2">
       <FieldTypeLabel htmlFor={field.id} type={field.type} label={field.label} required={field.required} className="text-sm font-medium" />
       
-      <div className={`border-2 border-dashed rounded-lg p-4 text-center ${ error ? 'border-destructive' : 'border-muted' } ${disabled ? 'bg-muted/50' : 'bg-background'}`}>
-        <input
-          ref={fileRef}
-          type="file"
-          id={field.id}
-          onChange={(e) => handleFileSelect(e.target.files)}
-          accept={getAcceptTypes()}
-          multiple={config.allowMultiple}
+      <input
+        ref={fileRef}
+        type="file"
+        id={field.id}
+        onChange={(e) => handleFileSelect(e.target.files)}
+        accept={getAcceptTypes()}
+        multiple={config.allowMultiple}
+        disabled={disabled || uploading}
+        className="hidden"
+      />
+
+      <div className="flex h-10 w-full items-center gap-1 rounded-md border border-input bg-background px-2">
+        <span className={`min-w-0 flex-1 truncate text-sm ${normalizedValue.length === 0 && !uploading ? 'text-muted-foreground' : ''}`}>
+          {uploadLabel}
+        </span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 shrink-0"
+          title="Upload files"
+          aria-label="Upload files"
+          onClick={() => fileRef.current?.click()}
           disabled={disabled || uploading}
-          className="hidden"
-        />
-        
-        {uploading ? (
-          <>
-            <Loader2 className="h-8 w-8 mx-auto mb-2 text-primary animate-spin" />
-            <p className="text-sm text-muted-foreground mb-2">Uploading files...</p>
-          </>
-        ) : (
-          <>
-            <Upload className="h-8 w-8 mx-auto mb-2 text-module-forms" />
-            <p className="text-sm text-muted-foreground mb-2">
-              {config.allowDragDrop !== false ? 'Drag files here or' : 'Click to upload files'}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => fileRef.current?.click()}
-              disabled={disabled}
-            >
-              Select Files
-            </Button>
-          </>
-        )}
-        
-        <p className="text-xs text-muted-foreground mt-2">
-          Max file size: {maxSizeMB}MB
-          {config.allowMultiple && ` • Max ${maxFiles} files`}
-        </p>
-        
-        {validationError && (
-          <div className="flex items-center gap-1 mt-2 text-destructive">
-            <AlertCircle className="h-3 w-3" />
-            <p className="text-xs">{validationError}</p>
-          </div>
-        )}
+        >
+          {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4 text-module-forms" />}
+        </Button>
       </div>
+
+      <p className="text-xs text-muted-foreground">
+        Max {maxSizeMB}MB{config.allowMultiple ? ` • up to ${maxFiles} files` : ''}
+      </p>
+
+      {validationError && (
+        <div className="flex items-center gap-1 text-destructive">
+          <AlertCircle className="h-3 w-3 shrink-0" />
+          <p className="text-xs">{validationError}</p>
+        </div>
+      )}
       
       {normalizedValue.length > 0 && (
-        <div className="space-y-2">
+        <div className="max-h-56 space-y-1 overflow-y-auto rounded-md border border-input divide-y">
           {normalizedValue.map((file, index) => (
-            <div key={index} className="flex items-center justify-between p-2 bg-muted/50 rounded">
+            <div key={index} className="flex items-center justify-between gap-2 px-2 py-1.5 bg-background">
               <div className="flex items-center gap-2 min-w-0">
                 <FileIcon className="h-4 w-4 text-muted-foreground shrink-0" />
                 <a 

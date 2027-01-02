@@ -805,7 +805,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
                       Table shows the selected columns. One column shows a single field, like a selected user or entity.
                     </p>
                     <Select
-                      value={config.customConfig?.selectionLayout || 'table'}
+                      value={config.customConfig?.selectionLayout || 'single'}
                       onValueChange={(value) => updateCustomConfig('selectionLayout', value)}
                     >
                       <SelectTrigger>
@@ -816,7 +816,7 @@ export function OptimizedRecordTableConfig({ config, onUpdate, errors, fieldType
                         <SelectItem value="single">One column</SelectItem>
                       </SelectContent>
                     </Select>
-                    {(config.customConfig?.selectionLayout || 'table') === 'single' && (
+                    {(config.customConfig?.selectionLayout || 'single') === 'single' && (
                       <div className="space-y-2">
                         <Label className="text-sm">Field shown for each selected record</Label>
                         <Select

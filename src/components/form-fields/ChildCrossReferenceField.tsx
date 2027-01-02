@@ -150,7 +150,7 @@ export function ChildCrossReferenceField({
     pageSize: field.customConfig.pageSize || 10,
     isParentReference: false,
     isChildField: true,
-    selectionLayout: field.customConfig.selectionLayout || 'table',
+    selectionLayout: field.customConfig.selectionLayout || 'single',
     singleDisplayField: field.customConfig.singleDisplayField || '',
     filterLogic: field.customConfig.filterLogic || '',
     showSelectRecords: field.customConfig.showSelectRecords,

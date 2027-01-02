@@ -159,7 +159,7 @@ export function CrossReferenceField({ field, value, onChange, onFieldUpdate, isP
     enableSearch: field.customConfig.enableSearch ?? true,
     pageSize: field.customConfig.pageSize || 10,
     isParentReference: field.customConfig.isParentReference || false,
-    selectionLayout: field.customConfig.selectionLayout || 'table',
+    selectionLayout: field.customConfig.selectionLayout || 'single',
     singleDisplayField: field.customConfig.singleDisplayField || '',
     filterLogic: field.customConfig.filterLogic || '',
     showSelectRecords: field.customConfig.showSelectRecords,
