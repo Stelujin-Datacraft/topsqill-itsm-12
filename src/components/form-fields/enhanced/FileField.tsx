@@ -174,7 +174,7 @@ export function FileField({ field, value = [], onChange, error, disabled }: File
         className="hidden"
       />
 
-      <div className="flex h-10 w-full items-center gap-1 rounded-md border border-input bg-background px-2">
+      <div className="flex h-10 w-full min-w-0 items-center rounded-md border border-input bg-background pl-3 pr-1">
         <span className={`min-w-0 flex-1 truncate text-sm ${normalizedValue.length === 0 && !uploading ? 'text-muted-foreground' : ''}`}>
           {uploadLabel}
         </span>

@@ -14,6 +14,8 @@ import { useUnifiedAccessControl } from '@/hooks/useUnifiedAccessControl';
 import { useProject } from '@/contexts/ProjectContext';
 import { useFormAccess } from '@/components/FormBuilder/FieldPropertiesDialog/hooks/useFormAccess';
 import { backend as supabase } from '@/services/api';
+import { isCompactCrossReference } from '@/lib/crossReferenceLayout';
+import { cn } from '@/lib/utils';
 
 interface CrossReferenceFieldProps {
   field: FormField;
@@ -205,9 +207,11 @@ export function CrossReferenceField({ field, value, onChange, onFieldUpdate, isP
 
   const embeddedChartConfig = (field.customConfig as any)?.embeddedChart;
 
+  const compactLayout = isCompactCrossReference(field);
+
   // Show the optimized data table for both preview and actual form view
   return (
-    <div className="w-full space-y-3">
+    <div className={cn('w-full min-w-0', compactLayout ? 'space-y-2' : 'space-y-3')}>
       {/* Embedded Chart for selected records - shown ABOVE the table */}
       {embeddedChartConfig?.enabled && tableConfig?.targetFormId && selectedRefIds.length > 0 && (
         <CrossReferenceEmbeddedChart

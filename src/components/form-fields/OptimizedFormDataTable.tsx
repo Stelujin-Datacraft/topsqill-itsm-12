@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Search, ChevronLeft, ChevronRight, Database, LinkIcon, RefreshCw, Plus, X, Maximize2, Minimize2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FormReferenceTag } from '@/components/FormReferenceTag';
 import { OptimizedFilterControls } from './components/OptimizedFilterControls';
@@ -534,7 +534,9 @@ export function OptimizedFormDataTable({
   const measureSelectionDialogWidth = () => {
     const cardWidth = cardRef.current?.getBoundingClientRect().width ?? 0;
     const maxWidth = Math.max(320, window.innerWidth - 32);
-    const nextWidth = Math.round(Math.min(Math.max(cardWidth, 0), maxWidth));
+    // Never size the modal to a narrow form column — toolbar actions need room.
+    const minComfortableWidth = Math.min(720, maxWidth);
+    const nextWidth = Math.round(Math.min(maxWidth, Math.max(minComfortableWidth, cardWidth)));
     setSelectionDialogWidth(nextWidth > 0 ? nextWidth : null);
   };
 
@@ -916,7 +918,6 @@ export function OptimizedFormDataTable({
       return;
     }
     handleModalOpen();
-    setIsSelectionModalOpen(true);
   };
   // Filter data to show only selected records in the main table for cross-reference
   const displayData = isCrossReference ? visibleSelectedRows : data;
@@ -959,6 +960,12 @@ export function OptimizedFormDataTable({
               canEdit={canEditResponses}
               onSaved={onResponseSaved}
             /> : null}
+            {isCrossReference && actionsAvailable && showSelectRecords && !isCompactCrossRef && (
+              <Button type="button" variant="default" size="sm" onClick={openSelectionModal}>
+                <Search className="h-4 w-4 mr-2" />
+                Select Records
+              </Button>
+            )}
             {canCreateRecord && onCreateRecord && actionsAvailable && showCreateAndLink && (
               <Button
                 type="button"
@@ -989,214 +996,49 @@ export function OptimizedFormDataTable({
           </div>
         </div>
       </CardHeader>}
-      {isCrossReference && actionsAvailable && showSelectRecords && <Dialog open={isSelectionModalOpen} onOpenChange={(open) => {
-                  setIsSelectionModalOpen(open);
-                  if (open) handleModalOpen();
-                  if (!open) {
-                    setSelectionExpanded(false);
-                    setSelectionFiltersOpen(false);
-                    setColumnFilters({});
-                  }
-                }}>
-                {!isCompactCrossRef && <DialogTrigger asChild>
-                  <Button
-                    variant="default"
-                    size="sm"
-                    onClick={(event) => {
-                      if (disabled) {
-                        event.preventDefault();
-                        onRequestEdit?.('select');
-                        return;
-                      }
-                      handleModalOpen();
-                    }}
-                  >
-                    <Search className="h-4 w-4 mr-2" />
-                    Select Records
-                  </Button>
-                </DialogTrigger>}
-                <DialogContent
-                  className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : "z-[80] flex max-h-[92vh] max-w-[calc(100vw-2rem)] flex-col overflow-hidden"}
-                  style={!selectionExpanded && selectionDialogWidth ? { width: selectionDialogWidth, minWidth: Math.min(selectionDialogWidth, Math.max(320, window.innerWidth - 32)) } : undefined}
-                >
-                  <DialogHeader className="rounded-md bg-primary/10 px-3 py-2">
-                    <div className="flex items-center justify-between gap-3 pr-8">
-                      <DialogTitle className="text-primary">Select Records from {targetForm?.name}</DialogTitle>
-                      <Button type="button" variant="outline" size="sm" onClick={() => setSelectionExpanded((open) => !open)}>
-                        {selectionExpanded ? <Minimize2 className="mr-2 h-4 w-4" /> : <Maximize2 className="mr-2 h-4 w-4" />}
-                        {selectionExpanded ? 'Exit full page' : 'Expand'}
-                      </Button>
-                    </div>
-                  </DialogHeader>
-                  <div className="flex-1 overflow-hidden flex flex-col">
-                    {/* Selection Controls */}
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" onClick={handleSelectAll} disabled={data.length === 0}>
-                          Select All
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={handleDeselectAll}>
-                          Deselect All
-                        </Button>
-                        <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
-                          {modalSelectedRecordIds.size} selected
-                        </Badge>
-                      </div>
-                      <Button onClick={handleConfirmSelection}>
-                        Confirm Selection
-                      </Button>
-                    </div>
-
-                    {/* Search and Filters */}
-                    <div className="mb-3 space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                      {config.enableSearch && <div className="relative w-64 max-w-full">
-                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-primary" />
-                          <Input placeholder="Search submissions..." value={searchTerm} onChange={e => handleSearch(e.target.value)} className="h-9 border-primary/20 pl-9" />
-                        </div>}
-                      <OptimizedFilterControls activeFilters={activeFilters} setActiveFilters={setActiveFilters} formFields={formFields} displayColumns={isSingleLayout ? selectedTableColumns : visibleColumns} filterLogic={runtimeFilterLogic} onFilterLogicChange={setRuntimeFilterLogic} onOpenChange={setSelectionFiltersOpen} />
-                      </div>
-                    </div>
-
-                    {/* Selection Table */}
-                    <div className="max-h-[min(28rem,60vh)] w-max min-w-full max-w-full overflow-auto rounded-lg border border-primary/20 bg-background">
-                      <Table className="w-max min-w-full" wrapperClassName="w-max min-w-full">
-                        <TableHeader>
-                          <TableRow className="bg-primary/15">
-                            <TableHead className="w-px bg-primary/15 px-3 py-1.5">
-                              <Checkbox checked={data.length > 0 && modalSelectedRecordIds.size === data.length} onCheckedChange={checked => {
-                            if (checked) {
-                              handleSelectAll();
-                            } else {
-                              handleDeselectAll();
-                            }
-                          }} />
-                            </TableHead>
-                            <TableHead className={`${packedColumn} bg-primary/15 text-primary`}>Ref ID</TableHead>
-                            {(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns).map((fieldId) => <TableHead key={fieldId} className={`${packedColumn} bg-primary/15 text-primary ${config.enableSorting ? "cursor-pointer hover:bg-primary/25" : ""}`} onClick={() => handleSort(fieldId)}>
-                                <div className="flex items-center gap-2 whitespace-nowrap">
-                                  {getFieldLabel(fieldId)}
-                                  {config.enableSorting && getSortIcon(fieldId, sortConditions)}
-                                </div>
-                              </TableHead>)}
-                            <TableHead className={`${fillColumn} bg-primary/15`} />
-                          </TableRow>
-                          {columnFilterRow(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns, 1, columnFilters, updateColumnFilter)}
-                        </TableHeader>
-                        <TableBody>
-                          {loading ? <TableRow>
-                              <TableCell colSpan={(isSingleLayout ? 1 : visibleColumns.length) + 3} className="px-3 py-4 text-center">
-                                <div className="flex items-center justify-center gap-2">
-                                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
-                                  Loading...
-                                </div>
-                              </TableCell>
-                            </TableRow> : data.length === 0 ? <TableRow>
-                              <TableCell colSpan={(isSingleLayout ? 1 : visibleColumns.length) + 3} className="px-3 py-4 text-center text-gray-500">
-                                No submissions found
-                              </TableCell>
-                            </TableRow> : data.map((row, index) => <TableRow key={row.id || index} className={modalSelectedRecordIds.has(row.id) ? "bg-primary/10" : "hover:bg-primary/5"}>
-                                <TableCell className="w-px px-3 py-1.5">
-                                  <Checkbox checked={modalSelectedRecordIds.has(row.id)} onCheckedChange={checked => handleRecordSelection(row.id, checked as boolean)} />
-                                </TableCell>
-                                <TableCell className={`${packedColumn} font-mono text-sm text-primary`}>
-                                  <OpenLink to={`/submission/${row.id}`} className="inline-flex rounded-md bg-primary/10 px-2 py-0.5 font-mono text-xs font-medium text-primary">
-                                    {formatRecordRef(row.submission_ref_id) || `SUB-${String(index + 1).padStart(3, '0')}`}
-                                  </OpenLink>
-                                </TableCell>
-                                {(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns).map((fieldId) => {
-                          const field = formFields.find(f => f.id === fieldId);
-                          return <TableCell key={fieldId} className={packedColumn}>
-                                      {formatCellValue(row[fieldId], field?.field_type, field?.options)}
-                                    </TableCell>;
-                        })}
-                                <TableCell className={fillColumn} />
-                              </TableRow>)}
-                        </TableBody>
-                      </Table>
-                    </div>
-
-                    {/* Pagination */}
-                    {totalPages > 1 && <div className="flex items-center justify-between mt-4">
-                        <div className="text-sm text-gray-500">
-                          Showing {(currentPage - 1) * pageSize + 1} to {Math.min(currentPage * pageSize, totalRecords)} of {totalRecords} records
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button variant="outline" size="sm" onClick={() => setCurrentPage(Math.max(1, currentPage - 1))} disabled={currentPage === 1}>
-                            <ChevronLeft className="h-4 w-4" />
-                            Previous
-                          </Button>
-                          
-                          <Select value={currentPage.toString()} onValueChange={value => setCurrentPage(parseInt(value))}>
-                            <SelectTrigger className="w-20">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {Array.from({
-                          length: totalPages
-                        }, (_, i) => <SelectItem key={i + 1} value={(i + 1).toString()}>
-                                  {i + 1}
-                                </SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          
-                          <Button variant="outline" size="sm" onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))} disabled={currentPage === totalPages}>
-                            Next
-                            <ChevronRight className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>}
-                  </div>
-                </DialogContent>
-              </Dialog>}
-      
       <CardContent className={showExpanded ? "flex-1 overflow-auto" : isCompactCrossRef ? "p-0" : isCrossReference ? "px-3 pb-3 pt-2 sm:px-4 sm:pb-3" : undefined}>
         {isCompactCrossRef && (
-          <div className="space-y-2">
-            <div className="flex h-10 w-full items-center gap-0.5 rounded-md border border-input bg-background px-2">
+          <div className="w-full min-w-0">
+            <div className="flex h-10 w-full min-w-0 items-center rounded-md border border-input bg-background pl-3 pr-1">
               <span className={`min-w-0 flex-1 truncate text-sm ${visibleSelectedRows.length === 0 ? 'text-muted-foreground' : ''}`}>
                 {compactSelectionLabel}
               </span>
-              {showSelectRecords && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 shrink-0"
-                  title="Select records"
-                  aria-label="Select records"
-                  onClick={openSelectionModal}
-                >
-                  <Search className="h-4 w-4 text-muted-foreground" />
-                </Button>
-              )}
-              {canCreateRecord && onCreateRecord && actionsAvailable && showCreateAndLink && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 shrink-0"
-                  title={createRecordLabel}
-                  aria-label={createRecordLabel}
-                  onClick={() => {
-                    if (disabled) {
-                      onRequestEdit?.('create');
-                      return;
-                    }
-                    onCreateRecord();
-                  }}
-                  disabled={!disabled && createRecordDisabled}
-                >
-                  <Plus className="h-4 w-4 text-module-forms" />
-                </Button>
-              )}
-            </div>
-            {!responseEditor && isCrossReference && (autoSelectedRecords.length > 0 || isAutoSelectionLoading) && (
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                {autoSelectedRecords.length > 0 && <span>{autoSelectedRecords.length} auto-selected</span>}
-                {isAutoSelectionLoading && <span>Loading auto-selection…</span>}
+              <div className="flex shrink-0 items-center gap-0.5">
+                {showSelectRecords && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 shrink-0"
+                    title="Select records"
+                    aria-label="Select records"
+                    onClick={openSelectionModal}
+                  >
+                    <Search className="h-4 w-4 text-muted-foreground" />
+                  </Button>
+                )}
+                {canCreateRecord && onCreateRecord && actionsAvailable && showCreateAndLink && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 shrink-0"
+                    title={createRecordLabel}
+                    aria-label={createRecordLabel}
+                    onClick={() => {
+                      if (disabled) {
+                        onRequestEdit?.('create');
+                        return;
+                      }
+                      onCreateRecord();
+                    }}
+                    disabled={!disabled && createRecordDisabled}
+                  >
+                    <Plus className="h-4 w-4 text-module-forms" />
+                  </Button>
+                )}
               </div>
-            )}
+            </div>
           </div>
         )}
         {/* Error Display */}
@@ -1244,6 +1086,12 @@ export function OptimizedFormDataTable({
             {!isCompactCrossRef && (
               <div className="flex items-center justify-between bg-primary/10 px-3 py-1.5">
                 <span className="text-sm font-medium text-foreground">{getFieldLabel(singleFieldId) || 'Selected record'}</span>
+              </div>
+            )}
+            {isCompactCrossRef && !responseEditor && isCrossReference && (autoSelectedRecords.length > 0 || isAutoSelectionLoading) && (
+              <div className="border-b border-input bg-muted/30 px-3 py-1 text-xs text-muted-foreground">
+                {autoSelectedRecords.length > 0 && <span>{autoSelectedRecords.length} auto-selected</span>}
+                {isAutoSelectionLoading && <span>{autoSelectedRecords.length > 0 ? ' · ' : ''}Loading auto-selection…</span>}
               </div>
             )}
             <div className="divide-y max-h-56 overflow-y-auto">
@@ -1424,5 +1272,163 @@ export function OptimizedFormDataTable({
           </div>}
       </CardContent>
     </Card>
+    {isCrossReference && actionsAvailable && showSelectRecords && (
+      <Dialog
+        open={isSelectionModalOpen}
+        onOpenChange={(open) => {
+          setIsSelectionModalOpen(open);
+          if (open) handleModalOpen();
+          if (!open) {
+            setSelectionExpanded(false);
+            setSelectionFiltersOpen(false);
+            setColumnFilters({});
+          }
+        }}
+      >
+        <DialogContent
+          className={selectionExpanded ? "left-0 top-0 z-[80] flex h-screen max-h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none" : "z-[80] flex max-h-[92vh] w-[min(92vw,48rem)] max-w-[calc(100vw-2rem)] flex-col overflow-hidden sm:w-[min(92vw,48rem)]"}
+          style={!selectionExpanded && selectionDialogWidth
+            ? { width: selectionDialogWidth, maxWidth: 'calc(100vw - 2rem)' }
+            : undefined}
+        >
+          <DialogHeader className="rounded-md bg-primary/10 px-3 py-2 pr-10 sm:pr-12">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <DialogTitle className="text-primary">Select Records from {targetForm?.name}</DialogTitle>
+              <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => setSelectionExpanded((open) => !open)}>
+                {selectionExpanded ? <Minimize2 className="mr-2 h-4 w-4" /> : <Maximize2 className="mr-2 h-4 w-4" />}
+                {selectionExpanded ? 'Exit full page' : 'Expand'}
+              </Button>
+            </div>
+          </DialogHeader>
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <Button variant="outline" size="sm" onClick={handleSelectAll} disabled={data.length === 0}>
+                  Select All
+                </Button>
+                <Button variant="outline" size="sm" onClick={handleDeselectAll}>
+                  Deselect All
+                </Button>
+                <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
+                  {modalSelectedRecordIds.size} selected
+                </Badge>
+              </div>
+              <Button type="button" size="sm" className="shrink-0" onClick={handleConfirmSelection}>
+                Confirm Selection
+              </Button>
+            </div>
+
+            <div className="mb-3 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {config.enableSearch && (
+                  <div className="relative w-full min-w-[12rem] max-w-md flex-1">
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-primary" />
+                    <Input placeholder="Search submissions..." value={searchTerm} onChange={e => handleSearch(e.target.value)} className="h-9 border-primary/20 pl-9" />
+                  </div>
+                )}
+                <OptimizedFilterControls activeFilters={activeFilters} setActiveFilters={setActiveFilters} formFields={formFields} displayColumns={isSingleLayout ? selectedTableColumns : visibleColumns} filterLogic={runtimeFilterLogic} onFilterLogicChange={setRuntimeFilterLogic} onOpenChange={setSelectionFiltersOpen} />
+              </div>
+            </div>
+
+            <div className="max-h-[min(28rem,60vh)] w-full min-w-0 overflow-auto rounded-lg border border-primary/20 bg-background">
+              <Table className="w-max min-w-full" wrapperClassName="w-max min-w-full">
+                <TableHeader>
+                  <TableRow className="bg-primary/15">
+                    <TableHead className="w-px bg-primary/15 px-3 py-1.5">
+                      <Checkbox checked={data.length > 0 && modalSelectedRecordIds.size === data.length} onCheckedChange={checked => {
+                        if (checked) {
+                          handleSelectAll();
+                        } else {
+                          handleDeselectAll();
+                        }
+                      }} />
+                    </TableHead>
+                    <TableHead className={`${packedColumn} bg-primary/15 text-primary`}>Ref ID</TableHead>
+                    {(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns).map((fieldId) => (
+                      <TableHead key={fieldId} className={`${packedColumn} bg-primary/15 text-primary ${config.enableSorting ? "cursor-pointer hover:bg-primary/25" : ""}`} onClick={() => handleSort(fieldId)}>
+                        <div className="flex items-center gap-2 whitespace-nowrap">
+                          {getFieldLabel(fieldId)}
+                          {config.enableSorting && getSortIcon(fieldId, sortConditions)}
+                        </div>
+                      </TableHead>
+                    ))}
+                    <TableHead className={`${fillColumn} bg-primary/15`} />
+                  </TableRow>
+                  {columnFilterRow(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns, 1, columnFilters, updateColumnFilter)}
+                </TableHeader>
+                <TableBody>
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={(isSingleLayout ? 1 : visibleColumns.length) + 3} className="px-3 py-4 text-center">
+                        <div className="flex items-center justify-center gap-2">
+                          <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-blue-500"></div>
+                          Loading...
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ) : data.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={(isSingleLayout ? 1 : visibleColumns.length) + 3} className="px-3 py-4 text-center text-gray-500">
+                        No submissions found
+                      </TableCell>
+                    </TableRow>
+                  ) : data.map((row, index) => (
+                    <TableRow key={row.id || index} className={modalSelectedRecordIds.has(row.id) ? "bg-primary/10" : "hover:bg-primary/5"}>
+                      <TableCell className="w-px px-3 py-1.5">
+                        <Checkbox checked={modalSelectedRecordIds.has(row.id)} onCheckedChange={checked => handleRecordSelection(row.id, checked as boolean)} />
+                      </TableCell>
+                      <TableCell className={`${packedColumn} font-mono text-sm text-primary`}>
+                        <OpenLink to={`/submission/${row.id}`} className="inline-flex rounded-md bg-primary/10 px-2 py-0.5 font-mono text-xs font-medium text-primary">
+                          {formatRecordRef(row.submission_ref_id) || `SUB-${String(index + 1).padStart(3, '0')}`}
+                        </OpenLink>
+                      </TableCell>
+                      {(isSingleLayout ? [singleFieldId].filter(Boolean) : visibleColumns).map((fieldId) => {
+                        const field = formFields.find(f => f.id === fieldId);
+                        return (
+                          <TableCell key={fieldId} className={packedColumn}>
+                            {formatCellValue(row[fieldId], field?.field_type, field?.options)}
+                          </TableCell>
+                        );
+                      })}
+                      <TableCell className={fillColumn} />
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+
+            {totalPages > 1 && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-sm text-gray-500">
+                  Showing {(currentPage - 1) * pageSize + 1} to {Math.min(currentPage * pageSize, totalRecords)} of {totalRecords} records
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setCurrentPage(Math.max(1, currentPage - 1))} disabled={currentPage === 1}>
+                    <ChevronLeft className="h-4 w-4" />
+                    Previous
+                  </Button>
+                  <Select value={currentPage.toString()} onValueChange={value => setCurrentPage(parseInt(value))}>
+                    <SelectTrigger className="w-20">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: totalPages }, (_, i) => (
+                        <SelectItem key={i + 1} value={(i + 1).toString()}>
+                          {i + 1}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button variant="outline" size="sm" onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))} disabled={currentPage === totalPages}>
+                    Next
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    )}
   </>;
 }

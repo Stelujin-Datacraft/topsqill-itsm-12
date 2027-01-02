@@ -519,9 +519,9 @@ export function FormViewLayoutRenderer({
                         'grid-cols-3 print-cols-3';
         
         renderedElements.push(
-          <div key={`standard-grid-${elementIndex++}`} className={`grid ${gridCols} gap-6`} data-print-columns={columns}>
+          <div key={`standard-grid-${elementIndex++}`} className={`grid ${gridCols} items-start gap-6`} data-print-columns={columns}>
             {standardFieldsBuffer.map(field => (
-              <div key={field.id} className="space-y-2">
+              <div key={field.id} className="min-w-0 w-full space-y-2">
                 <FormFieldsRenderer
                   fields={[field]}
                   formData={formData}
