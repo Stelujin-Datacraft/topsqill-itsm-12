@@ -1817,8 +1817,63 @@ export function NodeConfigPanel({ node, workflowId, projectId, triggerFormId, tr
             name: conditionPathLabel(localConfig, connection.target, fallback),
           };
         });
+        const updatePathName = (targetNodeId: string, name: string) => {
+          const existing = Array.isArray(localConfig?.conditionPaths) ? localConfig.conditionPaths : [];
+          const conditionPaths = existing.some((item: { targetNodeId: string }) => item.targetNodeId === targetNodeId)
+            ? existing.map((item: { targetNodeId: string; name: string }) => item.targetNodeId === targetNodeId ? { ...item, name } : item)
+            : [...existing, { targetNodeId, name }];
+          handleConfigUpdate('conditionPaths', conditionPaths);
+        };
         return (
           <div className="space-y-4">
+            <div className="space-y-2 rounded-md border bg-muted/20 p-3">
+              <Label className="text-sm">Outbound paths</Label>
+              <p className="text-xs text-muted-foreground">
+                Drag from this condition node on the canvas to another node to add a path. Each path gets its own dot on the node when you have more than two paths.
+              </p>
+              <p className="text-xs text-muted-foreground">
+                On a simple true/false split only: <span className="font-medium text-green-700">green</span> is the true branch and <span className="font-medium text-red-700">red</span> is the false or default branch.
+              </p>
+              {paths.length === 0 ? (
+                <p className="text-xs text-amber-700">Connect at least one path from this node on the canvas.</p>
+              ) : (
+                <div className="space-y-2">
+                  {paths.map((path) => (
+                    <div key={path.id} className="space-y-1">
+                      <Label className="text-xs text-muted-foreground" htmlFor={`path-name-${path.id}`}>Path name</Label>
+                      <Input
+                        id={`path-name-${path.id}`}
+                        value={path.name}
+                        maxLength={50}
+                        onChange={(event) => updatePathName(path.id, event.target.value)}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+              {paths.length > 0 && (
+                <div className="space-y-1 pt-1">
+                  <Label className="text-xs">Default path</Label>
+                  <Select
+                    value={paths.some((path) => path.id === localConfig?.defaultPathId) ? localConfig.defaultPathId : undefined}
+                    onValueChange={(value) => handleConfigUpdate('defaultPathId', value)}
+                  >
+                    <SelectTrigger className="h-8 text-xs">
+                      <SelectValue placeholder="When no condition matches" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {paths.map((path) => (
+                        <SelectItem key={`default-${path.id}`} value={path.id}>{path.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-[11px] text-muted-foreground">
+                    Used when every configured condition is false (for example your Skipped path).
+                  </p>
+                </div>
+              )}
+            </div>
+
             <div className="space-y-2 rounded-md border p-3">
               <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="manual-button">Manual button</Label>

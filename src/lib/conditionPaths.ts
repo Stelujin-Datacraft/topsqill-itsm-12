@@ -57,6 +57,45 @@ export function resolveConditionPathTarget(
   return fallback ? connectionTarget(fallback) : undefined;
 }
 
+export function conditionUsesNamedHandles(
+  nodes: Array<{ id: string; type?: string }>,
+  connections: Array<{ source?: string; target?: string; sourceHandle?: string | null; source_handle?: string | null }>,
+  nodeId: string,
+): boolean {
+  const source = nodes.find((node) => node.id === nodeId);
+  if (source?.type !== 'condition') return false;
+  const outgoing = connections.filter((connection) => connection.source === nodeId);
+  if (outgoing.length === 0) return false;
+  const trueCount = outgoing.filter((connection) => {
+    const handle = String(connection.source_handle || connection.sourceHandle || '');
+    return handle === 'true';
+  }).length;
+  if (outgoing.length > 2 || trueCount > 1) return true;
+  return outgoing.some((connection) => {
+    const handle = String(connection.source_handle || connection.sourceHandle || '');
+    return handle.length > 0 && handle !== 'true' && handle !== 'false';
+  });
+}
+
+export function normalizeConditionConnections<T extends { source?: string; target?: string; sourceHandle?: string | null }>(
+  nodes: Array<{ id: string; type?: string }>,
+  connections: T[],
+): T[] {
+  const bySource = new Map<string, T[]>();
+  for (const connection of connections) {
+    if (!connection.source) continue;
+    const list = bySource.get(connection.source) || [];
+    list.push(connection);
+    bySource.set(connection.source, list);
+  }
+  return connections.map((connection) => {
+    if (!connection.source || !connection.target) return connection;
+    if (!conditionUsesNamedHandles(nodes, connections, connection.source)) return connection;
+    if (connection.sourceHandle === connection.target) return connection;
+    return { ...connection, sourceHandle: connection.target };
+  });
+}
+
 export function selectNamedConditionPaths(
   config: any,
   results: boolean[],
@@ -84,5 +123,18 @@ export function selectNamedConditionPaths(
     followed.push({ condition: index + 1, result, path, targetNodeId });
     if (targetNodeId && !nextNodeIds.includes(targetNodeId)) nextNodeIds.push(targetNodeId);
   });
+  const defaultPathId = String(config?.defaultPathId || '').trim();
+  if (nextNodeIds.length === 0 && defaultPathId) {
+    const hasConnection = connections.some((connection) => connectionTarget(connection) === defaultPathId);
+    if (hasConnection) {
+      nextNodeIds.push(defaultPathId);
+      followed.push({
+        condition: 0,
+        result: false,
+        path: conditionPathLabel(config, defaultPathId, defaultPathId),
+        targetNodeId: defaultPathId,
+      });
+    }
+  }
   return { nextNodeIds, followed };
 }

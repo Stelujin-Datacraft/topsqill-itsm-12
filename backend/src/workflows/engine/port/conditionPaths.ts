@@ -84,5 +84,18 @@ export function selectNamedConditionPaths(
     followed.push({ condition: index + 1, result, path, targetNodeId });
     if (targetNodeId && !nextNodeIds.includes(targetNodeId)) nextNodeIds.push(targetNodeId);
   });
+  const defaultPathId = String(config?.defaultPathId || '').trim();
+  if (nextNodeIds.length === 0 && defaultPathId) {
+    const hasConnection = connections.some((connection) => connectionTarget(connection) === defaultPathId);
+    if (hasConnection) {
+      nextNodeIds.push(defaultPathId);
+      followed.push({
+        condition: 0,
+        result: false,
+        path: conditionPathLabel(config, defaultPathId, defaultPathId),
+        targetNodeId: defaultPathId,
+      });
+    }
+  }
   return { nextNodeIds, followed };
 }
