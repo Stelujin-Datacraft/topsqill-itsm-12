@@ -110,38 +110,43 @@ export function FieldPropertiesDialog({
 
   // Enhanced field data fetching
   React.useEffect(() => {
+    let cancelled = false;
     const loadFieldConfiguration = async () => {
       if (!selectedField?.id || !open) {
         setFieldForConfig(null);
         setLocalConfig({});
         return;
       }
+      const fieldId = selectedField.id;
+      const snapshotField = selectedField;
       try {
         // Fetch complete field data from database
-        const dbFieldData = await fetchFieldData(selectedField.id);
+        const dbFieldData = await fetchFieldData(fieldId);
+        if (cancelled) return;
         if (!dbFieldData) {
-          setFieldForConfig(selectedField);
-          initializeLocalConfig(selectedField);
+          setFieldForConfig(snapshotField);
+          initializeLocalConfig(snapshotField);
           return;
         }
 
         // Transform database data to FormField format
-        const transformedField = transformToFormField(dbFieldData, selectedField.pageId);
+        const transformedField = transformToFormField(dbFieldData, snapshotField.pageId);
+        if (cancelled) return;
 
         // Use the current snapshot field as the source of truth for any unsaved edits
         // while keeping DB data as the fallback for properties not yet in the snapshot.
         const mergedField: FormField = {
           ...transformedField,
-          ...selectedField,
+          ...snapshotField,
           validation: {
             ...(transformedField.validation || {}),
-            ...(selectedField.validation || {}),
+            ...(snapshotField.validation || {}),
           },
           customConfig: {
             ...(transformedField.customConfig || {}),
-            ...(selectedField.customConfig || {}),
+            ...(snapshotField.customConfig || {}),
           },
-          pageId: selectedField.pageId || transformedField.pageId,
+          pageId: snapshotField.pageId || transformedField.pageId,
         };
 
         setFieldForConfig(mergedField);
@@ -153,17 +158,21 @@ export function FieldPropertiesDialog({
           await fetchFormFields(configuredFormId);
         }
       } catch (error) {
+        if (cancelled) return;
         toast({
           title: "Error loading field data",
           description: "Failed to load complete field configuration. Using cached data.",
           variant: "destructive"
         });
         // Fallback to selectedField if database fetch fails
-        setFieldForConfig(selectedField);
-        initializeLocalConfig(selectedField);
+        setFieldForConfig(snapshotField);
+        initializeLocalConfig(snapshotField);
       }
     };
     loadFieldConfiguration();
+    return () => {
+      cancelled = true;
+    };
   }, [selectedField?.id, open, fetchFieldData, transformToFormField]);
 
 
