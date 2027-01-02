@@ -16,7 +16,7 @@ export function getFieldDefaults(fieldType: FieldType): Record<string, any> {
     },
     'textarea': {
       ...commonDefaults,
-      rows: 4,
+      rows: 1,
       autoTrim: true,
       spellCheck: true,
     },
