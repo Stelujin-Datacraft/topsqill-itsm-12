@@ -45,9 +45,12 @@ import {
   MANUAL_BUTTON_NAME_MESSAGE,
   PATH_NAME_MESSAGE,
   START_NEEDS_CONDITION_MESSAGE,
+  outgoingPathBlockMessage,
   startNodeNeedsCondition,
+  workflowAlertTitle,
   workflowMissingManualButtonName,
   workflowMissingPathName,
+  workflowOutgoingPathMessage,
   withDefaultPathNames,
 } from '@/lib/workflowStartRules';
 import '@xyflow/react/dist/style.css';
@@ -496,6 +499,12 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
         return;
       }
 
+      const pathBlock = outgoingPathBlockMessage(sourceNode, workflowConnectionsRef.current);
+      if (pathBlock) {
+        setWorkflowAlert(pathBlock);
+        return;
+      }
+
       if (sourceNode?.type === 'condition') {
         setPendingPath(params);
         setPendingPathName(targetNode?.label || '');
@@ -793,6 +802,11 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
       setWorkflowAlert(PATH_NAME_MESSAGE);
       return;
     }
+    const outgoingPathMessage = workflowOutgoingPathMessage(workflowNodesRef.current, workflowConnectionsRef.current);
+    if (outgoingPathMessage) {
+      setWorkflowAlert(outgoingPathMessage);
+      return;
+    }
     
     // Sync trigger first
     await syncWorkflowTrigger(workflowNodesRef.current);
@@ -921,7 +935,7 @@ function WorkflowDesignerInner({ workflowId, projectId, initialNodes, initialCon
       <AlertDialog open={Boolean(workflowAlert)} onOpenChange={(open) => { if (!open) setWorkflowAlert(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{workflowAlert === MANUAL_BUTTON_NAME_MESSAGE ? 'Button name required' : workflowAlert === PATH_NAME_MESSAGE ? 'Path name required' : 'Condition node required'}</AlertDialogTitle>
+            <AlertDialogTitle>{workflowAlertTitle(workflowAlert || '')}</AlertDialogTitle>
             <AlertDialogDescription>{workflowAlert}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

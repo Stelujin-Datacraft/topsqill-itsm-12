@@ -7,6 +7,12 @@ export const MANUAL_BUTTON_NAME_MESSAGE =
 export const PATH_NAME_MESSAGE =
   'Give every path leaving a condition node a name. Each condition then selects that path name.';
 
+export const SINGLE_OUTGOING_PATH_MESSAGE =
+  'Only a condition node can have more than one outgoing path. Start, action, and wait nodes can have one outgoing path.';
+
+export const END_OUTGOING_PATH_MESSAGE =
+  'An end node cannot have an outgoing path.';
+
 export interface WorkflowRuleNode {
   id: string;
   type?: string;
@@ -87,6 +93,45 @@ export function workflowMissingPathName(
         return !String(named?.name || '').trim();
       });
   });
+}
+
+export function outgoingPathCount(
+  nodeId: string,
+  connections: WorkflowRuleConnection[],
+): number {
+  return connections.filter((connection) => connection.source === nodeId).length;
+}
+
+export function outgoingPathBlockMessage(
+  node: WorkflowRuleNode | undefined,
+  connections: WorkflowRuleConnection[],
+): string | null {
+  if (!node) return null;
+  if (node.type === 'end') return END_OUTGOING_PATH_MESSAGE;
+  if (node.type === 'condition') return null;
+  if (outgoingPathCount(node.id, connections) > 0) return SINGLE_OUTGOING_PATH_MESSAGE;
+  return null;
+}
+
+export function workflowOutgoingPathMessage(
+  nodes: WorkflowRuleNode[],
+  connections: WorkflowRuleConnection[],
+): string | null {
+  if (nodes.some((node) => node.type === 'end' && outgoingPathCount(node.id, connections) > 0)) {
+    return END_OUTGOING_PATH_MESSAGE;
+  }
+  if (nodes.some((node) => node.type !== 'condition' && node.type !== 'end' && outgoingPathCount(node.id, connections) > 1)) {
+    return SINGLE_OUTGOING_PATH_MESSAGE;
+  }
+  return null;
+}
+
+export function workflowAlertTitle(message: string): string {
+  if (message === MANUAL_BUTTON_NAME_MESSAGE) return 'Button name required';
+  if (message === PATH_NAME_MESSAGE) return 'Path name required';
+  if (message === SINGLE_OUTGOING_PATH_MESSAGE) return 'One outgoing path';
+  if (message === END_OUTGOING_PATH_MESSAGE) return 'End node path';
+  return 'Condition node required';
 }
 
 export function workflowMissingManualButtonName(nodes: WorkflowRuleNode[]): boolean {
