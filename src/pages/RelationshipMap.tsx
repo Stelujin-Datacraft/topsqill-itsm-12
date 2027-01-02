@@ -147,7 +147,9 @@ async function buildDownstreamTree(
   submission: any, formId: string, formName: string,
   depth: number, maxDepth: number, visited: Set<string>,
   selectedSubmissionId?: string
-): Promise<TreeNode> {
+): Promise<TreeNode | null> {
+  if (visited.has(submission.id)) return null;
+
   const fieldLabels = await getFieldLabels(formId);
   const node: TreeNode = {
     id: submission.id,
@@ -159,8 +161,8 @@ async function buildDownstreamTree(
     fieldLabels,
   };
 
-  if (depth >= maxDepth || visited.has(submission.id)) return node;
   visited.add(submission.id);
+  if (depth >= maxDepth) return node;
 
   const crFields = await getCrossRefFields(formId);
   
@@ -205,15 +207,16 @@ async function buildDownstreamTree(
   );
 
   // Build child nodes (parallel per batch)
-  const childPromises: Promise<TreeNode>[] = [];
+  const childPromises: Promise<TreeNode | null>[] = [];
   for (const { linkedSubs, targetName } of linkResults) {
     for (const ls of linkedSubs) {
+      if (visited.has(ls.id)) continue;
       childPromises.push(
         buildDownstreamTree(ls, ls.form_id, targetName, depth + 1, maxDepth, visited, selectedSubmissionId)
       );
     }
   }
-  node.children = await Promise.all(childPromises);
+  node.children = (await Promise.all(childPromises)).filter((child): child is TreeNode => child !== null);
 
   return node;
 }
@@ -393,7 +396,20 @@ function MapNodeCard({ node, onNavigate }: { node: TreeNode; onNavigate: (id: st
 }
 
 /* ===================== HORIZONTAL TREE WITH ARROWS ===================== */
-function HorizontalTreeView({ node, onNavigate }: { node: TreeNode; onNavigate: (id: string) => void }) {
+function HorizontalTreeView({
+  node,
+  onNavigate,
+  seen = new Set<string>(),
+}: {
+  node: TreeNode;
+  onNavigate: (id: string) => void;
+  seen?: Set<string>;
+}) {
+  if (seen.has(node.id)) {
+    return <MapNodeCard node={node} onNavigate={onNavigate} />;
+  }
+  const nextSeen = new Set(seen);
+  nextSeen.add(node.id);
   const hasChildren = node.children.length > 0;
 
   return (
@@ -425,7 +441,7 @@ function HorizontalTreeView({ node, onNavigate }: { node: TreeNode; onNavigate: 
                 {node.children.length > 1 && (
                   <div className="w-4 h-px bg-primary flex-shrink-0" />
                 )}
-                <HorizontalTreeView node={child} onNavigate={onNavigate} />
+                <HorizontalTreeView node={child} onNavigate={onNavigate} seen={nextSeen} />
               </div>
             ))}
           </div>
@@ -514,7 +530,7 @@ export default function RelationshipMap() {
         fullSub, selectedFormId, formName, 0, 3, visited, fullSub.id
       );
 
-      if (cancelled) return;
+      if (cancelled || !downstreamNode) return;
 
       // Find upstream parents (limit depth to 2)
       const upstreamVisited = new Set<string>([fullSub.id]);
@@ -528,12 +544,14 @@ export default function RelationshipMap() {
       if (cancelled) return;
 
       if (upstreamParents.length > 0) {
-        const setDeepestChild = (node: TreeNode): void => {
+        const setDeepestChild = (node: TreeNode, attachSeen = new Set<string>()): void => {
+          if (attachSeen.has(node.id) || node.id === downstreamNode.id) return;
+          attachSeen.add(node.id);
           if (node.children.length === 0) {
             node.children = [downstreamNode];
-          } else {
-            node.children.forEach(setDeepestChild);
+            return;
           }
+          node.children.forEach((child) => setDeepestChild(child, attachSeen));
         };
 
         if (upstreamParents.length === 1) {
