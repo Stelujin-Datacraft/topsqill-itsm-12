@@ -32,6 +32,7 @@ interface EnhancedTableConfig {
   enableSorting?: boolean;
   enableSearch?: boolean;
   joinConfig?: any;
+  refreshInterval?: number;
   drilldownConfig?: {
     enabled: boolean;
     fields?: string[];
@@ -170,6 +171,13 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
     drilldownFiltersForQuery,
     joinConfigForQuery
   );
+
+  useEffect(() => {
+    const seconds = Number(config.refreshInterval) || 0;
+    if (seconds <= 0) return;
+    const timer = window.setInterval(() => { void refetch(); }, seconds * 1000);
+    return () => window.clearInterval(timer);
+  }, [config.refreshInterval, refetch]);
 
   const fresh = useFreshCalculations(config.formId, data, applyChanges);
 
@@ -489,7 +497,9 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
   }, [loadFormFields]);
 
   if (loading) {
-    return (
+    return hideTitle ? (
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Loading table data…</div>
+    ) : (
       <Card>
         <CardContent className="p-6">
           <div className="text-center">Loading table data...</div>
@@ -498,17 +508,22 @@ export function EnhancedDynamicTable({ config, onEdit, hideTitle }: EnhancedDyna
     );
   }
 
+  const outerClass = hideTitle ? 'flex h-full min-h-0 w-full flex-col overflow-hidden border-0 bg-transparent shadow-none' : 'w-full';
+  const headerClass = hideTitle ? 'shrink-0 space-y-0 border-b px-0 py-1' : 'pb-3';
+
   return (
-    <Card className="w-full">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
-            {!hideTitle && <Database className="icon-lg text-module-query" />}
-            {!hideTitle && (config.title || 'Data Table')}
-            {config.joinConfig?.enabled && (
-              <Badge variant="secondary" className="text-xs">Joined</Badge>
-            )}
-          </CardTitle>
+    <Card className={outerClass}>
+      <CardHeader className={headerClass}>
+        <div className={`flex items-center gap-2 ${hideTitle ? 'justify-end' : 'justify-between'}`}>
+          {!hideTitle && (
+            <CardTitle className="flex items-center gap-2">
+              <Database className="icon-lg text-module-query" />
+              {config.title || 'Data Table'}
+              {config.joinConfig?.enabled && (
+                <Badge variant="secondary" className="text-xs">Joined</Badge>
+              )}
+            </CardTitle>
+          )}
           <div className="flex items-center gap-2">
             <RecalculateButton formId={config.formId} fresh={fresh} onDone={refetch} />
             {onEdit && (

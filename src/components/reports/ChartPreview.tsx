@@ -51,6 +51,7 @@ export function ChartPreview({
   const chartUsesIdentityFilters = Boolean(config.filters?.some(f => filterNeedsIdentity(f.operator)));
   const [chartData, setChartData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshTick, setRefreshTick] = useState(0);
   const [showFormFields, setShowFormFields] = useState(false);
   
   const [showDrilldownPanel, setShowDrilldownPanel] = useState(false);
@@ -1048,8 +1049,16 @@ export function ChartPreview({
   );
 
   // Create stable string representations of array/object dependencies to prevent unnecessary re-renders
+  useEffect(() => {
+    const seconds = Number((config as any).refreshInterval) || 0;
+    if (seconds <= 0) return;
+    const timer = window.setInterval(() => setRefreshTick((tick) => tick + 1), seconds * 1000);
+    return () => window.clearInterval(timer);
+  }, [(config as any).refreshInterval]);
+
   const configDependencyKey = useMemo(() => {
     return JSON.stringify({
+      refreshTick,
       formId: config.formId,
       dimensions: config.dimensions,
       metrics: config.metrics,
@@ -1372,7 +1381,7 @@ export function ChartPreview({
       }
     };
   // Use stable configDependencyKey instead of individual array/object dependencies
-  }, [configDependencyKey, getFormSubmissionData, getChartData, chartUsesIdentityFilters ? filterIdentityVersion : 0, recordsVersion]);
+  }, [configDependencyKey, refreshTick, getFormSubmissionData, getChartData, chartUsesIdentityFilters ? filterIdentityVersion : 0, recordsVersion]);
   const processSubmissionData = (submissions: any[]) => {
     if (!submissions.length) {
       return [];
